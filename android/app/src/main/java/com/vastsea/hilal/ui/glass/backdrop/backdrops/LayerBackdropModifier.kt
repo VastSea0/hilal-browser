@@ -10,9 +10,11 @@
 package com.vastsea.hilal.ui.glass.backdrop.backdrops
 
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.GlobalPositionAwareModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
@@ -79,7 +81,7 @@ private class LayerBackdropNode(
         // the edge would lose it, which upstream would not.
         // A degenerate size would record an empty layer, and unlike upstream there
         // is no direct draw left to fall back on — the page would simply vanish.
-        if (size.width < 1f || size.height < 1f) {
+        if (!backdrop.recordingEnabled || size.width < 1f || size.height < 1f) {
             drawContent()
             return
         }
@@ -90,10 +92,12 @@ private class LayerBackdropNode(
     override fun onGloballyPositioned(coordinates: LayoutCoordinates) {
         if (coordinates.isAttached) {
             backdrop.layerCoordinates = coordinates
+            backdrop.layerPositionInWindow = coordinates.positionInWindow()
         }
     }
 
     override fun onDetach() {
         backdrop.layerCoordinates = null
+        backdrop.layerPositionInWindow = Offset.Unspecified
     }
 }

@@ -5,6 +5,8 @@ import android.content.SharedPreferences
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -118,12 +120,19 @@ class NewTabRepository(val context: Context) {
         }
     }
 
+    @Volatile
+    private var cachedWallpaperKey: String? = null
+    @Volatile
+    private var cachedWallpaperImage: ImageBitmap? = null
+
     fun setCustomWallpaper(inputStream: InputStream): Boolean {
         return try {
             val file = File(context.filesDir, "newtab_wallpaper.jpg")
             file.outputStream().use { out ->
                 inputStream.copyTo(out)
             }
+            cachedWallpaperKey = null
+            cachedWallpaperImage = null
             update { it.copy(customWallpaperPath = file.absolutePath) }
             true
         } catch (e: Exception) {
@@ -136,18 +145,42 @@ class NewTabRepository(val context: Context) {
             val file = File(context.filesDir, "newtab_wallpaper.jpg")
             if (file.exists()) file.delete()
         } catch (_: Exception) {}
+        cachedWallpaperKey = null
+        cachedWallpaperImage = null
         update { it.copy(customWallpaperPath = null) }
     }
 
-    fun loadCustomWallpaperBitmap(): Bitmap? {
+    fun loadCustomWallpaperBitmap(
+        reqMinSidePx: Int = MIN_WALLPAPER_SIDE_PX,
+        reqMaxSidePx: Int = MAX_WALLPAPER_DIMENSION_PX,
+    ): Bitmap? {
         val path = current.customWallpaperPath ?: return null
         val file = File(path)
         if (!file.exists()) return null
         return try {
-            BitmapFactory.decodeFile(file.absolutePath)
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(file.absolutePath, bounds)
+            val sampleSize = computeWallpaperSampleSize(bounds.outWidth, bounds.outHeight, reqMinSidePx, reqMaxSidePx)
+            val decodeOptions = BitmapFactory.Options().apply {
+                inSampleSize = sampleSize
+                inPreferredConfig = Bitmap.Config.ARGB_8888
+            }
+            BitmapFactory.decodeFile(file.absolutePath, decodeOptions)
         } catch (_: Throwable) {
             null
         }
+    }
+
+    fun loadCustomWallpaperImageBitmap(): ImageBitmap? {
+        val path = current.customWallpaperPath ?: return null
+        val file = File(path)
+        if (!file.exists()) return null
+        val key = "$path:${file.lastModified()}:${file.length()}"
+        cachedWallpaperImage?.takeIf { cachedWallpaperKey == key }?.let { return it }
+        val decoded = loadCustomWallpaperBitmap()?.asImageBitmap() ?: return null
+        cachedWallpaperKey = key
+        cachedWallpaperImage = decoded
+        return decoded
     }
 
     fun resetToDefaults() {
@@ -253,4 +286,26 @@ class NewTabRepository(val context: Context) {
         const val KEY_PINNED_SHORTCUTS = "pinned_shortcuts_json"
         const val KEY_HIDDEN_FREQUENT = "hidden_frequent_set"
     }
+}
+
+internal const val MIN_WALLPAPER_SIDE_PX = 1440
+internal const val MAX_WALLPAPER_DIMENSION_PX = 2560
+
+internal fun computeWallpaperSampleSize(
+    outWidth: Int,
+    outHeight: Int,
+    reqMinSidePx: Int = MIN_WALLPAPER_SIDE_PX,
+    reqMaxSidePx: Int = MAX_WALLPAPER_DIMENSION_PX,
+): Int {
+    if (outWidth <= 0 || outHeight <= 0 || reqMinSidePx <= 0 || reqMaxSidePx <= 0) return 1
+    val minSide = minOf(outWidth, outHeight)
+    val maxSide = maxOf(outWidth, outHeight)
+    var sampleSize = 1
+    while (
+        (minSide / (sampleSize * 2) >= reqMinSidePx && maxSide / (sampleSize * 2) >= reqMaxSidePx / 2) ||
+        maxSide / sampleSize > 3840
+    ) {
+        sampleSize *= 2
+    }
+    return sampleSize
 }

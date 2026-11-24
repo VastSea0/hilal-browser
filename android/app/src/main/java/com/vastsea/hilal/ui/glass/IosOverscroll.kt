@@ -96,10 +96,13 @@ private class IosOverscrollEffect : OverscrollEffect {
         if (!isInProgress && leftover == Velocity.Zero) return
 
         coroutineScope {
-            val jobs = listOf(
-                launch { settle(rawPullX, leftover.x) },
-                launch { settle(rawPullY, leftover.y) },
-            )
+            val needX = rawPullX.floatValue != 0f || leftover.x != 0f
+            val needY = rawPullY.floatValue != 0f || leftover.y != 0f
+            if (!needX && !needY) return@coroutineScope
+            val jobs = buildList(2) {
+                if (needX) add(launch { settle(rawPullX, leftover.x) })
+                if (needY) add(launch { settle(rawPullY, leftover.y) })
+            }
             settleJobs = jobs
             jobs.forEach { it.join() }
             if (settleJobs === jobs) settleJobs = emptyList()

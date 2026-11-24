@@ -28,11 +28,13 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.GlobalPositionAwareModifierNode
 import androidx.compose.ui.node.LayoutModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.ObserverModifierNode
+import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.node.observeReads
 import androidx.compose.ui.node.requireGraphicsContext
 import androidx.compose.ui.platform.InspectorInfo
@@ -193,12 +195,17 @@ private class DrawBackdropElement(
     }
 
     override fun update(node: DrawBackdropNode) {
+        val effectsChanged =
+            node.effects != effects ||
+                node.shapeProvider != shapeProvider ||
+                node.backdropScale != backdropScale
         node.backdrop = backdrop
         node.shapeProvider = shapeProvider
         node.effects = effects
         node.layerBlock = layerBlock
         if (node.exportedBackdrop != exportedBackdrop) {
             node.exportedBackdrop?.layerCoordinates = null
+            node.exportedBackdrop?.layerPositionInWindow = Offset.Unspecified
             node.exportedBackdrop = exportedBackdrop
         }
         node.onDrawBehind = onDrawBehind
@@ -206,7 +213,11 @@ private class DrawBackdropElement(
         node.onDrawSurface = onDrawSurface
         node.onDrawFront = onDrawFront
         node.backdropScale = backdropScale
-        node.invalidateDrawCache()
+        if (effectsChanged) {
+            node.invalidateDrawCache()
+        } else {
+            node.invalidateDraw()
+        }
     }
 
     override fun InspectorInfo.inspectableProperties() {
@@ -279,7 +290,6 @@ private class DrawBackdropNode(
     private val layoutLayerBlock: GraphicsLayerScope.() -> Unit = {
         clip = true
         shape = shapeProvider.shape
-        compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen
     }
 
     private var layoutCoordinates: LayoutCoordinates? by mutableStateOf(null, neverEqualPolicy())
@@ -380,8 +390,9 @@ private class DrawBackdropNode(
         drawContent()
         onDrawFront?.invoke(this)
 
-        exportedBackdrop?.graphicsLayer?.let { layer ->
-            recordLayer(this@DrawBackdropNode, layer) {
+        val exported = exportedBackdrop
+        if (exported != null && exported.recordingEnabled) {
+            recordLayer(this@DrawBackdropNode, exported.graphicsLayer) {
                 onDrawBehind?.invoke(this)
                 drawRecordedBackdrop()
                 onDrawSurface?.invoke(this)
@@ -394,12 +405,13 @@ private class DrawBackdropNode(
         if (coordinates.isAttached) {
             if (backdrop.isCoordinatesDependent) {
                 layoutCoordinates = coordinates
-            } else {
-                if (layoutCoordinates != null) {
-                    layoutCoordinates = null
-                }
+            } else if (layoutCoordinates != null) {
+                layoutCoordinates = null
             }
-            exportedBackdrop?.layerCoordinates = coordinates
+            exportedBackdrop?.let { exported ->
+                exported.layerCoordinates = coordinates
+                exported.layerPositionInWindow = coordinates.positionInWindow()
+            }
         }
     }
 
@@ -409,6 +421,7 @@ private class DrawBackdropNode(
 
     fun invalidateDrawCache() {
         observeEffects()
+        invalidateDraw()
     }
 
     private fun observeEffects() {
@@ -440,5 +453,6 @@ private class DrawBackdropNode(
         effectScope.reset()
         layoutCoordinates = null
         exportedBackdrop?.layerCoordinates = null
+        exportedBackdrop?.layerPositionInWindow = Offset.Unspecified
     }
 }

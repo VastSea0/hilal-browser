@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -49,6 +50,8 @@ class LayerBackdrop internal constructor(
     override val isCoordinatesDependent: Boolean = true
 
     internal var layerCoordinates: LayoutCoordinates? by mutableStateOf(null)
+    internal var layerPositionInWindow: Offset by mutableStateOf(Offset.Unspecified)
+    internal var recordingEnabled: Boolean by mutableStateOf(true)
 
     private var inverseLayerScope: InverseLayerScope? = null
 
@@ -57,8 +60,11 @@ class LayerBackdrop internal constructor(
         coordinates: LayoutCoordinates?,
         layerBlock: (GraphicsLayerScope.() -> Unit)?
     ) {
+        if (!recordingEnabled) return
         val coordinates = coordinates ?: return
         val layerCoordinates = layerCoordinates ?: return
+        // Read layerPositionInWindow so moving backdrop containers invalidate sampling nodes.
+        layerPositionInWindow
         withTransform({
             if (layerBlock != null) {
                 with(obtainInverseLayerScope()) { inverseTransform(density, layerBlock) }

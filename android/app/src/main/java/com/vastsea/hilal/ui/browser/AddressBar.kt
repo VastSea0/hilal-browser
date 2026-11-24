@@ -250,7 +250,7 @@ private fun LoadingWave(tab: TabState?, modifier: Modifier) {
         visible = tab?.isLoading == true,
         enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()),
         exit = fadeOut(MaterialTheme.motionScheme.slowEffectsSpec()),
-        modifier = modifier,
+        modifier = modifier.graphicsLayer(),
     ) {
         LinearWavyProgressIndicator(
             progress = { (tab?.progress ?: 0) / 100f },

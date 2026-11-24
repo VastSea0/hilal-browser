@@ -1,6 +1,5 @@
 package com.vastsea.hilal.ui.browser
 
-import android.graphics.BitmapFactory
 import android.os.Build
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -72,7 +71,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -100,14 +98,12 @@ import com.vastsea.hilal.ui.glass.backdrop.backdrops.layerBackdrop
 import com.vastsea.hilal.ui.glass.backdrop.backdrops.rememberLayerBackdrop
 import com.vastsea.hilal.ui.glass.glassContentColor
 import com.vastsea.hilal.ui.glass.isLiquidGlassActive
-import com.vastsea.hilal.ui.glass.lightweightLiquidGlass
 import com.vastsea.hilal.ui.glass.liquidGlass
 import com.vastsea.hilal.ui.glass.liquidGlassRim
 import com.vastsea.hilal.ui.glass.rememberBackdropPainter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -160,18 +156,14 @@ fun StartPage(
         (listOfNotNull(apk) + live.notices).filter { it.id !in dismissed }
     }
 
-    val wallpaperBitmap by produceState<ImageBitmap?>(initialValue = null, key1 = config.customWallpaperPath) {
-        value = withContext(Dispatchers.IO) {
-            val path = config.customWallpaperPath
-            if (path != null && File(path).exists()) {
-                try {
-                    BitmapFactory.decodeFile(path)?.asImageBitmap()
-                } catch (e: Exception) {
-                    null
-                }
-            } else {
-                null
-            }
+    val wallpaperBitmap by produceState<ImageBitmap?>(
+        initialValue = null,
+        key1 = config.customWallpaperPath,
+    ) {
+        value = if (config.customWallpaperPath != null) {
+            withContext(Dispatchers.IO) { container.newTab.loadCustomWallpaperImageBitmap() }
+        } else {
+            null
         }
     }
 
@@ -880,7 +872,7 @@ private fun ShortcutTile(
                     scaleY = scale
                 }
                 .liquidGlass(
-                    shape = RoundedCornerShape(20.dp),
+                    shape = GlassTileCardShape,
                 )
                 .combinedClickable(
                     interactionSource = interaction,
@@ -992,7 +984,7 @@ private fun AddShortcutTile(
                     scaleY = scale
                 }
                 .liquidGlass(
-                    shape = RoundedCornerShape(20.dp),
+                    shape = GlassTileCardShape,
                 )
                 .clickable(interactionSource = interaction, indication = null, onClick = onClick),
         ) {
@@ -1039,7 +1031,7 @@ private fun SiteTile(
                     scaleY = scale
                 }
                 .liquidGlass(
-                    shape = RoundedCornerShape(20.dp),
+                    shape = GlassTileCardShape,
                 )
                 .combinedClickable(
                     interactionSource = interaction,
@@ -1090,23 +1082,28 @@ private fun SiteTile(
     }
 }
 
+private val ExpressiveTilePolygons = listOf(
+    MaterialShapes.Cookie6Sided,
+    MaterialShapes.Clover4Leaf,
+    MaterialShapes.Sunny,
+    MaterialShapes.Pill,
+    MaterialShapes.Cookie4Sided,
+    MaterialShapes.Arch,
+)
+private val RoundedSquareTileShape = RoundedCornerShape(18.dp)
+private val GlassTileCardShape = RoundedCornerShape(20.dp)
+
 @Composable
 private fun resolveTileShape(shapeStyle: TileShapeStyle, host: String): Shape = when (shapeStyle) {
     TileShapeStyle.Expressive -> {
-        val expressiveShapes = listOf(
-            MaterialShapes.Cookie6Sided,
-            MaterialShapes.Clover4Leaf,
-            MaterialShapes.Sunny,
-            MaterialShapes.Pill,
-            MaterialShapes.Cookie4Sided,
-            MaterialShapes.Arch,
-        )
-        val hash = host.hashCode().let { if (it < 0) -it else it }
-        expressiveShapes[hash % expressiveShapes.size].toShape()
+        val hash = host.hashCode() and Int.MAX_VALUE
+        ExpressiveTilePolygons[hash % ExpressiveTilePolygons.size].toShape()
     }
-    TileShapeStyle.RoundedSquare -> RoundedCornerShape(18.dp)
+    TileShapeStyle.RoundedSquare -> RoundedSquareTileShape
     TileShapeStyle.Circle -> CircleShape
 }
+
+private val MonogramPaletteIndices = intArrayOf(0, 1, 2)
 
 /** A letter on a tinted shape, stable per host, so sites are recognizable without fetching icons. */
 @Composable
@@ -1115,13 +1112,12 @@ fun Monogram(
     modifier: Modifier = Modifier,
     shape: Shape = MaterialShapes.Cookie6Sided.toShape(),
 ) {
-    val palette = listOf(
-        MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer,
-        MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer,
-        MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer,
-    )
-    val hash = host.hashCode().let { if (it < 0) -it else it }
-    val (bg, fg) = palette[hash % palette.size]
+    val hash = host.hashCode() and Int.MAX_VALUE
+    val (bg, fg) = when (MonogramPaletteIndices[hash % 3]) {
+        0 -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+        1 -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+        else -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
+    }
     Surface(shape = shape, color = bg, modifier = modifier.liquidGlassRim(shape)) {
         Box(contentAlignment = Alignment.Center) {
             Text(

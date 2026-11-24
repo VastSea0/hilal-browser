@@ -1,6 +1,5 @@
 package com.vastsea.hilal.ui.browser
 
-import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -62,6 +61,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,7 +71,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -91,7 +91,9 @@ import com.vastsea.hilal.ui.glass.glassContentColor
 import com.vastsea.hilal.ui.glass.isLiquidGlassActive
 import com.vastsea.hilal.ui.glass.lightweightLiquidGlass
 import com.vastsea.hilal.ui.library.LibraryScaffold
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 @Composable
@@ -165,16 +167,25 @@ fun CustomizeNewTabBody(
 
     var editingShortcut by remember { mutableStateOf<PinnedShortcut?>(null) }
     var addingShortcut by remember { mutableStateOf(false) }
-    var wallpaperBitmap by remember(config.customWallpaperPath) {
-        mutableStateOf(repo.loadCustomWallpaperBitmap())
+    var wallpaperBitmap by remember { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(config.customWallpaperPath) {
+        wallpaperBitmap = if (config.customWallpaperPath != null) {
+            withContext(Dispatchers.IO) { repo.loadCustomWallpaperImageBitmap() }
+        } else {
+            null
+        }
     }
 
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         if (uri != null) {
             scope.launch {
-                context.contentResolver.openInputStream(uri)?.use { stream ->
-                    repo.setCustomWallpaper(stream)
-                    wallpaperBitmap = repo.loadCustomWallpaperBitmap()
+                val saved = withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.use { stream ->
+                        repo.setCustomWallpaper(stream)
+                    } ?: false
+                }
+                if (saved) {
+                    wallpaperBitmap = withContext(Dispatchers.IO) { repo.loadCustomWallpaperImageBitmap() }
                 }
             }
         }
@@ -254,7 +265,7 @@ fun CustomizeNewTabBody(
                         .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp)),
                 ) {
                     Image(
-                        bitmap = wallpaperBitmap!!.asImageBitmap(),
+                        bitmap = wallpaperBitmap!!,
                         contentDescription = null,
                         modifier = Modifier.fillMaxSize(),
                     )

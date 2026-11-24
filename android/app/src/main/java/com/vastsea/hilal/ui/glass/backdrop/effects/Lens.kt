@@ -34,10 +34,9 @@ fun BackdropEffectScope.lens(
         padding = (padding - refractionHeight).fastCoerceAtLeast(0f)
     }
 
-    val cornerRadii = cornerRadii
-    val effect =
-        if (cornerRadii != null) {
-            val shader =
+    val shader =
+        if (shape is AbsoluteRoundedCornerShape || shape is CornerBasedShape) {
+            val obtained =
                 if (!chromaticAberration) {
                     obtainRuntimeShader(
                         "Refraction",
@@ -49,10 +48,10 @@ fun BackdropEffectScope.lens(
                         RoundedRectRefractionWithDispersionShaderString
                     )
                 }
-            shader.apply {
+            obtained.apply {
                 setFloatUniform("size", size.width, size.height)
                 setFloatUniform("offset", -padding, -padding)
-                setFloatUniform("cornerRadii", cornerRadii)
+                setCornerRadiiUniform(this)
                 setFloatUniform("refractionHeight", refractionHeight)
                 setFloatUniform("refractionAmount", -refractionAmount)
                 setFloatUniform("depthEffect", if (depthEffect) 1f else 0f)
@@ -60,26 +59,26 @@ fun BackdropEffectScope.lens(
                     setFloatUniform("chromaticAberration", 1f)
                 }
             }
-            RuntimeShaderEffect(shader, "content")
         } else {
             throwUnsupportedSDFException()
         }
-    effect(effect)
+    effect(RuntimeShaderEffect(shader, "content"))
 }
 
 // Vendored change: support for io.github.kyant0:shapes' RoundedRectangularShape was
 // dropped so the vendored sources have no external dependency; this app only passes
 // CornerBasedShape here.
-private val BackdropEffectScope.cornerRadii: FloatArray?
-    get() = when (val shape = shape) {
+private fun BackdropEffectScope.setCornerRadiiUniform(shader: com.vastsea.hilal.ui.glass.backdrop.RuntimeShader) {
+    val size = size
+    val maxRadius = size.minDimension / 2f
+    when (val shape = shape) {
         is AbsoluteRoundedCornerShape -> {
-            val size = size
-            val maxRadius = size.minDimension / 2f
             val topLeft = shape.topStart.toPx(size, this)
             val topRight = shape.topEnd.toPx(size, this)
             val bottomRight = shape.bottomEnd.toPx(size, this)
             val bottomLeft = shape.bottomStart.toPx(size, this)
-            floatArrayOf(
+            shader.setFloatUniform(
+                "cornerRadii",
                 topLeft.fastCoerceAtMost(maxRadius),
                 topRight.fastCoerceAtMost(maxRadius),
                 bottomRight.fastCoerceAtMost(maxRadius),
@@ -88,8 +87,6 @@ private val BackdropEffectScope.cornerRadii: FloatArray?
         }
 
         is CornerBasedShape -> {
-            val size = size
-            val maxRadius = size.minDimension / 2f
             val isLtr = layoutDirection == LayoutDirection.Ltr
             val topLeft =
                 if (isLtr) shape.topStart.toPx(size, this)
@@ -103,7 +100,8 @@ private val BackdropEffectScope.cornerRadii: FloatArray?
             val bottomLeft =
                 if (isLtr) shape.bottomStart.toPx(size, this)
                 else shape.bottomEnd.toPx(size, this)
-            floatArrayOf(
+            shader.setFloatUniform(
+                "cornerRadii",
                 topLeft.fastCoerceAtMost(maxRadius),
                 topRight.fastCoerceAtMost(maxRadius),
                 bottomRight.fastCoerceAtMost(maxRadius),
@@ -111,8 +109,9 @@ private val BackdropEffectScope.cornerRadii: FloatArray?
             )
         }
 
-        else -> null
+        else -> throwUnsupportedSDFException()
     }
+}
 
 private fun throwUnsupportedSDFException(): Nothing {
     throw UnsupportedOperationException(

@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -94,6 +95,7 @@ fun BrowserScreen(
     val thumbnails by store.thumbnails.collectAsState()
     val workspaces by store.workspaces.collectAsState()
     val activeWorkspaceId by store.activeWorkspaceId.collectAsState()
+    val requests by store.requests.collectAsState()
     val live by container.live.config.collectAsState()
     val selected: Tab? = tabs.firstOrNull { it.id == selectedId }
     val state: TabState? by remember(selected) { selected?.state ?: flowOf(null) }.collectAsState(selected?.current)
@@ -122,8 +124,12 @@ fun BrowserScreen(
 
     val hideDistancePx = with(density) { 24.dp.roundToPx() }
     val showDistancePx = with(density) { 12.dp.roundToPx() }
+    val barTargetHidden = remember { booleanArrayOf(false) }
 
-    fun showBar() = scope.launch { barHide.animateTo(0f, motion.defaultSpatialSpec()) }
+    fun showBar() {
+        barTargetHidden[0] = false
+        scope.launch { barHide.animateTo(0f, motion.defaultSpatialSpec()) }
+    }
 
     // Hide the bar while reading downward, bring it back on any upward scroll.
     DisposableEffect(selected?.session, barMaxPx) {
@@ -135,12 +141,13 @@ fun BrowserScreen(
                 val dy = scrollY - lastY
                 lastY = scrollY
                 travel = if (dy.sign() == travel.sign()) travel + dy else dy
-                val hidden = barHide.value >= barMaxPx - 1
                 when {
-                    scrollY <= 0 && barHide.value > 0f -> showBar()
-                    travel > hideDistancePx && !hidden && overlay == Overlay.None ->
+                    scrollY <= 0 && (barTargetHidden[0] || (!barHide.isRunning && barHide.value > 0f)) -> showBar()
+                    travel > hideDistancePx && !barTargetHidden[0] && overlay == Overlay.None -> {
+                        barTargetHidden[0] = true
                         scope.launch { barHide.animateTo(barMaxPx.toFloat(), motion.defaultSpatialSpec()) }
-                    travel < -showDistancePx && barHide.value > 0f -> showBar()
+                    }
+                    travel < -showDistancePx && (barTargetHidden[0] || (!barHide.isRunning && barHide.value > 0f)) -> showBar()
                 }
             }
         }
@@ -338,10 +345,22 @@ fun BrowserScreen(
                 }
             }
 
+            val overviewVisibleState = remember { MutableTransitionState(false) }
+            overviewVisibleState.targetState = overlay == Overlay.Overview
+            val overviewOpaque = overviewVisibleState.currentState && overviewVisibleState.targetState
+
             val barVisible by remember(glass, barMaxPx) {
                 derivedStateOf { !glass || barHide.value < barMaxPx - 0.5f }
             }
-            if (!fullscreen && barVisible) {
+            val hasGlassRequest = requests.any {
+                it.tabId == selectedId && it is com.vastsea.hilal.browser.PageRequest.ContextMenu
+            }
+            browserBackdrop.recordingEnabled = glass && !overviewOpaque && (
+                (!fullscreen && barVisible) ||
+                    (overlay != Overlay.None && overlay != Overlay.Overview) ||
+                    hasGlassRequest
+                )
+            if (!fullscreen && barVisible && !overviewOpaque) {
                 AddressBar(
                     tab = state,
                     tabCount = sameModeTabs.size,
@@ -377,7 +396,7 @@ fun BrowserScreen(
         }
 
         AnimatedVisibility(
-            visible = overlay == Overlay.Overview,
+            visibleState = overviewVisibleState,
             enter = fadeIn(motion.defaultEffectsSpec()) + scaleIn(motion.defaultSpatialSpec(), initialScale = 1.08f),
             exit = fadeOut(motion.fastEffectsSpec()) + scaleOut(motion.fastSpatialSpec(), targetScale = 1.08f),
         ) {

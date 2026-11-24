@@ -21,10 +21,33 @@ internal class RuntimeShaderCacheImpl : RuntimeShaderCache {
     private val runtimeShaders = mutableMapOf<String, RuntimeShader>()
 
     override fun obtainRuntimeShader(key: String, string: String): RuntimeShader {
-        return runtimeShaders.getOrPut(key) { RuntimeShader(string) }
+        return runtimeShaders.getOrPut(key) {
+            acquirePooledShader(key) ?: RuntimeShader(string)
+        }
     }
 
     fun clear() {
-        runtimeShaders.clear()
+        if (runtimeShaders.isNotEmpty()) {
+            runtimeShaders.forEach { (key, shader) -> releasePooledShader(key, shader) }
+            runtimeShaders.clear()
+        }
+    }
+
+    private companion object {
+        const val MAX_POOL_PER_KEY = 16
+        val shaderPool = HashMap<String, ArrayDeque<RuntimeShader>>()
+
+        @Synchronized
+        fun acquirePooledShader(key: String): RuntimeShader? {
+            return shaderPool[key]?.removeLastOrNull()
+        }
+
+        @Synchronized
+        fun releasePooledShader(key: String, shader: RuntimeShader) {
+            val queue = shaderPool.getOrPut(key) { ArrayDeque() }
+            if (queue.size < MAX_POOL_PER_KEY) {
+                queue.addLast(shader)
+            }
+        }
     }
 }

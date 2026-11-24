@@ -9,7 +9,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -56,8 +55,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -108,8 +108,8 @@ fun GlassIconButton(
             .graphicsLayer {
                 scaleX = pressScale
                 scaleY = pressScale
+                alpha = if (enabled) 1f else 0.4f
             }
-            .alpha(if (enabled) 1f else 0.4f)
             .then(
                 if (useLightweight) {
                     Modifier.lightweightLiquidGlass(shape = CircleShape, fallbackColor = fallbackColor)
@@ -199,12 +199,11 @@ fun GlassBottomDrawer(
 ) {
     var drag by remember { mutableFloatStateOf(0f) }
     var height by remember { mutableIntStateOf(0) }
-    val offset by animateFloatAsState(
+    val offsetState = animateFloatAsState(
         targetValue = drag,
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "glassDrawerOffset",
     )
-    val scrimAlpha = if (height > 0) (1f - offset / height).coerceIn(0f, 1f) else 1f
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { shown = true }
 
@@ -248,7 +247,10 @@ fun GlassBottomDrawer(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.4f * scrimAlpha))
+            .drawBehind {
+                val scrimAlpha = if (height > 0) (1f - offsetState.value / height).coerceIn(0f, 1f) else 1f
+                drawRect(Color.Black.copy(alpha = 0.4f * scrimAlpha))
+            }
             .clickable(
                 indication = null,
                 interactionSource = remember { MutableInteractionSource() },
@@ -269,7 +271,7 @@ fun GlassBottomDrawer(
                     .widthIn(max = 640.dp)
                     .fillMaxWidth()
                     .onSizeChanged { height = it.height }
-                    .offset { IntOffset(0, offset.roundToInt()) }
+                    .offset { IntOffset(0, offsetState.value.roundToInt()) }
                     .liquidGlass(drawerShape)
                     .clickable(
                         indication = null,
@@ -333,21 +335,25 @@ fun GlassAmbientCanvas(
     val topAlpha = if (isDark) 0.24f else 0.14f
     val bottomAlpha = if (isDark) 0.18f else 0.10f
 
-    Canvas(modifier.fillMaxSize()) {
-        drawRect(base)
-        drawRect(
-            brush = Brush.radialGradient(
-                colors = listOf(accentColor.copy(alpha = topAlpha), Color.Transparent),
-                center = Offset(size.width * 0.85f, size.height * 0.12f),
-                radius = size.maxDimension * 0.72f,
-            ),
-        )
-        drawRect(
-            brush = Brush.radialGradient(
-                colors = listOf(secondaryColor.copy(alpha = bottomAlpha), Color.Transparent),
-                center = Offset(size.width * 0.14f, size.height * 0.78f),
-                radius = size.maxDimension * 0.68f,
-            ),
-        )
-    }
+    Spacer(
+        modifier
+            .fillMaxSize()
+            .drawWithCache {
+                val topBrush = Brush.radialGradient(
+                    colors = listOf(accentColor.copy(alpha = topAlpha), Color.Transparent),
+                    center = Offset(size.width * 0.85f, size.height * 0.12f),
+                    radius = (size.maxDimension * 0.72f).coerceAtLeast(1f),
+                )
+                val bottomBrush = Brush.radialGradient(
+                    colors = listOf(secondaryColor.copy(alpha = bottomAlpha), Color.Transparent),
+                    center = Offset(size.width * 0.14f, size.height * 0.78f),
+                    radius = (size.maxDimension * 0.68f).coerceAtLeast(1f),
+                )
+                onDrawBehind {
+                    drawRect(base)
+                    drawRect(topBrush)
+                    drawRect(bottomBrush)
+                }
+            },
+    )
 }

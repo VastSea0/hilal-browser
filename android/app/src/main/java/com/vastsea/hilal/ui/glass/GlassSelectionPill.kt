@@ -361,59 +361,96 @@ internal class GlassPillMotion(
     }
 }
 
-private class PillSquashModel {
-    private val history = ArrayList<Pair<Double, Double>>()
+internal class PillSquashModel {
+    private var xs = DoubleArray(INITIAL_CAPACITY)
+    private var ts = DoubleArray(INITIAL_CAPACITY)
+    private var head = 0
+    private var count = 0
     var isTracking = false
         private set
     private var value = 0.0
 
     fun start() {
-        history.clear()
+        head = 0
+        count = 0
         value = 0.0
         isTracking = true
     }
 
     fun stop() {
         isTracking = false
-        history.clear()
+        head = 0
+        count = 0
         value = 0.0
     }
 
     fun track(x: Double, now: Double, dt: Double): Double {
         if (!isTracking) return value
-        history.add(x to now)
+        append(x, now)
         val cutoff = now - SAMPLE_WINDOW
-        history.removeAll { it.second < cutoff }
+        while (count > 0 && ts[head] < cutoff) {
+            head = (head + 1) % xs.size
+            count--
+        }
         val raw = (averageAcceleration() * SENSITIVITY).coerceIn(-MAX_DEFORMATION, MAX_DEFORMATION)
         val ease = (dt / RESPONSE_TIME).coerceIn(0.0, 1.0)
         value += (raw - value) * ease
         return value
     }
 
+    private fun append(x: Double, t: Double) {
+        if (count == xs.size) {
+            val newCap = xs.size * 2
+            val newXs = DoubleArray(newCap)
+            val newTs = DoubleArray(newCap)
+            for (i in 0 until count) {
+                val idx = (head + i) % xs.size
+                newXs[i] = xs[idx]
+                newTs[i] = ts[idx]
+            }
+            xs = newXs
+            ts = newTs
+            head = 0
+        }
+        val tail = (head + count) % xs.size
+        xs[tail] = x
+        ts[tail] = t
+        count++
+    }
+
     private fun averageAcceleration(): Double {
-        if (history.size < 3) return 0.0
-        val velocities = ArrayList<Pair<Double, Double>>(history.size)
-        for (i in 1 until history.size) {
-            val dt = history[i].second - history[i - 1].second
-            if (dt <= 0) continue
-            velocities.add(
-                (history[i].first - history[i - 1].first) / dt to
-                    (history[i].second + history[i - 1].second) / 2,
-            )
-        }
-        if (velocities.size < 2) return 0.0
+        if (count < 3) return 0.0
+        val cap = xs.size
+        var prevIdx = head
+        var hasPrevVel = false
+        var prevVel = 0.0
+        var prevMidT = 0.0
         var total = 0.0
-        var count = 0
-        for (i in 1 until velocities.size) {
-            val dt = velocities[i].second - velocities[i - 1].second
-            if (dt <= 0) continue
-            total += (velocities[i].first - velocities[i - 1].first) / dt
-            count++
+        var accelCount = 0
+        for (i in 1 until count) {
+            val idx = (head + i) % cap
+            val dt1 = ts[idx] - ts[prevIdx]
+            if (dt1 > 0.0) {
+                val vel = (xs[idx] - xs[prevIdx]) / dt1
+                val midT = (ts[idx] + ts[prevIdx]) * 0.5
+                if (hasPrevVel) {
+                    val dt2 = midT - prevMidT
+                    if (dt2 > 0.0) {
+                        total += (vel - prevVel) / dt2
+                        accelCount++
+                    }
+                }
+                prevVel = vel
+                prevMidT = midT
+                hasPrevVel = true
+            }
+            prevIdx = idx
         }
-        return if (count == 0) 0.0 else total / count
+        return if (accelCount == 0) 0.0 else total / accelCount
     }
 
     private companion object {
+        const val INITIAL_CAPACITY = 64
         const val SAMPLE_WINDOW = 0.3
         const val SENSITIVITY = 0.00007
         const val MAX_DEFORMATION = 0.12
@@ -452,32 +489,42 @@ internal fun GlassSelectionPill(
 ) {
     val page = LocalAppBackdrop.current
     val shape = remember { RoundedCornerShape(percent = 50) }
-    val backdrop = remember(page, barGlass, tabRow, fillColor) {
+    val shapeLambda = remember(shape) { { shape } }
+    val backdrop = remember(page, barGlass, tabRow, fillColor, motion) {
         SelectionPillBackdrop(page, barGlass, tabRow) {
             fillColor.copy(alpha = fillColor.alpha * (1f - motion.material))
+        }
+    }
+    val effectsLambda = remember<com.vastsea.hilal.ui.glass.backdrop.BackdropEffectScope.() -> Unit>(motion) {
+        {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                lens(
+                    refractionHeight = LENS_HEIGHT.toPx() * motion.glassPresence,
+                    refractionAmount = LENS_AMOUNT.toPx() * motion.material,
+                    chromaticAberration = true,
+                )
+            }
+        }
+    }
+    val highlightLambda = remember(motion) {
+        {
+            val alpha = motion.material * rimOf(motion.glassPresence)
+            if (alpha > 0f) Highlight.Default.copy(alpha = alpha) else null
+        }
+    }
+    val shadowLambda = remember(motion) {
+        {
+            val alpha = motion.material * rimOf(motion.glassPresence)
+            if (alpha > 0f) PILL_SHADOW.copy(alpha = alpha) else null
         }
     }
     Box(
         modifier.drawBackdrop(
             backdrop = backdrop,
-            shape = { shape },
-            effects = {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    lens(
-                        refractionHeight = LENS_HEIGHT.toPx() * motion.glassPresence,
-                        refractionAmount = LENS_AMOUNT.toPx() * motion.material,
-                        chromaticAberration = true,
-                    )
-                }
-            },
-            highlight = {
-                val alpha = motion.material * rimOf(motion.glassPresence)
-                if (alpha > 0f) Highlight.Default.copy(alpha = alpha) else null
-            },
-            shadow = {
-                val alpha = motion.material * rimOf(motion.glassPresence)
-                if (alpha > 0f) PILL_SHADOW.copy(alpha = alpha) else null
-            },
+            shape = shapeLambda,
+            effects = effectsLambda,
+            highlight = highlightLambda,
+            shadow = shadowLambda,
         ),
     )
 }
@@ -586,6 +633,9 @@ fun GlassSegmentedControl(
 
     val contentColor = glassContentColor()
     val indicatorColor = glassIndicatorColor()
+    val activePillGlass = glassPill && showPill && !pill.isFlat && !useLightweightBar
+    barGlass.recordingEnabled = activePillGlass
+    tabRow.recordingEnabled = activePillGlass
 
     Box(modifier = modifier) {
         CompositionLocalProvider(LocalGlassExport provides (if (useLightweightBar) null else barGlass)) {

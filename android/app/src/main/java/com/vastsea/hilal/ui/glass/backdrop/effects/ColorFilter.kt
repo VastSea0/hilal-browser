@@ -43,6 +43,10 @@ fun BackdropEffectScope.colorControls(
     if (brightness == 0f && contrast == 1f && saturation == 1f) {
         return
     }
+    if (brightness == 0f && contrast == 1f && saturation == 1.5f) {
+        colorFilter(VibrantColorFilter)
+        return
+    }
 
     colorFilter(colorControlsColorFilter(brightness, contrast, saturation))
 }

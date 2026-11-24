@@ -26,11 +26,8 @@ import com.vastsea.hilal.AppContainer
 import com.vastsea.hilal.data.UiStyle
 import com.vastsea.hilal.ui.browser.BrowserScreen
 import com.vastsea.hilal.ui.browser.CustomizeNewTabScreen
-import com.vastsea.hilal.ui.glass.LocalAppBackdrop
 import com.vastsea.hilal.ui.glass.LocalLiquidGlassEnabled
-import com.vastsea.hilal.ui.glass.backdrop.backdrops.rememberLayerBackdrop
 import com.vastsea.hilal.ui.glass.isGlassSupported
-import com.vastsea.hilal.ui.glass.rememberBackdropPainter
 import com.vastsea.hilal.ui.glass.rememberIosOverscrollFactory
 import com.vastsea.hilal.ui.library.BookmarksScreen
 import com.vastsea.hilal.ui.library.DownloadsScreen
@@ -53,12 +50,10 @@ fun HilalApp(container: AppContainer, onFullscreenChange: (Boolean) -> Unit) {
     val settings by container.settings.settings.collectAsState()
     val liquidGlass = settings.uiStyle == UiStyle.LiquidGlass && isGlassSupported()
     HilalTheme(themeMode = settings.themeMode, dynamicColor = settings.dynamicColor) {
-        val appBackdrop = rememberLayerBackdrop(onDraw = rememberBackdropPainter())
         val iosOverscroll = if (liquidGlass) rememberIosOverscrollFactory() else null
         val provided = buildList {
             add(LocalHaptics provides rememberHaptics(settings.haptics))
             add(LocalLiquidGlassEnabled provides liquidGlass)
-            add(LocalAppBackdrop provides appBackdrop)
             if (iosOverscroll != null) add(LocalOverscrollFactory provides iosOverscroll)
         }.toTypedArray()
         CompositionLocalProvider(*provided) {

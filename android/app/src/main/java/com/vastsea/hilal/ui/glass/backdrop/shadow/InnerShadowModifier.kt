@@ -10,11 +10,14 @@
 package com.vastsea.hilal.ui.glass.backdrop.shadow
 
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
@@ -28,6 +31,7 @@ import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.node.requireGraphicsContext
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import com.vastsea.hilal.ui.glass.backdrop.internal.ShapeProvider
 import com.vastsea.hilal.ui.glass.backdrop.internal.clipOutline
 import com.vastsea.hilal.ui.glass.backdrop.isRenderEffectSupported
@@ -83,6 +87,14 @@ internal class InnerShadowNode(
     private var clipPath: Path? = null
 
     private var prevRadius = Float.NaN
+    private var isCacheValid = false
+    private var cachedSize: Size = Size.Unspecified
+    private var cachedDensity: Float = Float.NaN
+    private var cachedLayoutDirection: LayoutDirection? = null
+    private var cachedShape: Shape? = null
+    private var cachedOffsetX: Float = Float.NaN
+    private var cachedOffsetY: Float = Float.NaN
+    private var cachedColor: Color = Color.Unspecified
 
     override fun ContentDrawScope.draw() {
         drawContent()
@@ -90,12 +102,14 @@ internal class InnerShadowNode(
         if (!isRenderEffectSupported()) return
 
         val shadow = shadow() ?: return
+        if (shadow.alpha <= 0f || size.width <= 0f || size.height <= 0f) return
 
         val shadowLayer = shadowLayer
         if (shadowLayer != null) {
             val size = size
             val density: Density = this
             val layoutDirection = layoutDirection
+            val currentShape = shapeProvider.innerShape
 
             val radius = shadow.radius.toPx()
             val offsetX = shadow.offset.x.toPx()
@@ -109,10 +123,6 @@ internal class InnerShadowNode(
                     null
                 }
 
-            configurePaint(shadow)
-
-            shadowLayer.alpha = shadow.alpha
-            shadowLayer.blendMode = shadow.blendMode
             if (prevRadius != radius) {
                 shadowLayer.renderEffect =
                     if (radius > 0f) {
@@ -121,17 +131,43 @@ internal class InnerShadowNode(
                         null
                     }
                 prevRadius = radius
+                isCacheValid = false
             }
-            shadowLayer.record {
-                val canvas = drawContext.canvas
-                canvas.save()
-                canvas.clipOutline(outline, clipPath)
-                canvas.drawOutline(outline, paint)
-                canvas.translate(offsetX, offsetY)
-                canvas.drawOutline(outline, ShadowMaskPaint)
-                canvas.translate(-offsetX, -offsetY)
-                canvas.restore()
+
+            val needsRecord =
+                !isCacheValid ||
+                    cachedSize != size ||
+                    cachedDensity != density.density ||
+                    cachedLayoutDirection != layoutDirection ||
+                    cachedShape != currentShape ||
+                    cachedOffsetX != offsetX ||
+                    cachedOffsetY != offsetY ||
+                    cachedColor != shadow.color
+
+            if (needsRecord) {
+                configurePaint(shadow)
+                shadowLayer.record {
+                    val canvas = drawContext.canvas
+                    canvas.save()
+                    canvas.clipOutline(outline, clipPath)
+                    canvas.drawOutline(outline, paint)
+                    canvas.translate(offsetX, offsetY)
+                    canvas.drawOutline(outline, ShadowMaskPaint)
+                    canvas.translate(-offsetX, -offsetY)
+                    canvas.restore()
+                }
+                cachedSize = size
+                cachedDensity = density.density
+                cachedLayoutDirection = layoutDirection
+                cachedShape = currentShape
+                cachedOffsetX = offsetX
+                cachedOffsetY = offsetY
+                cachedColor = shadow.color
+                isCacheValid = true
             }
+
+            shadowLayer.alpha = shadow.alpha
+            shadowLayer.blendMode = shadow.blendMode
 
             val canvas = drawContext.canvas
             canvas.save()
@@ -147,6 +183,7 @@ internal class InnerShadowNode(
             graphicsContext.createGraphicsLayer().apply {
                 compositingStrategy = CompositingStrategy.Offscreen
             }
+        isCacheValid = false
     }
 
     override fun onDetach() {
@@ -155,9 +192,13 @@ internal class InnerShadowNode(
             graphicsContext.releaseGraphicsLayer(layer)
             shadowLayer = null
         }
+        clipPath = null
+        prevRadius = Float.NaN
+        isCacheValid = false
+        cachedShape = null
     }
 
-    private fun DrawScope.configurePaint(shadow: InnerShadow) {
+    private fun configurePaint(shadow: InnerShadow) {
         paint.color = shadow.color
     }
 }

@@ -434,6 +434,9 @@ private fun OverviewMenu(enabled: Boolean, useGlass: Boolean, onCloseAll: () -> 
     }
 }
 
+private val TabCardShape = RoundedCornerShape(24.dp)
+private val TabPreviewShape = RoundedCornerShape(18.dp)
+
 /**
  * A tab card. Swipe it sideways to close; it follows the finger and fades as it goes.
  * Long press offers to move it to another workspace.
@@ -458,7 +461,7 @@ private fun TabCard(
     var armed by remember { mutableStateOf(false) }
     val spatial = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     val glass = isLiquidGlassActive()
-    val shape = RoundedCornerShape(24.dp)
+    val shape = TabCardShape
     val accent = if (tab.isPrivate) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
 
     val cardBaseModifier = modifier
@@ -536,7 +539,7 @@ private fun TabCard(
                     .aspectRatio(0.78f)
                     .padding(start = 6.dp, end = 6.dp, bottom = 6.dp)
             ) {
-                Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxSize()) {
+                Surface(shape = TabPreviewShape, color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxSize()) {
                     if (thumbnail != null) {
                         Image(thumbnail, null, contentScale = ContentScale.Crop, alignment = Alignment.TopCenter, modifier = Modifier.fillMaxSize())
                     } else {

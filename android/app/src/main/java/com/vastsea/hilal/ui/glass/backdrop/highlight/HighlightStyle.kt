@@ -68,7 +68,7 @@ interface HighlightStyle {
                     DefaultHighlightShaderString
                 ).apply {
                     setFloatUniform("size", size.width, size.height)
-                    setFloatUniform("cornerRadii", getCornerRadii(shape))
+                    setCornerRadiiUniform(this, shape)
                     setColorUniform("color", color.copy(alpha = 1f))
                     setFloatUniform("angle", angle * (PI / 180f).toFloat())
                     setFloatUniform("falloff", falloff)
@@ -98,7 +98,7 @@ interface HighlightStyle {
                     AmbientHighlightShaderString
                 ).apply {
                     setFloatUniform("size", size.width, size.height)
-                    setFloatUniform("cornerRadii", getCornerRadii(shape))
+                    setCornerRadiiUniform(this, shape)
                     setFloatUniform("angle", 45f * (PI / 180f).toFloat())
                     setFloatUniform("falloff", 1f)
                 }
@@ -121,24 +121,29 @@ interface HighlightStyle {
     }
 }
 
-private fun DrawScope.getCornerRadii(shape: Shape): FloatArray {
+private fun DrawScope.setCornerRadiiUniform(shader: RuntimeShader, shape: Shape) {
     val size = size
     val maxRadius = size.minDimension / 2f
-    val shape = shape as? CornerBasedShape ?: return FloatArray(4) { maxRadius }
+    val cornerShape = shape as? CornerBasedShape
+    if (cornerShape == null) {
+        shader.setFloatUniform("cornerRadii", maxRadius, maxRadius, maxRadius, maxRadius)
+        return
+    }
     val isLtr = layoutDirection == LayoutDirection.Ltr
     val topLeft =
-        if (isLtr) shape.topStart.toPx(size, this)
-        else shape.topEnd.toPx(size, this)
+        if (isLtr) cornerShape.topStart.toPx(size, this)
+        else cornerShape.topEnd.toPx(size, this)
     val topRight =
-        if (isLtr) shape.topEnd.toPx(size, this)
-        else shape.topStart.toPx(size, this)
+        if (isLtr) cornerShape.topEnd.toPx(size, this)
+        else cornerShape.topStart.toPx(size, this)
     val bottomRight =
-        if (isLtr) shape.bottomEnd.toPx(size, this)
-        else shape.bottomStart.toPx(size, this)
+        if (isLtr) cornerShape.bottomEnd.toPx(size, this)
+        else cornerShape.bottomStart.toPx(size, this)
     val bottomLeft =
-        if (isLtr) shape.bottomStart.toPx(size, this)
-        else shape.bottomEnd.toPx(size, this)
-    return floatArrayOf(
+        if (isLtr) cornerShape.bottomStart.toPx(size, this)
+        else cornerShape.bottomEnd.toPx(size, this)
+    shader.setFloatUniform(
+        "cornerRadii",
         topLeft.fastCoerceAtMost(maxRadius),
         topRight.fastCoerceAtMost(maxRadius),
         bottomRight.fastCoerceAtMost(maxRadius),

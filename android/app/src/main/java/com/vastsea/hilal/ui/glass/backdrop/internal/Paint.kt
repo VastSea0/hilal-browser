@@ -14,12 +14,20 @@ import androidx.compose.ui.graphics.Paint
 import com.vastsea.hilal.ui.glass.backdrop.RuntimeShader
 import com.vastsea.hilal.ui.glass.backdrop.asAndroidRuntimeShader
 
+@Suppress("DEPRECATION")
 internal fun Paint.blur(radius: Float) {
     this.asFrameworkPaint().maskFilter =
         if (radius > 0f) BlurMaskFilter(radius, BlurMaskFilter.Blur.NORMAL)
         else null
 }
 
+internal fun Paint.blurIfChanged(radius: Float, previousRadius: Float): Float {
+    if (radius == previousRadius) return previousRadius
+    blur(radius)
+    return radius
+}
+
+@Suppress("DEPRECATION")
 internal fun Paint.setRuntimeShader(runtimeShader: RuntimeShader?) {
     this.asFrameworkPaint().shader = runtimeShader?.asAndroidRuntimeShader()
 }

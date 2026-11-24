@@ -7,12 +7,12 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -43,6 +43,7 @@ internal val LocalGlassExport = compositionLocalOf<LayerBackdrop?> { null }
 fun isGlassSupported(sdkInt: Int = Build.VERSION.SDK_INT): Boolean = sdkInt >= Build.VERSION_CODES.S
 
 @Composable
+@ReadOnlyComposable
 fun isLiquidGlassActive(): Boolean = LocalLiquidGlassEnabled.current && isGlassSupported()
 
 val GlassSpring = spring<Float>(dampingRatio = 0.72f, stiffness = 320f)
@@ -64,10 +65,12 @@ private val DEFAULT_HIGHLIGHT: () -> Highlight? = { Highlight.Default }
 private val DEFAULT_SHADOW: () -> Shadow? = { Shadow.Default }
 
 @Composable
+@ReadOnlyComposable
 fun glassContentColor(): Color =
     if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) Color.Black else Color.White
 
 @Composable
+@ReadOnlyComposable
 fun glassIndicatorColor(): Color =
     if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) {
         Color.White.copy(alpha = 0.5f)
