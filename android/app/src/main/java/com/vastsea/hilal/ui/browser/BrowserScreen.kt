@@ -54,16 +54,25 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import com.vastsea.hilal.AppContainer
 import com.vastsea.hilal.R
 import com.vastsea.hilal.browser.BrowserEvent
 import com.vastsea.hilal.browser.Tab
 import com.vastsea.hilal.browser.TabState
 import com.vastsea.hilal.ui.Screen
+import com.vastsea.hilal.ui.glass.GlassSpring
 import com.vastsea.hilal.ui.glass.LocalAppBackdrop
 import com.vastsea.hilal.ui.glass.backdrop.backdrops.layerBackdrop
 import com.vastsea.hilal.ui.glass.backdrop.backdrops.rememberLayerBackdrop
+import com.vastsea.hilal.ui.glass.glassContentColor
 import com.vastsea.hilal.ui.glass.isLiquidGlassActive
+import com.vastsea.hilal.ui.glass.liquidGlass
 import com.vastsea.hilal.ui.glass.rememberBackdropPainter
 import com.vastsea.hilal.ui.settings.AddonPermissionHost
 import com.vastsea.hilal.ui.theme.LocalHaptics
@@ -126,6 +135,21 @@ fun BrowserScreen(
     val showDistancePx = with(density) { 12.dp.roundToPx() }
     val barTargetHidden = remember { booleanArrayOf(false) }
 
+    val refreshMaxPullPx = with(density) { 132.dp.toPx() }
+    val refreshTriggerPx = with(density) { 76.dp.toPx() }
+    val refreshRestingPx = with(density) { 60.dp.toPx() }
+    val refreshOffset = remember { Animatable(0f) }
+    var isPageAtTop by remember(selectedId) { mutableStateOf(true) }
+    var pullRefreshing by remember(selectedId) { mutableStateOf(false) }
+
+    LaunchedEffect(state?.isLoading, pullRefreshing) {
+        if (pullRefreshing && state?.isLoading == false) {
+            delay(180)
+            pullRefreshing = false
+            refreshOffset.animateTo(0f, GlassSpring)
+        }
+    }
+
     fun showBar() {
         barTargetHidden[0] = false
         scope.launch { barHide.animateTo(0f, motion.defaultSpatialSpec()) }
@@ -134,10 +158,12 @@ fun BrowserScreen(
     // Hide the bar while reading downward, bring it back on any upward scroll.
     DisposableEffect(selected?.session, barMaxPx) {
         val session = selected?.session
+        isPageAtTop = true
         var lastY = 0
         var travel = 0
         session?.scrollDelegate = object : GeckoSession.ScrollDelegate {
             override fun onScrollChanged(session: GeckoSession, scrollX: Int, scrollY: Int) {
+                isPageAtTop = scrollY <= 0
                 val dy = scrollY - lastY
                 lastY = scrollY
                 travel = if (dy.sign() == travel.sign()) travel + dy else dy
@@ -305,6 +331,31 @@ fun BrowserScreen(
                         toolbarVisibleHeightPx = barVisiblePx,
                         modifier = Modifier.fillMaxSize(),
                         useTextureBackend = glass,
+                        pullEnabled = state?.isBlank == false && !fullscreen && overlay == Overlay.None && !pullRefreshing,
+                        isPageAtTop = isPageAtTop,
+                        maxPullPx = refreshMaxPullPx,
+                        triggerPullPx = refreshTriggerPx,
+                        onPullOffsetChanged = { offsetPx ->
+                            scope.launch { refreshOffset.snapTo(offsetPx) }
+                        },
+                        onPullThresholdCrossed = { currentHaptics.threshold() },
+                        onPullFinished = { triggered ->
+                            if (triggered) {
+                                pullRefreshing = true
+                                selected?.session?.reload()
+                                scope.launch {
+                                    refreshOffset.animateTo(refreshRestingPx, GlassSpring)
+                                    // Safety timeout if page finishes synchronously or ignores reload
+                                    delay(1_200)
+                                    if (pullRefreshing && state?.isLoading != true) {
+                                        pullRefreshing = false
+                                        refreshOffset.animateTo(0f, GlassSpring)
+                                    }
+                                }
+                            } else {
+                                scope.launch { refreshOffset.animateTo(0f, GlassSpring) }
+                            }
+                        },
                     )
                     if (state?.isBlank == true) {
                         StartPage(
@@ -355,11 +406,26 @@ fun BrowserScreen(
             val hasGlassRequest = requests.any {
                 it.tabId == selectedId && it is com.vastsea.hilal.browser.PageRequest.ContextMenu
             }
+            val hasRefreshIndicator by remember {
+                derivedStateOf { refreshOffset.value > 0.5f || pullRefreshing }
+            }
             browserBackdrop.recordingEnabled = glass && !overviewOpaque && (
                 (!fullscreen && barVisible) ||
+                    hasRefreshIndicator ||
                     (overlay != Overlay.None && overlay != Overlay.Overview) ||
                     hasGlassRequest
                 )
+            if (hasRefreshIndicator && !overviewOpaque) {
+                PullToRefreshIndicator(
+                    offsetPx = { refreshOffset.value },
+                    triggerPx = refreshTriggerPx,
+                    isRefreshing = pullRefreshing,
+                    useGlass = glass,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .windowInsetsPadding(WindowInsets.statusBars),
+                )
+            }
             if (!fullscreen && barVisible && !overviewOpaque) {
                 AddressBar(
                     tab = state,
@@ -455,6 +521,9 @@ fun BrowserScreen(
                 onReload = { if (state?.isLoading == true) selected?.session?.stop() else selected?.session?.reload() },
                 onShare = { state?.let { shareUrl(context, it.url, it.title) } },
                 onFind = { overlay = Overlay.Find },
+                onToggleDesktop = { enabled ->
+                    selected?.let { store.setDesktopMode(it.id, enabled) }
+                },
                 onNewTab = { private ->
                     store.newTab(isPrivate = private)
                     overlay = Overlay.Editor
@@ -494,6 +563,72 @@ fun BrowserScreen(
 
             PageRequestHost(container = container, selectedTabId = selectedId)
             AddonPermissionHost(container = container)
+        }
+    }
+}
+
+@Composable
+private fun PullToRefreshIndicator(
+    offsetPx: () -> Float,
+    triggerPx: Float,
+    isRefreshing: Boolean,
+    useGlass: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val density = LocalDensity.current
+    val baseRisePx = with(density) { 48.dp.toPx() }
+    val progress = { (offsetPx() / triggerPx.coerceAtLeast(1f)).coerceIn(0f, 1.25f) }
+
+    val content: @Composable () -> Unit = {
+        val tint = if (useGlass) glassContentColor() else MaterialTheme.colorScheme.primary
+        if (isRefreshing) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(22.dp),
+                strokeWidth = 2.4.dp,
+                color = tint,
+            )
+        } else {
+            Icon(
+                imageVector = Icons.Outlined.Refresh,
+                contentDescription = stringResource(R.string.reload),
+                tint = tint,
+                modifier = Modifier
+                    .size(22.dp)
+                    .graphicsLayer {
+                        rotationZ = progress() * 240f
+                    },
+            )
+        }
+    }
+
+    val indicatorModifier = modifier
+        .offset { IntOffset(0, (offsetPx() - baseRisePx).roundToInt()) }
+        .size(44.dp)
+        .graphicsLayer {
+            val p = progress()
+            val scale = if (isRefreshing) 1f else (0.55f + 0.45f * p.coerceAtMost(1f)) + (p - 1f).coerceAtLeast(0f) * 0.25f
+            scaleX = scale
+            scaleY = scale
+            alpha = if (isRefreshing) 1f else (p * 1.4f).coerceIn(0f, 1f)
+        }
+
+    if (useGlass) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = indicatorModifier.liquidGlass(CircleShape),
+        ) {
+            content()
+        }
+    } else {
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shadowElevation = 4.dp,
+            modifier = indicatorModifier,
+        ) {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                content()
+            }
         }
     }
 }

@@ -25,6 +25,7 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.ContentPaste
+import androidx.compose.material.icons.outlined.DesktopWindows
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Extension
@@ -42,6 +43,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -79,6 +81,7 @@ fun PageMenu(
     onReload: () -> Unit,
     onShare: () -> Unit,
     onFind: () -> Unit,
+    onToggleDesktop: (Boolean) -> Unit,
     onNewTab: (isPrivate: Boolean) -> Unit,
     onNavigate: (Screen) -> Unit,
     onDismiss: () -> Unit,
@@ -169,6 +172,15 @@ fun PageMenu(
             }
             Spacer(Modifier.height(12.dp))
             if (url != null) MenuRow(Icons.Outlined.FindInPage, R.string.find_in_page) { closeThen(onFind) }
+            if (state != null) {
+                MenuToggleRow(
+                    icon = Icons.Outlined.DesktopWindows,
+                    label = R.string.desktop_site,
+                    checked = state.desktopMode,
+                ) { next ->
+                    closeThen { onToggleDesktop(next) }
+                }
+            }
             MenuRow(Icons.Outlined.Tab, R.string.new_tab) { closeThen { onNewTab(false) } }
             MenuRow(Icons.Outlined.VisibilityOff, R.string.new_private_tab) { closeThen { onNewTab(true) } }
             MenuRow(Icons.Outlined.History, R.string.history) { closeThen { onNavigate(Screen.History) } }
@@ -237,6 +249,38 @@ fun MenuRow(icon: ImageVector, label: Int, onClick: () -> Unit) {
         Icon(icon, contentDescription = null, tint = iconTint)
         Spacer(Modifier.width(20.dp))
         Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+@Composable
+private fun MenuToggleRow(
+    icon: ImageVector,
+    label: Int,
+    checked: Boolean,
+    onToggle: (Boolean) -> Unit,
+) {
+    val iconTint = if (isLiquidGlassActive()) {
+        LocalContentColor.current.copy(alpha = 0.78f)
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .clickable { onToggle(!checked) }
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+    ) {
+        Icon(icon, contentDescription = null, tint = iconTint)
+        Spacer(Modifier.width(20.dp))
+        Text(
+            stringResource(label),
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.weight(1f),
+        )
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 

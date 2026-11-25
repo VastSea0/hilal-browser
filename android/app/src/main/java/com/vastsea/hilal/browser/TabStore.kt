@@ -110,6 +110,7 @@ class TabStore(
                     id = entry.id,
                     url = entry.url,
                     title = entry.title,
+                    desktopMode = entry.desktopMode,
                     workspaceId = entry.workspaceId.takeIf { workspace(it) != null } ?: Workspace.DEFAULT_ID,
                     lastAccessed = entry.lastAccessed,
                 ),
@@ -297,6 +298,22 @@ class TabStore(
         tab.session.loadUri(url)
     }
 
+    fun setDesktopMode(id: String, enabled: Boolean) {
+        val tab = tab(id) ?: return
+        if (tab.current.desktopMode == enabled) return
+        tab.update { it.copy(desktopMode = enabled) }
+        tab.session.settings.userAgentMode =
+            if (enabled) GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
+            else GeckoSessionSettings.USER_AGENT_MODE_MOBILE
+        tab.session.settings.viewportMode =
+            if (enabled) GeckoSessionSettings.VIEWPORT_MODE_DESKTOP
+            else GeckoSessionSettings.VIEWPORT_MODE_MOBILE
+        if (!tab.current.isBlank && tab.session.isOpen) {
+            tab.session.reload(GeckoSession.LOAD_FLAGS_BYPASS_CACHE)
+        }
+        schedulePersist()
+    }
+
     fun move(from: Int, to: Int) {
         _tabs.update { list ->
             if (from !in list.indices || to !in list.indices) list
@@ -372,17 +389,29 @@ class TabStore(
     }
 
     private fun createTab(id: String, isPrivate: Boolean, initial: TabState): Tab {
-        val tab = Tab(id, newSession(isPrivate, initial.workspaceId), initial.copy(isPrivate = isPrivate))
+        val tab = Tab(
+            id = id,
+            session = newSession(isPrivate, initial.workspaceId, initial.desktopMode),
+            initial = initial.copy(isPrivate = isPrivate),
+        )
         attachDelegates(tab)
         return tab
     }
 
-    private fun newSession(isPrivate: Boolean, workspaceId: String) = GeckoSession(
+    private fun newSession(isPrivate: Boolean, workspaceId: String, desktopMode: Boolean = false) = GeckoSession(
         GeckoSessionSettings.Builder()
             .usePrivateMode(isPrivate)
             .contextId(if (isPrivate) null else workspace(workspaceId)?.contextId)
             .useTrackingProtection(true)
             .suspendMediaWhenInactive(false)
+            .userAgentMode(
+                if (desktopMode) GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
+                else GeckoSessionSettings.USER_AGENT_MODE_MOBILE,
+            )
+            .viewportMode(
+                if (desktopMode) GeckoSessionSettings.VIEWPORT_MODE_DESKTOP
+                else GeckoSessionSettings.VIEWPORT_MODE_MOBILE,
+            )
             .build()
     )
 
@@ -520,7 +549,7 @@ class TabStore(
 
     private fun rebuild(tab: Tab) {
         tab.session.close()
-        tab.session = newSession(tab.current.isPrivate, tab.current.workspaceId)
+        tab.session = newSession(tab.current.isPrivate, tab.current.workspaceId, tab.current.desktopMode)
         attachDelegates(tab)
         tab.update { it.copy(isLoading = false, progress = 0) }
         if (tab.sessionState == null) tab.pendingUrl = tab.current.url
@@ -661,7 +690,15 @@ class TabStore(
         return SavedState(
             selectedId = _selectedId.value?.takeIf { id -> persistent.any { it.id == id } },
             tabs = persistent.map {
-                SavedTab(it.id, it.current.url, it.current.title, it.sessionState, it.current.workspaceId, it.current.lastAccessed)
+                SavedTab(
+                    id = it.id,
+                    url = it.current.url,
+                    title = it.current.title,
+                    sessionState = it.sessionState,
+                    workspaceId = it.current.workspaceId,
+                    lastAccessed = it.current.lastAccessed,
+                    desktopMode = it.current.desktopMode,
+                )
             },
             workspaces = _workspaces.value,
             activeWorkspaceId = _activeWorkspaceId.value,
@@ -692,6 +729,7 @@ class TabStore(
                         put("state", tab.sessionState)
                         put("workspace", tab.workspaceId)
                         put("lastAccessed", tab.lastAccessed)
+                        put("desktop", tab.desktopMode)
                     })
                 }
             })
@@ -730,6 +768,7 @@ class TabStore(
                     sessionState = o.optString("state").takeIf { it.isNotEmpty() && it != "null" },
                     workspaceId = o.optString("workspace").ifEmpty { Workspace.DEFAULT_ID },
                     lastAccessed = o.optLong("lastAccessed", System.currentTimeMillis()),
+                    desktopMode = o.optBoolean("desktop", false),
                 )
             },
             workspaces = workspaces,
@@ -744,6 +783,7 @@ class TabStore(
         val sessionState: String?,
         val workspaceId: String,
         val lastAccessed: Long,
+        val desktopMode: Boolean = false,
     )
 
     private data class SavedState(

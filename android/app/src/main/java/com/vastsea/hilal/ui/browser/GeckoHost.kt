@@ -1,6 +1,9 @@
 package com.vastsea.hilal.ui.browser
 
+import android.content.Context
 import android.graphics.Bitmap
+import android.view.MotionEvent
+import android.view.ViewConfiguration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
@@ -14,6 +17,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.vastsea.hilal.addons.await
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoView
+import org.mozilla.geckoview.PanZoomController
+import kotlin.math.abs
 
 /** Holds the one GeckoView of the browser screen so other components can capture and drive it. */
 @Stable
@@ -34,6 +39,160 @@ class GeckoHostState {
 @Composable
 fun rememberGeckoHostState() = remember { GeckoHostState() }
 
+internal fun rubberBandPull(rawDragPx: Float, maxPullPx: Float): Float {
+    if (rawDragPx <= 0f || maxPullPx <= 0f) return 0f
+    val damped = rawDragPx * 0.55f
+    return (maxPullPx * damped) / (maxPullPx + damped)
+}
+
+internal fun shouldAllowOverscrollPull(handledResult: Int, scrollableDirections: Int): Boolean {
+    if (handledResult == PanZoomController.INPUT_RESULT_HANDLED_CONTENT) return false
+    if ((scrollableDirections and PanZoomController.SCROLLABLE_FLAG_TOP) != 0) return false
+    return true
+}
+
+/**
+ * GeckoView subclass that detects vertical downward pulls initiated while the page is at y == 0
+ * and APZ confirms no inner scrollable container or preventDefault() handler owns the touch.
+ */
+private class PullToRefreshGeckoView(context: Context) : GeckoView(context) {
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
+
+    var pullEnabled: Boolean = false
+    var isPageAtTop: Boolean = true
+    var maxPullPx: Float = 1f
+    var triggerPullPx: Float = 1f
+    var onPullOffsetChanged: ((Float) -> Unit)? = null
+    var onPullThresholdCrossed: (() -> Unit)? = null
+    var onPullFinished: ((Boolean) -> Unit)? = null
+
+    private var activePointerId = MotionEvent.INVALID_POINTER_ID
+    private var downX = 0f
+    private var downY = 0f
+    private var pullStartY = 0f
+    private var currentPullPx = 0f
+    private var pulling = false
+    private var gestureRejected = false
+    private var thresholdArmed = false
+    private var apzAllowsPull: Boolean? = null
+    private var gestureSeq = 0
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                gestureSeq++
+                val seq = gestureSeq
+                activePointerId = event.getPointerId(0)
+                downX = event.x
+                downY = event.y
+                pullStartY = downY
+                currentPullPx = 0f
+                pulling = false
+                thresholdArmed = false
+                apzAllowsPull = null
+                if (!pullEnabled || !isPageAtTop || session == null || event.pointerCount > 1) {
+                    gestureRejected = true
+                    return super.onTouchEvent(event)
+                }
+                gestureRejected = false
+                onTouchEventForDetailResult(event).accept({ detail ->
+                    if (seq != gestureSeq || detail == null) return@accept
+                    val allowed = shouldAllowOverscrollPull(
+                        detail.handledResult(),
+                        detail.scrollableDirections(),
+                    )
+                    apzAllowsPull = allowed
+                    if (!allowed) {
+                        gestureRejected = true
+                        if (pulling) cancelActivePull()
+                    }
+                }, { _ -> })
+                return true
+            }
+
+            MotionEvent.ACTION_POINTER_DOWN -> {
+                gestureRejected = true
+                if (pulling) cancelActivePull()
+                return super.onTouchEvent(event)
+            }
+
+            MotionEvent.ACTION_MOVE -> {
+                if (gestureRejected || !pullEnabled) {
+                    return super.onTouchEvent(event)
+                }
+                val pointerIndex = event.findPointerIndex(activePointerId)
+                if (pointerIndex < 0) {
+                    gestureRejected = true
+                    if (pulling) cancelActivePull()
+                    return super.onTouchEvent(event)
+                }
+                val x = event.getX(pointerIndex)
+                val y = event.getY(pointerIndex)
+                if (!pulling) {
+                    val dx = x - downX
+                    val dy = y - downY
+                    if (!isPageAtTop || dy < -touchSlop || (abs(dx) > touchSlop && abs(dx) > abs(dy) * 0.8f)) {
+                        gestureRejected = true
+                        return super.onTouchEvent(event)
+                    }
+                    if (dy > touchSlop && dy > abs(dx) * 1.25f && apzAllowsPull != false) {
+                        pulling = true
+                        pullStartY = y
+                        val cancel = MotionEvent.obtain(event).apply {
+                            action = MotionEvent.ACTION_CANCEL
+                            setLocation(x, y)
+                        }
+                        super.onTouchEvent(cancel)
+                        cancel.recycle()
+                        updatePull(0f)
+                        return true
+                    }
+                    return super.onTouchEvent(event)
+                }
+
+                val raw = (y - pullStartY).coerceAtLeast(0f)
+                updatePull(rubberBandPull(raw, maxPullPx))
+                return true
+            }
+
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                activePointerId = MotionEvent.INVALID_POINTER_ID
+                if (pulling) {
+                    val triggered = event.actionMasked == MotionEvent.ACTION_UP &&
+                        apzAllowsPull != false &&
+                        currentPullPx >= triggerPullPx
+                    pulling = false
+                    thresholdArmed = false
+                    currentPullPx = 0f
+                    onPullFinished?.invoke(triggered)
+                    return true
+                }
+                return super.onTouchEvent(event)
+            }
+        }
+        return super.onTouchEvent(event)
+    }
+
+    private fun updatePull(offsetPx: Float) {
+        currentPullPx = offsetPx
+        onPullOffsetChanged?.invoke(offsetPx)
+        val crossed = offsetPx >= triggerPullPx
+        if (crossed && !thresholdArmed) {
+            thresholdArmed = true
+            onPullThresholdCrossed?.invoke()
+        } else if (!crossed && thresholdArmed) {
+            thresholdArmed = false
+        }
+    }
+
+    private fun cancelActivePull() {
+        pulling = false
+        thresholdArmed = false
+        currentPullPx = 0f
+        onPullFinished?.invoke(false)
+    }
+}
+
 /**
  * Shows [session] in a GeckoView. The bottom bar floats over the page, so Gecko is told how
  * tall it is ([toolbarMaxHeightPx]) and how much of it currently covers the page
@@ -47,10 +206,17 @@ fun GeckoHost(
     toolbarVisibleHeightPx: () -> Int,
     modifier: Modifier = Modifier,
     useTextureBackend: Boolean = false,
+    pullEnabled: Boolean = false,
+    isPageAtTop: Boolean = true,
+    maxPullPx: Float = 0f,
+    triggerPullPx: Float = 0f,
+    onPullOffsetChanged: ((Float) -> Unit)? = null,
+    onPullThresholdCrossed: (() -> Unit)? = null,
+    onPullFinished: ((Boolean) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val view = remember {
-        GeckoView(context).apply {
+        PullToRefreshGeckoView(context).apply {
             if (useTextureBackend) {
                 setViewBackend(GeckoView.BACKEND_TEXTURE_VIEW)
             }
@@ -83,6 +249,13 @@ fun GeckoHost(
                 v.setViewBackend(desiredBackend)
                 v.coverUntilFirstPaint(android.graphics.Color.TRANSPARENT)
             }
+            v.pullEnabled = pullEnabled
+            v.isPageAtTop = isPageAtTop
+            v.maxPullPx = maxPullPx
+            v.triggerPullPx = triggerPullPx
+            v.onPullOffsetChanged = onPullOffsetChanged
+            v.onPullThresholdCrossed = onPullThresholdCrossed
+            v.onPullFinished = onPullFinished
             v.setTag(R_TAG_WANTED, session)
             attachWhenOpen(v, session)
             v.setDynamicToolbarMaxHeight(toolbarMaxHeightPx)
