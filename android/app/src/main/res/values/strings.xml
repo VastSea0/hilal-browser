@@ -132,6 +132,9 @@
 
     <!-- Settings -->
     <string name="settings_general">General</string>
+    <string name="settings_default_browser">Default browser</string>
+    <string name="settings_default_browser_active">Hilal is your default browser</string>
+    <string name="settings_default_browser_inactive">Open links from other apps in Hilal</string>
     <string name="settings_search_engine">Search engine</string>
     <string name="settings_search_suggestions">Search suggestions</string>
     <string name="settings_search_suggestions_summary">Send what you type to your search engine to get suggestions</string>
@@ -153,6 +156,14 @@
     <string name="settings_telemetry">Anonymous usage statistics</string>
     <string name="settings_telemetry_summary">Once a day, send the app version, Android version, language, search engine and a rough tab count with a random ID. No browsing data is sent.</string>
     <string name="settings_clear_data">Clear browsing data</string>
+    <string name="settings_clear_data_summary">History, cookies, site data and cached files</string>
+    <string name="clear_data_history">Browsing history</string>
+    <string name="clear_data_cookies">Cookies and site data</string>
+    <string name="clear_data_cache">Cached images and files</string>
+    <string name="clear_data_permissions">Site permissions</string>
+    <string name="clear_data_downloads">Completed downloads list</string>
+    <string name="clear_data_confirm">Clear data</string>
+    <string name="clear_data_done">Browsing data cleared</string>
     <string name="settings_about">About</string>
     <string name="settings_version">Version %1$s</string>
     <string name="settings_source">Source code</string>

@@ -1,16 +1,29 @@
 package com.vastsea.hilal.ui.settings
 
+import android.app.role.RoleManager
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.SystemClock
+import android.provider.Settings as SystemSettings
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
@@ -21,19 +34,26 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.vastsea.hilal.AppContainer
 import com.vastsea.hilal.BuildConfig
 import com.vastsea.hilal.R
+import com.vastsea.hilal.addons.await
 import com.vastsea.hilal.data.ThemeMode
 import com.vastsea.hilal.data.UiStyle
 import com.vastsea.hilal.search.SearchEngines
@@ -42,6 +62,10 @@ import com.vastsea.hilal.ui.glass.GlassSegmentedControl
 import com.vastsea.hilal.ui.glass.isGlassSupported
 import com.vastsea.hilal.ui.glass.isLiquidGlassActive
 import com.vastsea.hilal.ui.library.LibraryScaffold
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.mozilla.geckoview.StorageController
 
 private const val SOURCE_URL = "https://github.com/vastsea0/hilal-browser"
 
@@ -54,7 +78,30 @@ fun SettingsScreen(
 ) {
     val repo = container.settings
     val settings by repo.settings.collectAsState()
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     var pickEngine by remember { mutableStateOf(false) }
+    var showClearData by remember { mutableStateOf(false) }
+    var isDefaultBrowser by remember { mutableStateOf(checkIsDefaultBrowser(context)) }
+    var roleRequestStartedAt by remember { mutableLongStateOf(0L) }
+
+    val roleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        val nowDefault = checkIsDefaultBrowser(context)
+        isDefaultBrowser = nowDefault
+        if (!nowDefault && SystemClock.elapsedRealtime() - roleRequestStartedAt < 250L) {
+            openDefaultAppsSettings(context)
+        }
+    }
+
+    DisposableEffect(lifecycleOwner, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                isDefaultBrowser = checkIsDefaultBrowser(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     LibraryScaffold(title = stringResource(R.string.settings), onBack = onBack) { padding ->
         LazyColumn(
@@ -63,11 +110,32 @@ fun SettingsScreen(
         ) {
             section(R.string.settings_general)
             item {
-                Item(shapes = ListItemDefaults.segmentedShapes(0, 2), title = stringResource(R.string.settings_search_engine), summary = settings.searchEngine, onClick = { pickEngine = true })
+                Item(
+                    shapes = ListItemDefaults.segmentedShapes(0, 3),
+                    title = stringResource(R.string.settings_default_browser),
+                    summary = stringResource(
+                        if (isDefaultBrowser) R.string.settings_default_browser_active
+                        else R.string.settings_default_browser_inactive,
+                    ),
+                    onClick = {
+                        if (!isDefaultBrowser && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                            val roleManager = context.getSystemService(RoleManager::class.java)
+                            if (roleManager != null && roleManager.isRoleAvailable(RoleManager.ROLE_BROWSER)) {
+                                roleRequestStartedAt = SystemClock.elapsedRealtime()
+                                roleLauncher.launch(roleManager.createRequestRoleIntent(RoleManager.ROLE_BROWSER))
+                                return@Item
+                            }
+                        }
+                        openDefaultAppsSettings(context)
+                    },
+                )
+            }
+            item {
+                Item(shapes = ListItemDefaults.segmentedShapes(1, 3), title = stringResource(R.string.settings_search_engine), summary = settings.searchEngine, onClick = { pickEngine = true })
             }
             item {
                 SwitchItem(
-                    shapes = ListItemDefaults.segmentedShapes(1, 2),
+                    shapes = ListItemDefaults.segmentedShapes(2, 3),
                     title = stringResource(R.string.settings_search_suggestions),
                     summary = stringResource(R.string.settings_search_suggestions_summary),
                     checked = settings.searchSuggestions,
@@ -194,7 +262,7 @@ fun SettingsScreen(
             section(R.string.settings_privacy)
             item {
                 SwitchItem(
-                    shapes = ListItemDefaults.segmentedShapes(0, 2),
+                    shapes = ListItemDefaults.segmentedShapes(0, 3),
                     title = stringResource(R.string.settings_telemetry),
                     summary = stringResource(R.string.settings_telemetry_summary),
                     checked = settings.telemetry,
@@ -203,11 +271,19 @@ fun SettingsScreen(
             }
             item {
                 SwitchItem(
-                    shapes = ListItemDefaults.segmentedShapes(1, 2),
+                    shapes = ListItemDefaults.segmentedShapes(1, 3),
                     title = stringResource(R.string.settings_live_updates),
                     summary = stringResource(R.string.settings_live_updates_summary),
                     checked = settings.liveUpdates,
                     onChange = { value -> repo.update { it.copy(liveUpdates = value) } },
+                )
+            }
+            item {
+                Item(
+                    shapes = ListItemDefaults.segmentedShapes(2, 3),
+                    title = stringResource(R.string.settings_clear_data),
+                    summary = stringResource(R.string.settings_clear_data_summary),
+                    onClick = { showClearData = true },
                 )
             }
 
@@ -260,6 +336,166 @@ fun SettingsScreen(
             },
             confirmButton = { TextButton(onClick = { pickEngine = false }) { Text(stringResource(R.string.cancel)) } },
         )
+    }
+
+    if (showClearData) {
+        ClearBrowsingDataDialog(
+            onConfirm = { options ->
+                showClearData = false
+                val appContext = context.applicationContext
+                container.appScope.launch {
+                    if (options.history) {
+                        withContext(Dispatchers.IO) { container.database.history().deleteSince(0) }
+                    }
+                    if (options.downloads) {
+                        withContext(Dispatchers.IO) { container.database.downloads().clearCompleted() }
+                    }
+                    val flags = buildGeckoClearFlags(options)
+                    if (flags != 0L) {
+                        runCatching { container.runtime.storageController.clearData(flags).await() }
+                    }
+                    if (options.cookiesAndSiteData) {
+                        container.tabs.workspaces.value.forEach { workspace ->
+                            workspace.contextId?.let { ctxId ->
+                                runCatching { container.runtime.storageController.clearDataForSessionContext(ctxId) }
+                            }
+                        }
+                    }
+                    Toast.makeText(appContext, R.string.clear_data_done, Toast.LENGTH_SHORT).show()
+                }
+            },
+            onDismiss = { showClearData = false },
+        )
+    }
+}
+
+internal data class ClearBrowsingDataOptions(
+    val history: Boolean = true,
+    val cookiesAndSiteData: Boolean = true,
+    val cachedFiles: Boolean = true,
+    val sitePermissions: Boolean = false,
+    val downloads: Boolean = false,
+) {
+    val hasAnySelection: Boolean
+        get() = history || cookiesAndSiteData || cachedFiles || sitePermissions || downloads
+}
+
+internal fun buildGeckoClearFlags(options: ClearBrowsingDataOptions): Long {
+    var flags = 0L
+    if (options.cookiesAndSiteData) {
+        flags = flags or
+            StorageController.ClearFlags.COOKIES or
+            StorageController.ClearFlags.DOM_STORAGES or
+            StorageController.ClearFlags.AUTH_SESSIONS
+    }
+    if (options.cachedFiles) {
+        flags = flags or StorageController.ClearFlags.ALL_CACHES
+    }
+    if (options.sitePermissions) {
+        flags = flags or StorageController.ClearFlags.PERMISSIONS or StorageController.ClearFlags.SITE_SETTINGS
+    }
+    return flags
+}
+
+@Composable
+private fun ClearBrowsingDataDialog(
+    onConfirm: (ClearBrowsingDataOptions) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var options by remember { mutableStateOf(ClearBrowsingDataOptions()) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_clear_data)) },
+        text = {
+            Column {
+                ClearOptionRow(
+                    label = stringResource(R.string.clear_data_history),
+                    checked = options.history,
+                    onCheckedChange = { options = options.copy(history = it) },
+                )
+                ClearOptionRow(
+                    label = stringResource(R.string.clear_data_cookies),
+                    checked = options.cookiesAndSiteData,
+                    onCheckedChange = { options = options.copy(cookiesAndSiteData = it) },
+                )
+                ClearOptionRow(
+                    label = stringResource(R.string.clear_data_cache),
+                    checked = options.cachedFiles,
+                    onCheckedChange = { options = options.copy(cachedFiles = it) },
+                )
+                ClearOptionRow(
+                    label = stringResource(R.string.clear_data_permissions),
+                    checked = options.sitePermissions,
+                    onCheckedChange = { options = options.copy(sitePermissions = it) },
+                )
+                ClearOptionRow(
+                    label = stringResource(R.string.clear_data_downloads),
+                    checked = options.downloads,
+                    onCheckedChange = { options = options.copy(downloads = it) },
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = options.hasAnySelection,
+                onClick = { onConfirm(options) },
+            ) {
+                Text(stringResource(R.string.clear_data_confirm))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        },
+    )
+}
+
+@Composable
+private fun ClearOptionRow(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .toggleable(
+                value = checked,
+                role = Role.Checkbox,
+                onValueChange = onCheckedChange,
+            ),
+    ) {
+        Checkbox(checked = checked, onCheckedChange = null)
+        Text(label, modifier = Modifier.padding(start = 12.dp))
+    }
+}
+
+private fun checkIsDefaultBrowser(context: Context): Boolean {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        val roleManager = context.getSystemService(RoleManager::class.java)
+        if (roleManager != null && roleManager.isRoleAvailable(RoleManager.ROLE_BROWSER)) {
+            return roleManager.isRoleHeld(RoleManager.ROLE_BROWSER)
+        }
+    }
+    val probe = Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com"))
+    val resolved = context.packageManager.resolveActivity(probe, PackageManager.MATCH_DEFAULT_ONLY)
+    return resolved?.activityInfo?.packageName == context.packageName
+}
+
+private fun openDefaultAppsSettings(context: Context) {
+    val defaultApps = Intent(SystemSettings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    try {
+        context.startActivity(defaultApps)
+    } catch (_: Exception) {
+        val appDetails = Intent(
+            SystemSettings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            Uri.fromParts("package", context.packageName, null),
+        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { context.startActivity(appDetails) }
     }
 }
 

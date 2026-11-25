@@ -130,6 +130,9 @@
 
     <!-- Settings -->
     <string name="settings_general">Genel</string>
+    <string name="settings_default_browser">Varsayılan tarayıcı</string>
+    <string name="settings_default_browser_active">Hilal varsayılan tarayıcınız</string>
+    <string name="settings_default_browser_inactive">Diğer uygulamalardaki bağlantıları Hilal ile açın</string>
     <string name="settings_search_engine">Arama motoru</string>
     <string name="settings_search_suggestions">Arama önerileri</string>
     <string name="settings_search_suggestions_summary">Öneri almak için yazdıklarınızı arama motorunuza gönderin</string>
@@ -151,6 +154,14 @@
     <string name="settings_telemetry">Anonim kullanım istatistikleri</string>
     <string name="settings_telemetry_summary">Günde bir kez, rastgele bir kimlikle birlikte uygulama sürümünü, Android sürümünü, dili, arama motorunu ve yaklaşık sekme sayısını gönderir. Tarama verisi gönderilmez.</string>
     <string name="settings_clear_data">Tarama verilerini temizle</string>
+    <string name="settings_clear_data_summary">Geçmiş, çerezler, site verileri ve önbellek dosyaları</string>
+    <string name="clear_data_history">Tarama geçmişi</string>
+    <string name="clear_data_cookies">Çerezler ve site verileri</string>
+    <string name="clear_data_cache">Önbelleğe alınan görseller ve dosyalar</string>
+    <string name="clear_data_permissions">Site izinleri</string>
+    <string name="clear_data_downloads">Tamamlanan indirilenler listesi</string>
+    <string name="clear_data_confirm">Verileri temizle</string>
+    <string name="clear_data_done">Tarama verileri temizlendi</string>
     <string name="settings_about">Hakkında</string>
     <string name="settings_version">Sürüm %1$s</string>
     <string name="settings_source">Kaynak kodu</string>

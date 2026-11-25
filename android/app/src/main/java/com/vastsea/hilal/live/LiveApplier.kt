@@ -93,10 +93,10 @@ class LiveApplier(
     private fun JSONArray?.objects(): List<JSONObject> =
         if (this == null) emptyList() else (0 until length()).mapNotNull { optJSONObject(it) }
 
-    private companion object {
-        const val TAG = "HilalLive"
-        const val EXTENSION_ID = "live@hilal.vastsea.com"
-        const val EXTENSION_URL = "resource://android/assets/extensions/hilal-live/"
-        const val NATIVE_APP = "hilal"
+    companion object {
+        private const val TAG = "HilalLive"
+        internal const val EXTENSION_ID = "live@hilal.vastsea.com"
+        private const val EXTENSION_URL = "resource://android/assets/extensions/hilal-live/"
+        private const val NATIVE_APP = "hilal"
     }
 }

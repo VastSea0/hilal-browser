@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.util.Log
 import androidx.compose.runtime.Immutable
+import com.vastsea.hilal.live.LiveApplier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -123,12 +124,14 @@ class AddonController(
     }
 
     fun setEnabled(addon: Addon, enabled: Boolean) {
+        if (isInternalAddonId(addon.id)) return
         val result = if (enabled) controller.enable(addon.extension, WebExtensionController.EnableSource.USER)
         else controller.disable(addon.extension, WebExtensionController.EnableSource.USER)
         scope.launch { runCatching { result.await() }; refresh() }
     }
 
     fun uninstall(addon: Addon) {
+        if (isInternalAddonId(addon.id)) return
         scope.launch { runCatching { controller.uninstall(addon.extension).await() }; refresh() }
     }
 
@@ -139,19 +142,21 @@ class AddonController(
     fun refresh() {
         scope.launch {
             val list = runCatching { controller.list().await() }.getOrNull().orEmpty()
-            _addons.value = list.map { ext ->
-                val icon = runCatching { ext.metaData.icon?.getBitmap(96)?.await() }.getOrNull()
-                Addon(
-                    id = ext.id,
-                    name = ext.metaData.name?.ifBlank { null } ?: ext.id,
-                    version = ext.metaData.version,
-                    description = ext.metaData.description.orEmpty(),
-                    enabled = ext.metaData.enabled,
-                    optionsUrl = ext.metaData.optionsPageUrl,
-                    icon = icon,
-                    extension = ext,
-                )
-            }.sortedBy { it.name.lowercase() }
+            _addons.value = list
+                .filterNot { isInternalAddonId(it.id) }
+                .map { ext ->
+                    val icon = runCatching { ext.metaData.icon.getBitmap(96)?.await() }.getOrNull()
+                    Addon(
+                        id = ext.id,
+                        name = ext.metaData.name?.ifBlank { null } ?: ext.id,
+                        version = ext.metaData.version,
+                        description = ext.metaData.description.orEmpty(),
+                        enabled = ext.metaData.enabled,
+                        optionsUrl = ext.metaData.optionsPageUrl,
+                        icon = icon,
+                        extension = ext,
+                    )
+                }.sortedBy { it.name.lowercase() }
         }
     }
 
@@ -201,9 +206,11 @@ class AddonController(
         }
     }
 
-    private companion object {
-        const val TAG = "AddonController"
-        const val UBLOCK_ID = "uBlock0@raymondhill.net"
+    companion object {
+        private const val TAG = "AddonController"
+        private const val UBLOCK_ID = "uBlock0@raymondhill.net"
+
+        internal fun isInternalAddonId(id: String): Boolean = id == LiveApplier.EXTENSION_ID
     }
 }
 

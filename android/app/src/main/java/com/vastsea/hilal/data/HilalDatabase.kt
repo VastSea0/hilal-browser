@@ -136,6 +136,9 @@ interface DownloadDao {
     @Query("DELETE FROM downloads WHERE id = :id")
     suspend fun delete(id: Long)
 
+    @Query("DELETE FROM downloads WHERE status != 0")
+    suspend fun clearCompleted()
+
     /** Downloads still marked running when the app starts were cut off by the process dying. */
     @Query("UPDATE downloads SET status = 2 WHERE status = 0")
     suspend fun failInterrupted()
