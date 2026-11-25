@@ -11,6 +11,8 @@ enum class ThemeMode { System, Light, Dark }
 
 enum class UiStyle { Material, LiquidGlass }
 
+enum class PrivacyProfile { Balanced, Strict, Maximum }
+
 @Immutable
 data class Settings(
     val searchEngine: String = "DuckDuckGo",
@@ -20,6 +22,8 @@ data class Settings(
     val dynamicColor: Boolean = true,
     val darkWebsites: Boolean = false,
     val haptics: Boolean = true,
+    val privacyProfile: PrivacyProfile = PrivacyProfile.Balanced,
+    val biometricPrivateTabs: Boolean = false,
     val telemetry: Boolean = true,
     val liveUpdates: Boolean = true,
     val trackingProtectionExceptions: Set<String> = emptySet(),
@@ -45,6 +49,8 @@ class SettingsRepository(context: Context) {
             .putBoolean(KEY_DYNAMIC_COLOR, next.dynamicColor)
             .putBoolean(KEY_DARK_WEBSITES, next.darkWebsites)
             .putBoolean(KEY_HAPTICS, next.haptics)
+            .putInt(KEY_PRIVACY_PROFILE, next.privacyProfile.ordinal)
+            .putBoolean(KEY_BIOMETRIC_PRIVATE, next.biometricPrivateTabs)
             .putBoolean(KEY_TELEMETRY, next.telemetry)
             .putBoolean(KEY_LIVE_UPDATES, next.liveUpdates)
             .putStringSet(KEY_ETP_EXCEPTIONS, next.trackingProtectionExceptions)
@@ -77,6 +83,8 @@ class SettingsRepository(context: Context) {
         dynamicColor = prefs.getBoolean(KEY_DYNAMIC_COLOR, true),
         darkWebsites = prefs.getBoolean(KEY_DARK_WEBSITES, false),
         haptics = prefs.getBoolean(KEY_HAPTICS, true),
+        privacyProfile = PrivacyProfile.entries.getOrElse(prefs.getInt(KEY_PRIVACY_PROFILE, 0)) { PrivacyProfile.Balanced },
+        biometricPrivateTabs = prefs.getBoolean(KEY_BIOMETRIC_PRIVATE, false),
         telemetry = prefs.getBoolean(KEY_TELEMETRY, true),
         liveUpdates = prefs.getBoolean(KEY_LIVE_UPDATES, true),
         trackingProtectionExceptions = prefs.getStringSet(KEY_ETP_EXCEPTIONS, null)
@@ -93,6 +101,8 @@ class SettingsRepository(context: Context) {
         private const val KEY_DYNAMIC_COLOR = "dynamic_color"
         private const val KEY_DARK_WEBSITES = "dark_websites"
         private const val KEY_HAPTICS = "haptics"
+        private const val KEY_PRIVACY_PROFILE = "privacy_profile"
+        private const val KEY_BIOMETRIC_PRIVATE = "biometric_private_tabs"
         private const val KEY_TELEMETRY = "anonymous_telemetry_enabled"
         private const val KEY_LIVE_UPDATES = "live_updates"
         private const val KEY_ETP_EXCEPTIONS = "etp_exceptions"

@@ -40,9 +40,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Tab
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -105,6 +107,8 @@ fun TabOverview(
     activeWorkspaceId: String,
     showWorkspaces: Boolean,
     initialPrivate: Boolean,
+    privateTabsLocked: Boolean = false,
+    onUnlockPrivateTabs: () -> Unit = {},
     onSelect: (String) -> Unit,
     onClose: (String) -> Unit,
     onCloseAll: (isPrivate: Boolean) -> Unit,
@@ -117,8 +121,13 @@ fun TabOverview(
     onDismiss: () -> Unit,
 ) {
     var showPrivate by remember { mutableStateOf(initialPrivate) }
-    val visible = tabs.filter {
-        it.current.isPrivate == showPrivate && (showPrivate || it.current.workspaceId == activeWorkspaceId)
+    val lockedPrivateView = showPrivate && privateTabsLocked
+    val visible = if (lockedPrivateView) {
+        emptyList()
+    } else {
+        tabs.filter {
+            it.current.isPrivate == showPrivate && (showPrivate || it.current.workspaceId == activeWorkspaceId)
+        }
     }
     val workspaceCounts = tabs.filterNot { it.current.isPrivate }.groupingBy { it.current.workspaceId }.eachCount()
     val normalCount = workspaceCounts[activeWorkspaceId] ?: 0
@@ -126,6 +135,12 @@ fun TabOverview(
     val grid = rememberLazyGridState()
     // null: closed, Unit: new workspace, a Workspace: editing it.
     var editing by remember { mutableStateOf<Any?>(null) }
+
+    LaunchedEffect(showPrivate, privateTabsLocked) {
+        if (showPrivate && privateTabsLocked) {
+            onUnlockPrivateTabs()
+        }
+    }
 
     LaunchedEffect(showPrivate, activeWorkspaceId) {
         val index = visible.indexOfFirst { it.id == selectedId }
@@ -155,7 +170,13 @@ fun TabOverview(
                         accentColor = if (showPrivate) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
                         secondaryColor = if (showPrivate) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
                     )
-                    if (visible.isEmpty()) {
+                    if (lockedPrivateView) {
+                        PrivateTabsLockedPrompt(
+                            useGlass = true,
+                            onUnlock = onUnlockPrivateTabs,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    } else if (visible.isEmpty()) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Text(
                                 stringResource(if (showPrivate) R.string.no_private_tabs else R.string.new_tab),
@@ -251,14 +272,16 @@ fun TabOverview(
                     }
                 }
 
-                GlassNewTabButton(
-                    isPrivate = showPrivate,
-                    onClick = { onNewTab(showPrivate) },
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .windowInsetsPadding(WindowInsets.navigationBars)
-                        .padding(bottom = 20.dp),
-                )
+                if (!lockedPrivateView) {
+                    GlassNewTabButton(
+                        isPrivate = showPrivate,
+                        onClick = { onNewTab(showPrivate) },
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .windowInsetsPadding(WindowInsets.navigationBars)
+                            .padding(bottom = 20.dp),
+                    )
+                }
             }
         } else {
             Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxSize()) {
@@ -299,7 +322,13 @@ fun TabOverview(
                                 modifier = Modifier.padding(bottom = 4.dp),
                             )
                         }
-                        if (visible.isEmpty()) {
+                        if (lockedPrivateView) {
+                            PrivateTabsLockedPrompt(
+                                useGlass = false,
+                                onUnlock = onUnlockPrivateTabs,
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                            )
+                        } else if (visible.isEmpty()) {
                             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                                 Text(
                                     stringResource(if (showPrivate) R.string.no_private_tabs else R.string.new_tab),
@@ -335,16 +364,18 @@ fun TabOverview(
                             }
                         }
                     }
-                    MediumExtendedFloatingActionButton(
-                        text = { Text(stringResource(if (showPrivate) R.string.new_private_tab else R.string.new_tab)) },
-                        icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
-                        onClick = { onNewTab(showPrivate) },
-                        containerColor = if (showPrivate) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer,
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .windowInsetsPadding(WindowInsets.navigationBars)
-                            .padding(bottom = 20.dp),
-                    )
+                    if (!lockedPrivateView) {
+                        MediumExtendedFloatingActionButton(
+                            text = { Text(stringResource(if (showPrivate) R.string.new_private_tab else R.string.new_tab)) },
+                            icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
+                            onClick = { onNewTab(showPrivate) },
+                            containerColor = if (showPrivate) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer,
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .windowInsetsPadding(WindowInsets.navigationBars)
+                                .padding(bottom = 20.dp),
+                        )
+                    }
                 }
             }
         }
@@ -608,5 +639,44 @@ fun TabPlaceholder(tab: TabState?) {
             )
         }
         Spacer(Modifier.width(0.dp))
+    }
+}
+
+@Composable
+internal fun PrivateTabsLockedPrompt(
+    useGlass: Boolean,
+    onUnlock: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val fgColor = if (useGlass) glassContentColor() else MaterialTheme.colorScheme.onSurface
+    val subColor = if (useGlass) glassContentColor().copy(alpha = 0.72f) else MaterialTheme.colorScheme.onSurfaceVariant
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = modifier.padding(horizontal = 32.dp),
+    ) {
+        Icon(
+            Icons.Outlined.Lock,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.tertiary,
+            modifier = Modifier.size(44.dp),
+        )
+        Spacer(Modifier.height(16.dp))
+        Text(
+            text = stringResource(R.string.biometric_prompt_title),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = fgColor,
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = stringResource(R.string.biometric_locked_body),
+            style = MaterialTheme.typography.bodyMedium,
+            color = subColor,
+        )
+        Spacer(Modifier.height(20.dp))
+        Button(onClick = onUnlock) {
+            Text(stringResource(R.string.biometric_unlock_action))
+        }
     }
 }

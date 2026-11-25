@@ -13,6 +13,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import com.vastsea.hilal.browser.AndroidPermissions
 import com.vastsea.hilal.data.ThemeMode
+import com.vastsea.hilal.gecko.GeckoProvider
 import com.vastsea.hilal.ui.HilalApp
 import kotlinx.coroutines.launch
 import org.mozilla.geckoview.GeckoRuntimeSettings
@@ -80,7 +81,8 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        // Pages follow the app theme unless the user asked for dark websites everywhere.
+        // Pages follow the app theme unless the user asked for dark websites everywhere,
+        // and runtime tracking/cookie/fingerprinting settings follow the selected privacy profile.
         lifecycleScope.launch {
             container.settings.settings.collect { settings ->
                 container.runtime.settings.setPreferredColorScheme(
@@ -90,6 +92,7 @@ class MainActivity : ComponentActivity() {
                         else -> GeckoRuntimeSettings.COLOR_SCHEME_SYSTEM
                     }
                 )
+                GeckoProvider.applyPrivacyProfile(container.runtime.settings, settings.privacyProfile)
             }
         }
 
@@ -111,6 +114,9 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         container.tabs.persistNow()
+        if (container.settings.current.biometricPrivateTabs) {
+            container.setPrivateTabsUnlocked(false)
+        }
     }
 
     override fun onDestroy() {

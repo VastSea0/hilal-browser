@@ -54,9 +54,11 @@ import com.vastsea.hilal.AppContainer
 import com.vastsea.hilal.BuildConfig
 import com.vastsea.hilal.R
 import com.vastsea.hilal.addons.await
+import com.vastsea.hilal.data.PrivacyProfile
 import com.vastsea.hilal.data.ThemeMode
 import com.vastsea.hilal.data.UiStyle
 import com.vastsea.hilal.search.SearchEngines
+import com.vastsea.hilal.security.DeviceAuth
 import com.vastsea.hilal.ui.Screen
 import com.vastsea.hilal.ui.glass.GlassSegmentedControl
 import com.vastsea.hilal.ui.glass.isGlassSupported
@@ -91,6 +93,15 @@ fun SettingsScreen(
         if (!nowDefault && SystemClock.elapsedRealtime() - roleRequestStartedAt < 250L) {
             openDefaultAppsSettings(context)
         }
+    }
+
+    var pendingBiometricDisable by remember { mutableStateOf(false) }
+    val legacyCredentialLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+        if (pendingBiometricDisable && res.resultCode == android.app.Activity.RESULT_OK) {
+            repo.update { it.copy(biometricPrivateTabs = false) }
+            container.setPrivateTabsUnlocked(false)
+        }
+        pendingBiometricDisable = false
     }
 
     DisposableEffect(lifecycleOwner, context) {
@@ -261,8 +272,99 @@ fun SettingsScreen(
 
             section(R.string.settings_privacy)
             item {
+                val profileLabels = listOf(
+                    stringResource(R.string.privacy_profile_balanced),
+                    stringResource(R.string.privacy_profile_strict),
+                    stringResource(R.string.privacy_profile_maximum),
+                )
+                val profileSummary = when (settings.privacyProfile) {
+                    PrivacyProfile.Balanced -> stringResource(R.string.privacy_profile_balanced_desc)
+                    PrivacyProfile.Strict -> stringResource(R.string.privacy_profile_strict_desc)
+                    PrivacyProfile.Maximum -> stringResource(R.string.privacy_profile_maximum_desc)
+                }
+                val glass = isLiquidGlassActive()
+                SegmentedListItem(
+                    onClick = {},
+                    shapes = ListItemDefaults.segmentedShapes(0, 5),
+                    supportingContent = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+                            if (glass) {
+                                GlassSegmentedControl(
+                                    items = profileLabels,
+                                    selectedIndex = settings.privacyProfile.ordinal,
+                                    onSelect = { idx -> repo.update { it.copy(privacyProfile = PrivacyProfile.entries[idx]) } },
+                                    useLightweightBar = true,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            } else {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    PrivacyProfile.entries.forEachIndexed { index, profile ->
+                                        ToggleButton(
+                                            checked = settings.privacyProfile == profile,
+                                            onCheckedChange = { repo.update { it.copy(privacyProfile = profile) } },
+                                            shapes = when (index) {
+                                                0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                                                PrivacyProfile.entries.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                                                else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                                            },
+                                            modifier = Modifier.weight(1f),
+                                        ) {
+                                            Text(profileLabels[index])
+                                        }
+                                    }
+                                }
+                            }
+                            Text(profileSummary, style = MaterialTheme.typography.bodySmall)
+                        }
+                    },
+                ) { Text(stringResource(R.string.settings_privacy_profile)) }
+            }
+            item {
+                val authTitle = stringResource(R.string.biometric_prompt_title)
+                val authSubtitle = stringResource(R.string.biometric_prompt_subtitle)
+                val cancelText = stringResource(R.string.cancel)
                 SwitchItem(
-                    shapes = ListItemDefaults.segmentedShapes(0, 3),
+                    shapes = ListItemDefaults.segmentedShapes(1, 5),
+                    title = stringResource(R.string.settings_biometric_private),
+                    summary = stringResource(R.string.settings_biometric_private_summary),
+                    checked = settings.biometricPrivateTabs,
+                    onChange = { enable ->
+                        if (enable) {
+                            if (!DeviceAuth.isDeviceSecure(context)) {
+                                Toast.makeText(context, R.string.biometric_setup_required, Toast.LENGTH_SHORT).show()
+                            } else {
+                                container.setPrivateTabsUnlocked(true)
+                                repo.update { it.copy(biometricPrivateTabs = true) }
+                            }
+                        } else if (container.privateTabsUnlocked.value || !DeviceAuth.isDeviceSecure(context)) {
+                            repo.update { it.copy(biometricPrivateTabs = false) }
+                        } else {
+                            DeviceAuth.authenticate(
+                                context = context,
+                                title = authTitle,
+                                subtitle = authSubtitle,
+                                cancelLabel = cancelText,
+                                onResult = { ok ->
+                                    if (ok) {
+                                        repo.update { it.copy(biometricPrivateTabs = false) }
+                                        container.setPrivateTabsUnlocked(false)
+                                    }
+                                },
+                                onLegacyIntentRequired = { intent ->
+                                    pendingBiometricDisable = true
+                                    legacyCredentialLauncher.launch(intent)
+                                },
+                            )
+                        }
+                    },
+                )
+            }
+            item {
+                SwitchItem(
+                    shapes = ListItemDefaults.segmentedShapes(2, 5),
                     title = stringResource(R.string.settings_telemetry),
                     summary = stringResource(R.string.settings_telemetry_summary),
                     checked = settings.telemetry,
@@ -271,7 +373,7 @@ fun SettingsScreen(
             }
             item {
                 SwitchItem(
-                    shapes = ListItemDefaults.segmentedShapes(1, 3),
+                    shapes = ListItemDefaults.segmentedShapes(3, 5),
                     title = stringResource(R.string.settings_live_updates),
                     summary = stringResource(R.string.settings_live_updates_summary),
                     checked = settings.liveUpdates,
@@ -280,7 +382,7 @@ fun SettingsScreen(
             }
             item {
                 Item(
-                    shapes = ListItemDefaults.segmentedShapes(2, 3),
+                    shapes = ListItemDefaults.segmentedShapes(4, 5),
                     title = stringResource(R.string.settings_clear_data),
                     summary = stringResource(R.string.settings_clear_data_summary),
                     onClick = { showClearData = true },

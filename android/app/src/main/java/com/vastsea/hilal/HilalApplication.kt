@@ -15,6 +15,9 @@ import com.vastsea.hilal.telemetry.Telemetry
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.mozilla.geckoview.GeckoRuntime
 
@@ -34,7 +37,13 @@ class AppContainer(val app: Application) {
     val settings = SettingsRepository(app)
     val newTab = NewTabRepository(app)
     val database = HilalDatabase.create(app)
-    val runtime: GeckoRuntime by lazy { GeckoProvider.create(app) }
+    val runtime: GeckoRuntime by lazy { GeckoProvider.create(app, settings.current.privacyProfile) }
+    private val _privateTabsUnlocked = MutableStateFlow(false)
+    val privateTabsUnlocked: StateFlow<Boolean> = _privateTabsUnlocked.asStateFlow()
+
+    fun setPrivateTabsUnlocked(unlocked: Boolean) {
+        _privateTabsUnlocked.value = unlocked
+    }
     val downloads by lazy { DownloadController(app, database.downloads()) }
     val tabs: TabStore by lazy {
         TabStore(

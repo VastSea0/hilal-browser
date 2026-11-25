@@ -1,9 +1,12 @@
 package com.vastsea.hilal.ui.browser
 
+import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.MutableTransitionState
@@ -65,7 +68,9 @@ import com.vastsea.hilal.R
 import com.vastsea.hilal.browser.BrowserEvent
 import com.vastsea.hilal.browser.Tab
 import com.vastsea.hilal.browser.TabState
+import com.vastsea.hilal.security.DeviceAuth
 import com.vastsea.hilal.ui.Screen
+import com.vastsea.hilal.ui.glass.GlassAmbientCanvas
 import com.vastsea.hilal.ui.glass.GlassSpring
 import com.vastsea.hilal.ui.glass.LocalAppBackdrop
 import com.vastsea.hilal.ui.glass.backdrop.backdrops.layerBackdrop
@@ -110,9 +115,11 @@ fun BrowserScreen(
     val selected: Tab? = tabs.firstOrNull { it.id == selectedId }
     val state: TabState? by remember(selected) { selected?.state ?: flowOf(null) }.collectAsState(selected?.current)
     val settings by container.settings.settings.collectAsState()
+    val privateTabsUnlocked by container.privateTabsUnlocked.collectAsState()
 
     var overlay by rememberSaveable { mutableStateOf(Overlay.None) }
     var editorInitialText by remember { mutableStateOf<String?>(null) }
+    var pendingNewPrivateTabAfterUnlock by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val host = rememberGeckoHostState()
     var barPressed by remember { mutableStateOf(false) }
@@ -121,6 +128,62 @@ fun BrowserScreen(
     val browserBackdrop = rememberLayerBackdrop(onDraw = rememberBackdropPainter())
 
     val isPrivate = state?.isPrivate == true
+    val privateTabsLocked = settings.biometricPrivateTabs && !privateTabsUnlocked
+    val authTitle = stringResource(R.string.biometric_prompt_title)
+    val authSubtitle = stringResource(R.string.biometric_prompt_subtitle)
+    val cancelLabel = stringResource(R.string.cancel)
+
+    val legacyUnlockLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+        if (res.resultCode == Activity.RESULT_OK) {
+            container.setPrivateTabsUnlocked(true)
+            if (pendingNewPrivateTabAfterUnlock) {
+                pendingNewPrivateTabAfterUnlock = false
+                store.newTab(isPrivate = true)
+                overlay = Overlay.Editor
+            }
+        } else {
+            pendingNewPrivateTabAfterUnlock = false
+        }
+    }
+
+    fun requestPrivateUnlock(openNewPrivateTabOnSuccess: Boolean = false) {
+        if (!settings.biometricPrivateTabs || container.privateTabsUnlocked.value) {
+            container.setPrivateTabsUnlocked(true)
+            if (openNewPrivateTabOnSuccess) {
+                store.newTab(isPrivate = true)
+                overlay = Overlay.Editor
+            }
+            return
+        }
+        pendingNewPrivateTabAfterUnlock = openNewPrivateTabOnSuccess
+        DeviceAuth.authenticate(
+            context = context,
+            title = authTitle,
+            subtitle = authSubtitle,
+            cancelLabel = cancelLabel,
+            onResult = { ok ->
+                if (ok) {
+                    container.setPrivateTabsUnlocked(true)
+                    if (pendingNewPrivateTabAfterUnlock) {
+                        pendingNewPrivateTabAfterUnlock = false
+                        store.newTab(isPrivate = true)
+                        overlay = Overlay.Editor
+                    }
+                } else {
+                    pendingNewPrivateTabAfterUnlock = false
+                }
+            },
+            onLegacyIntentRequired = { intent ->
+                legacyUnlockLauncher.launch(intent)
+            },
+        )
+    }
+
+    LaunchedEffect(isPrivate, privateTabsLocked, overlay) {
+        if (isPrivate && privateTabsLocked && overlay == Overlay.None) {
+            requestPrivateUnlock()
+        }
+    }
     val sameModeTabs = tabs.filter { it.current.isPrivate == isPrivate && (isPrivate || it.current.workspaceId == activeWorkspaceId) }
     val fullscreen = state?.isFullscreen == true
 
@@ -379,6 +442,26 @@ fun BrowserScreen(
                             Image(bitmap, null, contentScale = ContentScale.Crop, alignment = Alignment.TopCenter, modifier = Modifier.fillMaxSize())
                         }
                     }
+                    if (isPrivate && privateTabsLocked) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            modifier = Modifier.fillMaxSize(),
+                        ) {
+                            Box(Modifier.fillMaxSize()) {
+                                if (glass) {
+                                    GlassAmbientCanvas(
+                                        accentColor = MaterialTheme.colorScheme.tertiary,
+                                        secondaryColor = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                                PrivateTabsLockedPrompt(
+                                    useGlass = glass,
+                                    onUnlock = { requestPrivateUnlock() },
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
+                        }
+                    }
                 }
 
                 // The tab sliding in next to the page during a swipe.
@@ -481,6 +564,8 @@ fun BrowserScreen(
                 activeWorkspaceId = activeWorkspaceId,
                 showWorkspaces = live.flag("workspaces", true) || workspaces.size > 1,
                 initialPrivate = isPrivate,
+                privateTabsLocked = privateTabsLocked,
+                onUnlockPrivateTabs = { requestPrivateUnlock() },
                 onSelect = { id ->
                     store.select(id)
                     overlay = Overlay.None
@@ -534,8 +619,12 @@ fun BrowserScreen(
                     selected?.let { store.setDesktopMode(it.id, enabled) }
                 },
                 onNewTab = { private ->
-                    store.newTab(isPrivate = private)
-                    overlay = Overlay.Editor
+                    if (private && privateTabsLocked) {
+                        requestPrivateUnlock(openNewPrivateTabOnSuccess = true)
+                    } else {
+                        store.newTab(isPrivate = private)
+                        overlay = Overlay.Editor
+                    }
                 },
                 onNavigate = { screen ->
                     overlay = Overlay.None
