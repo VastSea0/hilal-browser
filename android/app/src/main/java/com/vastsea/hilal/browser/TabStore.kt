@@ -6,8 +6,11 @@ import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import com.vastsea.hilal.R
+import com.vastsea.hilal.addons.await
 import com.vastsea.hilal.data.HistoryDao
+import com.vastsea.hilal.data.SettingsRepository
 import com.vastsea.hilal.downloads.DownloadController
+import com.vastsea.hilal.search.InputResolver
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -24,6 +27,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import org.mozilla.geckoview.AllowOrDeny
+import org.mozilla.geckoview.ContentBlocking
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoSession
@@ -36,9 +40,11 @@ import org.mozilla.geckoview.GeckoSession.PromptDelegate
 import org.mozilla.geckoview.GeckoSession.PromptDelegate.PromptResponse
 import org.mozilla.geckoview.GeckoSessionSettings
 import org.mozilla.geckoview.GeckoWebExecutor
+import org.mozilla.geckoview.StorageController
 import org.mozilla.geckoview.WebRequest
 import org.mozilla.geckoview.WebResponse
 import java.io.File
+import java.security.cert.X509Certificate
 import java.util.UUID
 
 sealed interface BrowserEvent {
@@ -55,6 +61,8 @@ class TabStore(
     private val scope: CoroutineScope,
     private val history: HistoryDao,
     private val downloads: DownloadController,
+    private val settings: SettingsRepository,
+    private val onSessionCreated: (GeckoSession) -> Unit = {},
     private val installAddon: (url: String) -> Unit,
 ) {
     private val _tabs = MutableStateFlow<List<Tab>>(emptyList())
@@ -153,7 +161,10 @@ class TabStore(
         val child = createTab(id, isPrivate, TabState(id = id, url = url.orEmpty(), workspaceId = workspaceId))
         insertTab(child, parentId)
         if (select) {
-            selected?.session?.setActive(false)
+            selected?.let { prev ->
+                prev.session.setActive(false)
+                if (prev.session.isOpen) runCatching { runtime.webExtensionController.setTabActive(prev.session, false) }
+            }
             _selectedId.value = id
             if (!isPrivate) _activeWorkspaceId.value = workspaceId
         }
@@ -165,9 +176,15 @@ class TabStore(
     fun select(id: String) {
         val tab = tab(id) ?: return
         val previous = selected
-        if (previous?.id != id) previous?.session?.setActive(false)
+        if (previous != null && previous.id != id) {
+            previous.session.setActive(false)
+            if (previous.session.isOpen) {
+                runCatching { runtime.webExtensionController.setTabActive(previous.session, false) }
+            }
+        }
         ensureOpen(tab)
         tab.session.setActive(true)
+        runCatching { runtime.webExtensionController.setTabActive(tab.session, true) }
         tab.update { it.copy(lastAccessed = System.currentTimeMillis()) }
         if (!tab.current.isPrivate) _activeWorkspaceId.value = tab.current.workspaceId
         _selectedId.value = id
@@ -201,6 +218,9 @@ class TabStore(
                     newTab(workspaceId = tab.current.workspaceId)
                 else -> remaining.lastOrNull()?.let { select(it.id) } ?: run { _selectedId.value = null }
             }
+        }
+        if (tab.session.isOpen) {
+            runCatching { runtime.webExtensionController.setTabActive(tab.session, false) }
         }
         tab.session.close()
         if (notify) _events.tryEmit(BrowserEvent.TabClosed(tab.current.displayTitle, tab.current.isPrivate))
@@ -314,6 +334,34 @@ class TabStore(
         schedulePersist()
     }
 
+    fun setSiteTrackingProtection(tabId: String, host: String, enabled: Boolean) {
+        settings.setTrackingProtectionForHost(host, enabled)
+        _tabs.value.forEach { openTab ->
+            val tabHost = Uri.parse(openTab.current.url).host
+            if (SettingsRepository.normalizeExceptionHost(tabHost) == SettingsRepository.normalizeExceptionHost(host)) {
+                openTab.session.settings.useTrackingProtection = enabled
+            }
+        }
+        val target = tab(tabId)
+        if (target != null && !target.current.isBlank && target.session.isOpen) {
+            target.session.reload(GeckoSession.LOAD_FLAGS_BYPASS_CACHE)
+        }
+    }
+
+    suspend fun clearSiteData(tabId: String, host: String) {
+        val cleanHost = host.removePrefix("www.").trim()
+        if (cleanHost.isEmpty()) return
+        val flags = StorageController.ClearFlags.COOKIES or
+            StorageController.ClearFlags.DOM_STORAGES or
+            StorageController.ClearFlags.AUTH_SESSIONS
+        runCatching { runtime.storageController.clearDataFromBaseDomain(cleanHost, flags).await() }
+        runCatching { runtime.storageController.clearDataFromHost(host, flags).await() }
+        val target = tab(tabId)
+        if (target != null && !target.current.isBlank && target.session.isOpen) {
+            target.session.reload(GeckoSession.LOAD_FLAGS_BYPASS_CACHE)
+        }
+    }
+
     fun move(from: Int, to: Int) {
         _tabs.update { list ->
             if (from !in list.indices || to !in list.indices) list
@@ -389,20 +437,28 @@ class TabStore(
     }
 
     private fun createTab(id: String, isPrivate: Boolean, initial: TabState): Tab {
+        val initialHost = initial.url.takeIf { it.isNotEmpty() }?.let { Uri.parse(it).host }
+        val etpEnabled = settings.isTrackingProtectionEnabledForHost(initialHost)
         val tab = Tab(
             id = id,
-            session = newSession(isPrivate, initial.workspaceId, initial.desktopMode),
+            session = newSession(isPrivate, initial.workspaceId, initial.desktopMode, etpEnabled),
             initial = initial.copy(isPrivate = isPrivate),
         )
         attachDelegates(tab)
+        onSessionCreated(tab.session)
         return tab
     }
 
-    private fun newSession(isPrivate: Boolean, workspaceId: String, desktopMode: Boolean = false) = GeckoSession(
+    private fun newSession(
+        isPrivate: Boolean,
+        workspaceId: String,
+        desktopMode: Boolean = false,
+        useTrackingProtection: Boolean = true,
+    ) = GeckoSession(
         GeckoSessionSettings.Builder()
             .usePrivateMode(isPrivate)
             .contextId(if (isPrivate) null else workspace(workspaceId)?.contextId)
-            .useTrackingProtection(true)
+            .useTrackingProtection(useTrackingProtection)
             .suspendMediaWhenInactive(false)
             .userAgentMode(
                 if (desktopMode) GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
@@ -423,6 +479,7 @@ class TabStore(
         session.historyDelegate = HistoryHandler(tab)
         session.promptDelegate = PromptHandler(tab)
         session.permissionDelegate = PermissionHandler(tab)
+        session.contentBlockingDelegate = ContentBlockingHandler(tab)
     }
 
     private fun addRequest(request: PageRequest) {
@@ -442,11 +499,20 @@ class TabStore(
             perms: MutableList<PermissionDelegate.ContentPermission>,
             hasUserGesture: Boolean,
         ) {
+            val newUrl = url ?: ""
+            val host = newUrl.takeIf { it.startsWith("http") }?.let { Uri.parse(it).host }
+            val etpEnabled = settings.isTrackingProtectionEnabledForHost(host)
+            if (session.settings.useTrackingProtection != etpEnabled) {
+                session.settings.useTrackingProtection = etpEnabled
+            }
+            if (_selectedId.value == tab.id && session.isOpen) {
+                runCatching { runtime.webExtensionController.setTabActive(session, true) }
+            }
             tab.update { state ->
-                val newUrl = url ?: ""
                 state.copy(
                     url = newUrl,
                     security = if (newUrl.startsWith("https://")) state.security else Security.None,
+                    certificateIssuer = if (newUrl.startsWith("https://")) state.certificateIssuer else null,
                 )
             }
             schedulePersist()
@@ -473,7 +539,16 @@ class TabStore(
 
     private inner class ProgressHandler(private val tab: Tab) : ProgressDelegate {
         override fun onPageStart(session: GeckoSession, url: String) =
-            tab.update { it.copy(isLoading = true, progress = 5, url = url) }
+            tab.update {
+                val sameHost = InputResolver.host(it.url) == InputResolver.host(url)
+                it.copy(
+                    isLoading = true,
+                    progress = 5,
+                    url = url,
+                    blockedTrackersCount = if (sameHost) it.blockedTrackersCount else 0,
+                    blockedTrackerHosts = if (sameHost) it.blockedTrackerHosts else emptyList(),
+                )
+            }
 
         override fun onPageStop(session: GeckoSession, success: Boolean) =
             tab.update { it.copy(isLoading = false, progress = 100) }
@@ -488,7 +563,8 @@ class TabStore(
                         info.isSecure && info.mixedModeActive == 0 -> Security.Secure
                         it.url.startsWith("http://") -> Security.Insecure
                         else -> Security.None
-                    }
+                    },
+                    certificateIssuer = extractCertificateIssuer(info.certificate),
                 )
             }
 
@@ -496,6 +572,24 @@ class TabStore(
             if (tab.current.isPrivate) return
             tab.sessionState = sessionState.toString()
             schedulePersist()
+        }
+    }
+
+    private inner class ContentBlockingHandler(private val tab: Tab) : ContentBlocking.Delegate {
+        override fun onContentBlocked(session: GeckoSession, event: ContentBlocking.BlockEvent) {
+            if (!event.isBlocking) return
+            val blockedHost = InputResolver.host(event.uri).takeIf { it.isNotBlank() }
+            tab.update { cur ->
+                val updatedHosts = if (blockedHost != null && blockedHost !in cur.blockedTrackerHosts && cur.blockedTrackerHosts.size < 25) {
+                    cur.blockedTrackerHosts + blockedHost
+                } else {
+                    cur.blockedTrackerHosts
+                }
+                cur.copy(
+                    blockedTrackersCount = cur.blockedTrackersCount + 1,
+                    blockedTrackerHosts = updatedHosts,
+                )
+            }
         }
     }
 
@@ -548,14 +642,21 @@ class TabStore(
     }
 
     private fun rebuild(tab: Tab) {
+        if (tab.session.isOpen) {
+            runCatching { runtime.webExtensionController.setTabActive(tab.session, false) }
+        }
         tab.session.close()
-        tab.session = newSession(tab.current.isPrivate, tab.current.workspaceId, tab.current.desktopMode)
+        val host = tab.current.url.takeIf { it.isNotEmpty() }?.let { Uri.parse(it).host }
+        val etpEnabled = settings.isTrackingProtectionEnabledForHost(host)
+        tab.session = newSession(tab.current.isPrivate, tab.current.workspaceId, tab.current.desktopMode, etpEnabled)
         attachDelegates(tab)
+        onSessionCreated(tab.session)
         tab.update { it.copy(isLoading = false, progress = 0) }
         if (tab.sessionState == null) tab.pendingUrl = tab.current.url
         if (_selectedId.value == tab.id) {
             ensureOpen(tab)
             tab.session.setActive(true)
+            runCatching { runtime.webExtensionController.setTabActive(tab.session, true) }
             // Re-emit the selection so the view attaches the new session.
             _selectedId.value = null
             _selectedId.value = tab.id
@@ -793,4 +894,55 @@ class TabStore(
         val activeWorkspaceId: String?,
     )
     private data class ClosedTab(val state: TabState, val sessionState: String?, val index: Int)
+}
+
+internal fun extractCertificateIssuer(certificate: X509Certificate?): String? {
+    val dn = certificate?.issuerX500Principal?.name ?: return null
+    return parseDistinguishedNameField(dn, "O")
+        ?: parseDistinguishedNameField(dn, "CN")
+}
+
+internal fun parseDistinguishedNameField(dn: String, key: String): String? {
+    val prefix = "$key="
+    var i = 0
+    while (i < dn.length) {
+        while (i < dn.length && (dn[i] == ' ' || dn[i] == ',')) i++
+        if (dn.regionMatches(i, prefix, 0, prefix.length, ignoreCase = true)) {
+            i += prefix.length
+            val sb = StringBuilder()
+            var inQuotes = false
+            while (i < dn.length) {
+                val ch = dn[i]
+                if (ch == '\\' && i + 1 < dn.length) {
+                    sb.append(dn[i + 1])
+                    i += 2
+                    continue
+                }
+                if (ch == '"') {
+                    inQuotes = !inQuotes
+                    i++
+                    continue
+                }
+                if (!inQuotes && (ch == ',' || ch == '+')) break
+                sb.append(ch)
+                i++
+            }
+            return sb.toString().trim().takeIf { it.isNotEmpty() }
+        }
+        var inQuotes = false
+        while (i < dn.length) {
+            val ch = dn[i]
+            if (ch == '\\' && i + 1 < dn.length) {
+                i += 2
+                continue
+            }
+            if (ch == '"') inQuotes = !inQuotes
+            if (!inQuotes && ch == ',') {
+                i++
+                break
+            }
+            i++
+        }
+    }
+    return null
 }

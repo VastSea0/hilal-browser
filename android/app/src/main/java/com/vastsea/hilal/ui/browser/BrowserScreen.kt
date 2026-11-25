@@ -83,7 +83,7 @@ import org.mozilla.geckoview.GeckoSession
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-private enum class Overlay { None, Editor, Overview, Menu, QuickActions, Find, CustomizeNewTab }
+private enum class Overlay { None, Editor, Overview, Menu, QuickActions, Find, CustomizeNewTab, SiteInfo }
 
 @Composable
 fun BrowserScreen(
@@ -105,6 +105,7 @@ fun BrowserScreen(
     val workspaces by store.workspaces.collectAsState()
     val activeWorkspaceId by store.activeWorkspaceId.collectAsState()
     val requests by store.requests.collectAsState()
+    val activeAddonPopup by container.addons.activePopup.collectAsState()
     val live by container.live.config.collectAsState()
     val selected: Tab? = tabs.firstOrNull { it.id == selectedId }
     val state: TabState? by remember(selected) { selected?.state ?: flowOf(null) }.collectAsState(selected?.current)
@@ -412,6 +413,7 @@ fun BrowserScreen(
             browserBackdrop.recordingEnabled = glass && !overviewOpaque && (
                 (!fullscreen && barVisible) ||
                     hasRefreshIndicator ||
+                    activeAddonPopup != null ||
                     (overlay != Overlay.None && overlay != Overlay.Overview) ||
                     hasGlassRequest
                 )
@@ -433,6 +435,11 @@ fun BrowserScreen(
                     gestures = gestures,
                     onTabsClick = { overlay = Overlay.Overview },
                     onMenuClick = { overlay = Overlay.Menu },
+                    onSiteInfoClick = if (state?.isBlank == false) {
+                        { overlay = Overlay.SiteInfo }
+                    } else {
+                        null
+                    },
                     isPressed = barPressed,
                     swipeOffset = { swipe.offset.value },
                     swipeWidth = { widthPx },
@@ -516,11 +523,13 @@ fun BrowserScreen(
             PageMenu(
                 container = container,
                 state = state,
+                session = selected?.session,
                 onBack = { selected?.session?.goBack() },
                 onForward = { selected?.session?.goForward() },
                 onReload = { if (state?.isLoading == true) selected?.session?.stop() else selected?.session?.reload() },
                 onShare = { state?.let { shareUrl(context, it.url, it.title) } },
                 onFind = { overlay = Overlay.Find },
+                onSiteInfo = { overlay = Overlay.SiteInfo },
                 onToggleDesktop = { enabled ->
                     selected?.let { store.setDesktopMode(it.id, enabled) }
                 },
@@ -561,6 +570,25 @@ fun BrowserScreen(
             )
         }
 
+        if (overlay == Overlay.SiteInfo) {
+            val currentState = state
+            if (currentState != null && !currentState.isBlank) {
+                SiteInfoSheet(
+                    container = container,
+                    state = currentState,
+                    onClearedSiteData = { hostLabel ->
+                        scope.launch {
+                            snackbar.showSnackbar(context.getString(R.string.site_cookies_cleared, hostLabel))
+                        }
+                    },
+                    onDismiss = { if (overlay == Overlay.SiteInfo) overlay = Overlay.None },
+                )
+            } else {
+                overlay = Overlay.None
+            }
+        }
+
+            ExtensionPopupHost(container = container)
             PageRequestHost(container = container, selectedTabId = selectedId)
             AddonPermissionHost(container = container)
         }

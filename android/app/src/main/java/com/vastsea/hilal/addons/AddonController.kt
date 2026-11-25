@@ -18,9 +18,11 @@ import org.mozilla.geckoview.AllowOrDeny
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoSession
+import org.mozilla.geckoview.GeckoSessionSettings
 import org.mozilla.geckoview.WebExtension
 import org.mozilla.geckoview.WebExtensionController
 import java.io.File
+import java.util.WeakHashMap
 import kotlin.coroutines.resume
 
 @Immutable
@@ -33,6 +35,25 @@ data class Addon(
     val optionsUrl: String?,
     val icon: Bitmap?,
     val extension: WebExtension,
+)
+
+@Immutable
+data class AddonActionItem(
+    val addonId: String,
+    val addonName: String,
+    val title: String,
+    val badgeText: String?,
+    val badgeBackgroundColor: Int?,
+    val badgeTextColor: Int?,
+    val enabled: Boolean,
+    val icon: Bitmap?,
+)
+
+class AddonPopup(
+    val addonId: String,
+    val addonName: String,
+    val icon: Bitmap?,
+    val session: GeckoSession,
 )
 
 /** An install or update that needs the user's consent for the listed permissions. */
@@ -58,8 +79,22 @@ class AddonController(
     private val _permissionRequest = MutableStateFlow<PermissionRequest?>(null)
     val permissionRequest: StateFlow<PermissionRequest?> = _permissionRequest.asStateFlow()
 
+    private val _activePopup = MutableStateFlow<AddonPopup?>(null)
+    val activePopup: StateFlow<AddonPopup?> = _activePopup.asStateFlow()
+
+    private val _actionRevision = MutableStateFlow(0)
+    val actionRevision: StateFlow<Int> = _actionRevision.asStateFlow()
+
     /** Opens a tab for an extension (options page, tabs.create) and returns its session. */
     var openTab: ((url: String?, select: Boolean) -> GeckoSession)? = null
+
+    /** Supplies (isPrivate, contextId) of the active tab so extension popups share its cookie jar. */
+    var activeTabContext: (() -> Pair<Boolean, String?>)? = null
+
+    private val lock = Any()
+    private val defaultActions = HashMap<String, WebExtension.Action>()
+    private val sessionActions = WeakHashMap<GeckoSession, MutableMap<String, WebExtension.Action>>()
+    private val boundSessions = WeakHashMap<GeckoSession, Boolean>()
 
     private var bundledInstall = false
 
@@ -100,25 +135,105 @@ class AddonController(
             }
         })
         controller.setAddonManagerDelegate(object : WebExtensionController.AddonManagerDelegate {
-            override fun onInstalled(extension: WebExtension) = refresh()
-            override fun onUninstalled(extension: WebExtension) = refresh()
-            override fun onEnabled(extension: WebExtension) = refresh()
-            override fun onDisabled(extension: WebExtension) = refresh()
-            override fun onReady(extension: WebExtension) = refresh()
+            override fun onInstalled(extension: WebExtension) {
+                attachDelegates(extension)
+                refresh()
+            }
+
+            override fun onUninstalled(extension: WebExtension) {
+                synchronized(lock) {
+                    defaultActions.remove(extension.id)
+                    sessionActions.values.forEach { it.remove(extension.id) }
+                }
+                bumpActionRevision()
+                refresh()
+            }
+
+            override fun onEnabled(extension: WebExtension) {
+                attachDelegates(extension)
+                refresh()
+            }
+
+            override fun onDisabled(extension: WebExtension) {
+                if (_activePopup.value?.addonId == extension.id) closePopup()
+                refresh()
+            }
+
+            override fun onReady(extension: WebExtension) {
+                attachDelegates(extension)
+                refresh()
+            }
         })
         scope.launch {
             val installed = controller.list().await().orEmpty()
-            installed.forEach(::attachTabDelegate)
+            installed.forEach(::attachDelegates)
             if (installed.none { it.id == UBLOCK_ID }) installBundledUblock()
             refresh()
         }
+    }
+
+    fun bindSession(session: GeckoSession) {
+        val extensions = synchronized(lock) {
+            boundSessions[session] = true
+            _addons.value.map { it.extension }
+        }
+        extensions.forEach { ext -> attachSessionActionDelegate(session, ext) }
+    }
+
+    fun actionsForSession(session: GeckoSession?): List<AddonActionItem> {
+        val currentAddons = _addons.value
+        if (currentAddons.isEmpty()) return emptyList()
+        return synchronized(lock) {
+            val overrides = session?.let { sessionActions[it] }
+            currentAddons.mapNotNull { addon ->
+                if (!addon.enabled) return@mapNotNull null
+                val def = defaultActions[addon.id]
+                val ovr = overrides?.get(addon.id)
+                val effective = when {
+                    ovr != null && def != null -> ovr.withDefault(def)
+                    ovr != null -> ovr
+                    else -> def
+                } ?: return@mapNotNull null
+                AddonActionItem(
+                    addonId = addon.id,
+                    addonName = addon.name,
+                    title = effective.title?.takeIf { it.isNotBlank() } ?: addon.name,
+                    badgeText = effective.badgeText?.takeIf { it.isNotBlank() },
+                    badgeBackgroundColor = effective.badgeBackgroundColor,
+                    badgeTextColor = effective.badgeTextColor,
+                    enabled = effective.enabled != false,
+                    icon = addon.icon,
+                )
+            }
+        }
+    }
+
+    fun triggerAction(addonId: String, session: GeckoSession?) {
+        val effective = synchronized(lock) {
+            val def = defaultActions[addonId]
+            val ovr = session?.let { sessionActions[it]?.get(addonId) }
+            when {
+                ovr != null && def != null -> ovr.withDefault(def)
+                ovr != null -> ovr
+                else -> def
+            }
+        } ?: return
+        if (effective.enabled != false) {
+            effective.click()
+        }
+    }
+
+    fun closePopup() {
+        val previous = _activePopup.value ?: return
+        _activePopup.value = null
+        runCatching { previous.session.close() }
     }
 
     suspend fun install(url: String): Boolean {
         val extension = runCatching { controller.install(url).await() }
             .onFailure { Log.w(TAG, "Install failed for $url", it) }
             .getOrNull() ?: return false
-        attachTabDelegate(extension)
+        attachDelegates(extension)
         refresh()
         return true
     }
@@ -142,10 +257,11 @@ class AddonController(
     fun refresh() {
         scope.launch {
             val list = runCatching { controller.list().await() }.getOrNull().orEmpty()
-            _addons.value = list
-                .filterNot { isInternalAddonId(it.id) }
+            val visible = list.filterNot { isInternalAddonId(it.id) }
+            visible.forEach(::attachDelegates)
+            _addons.value = visible
                 .map { ext ->
-                    val icon = runCatching { ext.metaData.icon.getBitmap(96)?.await() }.getOrNull()
+                    val icon = runCatching { ext.metaData.icon.getBitmap(96).await() }.getOrNull()
                     Addon(
                         id = ext.id,
                         name = ext.metaData.name?.ifBlank { null } ?: ext.id,
@@ -157,7 +273,12 @@ class AddonController(
                         extension = ext,
                     )
                 }.sortedBy { it.name.lowercase() }
+            bumpActionRevision()
         }
+    }
+
+    private fun bumpActionRevision() {
+        _actionRevision.update { it + 1 }
     }
 
     private fun ask(extension: WebExtension, permissions: Array<out String>, origins: Array<out String>, done: (Boolean) -> Unit) {
@@ -171,17 +292,112 @@ class AddonController(
         }
     }
 
-    private fun attachTabDelegate(extension: WebExtension) {
+    private fun attachDelegates(extension: WebExtension) {
+        if (isInternalAddonId(extension.id)) return
         extension.tabDelegate = object : WebExtension.TabDelegate {
             override fun onNewTab(source: WebExtension, details: WebExtension.CreateTabDetails): GeckoResult<GeckoSession>? {
                 val open = openTab ?: return null
-                return GeckoResult.fromValue(open(null, details.active != false))
+                closePopup()
+                return GeckoResult.fromValue(open(details.url, details.active != false))
             }
 
             override fun onOpenOptionsPage(source: WebExtension) {
+                closePopup()
                 source.metaData.optionsPageUrl?.let { url -> openTab?.invoke(url, true)?.loadUri(url) }
             }
         }
+        extension.setActionDelegate(object : WebExtension.ActionDelegate {
+            override fun onBrowserAction(ext: WebExtension, session: GeckoSession?, action: WebExtension.Action) {
+                recordAction(ext.id, session, action)
+            }
+
+            override fun onPageAction(ext: WebExtension, session: GeckoSession?, action: WebExtension.Action) {
+                recordAction(ext.id, session, action)
+            }
+
+            override fun onTogglePopup(ext: WebExtension, action: WebExtension.Action): GeckoResult<GeckoSession>? =
+                openPopupSession(ext)
+
+            override fun onOpenPopup(ext: WebExtension, action: WebExtension.Action): GeckoResult<GeckoSession>? =
+                openPopupSession(ext)
+        })
+        val sessions = synchronized(lock) { boundSessions.keys.toList() }
+        sessions.forEach { session -> attachSessionActionDelegate(session, extension) }
+    }
+
+    private fun attachSessionActionDelegate(session: GeckoSession, extension: WebExtension) {
+        if (isInternalAddonId(extension.id)) return
+        runCatching {
+            session.webExtensionController.setActionDelegate(extension, object : WebExtension.ActionDelegate {
+                override fun onBrowserAction(ext: WebExtension, s: GeckoSession?, action: WebExtension.Action) {
+                    recordAction(ext.id, s ?: session, action)
+                }
+
+                override fun onPageAction(ext: WebExtension, s: GeckoSession?, action: WebExtension.Action) {
+                    recordAction(ext.id, s ?: session, action)
+                }
+
+                override fun onTogglePopup(ext: WebExtension, action: WebExtension.Action): GeckoResult<GeckoSession>? =
+                    openPopupSession(ext)
+
+                override fun onOpenPopup(ext: WebExtension, action: WebExtension.Action): GeckoResult<GeckoSession>? =
+                    openPopupSession(ext)
+            })
+        }
+    }
+
+    private fun recordAction(addonId: String, session: GeckoSession?, action: WebExtension.Action) {
+        synchronized(lock) {
+            if (session == null) {
+                defaultActions[addonId] = action
+            } else {
+                val map = sessionActions.getOrPut(session) { HashMap() }
+                map[addonId] = action
+            }
+        }
+        bumpActionRevision()
+    }
+
+    private fun openPopupSession(extension: WebExtension): GeckoResult<GeckoSession> {
+        val current = _activePopup.value
+        if (current != null && current.addonId == extension.id) {
+            closePopup()
+            return GeckoResult.fromValue(null)
+        }
+        closePopup()
+        val (isPrivate, contextId) = activeTabContext?.invoke() ?: (false to null)
+        val popupSession = GeckoSession(
+            GeckoSessionSettings.Builder()
+                .usePrivateMode(isPrivate)
+                .contextId(if (isPrivate) null else contextId)
+                .build()
+        )
+        popupSession.contentDelegate = object : GeckoSession.ContentDelegate {
+            override fun onCloseRequest(session: GeckoSession) {
+                if (_activePopup.value?.session === session) closePopup()
+            }
+        }
+        popupSession.navigationDelegate = object : GeckoSession.NavigationDelegate {
+            override fun onNewSession(session: GeckoSession, uri: String): GeckoResult<GeckoSession>? {
+                val open = openTab ?: return null
+                closePopup()
+                return GeckoResult.fromValue(open(uri, true))
+            }
+
+            override fun onLoadRequest(
+                session: GeckoSession,
+                request: GeckoSession.NavigationDelegate.LoadRequest,
+            ): GeckoResult<AllowOrDeny> = GeckoResult.fromValue(AllowOrDeny.ALLOW)
+        }
+        popupSession.open(runtime)
+        val addon = _addons.value.firstOrNull { it.id == extension.id }
+        _activePopup.value = AddonPopup(
+            addonId = extension.id,
+            addonName = addon?.name ?: extension.metaData.name ?: extension.id,
+            icon = addon?.icon,
+            session = popupSession,
+        )
+        return GeckoResult.fromValue(popupSession)
     }
 
     private suspend fun installBundledUblock() {
@@ -197,7 +413,7 @@ class AddonController(
             val extension = controller.install("file://${file.absolutePath}").await()
             if (extension != null) {
                 controller.setAllowedInPrivateBrowsing(extension, true).await()
-                attachTabDelegate(extension)
+                attachDelegates(extension)
             }
         } catch (e: Exception) {
             Log.w(TAG, "Bundled uBlock Origin install failed", e)

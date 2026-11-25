@@ -3,9 +3,11 @@ package com.vastsea.hilal.ui.browser
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,6 +33,9 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.FindInPage
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Share
@@ -54,13 +59,18 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.vastsea.hilal.AppContainer
 import com.vastsea.hilal.R
+import com.vastsea.hilal.addons.AddonActionItem
+import com.vastsea.hilal.browser.Security
 import com.vastsea.hilal.browser.TabState
 import com.vastsea.hilal.data.Bookmark
 import com.vastsea.hilal.search.InputResolver
@@ -76,11 +86,13 @@ import kotlinx.coroutines.launch
 fun PageMenu(
     container: AppContainer,
     state: TabState?,
+    session: org.mozilla.geckoview.GeckoSession?,
     onBack: () -> Unit,
     onForward: () -> Unit,
     onReload: () -> Unit,
     onShare: () -> Unit,
     onFind: () -> Unit,
+    onSiteInfo: () -> Unit,
     onToggleDesktop: (Boolean) -> Unit,
     onNewTab: (isPrivate: Boolean) -> Unit,
     onNavigate: (Screen) -> Unit,
@@ -91,27 +103,54 @@ fun PageMenu(
     val bookmarks = container.database.bookmarks()
     val url = state?.url?.takeUnless { state.isBlank }
     val isBookmarked by remember(url) { url?.let(bookmarks::isBookmarked) ?: flowOf(false) }.collectAsState(false)
+    val addons by container.addons.addons.collectAsState()
+    val actionRevision by container.addons.actionRevision.collectAsState()
+    val extensionActions = remember(addons, actionRevision, session) {
+        container.addons.actionsForSession(session)
+    }
 
     val menuContent: @Composable (closeThen: (() -> Unit) -> Unit) -> Unit = { closeThen ->
         val subtitleColor = if (glass) glassContentColor().copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurfaceVariant
         Column(Modifier.padding(bottom = if (glass) 4.dp else 16.dp)) {
-            if (url != null) {
-                Column(Modifier.padding(horizontal = 24.dp)) {
-                    Text(
-                        state?.displayTitle.orEmpty(),
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+            if (url != null && state != null) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp)
+                        .clip(RoundedCornerShape(24.dp))
+                        .clickable { closeThen(onSiteInfo) }
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                ) {
+                    val securityIcon = when (state.security) {
+                        Security.Secure -> Icons.Outlined.Lock
+                        Security.Insecure -> Icons.Outlined.LockOpen
+                        Security.None -> Icons.Outlined.Info
+                    }
+                    Icon(
+                        imageVector = securityIcon,
+                        contentDescription = stringResource(R.string.site_info),
+                        tint = if (state.security == Security.Insecure) MaterialTheme.colorScheme.error else subtitleColor,
+                        modifier = Modifier.size(20.dp),
                     )
-                    Text(
-                        InputResolver.displayUrl(url),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = subtitleColor,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            state.displayTitle,
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            InputResolver.displayUrl(url),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = subtitleColor,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(12.dp))
             }
             Row(
                 horizontalArrangement = Arrangement.SpaceEvenly,
@@ -179,6 +218,11 @@ fun PageMenu(
                     checked = state.desktopMode,
                 ) { next ->
                     closeThen { onToggleDesktop(next) }
+                }
+            }
+            extensionActions.forEach { item ->
+                ExtensionActionRow(item = item) {
+                    closeThen { container.addons.triggerAction(item.addonId, session) }
                 }
             }
             MenuRow(Icons.Outlined.Tab, R.string.new_tab) { closeThen { onNewTab(false) } }
@@ -281,6 +325,59 @@ private fun MenuToggleRow(
             modifier = Modifier.weight(1f),
         )
         Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+@Composable
+private fun ExtensionActionRow(
+    item: AddonActionItem,
+    onClick: () -> Unit,
+) {
+    val iconTint = if (isLiquidGlassActive()) {
+        LocalContentColor.current.copy(alpha = 0.78f)
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .clickable(enabled = item.enabled, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        val bitmap = remember(item.icon) { item.icon?.asImageBitmap() }
+        if (bitmap != null) {
+            Image(bitmap, contentDescription = null, modifier = Modifier.size(24.dp))
+        } else {
+            Icon(Icons.Outlined.Extension, contentDescription = null, tint = iconTint, modifier = Modifier.size(24.dp))
+        }
+        Spacer(Modifier.width(20.dp))
+        Text(
+            text = item.addonName,
+            style = MaterialTheme.typography.bodyLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        if (!item.badgeText.isNullOrBlank()) {
+            val bgColor = item.badgeBackgroundColor?.let(::Color) ?: MaterialTheme.colorScheme.secondaryContainer
+            val fgColor = item.badgeTextColor?.let(::Color) ?: MaterialTheme.colorScheme.onSecondaryContainer
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .background(bgColor, CircleShape)
+                    .padding(horizontal = 10.dp, vertical = 3.dp),
+            ) {
+                Text(
+                    text = item.badgeText,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = fgColor,
+                )
+            }
+        }
     }
 }
 

@@ -36,12 +36,16 @@ fun Modifier.barGestures(handler: BarGestureHandler): Modifier = pointerInput(ha
             var travelled = Offset.Zero
             var horizontal: Boolean? = null
 
+            var releasedChange: PointerInputChange? = null
             val phase = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
                 while (true) {
                     val change = awaitPointerEvent(PointerEventPass.Initial).changes
                         .firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull Phase.Cancelled
                     tracker.addPosition(change.uptimeMillis, change.position)
-                    if (!change.pressed) return@withTimeoutOrNull Phase.Released
+                    if (!change.pressed) {
+                        releasedChange = change
+                        return@withTimeoutOrNull Phase.Released
+                    }
                     travelled += change.positionChange()
                     if (travelled.getDistance() > viewConfiguration.touchSlop) {
                         horizontal = abs(travelled.x) > abs(travelled.y)
@@ -62,7 +66,15 @@ fun Modifier.barGestures(handler: BarGestureHandler): Modifier = pointerInput(ha
                         event.changes.forEach(PointerInputChange::consume)
                     } while (event.changes.any { it.pressed })
                 }
-                Phase.Released -> handler.onTap()
+                Phase.Released -> {
+                    // Wait for Main pass so a child control (such as the lock/site-info button)
+                    // can consume the tap without also opening the address editor.
+                    val finalEvent = awaitPointerEvent(PointerEventPass.Final)
+                    val finalChange = finalEvent.changes.firstOrNull { it.id == down.id } ?: releasedChange
+                    if (finalChange?.isConsumed != true) {
+                        handler.onTap()
+                    }
+                }
                 Phase.Cancelled -> Unit
                 Phase.Dragging -> {
                     val isHorizontal = horizontal == true

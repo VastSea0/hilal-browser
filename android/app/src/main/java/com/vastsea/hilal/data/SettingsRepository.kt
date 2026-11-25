@@ -22,6 +22,7 @@ data class Settings(
     val haptics: Boolean = true,
     val telemetry: Boolean = true,
     val liveUpdates: Boolean = true,
+    val trackingProtectionExceptions: Set<String> = emptySet(),
 )
 
 /**
@@ -46,8 +47,26 @@ class SettingsRepository(context: Context) {
             .putBoolean(KEY_HAPTICS, next.haptics)
             .putBoolean(KEY_TELEMETRY, next.telemetry)
             .putBoolean(KEY_LIVE_UPDATES, next.liveUpdates)
+            .putStringSet(KEY_ETP_EXCEPTIONS, next.trackingProtectionExceptions)
             .apply()
         _settings.value = next
+    }
+
+    fun isTrackingProtectionEnabledForHost(host: String?): Boolean {
+        val normalized = normalizeExceptionHost(host) ?: return true
+        return normalized !in _settings.value.trackingProtectionExceptions
+    }
+
+    fun setTrackingProtectionForHost(host: String, enabled: Boolean) {
+        val normalized = normalizeExceptionHost(host) ?: return
+        update { cur ->
+            val updated = if (enabled) {
+                cur.trackingProtectionExceptions - normalized
+            } else {
+                cur.trackingProtectionExceptions + normalized
+            }
+            cur.copy(trackingProtectionExceptions = updated)
+        }
     }
 
     private fun read() = Settings(
@@ -60,17 +79,25 @@ class SettingsRepository(context: Context) {
         haptics = prefs.getBoolean(KEY_HAPTICS, true),
         telemetry = prefs.getBoolean(KEY_TELEMETRY, true),
         liveUpdates = prefs.getBoolean(KEY_LIVE_UPDATES, true),
+        trackingProtectionExceptions = prefs.getStringSet(KEY_ETP_EXCEPTIONS, null)
+            ?.mapNotNull(::normalizeExceptionHost)
+            ?.toSet()
+            .orEmpty(),
     )
 
-    private companion object {
-        const val KEY_SEARCH_ENGINE = "default_search_engine"
-        const val KEY_SUGGESTIONS = "search_suggestions"
-        const val KEY_THEME = "theme_mode"
-        const val KEY_UI_STYLE = "ui_style"
-        const val KEY_DYNAMIC_COLOR = "dynamic_color"
-        const val KEY_DARK_WEBSITES = "dark_websites"
-        const val KEY_HAPTICS = "haptics"
-        const val KEY_TELEMETRY = "anonymous_telemetry_enabled"
-        const val KEY_LIVE_UPDATES = "live_updates"
+    companion object {
+        private const val KEY_SEARCH_ENGINE = "default_search_engine"
+        private const val KEY_SUGGESTIONS = "search_suggestions"
+        private const val KEY_THEME = "theme_mode"
+        private const val KEY_UI_STYLE = "ui_style"
+        private const val KEY_DYNAMIC_COLOR = "dynamic_color"
+        private const val KEY_DARK_WEBSITES = "dark_websites"
+        private const val KEY_HAPTICS = "haptics"
+        private const val KEY_TELEMETRY = "anonymous_telemetry_enabled"
+        private const val KEY_LIVE_UPDATES = "live_updates"
+        private const val KEY_ETP_EXCEPTIONS = "etp_exceptions"
+
+        internal fun normalizeExceptionHost(raw: String?): String? =
+            raw?.trim()?.lowercase()?.removePrefix("www.")?.takeIf { it.isNotEmpty() }
     }
 }

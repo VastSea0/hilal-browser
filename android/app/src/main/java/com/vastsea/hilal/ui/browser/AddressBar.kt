@@ -7,6 +7,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -35,6 +37,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -79,6 +82,7 @@ fun AddressBar(
     gestures: BarGestureHandler,
     onTabsClick: () -> Unit,
     onMenuClick: () -> Unit,
+    onSiteInfoClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     isPressed: Boolean = false,
     swipeOffset: () -> Float = { 0f },
@@ -92,6 +96,7 @@ fun AddressBar(
             gestures = gestures,
             onTabsClick = onTabsClick,
             onMenuClick = onMenuClick,
+            onSiteInfoClick = onSiteInfoClick,
             isPressed = isPressed,
             swipeOffset = swipeOffset,
             swipeWidth = swipeWidth,
@@ -105,6 +110,7 @@ fun AddressBar(
             gestures = gestures,
             onTabsClick = onTabsClick,
             onMenuClick = onMenuClick,
+            onSiteInfoClick = onSiteInfoClick,
             modifier = modifier,
         )
     }
@@ -117,6 +123,7 @@ private fun MaterialAddressBar(
     gestures: BarGestureHandler,
     onTabsClick: () -> Unit,
     onMenuClick: () -> Unit,
+    onSiteInfoClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val editLabel = stringResource(R.string.address_edit)
@@ -147,7 +154,7 @@ private fun MaterialAddressBar(
                 .barGestures(gestures),
         ) {
             Box {
-                SiteLabel(tab, useGlassColors = false)
+                SiteLabel(tab, useGlassColors = false, onSiteInfoClick = onSiteInfoClick)
                 LoadingWave(
                     tab = tab,
                     modifier = Modifier
@@ -174,6 +181,7 @@ private fun GlassAddressBar(
     gestures: BarGestureHandler,
     onTabsClick: () -> Unit,
     onMenuClick: () -> Unit,
+    onSiteInfoClick: (() -> Unit)?,
     isPressed: Boolean,
     swipeOffset: () -> Float,
     swipeWidth: () -> Float,
@@ -224,7 +232,7 @@ private fun GlassAddressBar(
                 .barGestures(gestures),
         ) {
             Box(Modifier.fillMaxSize()) {
-                SiteLabel(tab, useGlassColors = true)
+                SiteLabel(tab, useGlassColors = true, onSiteInfoClick = onSiteInfoClick)
                 LoadingWave(
                     tab = tab,
                     modifier = Modifier
@@ -262,7 +270,11 @@ private fun LoadingWave(tab: TabState?, modifier: Modifier) {
 }
 
 @Composable
-private fun SiteLabel(tab: TabState?, useGlassColors: Boolean) {
+private fun SiteLabel(
+    tab: TabState?,
+    useGlassColors: Boolean,
+    onSiteInfoClick: (() -> Unit)? = null,
+) {
     val isBlank = tab == null || tab.isBlank
     val primaryColor = if (useGlassColors) glassContentColor() else MaterialTheme.colorScheme.onSurface
     val secondaryColor = if (useGlassColors) {
@@ -276,24 +288,45 @@ private fun SiteLabel(tab: TabState?, useGlassColors: Boolean) {
         modifier = Modifier
             .fillMaxWidth()
             .height(BarHeight)
-            .padding(horizontal = 20.dp),
+            .padding(horizontal = 14.dp),
     ) {
         val icon: ImageVector = when {
             isBlank -> Icons.Outlined.Search
-            tab?.security == Security.Secure -> Icons.Outlined.Lock
-            tab?.security == Security.Insecure -> Icons.Outlined.LockOpen
+            tab.security == Security.Secure -> Icons.Outlined.Lock
+            tab.security == Security.Insecure -> Icons.Outlined.LockOpen
             else -> Icons.Outlined.Info
         }
-        Icon(
-            icon,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
-            tint = if (tab?.security == Security.Insecure) MaterialTheme.colorScheme.error else secondaryColor,
-        )
-        Spacer(Modifier.width(8.dp))
+        val canOpenInfo = !isBlank && onSiteInfoClick != null
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(34.dp)
+                .clip(CircleShape)
+                .then(
+                    if (canOpenInfo) {
+                        Modifier.clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            role = Role.Button,
+                            onClickLabel = stringResource(R.string.site_info),
+                            onClick = { onSiteInfoClick.invoke() },
+                        )
+                    } else {
+                        Modifier
+                    },
+                ),
+        ) {
+            Icon(
+                icon,
+                contentDescription = if (canOpenInfo) stringResource(R.string.site_info) else null,
+                modifier = Modifier.size(18.dp),
+                tint = if (!isBlank && tab.security == Security.Insecure) MaterialTheme.colorScheme.error else secondaryColor,
+            )
+        }
+        Spacer(Modifier.width(4.dp))
         val motion = MaterialTheme.motionScheme
         AnimatedContent(
-            targetState = if (isBlank) "" else InputResolver.host(tab?.url.orEmpty()),
+            targetState = if (isBlank) "" else InputResolver.host(tab.url),
             transitionSpec = {
                 fadeIn(motion.defaultEffectsSpec()) togetherWith fadeOut(motion.fastEffectsSpec())
             },

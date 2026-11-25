@@ -37,13 +37,30 @@ class AppContainer(val app: Application) {
     val runtime: GeckoRuntime by lazy { GeckoProvider.create(app) }
     val downloads by lazy { DownloadController(app, database.downloads()) }
     val tabs: TabStore by lazy {
-        TabStore(app, runtime, appScope, database.history(), downloads) { url ->
+        TabStore(
+            context = app,
+            runtime = runtime,
+            scope = appScope,
+            history = database.history(),
+            downloads = downloads,
+            settings = settings,
+            onSessionCreated = { session -> addons.bindSession(session) },
+        ) { url ->
             appScope.launch { addons.install(url) }
         }
     }
     val addons: AddonController by lazy {
         AddonController(app, runtime, appScope).also { controller ->
-            controller.openTab = { url, select -> tabs.adoptSession(url, isPrivate = false, parentId = null, select = select) }
+            controller.openTab = { url, select ->
+                val isPrivate = tabs.selected?.current?.isPrivate == true
+                tabs.adoptSession(url, isPrivate = isPrivate, parentId = tabs.selected?.id, select = select)
+            }
+            controller.activeTabContext = {
+                val sel = tabs.selected?.current
+                val isPrivate = sel?.isPrivate == true
+                val contextId = if (isPrivate || sel == null) null else tabs.workspace(sel.workspaceId)?.contextId
+                isPrivate to contextId
+            }
         }
     }
     val suggestions by lazy { SuggestionProvider(database.history(), database.bookmarks()) }
