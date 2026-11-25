@@ -112,6 +112,12 @@ interface BookmarkDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(bookmark: Bookmark)
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertAll(bookmarks: List<Bookmark>): List<Long>
+
+    @Query("SELECT * FROM bookmarks ORDER BY created ASC")
+    suspend fun snapshotAll(): List<Bookmark>
+
     @Query("DELETE FROM bookmarks WHERE url = :url")
     suspend fun deleteUrl(url: String)
 

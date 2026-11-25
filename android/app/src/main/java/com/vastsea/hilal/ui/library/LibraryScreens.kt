@@ -6,27 +6,46 @@ import android.net.Uri
 import android.text.format.DateUtils
 import android.text.format.Formatter
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.FileDownload
+import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -36,29 +55,42 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumFlexibleTopAppBar
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.vastsea.hilal.AppContainer
 import com.vastsea.hilal.R
+import com.vastsea.hilal.data.Bookmark
+import com.vastsea.hilal.data.BookmarkHtmlCodec
 import com.vastsea.hilal.data.DownloadEntry
+import com.vastsea.hilal.data.HistoryEntry
 import com.vastsea.hilal.search.InputResolver
 import com.vastsea.hilal.ui.browser.Monogram
 import com.vastsea.hilal.ui.glass.GlassAmbientCanvas
@@ -68,8 +100,11 @@ import com.vastsea.hilal.ui.glass.backdrop.backdrops.layerBackdrop
 import com.vastsea.hilal.ui.glass.backdrop.backdrops.rememberLayerBackdrop
 import com.vastsea.hilal.ui.glass.glassContentColor
 import com.vastsea.hilal.ui.glass.isLiquidGlassActive
+import com.vastsea.hilal.ui.glass.liquidGlass
 import com.vastsea.hilal.ui.glass.rememberBackdropPainter
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Calendar
 
 typealias OpenUrl = (url: String, newTab: Boolean, isPrivate: Boolean) -> Unit
@@ -173,42 +208,91 @@ fun HistoryScreen(container: AppContainer, onBack: () -> Unit, onOpen: OpenUrl) 
     val entries by remember { dao.recent() }.collectAsState(null)
     val scope = rememberCoroutineScope()
     var confirmClear by remember { mutableStateOf(false) }
+    var searchOpen by rememberSaveable { mutableStateOf(false) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+
+    BackHandler(enabled = searchOpen) {
+        searchOpen = false
+        searchQuery = ""
+    }
+
+    val trimmedQuery = searchQuery.trim()
+    val searchedEntries by produceState<List<HistoryEntry>?>(initialValue = null, trimmedQuery, entries) {
+        value = if (trimmedQuery.isEmpty()) {
+            null
+        } else {
+            withContext(Dispatchers.IO) {
+                dao.search(BookmarkHtmlCodec.escapeLikeQuery(trimmedQuery), limit = 200)
+            }
+        }
+    }
 
     LibraryScaffold(
         title = stringResource(R.string.history),
         onBack = onBack,
         actions = {
+            IconButton(
+                onClick = {
+                    searchOpen = !searchOpen
+                    if (!searchOpen) searchQuery = ""
+                },
+            ) {
+                Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.library_search_history))
+            }
             IconButton(onClick = { confirmClear = true }) {
                 Icon(Icons.Outlined.DeleteSweep, contentDescription = stringResource(R.string.clear_history))
             }
         },
     ) { padding ->
-        val list = entries
-        when {
-            list == null -> Unit
-            list.isEmpty() -> EmptyState(stringResource(R.string.history_empty), padding)
-            else -> {
-                val startOfToday = remember { startOfDay(0) }
-                val startOfYesterday = remember { startOfDay(-1) }
-                val groups = listOf(
-                    stringResource(R.string.today) to list.filter { it.lastVisited >= startOfToday },
-                    stringResource(R.string.yesterday) to list.filter { it.lastVisited in startOfYesterday until startOfToday },
-                    stringResource(R.string.earlier) to list.filter { it.lastVisited < startOfYesterday },
-                ).filter { it.second.isNotEmpty() }
-                LazyColumn(
-                    contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-                ) {
-                    groups.forEach { (label, items) ->
-                        segmentedGroup(label, items, key = { it.id }) { entry, shapes ->
-                            PageRow(
-                                url = entry.url,
-                                title = entry.title,
-                                shapes = shapes,
-                                onOpen = onOpen,
-                                onDelete = { scope.launch { dao.delete(entry.id) } },
-                                modifier = Modifier.animateItem(),
-                            )
+        val list = if (trimmedQuery.isNotEmpty()) searchedEntries else entries
+        Column(Modifier.fillMaxSize()) {
+            AnimatedVisibility(visible = searchOpen) {
+                LibrarySearchField(
+                    query = searchQuery,
+                    placeholder = stringResource(R.string.library_search_history),
+                    onQueryChange = { searchQuery = it },
+                    onClear = {
+                        if (searchQuery.isNotEmpty()) searchQuery = "" else searchOpen = false
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 12.dp, end = 12.dp, top = padding.calculateTopPadding() + 4.dp, bottom = 4.dp),
+                )
+            }
+            val contentTop = if (searchOpen) 4.dp else padding.calculateTopPadding()
+            when {
+                list == null -> Unit
+                list.isEmpty() -> EmptyState(
+                    text = stringResource(if (trimmedQuery.isNotEmpty()) R.string.library_no_results else R.string.history_empty),
+                    padding = PaddingValues(top = contentTop, bottom = padding.calculateBottomPadding()),
+                )
+                else -> {
+                    val startOfToday = remember { startOfDay(0) }
+                    val startOfYesterday = remember { startOfDay(-1) }
+                    val groups = if (trimmedQuery.isNotEmpty()) {
+                        listOf(null to list)
+                    } else {
+                        listOf(
+                            stringResource(R.string.today) to list.filter { it.lastVisited >= startOfToday },
+                            stringResource(R.string.yesterday) to list.filter { it.lastVisited in startOfYesterday until startOfToday },
+                            stringResource(R.string.earlier) to list.filter { it.lastVisited < startOfYesterday },
+                        ).filter { it.second.isNotEmpty() }
+                    }
+                    LazyColumn(
+                        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = contentTop, bottom = padding.calculateBottomPadding() + 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+                    ) {
+                        groups.forEach { (label, items) ->
+                            segmentedGroup(label, items, key = { it.id }) { entry, shapes ->
+                                PageRow(
+                                    url = entry.url,
+                                    title = entry.title,
+                                    shapes = shapes,
+                                    onOpen = onOpen,
+                                    onDelete = { scope.launch { dao.delete(entry.id) } },
+                                    modifier = Modifier.animateItem(),
+                                )
+                            }
                         }
                     }
                 }
@@ -233,7 +317,7 @@ private fun ClearHistoryDialog(onClear: (since: Long) -> Unit, onDismiss: () -> 
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.clear_history_title)) },
         text = {
-            androidx.compose.foundation.layout.Column {
+            Column {
                 TextButton(onClick = { onClear(System.currentTimeMillis() - DateUtils.HOUR_IN_MILLIS) }) {
                     Text(stringResource(R.string.clear_history_last_hour))
                 }
@@ -251,29 +335,279 @@ fun BookmarksScreen(container: AppContainer, onBack: () -> Unit, onOpen: OpenUrl
     val dao = container.database.bookmarks()
     val bookmarks by remember { dao.all() }.collectAsState(null)
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    var searchOpen by rememberSaveable { mutableStateOf(false) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var overflowOpen by remember { mutableStateOf(false) }
+    var editingBookmark by remember { mutableStateOf<Bookmark?>(null) }
 
-    LibraryScaffold(title = stringResource(R.string.bookmarks), onBack = onBack) { padding ->
-        val list = bookmarks
-        when {
-            list == null -> Unit
-            list.isEmpty() -> EmptyState(stringResource(R.string.bookmarks_empty), padding)
-            else -> LazyColumn(
-                contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = padding.calculateTopPadding() + 8.dp, bottom = padding.calculateBottomPadding() + 24.dp),
-                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+    BackHandler(enabled = searchOpen) {
+        searchOpen = false
+        searchQuery = ""
+    }
+
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val appContext = context.applicationContext
+        container.appScope.launch {
+            val importedCount = withContext(Dispatchers.IO) {
+                runCatching {
+                    val html = appContext.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                        ?: return@runCatching -1
+                    val parsed = BookmarkHtmlCodec.parseHtml(html)
+                    if (parsed.isEmpty()) 0
+                    else dao.insertAll(parsed).count { it != -1L }
+                }.getOrDefault(-1)
+            }
+            if (importedCount >= 0) {
+                Toast.makeText(
+                    appContext,
+                    appContext.getString(R.string.bookmarks_imported_count, importedCount),
+                    Toast.LENGTH_SHORT,
+                ).show()
+            } else {
+                Toast.makeText(appContext, R.string.bookmarks_io_failed, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/html")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val appContext = context.applicationContext
+        container.appScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    val all = dao.snapshotAll()
+                    val html = BookmarkHtmlCodec.exportHtml(all)
+                    appContext.contentResolver.openOutputStream(uri, "wt")?.bufferedWriter(Charsets.UTF_8)?.use {
+                        it.write(html)
+                    } != null
+                }.getOrDefault(false)
+            }
+            Toast.makeText(
+                appContext,
+                if (ok) R.string.bookmarks_exported else R.string.bookmarks_io_failed,
+                Toast.LENGTH_SHORT,
+            ).show()
+        }
+    }
+
+    val trimmedQuery = searchQuery.trim()
+    val filtered = remember(bookmarks, trimmedQuery) {
+        val list = bookmarks ?: return@remember null
+        if (trimmedQuery.isEmpty()) list
+        else list.filter { bm ->
+            bm.title.contains(trimmedQuery, ignoreCase = true) ||
+                bm.url.contains(trimmedQuery, ignoreCase = true)
+        }
+    }
+
+    LibraryScaffold(
+        title = stringResource(R.string.bookmarks),
+        onBack = onBack,
+        actions = {
+            IconButton(
+                onClick = {
+                    searchOpen = !searchOpen
+                    if (!searchOpen) searchQuery = ""
+                },
             ) {
-                segmentedGroup(null, list, key = { it.id }) { bookmark, shapes ->
-                    PageRow(
-                        url = bookmark.url,
-                        title = bookmark.title,
-                        shapes = shapes,
-                        onOpen = onOpen,
-                        onDelete = { scope.launch { dao.deleteUrl(bookmark.url) } },
-                        modifier = Modifier.animateItem(),
+                Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.library_search_bookmarks))
+            }
+            Box {
+                IconButton(onClick = { overflowOpen = true }) {
+                    Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.menu))
+                }
+                DropdownMenu(expanded = overflowOpen, onDismissRequest = { overflowOpen = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.bookmarks_import)) },
+                        leadingIcon = { Icon(Icons.Outlined.FileDownload, null) },
+                        onClick = {
+                            overflowOpen = false
+                            importLauncher.launch(arrayOf("text/html", "application/xhtml+xml", "*/*"))
+                        },
                     )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.bookmarks_export)) },
+                        leadingIcon = { Icon(Icons.Outlined.FileUpload, null) },
+                        enabled = !bookmarks.isNullOrEmpty(),
+                        onClick = {
+                            overflowOpen = false
+                            exportLauncher.launch("hilal-bookmarks.html")
+                        },
+                    )
+                }
+            }
+        },
+    ) { padding ->
+        Column(Modifier.fillMaxSize()) {
+            AnimatedVisibility(visible = searchOpen) {
+                LibrarySearchField(
+                    query = searchQuery,
+                    placeholder = stringResource(R.string.library_search_bookmarks),
+                    onQueryChange = { searchQuery = it },
+                    onClear = {
+                        if (searchQuery.isNotEmpty()) searchQuery = "" else searchOpen = false
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 12.dp, end = 12.dp, top = padding.calculateTopPadding() + 4.dp, bottom = 4.dp),
+                )
+            }
+            val contentTop = if (searchOpen) 4.dp else padding.calculateTopPadding() + 8.dp
+            val list = filtered
+            when {
+                list == null -> Unit
+                list.isEmpty() -> EmptyState(
+                    text = stringResource(if (trimmedQuery.isNotEmpty()) R.string.library_no_results else R.string.bookmarks_empty),
+                    padding = PaddingValues(top = contentTop, bottom = padding.calculateBottomPadding()),
+                )
+                else -> LazyColumn(
+                    contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = contentTop, bottom = padding.calculateBottomPadding() + 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+                ) {
+                    segmentedGroup(null, list, key = { it.id }) { bookmark, shapes ->
+                        PageRow(
+                            url = bookmark.url,
+                            title = bookmark.title,
+                            shapes = shapes,
+                            onOpen = onOpen,
+                            onEdit = { editingBookmark = bookmark },
+                            onDelete = { scope.launch { dao.deleteUrl(bookmark.url) } },
+                            modifier = Modifier.animateItem(),
+                        )
+                    }
                 }
             }
         }
     }
+
+    editingBookmark?.let { target ->
+        EditBookmarkDialog(
+            bookmark = target,
+            onSave = { title, url ->
+                editingBookmark = null
+                scope.launch { dao.update(target.id, title, url) }
+            },
+            onDismiss = { editingBookmark = null },
+        )
+    }
+}
+
+@Composable
+private fun LibrarySearchField(
+    query: String,
+    placeholder: String,
+    onQueryChange: (String) -> Unit,
+    onClear: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val glass = isLiquidGlassActive()
+    val focusRequester = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val fgColor = if (glass) glassContentColor() else MaterialTheme.colorScheme.onSurface
+    val subColor = if (glass) glassContentColor().copy(alpha = 0.6f) else MaterialTheme.colorScheme.onSurfaceVariant
+
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+    }
+
+    val fieldRow: @Composable () -> Unit = {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .padding(start = 16.dp, end = 6.dp),
+        ) {
+            Icon(Icons.Outlined.Search, contentDescription = null, tint = subColor, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(12.dp))
+            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                if (query.isEmpty()) {
+                    Text(placeholder, style = MaterialTheme.typography.bodyLarge, color = subColor, maxLines = 1)
+                }
+                BasicTextField(
+                    value = query,
+                    onValueChange = onQueryChange,
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = fgColor),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(focusRequester),
+                )
+            }
+            IconButton(onClick = onClear, modifier = Modifier.size(36.dp)) {
+                Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.clear_text), tint = subColor, modifier = Modifier.size(18.dp))
+            }
+        }
+    }
+
+    if (glass) {
+        Box(modifier = modifier.liquidGlass(CircleShape)) { fieldRow() }
+    } else {
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            modifier = modifier,
+        ) {
+            fieldRow()
+        }
+    }
+}
+
+@Composable
+private fun EditBookmarkDialog(
+    bookmark: Bookmark,
+    onSave: (title: String, url: String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var title by remember(bookmark.id) { mutableStateOf(bookmark.title) }
+    var url by remember(bookmark.id) { mutableStateOf(bookmark.url) }
+    val normalizedUrl = remember(url) {
+        val trimmed = url.trim()
+        if (trimmed.isNotEmpty() && !trimmed.contains("://")) "https://$trimmed" else trimmed
+    }
+    val valid = normalizedUrl.startsWith("https://", ignoreCase = true) ||
+        normalizedUrl.startsWith("http://", ignoreCase = true)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.edit_bookmark)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    label = { Text(stringResource(R.string.newtab_shortcut_name)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = url,
+                    onValueChange = { url = it },
+                    label = { Text(stringResource(R.string.newtab_shortcut_url)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = valid,
+                onClick = { onSave(title.trim().ifBlank { normalizedUrl }, normalizedUrl) },
+            ) {
+                Text(stringResource(R.string.save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        },
+    )
 }
 
 @Composable
@@ -282,6 +616,7 @@ private fun PageRow(
     title: String,
     shapes: androidx.compose.material3.ListItemShapes,
     onOpen: OpenUrl,
+    onEdit: (() -> Unit)? = null,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -302,6 +637,13 @@ private fun PageRow(
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(text = { Text(stringResource(R.string.open_in_new_tab)) }, onClick = { menu = false; onOpen(url, true, false) })
                     DropdownMenuItem(text = { Text(stringResource(R.string.open_in_private_tab)) }, onClick = { menu = false; onOpen(url, true, true) })
+                    if (onEdit != null) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.edit_bookmark)) },
+                            leadingIcon = { Icon(Icons.Outlined.Edit, null) },
+                            onClick = { menu = false; onEdit() },
+                        )
+                    }
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.delete)) },
                         leadingIcon = { Icon(Icons.Outlined.Delete, null) },

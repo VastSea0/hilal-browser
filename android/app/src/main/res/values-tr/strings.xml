@@ -85,6 +85,15 @@
     <string name="history_empty">Ziyaret ettiğiniz sayfalar burada görünür</string>
     <string name="bookmarks_empty">Yer imlerine eklediğiniz sayfalar burada görünür</string>
     <string name="downloads_empty">İndirdiğiniz dosyalar burada görünür</string>
+    <string name="library_search_history">Geçmişte ara</string>
+    <string name="library_search_bookmarks">Yer imlerinde ara</string>
+    <string name="library_no_results">Eşleşen sayfa yok</string>
+    <string name="edit_bookmark">Yer imini düzenle</string>
+    <string name="bookmarks_import">HTML içe aktar</string>
+    <string name="bookmarks_export">HTML dışa aktar</string>
+    <string name="bookmarks_imported_count">%1$d yer imi içe aktarıldı</string>
+    <string name="bookmarks_exported">Yer imleri dışa aktarıldı</string>
+    <string name="bookmarks_io_failed">Yer imleri dosyası okunamadı veya kaydedilemedi</string>
     <string name="clear_history">Geçmişi temizle</string>
     <string name="clear_history_title">Tarama geçmişi temizlensin mi?</string>
     <string name="clear_history_last_hour">Son bir saat</string>

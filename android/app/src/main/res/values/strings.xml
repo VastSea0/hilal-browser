@@ -87,6 +87,15 @@
     <string name="history_empty">Pages you visit appear here</string>
     <string name="bookmarks_empty">Pages you bookmark appear here</string>
     <string name="downloads_empty">Files you download appear here</string>
+    <string name="library_search_history">Search history</string>
+    <string name="library_search_bookmarks">Search bookmarks</string>
+    <string name="library_no_results">No matching pages</string>
+    <string name="edit_bookmark">Edit bookmark</string>
+    <string name="bookmarks_import">Import HTML</string>
+    <string name="bookmarks_export">Export HTML</string>
+    <string name="bookmarks_imported_count">Imported %1$d bookmarks</string>
+    <string name="bookmarks_exported">Bookmarks exported</string>
+    <string name="bookmarks_io_failed">Could not read or save bookmarks file</string>
     <string name="clear_history">Clear history</string>
     <string name="clear_history_title">Clear browsing history?</string>
     <string name="clear_history_last_hour">Last hour</string>
