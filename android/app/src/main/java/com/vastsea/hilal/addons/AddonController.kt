@@ -104,23 +104,26 @@ class AddonController(
                 extension: WebExtension,
                 permissions: Array<out String>,
                 origins: Array<out String>,
+                dataCollectionPermissions: Array<out String>,
             ): GeckoResult<WebExtension.PermissionPromptResponse> {
-                if (bundledInstall) return GeckoResult.fromValue(WebExtension.PermissionPromptResponse(true, true))
+                if (bundledInstall) {
+                    return GeckoResult.fromValue(WebExtension.PermissionPromptResponse(true, true, false))
+                }
                 val result = GeckoResult<WebExtension.PermissionPromptResponse>()
                 ask(extension, permissions, origins) { allow ->
-                    result.complete(WebExtension.PermissionPromptResponse(allow, false))
+                    result.complete(WebExtension.PermissionPromptResponse(allow, false, false))
                 }
                 return result
             }
 
             override fun onUpdatePrompt(
-                current: WebExtension,
-                updated: WebExtension,
+                extension: WebExtension,
                 newPermissions: Array<out String>,
                 newOrigins: Array<out String>,
+                newDataCollectionPermissions: Array<out String>,
             ): GeckoResult<AllowOrDeny> {
                 val result = GeckoResult<AllowOrDeny>()
-                ask(updated, newPermissions, newOrigins) { result.complete(if (it) AllowOrDeny.ALLOW else AllowOrDeny.DENY) }
+                ask(extension, newPermissions, newOrigins) { result.complete(if (it) AllowOrDeny.ALLOW else AllowOrDeny.DENY) }
                 return result
             }
 
@@ -128,6 +131,7 @@ class AddonController(
                 extension: WebExtension,
                 permissions: Array<out String>,
                 origins: Array<out String>,
+                dataCollectionPermissions: Array<out String>,
             ): GeckoResult<AllowOrDeny> {
                 val result = GeckoResult<AllowOrDeny>()
                 ask(extension, permissions, origins) { result.complete(if (it) AllowOrDeny.ALLOW else AllowOrDeny.DENY) }

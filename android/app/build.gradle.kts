@@ -13,8 +13,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // CI passes these from the release tag; local builds use the defaults.
-        versionCode = providers.gradleProperty("hilal.versionCode").orNull?.toInt() ?: 20100
-        versionName = providers.gradleProperty("hilal.versionName").orNull ?: "2.1.0"
+        versionCode = providers.gradleProperty("hilal.versionCode").orNull?.toInt() ?: 20200
+        versionName = providers.gradleProperty("hilal.versionName").orNull ?: "2.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -107,7 +107,7 @@ dependencies {
     implementation("androidx.room:room-ktx:$roomVersion")
     ksp("androidx.room:room-compiler:$roomVersion")
 
-    implementation("org.mozilla.geckoview:geckoview-omni:135.0.20250130195129")
+    implementation("org.mozilla.geckoview:geckoview-omni-arm64-v8a:153.0.20260810162159")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 

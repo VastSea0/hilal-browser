@@ -629,7 +629,7 @@ class TabStore(
                     tabId = tab.id,
                     linkUrl = element.linkUri,
                     srcUrl = element.srcUri,
-                    title = element.title ?: element.altText ?: element.textContent,
+                    title = element.title ?: element.altText ?: element.linkText,
                     isImage = element.type == ContentDelegate.ContextElement.TYPE_IMAGE,
                     isVideo = element.type == ContentDelegate.ContextElement.TYPE_VIDEO,
                 )
