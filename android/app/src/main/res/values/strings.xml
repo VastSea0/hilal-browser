@@ -168,6 +168,18 @@
     <string name="settings_default_browser_active">Hilal is your default browser</string>
     <string name="settings_default_browser_inactive">Open links from other apps in Hilal</string>
     <string name="settings_search_engine">Search engine</string>
+    <string name="settings_search_and_bangs_summary">%1$s · Custom engines and !bang shortcuts</string>
+    <string name="search_settings_title">Search &amp; !bangs</string>
+    <string name="search_add_engine">Add search engine</string>
+    <string name="search_edit_engine">Edit search engine</string>
+    <string name="search_url_template_label" formatted="false">Search URL (%s for query)</string>
+    <string name="search_suggest_url_label" formatted="false">Suggestions URL (optional, %s for query)</string>
+    <string name="search_custom_bangs_header">Custom !bang shortcuts</string>
+    <string name="search_builtin_bangs_header">Built-in !bang shortcuts</string>
+    <string name="search_add_bang">Add !bang shortcut</string>
+    <string name="search_add_bang_summary">Type !trigger in the address bar to search any site directly</string>
+    <string name="search_edit_bang">Edit !bang shortcut</string>
+    <string name="search_bang_trigger_label">Trigger</string>
     <string name="settings_search_suggestions">Search suggestions</string>
     <string name="settings_search_suggestions_summary">Send what you type to your search engine to get suggestions</string>
     <string name="settings_appearance">Appearance</string>

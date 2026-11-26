@@ -82,7 +82,6 @@ fun SettingsScreen(
     val settings by repo.settings.collectAsState()
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    var pickEngine by remember { mutableStateOf(false) }
     var showClearData by remember { mutableStateOf(false) }
     var isDefaultBrowser by remember { mutableStateOf(checkIsDefaultBrowser(context)) }
     var roleRequestStartedAt by remember { mutableLongStateOf(0L) }
@@ -142,7 +141,12 @@ fun SettingsScreen(
                 )
             }
             item {
-                Item(shapes = ListItemDefaults.segmentedShapes(1, 3), title = stringResource(R.string.settings_search_engine), summary = settings.searchEngine, onClick = { pickEngine = true })
+                Item(
+                    shapes = ListItemDefaults.segmentedShapes(1, 3),
+                    title = stringResource(R.string.settings_search_engine),
+                    summary = stringResource(R.string.settings_search_and_bangs_summary, settings.searchEngine),
+                    onClick = { onNavigate(Screen.SearchSettings) },
+                )
             }
             item {
                 SwitchItem(
@@ -407,37 +411,6 @@ fun SettingsScreen(
                 )
             }
         }
-    }
-
-    if (pickEngine) {
-        AlertDialog(
-            onDismissRequest = { pickEngine = false },
-            title = { Text(stringResource(R.string.settings_search_engine)) },
-            text = {
-                Column {
-                    SearchEngines.all.forEach { engine ->
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                                .selectable(
-                                    selected = settings.searchEngine == engine.name,
-                                    role = Role.RadioButton,
-                                    onClick = {
-                                        repo.update { it.copy(searchEngine = engine.name) }
-                                        pickEngine = false
-                                    },
-                                ),
-                        ) {
-                            RadioButton(selected = settings.searchEngine == engine.name, onClick = null)
-                            Text(engine.name, modifier = Modifier.padding(start = 16.dp))
-                        }
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { pickEngine = false }) { Text(stringResource(R.string.cancel)) } },
-        )
     }
 
     if (showClearData) {

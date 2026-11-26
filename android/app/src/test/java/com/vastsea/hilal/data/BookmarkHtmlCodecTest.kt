@@ -62,3 +62,4 @@ class BookmarkHtmlCodecTest {
         assertEquals("""100\% \_test\\path""", BookmarkHtmlCodec.escapeLikeQuery("""100% _test\path"""))
     }
 }
+

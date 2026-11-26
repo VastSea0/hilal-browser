@@ -61,3 +61,4 @@ class DesktopAndPullToRefreshTest {
         assertTrue(toggled.desktopMode)
     }
 }
+

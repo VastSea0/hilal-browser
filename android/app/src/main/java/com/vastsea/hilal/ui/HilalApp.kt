@@ -33,13 +33,14 @@ import com.vastsea.hilal.ui.library.BookmarksScreen
 import com.vastsea.hilal.ui.library.DownloadsScreen
 import com.vastsea.hilal.ui.library.HistoryScreen
 import com.vastsea.hilal.ui.settings.AddonsScreen
+import com.vastsea.hilal.ui.settings.SearchSettingsScreen
 import com.vastsea.hilal.ui.settings.SettingsScreen
 import com.vastsea.hilal.ui.theme.HilalTheme
 import com.vastsea.hilal.ui.theme.LocalHaptics
 import com.vastsea.hilal.ui.theme.rememberHaptics
 import kotlinx.coroutines.CancellationException
 
-enum class Screen { History, Bookmarks, Downloads, Addons, Settings, CustomizeNewTab }
+enum class Screen { History, Bookmarks, Downloads, Addons, Settings, CustomizeNewTab, SearchSettings }
 
 /**
  * Root of the UI. The browser is always composed underneath so its GeckoView and state survive;
@@ -120,6 +121,7 @@ fun HilalApp(container: AppContainer, onFullscreenChange: (Boolean) -> Unit) {
                         Screen.Addons -> AddonsScreen(container, onBack = ::close, onOpen = { url -> openInBrowser(url, newTab = true) })
                         Screen.Settings -> SettingsScreen(container, onBack = ::close, onOpen = { url -> openInBrowser(url, newTab = true) }, onNavigate = ::open)
                         Screen.CustomizeNewTab -> CustomizeNewTabScreen(container, onBack = ::close)
+                        Screen.SearchSettings -> SearchSettingsScreen(container, onBack = ::close)
                     }
                 }
             }

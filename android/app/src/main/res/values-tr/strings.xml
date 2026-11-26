@@ -166,6 +166,18 @@
     <string name="settings_default_browser_active">Hilal varsayılan tarayıcınız</string>
     <string name="settings_default_browser_inactive">Diğer uygulamalardaki bağlantıları Hilal ile açın</string>
     <string name="settings_search_engine">Arama motoru</string>
+    <string name="settings_search_and_bangs_summary">%1$s · Özel motorlar ve !bang kısayolları</string>
+    <string name="search_settings_title">Arama ve !bang kısayolları</string>
+    <string name="search_add_engine">Arama motoru ekle</string>
+    <string name="search_edit_engine">Arama motorunu düzenle</string>
+    <string name="search_url_template_label" formatted="false">Arama URL\'si (sorgu için %s)</string>
+    <string name="search_suggest_url_label" formatted="false">Öneri URL\'si (isteğe bağlı, sorgu için %s)</string>
+    <string name="search_custom_bangs_header">Özel !bang kısayolları</string>
+    <string name="search_builtin_bangs_header">Yerleşik !bang kısayolları</string>
+    <string name="search_add_bang">!bang kısayolu ekle</string>
+    <string name="search_add_bang_summary">Herhangi bir sitede doğrudan arama yapmak için adres çubuğuna !kısayol yazın</string>
+    <string name="search_edit_bang">!bang kısayolunu düzenle</string>
+    <string name="search_bang_trigger_label">Tetikleyici</string>
     <string name="settings_search_suggestions">Arama önerileri</string>
     <string name="settings_search_suggestions_summary">Öneri almak için yazdıklarınızı arama motorunuza gönderin</string>
     <string name="settings_appearance">Görünüm</string>

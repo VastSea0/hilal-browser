@@ -27,9 +27,26 @@ object SearchEngines {
     @Volatile
     var live: List<SearchEngine> = emptyList()
 
-    val all: List<SearchEngine> get() = mergeByKey(builtIn, live) { it.name.lowercase() }
+    /** User-defined custom engines; override built-in or live engines with the same name. */
+    @Volatile
+    var custom: List<SearchEngine> = emptyList()
+
+    val builtInNames: Set<String> = builtIn.map { it.name.lowercase() }.toSet()
+
+    val all: List<SearchEngine>
+        get() = mergeByKey(
+            mergeByKey(builtIn, live) { it.name.lowercase() },
+            custom,
+        ) { it.name.lowercase() }
 
     fun byName(name: String): SearchEngine = all.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: all.first()
+
+    fun isValidTemplate(url: String): Boolean {
+        val trimmed = url.trim()
+        return (trimmed.startsWith("https://", ignoreCase = true) || trimmed.startsWith("http://", ignoreCase = true)) &&
+            "%s" in trimmed &&
+            trimmed.none(Char::isWhitespace)
+    }
 }
 
 object Bangs {
@@ -54,7 +71,20 @@ object Bangs {
     @Volatile
     var live: List<Bang> = emptyList()
 
-    val all: List<Bang> get() = mergeByKey(builtIn, live) { it.trigger.lowercase() }
+    /** User-defined custom bangs; override built-in or live bangs with the same trigger. */
+    @Volatile
+    var custom: List<Bang> = emptyList()
+
+    val builtInList: List<Bang> get() = builtIn
+
+    val all: List<Bang>
+        get() = mergeByKey(
+            mergeByKey(builtIn, live) { it.trigger.lowercase() },
+            custom,
+        ) { it.trigger.lowercase() }
+
+    fun normalizeTrigger(raw: String): String? =
+        raw.trim().removePrefix("!").lowercase().takeIf { it.isNotEmpty() && it.none(Char::isWhitespace) }
 
     /** Bangs whose trigger starts with what the user typed after "!". */
     fun matching(input: String): List<Bang> {

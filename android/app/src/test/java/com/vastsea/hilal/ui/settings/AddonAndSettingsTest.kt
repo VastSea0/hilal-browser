@@ -57,3 +57,4 @@ class AddonAndSettingsTest {
         assertEquals(0L, permFlags and StorageController.ClearFlags.COOKIES)
     }
 }
+
