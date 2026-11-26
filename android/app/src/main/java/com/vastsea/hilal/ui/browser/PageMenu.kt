@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
+import androidx.compose.material.icons.outlined.AutoFixHigh
 import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Close
@@ -93,6 +94,7 @@ fun PageMenu(
     onShare: () -> Unit,
     onFind: () -> Unit,
     onSiteInfo: () -> Unit,
+    onBoost: () -> Unit,
     onToggleDesktop: (Boolean) -> Unit,
     onNewTab: (isPrivate: Boolean) -> Unit,
     onNavigate: (Screen) -> Unit,
@@ -210,7 +212,12 @@ fun PageMenu(
                 MenuIconButton(Icons.Outlined.Share, R.string.share, enabled = url != null) { closeThen(onShare) }
             }
             Spacer(Modifier.height(12.dp))
-            if (url != null) MenuRow(Icons.Outlined.FindInPage, R.string.find_in_page) { closeThen(onFind) }
+            if (url != null) {
+                MenuRow(Icons.Outlined.FindInPage, R.string.find_in_page) { closeThen(onFind) }
+                if (url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true)) {
+                    MenuRow(Icons.Outlined.AutoFixHigh, R.string.boost_menu_label) { closeThen(onBoost) }
+                }
+            }
             if (state != null) {
                 MenuToggleRow(
                     icon = Icons.Outlined.DesktopWindows,

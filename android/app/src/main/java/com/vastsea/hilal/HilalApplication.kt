@@ -3,6 +3,7 @@ package com.vastsea.hilal
 import android.app.Application
 import com.vastsea.hilal.addons.AddonController
 import com.vastsea.hilal.browser.TabStore
+import com.vastsea.hilal.data.BoostRepository
 import com.vastsea.hilal.data.HilalDatabase
 import com.vastsea.hilal.data.NewTabRepository
 import com.vastsea.hilal.data.SettingsRepository
@@ -35,6 +36,7 @@ class HilalApplication : Application() {
 class AppContainer(val app: Application) {
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val settings = SettingsRepository(app)
+    val boosts = BoostRepository(app)
     val newTab = NewTabRepository(app)
     val database = HilalDatabase.create(app)
     val runtime: GeckoRuntime by lazy { GeckoProvider.create(app, settings.current.privacyProfile) }
@@ -75,7 +77,7 @@ class AppContainer(val app: Application) {
     val suggestions by lazy { SuggestionProvider(database.history(), database.bookmarks()) }
     val telemetry by lazy { Telemetry(app) }
     val live by lazy { LiveUpdates(app, appScope) }
-    val liveApplier by lazy { LiveApplier(runtime, appScope, live) }
+    val liveApplier by lazy { LiveApplier(runtime, appScope, live, boosts) }
 }
 
 val android.content.Context.container: AppContainer

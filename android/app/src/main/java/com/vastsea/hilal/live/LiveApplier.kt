@@ -1,11 +1,16 @@
 package com.vastsea.hilal.live
 
 import android.util.Log
+import com.vastsea.hilal.data.BoostRepository
+import com.vastsea.hilal.data.SiteBoost
 import com.vastsea.hilal.search.Bang
 import com.vastsea.hilal.search.Bangs
 import com.vastsea.hilal.search.SearchEngine
 import com.vastsea.hilal.search.SearchEngines
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
@@ -13,17 +18,23 @@ import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.WebExtension
 
+data class ZappedElementEvent(val host: String, val selector: String)
+
 /**
- * Puts a live update bundle into effect: search engines and bangs right away, site fixes
- * through the built-in Hilal Live extension, which registers them as content scripts.
+ * Puts a live update bundle and user-defined per-site Boosts into effect through the built-in
+ * Hilal Live extension.
  */
 class LiveApplier(
     private val runtime: GeckoRuntime,
     private val scope: CoroutineScope,
     private val updates: LiveUpdates,
+    private val boosts: BoostRepository,
 ) {
     private var port: WebExtension.Port? = null
     private var started = false
+
+    private val _zappedEvents = MutableSharedFlow<ZappedElementEvent>(extraBufferCapacity = 4)
+    val zappedEvents: SharedFlow<ZappedElementEvent> = _zappedEvents.asSharedFlow()
 
     fun start() {
         if (started) return
@@ -45,17 +56,45 @@ class LiveApplier(
                 sendFixes(config)
             }
         }
+        scope.launch {
+            boosts.boosts.collect { map ->
+                sendBoosts(map.values)
+            }
+        }
+    }
+
+    fun startElementZapper(rawHost: String, hintText: String, cancelText: String) {
+        val activePort = port ?: return
+        val normalizedHost = BoostRepository.normalizeHost(rawHost) ?: return
+        activePort.postMessage(
+            JSONObject()
+                .put("type", "startZapper")
+                .put("host", normalizedHost)
+                .put("hintText", hintText)
+                .put("cancelText", cancelText),
+        )
     }
 
     private val messageDelegate = object : WebExtension.MessageDelegate {
         override fun onConnect(port: WebExtension.Port) {
             this@LiveApplier.port = port
             port.setDelegate(object : WebExtension.PortDelegate {
+                override fun onPortMessage(message: Any, port: WebExtension.Port) {
+                    val obj = message as? JSONObject ?: return
+                    if (obj.optString("type") == "elementZapped") {
+                        val host = BoostRepository.normalizeHost(obj.optString("host")) ?: return
+                        val selector = obj.optString("selector").trim().takeIf { it.isNotEmpty() } ?: return
+                        boosts.appendZapSelector(host, selector)
+                        _zappedEvents.tryEmit(ZappedElementEvent(host, selector))
+                    }
+                }
+
                 override fun onDisconnect(port: WebExtension.Port) {
                     if (this@LiveApplier.port == port) this@LiveApplier.port = null
                 }
             })
             sendFixes(updates.config.value)
+            sendBoosts(boosts.boosts.value.values)
         }
 
         override fun onMessage(nativeApp: String, message: Any, sender: WebExtension.MessageSender): GeckoResult<Any>? = null
@@ -74,6 +113,26 @@ class LiveApplier(
             })
         }
         port.postMessage(JSONObject().put("type", "siteFixes").put("fixes", fixes))
+    }
+
+    private fun sendBoosts(allBoosts: Collection<SiteBoost>) {
+        val activePort = port ?: return
+        val arr = JSONArray()
+        allBoosts.forEach { boost ->
+            val css = BoostRepository.compileCss(boost)
+            if (css.isNotEmpty()) {
+                val patterns = BoostRepository.matchPatternsForHost(boost.host)
+                if (patterns.isNotEmpty()) {
+                    arr.put(
+                        JSONObject()
+                            .put("host", boost.host)
+                            .put("matches", JSONArray(patterns))
+                            .put("css", css),
+                    )
+                }
+            }
+        }
+        activePort.postMessage(JSONObject().put("type", "boosts").put("boosts", arr))
     }
 
     private fun parseEngines(array: JSONArray?): List<SearchEngine> = array.objects().mapNotNull { o ->

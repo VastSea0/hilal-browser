@@ -88,7 +88,7 @@ import org.mozilla.geckoview.GeckoSession
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-private enum class Overlay { None, Editor, Overview, Menu, QuickActions, Find, CustomizeNewTab, SiteInfo }
+private enum class Overlay { None, Editor, Overview, Menu, QuickActions, Find, CustomizeNewTab, SiteInfo, Boost }
 
 @Composable
 fun BrowserScreen(
@@ -325,8 +325,21 @@ fun BrowserScreen(
         if (overlay != Overlay.None) showBar()
     }
 
-    // Events from Gecko: external links, downloads, closed tabs.
+    // Events from Gecko: external links, downloads, closed tabs, and Element Zapper feedback.
     LaunchedEffect(Unit) {
+        launch {
+            container.liveApplier.zappedEvents.collect { zapped ->
+                snackbar.currentSnackbarData?.dismiss()
+                val result = snackbar.showSnackbar(
+                    message = context.getString(R.string.boost_element_hidden, zapped.host),
+                    actionLabel = context.getString(R.string.undo),
+                    duration = SnackbarDuration.Short,
+                )
+                if (result == SnackbarResult.ActionPerformed) {
+                    container.boosts.removeLastZapSelector(zapped.host, zapped.selector)
+                }
+            }
+        }
         store.events.collect { event ->
             when (event) {
                 is BrowserEvent.OpenExternal -> openExternal(context, event.uri) { fallback ->
@@ -615,6 +628,7 @@ fun BrowserScreen(
                 onShare = { state?.let { shareUrl(context, it.url, it.title) } },
                 onFind = { overlay = Overlay.Find },
                 onSiteInfo = { overlay = Overlay.SiteInfo },
+                onBoost = { overlay = Overlay.Boost },
                 onToggleDesktop = { enabled ->
                     selected?.let { store.setDesktopMode(it.id, enabled) }
                 },
@@ -671,6 +685,19 @@ fun BrowserScreen(
                         }
                     },
                     onDismiss = { if (overlay == Overlay.SiteInfo) overlay = Overlay.None },
+                )
+            } else {
+                overlay = Overlay.None
+            }
+        }
+
+        if (overlay == Overlay.Boost) {
+            val currentUrl = state?.url?.takeUnless { state?.isBlank == true }
+            if (currentUrl != null) {
+                BoostSheet(
+                    container = container,
+                    url = currentUrl,
+                    onDismiss = { if (overlay == Overlay.Boost) overlay = Overlay.None },
                 )
             } else {
                 overlay = Overlay.None
