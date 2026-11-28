@@ -1166,6 +1166,17 @@ def main():
             m.script("window.close()")
             m.send("WebDriver:SwitchToWindow", {"handle": main_handle})
 
+        m.script("gBrowser.getFindBar().then(bar => bar.open())")
+        usable_findbar = wait_for(m, """
+          const bar = gBrowser.getCachedFindBar();
+          if (!bar || bar.hidden) return false;
+          const box = bar.getBoundingClientRect(), input = bar._findField.getBoundingClientRect();
+          return input.width > 50 && box.left <= input.left && input.right <= box.right;
+        """, 10)
+        check("Find in Page shows the search field inside the bar", usable_findbar)
+        m.screenshot(out / "07-findbar.png")
+        m.script("gBrowser.getCachedFindBar()?.close()")
+
         # The downloads panel anchors to an icon the shell hides; it has to
         # open all the same.
         m.script("DownloadsPanel.showPanel(true)")
