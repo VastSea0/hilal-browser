@@ -436,6 +436,7 @@
         () => this.installPopupAnchorFallback(),
         () => this.installDownloadsAnchor(),
         () => this.mountNativeToolbarElements(),
+        () => this.routeCustomizeMode(),
         () => this.bindBrowserEvents(),
         () => this.hookWorkspaces(),
         () => this.setTabMode(this.tabMode, false),
@@ -2361,6 +2362,18 @@
       manager.receiveBoost(window, preview.doc.shared, preview.name);
     },
 
+    // Firefox's customize mode edits #navigator-toolbox, which the shell
+    // hides. Its menu items, cmd_CustomizeToolbars and popup windows all go
+    // through gCustomizeMode.enter(), so that lands here until the shell has
+    // its own editor (docs/TOOLBAR-CUSTOMIZATION.md).
+    routeCustomizeMode() {
+      if (typeof gCustomizeMode == "undefined" || gCustomizeMode._hilalRouted) {
+        return;
+      }
+      gCustomizeMode._hilalRouted = true;
+      gCustomizeMode.enter = () => this.showToast("hilal-toolbar-customize-soon");
+    },
+
     // Short message above the bottom of the window, used by Boosts.
     showToast(l10nId, l10nArgs) {
       let toast = document.getElementById("hilal-toast");
@@ -2972,15 +2985,18 @@
             }
           }
 
-          // Clean up any nodes in extSlot that are no longer pinned extensions or are spacers
+          // A node that is no longer pinned goes back to the area
+          // CustomizableUI has it in. Removing it would leave CustomizableUI
+          // believing the widget is still in the DOM, so it would never be
+          // built again.
           for (const child of Array.from(extSlot.children)) {
-            if (child === ueb) continue;
-            if (
-              !validPinnedSet.has(child.id) ||
-              child.localName === "toolbarspring" ||
-              child.localName === "toolbarseparator" ||
-              child.id.includes("customizableui-special")
-            ) {
+            if (child === ueb || validPinnedSet.has(child.id)) continue;
+            const area = CustomizableUI.getPlacementOfWidget(child.id)?.area;
+            const target =
+              area && CustomizableUI.getCustomizationTarget(document.getElementById(area));
+            if (target) {
+              target.appendChild(child);
+            } else {
               child.remove();
             }
           }

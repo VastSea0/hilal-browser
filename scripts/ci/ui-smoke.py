@@ -793,6 +793,52 @@ def main():
         report["addons"] = addons
         check("bundled uBlock Origin is installed and active",
               any(a["id"] == "uBlock0@raymondhill.net" and a["active"] for a in addons), addons)
+
+        # The shell borrows pinned extension buttons from CustomizableUI. An
+        # unpinned button must go back to CustomizableUI, not be destroyed,
+        # or pinning it again shows nothing.
+        pin_js = r"""
+          const resolve = arguments[arguments.length - 1];
+          const id = "ublock0_raymondhill_net-browser-action";
+          const where = () => {
+            const node = document.getElementById(id);
+            return node ? (node.closest('#hilal-extensions-slot') ? 'shell' : 'firefox') : 'gone';
+          };
+          const states = [];
+          const step = area => new Promise(done => {
+            CustomizableUI.addWidgetToArea(id, area);
+            setTimeout(() => { states.push(where()); done(); }, 500);
+          });
+          (async () => {
+            await step("nav-bar");
+            await step(CustomizableUI.AREA_ADDONS);
+            await step("nav-bar");
+            CustomizableUI.addWidgetToArea(id, CustomizableUI.AREA_ADDONS);
+            resolve(states);
+          })();
+        """
+        pins = m.script(pin_js, asynchronous=True)
+        check("an extension pinned, unpinned and pinned again shows in the top bar each time it is pinned",
+              pins == ["shell", "firefox", "shell"], pins)
+
+        # Firefox's customize mode edits the toolbar the shell hides.
+        customize = m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          const tabs = gBrowser.tabs.length;
+          document.getElementById("hilal-toast")?.removeAttribute("data-l10n-id");
+          document.getElementById("cmd_CustomizeToolbars").doCommand();
+          const toast = document.getElementById("hilal-toast")?.getAttribute("data-l10n-id");
+          gCustomizeMode.enter();
+          setTimeout(() => resolve({
+            toast,
+            customizing: document.documentElement.hasAttribute("customizing"),
+            customizeTab: gBrowser.tabs.some(t => t.hasAttribute("customizemode")),
+            tabsAdded: gBrowser.tabs.length - tabs,
+          }), 2000);
+        """, asynchronous=True)
+        check("Customize toolbar says it is coming instead of opening Firefox's customize mode",
+              customize == {"toast": "hilal-toolbar-customize-soon", "customizing": False,
+                            "customizeTab": False, "tabsAdded": 0}, customize)
         locales = m.script("return Services.locale.availableLocales")
         report["locales"] = locales
         check("Turkish is built in", "tr" in locales, locales)
