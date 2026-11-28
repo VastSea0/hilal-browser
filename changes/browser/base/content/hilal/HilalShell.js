@@ -926,9 +926,17 @@
       // The native toolbox delegates these events. Its listener cannot see
       // the extensions button once the shell moves it into this slot.
       const toggleExtensions = event => {
-        if (event.target.closest("#unified-extensions-button")) {
-          gUnifiedExtensions.togglePanel(event);
+        if (!event.target.closest("#unified-extensions-button")) return;
+        if (event.type == "mousedown") {
+          if (event.button != 0 || (AppConstants.platform == "macosx" && event.ctrlKey)) {
+            return;
+          }
+        } else if (event.key != "Enter" && event.key != " ") {
+          return;
         }
+        event.preventDefault();
+        // Hilal keeps the panel accessible even when every extension is pinned.
+        gUnifiedExtensions.togglePanel();
       };
       extSlot.addEventListener("mousedown", toggleExtensions);
       extSlot.addEventListener("keypress", toggleExtensions);
