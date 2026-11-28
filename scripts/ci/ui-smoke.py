@@ -1001,7 +1001,6 @@ def main():
         check("Stop ends the load and brings Reload back", stopped and m.script(
               "return document.querySelector('#hilal-reload-btn i').textContent == 'refresh'"),
               m.script("return [gBrowser.selectedTab.hasAttribute('busy'), document.getElementById('hilal-reload-btn').outerHTML]"))
-        server.shutdown()
 
         shared = m.script(SHARED_BOOST_JS)
         report["shared_boost"] = shared
@@ -1323,6 +1322,28 @@ def main():
             check(f"{kind} window: tabs settle", first["tabs"] == later["tabs"] == 1 and later["sameTab"], report[f"window_{kind}"])
             check(f"{kind} window: shell started without errors", not first["errors"], first["errors"])
             if kind == "private":
+                before = m.script("""
+                  Services.prefs.setBoolPref("hilal.workspaces.remember_host_mapping", true);
+                  return [Services.prefs.getStringPref("hilal.workspaces.host_mapping", ""),
+                          Services.prefs.getStringPref("hilal.workspaces.active")];
+                """)
+                try:
+                    m.script("""
+                      window._smokeWin.gBrowser.selectedBrowser.loadURI(Services.io.newURI(arguments[0]), {
+                        triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
+                      });
+                    """, [site])
+                    loaded = wait_for(m, """
+                      return window._smokeWin.gBrowser.selectedBrowser.contentTitle == "Hilal colors";
+                    """, 20)
+                    after = m.script("""
+                      return [Services.prefs.getStringPref("hilal.workspaces.host_mapping", ""),
+                              Services.prefs.getStringPref("hilal.workspaces.active")];
+                    """)
+                    check("private navigation leaves profile workspace preferences untouched",
+                          loaded and after == before, {"loaded": loaded, "preferencesUnchanged": after == before})
+                finally:
+                    m.script('Services.prefs.clearUserPref("hilal.workspaces.remember_host_mapping")')
                 isolated = m.script("""
                   const w = window._smokeWin;
                   const tab = w.gBrowser.addTrustedTab("about:blank");
@@ -1356,6 +1377,8 @@ def main():
             """, asynchronous=True)
             check(f"{kind} window: freed after closing", freed,
                   "closed window is still alive")
+
+        server.shutdown()
 
         # Hilal's settings page, top to bottom, for review.
         m.script("openPreferences()")
