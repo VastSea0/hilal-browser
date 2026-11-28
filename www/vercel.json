@@ -16,6 +16,10 @@
       "destination": "/api/releases"
     },
     {
+      "source": "/api/changelog",
+      "destination": "/api/changelog"
+    },
+    {
       "source": "/api/telemetry",
       "destination": "/api/telemetry"
     },

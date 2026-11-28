@@ -15,7 +15,7 @@ export const CONTRIBUTORS_DATA: ContributorItem[] = [
     "name": "Egehan KAHRAMAN",
     "avatarUrl": "https://github.com/VastSea0.png",
     "githubUrl": "https://github.com/VastSea0",
-    "contributions": 627,
+    "contributions": 747,
     "role": "Lead Developer"
   },
   {
@@ -31,7 +31,7 @@ export const CONTRIBUTORS_DATA: ContributorItem[] = [
     "name": "Ataberk Celil",
     "avatarUrl": "https://github.com/AtaberkCelil.png",
     "githubUrl": "https://github.com/AtaberkCelil",
-    "contributions": 9,
+    "contributions": 10,
     "role": "Contributor"
   },
   {

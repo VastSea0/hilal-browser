@@ -31,11 +31,1241 @@ export interface ReleaseGroup {
 }
 
 
-export const REPO_COMMITS_TOTAL = 648;
-export const REPO_RELEASES_TOTAL = 13;
-export const LATEST_RELEASE_TAG = "v0.4.0-alpha.2";
+export const REPO_COMMITS_TOTAL = 771;
+export const REPO_RELEASES_TOTAL = 18;
+export const LATEST_RELEASE_TAG = "v0.4.0-alpha.3";
 
 export const ALL_COMMITS: CommitEntry[] = [
+  {
+    "hash": "a4bb78ab92792a78551b00e84bdabd563faa1b8f",
+    "shortHash": "a4bb78a",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-28T22:10:46+03:00",
+    "subject": "Website: default downloads to stable releases and make Nightly opt-in",
+    "body": "",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/a4bb78ab92792a78551b00e84bdabd563faa1b8f"
+  },
+  {
+    "hash": "04923bbaaf9ce1fdeb1017f79390515a04ff12c2",
+    "shortHash": "04923bb",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-26T20:34:05+03:00",
+    "subject": "android: upgrade GeckoView to 153 arm64-v8a and add 2.2.0 release notes",
+    "body": "",
+    "category": "feature",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/04923bbaaf9ce1fdeb1017f79390515a04ff12c2"
+  },
+  {
+    "hash": "cdc84cb545ae024203afcf615ac2eb8d14c9e312",
+    "shortHash": "cdc84cb",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-26T20:07:57+03:00",
+    "subject": "android: add per-site Hilal Boosts and interactive element zapper",
+    "body": "",
+    "category": "feature",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/cdc84cb545ae024203afcf615ac2eb8d14c9e312"
+  },
+  {
+    "hash": "056fb8a1fd3d2e8b22c05a24a13760be23cd7573",
+    "shortHash": "056fb8a",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-26T20:03:16+03:00",
+    "subject": "android: add custom search engines and custom !bang shortcuts",
+    "body": "",
+    "category": "feature",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/056fb8a1fd3d2e8b22c05a24a13760be23cd7573"
+  },
+  {
+    "hash": "19b4d5efc070cce1a6eb01ee829c4a3083ae60d5",
+    "shortHash": "19b4d5e",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-26T02:30:01+03:00",
+    "subject": "android: add privacy protection profiles and biometric private tab lock",
+    "body": "",
+    "category": "feature",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/19b4d5efc070cce1a6eb01ee829c4a3083ae60d5"
+  },
+  {
+    "hash": "faae7bea257823cc02462c1fd7cbd828c4352865",
+    "shortHash": "faae7be",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-26T02:24:40+03:00",
+    "subject": "android: add library search, bookmark editing, and HTML import/export",
+    "body": "",
+    "category": "feature",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/faae7bea257823cc02462c1fd7cbd828c4352865"
+  },
+  {
+    "hash": "1d360ae3241caed7130baed563096bf8ee00868e",
+    "shortHash": "1d360ae",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-26T02:21:30+03:00",
+    "subject": "android: support WebExtension action popups and site info protection sheet",
+    "body": "",
+    "category": "feature",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/1d360ae3241caed7130baed563096bf8ee00868e"
+  },
+  {
+    "hash": "8f971dfa06e56fb16c0601c0a536942e86d79c8a",
+    "shortHash": "8f971df",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-26T02:11:55+03:00",
+    "subject": "android: add per-tab desktop site toggle and pull-to-refresh",
+    "body": "",
+    "category": "feature",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/8f971dfa06e56fb16c0601c0a536942e86d79c8a"
+  },
+  {
+    "hash": "65bf7a3ad4e83f01c8ddebb9fd4698b64add9ed9",
+    "shortHash": "65bf7a3",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-26T02:07:12+03:00",
+    "subject": "android: hide internal live addon, add clear data and default browser settings",
+    "body": "",
+    "category": "feature",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/65bf7a3ad4e83f01c8ddebb9fd4698b64add9ed9"
+  },
+  {
+    "hash": "00c43795a3d10fb9a28a869295d2d43b9021bb24",
+    "shortHash": "00c4379",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:38:22+03:00",
+    "subject": "android: optimize Liquid Glass rendering without visual loss",
+    "body": "",
+    "category": "perf",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/00c43795a3d10fb9a28a869295d2d43b9021bb24"
+  },
+  {
+    "hash": "1befd6b3591d5dc2796225f64dfecad2596ca575",
+    "shortHash": "1befd6b",
+    "author": "github-actions[bot]",
+    "date": "2026-11-24T17:51:56Z",
+    "subject": "Move to Firefox ESR 153.8.0esr",
+    "body": "",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/1befd6b3591d5dc2796225f64dfecad2596ca575"
+  },
+  {
+    "hash": "e3cb8c43247291ee78215c60ebb72a22f680af5a",
+    "shortHash": "e3cb8c4",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-26T21:56:59+03:00",
+    "subject": "About: hide the hilal-release update channel line",
+    "body": "Firefox hides it on release channels, but its check does not match\nhilal-release, so every build said it was on hilal-release, right under\nthe Nightly version.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/e3cb8c43247291ee78215c60ebb72a22f680af5a"
+  },
+  {
+    "hash": "0069c5b1276571600319bfc37a3b4cd6c83e690c",
+    "shortHash": "0069c5b",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-26T21:56:09+03:00",
+    "subject": "New tab: give AM/PM room under the smaller clock",
+    "body": "In windows under 640px tall the clock shrinks to 112px and AM/PM touched the minutes. It now sits lower in a smaller size there.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/0069c5b1276571600319bfc37a3b4cd6c83e690c"
+  },
+  {
+    "hash": "f34cf090c9691fcfc6848e75b20b6ff94bf5c160",
+    "shortHash": "f34cf09",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-26T21:16:59+03:00",
+    "subject": "Smoke: snapshot the popup without switching Marionette to it",
+    "body": "",
+    "category": "build",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/f34cf090c9691fcfc6848e75b20b6ff94bf5c160"
+  },
+  {
+    "hash": "0f0e15e772ea2459194879b16c9bca32d3ab7cb6",
+    "shortHash": "0f0e15e",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-26T21:07:54+03:00",
+    "subject": "New tab: keep AM/PM with the clock",
+    "body": "In 12-hour locales the day period sat at the end of the date chip, which read \"Monday, November 23 PM\". It now shows under the minutes, inside the clock.",
+    "category": "fix",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/0f0e15e772ea2459194879b16c9bca32d3ab7cb6"
+  },
+  {
+    "hash": "ae6b067af08da0e363ae872a3b648af7b406c134",
+    "shortHash": "ae6b067",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-26T21:07:50+03:00",
+    "subject": "Give the tab close and mute buttons a 24px target",
+    "body": "The horizontal tabs' close and mute buttons were 20px, below the 24px minimum pointer target. They are now 24px with the same 14px icon. The vertical close button was capped at 20px wide by a max-width, which also overrode the sidebar's own 32px size; the cap is gone.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/ae6b067af08da0e363ae872a3b648af7b406c134"
+  },
+  {
+    "hash": "4307c2f1f1c3c67539823042ca78d21ffe266e3e",
+    "shortHash": "4307c2f",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-26T21:07:40+03:00",
+    "subject": "Make the tab lists work with the keyboard",
+    "body": "The vertical and horizontal tab rows could only be used with a mouse. They are now a tab list: one row is in the Tab order, arrow keys, Home and End move between rows, Enter and Space select, Delete closes, and the context menu key opens the tab menu. Keyboard focus shows a ring and the close button, and stays on its tab when the list redraws or a tab is selected. Screen readers hear each tab's title and whether it is selected.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/4307c2f1f1c3c67539823042ca78d21ffe266e3e"
+  },
+  {
+    "hash": "6d79ba5a11511e11c68a7bb5e5ce875d4255cd97",
+    "shortHash": "6d79ba5",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-26T21:02:44+03:00",
+    "subject": "Settings: show the custom shortcut form error in place",
+    "body": "Saving a custom sidebar shortcut without a name or URL opened an English \"Invalid Input\" alert. The message now shows under the form in the user's language, like the bang form. The patch is also rebased onto the 153.7.0esr main.js, so its line numbers and index match the pinned tree.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/6d79ba5a11511e11c68a7bb5e5ce875d4255cd97"
+  },
+  {
+    "hash": "0d91b81feb333a5ba09009a0da39d8e0eb576f46",
+    "shortHash": "0d91b81",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-26T21:04:24+03:00",
+    "subject": "Show the release channel in the About dialog",
+    "body": "CI now writes hilal.build.channel and hilal.build.commit into the\nbranding prefs: nightly for main builds, release for tagged ones. Nightly\nbuilds name the channel and commit next to the version and show the\nexperimental notice, so testers can tell which build they run.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/0d91b81feb333a5ba09009a0da39d8e0eb576f46"
+  },
+  {
+    "hash": "2b1b8ab5a1a28a694b225c12f921183bd123e808",
+    "shortHash": "2b1b8ab",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-26T21:04:08+03:00",
+    "subject": "New tab: add a Content Security Policy",
+    "body": "about:newtab had no CSP, so a shortcut with a javascript: address ran\nscript in the privileged about process, which can drive the browser\nthrough the new tab actor. The page only loads Hilal's own chrome:\nfiles and page-icon: favicons, so a strict policy blocks inline and\njavascript: scripts without changing how it works. The smoke test\nchecks that the shortcuts, icons and clock still render and that an\ninline script and a javascript: link are blocked.",
+    "category": "feature",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/2b1b8ab5a1a28a694b225c12f921183bd123e808"
+  },
+  {
+    "hash": "a8d05e00edbebe4ed33cea85d6bd20327c75fe2b",
+    "shortHash": "a8d05e0",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-26T21:00:34+03:00",
+    "subject": "Telemetry: read the admin key only from a header and compare in constant time",
+    "body": "The key was also taken from the ?key= query string, which ends up in\naccess logs and browser history, and compared with ===.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/a8d05e00edbebe4ed33cea85d6bd20327c75fe2b"
+  },
+  {
+    "hash": "b6a0ca4ef5135920a2deffe80a59e7b62dc310b3",
+    "shortHash": "b6a0ca4",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-26T21:00:07+03:00",
+    "subject": "Boost sharing: validate shares strictly and reuse blobs of repeated uploads",
+    "body": "The share endpoint accepted up to 4 MB with any JSON in boostData. Real\nshares are a few hundred KB (a page preview measured 56-267 KB at 2x and\n3x density), so the limit is now 1 MB, with caps on the preview, icon,\nCSS and selectors. boostData keeps only the fields Hilal reads, each\nchecked for its type. Share ids now come from a hash of the content, so\nuploading the same share again does not make a new blob.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/b6a0ca4ef5135920a2deffe80a59e7b62dc310b3"
+  },
+  {
+    "hash": "325594cc540720fd9b5a9f1040fa845640ae96e4",
+    "shortHash": "325594c",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-26T20:59:39+03:00",
+    "subject": "Boosts: read a page's colors in one style flush when the page is idle",
+    "body": "",
+    "category": "style",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/325594cc540720fd9b5a9f1040fa845640ae96e4"
+  },
+  {
+    "hash": "34dc6b1f58eb722ce787949aedfd278045e8ccb8",
+    "shortHash": "34dc6b1",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-26T20:58:55+03:00",
+    "subject": "Keep the Hilal shell out of page popups",
+    "body": "",
+    "category": "fix",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/34dc6b1f58eb722ce787949aedfd278045e8ccb8"
+  },
+  {
+    "hash": "4bb595da6d3b3a280064c8b1ad975ff844662f5d",
+    "shortHash": "4bb595d",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T05:53:52+03:00",
+    "subject": "Boosts: keep the learned site themes to the 500 latest domains",
+    "body": "",
+    "category": "fix",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/4bb595da6d3b3a280064c8b1ad975ff844662f5d"
+  },
+  {
+    "hash": "5c3e9e323ba0afcfc93ccbe3b2d0e38958b8694a",
+    "shortHash": "5c3e9e3",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T05:53:27+03:00",
+    "subject": "Workspaces: save a recreated container id",
+    "body": "",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/5c3e9e323ba0afcfc93ccbe3b2d0e38958b8694a"
+  },
+  {
+    "hash": "5183799f1c1e66d9e28185e992f030c2cffdca7f",
+    "shortHash": "5183799",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T05:53:08+03:00",
+    "subject": "Workspaces: report failed tab moves and deletions instead of rejecting unhandled",
+    "body": "",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/5183799f1c1e66d9e28185e992f030c2cffdca7f"
+  },
+  {
+    "hash": "974e4cb932ceeb68a2b6e1a45b3dfc0b2e7f3c86",
+    "shortHash": "974e4cb",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T05:52:41+03:00",
+    "subject": "Boosts: save only after the stored boosts are read, and only changed CSS",
+    "body": "",
+    "category": "style",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/974e4cb932ceeb68a2b6e1a45b3dfc0b2e7f3c86"
+  },
+  {
+    "hash": "cfe1aafb677a1d5ed2ea6f6dbc713fda0c0dddaa",
+    "shortHash": "cfe1aaf",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T05:53:03+03:00",
+    "subject": "UI smoke: check the Stop and workspace switcher tooltips are translated",
+    "body": "The Turkish run only checked that Stop used the right string id, and never looked at the horizontal-mode workspace switcher.",
+    "category": "fix",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/cfe1aafb677a1d5ed2ea6f6dbc713fda0c0dddaa"
+  },
+  {
+    "hash": "504b1bcceb8a9a4f338924b974ca8e5736eb6a41",
+    "shortHash": "504b1bc",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T05:52:00+03:00",
+    "subject": "CI: run the Turkish installed smoke even when the portable one fails",
+    "body": "A failing check in the portable smoke skipped the installer and the Turkish run, so translations went untested whenever any check failed.",
+    "category": "build",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/504b1bcceb8a9a4f338924b974ca8e5736eb6a41"
+  },
+  {
+    "hash": "4c9a63b52db954f9b601b950cf1c2198ee0170bb",
+    "shortHash": "4c9a63b",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T02:25:38+03:00",
+    "subject": "Smoke: switch Marionette to the site tab by its own handle",
+    "body": "",
+    "category": "build",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/4c9a63b52db954f9b601b950cf1c2198ee0170bb"
+  },
+  {
+    "hash": "18197f7ea119eb06ca6612d7b35fe9b4c31fcb53",
+    "shortHash": "18197f7",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T02:19:25+03:00",
+    "subject": "Smoke: switch Marionette straight to the site tab so hidden workspace tabs stay hidden",
+    "body": "",
+    "category": "build",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/18197f7ea119eb06ca6612d7b35fe9b4c31fcb53"
+  },
+  {
+    "hash": "0dd13aacb9bae5f521b962a6490bdfc6bec97393",
+    "shortHash": "0dd13aa",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T02:13:29+03:00",
+    "subject": "Smoke: probe workspaces between more steps",
+    "body": "",
+    "category": "build",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/0dd13aacb9bae5f521b962a6490bdfc6bec97393"
+  },
+  {
+    "hash": "b8eb0c835c153127e462e7fdcef33a9da558f10d",
+    "shortHash": "b8eb0c8",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T02:05:41+03:00",
+    "subject": "Smoke: list all tabs in the workspace probe",
+    "body": "",
+    "category": "build",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/b8eb0c835c153127e462e7fdcef33a9da558f10d"
+  },
+  {
+    "hash": "bd8ebcf2d8aeca750842328e86593474f4f295ca",
+    "shortHash": "bd8ebcf",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T02:01:07+03:00",
+    "subject": "Smoke: record the selected tab's workspace after each step",
+    "body": "",
+    "category": "build",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/bd8ebcf2d8aeca750842328e86593474f4f295ca"
+  },
+  {
+    "hash": "2dee758ad3608e56fd7299c4365927363992b49e",
+    "shortHash": "2dee758",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:55:10+03:00",
+    "subject": "Smoke: record the selected tab's workspace after the welcome flow",
+    "body": "",
+    "category": "build",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/2dee758ad3608e56fd7299c4365927363992b49e"
+  },
+  {
+    "hash": "dfa032cf575e1f7211a627cccec7a3dfc5bc7732",
+    "shortHash": "dfa032c",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:53:22+03:00",
+    "subject": "Smoke: switch workspaces from a tab of the active one and wait for the kept tab to load",
+    "body": "",
+    "category": "build",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/dfa032cf575e1f7211a627cccec7a3dfc5bc7732"
+  },
+  {
+    "hash": "d2b5881b26619a75ac10e2c68fc9df7f63b1a7d9",
+    "shortHash": "d2b5881",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:27:43+03:00",
+    "subject": "Do not end the smoke run when the workspace screenshot fails",
+    "body": "",
+    "category": "build",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/d2b5881b26619a75ac10e2c68fc9df7f63b1a7d9"
+  },
+  {
+    "hash": "bfc0599bbd80ebb9b775f9be6b4062a072db9c1e",
+    "shortHash": "bfc0599",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:26:31+03:00",
+    "subject": "Detail the tab state when the workspace switch-back check fails",
+    "body": "",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/bfc0599bbd80ebb9b775f9be6b4062a072db9c1e"
+  },
+  {
+    "hash": "c8b31c0bfeee1459db3f49fbbd68bd07f6679bb7",
+    "shortHash": "c8b31c0",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:26:31+03:00",
+    "subject": "Check the smoke log for uncaught errors from Hilal's actors",
+    "body": "",
+    "category": "build",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/c8b31c0bfeee1459db3f49fbbd68bd07f6679bb7"
+  },
+  {
+    "hash": "66af0d851e5d0ecb6eee432dfae2832940f871a9",
+    "shortHash": "66af0d8",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:23:21+03:00",
+    "subject": "Report failed container moves instead of rejecting unhandled",
+    "body": "",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/66af0d851e5d0ecb6eee432dfae2832940f871a9"
+  },
+  {
+    "hash": "8d45ea044e56dd952d03f882ce958e7c47c94563",
+    "shortHash": "8d45ea0",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:18:30+03:00",
+    "subject": "Settings: explain bang form errors in place and translate bang types",
+    "body": "Saving a custom bang with missing fields or a built-in trigger opened an English modal alert, and the bang list labeled every row \"(custom)\" or \"(default)\" in English. Errors now show under the form in the user's language, a search URL without {query} is refused instead of silently dropping the search terms, the row labels use the existing translated strings, and the form labels point at their fields.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/8d45ea044e56dd952d03f882ce958e7c47c94563"
+  },
+  {
+    "hash": "b232a2818c5da05f37aff054f29795290426716a",
+    "shortHash": "b232a28",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:20:36+03:00",
+    "subject": "Pin third-party actions in release jobs and drop the Android key early",
+    "body": "anchore/sbom-action runs after the release files are built and before\ntheir checksums are made, and softprops/action-gh-release ran while the\nAndroid upload key was still on disk. Both were taken by a movable tag.\nPin them and gradle/actions to the commits their tags point at today,\nand delete the keystore as soon as the signed build is done.",
+    "category": "fix",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/b232a2818c5da05f37aff054f29795290426716a"
+  },
+  {
+    "hash": "92502e303d59bcacbba9cb74182bdde3f06f06d2",
+    "shortHash": "92502e3",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:19:25+03:00",
+    "subject": "Boosts: accept messages only about the sender's own site",
+    "body": "The Boosts parent actor took the domain from the content process, so a\ncompromised content process could read the user's boost for any site\nor add a zap selector, which is written into that site's style sheet as\nis. Check the domain against the actor's own document and reject zap\nselectors that could end their rule.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/92502e303d59bcacbba9cb74182bdde3f06f06d2"
+  },
+  {
+    "hash": "6e447661fd8af9a4b081874fb68bbc09db79a1ec",
+    "shortHash": "6e44766",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:14:09+03:00",
+    "subject": "Android: open only http and https links from other apps",
+    "body": "MainActivity is exported, so any installed app could send it an explicit\nVIEW intent with a file:, data: or about: URL and have it opened in a\nnew tab. Accept only the schemes the intent filter declares.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/6e447661fd8af9a4b081874fb68bbc09db79a1ec"
+  },
+  {
+    "hash": "2ca8dc575d53399db379bba985135c0cfca1ff2d",
+    "shortHash": "2ca8dc5",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:12:46+03:00",
+    "subject": "Drop the add-on signing override from policies.json",
+    "body": "The policy tried to set xpinstall.signatures.required to false and lock\nit. Hilal's builds enforce signing (MOZ_REQUIRE_SIGNING), so Firefox\nrejects that preference today, but it would silently turn signing off\nfor every user if the build ever stopped enforcing it. The smoke test\nnow checks that add-ons must be signed.",
+    "category": "feature",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/2ca8dc575d53399db379bba985135c0cfca1ff2d"
+  },
+  {
+    "hash": "126822d72fb600325be33b7967afa78c6a19823c",
+    "shortHash": "126822d",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:12:15+03:00",
+    "subject": "Stop shared Boosts from loading resources on their site",
+    "body": "A shared Boost's CSS runs as a user sheet on the site it was made for.\nThe url() filter missed CSS escapes (\\75 rl(...)), and zap and focus\nselectors were written into the sheet unchecked, so a selector could\nclose its rule or start an @import. Either way a shared Boost could\nuse attribute selectors to send form values from the site to another\nserver. Decode escapes before filtering and drop shared selectors that\ncontain braces, semicolons, at-rules or comments.",
+    "category": "fix",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/126822d72fb600325be33b7967afa78c6a19823c"
+  },
+  {
+    "hash": "6ac8ea18c96ebf12363f1ff1db645b344c0c7124",
+    "shortHash": "6ac8ea1",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:19:41+03:00",
+    "subject": "Keep restored tabs in the workspace they were saved with",
+    "body": "",
+    "category": "fix",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/6ac8ea18c96ebf12363f1ff1db645b344c0c7124"
+  },
+  {
+    "hash": "deda40a72dd42a0bca32451fb3cfc7ccbba02ef3",
+    "shortHash": "deda40a",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:16:54+03:00",
+    "subject": "Wait less for tabs to settle in the extra window checks",
+    "body": "",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/deda40a72dd42a0bca32451fb3cfc7ccbba02ef3"
+  },
+  {
+    "hash": "5aa1f0a829c94d2b70048766f85eee50627e5ecc",
+    "shortHash": "5aa1f0a",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:16:37+03:00",
+    "subject": "Broadcast the accent only when it changes",
+    "body": "",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/5aa1f0a829c94d2b70048766f85eee50627e5ecc"
+  },
+  {
+    "hash": "bc300a17e5f8dc9eac598c1fd90525527a867c39",
+    "shortHash": "bc300a1",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:16:21+03:00",
+    "subject": "Remove the CustomizableUI listener when a window closes",
+    "body": "",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/bc300a17e5f8dc9eac598c1fd90525527a867c39"
+  },
+  {
+    "hash": "efaaa0e310c450d5d5a92e0e25b15b64e84e7b77",
+    "shortHash": "efaaa0e",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:14:39+03:00",
+    "subject": "Only store a tab's workspace in the session when it changes",
+    "body": "",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/efaaa0e310c450d5d5a92e0e25b15b64e84e7b77"
+  },
+  {
+    "hash": "77f625b6948677bd5ad57bad2d5c0dab89e6ad0a",
+    "shortHash": "77f625b",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:15:51+03:00",
+    "subject": "UI smoke: compare workspace count with the count before the test",
+    "body": "The welcome screen creates starter workspaces, so the profile has more than one workspace when the workspace test starts.",
+    "category": "build",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/77f625b6948677bd5ad57bad2d5c0dab89e6ad0a"
+  },
+  {
+    "hash": "2b0bbf2ec2d12943ad0102f373e0f46af33039d1",
+    "shortHash": "2b0bbf2",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:15:51+03:00",
+    "subject": "UI smoke: screenshot the Hilal settings page",
+    "body": "No CI screenshot showed Settings, so changes to the settings panels could not be reviewed.",
+    "category": "build",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/2b0bbf2ec2d12943ad0102f373e0f46af33039d1"
+  },
+  {
+    "hash": "f269bba4f4999b3df7ebb84e8eca941ca0d545af",
+    "shortHash": "f269bba",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:14:36+03:00",
+    "subject": "Translate the workspace button tooltips",
+    "body": "The workspace buttons and the horizontal-mode workspace pill had English tooltips in every language. Move them to Fluent with Turkish strings, mark the active workspace for screen readers, and build the pill and its menu from text nodes instead of HTML made from workspace names.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/f269bba4f4999b3df7ebb84e8eca941ca0d545af"
+  },
+  {
+    "hash": "91aed55c16b12788c8045355a88fc693a04ecc4f",
+    "shortHash": "91aed55",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:13:54+03:00",
+    "subject": "Welcome: turn the Default workspace into Personal",
+    "body": "Choosing the starter workspaces left the empty Default workspace in place next to the three new ones, so users got four workspaces where the step promised Personal, Work and Social, one of them with an untranslated name. The Default workspace, which holds the open tabs, now becomes Personal.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/91aed55c16b12788c8045355a88fc693a04ecc4f"
+  },
+  {
+    "hash": "fb7608c60dc8b17c44c1e2a1ccfdf8d8a977a11e",
+    "shortHash": "fb7608c",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:13:27+03:00",
+    "subject": "Welcome: center the step count and hide translated Wikipedia",
+    "body": "The step count sat off center because Back and Continue differ in width. The search step filtered site search engines by their English names only, so Turkish users were offered \"Vikipedi (tr)\" as a default search engine; match the engine id too.",
+    "category": "style",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/fb7608c60dc8b17c44c1e2a1ccfdf8d8a977a11e"
+  },
+  {
+    "hash": "d5757f2e71faa0a189249f8ba14f0b3eb045303f",
+    "shortHash": "d5757f2",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:12:41+03:00",
+    "subject": "Drop the stray line under the workspace switcher in the top bar",
+    "body": "The sidebar's divider under the workspace row followed it into the top bar in the dual and horizontal layouts, where it drew a loose line under the switcher.",
+    "category": "fix",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/d5757f2e71faa0a189249f8ba14f0b3eb045303f"
+  },
+  {
+    "hash": "92ac0e8618f228468aaad7f02fef05b1b8a65091",
+    "shortHash": "92ac0e8",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:12:30+03:00",
+    "subject": "Fit the main menu to its labels and make it keyboard friendly",
+    "body": "The menu was 300px wide, which cut \"Extensions and Themes\" short on Linux and longer translations everywhere. It now grows to its longest label. Rows are menu items, focus starts in the menu, arrow keys, Home and End move between items, Escape returns focus to the menu button, and keyboard focus shows a ring.",
+    "category": "style",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/92ac0e8618f228468aaad7f02fef05b1b8a65091"
+  },
+  {
+    "hash": "7aefd5da1ce3b4284bb23826c0146ca009e05e30",
+    "shortHash": "7aefd5d",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:11:55+03:00",
+    "subject": "Revert the address bar on Escape and expose its suggestions",
+    "body": "Escape only closed the suggestions, so typed text stayed in the address bar with no way back to the page address but retyping it. A second Escape now restores it, as in Firefox. The input is also a combobox with option rows, so screen readers announce the suggestion that arrow keys select.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/7aefd5da1ce3b4284bb23826c0146ca009e05e30"
+  },
+  {
+    "hash": "9294ca9ea154aa6889047b0aed1611933f8b96ea",
+    "shortHash": "9294ca9",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:11:06+03:00",
+    "subject": "Show page loading in tabs and turn Reload into Stop",
+    "body": "The shell's tabs showed the favicon or a globe while a page loaded and the Reload button could not stop a slow load. A loading tab now shows a spinning ring, and Reload becomes Stop while the selected tab loads, as in Firefox.",
+    "category": "fix",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/9294ca9ea154aa6889047b0aed1611933f8b96ea"
+  },
+  {
+    "hash": "fa249e94ed9c01077e7705a2404756d39f8c0479",
+    "shortHash": "fa249e9",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:09:36+03:00",
+    "subject": "Hide icon ligatures from screen readers in the shell",
+    "body": "Toolbar, sidebar and menu buttons draw their icons with Material Symbols ligatures, so a screen reader announced \"arrow_back\" instead of Back. Mark the icons aria-hidden so the buttons are named by their titles, and label the tab mute button with Firefox's own strings instead of English text.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/fa249e94ed9c01077e7705a2404756d39f8c0479"
+  },
+  {
+    "hash": "518dfa91689d99d6ca6a57b160cab85bc05eb36d",
+    "shortHash": "518dfa9",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:12:23+03:00",
+    "subject": "Reuse packages after a test-only CI run",
+    "body": "",
+    "category": "build",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/518dfa91689d99d6ca6a57b160cab85bc05eb36d"
+  },
+  {
+    "hash": "8db4ca7ad524f0c7439efb4dcba419f36a6b69c0",
+    "shortHash": "8db4ca7",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:10:46+03:00",
+    "subject": "Catch aborted actor queries in the boosts and new tab children",
+    "body": "",
+    "category": "fix",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/8db4ca7ad524f0c7439efb4dcba419f36a6b69c0"
+  },
+  {
+    "hash": "cb68f38c3bcdfd11e526aee10ce1d63549756041",
+    "shortHash": "cb68f38",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:09:11+03:00",
+    "subject": "Render the tab list once per frame on tab events",
+    "body": "",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/cb68f38c3bcdfd11e526aee10ce1d63549756041"
+  },
+  {
+    "hash": "cc72e7bc8517c7dc83f24d7b5c374451a51436ce",
+    "shortHash": "cc72e7b",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:09:08+03:00",
+    "subject": "Remove the theme pref observers when a window closes",
+    "body": "",
+    "category": "style",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/cc72e7bc8517c7dc83f24d7b5c374451a51436ce"
+  },
+  {
+    "hash": "3df3a91d52de1a4d59a28c88e125a6a8d1732832",
+    "shortHash": "3df3a91",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:08:57+03:00",
+    "subject": "Smoke-test workspace switching and extra windows",
+    "body": "",
+    "category": "build",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/3df3a91d52de1a4d59a28c88e125a6a8d1732832"
+  },
+  {
+    "hash": "42770e8d8840fe293fc02221cb929e7b69ebe8f8",
+    "shortHash": "42770e8",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-25T01:03:25+03:00",
+    "subject": "Update test from the newest desktop release, not Android",
+    "body": "",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/42770e8d8840fe293fc02221cb929e7b69ebe8f8"
+  },
+  {
+    "hash": "f662759ff05678946c69d5b1da8cfe97612576a4",
+    "shortHash": "f662759",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-23T22:05:53+03:00",
+    "subject": "Use flathub-build in CI and pin updated metainfo commit",
+    "body": "",
+    "category": "build",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/f662759ff05678946c69d5b1da8cfe97612576a4"
+  },
+  {
+    "hash": "bb5dc5b96d62b2e53731481eac783080a7492b94",
+    "shortHash": "bb5dc5b",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-23T22:05:25+03:00",
+    "subject": "Remove forbidden flathub::manifest custom key from metainfo",
+    "body": "",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/bb5dc5b96d62b2e53731481eac783080a7492b94"
+  },
+  {
+    "hash": "b4e579235bb06759942cdf6da1d410457a3e7c3a",
+    "shortHash": "b4e5792",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-23T21:53:49+03:00",
+    "subject": "Pre-install Flatpak runtimes and run org.flatpak.Builder under dbus-run-session",
+    "body": "",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/b4e579235bb06759942cdf6da1d410457a3e7c3a"
+  },
+  {
+    "hash": "7d271f0e78740c0944713ce4f4ecf19fdf22c687",
+    "shortHash": "7d271f0",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-23T21:50:51+03:00",
+    "subject": "Use org.flatpak.Builder with Flathub screenshot mirroring in CI",
+    "body": "",
+    "category": "build",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/7d271f0e78740c0944713ce4f4ecf19fdf22c687"
+  },
+  {
+    "hash": "23841b0bdf7ffe73581dbf8692e35387b38c3fd9",
+    "shortHash": "23841b0",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-23T21:35:53+03:00",
+    "subject": "refactor: remove LiveDownloadCounter and integrate download counts into UI elements",
+    "body": "",
+    "category": "refactor",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/23841b0bdf7ffe73581dbf8692e35387b38c3fd9"
+  },
+  {
+    "hash": "14d100688f220616e24ec04f1067ce7ac1a2ba1e",
+    "shortHash": "14d1006",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-23T21:34:50+03:00",
+    "subject": "Run flatpak-builder-lint against builddir in CI",
+    "body": "",
+    "category": "build",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/14d100688f220616e24ec04f1067ce7ac1a2ba1e"
+  },
+  {
+    "hash": "7529917165fd43ff9fb9d65f43785e9ccf53a671",
+    "shortHash": "7529917",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-23T21:31:16+03:00",
+    "subject": "Mirror Flatpak screenshots for Flathub repo lint and skip submodules",
+    "body": "",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/7529917165fd43ff9fb9d65f43785e9ccf53a671"
+  },
+  {
+    "hash": "2810c327ab4adbbbc12c87009044f481273579d9",
+    "shortHash": "2810c32",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-23T21:15:15+03:00",
+    "subject": "Pin Flatpak metadata git source to renamed app ID commit",
+    "body": "",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/2810c327ab4adbbbc12c87009044f481273579d9"
+  },
+  {
+    "hash": "b382602c96ac87a59252194a5debc7d78b927d16",
+    "shortHash": "b382602",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-23T21:15:00+03:00",
+    "subject": "Rename Flatpak app ID to io.github.VastSea0.hilal-browser",
+    "body": "",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/b382602c96ac87a59252194a5debc7d78b927d16"
+  },
+  {
+    "hash": "fb1199b776c024cda2fbec81899d91bfef998558",
+    "shortHash": "fb1199b",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-23T19:39:22+03:00",
+    "subject": "Prepare Flatpak manifest and CI lint for Flathub submission",
+    "body": "",
+    "category": "build",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/fb1199b776c024cda2fbec81899d91bfef998558"
+  },
+  {
+    "hash": "c0eb44e8e2038358b8b976580f9ef55fda86b4e4",
+    "shortHash": "c0eb44e",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-16T01:56:28+03:00",
+    "subject": "android: bump version to 2.1.0 and add release notes",
+    "body": "",
+    "category": "feature",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/c0eb44e8e2038358b8b976580f9ef55fda86b4e4"
+  },
+  {
+    "hash": "f98866cb878eb2d02bc10dce80b8243fba794304",
+    "shortHash": "f98866c",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-16T01:53:36+03:00",
+    "subject": "android: fix liquid glass drawer crash and restore glass fidelity",
+    "body": "",
+    "category": "fix",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/f98866cb878eb2d02bc10dce80b8243fba794304"
+  },
+  {
+    "hash": "674e08049ad4dee2a66136e5ee192e62ea09c1c9",
+    "shortHash": "674e080",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-16T01:26:57+03:00",
+    "subject": "android: add customizable new tab page",
+    "body": "Add comprehensive customization for the new tab start page including\ncustom wallpapers (with blur and dim sliders), ambient color presets,\nheader styles (Logo, Clock & Date, Minimal, Hidden), custom greetings,\ntoggleable sections, customizable tile shape/size, and pinned shortcut\nmanagement.",
+    "category": "feature",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/674e08049ad4dee2a66136e5ee192e62ea09c1c9"
+  },
+  {
+    "hash": "6cde8ae28cdaa95d729c713c98435c87c2308192",
+    "shortHash": "6cde8ae",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-16T00:15:22+03:00",
+    "subject": "Optimize Liquid Glass rendering and backdrop caching on Android",
+    "body": "",
+    "category": "perf",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/6cde8ae28cdaa95d729c713c98435c87c2308192"
+  },
+  {
+    "hash": "ec219c91dcc70d57b325c03959dd1cd54902c484",
+    "shortHash": "ec219c9",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-16T00:00:58+03:00",
+    "subject": "Add Liquid Glass UI theme option for Android",
+    "body": "",
+    "category": "feature",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/ec219c91dcc70d57b325c03959dd1cd54902c484"
+  },
+  {
+    "hash": "6fc6b6eae6442a532096e6b3cdd0e6332cfc5145",
+    "shortHash": "6fc6b6e",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-11T20:53:09+03:00",
+    "subject": "Turn off SmartScreen for the winget install test",
+    "body": "",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/6fc6b6eae6442a532096e6b3cdd0e6332cfc5145"
+  },
+  {
+    "hash": "6fcdd81445617f628e49848d3417a457e5d5619c",
+    "shortHash": "6fcdd81",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-11T20:52:41+03:00",
+    "subject": "Note the package manager work in the changelog and roadmap",
+    "body": "",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/6fcdd81445617f628e49848d3417a457e5d5619c"
+  },
+  {
+    "hash": "141bd8049ce9dcbdc08f6fdc1274c1a701f46e1d",
+    "shortHash": "141bd80",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-11T10:11:17+03:00",
+    "subject": "Test the winget manifest with the runner's own winget",
+    "body": "",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/141bd8049ce9dcbdc08f6fdc1274c1a701f46e1d"
+  },
+  {
+    "hash": "a9d7f65bdd358f9b934cf8d98580871289160a87",
+    "shortHash": "a9d7f65",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-11T10:09:20+03:00",
+    "subject": "Install the WinGet PowerShell module with PSResourceGet",
+    "body": "",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/a9d7f65bdd358f9b934cf8d98580871289160a87"
+  },
+  {
+    "hash": "d3eadad6c529f97a0bf749ab6d33d6cc3f8db8fb",
+    "shortHash": "d3eadad",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-11T10:07:20+03:00",
+    "subject": "Give the winget manifest Firefox's installer switches and test it with current winget",
+    "body": "",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/d3eadad6c529f97a0bf749ab6d33d6cc3f8db8fb"
+  },
+  {
+    "hash": "13b042bfdd9fa348779fc5575b2f4f11e9fa6515",
+    "shortHash": "13b042b",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-11T10:06:33+03:00",
+    "subject": "Restart the browser in the UI smoke by quitting and launching it again",
+    "body": "Firefox's in-place restart sometimes never came back inside the\nFlatpak. Starting it again is what the check is about; the update test\nstill covers restarting after an update.",
+    "category": "build",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/13b042bfdd9fa348779fc5575b2f4f11e9fa6515"
+  },
+  {
+    "hash": "885920126b53acf33b76062de1ac02be15e7eb35",
+    "shortHash": "8859201",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-11T10:05:00+03:00",
+    "subject": "Use winget's 1.28 manifest schema and diagnose a hanging winget install",
+    "body": "Also describe Hilal's current features in the AppStream metadata.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/885920126b53acf33b76062de1ac02be15e7eb35"
+  },
+  {
+    "hash": "3f6162425442641760182b1485511a5094dbe5d1",
+    "shortHash": "3f61624",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-11T03:36:08+03:00",
+    "subject": "Stop loading the shape masks on the new tab page",
+    "body": "hilal-shapes.css sets the masks with [data-shape] selectors, which beat\nthe new tab's override, so the CORS-blocked masks still hid the clock\nand shortcut shapes. The page now uses only its inline clip paths. The\nUI smoke's pixel check passed anyway because drawSnapshot paints a\nfailed mask as no mask, so it now also requires no mask on the shape.",
+    "category": "fix",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/3f6162425442641760182b1485511a5094dbe5d1"
+  },
+  {
+    "hash": "2e60c35f5cd46f9cc1d0ce99e6a01a8ae9989c4c",
+    "shortHash": "2e60c35",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-11T03:13:06+03:00",
+    "subject": "Add Scoop, Homebrew, AUR and winget manifests made for every release",
+    "body": "scripts/generate-packaging.mjs writes them from a release's SHA256SUMS,\nalong with the Flatpak archive hash. release.yml commits them to main\nafter publishing, and packaging-test.yml installs the release through\neach one on its own OS.",
+    "category": "feature",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/2e60c35f5cd46f9cc1d0ce99e6a01a8ae9989c4c"
+  },
+  {
+    "hash": "48e663d957526f37da978fbdb8ca7dbc72b41c04",
+    "shortHash": "48e663d",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-11T01:28:45+03:00",
+    "subject": "Draw the new tab page's shapes with inline clip paths",
+    "body": "CSS masks are fetched with CORS, so on about:newtab the chrome:// shape\nfiles were blocked and every masked element, including the clock's and\nthe shortcuts' shapes, disappeared. The UI smoke now checks a clock\nshape's pixels.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/48e663d957526f37da978fbdb8ca7dbc72b41c04"
+  },
+  {
+    "hash": "7b58947af53c21ac4e7164a39e7453776dfb56ca",
+    "shortHash": "7b58947",
+    "author": "AtaberkCelil",
+    "date": "2026-11-11T01:22:15+03:00",
+    "subject": "Flip the welcome screen's logo on hover",
+    "body": "From #39.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/7b58947af53c21ac4e7164a39e7453776dfb56ca"
+  },
+  {
+    "hash": "8287d6f2697d0a233ef15d29d08b792f2c8ed5e5",
+    "shortHash": "8287d6f",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-11T01:21:43+03:00",
+    "subject": "Release 0.4.0-alpha.3",
+    "body": "",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/8287d6f2697d0a233ef15d29d08b792f2c8ed5e5"
+  },
+  {
+    "hash": "de10d3466f96c6f1ebbc56bbf5712da93c438d0e",
+    "shortHash": "de10d34",
+    "author": "github-actions[bot]",
+    "date": "2026-11-10T14:57:55Z",
+    "subject": "Move to Firefox ESR 153.7.0esr",
+    "body": "",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/de10d3466f96c6f1ebbc56bbf5712da93c438d0e"
+  },
+  {
+    "hash": "594bcca3c5a86d16a2f8fda1c57e62563efb79f9",
+    "shortHash": "594bcca",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-07T17:33:12+03:00",
+    "subject": "Check in the UI smoke that Google accepts the Safe Browsing key",
+    "body": "A key built into the browser is not enough: it must be enabled for the\nSafe Browsing API. The smoke asks the API for its threat lists with the\nbuilt-in key, and the X11 run on main now requires a working key.",
+    "category": "build",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/594bcca3c5a86d16a2f8fda1c57e62563efb79f9"
+  },
+  {
+    "hash": "a43edbe71d3d391169ce6ade84fa8cab3f8890ae",
+    "shortHash": "a43edbe",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-07T01:59:27+03:00",
+    "subject": "Let the passwords page follow the browser's accent colors",
+    "body": "The shell now shares its Material tokens with content processes along\nwith the theme it already broadcast, and about:logins applies them when\nit opens and whenever the accent changes.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/a43edbe71d3d391169ce6ade84fa8cab3f8890ae"
+  },
+  {
+    "hash": "8b23ff0ead9100ffb911b20b45224f3a0c443cea",
+    "shortHash": "8b23ff0",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-07T01:58:01+03:00",
+    "subject": "Note the Material 3 Expressive work and sidebar settings in the roadmap",
+    "body": "",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/8b23ff0ead9100ffb911b20b45224f3a0c443cea"
+  },
+  {
+    "hash": "1a533d66b4634cc8a73ebad22ea192b3b12342ff",
+    "shortHash": "1a533d6",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-07T01:57:50+03:00",
+    "subject": "Keep the About dialog's logo readable in light mode",
+    "body": "",
+    "category": "fix",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/1a533d66b4634cc8a73ebad22ea192b3b12342ff"
+  },
+  {
+    "hash": "25fc877a4ef1b8483312a5c4b66a70090a2b1926",
+    "shortHash": "25fc877",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-07T01:57:42+03:00",
+    "subject": "Keep Hilal's logo readable on its shape in light mode",
+    "body": "The pale crescent nearly vanished on the light primary container; in\nlight mode the logo shape now uses the primary color.",
+    "category": "fix",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/25fc877a4ef1b8483312a5c4b66a70090a2b1926"
+  },
+  {
+    "hash": "67be0ef99d1d3326f6b2957d575cb1f25bb706ac",
+    "shortHash": "67be0ef",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-07T01:56:37+03:00",
+    "subject": "Give the bookmark panel's fields and buttons room from its edges",
+    "body": "",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/67be0ef99d1d3326f6b2957d575cb1f25bb706ac"
+  },
+  {
+    "hash": "10ef2c82b1cb40f1d2cb1bad9f75ade91f614baa",
+    "shortHash": "10ef2c8",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-07T01:54:58+03:00",
+    "subject": "Give the passwords page the Material 3 Expressive look",
+    "body": "about:logins loads hilal-in-content.css in its page and in each of its\ncomponents, so its buttons, fields and links follow Hilal's tokens. The\nfox illustration is replaced by Hilal's logo on a cookie shape.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/10ef2c82b1cb40f1d2cb1bad9f75ade91f614baa"
+  },
+  {
+    "hash": "0be09b60f5ad3aa05edf85c675d8edca5174f77f",
+    "shortHash": "0be09b6",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-07T01:53:39+03:00",
+    "subject": "Give tables and action boxes on info pages tonal Material surfaces",
+    "body": "Troubleshooting Information and the other info pages drew table headers\nin the accent color; cells and headers are now tonal surfaces split by\nthe page color, and the side action box is a rounded card.",
+    "category": "build",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/0be09b60f5ad3aa05edf85c675d8edca5174f77f"
+  },
+  {
+    "hash": "18d0bf17810741e9914e2e14d6379b93451b8dab",
+    "shortHash": "18d0bf1",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-07T01:51:50+03:00",
+    "subject": "Give the Library window the Material 3 Expressive look",
+    "body": "Bookmarks, history and downloads in the Library window get a pill\nnavigation list, the content on a large rounded card, pill toolbar\nbuttons and a filled search field, in the browser's accent colors.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/18d0bf17810741e9914e2e14d6379b93451b8dab"
+  },
+  {
+    "hash": "292c2726d4aeb40a96910fbfc40e0e54bfaa54ca",
+    "shortHash": "292c272",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-07T01:49:27+03:00",
+    "subject": "Add sidebar and tab settings: layout, density and sidebar buttons",
+    "body": "Settings > Hilal gets a Sidebar and tabs group: where tabs are shown\n(sidebar, both, top), a compact density with shorter rows, and a switch\nfor each button at the bottom of the sidebar. Open windows follow the\nlayout and density prefs as they change.",
+    "category": "feature",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/292c2726d4aeb40a96910fbfc40e0e54bfaa54ca"
+  },
+  {
+    "hash": "c5222811e7a0a95eedb4805bb3479e53b5499b91",
+    "shortHash": "c522281",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-07T01:46:51+03:00",
+    "subject": "Give the site information and downloads panels the M3 Expressive look",
+    "body": "The connection row and the clear cookies action read as tonal segments\nof one group, downloads are tonal rows with large outer corners, the\nempty state is a tonal card and Show all downloads is a pill button.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/c5222811e7a0a95eedb4805bb3479e53b5499b91"
+  },
+  {
+    "hash": "5e0681c79bc569ef7e8c095a9f1c244ffcf5a106",
+    "shortHash": "5e0681c",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-07T01:45:01+03:00",
+    "subject": "Open the downloads panel from Hilal's toolbar button",
+    "body": "The shell hides the button's badge stack while no download runs, and\nFirefox anchors the panel to it; a popup cannot open on an element\nwithout a box, so the button did nothing. The panel now anchors to the\nbutton itself in that case. The UI smoke opens it.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/5e0681c79bc569ef7e8c095a9f1c244ffcf5a106"
+  },
+  {
+    "hash": "2cfb7b602553f590d1f967a88966ff880afa99be",
+    "shortHash": "2cfb7b6",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-07T01:39:54+03:00",
+    "subject": "Check the Add-ons page's Material look in the UI smoke",
+    "body": "",
+    "category": "feature",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/2cfb7b602553f590d1f967a88966ff880afa99be"
+  },
+  {
+    "hash": "88bc55ce7c7e21ae5fe7fef93df721ea533a2bdd",
+    "shortHash": "88bc55c",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-07T01:38:44+03:00",
+    "subject": "Give Add-ons and Firefox's info pages the Material 3 Expressive look",
+    "body": "hilal-in-content.css maps Firefox's design tokens to Hilal's Material\ntokens for about:addons and every page built on info-pages.css: pill\nbuttons, M3 switches, a pill navigation drawer, tonal grouped add-on\ncards and a cookie-shaped logo on \"Your tab just crashed\". Pages in the\nparent process get the window's accent and follow it when it changes.",
+    "category": "feature",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/88bc55ce7c7e21ae5fe7fef93df721ea533a2bdd"
+  },
+  {
+    "hash": "de18251cbed52de4c57e2939ae493dd83b41df88",
+    "shortHash": "de18251",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-07T01:34:00+03:00",
+    "subject": "Check that Turkish covers every Hilal string",
+    "body": "check-locales.py now compares the Turkish overlays with the English\nstrings in l10n.patch and the en-US overlays, and runs in Verify patches.\nThe Turkish UI smoke also checks one string per feature at runtime.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/de18251cbed52de4c57e2939ae493dd83b41df88"
+  },
+  {
+    "hash": "14aad07178d8354944a3c46f5d0612c101b6803a",
+    "shortHash": "14aad07",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-07T01:34:00+03:00",
+    "subject": "Restore Hilal's Turkish strings and translate the new ones",
+    "body": "Two earlier commits overwrote the Turkish browser.ftl and preferences.ftl\nwith only their newest strings, so the welcome screen, workspace dialog,\ntoolbar, About dialog and most of Hilal's settings showed English in\nTurkish builds. The old translations are back, and the new tab page, the\nmenu, the color panel and the remaining settings strings are translated.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/14aad07178d8354944a3c46f5d0612c101b6803a"
+  },
+  {
+    "hash": "ea3bd14db76f31b652e7edc807a902abf909ba38",
+    "shortHash": "ea3bd14",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-07T01:29:51+03:00",
+    "subject": "Add feature videos and images, and show them in the README and docs",
+    "body": "",
+    "category": "feature",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/ea3bd14db76f31b652e7edc807a902abf909ba38"
+  },
+  {
+    "hash": "5efbf05320ccc82c23d48511903f67de2b9ceebd",
+    "shortHash": "5efbf05",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-07T00:45:18+03:00",
+    "subject": "Fix two UI smoke checks that read too early or the wrong tab",
+    "body": "The website check ran in Marionette's content context, which stays on the\ntab the session started with; it now switches to the tab showing the\nsite. The workspace dialog check now waits for Fluent to fill in the\ntitle before reading it.",
+    "category": "fix",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/5efbf05320ccc82c23d48511903f67de2b9ceebd"
+  },
+  {
+    "hash": "fd579c8ba0f0145a2ddcfad6b12454709f2ae67d",
+    "shortHash": "fd579c8",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-07T00:07:46+03:00",
+    "subject": "Give Firefox's error pages the Material 3 Expressive look",
+    "body": "aboutNetError.css now imports hilal-error-pages.css: Hilal's logo on an\nM3 Expressive cookie shape replaces Firefox's fox, and the text, links\nand buttons use Material colors and pill shapes. Error pages run as web\ncontent allowed to load chrome: URLs only, so the sheet and its shape\nlive in chrome://global/skin.\n\nTyping about:bookmarks or about:history, which Firefox does not have,\nopens the matching sidebar panel instead of an error page.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/fd579c8ba0f0145a2ddcfad6b12454709f2ae67d"
+  },
+  {
+    "hash": "d1f15a891856cc0d2ef9e48ef4d90de6c229da19",
+    "shortHash": "d1f15a8",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-07T00:05:00+03:00",
+    "subject": "Use M3 Expressive cookie shapes for the About logo and the active workspace",
+    "body": "",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/d1f15a891856cc0d2ef9e48ef4d90de6c229da19"
+  },
+  {
+    "hash": "7b833a148a9eaa6c2e9870330492503397d014fd",
+    "shortHash": "7b833a1",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-07T00:04:13+03:00",
+    "subject": "Add Material 3 Expressive shapes and rebuild the new tab page with them",
+    "body": "hilal-shapes.css and shapes/*.svg provide 24 shapes from the M3\nExpressive shape library (cookies, clovers, sunny, burst, flower, puffy,\nrounded polygons, arch, heart, ...) as masks, generated from formulas so\nthey scale cleanly. They are files rather than data: URIs because\nprivileged pages block data: images.\n\nThe new tab page is rewritten on them: the hours and minutes sit on two\nslowly turning shapes, shortcuts on a shape each with 28px icons instead\nof full-size tiles, an M3 search bar, icon chips and an M3 dialog. It now\nuses the browser's full set of Material tokens. The Bookmarks and\nHistory chips opened about:bookmarks and about:history, which do not\nexist; they now open the sidebar panels, and Downloads opens its window.",
+    "category": "feature",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/7b833a148a9eaa6c2e9870330492503397d014fd"
+  },
+  {
+    "hash": "8475fc5fd363b86a7eaf6337261fbafe0c17f5b2",
+    "shortHash": "8475fc5",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-06T23:54:53+03:00",
+    "subject": "Rebuild the sidebar and bring back the bookmarks and history panels",
+    "body": "HilalSidebar.css styles the sidebar from scratch as an M3 navigation\ndrawer: compact pill tab rows 2px apart (Beer CSS's row margins made\nthem 16px apart), split view pairs as one tonal group, and a sentence\ncase Tabs header.\n\nThe footer buttons for bookmarks, history, downloads, passwords and\nprivacy had been lost; they are back, driven by the\nhilal.sidebar.footer.* prefs (now with defaults). Bookmarks and history\nopen Firefox's own panels again: #sidebar-box was hidden even when open.\nThe panel shows as a card next to the sidebar, and its documents get\nthe Material tokens and HilalPanelPages.css. The main menu's Bookmarks\nand History open these panels too.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/8475fc5fd363b86a7eaf6337261fbafe0c17f5b2"
+  },
+  {
+    "hash": "ba36e3646a6a9552b3bdc5063eacf283953c4d4d",
+    "shortHash": "ba36e36",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-06T22:57:41+03:00",
+    "subject": "Add hilal-settings.css and load it in Settings",
+    "body": "Completes the previous commit, which only removed the old restyle: the\nmanifest entry, the new stylesheet, its jar registration and the\nSettings changes that load it and copy the browser's tokens.",
+    "category": "feature",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/ba36e3646a6a9552b3bdc5063eacf283953c4d4d"
+  },
+  {
+    "hash": "6579cf7a1cd0c7c1b6794e40892ae75d62efea6c",
+    "shortHash": "6579cf7",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-06T22:57:30+03:00",
+    "subject": "Rebuild the settings page styling from scratch",
+    "body": "The 1300-line rewrite of Firefox's preferences.css is gone; Firefox's own\nsheet stays as it is and hilal-settings.css adds Hilal's layer on top:\nan M3 navigation drawer with a pill indicator, an M3 search bar without a\nfocus ring, tonal cards with grouped rows, M3 switches, filled dropdowns\nand fields, tonal promos, and Hilal's own pane on the same components.\nFirefox's widgets draw in shadow DOM, so their look comes from design\ntokens declared on the widget hosts. Settings now copies the browser\nwindow's Material tokens and follows accent changes, instead of deriving\nits own palette.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/6579cf7a1cd0c7c1b6794e40892ae75d62efea6c"
+  },
+  {
+    "hash": "2cf9b9abf1e2c1eb6d98df39be66f3c210baf7d8",
+    "shortHash": "2cf9b9a",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-06T22:38:42+03:00",
+    "subject": "Redesign the About dialog as a Material 3 Expressive surface",
+    "body": "The logo sits on a large tonal tile, the title is text that follows the\ntheme, the update status is a card with the version as a chip and pill\nbuttons, the project text is on cards and the footer links are text\nbuttons. Firefox's markup and update logic are unchanged.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/2cf9b9abf1e2c1eb6d98df39be66f3c210baf7d8"
+  },
+  {
+    "hash": "d80636101a5d536d3b1cf9aaa22ea537d97fcbb7",
+    "shortHash": "d806361",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-06T22:36:27+03:00",
+    "subject": "Rebuild the top bar as Material 3 Expressive components",
+    "body": "HilalToolbar.css styles the bar from scratch: 40px icon buttons with M3\nstate layers and an expressive press shape, Material Symbols for\nFirefox's extensions, downloads and menu buttons too (a running download\nkeeps Firefox's indicator), an M3 search bar that lifts on focus instead\nof drawing a thick ring, and suggestions as a search view of grouped card\nrows. Suggestion rows drop their Beer CSS classes, and the tab layout\nbutton's tooltip is translated.",
+    "category": "chore",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/d80636101a5d536d3b1cf9aaa22ea537d97fcbb7"
+  },
+  {
+    "hash": "34df4deff966a68e1b67c98e5efb42878994d2b0",
+    "shortHash": "34df4de",
+    "author": "Egehan KAHRAMAN",
+    "date": "2026-11-06T22:30:25+03:00",
+    "subject": "Keep website contributor list and commit counts up to date",
+    "body": "",
+    "category": "fix",
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/34df4deff966a68e1b67c98e5efb42878994d2b0"
+  },
   {
     "hash": "6ae60cf39574901128138c7152b0e8ae488d6262",
     "shortHash": "6ae60cf",
@@ -43,7 +1273,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-11-06T22:28:24+03:00",
     "subject": "Polish the Hilal menu and color panel: unclipped labels and motion",
     "body": "Labels no longer lose their first letter to the ellipsis clip, Beer CSS no\nlonger reshapes hovered rows, and both panels get M3 Expressive motion:\nstate-layer transitions, rows that round into pills when pressed, buttons\nthat shrink on press, an exit animation, and a height transition when the\nmenu switches pages. Reduced motion turns the animations off.",
-    "category": "chore",
+    "category": "style",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/6ae60cf39574901128138c7152b0e8ae488d6262"
   },
   {
@@ -143,7 +1373,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-11-06T20:37:20+03:00",
     "subject": "Record shell startup failures and fail the UI smoke on them",
     "body": "",
-    "category": "style",
+    "category": "build",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/38c0e10d80802473f281562591afafd5dc272a2d"
   },
   {
@@ -153,7 +1383,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-11-06T20:37:08+03:00",
     "subject": "Keep starting the Hilal shell when one startup step fails",
     "body": "",
-    "category": "chore",
+    "category": "fix",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/5a40ac5d1662b1aa5462a6bbdafe3642fb265eb2"
   },
   {
@@ -193,7 +1423,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-11-06T19:15:13+03:00",
     "subject": "Drop desktop workspaces from the roadmap; they already exist",
     "body": "",
-    "category": "chore",
+    "category": "fix",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/f07cc43f1583171f448e62545195c41a67c62bde"
   },
   {
@@ -223,7 +1453,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-11-06T19:09:45+03:00",
     "subject": "Check in the UI smoke that Extreme privacy turns on fingerprinting resistance",
     "body": "",
-    "category": "style",
+    "category": "build",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/6fc0aa14ba673a334a46db20054660852d6a4aca"
   },
   {
@@ -303,7 +1533,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-11-06T14:51:41+03:00",
     "subject": "Keep tag builds from deleting main's compiler cache",
     "body": "",
-    "category": "chore",
+    "category": "fix",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/018a7a3dd6814f822e175c75efc41fcfa75ee062"
   },
   {
@@ -323,7 +1553,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-11-06T03:04:29+03:00",
     "subject": "Give the Linux smoke tests room for a cold apt cache",
     "body": "",
-    "category": "chore",
+    "category": "build",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/723f56d6157549ce3b67ad2cae7f87ab42098746"
   },
   {
@@ -413,7 +1643,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-11-06T01:07:32+03:00",
     "subject": "Speed up CI and keep its compiler cache warm",
     "body": "- Delete superseded sccache entries after a successful build; three\n  ~900 MB caches per run filled the 10 GB limit, and eviction of the\n  newest one makes the next build start cold.\n- Keep the build dependency .debs in the Actions cache; the Azure apt\n  mirror sometimes took 8 minutes for 16 MB.\n- Free runner disk space in the background while the source is fetched.\n- Pushes that only touch tests, packaging, docs or the website retest\n  the newest packages instead of building.",
-    "category": "perf",
+    "category": "fix",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/9fcfb75b9ef66bc630550a51f7d8f8af23893434"
   },
   {
@@ -423,7 +1653,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-11-06T00:33:51+03:00",
     "subject": "Keep build secrets and the MAR tool in RUNNER_TEMP",
     "body": "/mnt is not writable by the runner user, so creating the signed update\nfailed on Linux and Windows as soon as HILAL_MAR_SIGNING_KEY was set.",
-    "category": "build",
+    "category": "fix",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/ef8e76c3319501f451d3ad208bbc6a2d3cbe04e6"
   },
   {
@@ -483,7 +1713,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-11-04T22:38:36+03:00",
     "subject": "Keep Android-only changes out of the desktop CI [skip ci]",
     "body": "",
-    "category": "build",
+    "category": "fix",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/5e831366499870943220dd639d0fab561ad98eb1"
   },
   {
@@ -773,7 +2003,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-11-01T16:48:33+03:00",
     "subject": "Drop the unused react-icons package from the website",
     "body": "",
-    "category": "chore",
+    "category": "fix",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/f2377106c31fc93d1e6022053b36b5ad33067e78"
   },
   {
@@ -823,7 +2053,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-11-01T16:29:00+03:00",
     "subject": "Keep the Boost editor's font card visible in dark mode",
     "body": "",
-    "category": "style",
+    "category": "fix",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/0e07e2e81eb4f1fe4db181b4fb737e899230f906"
   },
   {
@@ -853,7 +2083,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-11-01T16:19:05+03:00",
     "subject": "Keep en-US out of the custom locale list",
     "body": "",
-    "category": "chore",
+    "category": "fix",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/ad33f065a13fabfd069ba5a9fef661d1da27224e"
   },
   {
@@ -993,7 +2223,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-11-01T01:39:10+03:00",
     "subject": "Flatten the settings page cards and drop Firefox-only extras",
     "body": "Each setting row inside a card was drawn as its own bordered box, and\nnested options added another box inside it, so cards held three or four\nlayers of borders. Show the rows as plain lines with dividers, like the\nHilal panes, unbox Firefox's cards when they sit inside a Hilal card,\nand stop setting-group from adding extra space between cards.\n\nAlso hide Mozilla's \"Same settings, new look!\" redesign banner and drop\nthe Firefox mascot from the default browser prompt.",
-    "category": "chore",
+    "category": "fix",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/a8b5b75f7a86d8eb7a52047e193a80862686d2f9"
   },
   {
@@ -1033,7 +2263,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-11-01T01:17:34+03:00",
     "subject": "Stop clipping toolbar icons and drawing square hovers in the shell",
     "body": "Firefox pads the icon box of toolbar buttons, which pushed the 18px icons\noutside the shell's 32px buttons, and paints its own hover background\nand focus ring on that box. The buttons also kept appearance: auto, so\nmacOS drew its square toolbar bezel on hover. Reset both so the round\nbutton is the only hover and focus indicator.",
-    "category": "chore",
+    "category": "fix",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/ed5d300df8bd36547b3b362c7a29853c0a5a55d3"
   },
   {
@@ -1093,7 +2323,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-11-01T00:19:57+03:00",
     "subject": "Stop clipping the address bar suggestions in the shell",
     "body": "Scoping Beer CSS turned its body rule into a rule on every .beer root,\nso the shell header got overflow-x: hidden and cut off the suggestion\ndropdown that hangs below it. Carry over only the inherited text styles\nfrom Beer's html and body rules.",
-    "category": "chore",
+    "category": "fix",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/cbde70348bd284ca06ab2cefabe5bcf040f98b59"
   },
   {
@@ -1123,7 +2353,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-10-31T20:47:55+03:00",
     "subject": "Keep Beer CSS from restyling Firefox's own menus and panels",
     "body": "Beer CSS was imported into browser.xhtml as is, so its page-level rules\n(html and body fonts, label font-size, a universal selector) also hit\nthe app menu and other panels: menu item labels shrank to zero height\nand disappeared. Generate hilal-beer.css, which wraps Beer in\n@scope (.beer) so only the shell's elements get it, and load that\ninstead.",
-    "category": "style",
+    "category": "fix",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/8a01e9442e909b56d8365b5264137b5a5fe4424d"
   },
   {
@@ -1133,7 +2363,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-10-31T20:37:48+03:00",
     "subject": "Drop an unused option and a redundant default from the macOS build script",
     "body": "",
-    "category": "build",
+    "category": "fix",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/796394c9d0af9f49a94c3b3eeac31ffc54496e16"
   },
   {
@@ -1223,7 +2453,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-10-31T20:28:06+03:00",
     "subject": "Drop the AI Studio scaffolding and unused packages from the website",
     "body": "",
-    "category": "chore",
+    "category": "fix",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/3bc7e69f156f36cab6d847ce8d15d16da609fa30"
   },
   {
@@ -1233,7 +2463,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-10-30T21:58:14+03:00",
     "subject": "Keep the mach state on the internal disk by default",
     "body": "",
-    "category": "chore",
+    "category": "fix",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/90fe3bec8b2e901c824973d08380d7eda5135b82"
   },
   {
@@ -1243,7 +2473,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-10-30T04:28:31+03:00",
     "subject": "Keep the minified release APK from Android CI for testing",
     "body": "",
-    "category": "build",
+    "category": "fix",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/20db3f62792e8c64c626ded5f1b7c6830edf0c51"
   },
   {
@@ -1343,7 +2573,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-10-30T03:57:27+03:00",
     "subject": "Keep Android releases out of the desktop updater and offer APKs on Android",
     "body": "Android and desktop releases share the repository, so the newest release\ncould be either. The desktop updater now skips android- and mobile- tags,\nthe download button picks the newest APK release on Android and the\nnewest desktop release elsewhere, and /android/latest.apk redirects to\nthe current APK.",
-    "category": "chore",
+    "category": "fix",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/99845221cdb59a9f3a805c6d3bf93f30044c7b71"
   },
   {
@@ -1353,7 +2583,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-10-30T03:11:07+03:00",
     "subject": "Keep only Lepton's icon rules and turn them on",
     "body": "Hilal shipped all of Firefox-UI-Fix behind hilal.uifix.enabled, which\nnothing set, so none of its 31k lines ran. Replace it with Lepton's Icons\nsection (menus, context menus, panels, library) from upstream d800e21,\nenable it with upstream's recommended userChrome.icon.* prefs, and ship\nexactly the SVGs it references: 17 were missing, 58 were unused.\n\nscripts/sync-lepton-icons.sh regenerates the stylesheet and icons from\nupstream's compiled CSS. The Lepton overrides file and its settings\nstrings go away with the rest.",
-    "category": "chore",
+    "category": "fix",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/53a5ad8c8f617cb71242c0b24fac03b452fc96c8"
   },
   {
@@ -1413,7 +2643,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-10-21T01:14:43+03:00",
     "subject": "Mark private windows in the shell and keep their address bar empty",
     "body": "The shell's chrome looked identical in private and normal windows; once\na site replaced about:privatebrowsing nothing showed that the window\nwas private. The top bar now carries Firefox's private browsing\nindicator and label. The address bar also showed \"about:privatebrowsing\"\ninstead of staying empty; blank pages are now detected with Firefox's\nisBlankPageURL.",
-    "category": "chore",
+    "category": "fix",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/c18efb8703ec9ef6f5a4bc1d7065789d73fc312a"
   },
   {
@@ -1563,7 +2793,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-10-20T20:01:34+03:00",
     "subject": "Keep only Hilal signing certificates in the updater overlay",
     "body": "The other 55 files were unchanged upstream copies, and the moz.build\nchange is already carried by secure-update-signatures.patch.",
-    "category": "chore",
+    "category": "fix",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/fe8b4fc3b3cfdecb69d82fd9b87292780820afbb"
   },
   {
@@ -2693,7 +3923,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-06-12T13:48:54+03:00",
     "subject": "Keep traffic lights visible inside compact sidebar when toolbar is hidden",
     "body": "",
-    "category": "chore",
+    "category": "fix",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/9c141613a81c95e45618f3b8cc9e8978bdf0fd04"
   },
   {
@@ -2703,7 +3933,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-06-12T13:48:54+03:00",
     "subject": "Keep traffic lights visible inside compact sidebar when toolbar is hidden",
     "body": "",
-    "category": "chore",
+    "category": "fix",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/dff91bdddccc0807819580ebcc25ae80daeaaf93"
   },
   {
@@ -3513,7 +4743,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-06-04T15:02:29+03:00",
     "subject": "test: update smoke test to use custom HTML, set window size, and improve screenshot validation",
     "body": "",
-    "category": "chore",
+    "category": "build",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/b6bb7a7587f2b80f29d17a2361429de2c02ec64b"
   },
   {
@@ -6193,7 +7423,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-05-15T19:46:53+03:00",
     "subject": "Drop BrandShortName/BrandProductName from hilal NSIS branding",
     "body": "These are defined by Mozilla's defines.nsi.in (BrandShortName from\nMOZ_APP_DISPLAYNAME, BrandProductName hardcoded). Defining them in\nbranding.nsi as well causes the Windows installer build to abort with:\n\n  !define: \"BrandProductName\" already defined!\n  !include: error in script: \"defines.nsi\" on line 26\n\nuninstaller.nsi/installer.nsi/stub.nsh include branding.nsi before\ndefines.nsi, so the redefinition is fatal. BrandShortName ends up as\n\"Hilal Browser\" via MOZ_APP_DISPLAYNAME; BrandProductName falls back\nto the upstream \"Firefox\" string in the stub installer dialog and\nwill be polished separately if needed.",
-    "category": "chore",
+    "category": "fix",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/2ca927d11c3382a8ddf5391d81e5a8451bded934"
   },
   {
@@ -6213,7 +7443,7 @@ export const ALL_COMMITS: CommitEntry[] = [
     "date": "2026-05-15T19:37:22+03:00",
     "subject": "Drop hilal-workspaces.css from workspaces patch",
     "body": "The HilalWorkspaces.js component injects its own styles into a Shadow\nDOM via _getCSS(), so no separate stylesheet ever needed to be\nregistered in jar.mn. The reference to a non-existent\ncontent/hilal/hilal-workspaces.css broke the misc tier of the build\nwith:\n\n  RuntimeError: File 'content/hilal/hilal-workspaces.css' not found in\n  .../browser/base, .../obj-.../browser/base",
-    "category": "style",
+    "category": "fix",
     "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/b122b99915ae2eb49ac07deac2419b53d44b28a8"
   },
   {
@@ -6523,9 +7753,1311 @@ export const RELEASES_DATA: ReleaseGroup[] = [
     "tag": "main",
     "version": "Geliştirme / Unreleased",
     "isDev": true,
-    "date": "2026-11-06T22:28:24+03:00",
-    "commitCount": 32,
+    "date": "2026-11-28T22:10:46+03:00",
+    "commitCount": 81,
     "commits": [
+      {
+        "hash": "a4bb78ab92792a78551b00e84bdabd563faa1b8f",
+        "shortHash": "a4bb78a",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-28T22:10:46+03:00",
+        "subject": "Website: default downloads to stable releases and make Nightly opt-in",
+        "body": "",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/a4bb78ab92792a78551b00e84bdabd563faa1b8f"
+      },
+      {
+        "hash": "1befd6b3591d5dc2796225f64dfecad2596ca575",
+        "shortHash": "1befd6b",
+        "author": "github-actions[bot]",
+        "date": "2026-11-24T17:51:56Z",
+        "subject": "Move to Firefox ESR 153.8.0esr",
+        "body": "",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/1befd6b3591d5dc2796225f64dfecad2596ca575"
+      },
+      {
+        "hash": "e3cb8c43247291ee78215c60ebb72a22f680af5a",
+        "shortHash": "e3cb8c4",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-26T21:56:59+03:00",
+        "subject": "About: hide the hilal-release update channel line",
+        "body": "Firefox hides it on release channels, but its check does not match\nhilal-release, so every build said it was on hilal-release, right under\nthe Nightly version.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/e3cb8c43247291ee78215c60ebb72a22f680af5a"
+      },
+      {
+        "hash": "0069c5b1276571600319bfc37a3b4cd6c83e690c",
+        "shortHash": "0069c5b",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-26T21:56:09+03:00",
+        "subject": "New tab: give AM/PM room under the smaller clock",
+        "body": "In windows under 640px tall the clock shrinks to 112px and AM/PM touched the minutes. It now sits lower in a smaller size there.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/0069c5b1276571600319bfc37a3b4cd6c83e690c"
+      },
+      {
+        "hash": "f34cf090c9691fcfc6848e75b20b6ff94bf5c160",
+        "shortHash": "f34cf09",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-26T21:16:59+03:00",
+        "subject": "Smoke: snapshot the popup without switching Marionette to it",
+        "body": "",
+        "category": "build",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/f34cf090c9691fcfc6848e75b20b6ff94bf5c160"
+      },
+      {
+        "hash": "0f0e15e772ea2459194879b16c9bca32d3ab7cb6",
+        "shortHash": "0f0e15e",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-26T21:07:54+03:00",
+        "subject": "New tab: keep AM/PM with the clock",
+        "body": "In 12-hour locales the day period sat at the end of the date chip, which read \"Monday, November 23 PM\". It now shows under the minutes, inside the clock.",
+        "category": "fix",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/0f0e15e772ea2459194879b16c9bca32d3ab7cb6"
+      },
+      {
+        "hash": "ae6b067af08da0e363ae872a3b648af7b406c134",
+        "shortHash": "ae6b067",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-26T21:07:50+03:00",
+        "subject": "Give the tab close and mute buttons a 24px target",
+        "body": "The horizontal tabs' close and mute buttons were 20px, below the 24px minimum pointer target. They are now 24px with the same 14px icon. The vertical close button was capped at 20px wide by a max-width, which also overrode the sidebar's own 32px size; the cap is gone.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/ae6b067af08da0e363ae872a3b648af7b406c134"
+      },
+      {
+        "hash": "4307c2f1f1c3c67539823042ca78d21ffe266e3e",
+        "shortHash": "4307c2f",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-26T21:07:40+03:00",
+        "subject": "Make the tab lists work with the keyboard",
+        "body": "The vertical and horizontal tab rows could only be used with a mouse. They are now a tab list: one row is in the Tab order, arrow keys, Home and End move between rows, Enter and Space select, Delete closes, and the context menu key opens the tab menu. Keyboard focus shows a ring and the close button, and stays on its tab when the list redraws or a tab is selected. Screen readers hear each tab's title and whether it is selected.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/4307c2f1f1c3c67539823042ca78d21ffe266e3e"
+      },
+      {
+        "hash": "6d79ba5a11511e11c68a7bb5e5ce875d4255cd97",
+        "shortHash": "6d79ba5",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-26T21:02:44+03:00",
+        "subject": "Settings: show the custom shortcut form error in place",
+        "body": "Saving a custom sidebar shortcut without a name or URL opened an English \"Invalid Input\" alert. The message now shows under the form in the user's language, like the bang form. The patch is also rebased onto the 153.7.0esr main.js, so its line numbers and index match the pinned tree.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/6d79ba5a11511e11c68a7bb5e5ce875d4255cd97"
+      },
+      {
+        "hash": "0d91b81feb333a5ba09009a0da39d8e0eb576f46",
+        "shortHash": "0d91b81",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-26T21:04:24+03:00",
+        "subject": "Show the release channel in the About dialog",
+        "body": "CI now writes hilal.build.channel and hilal.build.commit into the\nbranding prefs: nightly for main builds, release for tagged ones. Nightly\nbuilds name the channel and commit next to the version and show the\nexperimental notice, so testers can tell which build they run.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/0d91b81feb333a5ba09009a0da39d8e0eb576f46"
+      },
+      {
+        "hash": "2b1b8ab5a1a28a694b225c12f921183bd123e808",
+        "shortHash": "2b1b8ab",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-26T21:04:08+03:00",
+        "subject": "New tab: add a Content Security Policy",
+        "body": "about:newtab had no CSP, so a shortcut with a javascript: address ran\nscript in the privileged about process, which can drive the browser\nthrough the new tab actor. The page only loads Hilal's own chrome:\nfiles and page-icon: favicons, so a strict policy blocks inline and\njavascript: scripts without changing how it works. The smoke test\nchecks that the shortcuts, icons and clock still render and that an\ninline script and a javascript: link are blocked.",
+        "category": "feature",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/2b1b8ab5a1a28a694b225c12f921183bd123e808"
+      },
+      {
+        "hash": "a8d05e00edbebe4ed33cea85d6bd20327c75fe2b",
+        "shortHash": "a8d05e0",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-26T21:00:34+03:00",
+        "subject": "Telemetry: read the admin key only from a header and compare in constant time",
+        "body": "The key was also taken from the ?key= query string, which ends up in\naccess logs and browser history, and compared with ===.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/a8d05e00edbebe4ed33cea85d6bd20327c75fe2b"
+      },
+      {
+        "hash": "b6a0ca4ef5135920a2deffe80a59e7b62dc310b3",
+        "shortHash": "b6a0ca4",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-26T21:00:07+03:00",
+        "subject": "Boost sharing: validate shares strictly and reuse blobs of repeated uploads",
+        "body": "The share endpoint accepted up to 4 MB with any JSON in boostData. Real\nshares are a few hundred KB (a page preview measured 56-267 KB at 2x and\n3x density), so the limit is now 1 MB, with caps on the preview, icon,\nCSS and selectors. boostData keeps only the fields Hilal reads, each\nchecked for its type. Share ids now come from a hash of the content, so\nuploading the same share again does not make a new blob.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/b6a0ca4ef5135920a2deffe80a59e7b62dc310b3"
+      },
+      {
+        "hash": "325594cc540720fd9b5a9f1040fa845640ae96e4",
+        "shortHash": "325594c",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-26T20:59:39+03:00",
+        "subject": "Boosts: read a page's colors in one style flush when the page is idle",
+        "body": "",
+        "category": "style",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/325594cc540720fd9b5a9f1040fa845640ae96e4"
+      },
+      {
+        "hash": "34dc6b1f58eb722ce787949aedfd278045e8ccb8",
+        "shortHash": "34dc6b1",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-26T20:58:55+03:00",
+        "subject": "Keep the Hilal shell out of page popups",
+        "body": "",
+        "category": "fix",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/34dc6b1f58eb722ce787949aedfd278045e8ccb8"
+      },
+      {
+        "hash": "4bb595da6d3b3a280064c8b1ad975ff844662f5d",
+        "shortHash": "4bb595d",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T05:53:52+03:00",
+        "subject": "Boosts: keep the learned site themes to the 500 latest domains",
+        "body": "",
+        "category": "fix",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/4bb595da6d3b3a280064c8b1ad975ff844662f5d"
+      },
+      {
+        "hash": "5c3e9e323ba0afcfc93ccbe3b2d0e38958b8694a",
+        "shortHash": "5c3e9e3",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T05:53:27+03:00",
+        "subject": "Workspaces: save a recreated container id",
+        "body": "",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/5c3e9e323ba0afcfc93ccbe3b2d0e38958b8694a"
+      },
+      {
+        "hash": "5183799f1c1e66d9e28185e992f030c2cffdca7f",
+        "shortHash": "5183799",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T05:53:08+03:00",
+        "subject": "Workspaces: report failed tab moves and deletions instead of rejecting unhandled",
+        "body": "",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/5183799f1c1e66d9e28185e992f030c2cffdca7f"
+      },
+      {
+        "hash": "974e4cb932ceeb68a2b6e1a45b3dfc0b2e7f3c86",
+        "shortHash": "974e4cb",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T05:52:41+03:00",
+        "subject": "Boosts: save only after the stored boosts are read, and only changed CSS",
+        "body": "",
+        "category": "style",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/974e4cb932ceeb68a2b6e1a45b3dfc0b2e7f3c86"
+      },
+      {
+        "hash": "cfe1aafb677a1d5ed2ea6f6dbc713fda0c0dddaa",
+        "shortHash": "cfe1aaf",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T05:53:03+03:00",
+        "subject": "UI smoke: check the Stop and workspace switcher tooltips are translated",
+        "body": "The Turkish run only checked that Stop used the right string id, and never looked at the horizontal-mode workspace switcher.",
+        "category": "fix",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/cfe1aafb677a1d5ed2ea6f6dbc713fda0c0dddaa"
+      },
+      {
+        "hash": "504b1bcceb8a9a4f338924b974ca8e5736eb6a41",
+        "shortHash": "504b1bc",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T05:52:00+03:00",
+        "subject": "CI: run the Turkish installed smoke even when the portable one fails",
+        "body": "A failing check in the portable smoke skipped the installer and the Turkish run, so translations went untested whenever any check failed.",
+        "category": "build",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/504b1bcceb8a9a4f338924b974ca8e5736eb6a41"
+      },
+      {
+        "hash": "4c9a63b52db954f9b601b950cf1c2198ee0170bb",
+        "shortHash": "4c9a63b",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T02:25:38+03:00",
+        "subject": "Smoke: switch Marionette to the site tab by its own handle",
+        "body": "",
+        "category": "build",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/4c9a63b52db954f9b601b950cf1c2198ee0170bb"
+      },
+      {
+        "hash": "18197f7ea119eb06ca6612d7b35fe9b4c31fcb53",
+        "shortHash": "18197f7",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T02:19:25+03:00",
+        "subject": "Smoke: switch Marionette straight to the site tab so hidden workspace tabs stay hidden",
+        "body": "",
+        "category": "build",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/18197f7ea119eb06ca6612d7b35fe9b4c31fcb53"
+      },
+      {
+        "hash": "0dd13aacb9bae5f521b962a6490bdfc6bec97393",
+        "shortHash": "0dd13aa",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T02:13:29+03:00",
+        "subject": "Smoke: probe workspaces between more steps",
+        "body": "",
+        "category": "build",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/0dd13aacb9bae5f521b962a6490bdfc6bec97393"
+      },
+      {
+        "hash": "b8eb0c835c153127e462e7fdcef33a9da558f10d",
+        "shortHash": "b8eb0c8",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T02:05:41+03:00",
+        "subject": "Smoke: list all tabs in the workspace probe",
+        "body": "",
+        "category": "build",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/b8eb0c835c153127e462e7fdcef33a9da558f10d"
+      },
+      {
+        "hash": "bd8ebcf2d8aeca750842328e86593474f4f295ca",
+        "shortHash": "bd8ebcf",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T02:01:07+03:00",
+        "subject": "Smoke: record the selected tab's workspace after each step",
+        "body": "",
+        "category": "build",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/bd8ebcf2d8aeca750842328e86593474f4f295ca"
+      },
+      {
+        "hash": "2dee758ad3608e56fd7299c4365927363992b49e",
+        "shortHash": "2dee758",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:55:10+03:00",
+        "subject": "Smoke: record the selected tab's workspace after the welcome flow",
+        "body": "",
+        "category": "build",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/2dee758ad3608e56fd7299c4365927363992b49e"
+      },
+      {
+        "hash": "dfa032cf575e1f7211a627cccec7a3dfc5bc7732",
+        "shortHash": "dfa032c",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:53:22+03:00",
+        "subject": "Smoke: switch workspaces from a tab of the active one and wait for the kept tab to load",
+        "body": "",
+        "category": "build",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/dfa032cf575e1f7211a627cccec7a3dfc5bc7732"
+      },
+      {
+        "hash": "d2b5881b26619a75ac10e2c68fc9df7f63b1a7d9",
+        "shortHash": "d2b5881",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:27:43+03:00",
+        "subject": "Do not end the smoke run when the workspace screenshot fails",
+        "body": "",
+        "category": "build",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/d2b5881b26619a75ac10e2c68fc9df7f63b1a7d9"
+      },
+      {
+        "hash": "bfc0599bbd80ebb9b775f9be6b4062a072db9c1e",
+        "shortHash": "bfc0599",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:26:31+03:00",
+        "subject": "Detail the tab state when the workspace switch-back check fails",
+        "body": "",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/bfc0599bbd80ebb9b775f9be6b4062a072db9c1e"
+      },
+      {
+        "hash": "c8b31c0bfeee1459db3f49fbbd68bd07f6679bb7",
+        "shortHash": "c8b31c0",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:26:31+03:00",
+        "subject": "Check the smoke log for uncaught errors from Hilal's actors",
+        "body": "",
+        "category": "build",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/c8b31c0bfeee1459db3f49fbbd68bd07f6679bb7"
+      },
+      {
+        "hash": "66af0d851e5d0ecb6eee432dfae2832940f871a9",
+        "shortHash": "66af0d8",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:23:21+03:00",
+        "subject": "Report failed container moves instead of rejecting unhandled",
+        "body": "",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/66af0d851e5d0ecb6eee432dfae2832940f871a9"
+      },
+      {
+        "hash": "8d45ea044e56dd952d03f882ce958e7c47c94563",
+        "shortHash": "8d45ea0",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:18:30+03:00",
+        "subject": "Settings: explain bang form errors in place and translate bang types",
+        "body": "Saving a custom bang with missing fields or a built-in trigger opened an English modal alert, and the bang list labeled every row \"(custom)\" or \"(default)\" in English. Errors now show under the form in the user's language, a search URL without {query} is refused instead of silently dropping the search terms, the row labels use the existing translated strings, and the form labels point at their fields.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/8d45ea044e56dd952d03f882ce958e7c47c94563"
+      },
+      {
+        "hash": "b232a2818c5da05f37aff054f29795290426716a",
+        "shortHash": "b232a28",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:20:36+03:00",
+        "subject": "Pin third-party actions in release jobs and drop the Android key early",
+        "body": "anchore/sbom-action runs after the release files are built and before\ntheir checksums are made, and softprops/action-gh-release ran while the\nAndroid upload key was still on disk. Both were taken by a movable tag.\nPin them and gradle/actions to the commits their tags point at today,\nand delete the keystore as soon as the signed build is done.",
+        "category": "fix",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/b232a2818c5da05f37aff054f29795290426716a"
+      },
+      {
+        "hash": "92502e303d59bcacbba9cb74182bdde3f06f06d2",
+        "shortHash": "92502e3",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:19:25+03:00",
+        "subject": "Boosts: accept messages only about the sender's own site",
+        "body": "The Boosts parent actor took the domain from the content process, so a\ncompromised content process could read the user's boost for any site\nor add a zap selector, which is written into that site's style sheet as\nis. Check the domain against the actor's own document and reject zap\nselectors that could end their rule.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/92502e303d59bcacbba9cb74182bdde3f06f06d2"
+      },
+      {
+        "hash": "2ca8dc575d53399db379bba985135c0cfca1ff2d",
+        "shortHash": "2ca8dc5",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:12:46+03:00",
+        "subject": "Drop the add-on signing override from policies.json",
+        "body": "The policy tried to set xpinstall.signatures.required to false and lock\nit. Hilal's builds enforce signing (MOZ_REQUIRE_SIGNING), so Firefox\nrejects that preference today, but it would silently turn signing off\nfor every user if the build ever stopped enforcing it. The smoke test\nnow checks that add-ons must be signed.",
+        "category": "feature",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/2ca8dc575d53399db379bba985135c0cfca1ff2d"
+      },
+      {
+        "hash": "126822d72fb600325be33b7967afa78c6a19823c",
+        "shortHash": "126822d",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:12:15+03:00",
+        "subject": "Stop shared Boosts from loading resources on their site",
+        "body": "A shared Boost's CSS runs as a user sheet on the site it was made for.\nThe url() filter missed CSS escapes (\\75 rl(...)), and zap and focus\nselectors were written into the sheet unchecked, so a selector could\nclose its rule or start an @import. Either way a shared Boost could\nuse attribute selectors to send form values from the site to another\nserver. Decode escapes before filtering and drop shared selectors that\ncontain braces, semicolons, at-rules or comments.",
+        "category": "fix",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/126822d72fb600325be33b7967afa78c6a19823c"
+      },
+      {
+        "hash": "6ac8ea18c96ebf12363f1ff1db645b344c0c7124",
+        "shortHash": "6ac8ea1",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:19:41+03:00",
+        "subject": "Keep restored tabs in the workspace they were saved with",
+        "body": "",
+        "category": "fix",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/6ac8ea18c96ebf12363f1ff1db645b344c0c7124"
+      },
+      {
+        "hash": "deda40a72dd42a0bca32451fb3cfc7ccbba02ef3",
+        "shortHash": "deda40a",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:16:54+03:00",
+        "subject": "Wait less for tabs to settle in the extra window checks",
+        "body": "",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/deda40a72dd42a0bca32451fb3cfc7ccbba02ef3"
+      },
+      {
+        "hash": "5aa1f0a829c94d2b70048766f85eee50627e5ecc",
+        "shortHash": "5aa1f0a",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:16:37+03:00",
+        "subject": "Broadcast the accent only when it changes",
+        "body": "",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/5aa1f0a829c94d2b70048766f85eee50627e5ecc"
+      },
+      {
+        "hash": "bc300a17e5f8dc9eac598c1fd90525527a867c39",
+        "shortHash": "bc300a1",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:16:21+03:00",
+        "subject": "Remove the CustomizableUI listener when a window closes",
+        "body": "",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/bc300a17e5f8dc9eac598c1fd90525527a867c39"
+      },
+      {
+        "hash": "efaaa0e310c450d5d5a92e0e25b15b64e84e7b77",
+        "shortHash": "efaaa0e",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:14:39+03:00",
+        "subject": "Only store a tab's workspace in the session when it changes",
+        "body": "",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/efaaa0e310c450d5d5a92e0e25b15b64e84e7b77"
+      },
+      {
+        "hash": "77f625b6948677bd5ad57bad2d5c0dab89e6ad0a",
+        "shortHash": "77f625b",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:15:51+03:00",
+        "subject": "UI smoke: compare workspace count with the count before the test",
+        "body": "The welcome screen creates starter workspaces, so the profile has more than one workspace when the workspace test starts.",
+        "category": "build",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/77f625b6948677bd5ad57bad2d5c0dab89e6ad0a"
+      },
+      {
+        "hash": "2b0bbf2ec2d12943ad0102f373e0f46af33039d1",
+        "shortHash": "2b0bbf2",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:15:51+03:00",
+        "subject": "UI smoke: screenshot the Hilal settings page",
+        "body": "No CI screenshot showed Settings, so changes to the settings panels could not be reviewed.",
+        "category": "build",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/2b0bbf2ec2d12943ad0102f373e0f46af33039d1"
+      },
+      {
+        "hash": "f269bba4f4999b3df7ebb84e8eca941ca0d545af",
+        "shortHash": "f269bba",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:14:36+03:00",
+        "subject": "Translate the workspace button tooltips",
+        "body": "The workspace buttons and the horizontal-mode workspace pill had English tooltips in every language. Move them to Fluent with Turkish strings, mark the active workspace for screen readers, and build the pill and its menu from text nodes instead of HTML made from workspace names.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/f269bba4f4999b3df7ebb84e8eca941ca0d545af"
+      },
+      {
+        "hash": "91aed55c16b12788c8045355a88fc693a04ecc4f",
+        "shortHash": "91aed55",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:13:54+03:00",
+        "subject": "Welcome: turn the Default workspace into Personal",
+        "body": "Choosing the starter workspaces left the empty Default workspace in place next to the three new ones, so users got four workspaces where the step promised Personal, Work and Social, one of them with an untranslated name. The Default workspace, which holds the open tabs, now becomes Personal.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/91aed55c16b12788c8045355a88fc693a04ecc4f"
+      },
+      {
+        "hash": "fb7608c60dc8b17c44c1e2a1ccfdf8d8a977a11e",
+        "shortHash": "fb7608c",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:13:27+03:00",
+        "subject": "Welcome: center the step count and hide translated Wikipedia",
+        "body": "The step count sat off center because Back and Continue differ in width. The search step filtered site search engines by their English names only, so Turkish users were offered \"Vikipedi (tr)\" as a default search engine; match the engine id too.",
+        "category": "style",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/fb7608c60dc8b17c44c1e2a1ccfdf8d8a977a11e"
+      },
+      {
+        "hash": "d5757f2e71faa0a189249f8ba14f0b3eb045303f",
+        "shortHash": "d5757f2",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:12:41+03:00",
+        "subject": "Drop the stray line under the workspace switcher in the top bar",
+        "body": "The sidebar's divider under the workspace row followed it into the top bar in the dual and horizontal layouts, where it drew a loose line under the switcher.",
+        "category": "fix",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/d5757f2e71faa0a189249f8ba14f0b3eb045303f"
+      },
+      {
+        "hash": "92ac0e8618f228468aaad7f02fef05b1b8a65091",
+        "shortHash": "92ac0e8",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:12:30+03:00",
+        "subject": "Fit the main menu to its labels and make it keyboard friendly",
+        "body": "The menu was 300px wide, which cut \"Extensions and Themes\" short on Linux and longer translations everywhere. It now grows to its longest label. Rows are menu items, focus starts in the menu, arrow keys, Home and End move between items, Escape returns focus to the menu button, and keyboard focus shows a ring.",
+        "category": "style",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/92ac0e8618f228468aaad7f02fef05b1b8a65091"
+      },
+      {
+        "hash": "7aefd5da1ce3b4284bb23826c0146ca009e05e30",
+        "shortHash": "7aefd5d",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:11:55+03:00",
+        "subject": "Revert the address bar on Escape and expose its suggestions",
+        "body": "Escape only closed the suggestions, so typed text stayed in the address bar with no way back to the page address but retyping it. A second Escape now restores it, as in Firefox. The input is also a combobox with option rows, so screen readers announce the suggestion that arrow keys select.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/7aefd5da1ce3b4284bb23826c0146ca009e05e30"
+      },
+      {
+        "hash": "9294ca9ea154aa6889047b0aed1611933f8b96ea",
+        "shortHash": "9294ca9",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:11:06+03:00",
+        "subject": "Show page loading in tabs and turn Reload into Stop",
+        "body": "The shell's tabs showed the favicon or a globe while a page loaded and the Reload button could not stop a slow load. A loading tab now shows a spinning ring, and Reload becomes Stop while the selected tab loads, as in Firefox.",
+        "category": "fix",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/9294ca9ea154aa6889047b0aed1611933f8b96ea"
+      },
+      {
+        "hash": "fa249e94ed9c01077e7705a2404756d39f8c0479",
+        "shortHash": "fa249e9",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:09:36+03:00",
+        "subject": "Hide icon ligatures from screen readers in the shell",
+        "body": "Toolbar, sidebar and menu buttons draw their icons with Material Symbols ligatures, so a screen reader announced \"arrow_back\" instead of Back. Mark the icons aria-hidden so the buttons are named by their titles, and label the tab mute button with Firefox's own strings instead of English text.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/fa249e94ed9c01077e7705a2404756d39f8c0479"
+      },
+      {
+        "hash": "518dfa91689d99d6ca6a57b160cab85bc05eb36d",
+        "shortHash": "518dfa9",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:12:23+03:00",
+        "subject": "Reuse packages after a test-only CI run",
+        "body": "",
+        "category": "build",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/518dfa91689d99d6ca6a57b160cab85bc05eb36d"
+      },
+      {
+        "hash": "8db4ca7ad524f0c7439efb4dcba419f36a6b69c0",
+        "shortHash": "8db4ca7",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:10:46+03:00",
+        "subject": "Catch aborted actor queries in the boosts and new tab children",
+        "body": "",
+        "category": "fix",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/8db4ca7ad524f0c7439efb4dcba419f36a6b69c0"
+      },
+      {
+        "hash": "cb68f38c3bcdfd11e526aee10ce1d63549756041",
+        "shortHash": "cb68f38",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:09:11+03:00",
+        "subject": "Render the tab list once per frame on tab events",
+        "body": "",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/cb68f38c3bcdfd11e526aee10ce1d63549756041"
+      },
+      {
+        "hash": "cc72e7bc8517c7dc83f24d7b5c374451a51436ce",
+        "shortHash": "cc72e7b",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:09:08+03:00",
+        "subject": "Remove the theme pref observers when a window closes",
+        "body": "",
+        "category": "style",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/cc72e7bc8517c7dc83f24d7b5c374451a51436ce"
+      },
+      {
+        "hash": "3df3a91d52de1a4d59a28c88e125a6a8d1732832",
+        "shortHash": "3df3a91",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:08:57+03:00",
+        "subject": "Smoke-test workspace switching and extra windows",
+        "body": "",
+        "category": "build",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/3df3a91d52de1a4d59a28c88e125a6a8d1732832"
+      },
+      {
+        "hash": "42770e8d8840fe293fc02221cb929e7b69ebe8f8",
+        "shortHash": "42770e8",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:03:25+03:00",
+        "subject": "Update test from the newest desktop release, not Android",
+        "body": "",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/42770e8d8840fe293fc02221cb929e7b69ebe8f8"
+      },
+      {
+        "hash": "f662759ff05678946c69d5b1da8cfe97612576a4",
+        "shortHash": "f662759",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-23T22:05:53+03:00",
+        "subject": "Use flathub-build in CI and pin updated metainfo commit",
+        "body": "",
+        "category": "build",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/f662759ff05678946c69d5b1da8cfe97612576a4"
+      },
+      {
+        "hash": "bb5dc5b96d62b2e53731481eac783080a7492b94",
+        "shortHash": "bb5dc5b",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-23T22:05:25+03:00",
+        "subject": "Remove forbidden flathub::manifest custom key from metainfo",
+        "body": "",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/bb5dc5b96d62b2e53731481eac783080a7492b94"
+      },
+      {
+        "hash": "b4e579235bb06759942cdf6da1d410457a3e7c3a",
+        "shortHash": "b4e5792",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-23T21:53:49+03:00",
+        "subject": "Pre-install Flatpak runtimes and run org.flatpak.Builder under dbus-run-session",
+        "body": "",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/b4e579235bb06759942cdf6da1d410457a3e7c3a"
+      },
+      {
+        "hash": "7d271f0e78740c0944713ce4f4ecf19fdf22c687",
+        "shortHash": "7d271f0",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-23T21:50:51+03:00",
+        "subject": "Use org.flatpak.Builder with Flathub screenshot mirroring in CI",
+        "body": "",
+        "category": "build",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/7d271f0e78740c0944713ce4f4ecf19fdf22c687"
+      },
+      {
+        "hash": "23841b0bdf7ffe73581dbf8692e35387b38c3fd9",
+        "shortHash": "23841b0",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-23T21:35:53+03:00",
+        "subject": "refactor: remove LiveDownloadCounter and integrate download counts into UI elements",
+        "body": "",
+        "category": "refactor",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/23841b0bdf7ffe73581dbf8692e35387b38c3fd9"
+      },
+      {
+        "hash": "14d100688f220616e24ec04f1067ce7ac1a2ba1e",
+        "shortHash": "14d1006",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-23T21:34:50+03:00",
+        "subject": "Run flatpak-builder-lint against builddir in CI",
+        "body": "",
+        "category": "build",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/14d100688f220616e24ec04f1067ce7ac1a2ba1e"
+      },
+      {
+        "hash": "7529917165fd43ff9fb9d65f43785e9ccf53a671",
+        "shortHash": "7529917",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-23T21:31:16+03:00",
+        "subject": "Mirror Flatpak screenshots for Flathub repo lint and skip submodules",
+        "body": "",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/7529917165fd43ff9fb9d65f43785e9ccf53a671"
+      },
+      {
+        "hash": "2810c327ab4adbbbc12c87009044f481273579d9",
+        "shortHash": "2810c32",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-23T21:15:15+03:00",
+        "subject": "Pin Flatpak metadata git source to renamed app ID commit",
+        "body": "",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/2810c327ab4adbbbc12c87009044f481273579d9"
+      },
+      {
+        "hash": "b382602c96ac87a59252194a5debc7d78b927d16",
+        "shortHash": "b382602",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-23T21:15:00+03:00",
+        "subject": "Rename Flatpak app ID to io.github.VastSea0.hilal-browser",
+        "body": "",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/b382602c96ac87a59252194a5debc7d78b927d16"
+      },
+      {
+        "hash": "fb1199b776c024cda2fbec81899d91bfef998558",
+        "shortHash": "fb1199b",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-23T19:39:22+03:00",
+        "subject": "Prepare Flatpak manifest and CI lint for Flathub submission",
+        "body": "",
+        "category": "build",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/fb1199b776c024cda2fbec81899d91bfef998558"
+      },
+      {
+        "hash": "6cde8ae28cdaa95d729c713c98435c87c2308192",
+        "shortHash": "6cde8ae",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-16T00:15:22+03:00",
+        "subject": "Optimize Liquid Glass rendering and backdrop caching on Android",
+        "body": "",
+        "category": "perf",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/6cde8ae28cdaa95d729c713c98435c87c2308192"
+      },
+      {
+        "hash": "ec219c91dcc70d57b325c03959dd1cd54902c484",
+        "shortHash": "ec219c9",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-16T00:00:58+03:00",
+        "subject": "Add Liquid Glass UI theme option for Android",
+        "body": "",
+        "category": "feature",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/ec219c91dcc70d57b325c03959dd1cd54902c484"
+      },
+      {
+        "hash": "6fc6b6eae6442a532096e6b3cdd0e6332cfc5145",
+        "shortHash": "6fc6b6e",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-11T20:53:09+03:00",
+        "subject": "Turn off SmartScreen for the winget install test",
+        "body": "",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/6fc6b6eae6442a532096e6b3cdd0e6332cfc5145"
+      },
+      {
+        "hash": "6fcdd81445617f628e49848d3417a457e5d5619c",
+        "shortHash": "6fcdd81",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-11T20:52:41+03:00",
+        "subject": "Note the package manager work in the changelog and roadmap",
+        "body": "",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/6fcdd81445617f628e49848d3417a457e5d5619c"
+      },
+      {
+        "hash": "141bd8049ce9dcbdc08f6fdc1274c1a701f46e1d",
+        "shortHash": "141bd80",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-11T10:11:17+03:00",
+        "subject": "Test the winget manifest with the runner's own winget",
+        "body": "",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/141bd8049ce9dcbdc08f6fdc1274c1a701f46e1d"
+      },
+      {
+        "hash": "a9d7f65bdd358f9b934cf8d98580871289160a87",
+        "shortHash": "a9d7f65",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-11T10:09:20+03:00",
+        "subject": "Install the WinGet PowerShell module with PSResourceGet",
+        "body": "",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/a9d7f65bdd358f9b934cf8d98580871289160a87"
+      },
+      {
+        "hash": "d3eadad6c529f97a0bf749ab6d33d6cc3f8db8fb",
+        "shortHash": "d3eadad",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-11T10:07:20+03:00",
+        "subject": "Give the winget manifest Firefox's installer switches and test it with current winget",
+        "body": "",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/d3eadad6c529f97a0bf749ab6d33d6cc3f8db8fb"
+      },
+      {
+        "hash": "13b042bfdd9fa348779fc5575b2f4f11e9fa6515",
+        "shortHash": "13b042b",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-11T10:06:33+03:00",
+        "subject": "Restart the browser in the UI smoke by quitting and launching it again",
+        "body": "Firefox's in-place restart sometimes never came back inside the\nFlatpak. Starting it again is what the check is about; the update test\nstill covers restarting after an update.",
+        "category": "build",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/13b042bfdd9fa348779fc5575b2f4f11e9fa6515"
+      },
+      {
+        "hash": "885920126b53acf33b76062de1ac02be15e7eb35",
+        "shortHash": "8859201",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-11T10:05:00+03:00",
+        "subject": "Use winget's 1.28 manifest schema and diagnose a hanging winget install",
+        "body": "Also describe Hilal's current features in the AppStream metadata.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/885920126b53acf33b76062de1ac02be15e7eb35"
+      },
+      {
+        "hash": "3f6162425442641760182b1485511a5094dbe5d1",
+        "shortHash": "3f61624",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-11T03:36:08+03:00",
+        "subject": "Stop loading the shape masks on the new tab page",
+        "body": "hilal-shapes.css sets the masks with [data-shape] selectors, which beat\nthe new tab's override, so the CORS-blocked masks still hid the clock\nand shortcut shapes. The page now uses only its inline clip paths. The\nUI smoke's pixel check passed anyway because drawSnapshot paints a\nfailed mask as no mask, so it now also requires no mask on the shape.",
+        "category": "fix",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/3f6162425442641760182b1485511a5094dbe5d1"
+      },
+      {
+        "hash": "2e60c35f5cd46f9cc1d0ce99e6a01a8ae9989c4c",
+        "shortHash": "2e60c35",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-11T03:13:06+03:00",
+        "subject": "Add Scoop, Homebrew, AUR and winget manifests made for every release",
+        "body": "scripts/generate-packaging.mjs writes them from a release's SHA256SUMS,\nalong with the Flatpak archive hash. release.yml commits them to main\nafter publishing, and packaging-test.yml installs the release through\neach one on its own OS.",
+        "category": "feature",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/2e60c35f5cd46f9cc1d0ce99e6a01a8ae9989c4c"
+      },
+      {
+        "hash": "48e663d957526f37da978fbdb8ca7dbc72b41c04",
+        "shortHash": "48e663d",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-11T01:28:45+03:00",
+        "subject": "Draw the new tab page's shapes with inline clip paths",
+        "body": "CSS masks are fetched with CORS, so on about:newtab the chrome:// shape\nfiles were blocked and every masked element, including the clock's and\nthe shortcuts' shapes, disappeared. The UI smoke now checks a clock\nshape's pixels.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/48e663d957526f37da978fbdb8ca7dbc72b41c04"
+      },
+      {
+        "hash": "7b58947af53c21ac4e7164a39e7453776dfb56ca",
+        "shortHash": "7b58947",
+        "author": "AtaberkCelil",
+        "date": "2026-11-11T01:22:15+03:00",
+        "subject": "Flip the welcome screen's logo on hover",
+        "body": "From #39.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/7b58947af53c21ac4e7164a39e7453776dfb56ca"
+      }
+    ],
+    "highlights": null,
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/commits/main",
+    "compareUrl": "https://github.com/VastSea0/hilal-browser/compare/v0.4.0-alpha.3...main"
+  },
+  {
+    "tag": "android-v2.2.0",
+    "version": "2.2.0",
+    "isDev": false,
+    "date": "2026-11-28T21:24:49+03:00",
+    "commitCount": 10,
+    "commits": [
+      {
+        "hash": "04923bbaaf9ce1fdeb1017f79390515a04ff12c2",
+        "shortHash": "04923bb",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-26T20:34:05+03:00",
+        "subject": "android: upgrade GeckoView to 153 arm64-v8a and add 2.2.0 release notes",
+        "body": "",
+        "category": "feature",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/04923bbaaf9ce1fdeb1017f79390515a04ff12c2"
+      },
+      {
+        "hash": "cdc84cb545ae024203afcf615ac2eb8d14c9e312",
+        "shortHash": "cdc84cb",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-26T20:07:57+03:00",
+        "subject": "android: add per-site Hilal Boosts and interactive element zapper",
+        "body": "",
+        "category": "feature",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/cdc84cb545ae024203afcf615ac2eb8d14c9e312"
+      },
+      {
+        "hash": "056fb8a1fd3d2e8b22c05a24a13760be23cd7573",
+        "shortHash": "056fb8a",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-26T20:03:16+03:00",
+        "subject": "android: add custom search engines and custom !bang shortcuts",
+        "body": "",
+        "category": "feature",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/056fb8a1fd3d2e8b22c05a24a13760be23cd7573"
+      },
+      {
+        "hash": "19b4d5efc070cce1a6eb01ee829c4a3083ae60d5",
+        "shortHash": "19b4d5e",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-26T02:30:01+03:00",
+        "subject": "android: add privacy protection profiles and biometric private tab lock",
+        "body": "",
+        "category": "feature",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/19b4d5efc070cce1a6eb01ee829c4a3083ae60d5"
+      },
+      {
+        "hash": "faae7bea257823cc02462c1fd7cbd828c4352865",
+        "shortHash": "faae7be",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-26T02:24:40+03:00",
+        "subject": "android: add library search, bookmark editing, and HTML import/export",
+        "body": "",
+        "category": "feature",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/faae7bea257823cc02462c1fd7cbd828c4352865"
+      },
+      {
+        "hash": "1d360ae3241caed7130baed563096bf8ee00868e",
+        "shortHash": "1d360ae",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-26T02:21:30+03:00",
+        "subject": "android: support WebExtension action popups and site info protection sheet",
+        "body": "",
+        "category": "feature",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/1d360ae3241caed7130baed563096bf8ee00868e"
+      },
+      {
+        "hash": "8f971dfa06e56fb16c0601c0a536942e86d79c8a",
+        "shortHash": "8f971df",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-26T02:11:55+03:00",
+        "subject": "android: add per-tab desktop site toggle and pull-to-refresh",
+        "body": "",
+        "category": "feature",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/8f971dfa06e56fb16c0601c0a536942e86d79c8a"
+      },
+      {
+        "hash": "65bf7a3ad4e83f01c8ddebb9fd4698b64add9ed9",
+        "shortHash": "65bf7a3",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-26T02:07:12+03:00",
+        "subject": "android: hide internal live addon, add clear data and default browser settings",
+        "body": "",
+        "category": "feature",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/65bf7a3ad4e83f01c8ddebb9fd4698b64add9ed9"
+      },
+      {
+        "hash": "00c43795a3d10fb9a28a869295d2d43b9021bb24",
+        "shortHash": "00c4379",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:38:22+03:00",
+        "subject": "android: optimize Liquid Glass rendering without visual loss",
+        "body": "",
+        "category": "perf",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/00c43795a3d10fb9a28a869295d2d43b9021bb24"
+      },
+      {
+        "hash": "6e447661fd8af9a4b081874fb68bbc09db79a1ec",
+        "shortHash": "6e44766",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-25T01:14:09+03:00",
+        "subject": "Android: open only http and https links from other apps",
+        "body": "MainActivity is exported, so any installed app could send it an explicit\nVIEW intent with a file:, data: or about: URL and have it opened in a\nnew tab. Accept only the schemes the intent filter declares.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/6e447661fd8af9a4b081874fb68bbc09db79a1ec"
+      }
+    ],
+    "highlights": {
+      "added": [
+        "Per-tab Desktop Site toggle in the page menu, persisted across restarts.",
+        "APZ-aware pull-to-refresh at the top of web pages.",
+        "WebExtension action popups and live per-tab badges in the page menu (including uBlock Origin).",
+        "Site Info & Enhanced Tracking Protection sheet from the address bar lock icon with certificate verification details, live blocked-tracker counts, per-site protection exceptions, site permission resets, and per-site cookie clearing.",
+        "Protection levels (Balanced, Strict, Maximum) and optional biometric or screen-lock protection for Private Tabs.",
+        "Clear browsing data dialog with independent controls for history, cookies/site data, cache, permissions, and completed downloads, plus a Default Browser shortcut.",
+        "Search and bookmark editing in History and Bookmarks, with Netscape HTML bookmark import and export.",
+        "Custom search engines and custom `!bang` shortcuts.",
+        "Per-site Hilal Boosts with forced dark mode, text scaling, custom CSS, shareable `hilal-boost://` links, and an interactive on-page Element Zapper.",
+        "Upgraded to GeckoView 153 (`arm64-v8a`, 16 KB page-size aligned)."
+      ],
+      "changed": [
+        "Cached shadow, specular rim highlight, and inner shadow GPU layers so static chrome elements do not re-record every frame.",
+        "Pooled compiled AGSL runtime shaders across drawers and grid tiles, eliminated software path-mask clipping on OpenGL pipelines, and skipped full-screen backdrop capture when chrome is hidden or covered.",
+        "Downsampled ultra-high-resolution custom New Tab wallpapers off the UI thread while preserving QHD+ sharpness."
+      ],
+      "fixed": []
+    },
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/releases/tag/android-v2.2.0",
+    "compareUrl": "https://github.com/VastSea0/hilal-browser/compare/android-v2.1.0...android-v2.2.0"
+  },
+  {
+    "tag": "android-v2.1.0",
+    "version": "2.1.0",
+    "isDev": false,
+    "date": "2026-11-16T01:56:28+03:00",
+    "commitCount": 3,
+    "commits": [
+      {
+        "hash": "c0eb44e8e2038358b8b976580f9ef55fda86b4e4",
+        "shortHash": "c0eb44e",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-16T01:56:28+03:00",
+        "subject": "android: bump version to 2.1.0 and add release notes",
+        "body": "",
+        "category": "feature",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/c0eb44e8e2038358b8b976580f9ef55fda86b4e4"
+      },
+      {
+        "hash": "f98866cb878eb2d02bc10dce80b8243fba794304",
+        "shortHash": "f98866c",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-16T01:53:36+03:00",
+        "subject": "android: fix liquid glass drawer crash and restore glass fidelity",
+        "body": "",
+        "category": "fix",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/f98866cb878eb2d02bc10dce80b8243fba794304"
+      },
+      {
+        "hash": "674e08049ad4dee2a66136e5ee192e62ea09c1c9",
+        "shortHash": "674e080",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-16T01:26:57+03:00",
+        "subject": "android: add customizable new tab page",
+        "body": "Add comprehensive customization for the new tab start page including\ncustom wallpapers (with blur and dim sliders), ambient color presets,\nheader styles (Logo, Clock & Date, Minimal, Hidden), custom greetings,\ntoggleable sections, customizable tile shape/size, and pinned shortcut\nmanagement.",
+        "category": "feature",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/674e08049ad4dee2a66136e5ee192e62ea09c1c9"
+      }
+    ],
+    "highlights": {
+      "added": [
+        "Choose from dynamic ambient glow presets (Aurora, Dusk, Midnight, Sunset, Emerald, Cotton Candy) or pick your own custom wallpaper with adjustable dimming and blur.",
+        "Flexible header options: Logo with custom greeting, live clock and date, minimal logo, or hidden.",
+        "Pinned shortcuts management: add, edit, reorder, or remove shortcuts, with expressively shaped monograms.",
+        "Tile customization: adjust tile sizes (Compact, Medium, Large) and shape styles (Squircle, Rounded, Continuous, Organic, Expressive).",
+        "Toggleable sections for on-page search, quick access chips, pinned shortcuts, frequent sites, bookmarks, and update notices."
+      ],
+      "changed": [
+        "Authentic backdrop sampling with real-time lens refraction, frosted dynamic blur, and specular rim highlights.",
+        "Redesigned bottom sheet customize drawer that refracts the page content smoothly.",
+        "Traveling liquid glass selection pill on segmented controls."
+      ],
+      "fixed": [
+        "Resolved cyclic backdrop rendering and drawer gesture conflict.",
+        "Smoother transitions and scrolling across bottom sheets."
+      ]
+    },
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/releases/tag/android-v2.1.0",
+    "compareUrl": "https://github.com/VastSea0/hilal-browser/compare/android-v2.0.0...android-v2.1.0"
+  },
+  {
+    "tag": "v0.4.0-alpha.3",
+    "version": "0.4.0-alpha.3",
+    "isDev": false,
+    "date": "2026-11-11T01:21:43+03:00",
+    "commitCount": 61,
+    "commits": [
+      {
+        "hash": "8287d6f2697d0a233ef15d29d08b792f2c8ed5e5",
+        "shortHash": "8287d6f",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-11T01:21:43+03:00",
+        "subject": "Release 0.4.0-alpha.3",
+        "body": "",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/8287d6f2697d0a233ef15d29d08b792f2c8ed5e5"
+      },
+      {
+        "hash": "de10d3466f96c6f1ebbc56bbf5712da93c438d0e",
+        "shortHash": "de10d34",
+        "author": "github-actions[bot]",
+        "date": "2026-11-10T14:57:55Z",
+        "subject": "Move to Firefox ESR 153.7.0esr",
+        "body": "",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/de10d3466f96c6f1ebbc56bbf5712da93c438d0e"
+      },
+      {
+        "hash": "594bcca3c5a86d16a2f8fda1c57e62563efb79f9",
+        "shortHash": "594bcca",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-07T17:33:12+03:00",
+        "subject": "Check in the UI smoke that Google accepts the Safe Browsing key",
+        "body": "A key built into the browser is not enough: it must be enabled for the\nSafe Browsing API. The smoke asks the API for its threat lists with the\nbuilt-in key, and the X11 run on main now requires a working key.",
+        "category": "build",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/594bcca3c5a86d16a2f8fda1c57e62563efb79f9"
+      },
+      {
+        "hash": "a43edbe71d3d391169ce6ade84fa8cab3f8890ae",
+        "shortHash": "a43edbe",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-07T01:59:27+03:00",
+        "subject": "Let the passwords page follow the browser's accent colors",
+        "body": "The shell now shares its Material tokens with content processes along\nwith the theme it already broadcast, and about:logins applies them when\nit opens and whenever the accent changes.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/a43edbe71d3d391169ce6ade84fa8cab3f8890ae"
+      },
+      {
+        "hash": "8b23ff0ead9100ffb911b20b45224f3a0c443cea",
+        "shortHash": "8b23ff0",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-07T01:58:01+03:00",
+        "subject": "Note the Material 3 Expressive work and sidebar settings in the roadmap",
+        "body": "",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/8b23ff0ead9100ffb911b20b45224f3a0c443cea"
+      },
+      {
+        "hash": "1a533d66b4634cc8a73ebad22ea192b3b12342ff",
+        "shortHash": "1a533d6",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-07T01:57:50+03:00",
+        "subject": "Keep the About dialog's logo readable in light mode",
+        "body": "",
+        "category": "fix",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/1a533d66b4634cc8a73ebad22ea192b3b12342ff"
+      },
+      {
+        "hash": "25fc877a4ef1b8483312a5c4b66a70090a2b1926",
+        "shortHash": "25fc877",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-07T01:57:42+03:00",
+        "subject": "Keep Hilal's logo readable on its shape in light mode",
+        "body": "The pale crescent nearly vanished on the light primary container; in\nlight mode the logo shape now uses the primary color.",
+        "category": "fix",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/25fc877a4ef1b8483312a5c4b66a70090a2b1926"
+      },
+      {
+        "hash": "67be0ef99d1d3326f6b2957d575cb1f25bb706ac",
+        "shortHash": "67be0ef",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-07T01:56:37+03:00",
+        "subject": "Give the bookmark panel's fields and buttons room from its edges",
+        "body": "",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/67be0ef99d1d3326f6b2957d575cb1f25bb706ac"
+      },
+      {
+        "hash": "10ef2c82b1cb40f1d2cb1bad9f75ade91f614baa",
+        "shortHash": "10ef2c8",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-07T01:54:58+03:00",
+        "subject": "Give the passwords page the Material 3 Expressive look",
+        "body": "about:logins loads hilal-in-content.css in its page and in each of its\ncomponents, so its buttons, fields and links follow Hilal's tokens. The\nfox illustration is replaced by Hilal's logo on a cookie shape.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/10ef2c82b1cb40f1d2cb1bad9f75ade91f614baa"
+      },
+      {
+        "hash": "0be09b60f5ad3aa05edf85c675d8edca5174f77f",
+        "shortHash": "0be09b6",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-07T01:53:39+03:00",
+        "subject": "Give tables and action boxes on info pages tonal Material surfaces",
+        "body": "Troubleshooting Information and the other info pages drew table headers\nin the accent color; cells and headers are now tonal surfaces split by\nthe page color, and the side action box is a rounded card.",
+        "category": "build",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/0be09b60f5ad3aa05edf85c675d8edca5174f77f"
+      },
+      {
+        "hash": "18d0bf17810741e9914e2e14d6379b93451b8dab",
+        "shortHash": "18d0bf1",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-07T01:51:50+03:00",
+        "subject": "Give the Library window the Material 3 Expressive look",
+        "body": "Bookmarks, history and downloads in the Library window get a pill\nnavigation list, the content on a large rounded card, pill toolbar\nbuttons and a filled search field, in the browser's accent colors.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/18d0bf17810741e9914e2e14d6379b93451b8dab"
+      },
+      {
+        "hash": "292c2726d4aeb40a96910fbfc40e0e54bfaa54ca",
+        "shortHash": "292c272",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-07T01:49:27+03:00",
+        "subject": "Add sidebar and tab settings: layout, density and sidebar buttons",
+        "body": "Settings > Hilal gets a Sidebar and tabs group: where tabs are shown\n(sidebar, both, top), a compact density with shorter rows, and a switch\nfor each button at the bottom of the sidebar. Open windows follow the\nlayout and density prefs as they change.",
+        "category": "feature",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/292c2726d4aeb40a96910fbfc40e0e54bfaa54ca"
+      },
+      {
+        "hash": "c5222811e7a0a95eedb4805bb3479e53b5499b91",
+        "shortHash": "c522281",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-07T01:46:51+03:00",
+        "subject": "Give the site information and downloads panels the M3 Expressive look",
+        "body": "The connection row and the clear cookies action read as tonal segments\nof one group, downloads are tonal rows with large outer corners, the\nempty state is a tonal card and Show all downloads is a pill button.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/c5222811e7a0a95eedb4805bb3479e53b5499b91"
+      },
+      {
+        "hash": "5e0681c79bc569ef7e8c095a9f1c244ffcf5a106",
+        "shortHash": "5e0681c",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-07T01:45:01+03:00",
+        "subject": "Open the downloads panel from Hilal's toolbar button",
+        "body": "The shell hides the button's badge stack while no download runs, and\nFirefox anchors the panel to it; a popup cannot open on an element\nwithout a box, so the button did nothing. The panel now anchors to the\nbutton itself in that case. The UI smoke opens it.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/5e0681c79bc569ef7e8c095a9f1c244ffcf5a106"
+      },
+      {
+        "hash": "2cfb7b602553f590d1f967a88966ff880afa99be",
+        "shortHash": "2cfb7b6",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-07T01:39:54+03:00",
+        "subject": "Check the Add-ons page's Material look in the UI smoke",
+        "body": "",
+        "category": "feature",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/2cfb7b602553f590d1f967a88966ff880afa99be"
+      },
+      {
+        "hash": "88bc55ce7c7e21ae5fe7fef93df721ea533a2bdd",
+        "shortHash": "88bc55c",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-07T01:38:44+03:00",
+        "subject": "Give Add-ons and Firefox's info pages the Material 3 Expressive look",
+        "body": "hilal-in-content.css maps Firefox's design tokens to Hilal's Material\ntokens for about:addons and every page built on info-pages.css: pill\nbuttons, M3 switches, a pill navigation drawer, tonal grouped add-on\ncards and a cookie-shaped logo on \"Your tab just crashed\". Pages in the\nparent process get the window's accent and follow it when it changes.",
+        "category": "feature",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/88bc55ce7c7e21ae5fe7fef93df721ea533a2bdd"
+      },
+      {
+        "hash": "de18251cbed52de4c57e2939ae493dd83b41df88",
+        "shortHash": "de18251",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-07T01:34:00+03:00",
+        "subject": "Check that Turkish covers every Hilal string",
+        "body": "check-locales.py now compares the Turkish overlays with the English\nstrings in l10n.patch and the en-US overlays, and runs in Verify patches.\nThe Turkish UI smoke also checks one string per feature at runtime.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/de18251cbed52de4c57e2939ae493dd83b41df88"
+      },
+      {
+        "hash": "14aad07178d8354944a3c46f5d0612c101b6803a",
+        "shortHash": "14aad07",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-07T01:34:00+03:00",
+        "subject": "Restore Hilal's Turkish strings and translate the new ones",
+        "body": "Two earlier commits overwrote the Turkish browser.ftl and preferences.ftl\nwith only their newest strings, so the welcome screen, workspace dialog,\ntoolbar, About dialog and most of Hilal's settings showed English in\nTurkish builds. The old translations are back, and the new tab page, the\nmenu, the color panel and the remaining settings strings are translated.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/14aad07178d8354944a3c46f5d0612c101b6803a"
+      },
+      {
+        "hash": "ea3bd14db76f31b652e7edc807a902abf909ba38",
+        "shortHash": "ea3bd14",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-07T01:29:51+03:00",
+        "subject": "Add feature videos and images, and show them in the README and docs",
+        "body": "",
+        "category": "feature",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/ea3bd14db76f31b652e7edc807a902abf909ba38"
+      },
+      {
+        "hash": "5efbf05320ccc82c23d48511903f67de2b9ceebd",
+        "shortHash": "5efbf05",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-07T00:45:18+03:00",
+        "subject": "Fix two UI smoke checks that read too early or the wrong tab",
+        "body": "The website check ran in Marionette's content context, which stays on the\ntab the session started with; it now switches to the tab showing the\nsite. The workspace dialog check now waits for Fluent to fill in the\ntitle before reading it.",
+        "category": "fix",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/5efbf05320ccc82c23d48511903f67de2b9ceebd"
+      },
+      {
+        "hash": "fd579c8ba0f0145a2ddcfad6b12454709f2ae67d",
+        "shortHash": "fd579c8",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-07T00:07:46+03:00",
+        "subject": "Give Firefox's error pages the Material 3 Expressive look",
+        "body": "aboutNetError.css now imports hilal-error-pages.css: Hilal's logo on an\nM3 Expressive cookie shape replaces Firefox's fox, and the text, links\nand buttons use Material colors and pill shapes. Error pages run as web\ncontent allowed to load chrome: URLs only, so the sheet and its shape\nlive in chrome://global/skin.\n\nTyping about:bookmarks or about:history, which Firefox does not have,\nopens the matching sidebar panel instead of an error page.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/fd579c8ba0f0145a2ddcfad6b12454709f2ae67d"
+      },
+      {
+        "hash": "d1f15a891856cc0d2ef9e48ef4d90de6c229da19",
+        "shortHash": "d1f15a8",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-07T00:05:00+03:00",
+        "subject": "Use M3 Expressive cookie shapes for the About logo and the active workspace",
+        "body": "",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/d1f15a891856cc0d2ef9e48ef4d90de6c229da19"
+      },
+      {
+        "hash": "7b833a148a9eaa6c2e9870330492503397d014fd",
+        "shortHash": "7b833a1",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-07T00:04:13+03:00",
+        "subject": "Add Material 3 Expressive shapes and rebuild the new tab page with them",
+        "body": "hilal-shapes.css and shapes/*.svg provide 24 shapes from the M3\nExpressive shape library (cookies, clovers, sunny, burst, flower, puffy,\nrounded polygons, arch, heart, ...) as masks, generated from formulas so\nthey scale cleanly. They are files rather than data: URIs because\nprivileged pages block data: images.\n\nThe new tab page is rewritten on them: the hours and minutes sit on two\nslowly turning shapes, shortcuts on a shape each with 28px icons instead\nof full-size tiles, an M3 search bar, icon chips and an M3 dialog. It now\nuses the browser's full set of Material tokens. The Bookmarks and\nHistory chips opened about:bookmarks and about:history, which do not\nexist; they now open the sidebar panels, and Downloads opens its window.",
+        "category": "feature",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/7b833a148a9eaa6c2e9870330492503397d014fd"
+      },
+      {
+        "hash": "8475fc5fd363b86a7eaf6337261fbafe0c17f5b2",
+        "shortHash": "8475fc5",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-06T23:54:53+03:00",
+        "subject": "Rebuild the sidebar and bring back the bookmarks and history panels",
+        "body": "HilalSidebar.css styles the sidebar from scratch as an M3 navigation\ndrawer: compact pill tab rows 2px apart (Beer CSS's row margins made\nthem 16px apart), split view pairs as one tonal group, and a sentence\ncase Tabs header.\n\nThe footer buttons for bookmarks, history, downloads, passwords and\nprivacy had been lost; they are back, driven by the\nhilal.sidebar.footer.* prefs (now with defaults). Bookmarks and history\nopen Firefox's own panels again: #sidebar-box was hidden even when open.\nThe panel shows as a card next to the sidebar, and its documents get\nthe Material tokens and HilalPanelPages.css. The main menu's Bookmarks\nand History open these panels too.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/8475fc5fd363b86a7eaf6337261fbafe0c17f5b2"
+      },
+      {
+        "hash": "ba36e3646a6a9552b3bdc5063eacf283953c4d4d",
+        "shortHash": "ba36e36",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-06T22:57:41+03:00",
+        "subject": "Add hilal-settings.css and load it in Settings",
+        "body": "Completes the previous commit, which only removed the old restyle: the\nmanifest entry, the new stylesheet, its jar registration and the\nSettings changes that load it and copy the browser's tokens.",
+        "category": "feature",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/ba36e3646a6a9552b3bdc5063eacf283953c4d4d"
+      },
+      {
+        "hash": "6579cf7a1cd0c7c1b6794e40892ae75d62efea6c",
+        "shortHash": "6579cf7",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-06T22:57:30+03:00",
+        "subject": "Rebuild the settings page styling from scratch",
+        "body": "The 1300-line rewrite of Firefox's preferences.css is gone; Firefox's own\nsheet stays as it is and hilal-settings.css adds Hilal's layer on top:\nan M3 navigation drawer with a pill indicator, an M3 search bar without a\nfocus ring, tonal cards with grouped rows, M3 switches, filled dropdowns\nand fields, tonal promos, and Hilal's own pane on the same components.\nFirefox's widgets draw in shadow DOM, so their look comes from design\ntokens declared on the widget hosts. Settings now copies the browser\nwindow's Material tokens and follows accent changes, instead of deriving\nits own palette.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/6579cf7a1cd0c7c1b6794e40892ae75d62efea6c"
+      },
+      {
+        "hash": "2cf9b9abf1e2c1eb6d98df39be66f3c210baf7d8",
+        "shortHash": "2cf9b9a",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-06T22:38:42+03:00",
+        "subject": "Redesign the About dialog as a Material 3 Expressive surface",
+        "body": "The logo sits on a large tonal tile, the title is text that follows the\ntheme, the update status is a card with the version as a chip and pill\nbuttons, the project text is on cards and the footer links are text\nbuttons. Firefox's markup and update logic are unchanged.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/2cf9b9abf1e2c1eb6d98df39be66f3c210baf7d8"
+      },
+      {
+        "hash": "d80636101a5d536d3b1cf9aaa22ea537d97fcbb7",
+        "shortHash": "d806361",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-06T22:36:27+03:00",
+        "subject": "Rebuild the top bar as Material 3 Expressive components",
+        "body": "HilalToolbar.css styles the bar from scratch: 40px icon buttons with M3\nstate layers and an expressive press shape, Material Symbols for\nFirefox's extensions, downloads and menu buttons too (a running download\nkeeps Firefox's indicator), an M3 search bar that lifts on focus instead\nof drawing a thick ring, and suggestions as a search view of grouped card\nrows. Suggestion rows drop their Beer CSS classes, and the tab layout\nbutton's tooltip is translated.",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/d80636101a5d536d3b1cf9aaa22ea537d97fcbb7"
+      },
+      {
+        "hash": "34df4deff966a68e1b67c98e5efb42878994d2b0",
+        "shortHash": "34df4de",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-11-06T22:30:25+03:00",
+        "subject": "Keep website contributor list and commit counts up to date",
+        "body": "",
+        "category": "fix",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/34df4deff966a68e1b67c98e5efb42878994d2b0"
+      },
       {
         "hash": "6ae60cf39574901128138c7152b0e8ae488d6262",
         "shortHash": "6ae60cf",
@@ -6533,7 +9065,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-11-06T22:28:24+03:00",
         "subject": "Polish the Hilal menu and color panel: unclipped labels and motion",
         "body": "Labels no longer lose their first letter to the ellipsis clip, Beer CSS no\nlonger reshapes hovered rows, and both panels get M3 Expressive motion:\nstate-layer transitions, rows that round into pills when pressed, buttons\nthat shrink on press, an exit animation, and a height transition when the\nmenu switches pages. Reduced motion turns the animations off.",
-        "category": "chore",
+        "category": "style",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/6ae60cf39574901128138c7152b0e8ae488d6262"
       },
       {
@@ -6633,7 +9165,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-11-06T20:37:20+03:00",
         "subject": "Record shell startup failures and fail the UI smoke on them",
         "body": "",
-        "category": "style",
+        "category": "build",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/38c0e10d80802473f281562591afafd5dc272a2d"
       },
       {
@@ -6643,7 +9175,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-11-06T20:37:08+03:00",
         "subject": "Keep starting the Hilal shell when one startup step fails",
         "body": "",
-        "category": "chore",
+        "category": "fix",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/5a40ac5d1662b1aa5462a6bbdafe3642fb265eb2"
       },
       {
@@ -6683,7 +9215,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-11-06T19:15:13+03:00",
         "subject": "Drop desktop workspaces from the roadmap; they already exist",
         "body": "",
-        "category": "chore",
+        "category": "fix",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/f07cc43f1583171f448e62545195c41a67c62bde"
       },
       {
@@ -6713,7 +9245,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-11-06T19:09:45+03:00",
         "subject": "Check in the UI smoke that Extreme privacy turns on fingerprinting resistance",
         "body": "",
-        "category": "style",
+        "category": "build",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/6fc0aa14ba673a334a46db20054660852d6a4aca"
       },
       {
@@ -6793,7 +9325,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-11-06T14:51:41+03:00",
         "subject": "Keep tag builds from deleting main's compiler cache",
         "body": "",
-        "category": "chore",
+        "category": "fix",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/018a7a3dd6814f822e175c75efc41fcfa75ee062"
       },
       {
@@ -6847,9 +9379,32 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/1c271d9a40ecbff20b0ceb15e9b8d8c7feba5ce3"
       }
     ],
-    "highlights": null,
-    "githubUrl": "https://github.com/VastSea0/hilal-browser/commits/main",
-    "compareUrl": "https://github.com/VastSea0/hilal-browser/compare/v0.4.0-alpha.2...main"
+    "highlights": {
+      "added": [
+        "Hilal's own Material 3 Expressive menu replaces Firefox's app menu.",
+        "Sidebar and tab settings: tab layout, density and which sidebar buttons show.",
+        "The bookmarks and history panels are back in the rebuilt sidebar.",
+        "Automatic Boosts and browser colors that follow the website you are on.",
+        "The downloads button opens the downloads panel."
+      ],
+      "changed": [
+        "Based on Firefox ESR 153.7.0, which carries Mozilla's latest security fixes.",
+        "Google Safe Browsing protection against phishing and malware is on in every package.",
+        "Extreme privacy turns on Firefox's fingerprinting resistance.",
+        "Every new ESR point release is detected within a day and built and tested automatically.",
+        "Every build is tested to update from the previous release through Hilal's own updater.",
+        "Material 3 Expressive design across the browser: the top bar, sidebar, new tab page, settings, About dialog, Firefox's own panels and dialogs, site information and downloads panels, the Library window, Add-ons, passwords, and error and info pages.",
+        "The new tab page and the active workspace use Material 3 Expressive shapes."
+      ],
+      "fixed": [
+        "Hilal's Turkish strings are restored and every new string is translated.",
+        "The Hilal shell keeps starting when one of its startup steps fails.",
+        "The logo stays readable in light mode.",
+        "The bookmark panel's fields no longer touch its edges."
+      ]
+    },
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/releases/tag/v0.4.0-alpha.3",
+    "compareUrl": "https://github.com/VastSea0/hilal-browser/compare/v0.4.0-alpha.2...v0.4.0-alpha.3"
   },
   {
     "tag": "v0.4.0-alpha.2",
@@ -6875,7 +9430,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-11-06T03:04:29+03:00",
         "subject": "Give the Linux smoke tests room for a cold apt cache",
         "body": "",
-        "category": "chore",
+        "category": "build",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/723f56d6157549ce3b67ad2cae7f87ab42098746"
       },
       {
@@ -6915,7 +9470,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-11-06T01:07:32+03:00",
         "subject": "Speed up CI and keep its compiler cache warm",
         "body": "- Delete superseded sccache entries after a successful build; three\n  ~900 MB caches per run filled the 10 GB limit, and eviction of the\n  newest one makes the next build start cold.\n- Keep the build dependency .debs in the Actions cache; the Azure apt\n  mirror sometimes took 8 minutes for 16 MB.\n- Free runner disk space in the background while the source is fetched.\n- Pushes that only touch tests, packaging, docs or the website retest\n  the newest packages instead of building.",
-        "category": "perf",
+        "category": "fix",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/9fcfb75b9ef66bc630550a51f7d8f8af23893434"
       },
       {
@@ -6925,7 +9480,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-11-06T00:33:51+03:00",
         "subject": "Keep build secrets and the MAR tool in RUNNER_TEMP",
         "body": "/mnt is not writable by the runner user, so creating the signed update\nfailed on Linux and Windows as soon as HILAL_MAR_SIGNING_KEY was set.",
-        "category": "build",
+        "category": "fix",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/ef8e76c3319501f451d3ad208bbc6a2d3cbe04e6"
       },
       {
@@ -6985,7 +9540,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-11-04T22:38:36+03:00",
         "subject": "Keep Android-only changes out of the desktop CI [skip ci]",
         "body": "",
-        "category": "build",
+        "category": "fix",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/5e831366499870943220dd639d0fab561ad98eb1"
       },
       {
@@ -7205,7 +9760,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
     "version": "0.4.0-alpha.1",
     "isDev": false,
     "date": "2026-11-01T20:12:52+03:00",
-    "commitCount": 143,
+    "commitCount": 140,
     "commits": [
       {
         "hash": "a235697b8da52fc939a29da0ef30fc316213ccfb",
@@ -7304,7 +9859,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-11-01T16:48:33+03:00",
         "subject": "Drop the unused react-icons package from the website",
         "body": "",
-        "category": "chore",
+        "category": "fix",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/f2377106c31fc93d1e6022053b36b5ad33067e78"
       },
       {
@@ -7354,7 +9909,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-11-01T16:29:00+03:00",
         "subject": "Keep the Boost editor's font card visible in dark mode",
         "body": "",
-        "category": "style",
+        "category": "fix",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/0e07e2e81eb4f1fe4db181b4fb737e899230f906"
       },
       {
@@ -7384,7 +9939,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-11-01T16:19:05+03:00",
         "subject": "Keep en-US out of the custom locale list",
         "body": "",
-        "category": "chore",
+        "category": "fix",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/ad33f065a13fabfd069ba5a9fef661d1da27224e"
       },
       {
@@ -7524,7 +10079,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-11-01T01:39:10+03:00",
         "subject": "Flatten the settings page cards and drop Firefox-only extras",
         "body": "Each setting row inside a card was drawn as its own bordered box, and\nnested options added another box inside it, so cards held three or four\nlayers of borders. Show the rows as plain lines with dividers, like the\nHilal panes, unbox Firefox's cards when they sit inside a Hilal card,\nand stop setting-group from adding extra space between cards.\n\nAlso hide Mozilla's \"Same settings, new look!\" redesign banner and drop\nthe Firefox mascot from the default browser prompt.",
-        "category": "chore",
+        "category": "fix",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/a8b5b75f7a86d8eb7a52047e193a80862686d2f9"
       },
       {
@@ -7564,7 +10119,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-11-01T01:17:34+03:00",
         "subject": "Stop clipping toolbar icons and drawing square hovers in the shell",
         "body": "Firefox pads the icon box of toolbar buttons, which pushed the 18px icons\noutside the shell's 32px buttons, and paints its own hover background\nand focus ring on that box. The buttons also kept appearance: auto, so\nmacOS drew its square toolbar bezel on hover. Reset both so the round\nbutton is the only hover and focus indicator.",
-        "category": "chore",
+        "category": "fix",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/ed5d300df8bd36547b3b362c7a29853c0a5a55d3"
       },
       {
@@ -7624,7 +10179,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-11-01T00:19:57+03:00",
         "subject": "Stop clipping the address bar suggestions in the shell",
         "body": "Scoping Beer CSS turned its body rule into a rule on every .beer root,\nso the shell header got overflow-x: hidden and cut off the suggestion\ndropdown that hangs below it. Carry over only the inherited text styles\nfrom Beer's html and body rules.",
-        "category": "chore",
+        "category": "fix",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/cbde70348bd284ca06ab2cefabe5bcf040f98b59"
       },
       {
@@ -7654,7 +10209,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-10-31T20:47:55+03:00",
         "subject": "Keep Beer CSS from restyling Firefox's own menus and panels",
         "body": "Beer CSS was imported into browser.xhtml as is, so its page-level rules\n(html and body fonts, label font-size, a universal selector) also hit\nthe app menu and other panels: menu item labels shrank to zero height\nand disappeared. Generate hilal-beer.css, which wraps Beer in\n@scope (.beer) so only the shell's elements get it, and load that\ninstead.",
-        "category": "style",
+        "category": "fix",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/8a01e9442e909b56d8365b5264137b5a5fe4424d"
       },
       {
@@ -7664,7 +10219,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-10-31T20:37:48+03:00",
         "subject": "Drop an unused option and a redundant default from the macOS build script",
         "body": "",
-        "category": "build",
+        "category": "fix",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/796394c9d0af9f49a94c3b3eeac31ffc54496e16"
       },
       {
@@ -7754,7 +10309,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-10-31T20:28:06+03:00",
         "subject": "Drop the AI Studio scaffolding and unused packages from the website",
         "body": "",
-        "category": "chore",
+        "category": "fix",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/3bc7e69f156f36cab6d847ce8d15d16da609fa30"
       },
       {
@@ -7764,7 +10319,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-10-30T21:58:14+03:00",
         "subject": "Keep the mach state on the internal disk by default",
         "body": "",
-        "category": "chore",
+        "category": "fix",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/90fe3bec8b2e901c824973d08380d7eda5135b82"
       },
       {
@@ -7774,7 +10329,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-10-30T04:28:31+03:00",
         "subject": "Keep the minified release APK from Android CI for testing",
         "body": "",
-        "category": "build",
+        "category": "fix",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/20db3f62792e8c64c626ded5f1b7c6830edf0c51"
       },
       {
@@ -7874,7 +10429,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-10-30T03:57:27+03:00",
         "subject": "Keep Android releases out of the desktop updater and offer APKs on Android",
         "body": "Android and desktop releases share the repository, so the newest release\ncould be either. The desktop updater now skips android- and mobile- tags,\nthe download button picks the newest APK release on Android and the\nnewest desktop release elsewhere, and /android/latest.apk redirects to\nthe current APK.",
-        "category": "chore",
+        "category": "fix",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/99845221cdb59a9f3a805c6d3bf93f30044c7b71"
       },
       {
@@ -7884,7 +10439,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-10-30T03:11:07+03:00",
         "subject": "Keep only Lepton's icon rules and turn them on",
         "body": "Hilal shipped all of Firefox-UI-Fix behind hilal.uifix.enabled, which\nnothing set, so none of its 31k lines ran. Replace it with Lepton's Icons\nsection (menus, context menus, panels, library) from upstream d800e21,\nenable it with upstream's recommended userChrome.icon.* prefs, and ship\nexactly the SVGs it references: 17 were missing, 58 were unused.\n\nscripts/sync-lepton-icons.sh regenerates the stylesheet and icons from\nupstream's compiled CSS. The Lepton overrides file and its settings\nstrings go away with the rest.",
-        "category": "chore",
+        "category": "fix",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/53a5ad8c8f617cb71242c0b24fac03b452fc96c8"
       },
       {
@@ -7944,7 +10499,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-10-21T01:14:43+03:00",
         "subject": "Mark private windows in the shell and keep their address bar empty",
         "body": "The shell's chrome looked identical in private and normal windows; once\na site replaced about:privatebrowsing nothing showed that the window\nwas private. The top bar now carries Firefox's private browsing\nindicator and label. The address bar also showed \"about:privatebrowsing\"\ninstead of staying empty; blank pages are now detected with Firefox's\nisBlankPageURL.",
-        "category": "chore",
+        "category": "fix",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/c18efb8703ec9ef6f5a4bc1d7065789d73fc312a"
       },
       {
@@ -8094,7 +10649,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-10-20T20:01:34+03:00",
         "subject": "Keep only Hilal signing certificates in the updater overlay",
         "body": "The other 55 files were unchanged upstream copies, and the moz.build\nchange is already carried by secure-update-signatures.patch.",
-        "category": "chore",
+        "category": "fix",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/fe8b4fc3b3cfdecb69d82fd9b87292780820afbb"
       },
       {
@@ -8176,36 +10731,6 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "body": "",
         "category": "fix",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/4cf3d61e80770734687aa88df51a125fda81a907"
-      },
-      {
-        "hash": "a5cbc0d12d08560d2a36420f90340a98771d6bb6",
-        "shortHash": "a5cbc0d",
-        "author": "Egehan KAHRAMAN",
-        "date": "2026-09-19T23:56:08+03:00",
-        "subject": "android: redesign Omnibox with site identity badge, syntax highlighting, smart paste, and action parking",
-        "body": "- Site identity chip: display live high-res favicon with HTTPS lock badge\n  on web pages, private incognito badge in private tabs, and search engine\n  badge in edit mode\n- URL syntax highlighting: bold prominent domain with muted path/query\n- Action parking: contextual animated Stop button when loading, Share and\n  Refresh actions when idle\n- Smart clipboard paste: automatically suggest clipboard URL in edit mode\n- onStop hook: wire up GeckoSession.stop() to cancel loading immediately",
-        "category": "build",
-        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/a5cbc0d12d08560d2a36420f90340a98771d6bb6"
-      },
-      {
-        "hash": "67a352c8f427bdca2557a2e1c70b6d070c573baf",
-        "shortHash": "67a352c",
-        "author": "Egehan KAHRAMAN",
-        "date": "2026-09-19T23:43:19+03:00",
-        "subject": "android: add tab previews, addon icons, download manager notifications, and new tab customization",
-        "body": "- Tab previews: capture GeckoView pixels as scaled bitmap thumbnails on page\n  finish and tray open; display in TabsTray with live website favicons\n- Addon management: display official AMO icons for featured and installed\n  extensions; add progress spinner and toast/haptic feedback on install\n- Download manager: implement onExternalResponse with Android DownloadManager,\n  providing native download tray notifications and progress tracking\n- New tab customization: replace letter placeholders with high-res domain\n  favicons; add wallpaper theme palette selector with smooth gradients",
-        "category": "feature",
-        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/67a352c8f427bdca2557a2e1c70b6d070c573baf"
-      },
-      {
-        "hash": "70fbe927f4c6c84f00e61dacfcbf108f1b2d78ec",
-        "shortHash": "70fbe92",
-        "author": "Egehan KAHRAMAN",
-        "date": "2026-09-19T23:05:10+03:00",
-        "subject": "android: replace fake animations with genuine spring physics",
-        "body": "- BouncyModifier: Animatable spring loop replaces animateFloatAsState,\n  press/release use separate tuned springs (dampingRatio 0.52 / MediumBouncy)\n- BrowserBottomBar: per-button Animatable weights, pressed expands, siblings\n  compress, all spring back concurrently; removes delay(220) hack\n- TabsTray: tab card tilt/scale driven by animateFloatAsState spring instead\n  of hardcoded 0.98/1.02; animateItem() on LazyVerticalGrid for enter/exit\n- MainActivity: TabsTray wrapped in AnimatedVisibility with slideInVertically\n  spring + fadeIn; bar hide uses EaseInQuart tween, bar reveal uses\n  LowBouncy spring (asymmetric)\n- Omnibox: floating pill gets animateContentSize spring, animated border\n  color and elevation on focus",
-        "category": "chore",
-        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/70fbe927f4c6c84f00e61dacfcbf108f1b2d78ec"
       },
       {
         "hash": "84a558143f3c44fdcd20519d9a0767e18df64165",
@@ -8650,18 +11175,88 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "The welcome screen is now a short setup flow.",
         "Shell labels and tooltips are localized.",
         "Lepton (Firefox-UI-Fix) is reduced to its icon rules.",
-        "Compact mode is rebuilt for the Material shell."
+        "Compact mode is rebuilt for the Material shell.",
+        "The Tahoe theme and transparent macOS chrome."
       ],
       "fixed": [
         "The shell hides during fullscreen video.",
         "Private windows are marked in the shell and keep an empty address bar.",
         "The tab context menu opens at the pointer.",
-        "Tab and reload shortcuts use Firefox's own commands.",
-        "The Tahoe theme and transparent macOS chrome."
+        "Tab and reload shortcuts use Firefox's own commands."
       ]
     },
     "githubUrl": "https://github.com/VastSea0/hilal-browser/releases/tag/v0.4.0-alpha.1",
     "compareUrl": "https://github.com/VastSea0/hilal-browser/compare/v0.3.0-alpha.6...v0.4.0-alpha.1"
+  },
+  {
+    "tag": "android-v2.0.0",
+    "version": "2.0.0",
+    "isDev": false,
+    "date": "2026-10-30T21:58:14+03:00",
+    "commitCount": 3,
+    "commits": [
+      {
+        "hash": "a5cbc0d12d08560d2a36420f90340a98771d6bb6",
+        "shortHash": "a5cbc0d",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-09-19T23:56:08+03:00",
+        "subject": "android: redesign Omnibox with site identity badge, syntax highlighting, smart paste, and action parking",
+        "body": "- Site identity chip: display live high-res favicon with HTTPS lock badge\n  on web pages, private incognito badge in private tabs, and search engine\n  badge in edit mode\n- URL syntax highlighting: bold prominent domain with muted path/query\n- Action parking: contextual animated Stop button when loading, Share and\n  Refresh actions when idle\n- Smart clipboard paste: automatically suggest clipboard URL in edit mode\n- onStop hook: wire up GeckoSession.stop() to cancel loading immediately",
+        "category": "build",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/a5cbc0d12d08560d2a36420f90340a98771d6bb6"
+      },
+      {
+        "hash": "67a352c8f427bdca2557a2e1c70b6d070c573baf",
+        "shortHash": "67a352c",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-09-19T23:43:19+03:00",
+        "subject": "android: add tab previews, addon icons, download manager notifications, and new tab customization",
+        "body": "- Tab previews: capture GeckoView pixels as scaled bitmap thumbnails on page\n  finish and tray open; display in TabsTray with live website favicons\n- Addon management: display official AMO icons for featured and installed\n  extensions; add progress spinner and toast/haptic feedback on install\n- Download manager: implement onExternalResponse with Android DownloadManager,\n  providing native download tray notifications and progress tracking\n- New tab customization: replace letter placeholders with high-res domain\n  favicons; add wallpaper theme palette selector with smooth gradients",
+        "category": "feature",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/67a352c8f427bdca2557a2e1c70b6d070c573baf"
+      },
+      {
+        "hash": "70fbe927f4c6c84f00e61dacfcbf108f1b2d78ec",
+        "shortHash": "70fbe92",
+        "author": "Egehan KAHRAMAN",
+        "date": "2026-09-19T23:05:10+03:00",
+        "subject": "android: replace fake animations with genuine spring physics",
+        "body": "- BouncyModifier: Animatable spring loop replaces animateFloatAsState,\n  press/release use separate tuned springs (dampingRatio 0.52 / MediumBouncy)\n- BrowserBottomBar: per-button Animatable weights, pressed expands, siblings\n  compress, all spring back concurrently; removes delay(220) hack\n- TabsTray: tab card tilt/scale driven by animateFloatAsState spring instead\n  of hardcoded 0.98/1.02; animateItem() on LazyVerticalGrid for enter/exit\n- MainActivity: TabsTray wrapped in AnimatedVisibility with slideInVertically\n  spring + fadeIn; bar hide uses EaseInQuart tween, bar reveal uses\n  LowBouncy spring (asymmetric)\n- Omnibox: floating pill gets animateContentSize spring, animated border\n  color and elevation on focus",
+        "category": "chore",
+        "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/70fbe927f4c6c84f00e61dacfcbf108f1b2d78ec"
+      }
+    ],
+    "highlights": {
+      "added": [
+        "Tap to type an address or search; suggestions appear right above your thumb.",
+        "Swipe left or right to switch tabs. The page follows your finger.",
+        "Swipe up for the tab overview.",
+        "Long press to paste and go, copy, or share.",
+        "The bar hides while you read and comes back when you scroll up.",
+        "History, bookmarks and open tabs are saved and restored.",
+        "Downloads keep the site's login and appear in your Downloads folder.",
+        "Sites can ask for location, camera, microphone and notifications, and you decide each time.",
+        "Add-ons ask before they get new permissions. uBlock Origin is included.",
+        "Website dialogs, sign-in prompts, dropdowns and file uploads work.",
+        "Light, dark and wallpaper colors; optional dark websites.",
+        "Vibration only when a swipe is far enough to act, and it can be turned off."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/releases/tag/android-v2.0.0",
+    "compareUrl": "https://github.com/VastSea0/hilal-browser/compare/mobile-v1.0.0...android-v2.0.0"
+  },
+  {
+    "tag": "mobile-v1.0.0",
+    "version": "1.0.0",
+    "isDev": false,
+    "date": "2026-09-09T08:26:11+03:00",
+    "commitCount": 0,
+    "commits": [],
+    "highlights": null,
+    "githubUrl": "https://github.com/VastSea0/hilal-browser/releases/tag/mobile-v1.0.0",
+    "compareUrl": null
   },
   {
     "tag": "v0.3.0-alpha.6",
@@ -8853,7 +11448,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
     "tag": "v0.3.0-alpha.4",
     "version": "0.3.0-alpha.4",
     "isDev": false,
-    "date": "2026-06-16T02:35:10+03:00",
+    "date": "2026-06-16T02:35:46+03:00",
     "commitCount": 59,
     "commits": [
       {
@@ -9293,7 +11888,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-06-12T13:48:54+03:00",
         "subject": "Keep traffic lights visible inside compact sidebar when toolbar is hidden",
         "body": "",
-        "category": "chore",
+        "category": "fix",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/9c141613a81c95e45618f3b8cc9e8978bdf0fd04"
       },
       {
@@ -9303,7 +11898,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-06-12T13:48:54+03:00",
         "subject": "Keep traffic lights visible inside compact sidebar when toolbar is hidden",
         "body": "",
-        "category": "chore",
+        "category": "fix",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/dff91bdddccc0807819580ebcc25ae80daeaaf93"
       },
       {
@@ -10166,7 +12761,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-06-04T15:02:29+03:00",
         "subject": "test: update smoke test to use custom HTML, set window size, and improve screenshot validation",
         "body": "",
-        "category": "chore",
+        "category": "build",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/b6bb7a7587f2b80f29d17a2361429de2c02ec64b"
       },
       {
@@ -12957,7 +15552,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-05-15T19:46:53+03:00",
         "subject": "Drop BrandShortName/BrandProductName from hilal NSIS branding",
         "body": "These are defined by Mozilla's defines.nsi.in (BrandShortName from\nMOZ_APP_DISPLAYNAME, BrandProductName hardcoded). Defining them in\nbranding.nsi as well causes the Windows installer build to abort with:\n\n  !define: \"BrandProductName\" already defined!\n  !include: error in script: \"defines.nsi\" on line 26\n\nuninstaller.nsi/installer.nsi/stub.nsh include branding.nsi before\ndefines.nsi, so the redefinition is fatal. BrandShortName ends up as\n\"Hilal Browser\" via MOZ_APP_DISPLAYNAME; BrandProductName falls back\nto the upstream \"Firefox\" string in the stub installer dialog and\nwill be polished separately if needed.",
-        "category": "chore",
+        "category": "fix",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/2ca927d11c3382a8ddf5391d81e5a8451bded934"
       },
       {
@@ -12977,7 +15572,7 @@ export const RELEASES_DATA: ReleaseGroup[] = [
         "date": "2026-05-15T19:37:22+03:00",
         "subject": "Drop hilal-workspaces.css from workspaces patch",
         "body": "The HilalWorkspaces.js component injects its own styles into a Shadow\nDOM via _getCSS(), so no separate stylesheet ever needed to be\nregistered in jar.mn. The reference to a non-existent\ncontent/hilal/hilal-workspaces.css broke the misc tier of the build\nwith:\n\n  RuntimeError: File 'content/hilal/hilal-workspaces.css' not found in\n  .../browser/base, .../obj-.../browser/base",
-        "category": "style",
+        "category": "fix",
         "githubUrl": "https://github.com/VastSea0/hilal-browser/commit/b122b99915ae2eb49ac07deac2419b53d44b28a8"
       },
       {
