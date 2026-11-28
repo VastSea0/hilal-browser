@@ -436,6 +436,7 @@
         () => this.installPopupAnchorFallback(),
         () => this.installDownloadsAnchor(),
         () => this.mountNativeToolbarElements(),
+        () => this.routeCustomizeMode(),
         () => this.bindBrowserEvents(),
         () => this.hookWorkspaces(),
         () => this.setTabMode(this.tabMode, false),
@@ -2359,6 +2360,11 @@
         window.gBrowser.removeTab(tab, { skipSessionStore: true });
       }
       manager.receiveBoost(window, preview.doc.shared, preview.name);
+    },
+
+    // Firefox's toolbar editor targets the hidden native toolbox.
+    routeCustomizeMode() {
+      gCustomizeMode.enter = () => this.showToast("hilal-toolbar-customize-soon");
     },
 
     // Short message above the bottom of the window, used by Boosts.

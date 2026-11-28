@@ -10,7 +10,7 @@ index 759a6d2638c3..482fe596e431 100644
  fullscreen-exit-button = Exit Full Screen (Esc)
  # "esc" is lowercase on mac keyboards, but uppercase elsewhere.
  fullscreen-exit-mac-button = Exit Full Screen (esc)
-@@ -1676,3 +1675,204 @@ reduced-protection-infobar-reload-button = Reload
+@@ -1676,3 +1675,205 @@ reduced-protection-infobar-reload-button = Reload
    .accesskey = R
  reduced-protection-infobar-never-show-button = Don’t show again
    .accesskey = D
@@ -115,6 +115,7 @@ index 759a6d2638c3..482fe596e431 100644
 +    .title = Copy Page URL
 +hilal-toolbar-theme =
 +    .title = Page Theme & Tone
++hilal-toolbar-customize-soon = Customizing the toolbar is coming in a later version of { -brand-short-name }.
 +hilal-toolbar-sidebar-toggle =
 +    .title = Toggle Sidebar
 +hilal-toolbar-settings =

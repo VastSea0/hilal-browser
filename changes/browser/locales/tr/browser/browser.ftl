@@ -202,3 +202,5 @@ hilal-ws-chip =
 #   $name (String) - the workspace name
 hilal-ws-pill =
     .title = Çalışma alanı: { $name }. Değiştirmek için tıklayın, düzenlemek için sağ tıklayın.
+
+hilal-toolbar-customize-soon = Araç çubuğunu özelleştirme { -brand-short-name } tarayıcısının sonraki bir sürümünde geliyor.
