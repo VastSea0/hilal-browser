@@ -399,6 +399,27 @@ def wait_for(m, js, timeout=60, interval=0.5):
     return False
 
 
+def save_window_snapshot(m, window_property, path):
+    """Capture a secondary window without Marionette retaining it after close."""
+    shot = m.script("""
+      const resolve = arguments[arguments.length - 1];
+      window[arguments[0]].browsingContext.currentWindowGlobal.drawSnapshot(null, 1, "white")
+        .then(bitmap => {
+          const canvas = document.createElementNS("http://www.w3.org/1999/xhtml", "canvas");
+          canvas.width = bitmap.width;
+          canvas.height = bitmap.height;
+          canvas.getContext("2d").drawImage(bitmap, 0, 0);
+          bitmap.close();
+          return canvas.toDataURL("image/png").split(",")[1];
+        }).then(resolve, error => resolve({ error: String(error) }));
+    """, [window_property], asynchronous=True)
+    if not isinstance(shot, str):
+        print("Window screenshot failed:", shot, flush=True)
+        return False
+    path.write_bytes(base64.b64decode(shot))
+    return True
+
+
 def os_screenshot(path):
     """Grab the whole screen, which includes popups Marionette cannot draw."""
     try:
@@ -930,25 +951,7 @@ def main():
                   and popup["gHilalWorkspaces"] == "undefined" and popup["hilalSheets"] == 0, popup)
             check("page popup shows its address",
                   bool(popup["urlbar"] and popup["urlbar"]["w"] > 0 and popup["urlbar"]["h"] > 0), popup)
-            # Switching Marionette to the popup would keep it alive, so the
-            # picture comes from the popup's own snapshot instead.
-            shot = m.script("""
-              const resolve = arguments[arguments.length - 1];
-              const w = window._smokePopup;
-              w.browsingContext.currentWindowGlobal
-                .drawSnapshot(null, 1, "white")
-                .then(bitmap => {
-                  const c = document.createElementNS("http://www.w3.org/1999/xhtml", "canvas");
-                  c.width = bitmap.width;
-                  c.height = bitmap.height;
-                  c.getContext("2d").drawImage(bitmap, 0, 0);
-                  resolve(c.toDataURL("image/png").split(",")[1]);
-                }, e => resolve({ error: String(e) }));
-            """, asynchronous=True)
-            if isinstance(shot, str):
-                (out / "05-popup.png").write_bytes(base64.b64decode(shot))
-            else:
-                print("SKIP popup screenshot:", shot, flush=True)
+            save_window_snapshot(m, "_smokePopup", out / "05-popup.png")
             m.script("window._smokePopup.close(); window._smokePopup = null")
             freed = m.script("""
               const resolve = arguments[arguments.length - 1];
@@ -1344,16 +1347,8 @@ def main():
                           loaded and after == before, {"loaded": loaded, "preferencesUnchanged": after == before})
                 finally:
                     m.script('Services.prefs.clearUserPref("hilal.workspaces.remember_host_mapping")')
-                private_handle = m.script("""
-                  const { NavigableManager } = ChromeUtils.importESModule(
-                    "chrome://remote/content/shared/NavigableManager.sys.mjs");
-                  return NavigableManager.getIdForBrowsingContext(window._smokeWin.browsingContext);
-                """)
-                m.send("WebDriver:SwitchToWindow", {"handle": private_handle})
-                try:
-                    m.screenshot(out / "09-private-workspaces.png")
-                finally:
-                    m.send("WebDriver:SwitchToWindow", {"handle": main_chrome})
+                check("private window screenshot captured",
+                      save_window_snapshot(m, "_smokeWin", out / "09-private-workspaces.png"))
                 isolated = m.script("""
                   const w = window._smokeWin;
                   const tab = w.gBrowser.addTrustedTab("about:blank");
