@@ -1322,6 +1322,20 @@ def main():
             check(f"{kind} window: is {'private' if kind == 'private' else 'not private'}", first["private"] == (kind == "private"), first)
             check(f"{kind} window: tabs settle", first["tabs"] == later["tabs"] == 1 and later["sameTab"], report[f"window_{kind}"])
             check(f"{kind} window: shell started without errors", not first["errors"], first["errors"])
+            if kind == "private":
+                isolated = m.script("""
+                  const w = window._smokeWin;
+                  const tab = w.gBrowser.addTrustedTab("about:blank");
+                  const state = {
+                    manager: !!w.gHilalWorkspaces,
+                    workspaceControls: w.document.getElementById("hilal-workspaces-bar").childElementCount,
+                    container: tab.userContextId,
+                  };
+                  w.gBrowser.removeTab(tab);
+                  return state;
+                """)
+                check("private tabs stay outside profile workspaces",
+                      isolated == {"manager": False, "workspaceControls": 0, "container": 0}, isolated)
             m.script("window._smokeWin.close(); window._smokeWin = null")
             freed = m.script("""
               const resolve = arguments[arguments.length - 1];
