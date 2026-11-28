@@ -426,6 +426,9 @@ def os_screenshot(path):
         if sys.platform.startswith("linux") and shutil.which("import"):
             subprocess.run(["import", "-window", "root", str(path)], check=True, timeout=30)
             return True
+        if sys.platform == "darwin":
+            subprocess.run(["screencapture", "-x", str(path)], check=True, timeout=30)
+            return True
         if sys.platform == "win32":
             ps = (
                 "Add-Type -AssemblyName System.Windows.Forms,System.Drawing;"
@@ -1284,6 +1287,7 @@ def main():
                   """, 10))
             if event == "mousedown":
                 m.screenshot(out / "07-extensions.png")
+                os_screenshot(out / "07-extensions-panel.png")
             m.script("gUnifiedExtensions.panel.hidePopup()")
             wait_for(m, "return gUnifiedExtensions.panel.state == 'closed'", 5)
 
