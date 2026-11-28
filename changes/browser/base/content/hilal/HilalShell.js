@@ -923,6 +923,15 @@
       const extSlot = document.createElement("div");
       extSlot.id = "hilal-extensions-slot";
       extSlot.className = "row tiny-space";
+      // The native toolbox delegates these events. Its listener cannot see
+      // the extensions button once the shell moves it into this slot.
+      const toggleExtensions = event => {
+        if (event.target.closest("#unified-extensions-button")) {
+          gUnifiedExtensions.togglePanel(event);
+        }
+      };
+      extSlot.addEventListener("mousedown", toggleExtensions);
+      extSlot.addEventListener("keypress", toggleExtensions);
       rightGroup.appendChild(extSlot);
 
       // Tab Mode Switcher Button

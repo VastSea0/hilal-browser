@@ -1268,6 +1268,21 @@ def main():
         m.screenshot(out / "07a-downloads.png")
         m.script("DownloadsPanel.hidePanel()")
 
+        for event in ("mousedown", "keypress"):
+            m.script("""
+              const button = document.getElementById("unified-extensions-button");
+              const event = arguments[0] == "mousedown"
+                ? new MouseEvent("mousedown", { bubbles: true, button: 0 })
+                : new KeyboardEvent("keypress", { bubbles: true, key: "Enter", keyCode: 13 });
+              button.dispatchEvent(event);
+            """, [event])
+            check(f"extensions button opens the panel on {event}",
+                  wait_for(m, "return gUnifiedExtensions.panel.state == 'open'", 10))
+            if event == "mousedown":
+                m.screenshot(out / "07-extensions.png")
+            m.script("gUnifiedExtensions.panel.hidePopup()")
+            wait_for(m, "return gUnifiedExtensions.panel.state == 'closed'", 5)
+
         # Add-ons is restyled by hilal-in-content.css and takes the accent.
         m.script("gBrowser.selectedTab = gBrowser.addTab('about:addons', {triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal()})")
         addons_look = None
