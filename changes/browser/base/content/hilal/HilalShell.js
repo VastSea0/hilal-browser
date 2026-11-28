@@ -1853,6 +1853,7 @@
     },
 
     hookWorkspaces() {
+      if (PrivateBrowsingUtils.isWindowPrivate(window)) return;
       const sync = () => {
         const manager = window.gHilalWorkspaces;
         if (!manager) return;
@@ -1933,6 +1934,10 @@
       const wsBar = document.getElementById("hilal-workspaces-bar");
       if (!wsBar) return;
       wsBar.replaceChildren();
+      if (PrivateBrowsingUtils.isWindowPrivate(window)) {
+        wsBar.hidden = true;
+        return;
+      }
 
       const manager = window.gHilalWorkspaces;
       let workspaces = manager?._workspaces;
@@ -2831,6 +2836,7 @@
     // Gives the active workspace a new accent color.
     setWorkspaceAccent(name) {
       MaterialYouTheme.applyTheme(name);
+      if (PrivateBrowsingUtils.isWindowPrivate(window)) return;
       try {
         const workspaces = JSON.parse(Services.prefs.getStringPref("hilal.workspaces.data", "[]"));
         const activeId = Services.prefs.getStringPref("hilal.workspaces.active", workspaces[0]?.id);

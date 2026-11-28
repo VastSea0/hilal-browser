@@ -399,6 +399,27 @@ def wait_for(m, js, timeout=60, interval=0.5):
     return False
 
 
+def save_window_snapshot(m, window_property, path):
+    """Capture a secondary window without Marionette retaining it after close."""
+    shot = m.script("""
+      const resolve = arguments[arguments.length - 1];
+      window[arguments[0]].browsingContext.currentWindowGlobal.drawSnapshot(null, 1, "white")
+        .then(bitmap => {
+          const canvas = document.createElementNS("http://www.w3.org/1999/xhtml", "canvas");
+          canvas.width = bitmap.width;
+          canvas.height = bitmap.height;
+          canvas.getContext("2d").drawImage(bitmap, 0, 0);
+          bitmap.close();
+          return canvas.toDataURL("image/png").split(",")[1];
+        }).then(resolve, error => resolve({ error: String(error) }));
+    """, [window_property], asynchronous=True)
+    if not isinstance(shot, str):
+        print("Window screenshot failed:", shot, flush=True)
+        return False
+    path.write_bytes(base64.b64decode(shot))
+    return True
+
+
 def os_screenshot(path):
     """Grab the whole screen, which includes popups Marionette cannot draw."""
     try:
@@ -964,25 +985,7 @@ def main():
                   and popup["gHilalWorkspaces"] == "undefined" and popup["hilalSheets"] == 0, popup)
             check("page popup shows its address",
                   bool(popup["urlbar"] and popup["urlbar"]["w"] > 0 and popup["urlbar"]["h"] > 0), popup)
-            # Switching Marionette to the popup would keep it alive, so the
-            # picture comes from the popup's own snapshot instead.
-            shot = m.script("""
-              const resolve = arguments[arguments.length - 1];
-              const w = window._smokePopup;
-              w.browsingContext.currentWindowGlobal
-                .drawSnapshot(null, 1, "white")
-                .then(bitmap => {
-                  const c = document.createElementNS("http://www.w3.org/1999/xhtml", "canvas");
-                  c.width = bitmap.width;
-                  c.height = bitmap.height;
-                  c.getContext("2d").drawImage(bitmap, 0, 0);
-                  resolve(c.toDataURL("image/png").split(",")[1]);
-                }, e => resolve({ error: String(e) }));
-            """, asynchronous=True)
-            if isinstance(shot, str):
-                (out / "05-popup.png").write_bytes(base64.b64decode(shot))
-            else:
-                print("SKIP popup screenshot:", shot, flush=True)
+            save_window_snapshot(m, "_smokePopup", out / "05-popup.png")
             m.script("window._smokePopup.close(); window._smokePopup = null")
             freed = m.script("""
               const resolve = arguments[arguments.length - 1];
@@ -1035,7 +1038,6 @@ def main():
         check("Stop ends the load and brings Reload back", stopped and m.script(
               "return document.querySelector('#hilal-reload-btn i').textContent == 'refresh'"),
               m.script("return [gBrowser.selectedTab.hasAttribute('busy'), document.getElementById('hilal-reload-btn').outerHTML]"))
-        server.shutdown()
 
         shared = m.script(SHARED_BOOST_JS)
         report["shared_boost"] = shared
@@ -1367,6 +1369,44 @@ def main():
             check(f"{kind} window: is {'private' if kind == 'private' else 'not private'}", first["private"] == (kind == "private"), first)
             check(f"{kind} window: tabs settle", first["tabs"] == later["tabs"] == 1 and later["sameTab"], report[f"window_{kind}"])
             check(f"{kind} window: shell started without errors", not first["errors"], first["errors"])
+            if kind == "private":
+                before = m.script("""
+                  Services.prefs.setBoolPref("hilal.workspaces.remember_host_mapping", true);
+                  return [Services.prefs.getStringPref("hilal.workspaces.host_mapping", ""),
+                          Services.prefs.getStringPref("hilal.workspaces.active")];
+                """)
+                try:
+                    m.script("""
+                      window._smokeWin.gBrowser.selectedBrowser.loadURI(Services.io.newURI(arguments[0]), {
+                        triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
+                      });
+                    """, [site])
+                    loaded = wait_for(m, """
+                      return window._smokeWin.gBrowser.selectedBrowser.contentTitle == "Hilal colors";
+                    """, 20)
+                    after = m.script("""
+                      return [Services.prefs.getStringPref("hilal.workspaces.host_mapping", ""),
+                              Services.prefs.getStringPref("hilal.workspaces.active")];
+                    """)
+                    check("private navigation leaves profile workspace preferences untouched",
+                          loaded and after == before, {"loaded": loaded, "preferencesUnchanged": after == before})
+                finally:
+                    m.script('Services.prefs.clearUserPref("hilal.workspaces.remember_host_mapping")')
+                check("private window screenshot captured",
+                      save_window_snapshot(m, "_smokeWin", out / "09-private-workspaces.png"))
+                isolated = m.script("""
+                  const w = window._smokeWin;
+                  const tab = w.gBrowser.addTrustedTab("about:blank");
+                  const state = {
+                    manager: !!w.gHilalWorkspaces,
+                    workspaceControls: w.document.getElementById("hilal-workspaces-bar").childElementCount,
+                    container: tab.userContextId,
+                  };
+                  w.gBrowser.removeTab(tab);
+                  return state;
+                """)
+                check("private tabs stay outside profile workspaces",
+                      isolated == {"manager": False, "workspaceControls": 0, "container": 0}, isolated)
             m.script("window._smokeWin.close(); window._smokeWin = null")
             freed = m.script("""
               const resolve = arguments[arguments.length - 1];
@@ -1387,6 +1427,8 @@ def main():
             """, asynchronous=True)
             check(f"{kind} window: freed after closing", freed,
                   "closed window is still alive")
+
+        server.shutdown()
 
         # Hilal's settings page, top to bottom, for review.
         m.script("openPreferences()")

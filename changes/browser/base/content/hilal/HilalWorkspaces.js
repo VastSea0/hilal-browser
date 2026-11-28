@@ -2266,8 +2266,10 @@
   }
 
   function tryInit() {
-    // Popups (see HilalShell.js) have no workspaces.
-    if (typeof gBrowser !== "undefined" && window.toolbar.visible) {
+    // Workspace state is stored in profile preferences.
+    if (typeof gBrowser !== "undefined" &&
+        window.toolbar.visible &&
+        !PrivateBrowsingUtils.isWindowPrivate(window)) {
       window.gHilalWorkspaces = new HilalWorkspaces();
       window.gHilalWorkspaces.init();
     }
