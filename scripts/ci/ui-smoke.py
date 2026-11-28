@@ -825,6 +825,13 @@ def main():
         report["resist_fingerprinting"] = rfp
         check("Extreme privacy turns fingerprinting resistance on", rfp["extreme"] is True, rfp)
         check("Standard privacy leaves it off", rfp["standard"] is False, rfp)
+        balanced = m.script("""
+          return ["browser.cache.disk.enable", "dom.event.clipboardevents.enabled",
+                  "signon.rememberSignons", "security.OCSP.require"]
+            .map(name => Services.prefs.getBoolPref(name));
+        """)
+        check("Balanced restores clipboard events, password saving, disk cache and soft-fail OCSP",
+              balanced == [True, True, True, False], balanced)
         probe_workspace("privacy")
 
         # Automatic colors, against a local page that declares a theme color.

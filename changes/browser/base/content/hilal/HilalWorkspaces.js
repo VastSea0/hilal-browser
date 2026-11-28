@@ -129,7 +129,7 @@
     "privacy.resistFingerprinting.pbmode": false,
     "privacy.resistFingerprinting.letterboxing": false,
     "privacy.sanitize.sanitizeOnShutdown": false,
-    "security.OCSP.require": true,
+    "security.OCSP.require": false,
     "security.ssl.require_safe_negotiation": true,
     "signon.rememberSignons": false,
     "webgl.disabled": false,
@@ -139,6 +139,9 @@
   const PRIVACY_LEVEL_PREFS = {
     standard: {
       ...LIBREWOLF_ALIGNED_PRIVACY_PREFS,
+      "browser.cache.disk.enable": true,
+      "dom.event.clipboardevents.enabled": true,
+      "signon.rememberSignons": true,
       "javascript.enabled": true,
       "permissions.default.camera": 0,
       "permissions.default.geo": 0,
