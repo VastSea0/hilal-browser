@@ -1344,6 +1344,16 @@ def main():
                           loaded and after == before, {"loaded": loaded, "preferencesUnchanged": after == before})
                 finally:
                     m.script('Services.prefs.clearUserPref("hilal.workspaces.remember_host_mapping")')
+                private_handle = m.script("""
+                  const { NavigableManager } = ChromeUtils.importESModule(
+                    "chrome://remote/content/shared/NavigableManager.sys.mjs");
+                  return NavigableManager.getIdForBrowsingContext(window._smokeWin.browsingContext);
+                """)
+                m.send("WebDriver:SwitchToWindow", {"handle": private_handle})
+                try:
+                    m.screenshot(out / "09-private-workspaces.png")
+                finally:
+                    m.send("WebDriver:SwitchToWindow", {"handle": main_chrome})
                 isolated = m.script("""
                   const w = window._smokeWin;
                   const tab = w.gBrowser.addTrustedTab("about:blank");
