@@ -2362,26 +2362,9 @@
       manager.receiveBoost(window, preview.doc.shared, preview.name);
     },
 
-    // Firefox's customize mode edits #navigator-toolbox, which the shell
-    // hides, so every way into it (menus, about:customizing) lands here until
-    // the shell has its own editor.
+    // Firefox's toolbar editor targets the hidden native toolbox.
     routeCustomizeMode() {
-      if (typeof gCustomizeMode == "undefined" || gCustomizeMode._hilalRouted) {
-        return;
-      }
-      gCustomizeMode._hilalRouted = true;
-      gCustomizeMode.enter = () => {
-        this.showToast("hilal-toolbar-customize-soon");
-        // about:customizing turns into a blank tab marked customizemode.
-        const tab = gBrowser.selectedTab;
-        if (!tab.hasAttribute("customizemode")) {
-          return;
-        }
-        if (gBrowser.visibleTabs.length == 1) {
-          gBrowser.selectedTab = gBrowser.addTrustedTab("about:newtab");
-        }
-        gBrowser.removeTab(tab);
-      };
+      gCustomizeMode.enter = () => this.showToast("hilal-toolbar-customize-soon");
     },
 
     // Short message above the bottom of the window, used by Boosts.
