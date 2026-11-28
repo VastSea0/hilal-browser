@@ -593,6 +593,21 @@ def main():
         check_shell("after welcome", state)
         # Where the selected tab ends up relative to the active workspace,
         # to tell which step leaves it outside (see the workspace checks).
+        original_rect = m.send("WebDriver:GetWindowRect")
+        try:
+            m.send("WebDriver:SetWindowRect", {"width": 560, "height": 500})
+            reachable = m.script("""
+              const ids = ["hilal-url-input", "PanelUI-menu-button", "unified-extensions-button"];
+              return ids.every(id => {
+                const box = document.getElementById(id).getBoundingClientRect();
+                return box.width > 0 && box.left >= 0 && box.right <= window.innerWidth;
+              });
+            """)
+            check("narrow window keeps the address field and menus visible", reachable)
+            m.screenshot(out / "02-narrow-toolbar.png")
+        finally:
+            m.send("WebDriver:SetWindowRect", original_rect)
+
         after_welcome_ws = m.script("""
           const mgr = gHilalWorkspaces, t = gBrowser.selectedTab;
           return {
@@ -793,6 +808,27 @@ def main():
         report["addons"] = addons
         check("bundled uBlock Origin is installed and active",
               any(a["id"] == "uBlock0@raymondhill.net" and a["active"] for a in addons), addons)
+        # Firefox's customize mode edits the toolbar the shell hides.
+        customize = m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          const tabs = gBrowser.tabs.length;
+          gCustomizeMode.enter();
+          const viaMenu = {
+            customizing: document.documentElement.hasAttribute("customizing"),
+            toast: document.getElementById("hilal-toast")?.getAttribute("data-l10n-id"),
+          };
+          openTrustedLinkIn("about:customizing", "tab");
+          setTimeout(() => resolve({
+            viaMenu,
+            customizing: document.documentElement.hasAttribute("customizing"),
+            leftoverTab: gBrowser.tabs.some(t => t.hasAttribute("customizemode")),
+            tabsAdded: gBrowser.tabs.length - tabs,
+          }), 2000);
+        """, asynchronous=True)
+        check("Customize toolbar says it is coming instead of opening Firefox's customize mode",
+              customize["viaMenu"] == {"customizing": False, "toast": "hilal-toolbar-customize-soon"}
+              and not customize["customizing"] and not customize["leftoverTab"]
+              and customize["tabsAdded"] == 0, customize)
         locales = m.script("return Services.locale.availableLocales")
         report["locales"] = locales
         check("Turkish is built in", "tr" in locales, locales)
