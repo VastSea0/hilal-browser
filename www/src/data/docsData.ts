@@ -1,15 +1,17 @@
 export interface DocSubSection {
   id: string;
   title: string;
-  description?: string;
-  content: string; // Markdown / formatted string with code blocks, tables, callouts
+  content: string;
 }
+
+export type DocGroupKey = "foundations" | "build" | "systems";
 
 export interface DocSection {
   id: string;
+  group: DocGroupKey;
   title: string;
   shortTitle: string;
-  iconName: string;
+  sourcePath: string;
   description: string;
   subsections: DocSubSection[];
 }
@@ -20,13 +22,14 @@ export interface DocsContent {
     subtitle: string;
     searchPlaceholder: string;
     noResults: string;
-    backToHome: string;
+    clearSearch: string;
     onThisPage: string;
     copyCode: string;
     copied: string;
-    targetVersion: string;
-    engineBase: string;
-    licenseBadge: string;
+    viewSource: string;
+    prevLabel: string;
+    nextLabel: string;
+    groups: Record<DocGroupKey, string>;
   };
   sections: DocSection[];
 }
@@ -34,230 +37,151 @@ export interface DocsContent {
 export const DOCS_DATA: Record<"tr" | "en", DocsContent> = {
   tr: {
     meta: {
-      title: "Geliştirici Dokümantasyonu",
+      title: "Belgeler",
       subtitle:
-        "Hilal Browser mimarisi, yama ve katman sistemi, yerel derleme adımları ve kaynak kodu organizasyonu.",
-      searchPlaceholder: "Dokümantasyonda ara (komut, alt sistem, dosya)...",
-      noResults: "Aramanızla eşleşen bir konu bulunamadı.",
-      backToHome: "Ana Sayfaya Dön",
-      onThisPage: "Bu Bölümde",
+        "Hilal Browser'ın yama katmanı, derleme iş akışı, paketleme altyapısı ve masaüstü ile Android alt sistemleri için teknik başvuru.",
+      searchPlaceholder: "Belgelerde ara (hil, manifest, boost, android...)",
+      noResults: "Eşleşen başlık veya içerik bulunamadı.",
+      clearSearch: "Aramayı temizle",
+      onThisPage: "Bu sayfada",
       copyCode: "Kopyala",
       copied: "Kopyalandı",
-      targetVersion: "Sürüm: 0.3.0-alpha",
-      engineBase: "Taban: Mozilla Firefox (Gecko)",
-      licenseBadge: "Lisans: MPL 2.0",
+      viewSource: "Depodaki kaynak belge",
+      prevLabel: "Önceki",
+      nextLabel: "Sonraki",
+      groups: {
+        foundations: "Temeller",
+        build: "Derleme ve Dağıtım",
+        systems: "Alt Sistemler",
+      },
     },
     sections: [
       {
         id: "architecture",
-        title: "Mimari ve Zihinsel Model",
+        group: "foundations",
+        title: "Depo Mimarisi",
         shortTitle: "Mimari",
-        iconName: "Layers",
+        sourcePath: "AGENTS.md",
         description:
-          "Hilal'in Firefox üzerinde bir yama ve katman katmanı olarak nasıl konumlandığı.",
+          "Hilal bir Firefox çatallanması (hard-fork) değildir; Firefox ESR üzerine oturan küçük ve deklaratif bir yama ve katman (overlay) deposudur.",
         subsections: [
           {
             id: "dual-tree-model",
-            title: "Çift Ağaç (Dual-Tree) Mimarisi",
-            description: "Kaynak deposu ile Firefox motorunun ayrımı.",
-            content: `Hilal Browser, bağımsız bir tarayıcı motoru veya upstream Firefox'tan koparılmış bir hard-fork **değildir**. Firefox Gecko motorunun üzerine inşa edilmiş deklaratif bir **yama (patch) ve katman (overlay)** projesidir.
+            title: "İki Ağaç Yapısı",
+            content: `Çalışma alanı birbirinden ayrı iki git ağacından oluşur:
 
-Bu yaklaşım, Gecko motorunun güvenlik güncellemelerini, web standartları uyumluluğunu ve performans iyileştirmelerini doğrudan alırken; arayüzü, gizlilik politikalarını ve çalışma alanı davranışını bağımsız olarak geliştirmeyi sağlar.
-
-Sistem iki ayrı ağaç yapısından oluşur:
-
-1. **\`hilal-browser/\` (Kaynak Doğruluğu):** Bu git deposudur. Yalnızca metin tabanlı deklaratif yapılandırmaları (\`manifest.toml\`, \`upstream.lock\`), birleşik yama dosyalarını (\`changes/**/*.patch\`), doğrudan kopyalanan katman dosyalarını (\`changes/**\`) ve derleme betiklerini içerir. Boyutu küçüktür ve tamamen sürümlenmiştir.
-2. **\`hilal-browser/engine/\` (Firefox Kaynak Kodu):** Tam Firefox kaynak ağacıdır. Bu repodan **gitignore** edilmiştir. Kendi git geçmişine sahiptir ve \`mozilla-firefox/firefox\` deposunun \`upstream.lock\` içinde belirtilen kesin commit karmasına kilitlidir.
+1. **\`hilal-browser/\` (kaynak depo):** Yalnızca metin tabanlı yapılandırmaları (\`manifest.toml\`, \`upstream.lock\`), birleşik yamaları (\`changes/**/*.patch\`), doğrudan kopyalanan katman dosyalarını (\`changes/**\`), betikleri ve Android uygulamasını (\`android/\`) tutar.
+2. **\`hilal-browser/engine/\` (Firefox ESR ağacı):** Tam \`mozilla-firefox/firefox\` kaynak ağacıdır. Ana depodan **gitignore** edilmiştir ve \`upstream.lock\` içindeki kesin Firefox ESR commit karmasına kilitlidir.
 
 \`\`\`text
                     ./bin/hil apply
-hilal-browser/  ─────────────►  engine/         (derleme ve çalıştırma burada yapılır)
+hilal-browser/  ─────────────►  engine/         (düzenleme, derleme ve test burada yapılır)
    ▲                              │
    │           ./bin/hil refresh  │
    └──────────────────────────────┘
 \`\`\`
 
-> **Önemli Kural:** Kaynak kod düzenlemeleri her zaman \`engine/\` dizini içinde yapılır. Değişiklikler test edilip onaylandıktan sonra \`./bin/hil refresh\` ile ana depodaki yama dosyalarına dönüştürülür.`
+> Kaynak kod değişiklikleri her zaman \`engine/\` içinde yapılır ve test edilir; hazır olduğunda \`./bin/hil refresh\` ile \`changes/\` altındaki yamalara geri aktarılır.`,
           },
           {
             id: "repo-structure",
-            title: "Dizin Yapısı",
-            description: "Depodaki dosya ve klasörlerin görev dağılımı.",
-            content: `Deponun ana dizinindeki temel bileşenler şunlardır:
-
-\`\`\`text
+            title: "Dizin Düzeni",
+            content: `\`\`\`text
 hilal-browser/
-├── changes/          # Firefox ağacını yansıtan yama (*.patch) ve katman (overlay) dosyaları
-│   ├── browser/      # Arayüz, yerelleştirme, temalandırma ve kabuk bileşenleri
-│   ├── xpcom/        # Düşük seviye platform uyumluluk yamaları
-│   └── ipc/          # Süreçler arası iletişim düzeltmeleri
-├── manifest.toml     # Yamaların ve katmanların uygulanma sırasını belirleyen bildirim dosyası
-├── upstream.lock     # Kilitli Firefox commit karması ve taban dal bilgisi
-├── hil/              # Rust ile yazılmış özel yama yöneticisi (CLI) kaynak kodu
-├── bin/hil           # Derlenmiş hil ikili dosyası
-├── scripts/          # Platform derleme ve paketleme betikleri (macOS, Linux, Windows)
-├── docs/             # Teknik şartnameler ve platform yönergeleri
-└── engine/           # (gitignored) Pinned Firefox kaynak deposu
-\`\`\``
+├── changes/          # Firefox kaynak düzenini yansıtan *.patch ve katman dosyaları
+├── manifest.toml     # Yamaların ve katmanların kesin uygulanma sırası
+├── upstream.lock     # Kilitli Firefox ESR sürümü ve commit karması
+├── hil/              # Rust ile yazılmış yama yöneticisi kaynak kodu
+├── bin/hil           # Derlenmiş hil ikili aracı
+├── scripts/          # Derleme, paketleme ve Marionette UI duman testi betikleri
+├── android/          # GeckoView 153 tabanlı bağımsız Android uygulaması
+├── www/              # İndirme, güncelleme (/update) ve Boost paylaşım servisi
+└── engine/           # (gitignored) Firefox ESR kaynak ağacı
+\`\`\``,
           },
           {
             id: "patch-manager",
-            title: "Hil Yama Yöneticisi (`hil` CLI)",
-            description: "Rust ile geliştirilmiş deterministik yama yöneticisi.",
-            content: `Firefox'un devasa kod tabanı üzerinde çalışırken git tabanlı yama yönetimini otomatikleştirmek için Rust ile yazılmış \`hil\` yardımcı aracı kullanılır.
+            title: "hil Komut Satırı Aracı",
+            content: `Harici bağımlılık gerektirmeyen Rust tabanlı \`hil\` aracı tüm yama yaşam döngüsünü yönetir:
 
-\`hil\` aracı harici bağımlılık gerektirmeden çalışır ve şu temel işlevleri yürütür:
-
-| Komut | Açıklama |
+| Komut | Görevi |
 | --- | --- |
-| \`./bin/hil setup\` | \`upstream.lock\` dosyasındaki commit karmasını \`engine/\` içine çeker ve kilitler. |
-| \`./bin/hil apply\` | \`manifest.toml\` sırasına göre tüm yamaları ve katmanları \`engine/\` ağacına damgalar. |
-| \`./bin/hil apply --force\` | \`engine/\` ağacını temiz taban commit'e sıfırlar ve yamaları baştan zorla uygular. |
-| \`./bin/hil refresh\` | \`engine/\` içindeki commit geçmişini analiz edip \`changes/\` altındaki \`*.patch\` dosyalarını yeniler. |
-| \`./bin/hil verify\` | \`engine/\` ağacının geçerli taban commit ile uyuşup uyuşmadığını denetler. |
-| \`./bin/hil status\` | Çalışma alanının anlık yama ve katman durumunu özetler. |`
-          }
-        ]
+| \`./bin/hil setup\` | \`upstream.lock\` içindeki Firefox ESR commit karmasını \`engine/\` içine çeker ve kilitler. |
+| \`./bin/hil apply\` | \`manifest.toml\` sırasına göre tüm yama ve katmanları \`engine/\` ağacına uygular. |
+| \`./bin/hil apply --force\` | \`engine/\` ağacını temiz taban commit'e sıfırlayıp yamaları baştan uygular. |
+| \`./bin/hil refresh\` | \`engine/\` içindeki commit'leri ve katman değişikliklerini \`changes/\` altına geri yazar. |
+| \`./bin/hil validate\` | \`manifest.toml\` içindeki tüm dosya hedeflerinin geçerliliğini denetler. |
+| \`./bin/hil status\` | Taban commit karmasını ve \`engine/\` çalışma durumunu özetler. |`,
+          },
+        ],
       },
       {
         id: "quickstart",
-        title: "Kurulum ve Hızlı Başlangıç",
-        shortTitle: "Kurulum",
-        iconName: "Terminal",
-        description: "Geliştirme ortamının hazırlanması ve ilk derleme adımları.",
+        group: "foundations",
+        title: "Hızlı Başlangıç ve Geliştirme Döngüsü",
+        shortTitle: "Hızlı Başlangıç",
+        sourcePath: "docs/WORKFLOW.md",
+        description:
+          "Depoyu klonlama, Firefox ESR ağacını hazırlama ve ön yüz değişikliklerini saniyeler içinde deneme adımları.",
         subsections: [
           {
-            id: "prerequisites",
-            title: "Sistem Önkoşulları",
-            description: "Derleme için gereken asgari paketler ve derleyiciler.",
-            content: `Hilal Browser'ı kaynak koddan derlemek için Mozilla Firefox derleme gereksinimleri ve ek olarak Rust derleyicisi şarttır:
-
-1. **Rust & Cargo:** \`rustup\` ile güncel kararlı Rust toolchain kurulu olmalıdır (yama yöneticisini ve Firefox'un dahili Rust bileşenlerini derlemek için).
-2. **Python 3:** Mozilla derleme sistemi (\`mach\`) Python 3 ortamında çalışır.
-3. **Mozilla Bootstrap:** Platformunuza göre resmi bootstrap betiğini çalıştırın:
-
-\`\`\`bash
-curl -L https://raw.githubusercontent.com/mozilla-firefox/firefox/refs/heads/main/python/mozboot/bin/bootstrap.py -O
-python3 bootstrap.py
-\`\`\`
-
-Bu işlem Xcode Command Line Tools (macOS) veya temel derleme paketlerini (Linux/Windows), sysroot ortamını, \`cargo\` ve \`cbindgen\` bağımlılıklarını otomatik hazırlar.`
-          },
-          {
             id: "initial-build",
-            title: "İlk Derleme Sırası",
-            description: "Deponun klonlanmasından ilk çalıştırılabilir tarayıcıya kadar olan adımlar.",
-            content: `Adım adım kurulum süreci:
+            title: "İlk Kurulum",
+            content: `Önce platformunuz için [Firefox derleme önkoşullarını](https://firefox-source-docs.mozilla.org/setup/index.html) ve güncel bir Rust araç zincirini (\`rustup\`) kurun.
 
 \`\`\`bash
-# 1. Kaynak depoyu klonlayın
 git clone https://github.com/VastSea0/hilal-browser.git
 cd hilal-browser
 
-# 2. Rust ile hil yöneticisini derleyin ve bin dizinine taşıyın
+# hil aracını derleyin (veya hazır bin/hil ikilisini kullanın)
 cargo build --release --manifest-path hil/Cargo.toml
-mkdir -p bin
 cp hil/target/release/hil bin/hil
 
-# Windows ortamında:
-# copy hil\\target\\release\\hil.exe bin\\hil.exe
+# Firefox ESR ağacını hazırlayın ve yamaları uygulayın
+./bin/hil setup
+./bin/hil apply
 
-# 3. Firefox motorunu çekin ve yamaları uygulayın
-./bin/hil setup    # engine/ dizinine Firefox'u klonlar (yaklaşık 2-3 GB veri transferi)
-./bin/hil apply    # manifest.toml dosyasındaki tüm yama ve katmanları aktarır
-
-# 4. Platform derleme betiğini başlatın (İlk derleme donanıma göre 15-45 dk sürer)
-scripts/build-macos.sh    # macOS için
-# scripts/build-linux.sh   # Linux için
-# .\\scripts\\build-windows.ps1 # Windows PowerShell için
-
-# 5. Derlenen tarayıcıyı çalıştırın
+# Yerel derlemeyi başlatın ve çalıştırın (macOS örneği)
+scripts/build-macos.sh
 (cd engine && ./mach run)
-\`\`\``
-          }
-        ]
-      },
-      {
-        id: "workflow",
-        title: "Geliştirme Döngüsü",
-        shortTitle: "Geliştirme",
-        iconName: "GitBranch",
-        description: "Günlük kod geliştirme, hızlı ön yüz testleri ve yama yenileme döngüsü.",
-        subsections: [
-          {
-            id: "edit-cycle",
-            title: "Kod Değiştirme ve Test Döngüsü",
-            description: "Firefox kod tabanında değişiklik yapma ve derleme süreci.",
-            content: `Geliştirme sürecinin altın kuralı: **Her zaman \`engine/\` dizininde çalışın.**
-
-1. İlgili dosyaları doğrudan \`engine/\` içinde düzenleyin (örneğin \`engine/browser/base/content/hilal/HilalShell.js\`).
-2. Değişikliğin türüne göre hızlı artımlı derleme komutunu çalıştırın.
-3. Test edin ve memnun kaldığınızda \`engine/\` içinde git ile commit atın.
-4. Kök dizine dönüp \`./bin/hil refresh\` komutuyla yamaları güncelleyin.
-5. Ana depoda \`git diff\` çıktısını inceleyip commit oluşturun.
-
-\`\`\`bash
-# Ön yüz değişikliklerini anında görmek için:
-scripts/build-macos.sh faster
-(cd engine && ./mach run)
-\`\`\``
+\`\`\``,
           },
           {
             id: "fast-iteration",
-            title: "Hızlı İterasyon (Build Faster)",
-            description: "Tam derleme beklemeden saniyeler içinde ön yüz veya C++/Rust testi.",
-            content: `Firefox'un derleme sistemi modülerdir. Her küçük CSS veya JS değişikliği için tüm C++ çekirdeğini yeniden derlemeye gerek yoktur:
+            title: "Artımlı Derleme ve Yama Yenileme",
+            content: `Kabuk, kenar çubuğu, yeni sekme veya ayarlar gibi JS/CSS/XHTML/FTL değişikliklerinde C++ çekirdeğini yeniden derlemeniz gerekmez:
 
-| Değişiklik Türü | Komut | Süre |
+| Kapsam | Komut | Tipik Süre |
 | --- | --- | --- |
-| **Ön Yüz (JS, CSS, XHTML, FTL, .ini)** | \`scripts/build-macos.sh faster\` | ~2-5 saniye |
-| **C++ / Rust İkili Kodları** | \`scripts/build-macos.sh binaries\` | ~30-90 saniye |
-| **Karışık / Tam Derleme** | \`scripts/build-macos.sh\` | ~2-5 dakika |
+| Ön yüz (JS, CSS, XHTML, FTL) | \`scripts/build-macos.sh faster\` | 2–5 sn |
+| C++ ve Rust hedefleri | \`scripts/build-macos.sh binaries\` | 30–90 sn |
+| Tam derleme | \`scripts/build-macos.sh\` | 15–45 dk (ilk sefer) |
 
-Bu komutlar Mozilla'nın dahili \`./mach build faster\` ve \`./mach build binaries\` mekanizmalarını tetikler.
-
-> **İpucu:** Tarayıcı arayüzü JavaScript, CSS ve XHTML dosyalarında yapılan değişikliklerin büyük kısmı \`faster\` derlemesiyle doğrudan omni.ja paketine işlenir ve saniyeler içinde test edilebilir.`
-          },
-          {
-            id: "refreshing-patches",
-            title: "Yamaları Yenileme (`hil refresh`)",
-            description: "engine/ içindeki commit'lerin changes/ klasörüne aktarılması.",
-            content: `\`engine/\` dizininde yaptığınız değişiklikleri commit ettikten sonra, bu değişiklikleri ana depoya aktarmak için kök dizinde şu komutu çalıştırın:
+Değişikliği doğruladıktan sonra ana depoya aktarmak için:
 
 \`\`\`bash
 ./bin/hil refresh
-\`\`\`
-
-Bu komut:
-- \`engine/\` içindeki commit yığınını \`upstream-base\` etiketiyle karşılaştırır.
-- \`manifest.toml\` içinde tanımlı yama eşleştirmelerini analiz eder.
-- \`changes/\` dizinindeki ilgili \`*.patch\` dosyalarını temiz unified diff formatında yeniden üretir.
-- Katman dosyaları (PNG, ICO, FTL) doğrudan \`changes/\` diziniyle senkronize edilir.
-
-Oluşan değişiklikleri ana depoda gözden geçirin:
-
-\`\`\`bash
-git status
 git diff changes/
-git commit -am "feat(shell): update sidebar collapse behavior"
+git commit -am "Describe logical change"
 \`\`\`
 
-> **Önemli:** Asla \`engine/\` dizinini ana git deposuna eklemeyin. \`engine/\` zaten \`.gitignore\` kapsamındadır.`
-          }
-        ]
+> \`engine/\` dizinini asla ana depoya commit etmeyin; her mantıksal değişikliği \`hilal-browser/\` kökünde tek bir temiz commit olarak kaydedin.`,
+          },
+        ],
       },
       {
         id: "patches",
-        title: "Yama ve Katman Sistemi",
-        shortTitle: "Yamalar & Katmanlar",
-        iconName: "FileCode",
-        description: "manifest.toml sözdizimi, overlay mekanizması ve çakışma çözümü.",
+        group: "foundations",
+        title: "Manifest ve Çakışma Çözümü",
+        shortTitle: "Yamalar ve Manifest",
+        sourcePath: "docs/UPSTREAM-SYNC.md",
+        description:
+          "manifest.toml bildirimi, doğrudan katman (overlay) dosyaları, üç yönlü çakışma çözümü ve ESR güncellemeleri.",
         subsections: [
           {
             id: "manifest-format",
             title: "manifest.toml Yapısı",
-            description: "Yamaların ve katmanların sıralı deklarasyonu.",
-            content: `\`manifest.toml\` dosyası, Hilal'in Firefox üzerine eklediği tüm bileşenlerin kesin uygulanma sırasını belirler:
+            content: `\`manifest.toml\`, her yamanın ve katmanın \`engine/\` üzerine hangi sırayla işleneceğini belirler:
 
 \`\`\`toml
 [browser]
@@ -268,612 +192,352 @@ version = "0.4.0-alpha.3"
 [branding]
 active_profile = "hilal-default"
 
-# 1. Katman (Overlay) Örneği: Dosyalar doğrudan kopyalanır
+# Katman (overlay): dizin veya dosya doğrudan engine/ içine kopyalanır
 [[patches]]
 path   = "browser/branding/hilal"
 reason = "Hilal branding assets"
 
-# 2. Yama (Patch) Örneği: Unified diff formatında uygulanır
+# Yama (patch): git apply ile sırayla uygulanır
 [[patches]]
-path   = "browser/base/workspaces.patch"
-reason = "Hilal workspace layout and tabs integration"
-
-[[patches]]
-path   = "browser/base/content/hilal"
-reason = "Hilal custom welcome page assets and scripts"
+path   = "browser/base/hilal-chrome.patch"
+reason = "Hilal Material 3 shell integration"
 \`\`\`
 
-- **Eğer \`path\` bir dizin veya doğrudan dosya ise (katman / overlay):** \`changes/<path>\` içeriği doğrudan \`engine/<path>\` hedefine kopyalanır.
-- **Eğer \`path\` bir \`.patch\` dosyası ise:** Git apply mekanizması ile sırasıyla uygulanır.`
+Marka dosyaları, simgeler, varsayılan tercihler ve bağımsız Hilal modülleri yama yerine **katman (overlay)** olarak tutulur; böylece Firefox kod tabanı ilerledikçe satır kayması çakışması üretmezler.`,
           },
           {
             id: "conflict-resolution",
-            title: "Yama Çakışması Çözümü (Conflict Resolution)",
-            description: "Bir yama uygulanamadığında izlenecek 3-way merge yöntemi.",
-            content: `Upstream güncellemesinde veya taban commit kaymasında bir yama uygulanamazsa \`./bin/hil apply\` işlemi durur ve hata veren adımı ekrana yazar.
+            title: "Yama Çakışmalarını Çözme ve ESR Güncellemesi",
+            content: `\`.github/workflows/esr-watch.yml\` iş akışı her gün yeni bir Firefox ESR ara sürümünü kontrol eder, derler ve test eder (şu anki taban: \`153.8.0esr\`). Bir yama yeni tabanda çakışırsa:
 
-Çözüm süreci:
-
-1. **İlk Adım (Zorla Sıfırlama):**
 \`\`\`bash
+# 1. Önce temiz tabana sıfırlayıp tekrar deneyin
 ./bin/hil apply --force
-\`\`\`
 
-2. **Git 3-Way Merge ile Çatışmaları Çözme:**
-Eğer satır kaymaları nedeniyle yama uyuşmazlığı varsa:
-\`\`\`bash
+# 2. Satır kayması varsa 3 yönlü birleştirme ile çakışma işaretçilerini açın
 cd engine
-git apply --3way ../changes/browser/base/workspaces.patch
-\`\`\`
+git apply --3way ../changes/browser/base/hilal-chrome.patch
 
-Bu komut \`engine/\` dosyalarına standart Git çatışma işaretçilerini (\`<<<<<<<\`, \`=======\`, \`>>>>>>>\`) ekler.
-- Çatışan dosyaları açın ve çakışmaları elle düzeltin.
-- \`./mach build faster\` ile sözdizimini doğrulayın.
-- \`engine/\` içinde düzeltmeyi commit veya amend edin:
-\`\`\`bash
-git commit -am "Fix workspaces patch merge conflicts"
+# 3. Çakışmayı çözün, derlemeyi doğrulayın ve yamayı yenileyin
+git commit -am "Resolve hilal-chrome conflict"
 cd ..
 ./bin/hil refresh
-\`\`\`
-
-3. **Geçersiz Kalan Yamaları Çıkarma:**
-Eğer Mozilla upstream'de ilgili hatayı bizzat çözdüyse veya ilgili kod tabanı kaldırıldıysa:
-\`\`\`bash
-git rm changes/path/to/obsolete.patch
-$EDITOR manifest.toml   # İlgili [[patches]] girdisini silin
-git commit -m "Drop obsolete.patch: superseded by upstream"
-\`\`\``
-          }
-        ]
+\`\`\``,
+          },
+        ],
       },
       {
         id: "build",
-        title: "Platform Derleme Kılavuzları",
-        shortTitle: "Platform Derleme",
-        iconName: "Cpu",
-        description: "macOS, Linux ve Windows derleme, paketleme ve imzalama gereksinimleri.",
+        group: "build",
+        title: "Derleme, CI ve Paketleme",
+        shortTitle: "Derleme ve Paketleme",
+        sourcePath: "docs/PACKAGING.md",
+        description:
+          "Sıfır maliyetli çapraz derleme hattı, imzalı güncellemeler, Marionette duman testleri ve paket yöneticileri.",
         subsections: [
           {
-            id: "build-macos",
-            title: "macOS Derlemesi ve Notarization",
-            description: "Apple Silicon & Intel için derleme, .app demeti ve imzalama.",
-            content: `macOS üzerinde derleme \`scripts/build-macos.sh\` betiğiyle yönetilir.
+            id: "zero-cost-ci",
+            title: "Çapraz Derleme ve UI Duman Testi",
+            content: `Hilal ücretli sunucu, ücretli kod imzalama sertifikası veya Apple Developer hesabı kullanmadan derlenir ve dağıtılır:
 
-\`\`\`bash
-# Derleme ve Çalıştırma:
-scripts/build-macos.sh
-(cd engine && ./mach run)
-\`\`\`
-
-Derlenen uygulama paketi şu konumda oluşturulur:
-\`\`\`text
-engine/obj-aarch64-apple-darwin*/dist/Hilal Browser.app
-\`\`\`
-
-### Kod İmzalama (Code Signing) ve Gatekeeper Notu
-
-Yerel geliştirme derlemeleri imzasızdır. macOS Gatekeeper ilk açılışta güvenlik uyarısı verebilir; Finder üzerinden **Sağ Tık → Aç** seçeneğiyle veya terminalden \`./mach run\` ile çalıştırılabilir.
-
-İndirilen sürümler Apple tarafından imzalanmadığı için macOS uygulamayı "hasarlı" diye açmayabilir. Uygulamayı Uygulamalar klasörüne taşıdıktan sonra Terminal'de bir kez şunu çalıştırın:
+- **Çapraz derleme:** Linux paketleri doğal olarak, macOS ve Windows paketleri ise Mozilla'nın herkese açık araç zincirleriyle Linux GitHub Actions koşucularında çapraz derlenir (\`scripts/ci/build.sh\`).
+- **Gerçek işletim sistemi testi:** Üretilen her paket kendi işletim sisteminde (Linux'ta hem X11 hem Wayland altında, macOS'ta ve Windows'ta) başlatılır ve \`scripts/ci/ui-smoke.py\` ile Marionette üzerinden arayüz doğrulamasından geçer.
+- **macOS ilk açılış:** Paketler ad-hoc imzalıdır. macOS uygulamayı karantinaya alırsa Uygulamalar klasörüne taşıdıktan sonra bir kez çalıştırın:
 
 \`\`\`bash
 xattr -dr com.apple.quarantine "/Applications/Hilal Browser.app"
-\`\`\`
-
-Resmi dağıtım sürümleri için Apple Developer ID Application sertifikası ve Apple Notarization işlemi zorunludur:
-
-\`\`\`bash
-# 1. Ortam değişkenlerini tanımlayın
-export CODESIGN_IDENTITY="Developer ID Application: Name (TEAMID)"
-export APPLE_ID="developer@example.com"
-export APPLE_APP_SPECIFIC_PASSWORD="xxxx-xxxx-xxxx-xxxx"
-export APPLE_TEAM_ID="TEAMID"
-
-# 2. Paketi oluşturun, imzalayın ve noter onayını alın
-scripts/build-macos.sh package
-scripts/sign-macos.sh
-\`\`\``
+\`\`\``,
           },
           {
-            id: "build-linux",
-            title: "Linux & Flatpak Derlemesi",
-            description: "Yerel Linux derlemesi ve Flatpak sandbox paketi oluşturma.",
-            content: `Linux ortamında derleme için GTK 3, DBus, PulseAudio/ALSA ve Clang geliştirme başlıkları gereklidir.
+            id: "package-managers",
+            title: "Paket Yöneticileri ve Güncelleyici",
+            content: `Her masaüstü sürümü yayınlandığında \`scripts/generate-packaging.mjs\` sürüm özetlerinden (\`SHA256SUMS\`) tüm paket bildirimlerini üretir ve \`packaging-test.yml\` her birini kendi işletim sisteminde kurarak doğrular:
+
+| Kanal | Bildirim Dosyası | Kurulum |
+| --- | --- | --- |
+| Scoop (Windows) | \`bucket/hilal-browser.json\` | \`scoop bucket add hilal https://github.com/VastSea0/hilal-browser && scoop install hilal/hilal-browser\` |
+| Homebrew (macOS) | \`Casks/hilal-browser.rb\` | \`brew tap vastsea0/hilal https://github.com/VastSea0/hilal-browser && brew install --cask vastsea0/hilal/hilal-browser\` |
+| Flathub (Linux) | \`io.github.VastSea0.hilal-browser.yml\` | \`org.mozilla.firefox.BaseApp\` çalışma zamanı üzerinde derlenir |
+| AUR (Arch Linux) | \`packaging/aur/hilal-browser-bin/\` | \`PKGBUILD\` ve \`.SRCINFO\` her sürümde güncellenir |
+| winget (Windows) | \`packaging/winget/manifests/\` | \`VastSea0.Hilal\` bildirim dizini |
+
+Doğrudan indirilen sürümler, kendi kendine üretilen MAR anahtarlarıyla imzalanmış güncellemeleri \`www/api/update.ts\` üzerinden alır (\`docs/UPDATES.md\`). Paket yöneticisi kurulumlarında yerleşik güncelleyici devre dışı bırakılır.`,
+          },
+          {
+            id: "local-platform-builds",
+            title: "Yerel Platform Betikleri",
+            content: `Yerel makinede derlemek için platforma özgü sarmalayıcı betikler kullanılır:
 
 \`\`\`bash
-# Yerel ikili derlemesi:
+# macOS (Apple Silicon)
+scripts/build-macos.sh
+
+# Linux (GTK 3, DBus, PulseAudio/ALSA, Clang başlıkları gerekir)
 scripts/build-linux.sh
 
-# Flatpak paketi hazırlama:
-# org.mozilla.firefox.BaseApp çalışma zamanını kullanır
-flatpak-builder --force-clean flatpak-build flatpak/org.hilal.HilalBrowser.yaml
-\`\`\`
-
-Flatpak bildirimi, Wayland/X11 soket izinleri, pulseaudio ve tam sandbox izolasyonu ile yapılandırılmıştır.`
-          },
-          {
-            id: "build-windows",
-            title: "Windows Derlemesi",
-            description: "MozillaBuild 4.0 ve PowerShell ile yerel Windows derlemesi.",
-            content: `Windows ortamında derleme adımları:
-
-1. **MozillaBuild 4.0+** paketini \`C:\\mozilla-build\\\` konumuna kurun.
-2. Visual Studio 2022 C++ araçlarını ve Windows SDK bileşenlerini yükleyin.
-3. \`start-shell.bat\` ile MozillaBuild terminalini başlatın ve PowerShell betiğini çalıştırın:
-
-\`\`\`powershell
+# Windows (MozillaBuild 4.0+ ve VS 2022 C++ araçlarıyla PowerShell'de)
 .\\scripts\\build-windows.ps1
-\`\`\`
-
-Çıktı \`engine\\obj-x86_64-pc-windows-msvc\\dist\\bin\\hilal.exe\` konumunda üretilir.`
-          }
-        ]
+\`\`\``,
+          },
+        ],
       },
       {
         id: "subsystems",
-        title: "Çekirdek Alt Sistemler",
-        shortTitle: "Alt Sistemler",
-        iconName: "Boxes",
-        description: "Arayüz kabuğu, çalışma alanları, arama kestirmeleri ve gizlilik.",
+        group: "systems",
+        title: "Masaüstü Alt Sistemleri",
+        shortTitle: "Masaüstü Alt Sistemleri",
+        sourcePath: "docs/BOOSTS.md",
+        description:
+          "Material 3 Expressive kabuk, konteyner tabanlı çalışma alanları, Hilal Boosts ve adres çubuğu kestirmeleri.",
         subsections: [
           {
             id: "hilal-shell",
-            title: "HilalShell (Arayüz ve Kabuk Mimarisi)",
-            description: "Material 3 Expressive üst çubuk, adres çubuğu ve kenar çubuğu.",
-            content: `Hilal'in kullanıcı arayüzü \`changes/browser/base/content/hilal/\` dizinindeki modüllerle Firefox arayüzüne eklenir:
+            title: "HilalShell ve Tasarım Dili",
+            content: `Masaüstü arayüzü \`changes/browser/base/content/hilal/\` ve \`changes/browser/themes/shared/\` katmanlarından yüklenir:
 
-- **\`HilalShell.js\` & \`HilalShell.css\`:** Material 3 Expressive kabuğunu kurar: üst çubuk, adres çubuğu, dikey sekmeli kenar çubuğu veya yatay sekme şeridi. Vurgu rengini, açık/koyu temayı, gizli pencere işaretini ve tam ekran video sırasında kabuğun gizlenmesini yönetir.
-- **\`HilalKeyboardShortcuts.js\`:** Hilal eylemleri ve Firefox komutları için düzenlenebilir klavye kısayolları.`
+- **\`HilalShell.js\` / \`HilalShell.css\`:** Üst çubuk, adres çubuğu, dikey kenar çubuğu sekmeleri veya yatay sekme şeridi, uygulama menüsü ve renk panelini yönetir.
+- **Material 3 Expressive token köprüsü (\`hilal-m3-firefox.css\`):** Tohum rengi (\`#0b57d0\`, koyu temada \`#a8c7fa\`), çalışma alanı vurgu rengi veya açık sitenin kendi tema rengi tüm tarayıcı kromuna, panellere, Kütüphane penceresine ve \`about:\` sayfalarına uygulanır.
+- **\`HilalKeyboardShortcuts.js\`:** Hem Hilal eylemleri hem de yerleşik Firefox komutları için özelleştirilebilir kısayollar sunar.`,
           },
           {
             id: "hilal-workspaces",
-            title: "HilalWorkspaces (İzole Çalışma Alanları)",
-            description: "Multi-Account Container motoruyla güçlendirilmiş çalışma alanları.",
-            content: `Hilal'deki çalışma alanları yalnızca görsel sekme grupları **değildir**. Firefox'un yerel \`ContextualIdentityService\` (Konteyner) altyapısını kullanır:
+            title: "İzole Çalışma Alanları (HilalWorkspaces)",
+            content: `Çalışma alanları yalnızca görsel sekme klasörleri değildir; doğrudan Firefox'un \`ContextualIdentityService\` kapsayıcı altyapısına bağlıdır:
 
-- Her çalışma alanı kendine ait bir container kimliğine (\`userContextId\`) sahiptir.
-- Çerezler, yerel depolama (LocalStorage, IndexedDB) ve oturum verileri çalışma alanları arasında kesin olarak ayrıştırılır.
-- Pinned sekmeler istenirse tüm çalışma alanlarında ortak paylaşılabilir.
-- Sekmeler arası sürükle-bırak desteği doğrudan \`tabbrowser.js\` yama katmanı üzerinden çalışır.`
+- Her çalışma alanı ayrı bir \`userContextId\` ile çerezleri, \`localStorage\`, \`IndexedDB\` ve oturum belirteçlerini birbirinden ayırır.
+- Sabitlenmiş (pinned) sekmeler isteğe bağlı olarak çalışma alanları arasında ortak tutulabilir.
+- Oturum geri yükleme, her sekmeyi kaydedildiği çalışma alanına geri yerleştirir.`,
           },
           {
-            id: "hilal-bangs",
-            title: "HilalBangs (Adres Çubuğu Kestirmeleri)",
-            description: "Hızlı arama motoru yönlendiricisi (!w, !gh, !yt).",
-            content: `Adres çubuğuna girilen arama sorgularını hızlandırmak için \`changes/browser/modules/HilalBangs.sys.mjs\` ve \`changes/browser/components/urlbar/bangs.patch\` kullanılır:
-
-- \`!w <sorgu>\`: Doğrudan Wikipedia araması
-- \`!gh <sorgu>\`: GitHub depo ve kod araması
-- \`!yt <sorgu>\`: YouTube video araması
-- \`!ddg <sorgu>\`: DuckDuckGo araması
-
-Kullanıcılar Ayarlar menüsünden kendi özel bang tanımlarını ekleyebilir veya değiştirebilir.`
-          }
-        ]
+            id: "hilal-boosts-and-bangs",
+            title: "Hilal Boosts ve !bang Kestirmeleri",
+            content: `- **Hilal Boosts (\`changes/browser/components/hilal/boosts/\`):** Site bazında görselleri bozmadan yeniden renklendirme, zorunlu koyu görünüm, yazı tipi ve boyut ayarı, **Zap** ile istenmeyen öğeleri kaldırma, **Focus** modu ve özel CSS enjeksiyonu sağlar. Boost'lar bağlantı olarak paylaşılabilir; otomatik Boost modu ise henüz özelleştirilmemiş açık renkli siteleri tarayıcı temasıyla uyumlu hale getirir.
+- **HilalBangs (\`HilalBangs.sys.mjs\`):** Adres çubuğunda \`!w\`, \`!gh\`, \`!yt\`, \`!ddg\` gibi yerleşik veya kullanıcı tanımlı kestirmeleri doğrudan ilgili sitenin arama sayfasına yönlendirir.`,
+          },
+        ],
       },
       {
         id: "mobile",
-        title: "Hilal Android ve Mobil Mimari",
-        shortTitle: "Mobil",
-        iconName: "Smartphone",
-        description: "GeckoView üzerine kurulu, Material 3 Expressive arayüzlü Android uygulaması.",
+        group: "systems",
+        title: "Hilal Android",
+        shortTitle: "Android Mimari",
+        sourcePath: "docs/MOBILE.md",
+        description:
+          "GeckoView 153 ve Jetpack Compose üzerinde çalışan bağımsız Android tarayıcısının mimarisi ve yayın akışı.",
         subsections: [
           {
             id: "mobile-overview",
-            title: "Android Mimarisi ve Modül Düzeni",
-            description: "Paket yapısı, SDK seviyeleri ve motor.",
-            content: `Hilal Android, Mozilla GeckoView üzerine kurulu ve arayüzü Jetpack Compose ile Material 3 Expressive kullanılarak yazılmış ayrı bir uygulamadır. Masaüstü yamalarını kullanmaz; kodu \\\`android/\\\` dizinindedir.
+            title: "Modül Yapısı ve Motor",
+            content: `Hilal Android masaüstü yamalarını kullanmaz; \`android/\` dizininde Kotlin ve Jetpack Compose ile sıfırdan yazılmıştır:
 
-- Paket: \\\`com.vastsea.hilal\\\`
-- Min SDK 26, hedef SDK 36, derleme SDK 37
-- Motor: \\\`org.mozilla.geckoview:geckoview-omni\\\` 135
+- **Paket ve SDK:** \`com.vastsea.hilal\` • \`minSdk 26\`, \`targetSdk 36\`, \`compileSdk 37\`
+- **Motor:** \`geckoview-omni-arm64-v8a:153\` (16 KB bellek sayfası hizalamalı)
 
 \`\`\`text
 android/app/src/main/java/com/vastsea/hilal/
-├── HilalApplication.kt     # Single GeckoRuntime, database, stores
-├── MainActivity.kt         # Intents, immersive mode, permissions bridge
-├── gecko/GeckoProvider.kt  # Tracking protection, cookie isolation
-├── browser/                # Tabs, Gecko delegates, session persistence
-├── data/                   # Room: history, bookmarks, downloads; settings
-├── search/                 # Search engines, bangs, suggestions
-├── downloads/              # Saves downloads to MediaStore
-├── addons/                 # Bundled uBlock Origin, add-on install prompts
-├── telemetry/              # Opt-out daily usage ping
-└── ui/                     # Compose screens: browser, library, settings
-\`\`\`
-
-Ayrıntılı geliştirici rehberi depodaki \\\`docs/MOBILE.md\\\` dosyasındadır.`
+├── HilalApplication.kt     # Tekil GeckoRuntime, Room veritabanı ve depolar
+├── MainActivity.kt         # Harici http/https intent doğrulaması, tam ekran ve izin kuyruğu
+├── gecko/GeckoProvider.kt  # Dengeli / Sıkı / Maksimum gizlilik profilleri ve çerez izolasyonu
+├── browser/                # Sekme yaşam döngüsü, masaüstü sitesi modu ve oturum kaydı
+├── addons/                 # Dahili uBlock Origin ve WebExtension aksiyon pencereleri
+├── live/                   # İmzalı anlık OTA yama katmanı ve site bazlı Boost/Zapper köprüsü
+├── security/DeviceAuth.kt  # Gizli sekmeler için biyometrik / ekran kilidi doğrulaması
+└── ui/                     # Alt adres çubuğu hareketleri, Liquid Glass yüzeyler ve ayarlar
+\`\`\``,
           },
           {
-            id: "mobile-gestures",
-            title: "Adres Çubuğu Hareketleri",
-            description: "Alttaki adres çubuğu ve hareket modeli.",
-            content: `Adres çubuğu ekranın altında, sayfanın üzerinde durur. Okurken gizlenir, yukarı kaydırınca geri gelir. Tüm hareketler \\\`ui/browser/BarGestures.kt\\\` içindedir:
-
-| Hareket | Sonuç |
-| --- | --- |
-| Dokunma | Adres düzenleyici; öneriler yukarı doğru dizilir |
-| Sola / sağa kaydırma | Sonraki / önceki sekme |
-| Yukarı kaydırma | Sekme genel görünümü |
-| Basılı tutma | Yapıştır ve git, kopyala, paylaş, düzenle |
-
-Titreşim yalnızca bir kaydırma işlem yapacak kadar ilerlediğinde çalışır ve ayarlardan kapatılabilir.`
-          },
-          {
-            id: "mobile-build",
-            title: "Kaynak Koddan Derleme ve Yayın",
-            description: "Gradle komutları ve android-v etiketleri.",
-            content: `JDK 17 ve Android SDK gerekir:
+            id: "mobile-gestures-and-build",
+            title: "Hareketler, Derleme ve Yayın",
+            content: `Alttaki adres çubuğu (\`ui/browser/BarGestures.kt\`) tek elle kullanım için tasarlanmıştır: dokunma arama ve önerileri açar, sola/sağa kaydırma sekmeler arasında geçer, yukarı çekme sekme görünümünü açar, basılı tutma ise hızlı işlemleri gösterir. Sayfa tepesinde APZ uyumlu aşağı çekerek yenileme çalışır.
 
 \`\`\`bash
 cd android
-./gradlew assembleDebug
+./gradlew testDebugUnitTest assembleDebug
 ./gradlew installDebug
 \`\`\`
 
-\\\`android-vX.Y.Z\\\` etiketi gönderildiğinde \\\`android-release.yml\\\` iş akışı imzalı APK ve AAB üretir, APK'yı GitHub sürümüne ekler. İmza anahtarı depo sırlarından gelir ve depoda tutulmaz.`
+\`android-vX.Y.Z\` etiketi gönderildiğinde \`.github/workflows/android-release.yml\` sürüm numarasını etiketten hesaplar (\`MAJOR * 10000 + MINOR * 100 + PATCH\`), imzalı APK ve Google Play AAB paketlerini üretir ve \`android-ota.yml\` canlı güncelleme bildirimini yeniler.`,
           },
-          {
-            id: "mobile-privacy",
-            title: "Mobil Gizlilik ve Telemetri",
-            description: "Cihazda kalan veriler ve anonim günlük sayım.",
-            content: `- Geçmiş, yer imleri, sekmeler ve indirmeler cihazda kalır. Gizli sekmeler geçmişe ve kayıtlı oturuma yazılmaz.
-- Arama önerileri yazdığınızı seçili arama motoruna gönderir; kapatılabilir ve gizli sekmelerde hiç istenmez.
-- Hilal'in kendisinin gönderdiği tek veri, kapatılabilir bir anonim sayımdır: ilk açılışta bir \\\`first_run\\\`, sonra günde en fazla bir \\\`daily_ping\\\`. İçinde rastgele bir kurulum kimliği, uygulama sürümü, Android API seviyesi, işlemci mimarisi, dil, arama motoru, tema, uBlock Origin durumu ve sekme sayısı aralığı bulunur. Ayarlar > Gizlilik'ten kapatılabilir.`
-          }
-        ]
-      },
-      {
-        id: "upstream",
-        title: "Upstream Senkronizasyonu",
-        shortTitle: "Upstream Sync",
-        iconName: "RefreshCw",
-        description: "Firefox güncellemelerini takip etme ve taban commit'i ilerletme süreci.",
-        subsections: [
-          {
-            id: "rolling-forward",
-            title: "Firefox Sürümünü Güncelleme Adımları",
-            description: "Firefox ESR tabanını bir sonraki ara sürüme taşıma.",
-            content: `Masaüstü Hilal, Firefox ESR üzerine kuruludur. Taban, bir sonraki ESR ara sürümüne taşınır; Nightly veya Release dallarına geçilmez.
-
-1. \\\`upstream.lock\\\` dosyasında \\\`firefox_version\\\` ve \\\`commit\\\` değerlerini yeni ESR sürüm etiketine göre güncelleyin:
-\`\`\`toml
-firefox_version = "153.6.0esr"
-commit          = "<yeni-commit>"
-\`\`\`
-
-2. Motoru yeni commit'e çekin ve yamaları uygulayın:
-\`\`\`bash
-./bin/hil setup
-./bin/hil apply --force
-\`\`\`
-
-3. Uygulanmayan yamaları \\\`docs/UPSTREAM-SYNC.md\\\` dosyasındaki adımlarla düzeltin, ardından tam derleme yapıp test edin:
-\`\`\`bash
-scripts/build-macos.sh
-(cd engine && ./mach run)
-\`\`\``
-          }
-        ]
+        ],
       },
       {
         id: "privacy",
-        title: "Gizlilik Mimarisi ve Seviyeleri",
+        group: "systems",
+        title: "Gizlilik Profilleri ve Sınırlar",
         shortTitle: "Gizlilik",
-        iconName: "Shield",
-        description: "Balanced, Strict ve Maximum profilleri ile teknik takaslar.",
+        sourcePath: "docs/PRIVACY_LEVELS.md",
+        description:
+          "Dengeli, Sıkı ve Maksimum yerel sıkılaştırma profillerinin kapsadığı ayarlar ve açıkça vaat etmedikleri.",
         subsections: [
           {
             id: "privacy-levels",
-            title: "Gizlilik Profilleri",
-            description: "LibreWolf çizgisi güvenlik sıkılaştırması ve sınırları.",
-            content: `Hilal'deki gizlilik seviyeleri anonimlik vaatleri değil; sistem düzeyinde **sıkılaştırma (hardening) profilleridir**.
+            title: "Sıkılaştırma Profilleri",
+            content: `Hilal'deki gizlilik seviyeleri ağ anonimliği değil, tarayıcı düzeyinde **yerel sıkılaştırma (hardening)** profilleridir. IP adresinizi gizlemez ve Tor veya VPN yerine geçmez.
 
-### Ne Vaat Edilmez?
-- Hilal genel IP adresinizi gizlemez (VPN veya Tor yerine geçmez).
-- Hilal tüm sitelerde mutlak anonimlik sağlamaz.
-- Tüm parmak izi (fingerprinting) yöntemlerini imkansız kılmaz.
-
-### Seviye Karşılaştırma Tablosu
-
-| Özellik / Kural | Balanced (Varsayılan) | Strict | Maximum Local |
+| Özellik | Dengeli (Varsayılan) | Sıkı | Maksimum |
 | --- | --- | --- | --- |
-| **uBlock Origin** | Dahili Aktif | Dahili Aktif | Dahili Aktif |
-| **Telemetri** | Tamamen Kapalı | Tamamen Kapalı | Tamamen Kapalı |
-| **Resist Fingerprinting (RFP)** | Aktif | Aktif | Aktif |
-| **HTTPS-Only Modu** | Aktif | Aktif | Aktif |
-| **WebGL** | Parmak izi koruması için Kapalı | Kapalı | Kapalı |
-| **WebRTC** | Yerel IP korumalı Aktif | **Tamamen Kapalı** | **Tamamen Kapalı** |
-| **First Party Isolation (FPI)** | Kapalı | **Aktif** | **Aktif** |
-| **JavaScript** | Açık | Açık | **Devre Dışı** |
-| **Kamera / Mikrofon / Konum** | İzne Bağlı | İzne Bağlı | **Varsayılan Olarak Bloklu** |
-| **Kapanışta Veri Temizliği** | Çerez & Önbellek | Çerez & Önbellek | **Tüm Geçmiş ve İndirmeler** |
+| uBlock Origin | Kurulu ve etkin | Kurulu ve etkin | Kurulu ve etkin |
+| Masaüstü telemetrisi | Kapalı | Kapalı | Kapalı |
+| Parmak izi direnci (RFP) | Etkin | Etkin | Etkin |
+| Yalnızca HTTPS | Etkin | Etkin | Etkin |
+| WebRTC | Yerel IP maskeli | Kapalı | Kapalı |
+| First-Party Isolation | Kapalı | Etkin | Etkin |
+| JavaScript | Açık | Açık | Devre dışı |
+| Kapanışta temizlik | Çerez ve önbellek | Çerez ve önbellek | Tüm geçmiş ve indirmeler |
 
-> **Teknik Not:** \`Maximum Local\` profili JavaScript'i tamamen kapattığı için dinamik web uygulamaları ve oturum açma akışları çalışmayabilir. Bu profil yüksek tehdit ortamlarında saf belge okuma amaçlıdır.`
-          }
-        ]
-      },
-      {
-        id: "design-system",
-        title: "Material 3 Expressive Tasarım Sistemi",
-        shortTitle: "Tasarım Sistemi",
-        iconName: "Palette",
-        description: "Hilal Browser genelinde geçerli M3E token'ları, bileşen kuralları ve standartlar.",
-        subsections: [
-          {
-            id: "m3e-foundations",
-            title: "Tasarım Felsefesi ve Token Mimarisi",
-            description: "Marka tohum rengi, tonlu yüzeyler ve köşe yuvarlatma ölçeği.",
-            content: `Hilal Browser arayüzü (web sitesi, \`about:\` sayfaları, çalışma alanları ve tarayıcı kromu), Google'ın **Material 3 Expressive (M3E)** tasarım sistemini temel alır.
-
-### Temel Mimari İlkeler
-1. **Marka Mavisi Sabittir:** Resmi tohum rengi **Google / Hilal Mavisi (\`#0b57d0\`)** rengidir. Koyu mod türevi \`#a8c7fa\`'dır.
-2. **Cam/Bulanıklık Yok:** Gezinti çubukları, kartlar ve menülerde saydamlık veya \`backdrop-blur\` kullanılmaz; saf ve opak tonlu M3 yüzeyleri (\`surface\`, \`surface-container\`) kullanılır.
-3. **Ferah Alan:** Bileşenler, rozetler ve butonlar asla sıkıştırılamaz. Masaüstü pencerelerinde bileşenlerin sığması için ferah alan bırakılır.
-
-### Yüzey ve Renk Token'ları
-
-| Token | Açık Mod | Koyu Mod | Kullanım Alanı |
-| --- | --- | --- | --- |
-| \`--primary\` | \`#0b57d0\` | \`#a8c7fa\` | Birincil butonlar, aktif sekmeler, vurgular |
-| \`--primary-container\` | \`#d3e3fd\` | \`#0842a0\` | Tonal butonlar, rozet arkaplanları |
-| \`--surface\` | \`#f8f9ff\` | \`#111318\` | Genel sayfa arkaplanı |
-| \`--surface-container-lowest\` | \`#ffffff\` | \`#0c0e12\` | Kartlar, girdi kutuları |
-| \`--surface-container\` | \`#eceef5\` | \`#1e2025\` | Modallar, sabit üst çubuklar |
-| \`--outline-variant\` | \`#c3c7cf\` | \`#43474e\` | İnce kart ve ayırıcı sınırları |`
+> **Maksimum** profili JavaScript'i kapattığı için modern web uygulamalarının çoğunu bozar; yalnızca güvenilmeyen ortamlarda salt okuma amacıyla kullanılmalıdır. Android uygulamasındaki tek ağ sayımı, Ayarlar > Gizlilik altından kapatılabilen anonim günlük \`daily_ping\` isteğidir.`,
           },
-          {
-            id: "m3e-components",
-            title: "Bileşen Standartları ve Kuralları",
-            description: "Hap butonlar, genişletilmiş rozetler ve masaüstü diyalog ferahlığı.",
-            content: `Arayüz bileşenleri oluşturulurken şu kurallara kesin olarak uyulmalıdır:
-
-### 1. Butonlar (Buttons)
-- Tüm butonlar hap biçimli (\`rounded-full\`) olmalıdır. Keskin 90 derece kutu butonlar yasaktır.
-- Minimum iç dolgu \`px-5 py-2.5\`, ikon ile metin arası boşluk en az \`gap-2.5\` olmalıdır.
-
-### 2. Rozetler ve Çipler (Chips)
-- Metinlerin sınır çizgisine yapışması yasaktır.
-- Minimum dolgu \`px-3.5 py-1 rounded-full text-xs font-semibold\` olmalıdır.
-
-### 3. Modallar ve Pop-up'lar
-- Masaüstü modalları asla dar \`max-w-lg\` (512px) konteynerlara sıkıştırılamaz; en az \`max-w-2xl\` (672px) veya \`max-w-3xl\` (768px) olmalıdır.
-- Liste kartlarında platform başlığı ve dosya boyutu üst satırda, tam dosya adı kırpılmadan alt satırda yer almalıdır.
-
-### 4. İkon Standardı
-- Tüm arayüzde yalnızca **Google Material Symbols Outlined** (\`<i>icon_name</i>\`) kullanılır. Karışık ikon kütüphaneleri kullanılamaz.`
-          }
-        ]
-      }
-    ]
+        ],
+      },
+    ],
   },
   en: {
     meta: {
-      title: "Developer Documentation",
+      title: "Documentation",
       subtitle:
-        "Hilal Browser architecture, patch & overlay system, local build steps, and source tree organization.",
-      searchPlaceholder: "Search docs (command, subsystem, file)...",
-      noResults: "No matching documentation topic found.",
-      backToHome: "Back to Home",
-      onThisPage: "On This Page",
+        "Technical reference for Hilal Browser's patch layer, build pipeline, package managers, and desktop and Android subsystems.",
+      searchPlaceholder: "Search docs (hil, manifest, boost, android...)",
+      noResults: "No matching heading or content found.",
+      clearSearch: "Clear search",
+      onThisPage: "On this page",
       copyCode: "Copy",
       copied: "Copied",
-      targetVersion: "Target: 0.3.0-alpha",
-      engineBase: "Base: Mozilla Firefox (Gecko)",
-      licenseBadge: "License: MPL 2.0",
+      viewSource: "Source doc in repo",
+      prevLabel: "Previous",
+      nextLabel: "Next",
+      groups: {
+        foundations: "Foundations",
+        build: "Build & Distribution",
+        systems: "Subsystems",
+      },
     },
     sections: [
       {
         id: "architecture",
-        title: "Architecture & Mental Model",
+        group: "foundations",
+        title: "Repository Architecture",
         shortTitle: "Architecture",
-        iconName: "Layers",
+        sourcePath: "AGENTS.md",
         description:
-          "How Hilal Browser operates as a declarative patch and overlay layer on top of Firefox.",
+          "Hilal is not a hard-fork of Firefox; it is a small, declarative patch and overlay repository on top of Firefox ESR.",
         subsections: [
           {
             id: "dual-tree-model",
-            title: "Dual-Tree Architecture",
-            description: "Separation between the source repository and the Firefox engine checkout.",
-            content: `Hilal Browser is **not** an independent browser engine, nor is it an unmaintained hard-fork. It is a declarative **patch and overlay layer** running directly on top of upstream Firefox Gecko.
+            title: "Two-Tree Layout",
+            content: `A workspace consists of two separate git trees:
 
-This architecture enables Hilal to inherit upstream security patches, web engine performance, and Gecko standards compliance directly, while maintaining independent interface design, privacy profiles, and container workflows.
-
-The repository is divided into two distinct trees:
-
-1. **\`hilal-browser/\` (Source of Truth):** This git repository. It contains only small, text-based declarative configurations (\`manifest.toml\`, \`upstream.lock\`), unified diff patches (\`changes/**/*.patch\`), direct overlay files (\`changes/**\`), and build scripts.
-2. **\`hilal-browser/engine/\` (Firefox Source Tree):** The full Firefox source checkout. It is **gitignored** from this repository and maintains its own git history pinned to the exact upstream commit specified in \`upstream.lock\`.
+1. **\`hilal-browser/\` (source of truth):** Small, text-only repository holding \`manifest.toml\`, \`upstream.lock\`, unified patches (\`changes/**/*.patch\`), direct overlay files (\`changes/**\`), build scripts, and the Android app (\`android/\`).
+2. **\`hilal-browser/engine/\` (Firefox ESR checkout):** Full \`mozilla-firefox/firefox\` source tree. **Gitignored** from this repository and pinned to the exact Firefox ESR commit recorded in \`upstream.lock\`.
 
 \`\`\`text
                     ./bin/hil apply
-hilal-browser/  ─────────────►  engine/         (build & run from here)
+hilal-browser/  ─────────────►  engine/         (edit, build, and test here)
    ▲                              │
    │           ./bin/hil refresh  │
    └──────────────────────────────┘
 \`\`\`
 
-> **Core Rule:** Source code edits are always performed directly inside \`engine/\`. Once tested and validated, changes are synced back to the patch repository using \`./bin/hil refresh\`.`
+> Always edit desktop browser code inside \`engine/\`, verify the build, commit in \`engine/\`, and run \`./bin/hil refresh\` to bring the resulting patch diffs back into \`changes/\`.`,
           },
           {
             id: "repo-structure",
-            title: "Repository Layout",
-            description: "Directory roles and organization.",
-            content: `Primary directories in the repository:
-
-\`\`\`text
+            title: "Directory Map",
+            content: `\`\`\`text
 hilal-browser/
-├── changes/          # Patches (*.patch) and overlays mirroring the Firefox source layout
-│   ├── browser/      # UI components, branding, localization, and shell scripts
-│   ├── xpcom/        # Low-level platform compatibility patches
-│   └── ipc/          # Inter-process communication fixes
-├── manifest.toml     # Declarative manifest specifying patch and overlay application order
-├── upstream.lock     # Pinned Firefox commit hash and upstream metadata
-├── hil/              # Rust-based custom patch manager CLI source
+├── changes/          # *.patch files and overlays mirroring the Firefox tree
+├── manifest.toml     # Exact application sequence for patches and overlays
+├── upstream.lock     # Pinned Firefox ESR version and commit hash
+├── hil/              # Rust source for the patch manager CLI
 ├── bin/hil           # Compiled hil binary
-├── scripts/          # Platform build and packaging scripts (macOS, Linux, Windows)
-├── docs/             # Technical specifications and build guidelines
-└── engine/           # (gitignored) Pinned Firefox checkout
-\`\`\``
+├── scripts/          # Build wrappers, packaging, and Marionette UI smoke tests
+├── android/          # Standalone Android browser built on GeckoView 153
+├── www/              # Website, /update endpoint, and Boost share service
+└── engine/           # (gitignored) Firefox ESR checkout
+\`\`\``,
           },
           {
             id: "patch-manager",
-            title: "Hil Patch Manager (`hil` CLI)",
-            description: "Custom Rust tool for deterministic patch orchestration.",
-            content: `To automate and verify patch workflows across the massive Firefox codebase, Hilal uses a standalone Rust utility: \`hil\`.
+            title: "The hil CLI",
+            content: `\`hil\` is a standalone Rust tool that manages the Firefox checkout and patch stack:
 
-It runs without heavy external dependencies and coordinates the core operations:
-
-| Command | Description |
+| Command | Purpose |
 | --- | --- |
-| \`./bin/hil setup\` | Clones Firefox into \`engine/\` and checks out the commit pinned in \`upstream.lock\`. |
-| \`./bin/hil apply\` | Stamps patches and overlays onto \`engine/\` in the exact sequence declared in \`manifest.toml\`. |
-| \`./bin/hil apply --force\` | Resets \`engine/\` to the base commit and reapplies all patches from scratch. |
-| \`./bin/hil refresh\` | Inspects commits in \`engine/\` against upstream-base and regenerates \`changes/*.patch\` files. |
-| \`./bin/hil verify\` | Verifies that the engine tree cleanly matches the expected upstream commit hash. |
-| \`./bin/hil status\` | Displays current patch application status and workspace state. |`
-          }
-        ]
+| \`./bin/hil setup\` | Fetches Firefox into \`engine/\` and checks out the commit in \`upstream.lock\`. |
+| \`./bin/hil apply\` | Applies every patch and syncs every overlay declared in \`manifest.toml\`. |
+| \`./bin/hil apply --force\` | Resets \`engine/\` to the upstream base commit and reapplies everything cleanly. |
+| \`./bin/hil refresh\` | Exports commits and overlay edits from \`engine/\` back into \`changes/\`. |
+| \`./bin/hil validate\` | Verifies that every entry in \`manifest.toml\` exists and is well-formed. |
+| \`./bin/hil status\` | Reports the locked commit, \`engine/\` HEAD, and modified files. |`,
+          },
+        ],
       },
       {
         id: "quickstart",
-        title: "Getting Started & Setup",
-        shortTitle: "Setup",
-        iconName: "Terminal",
-        description: "Environment prerequisites and initial build instructions.",
+        group: "foundations",
+        title: "Quickstart & Day-to-Day Workflow",
+        shortTitle: "Quickstart",
+        sourcePath: "docs/WORKFLOW.md",
+        description:
+          "Cloning the repository, preparing the Firefox ESR checkout, and iterating on browser chrome in seconds.",
         subsections: [
           {
-            id: "prerequisites",
-            title: "System Prerequisites",
-            description: "Required compilers and toolchains.",
-            content: `Compiling Hilal Browser requires standard Firefox build prerequisites plus a working Rust toolchain:
-
-1. **Rust & Cargo:** A modern stable Rust toolchain via \`rustup\` (required to build \`hil\` and Firefox's internal Rust crates).
-2. **Python 3:** Mozilla's \`mach\` build orchestration tool runs on Python 3.
-3. **Mozilla Bootstrap:** Run Mozilla's official bootstrap script for your platform:
-
-\`\`\`bash
-curl -L https://raw.githubusercontent.com/mozilla-firefox/firefox/refs/heads/main/python/mozboot/bin/bootstrap.py -O
-python3 bootstrap.py
-\`\`\`
-
-This installs Xcode Command Line Tools (on macOS) or standard build packages (on Linux/Windows), compiler toolchains, sysroots, and \`cbindgen\`.`
-          },
-          {
             id: "initial-build",
-            title: "First-Time Build Steps",
-            description: "From clone to a running browser instance.",
-            content: `Step-by-step setup procedure:
+            title: "First Build",
+            content: `Install the [Firefox build prerequisites](https://firefox-source-docs.mozilla.org/setup/index.html) for your OS along with a stable Rust toolchain (\`rustup\`).
 
 \`\`\`bash
-# 1. Clone the patch repository
 git clone https://github.com/VastSea0/hilal-browser.git
 cd hilal-browser
 
-# 2. Build the hil manager tool with cargo
+# Compile hil (or use the prebuilt bin/hil binary)
 cargo build --release --manifest-path hil/Cargo.toml
-mkdir -p bin
 cp hil/target/release/hil bin/hil
 
-# On Windows:
-# copy hil\\target\\release\\hil.exe bin\\hil.exe
+# Checkout Firefox ESR and apply Hilal's patches and overlays
+./bin/hil setup
+./bin/hil apply
 
-# 3. Fetch the engine and apply patches
-./bin/hil setup    # Clones Firefox into engine/ (requires ~2-3 GB download)
-./bin/hil apply    # Stamps patches and overlays onto engine/
-
-# 4. Run the build script for your platform (takes 15-45 mins on initial compile)
-scripts/build-macos.sh    # On macOS
-# scripts/build-linux.sh   # On Linux
-# .\\scripts\\build-windows.ps1 # On Windows PowerShell
-
-# 5. Launch the compiled binary
+# Build and launch (macOS example)
+scripts/build-macos.sh
 (cd engine && ./mach run)
-\`\`\``
-          }
-        ]
-      },
-      {
-        id: "workflow",
-        title: "Development Workflow",
-        shortTitle: "Workflow",
-        iconName: "GitBranch",
-        description: "Day-to-day hacking, incremental builds, and regenerating patches.",
-        subsections: [
-          {
-            id: "edit-cycle",
-            title: "Source Hacking Cycle",
-            description: "How to edit code and test inside the engine.",
-            content: `The cardinal rule of Hilal development: **Always edit source code inside \`engine/\`.**
-
-1. Make edits directly in the \`engine/\` tree (e.g. \`engine/browser/base/content/hilal/HilalShell.js\`).
-2. Run the appropriate incremental build target.
-3. Verify your changes with \`./mach run\`.
-4. Stage and commit your changes in the \`engine/\` git history.
-5. Return to the repository root and run \`./bin/hil refresh\`.
-6. Review the resulting patch diffs in \`changes/\` and commit them in \`hilal-browser/\`.
-
-\`\`\`bash
-# Quick front-end iteration:
-scripts/build-macos.sh faster
-(cd engine && ./mach run)
-\`\`\``
+\`\`\``,
           },
           {
             id: "fast-iteration",
-            title: "Fast Iteration Targets",
-            description: "Avoid full re-compiles with incremental build flags.",
-            content: `Firefox's build system provides granular incremental targets. You do not need to recompile C++ when changing JS or CSS:
+            title: "Incremental Builds & Refreshing Patches",
+            content: `Front-end work on the shell, sidebar, new tab page, or preferences does not require recompiling C++ or Rust:
 
-| Change Scope | Command | Duration |
+| Scope | Command | Typical Time |
 | --- | --- | --- |
-| **Front-End (JS, CSS, XHTML, FTL, .ini)** | \`scripts/build-macos.sh faster\` | ~2-5 seconds |
-| **C++ / Rust Binaries** | \`scripts/build-macos.sh binaries\` | ~30-90 seconds |
-| **Full / Mixed Build** | \`scripts/build-macos.sh\` | ~2-5 minutes |
+| Front-end (JS, CSS, XHTML, FTL) | \`scripts/build-macos.sh faster\` | 2–5 s |
+| C++ and Rust binaries | \`scripts/build-macos.sh binaries\` | 30–90 s |
+| Full build | \`scripts/build-macos.sh\` | 15–45 min (initial) |
 
-These map directly to \`./mach build faster\` and \`./mach build binaries\`.
-
-> **Tip:** Most UI features in Hilal (workspaces, sidebar, bang handling) are implemented in JavaScript and CSS, making iteration cycles via \`faster\` extremely responsive.`
-          },
-          {
-            id: "refreshing-patches",
-            title: "Regenerating Patches (`hil refresh`)",
-            description: "Syncing engine commits back to changes/*.patch files.",
-            content: `Once your changes are committed within \`engine/\`, run the following in the repository root:
+When your change works inside \`engine/\`, export it back to the main repository:
 
 \`\`\`bash
 ./bin/hil refresh
-\`\`\`
-
-This command:
-- Compares the \`engine/\` commit stack against the \`upstream-base\` ref.
-- Resolves mapping against \`manifest.toml\`.
-- Rewrites affected \`changes/**/*.patch\` files in clean unified diff format.
-- Automatically mirrors changes to overlay files (PNGs, FTL locales, JSON configurations).
-
-Inspect and commit the regenerated changes:
-
-\`\`\`bash
-git status
 git diff changes/
-git commit -am "feat(shell): update sidebar collapse behavior"
+git commit -am "Describe logical change"
 \`\`\`
 
-> **Note:** Never commit the \`engine/\` directory itself; it is strictly ignored by \`.gitignore\`.`
-          }
-        ]
+> Never commit the \`engine/\` directory. Keep one logical change per commit in \`hilal-browser/\` and inspect \`git diff\` after every \`hil refresh\`.`,
+          },
+        ],
       },
       {
         id: "patches",
-        title: "Patch & Overlay System",
-        shortTitle: "Patches & Overlays",
-        iconName: "FileCode",
-        description: "manifest.toml schema, overlay mechanisms, and conflict resolution.",
+        group: "foundations",
+        title: "Manifest & Conflict Resolution",
+        shortTitle: "Patches & Manifest",
+        sourcePath: "docs/UPSTREAM-SYNC.md",
+        description:
+          "How manifest.toml orders patches and overlays, how 3-way conflict resolution works, and how Firefox ESR bumps land.",
         subsections: [
           {
             id: "manifest-format",
-            title: "manifest.toml Declarations",
-            description: "Deterministic sequencing of overlays and patches.",
-            content: `\`manifest.toml\` dictates the exact order in which modifications are applied to Firefox:
+            title: "manifest.toml Entries",
+            content: `\`manifest.toml\` defines the exact sequence applied onto \`engine/\`:
 
 \`\`\`toml
 [browser]
@@ -884,383 +548,203 @@ version = "0.4.0-alpha.3"
 [branding]
 active_profile = "hilal-default"
 
-# 1. Overlay entry: Files are directly copied onto the target tree
+# Overlay: file or directory copied straight into engine/
 [[patches]]
 path   = "browser/branding/hilal"
 reason = "Hilal branding assets"
 
-# 2. Patch entry: Applied sequentially via git apply
+# Patch: unified diff applied with git apply
 [[patches]]
-path   = "browser/base/workspaces.patch"
-reason = "Hilal workspace layout and tabs integration"
-
-[[patches]]
-path   = "browser/base/content/hilal"
-reason = "Hilal custom welcome page assets and scripts"
+path   = "browser/base/hilal-chrome.patch"
+reason = "Hilal Material 3 shell integration"
 \`\`\`
 
-- **If \`path\` is a directory or raw file (overlay):** Contents from \`changes/<path>\` are copied directly to \`engine/<path>\`.
-- **If \`path\` ends with \`.patch\`:** Applied sequentially using git's patch engine.`
+Branding, icons, default preferences, and standalone Hilal modules are stored as **overlays** rather than patches so upstream Firefox changes rarely cause line-offset conflicts.`,
           },
           {
             id: "conflict-resolution",
-            title: "Conflict Resolution (3-Way Merge)",
-            description: "How to resolve patch application failures.",
-            content: `If an upstream update shifts line offsets or renames methods, \`./bin/hil apply\` will halt and report the failing patch.
+            title: "Resolving Patch Conflicts & ESR Bumps",
+            content: `\`.github/workflows/esr-watch.yml\` checks daily for new Firefox ESR point releases, tests the bump in CI, and opens an issue if a patch needs attention (current base: \`153.8.0esr\`). When a patch fails to apply:
 
-Resolution procedure:
-
-1. **Step 1: Force Reset:**
 \`\`\`bash
+# 1. Reset engine/ and retry cleanly
 ./bin/hil apply --force
-\`\`\`
 
-2. **Step 2: 3-Way Merge Resolution:**
-If line drift prevents clean application:
-\`\`\`bash
+# 2. If offsets shifted, apply with 3-way conflict markers
 cd engine
-git apply --3way ../changes/browser/base/workspaces.patch
-\`\`\`
+git apply --3way ../changes/browser/base/hilal-chrome.patch
 
-This inserts Git conflict markers (\`<<<<<<<\`, \`=======\`, \`>>>>>>>\`) into the affected files.
-- Resolve conflicts manually in your editor.
-- Verify with \`./mach build faster\`.
-- Commit or amend the fix in \`engine/\`:
-\`\`\`bash
-git commit -am "Resolve conflicts in workspaces.patch"
+# 3. Resolve conflicts, verify the build, commit in engine/, and refresh
+git commit -am "Resolve hilal-chrome conflict"
 cd ..
 ./bin/hil refresh
-\`\`\`
-
-3. **Step 3: Dropping Obsolete Patches:**
-If Mozilla has fixed the bug upstream or replaced the targeted subsystem:
-\`\`\`bash
-git rm changes/path/to/obsolete.patch
-$EDITOR manifest.toml   # Remove the corresponding [[patches]] entry
-git commit -m "Drop obsolete.patch: superseded by upstream"
-\`\`\``
-          }
-        ]
+\`\`\``,
+          },
+        ],
       },
       {
         id: "build",
-        title: "Platform Build Guides",
-        shortTitle: "Platform Builds",
-        iconName: "Cpu",
-        description: "macOS, Linux, and Windows compilation and code signing details.",
+        group: "build",
+        title: "Builds, CI & Packaging",
+        shortTitle: "Builds & Packaging",
+        sourcePath: "docs/PACKAGING.md",
+        description:
+          "Zero-cost Linux cross-compilation, signed MAR updates, Marionette UI smoke tests, and package manager manifests.",
         subsections: [
           {
-            id: "build-macos",
-            title: "macOS Compilation & Notarization",
-            description: "Building universal/ARM64 bundles, Gatekeeper notes, and Apple notarization.",
-            content: `macOS builds are handled via \`scripts/build-macos.sh\`.
+            id: "zero-cost-ci",
+            title: "Cross-Compilation & UI Smoke Suite",
+            content: `Hilal is built, tested, signed, and shipped at zero cost without paid servers or paid Apple/Microsoft certificates:
 
-\`\`\`bash
-# Build and run:
-scripts/build-macos.sh
-(cd engine && ./mach run)
-\`\`\`
-
-The compiled app bundle lives at:
-\`\`\`text
-engine/obj-aarch64-apple-darwin*/dist/Hilal Browser.app
-\`\`\`
-
-### Code Signing & Gatekeeper
-
-Local development builds are unsigned. Gatekeeper may flag the application on first launch from Finder; use **Right Click → Open** or launch via \`./mach run\`.
-
-Downloaded releases are not signed by Apple, so macOS may say the app is damaged. After moving it to Applications, run this once in Terminal:
+- **Cross-compilation:** Linux builds natively on GitHub-hosted runners; macOS and Windows are cross-compiled on Linux using Mozilla's public SDK and sysroot toolchains (\`scripts/ci/build.sh\`).
+- **Native OS smoke tests:** Every artifact is booted on its target OS (Linux under both X11 and Wayland, macOS, and Windows) and verified via Marionette in \`scripts/ci/ui-smoke.py\`.
+- **First launch on macOS:** Releases are ad-hoc signed. If macOS flags the app as quarantined after moving it to Applications, run once:
 
 \`\`\`bash
 xattr -dr com.apple.quarantine "/Applications/Hilal Browser.app"
-\`\`\`
-
-Public releases require signing with an Apple Developer ID Application certificate and notarization via \`notarytool\`:
-
-\`\`\`bash
-# Set credentials
-export CODESIGN_IDENTITY="Developer ID Application: Name (TEAMID)"
-export APPLE_ID="developer@example.com"
-export APPLE_APP_SPECIFIC_PASSWORD="xxxx-xxxx-xxxx-xxxx"
-export APPLE_TEAM_ID="TEAMID"
-
-# Package, sign, notarize, and staple
-scripts/build-macos.sh package
-scripts/sign-macos.sh
-\`\`\``
+\`\`\``,
           },
           {
-            id: "build-linux",
-            title: "Linux & Flatpak Builds",
-            description: "Native binaries and Flatpak containerized packaging.",
-            content: `Compiling on Linux requires GTK 3, DBus, PulseAudio/ALSA, and Clang development headers.
+            id: "package-managers",
+            title: "Package Managers & Updater",
+            content: `On every tagged desktop release, \`scripts/generate-packaging.mjs\` updates all package manifests from \`SHA256SUMS\` and \`packaging-test.yml\` install-tests each one on its target OS:
+
+| Channel | Manifest | Install |
+| --- | --- | --- |
+| Scoop (Windows) | \`bucket/hilal-browser.json\` | \`scoop bucket add hilal https://github.com/VastSea0/hilal-browser && scoop install hilal/hilal-browser\` |
+| Homebrew (macOS) | \`Casks/hilal-browser.rb\` | \`brew tap vastsea0/hilal https://github.com/VastSea0/hilal-browser && brew install --cask vastsea0/hilal/hilal-browser\` |
+| Flathub (Linux) | \`io.github.VastSea0.hilal-browser.yml\` | Built on \`org.mozilla.firefox.BaseApp\` |
+| AUR (Arch Linux) | \`packaging/aur/hilal-browser-bin/\` | \`PKGBUILD\` and \`.SRCINFO\` generated per release |
+| winget (Windows) | \`packaging/winget/manifests/\` | \`VastSea0.Hilal\` manifest directory |
+
+Direct downloads verify updates with Hilal's own MAR keys through \`www/api/update.ts\` (\`docs/UPDATES.md\`). Package-manager builds disable the internal updater so the package manager stays in charge.`,
+          },
+          {
+            id: "local-platform-builds",
+            title: "Local Platform Scripts",
+            content: `To compile locally on your own machine:
 
 \`\`\`bash
-# Native binary build:
+# macOS (Apple Silicon)
+scripts/build-macos.sh
+
+# Linux (requires GTK 3, DBus, PulseAudio/ALSA, and Clang headers)
 scripts/build-linux.sh
 
-# Flatpak package:
-# Builds against org.mozilla.firefox.BaseApp runtime
-flatpak-builder --force-clean flatpak-build flatpak/org.hilal.HilalBrowser.yaml
-\`\`\`
-
-The Flatpak manifest is pre-configured with Wayland/X11 socket permissions, pulseaudio forwarding, and sandbox boundaries.`
-          },
-          {
-            id: "build-windows",
-            title: "Windows Build Process",
-            description: "PowerShell build script using MozillaBuild 4.0.",
-            content: `Windows build requirements:
-
-1. Install **MozillaBuild 4.0+** to \`C:\\mozilla-build\\\`.
-2. Install Visual Studio 2022 C++ build tools and the Windows 10/11 SDK.
-3. Launch \`start-shell.bat\` from MozillaBuild and run:
-
-\`\`\`powershell
+# Windows (inside MozillaBuild 4.0+ with VS 2022 C++ tools)
 .\\scripts\\build-windows.ps1
-\`\`\`
-
-The executable is compiled to \`engine\\obj-x86_64-pc-windows-msvc\\dist\\bin\\hilal.exe\`.`
-          }
-        ]
+\`\`\``,
+          },
+        ],
       },
       {
         id: "subsystems",
-        title: "Core Subsystems",
-        shortTitle: "Subsystems",
-        iconName: "Boxes",
-        description: "UI shell, isolated containers, and search bangs.",
+        group: "systems",
+        title: "Desktop Subsystems",
+        shortTitle: "Desktop Subsystems",
+        sourcePath: "docs/BOOSTS.md",
+        description:
+          "Material 3 Expressive browser chrome, container-isolated workspaces, Hilal Boosts, and address bar bangs.",
         subsections: [
           {
             id: "hilal-shell",
-            title: "HilalShell (UI & Chrome Architecture)",
-            description: "Material 3 Expressive top bar, address bar, and sidebar.",
-            content: `Hilal's user interface is added to the Firefox chrome from \`changes/browser/base/content/hilal/\`:
+            title: "HilalShell & Theme Bridge",
+            content: `Hilal's chrome lives under \`changes/browser/base/content/hilal/\` and \`changes/browser/themes/shared/\`:
 
-- **\`HilalShell.js\` & \`HilalShell.css\`:** Build the Material 3 Expressive shell: the top bar, the address bar, and either the vertical sidebar tabs or the horizontal tab strip. They also handle the accent color, light and dark themes, the private window marker, and hiding the shell during fullscreen video.
-- **\`HilalKeyboardShortcuts.js\`:** Editable keyboard shortcuts for Hilal actions and Firefox commands.`
+- **\`HilalShell.js\` / \`HilalShell.css\`:** Implements the top bar, address bar, switchable vertical sidebar or horizontal tab strip, custom app menu, and color panel.
+- **Material 3 Expressive bridge (\`hilal-m3-firefox.css\`):** Propagates the brand seed (\`#0b57d0\` light / \`#a8c7fa\` dark), per-workspace accent, or active website theme color across panels, doorhangers, the Library window, and \`about:\` pages.
+- **\`HilalKeyboardShortcuts.js\`:** User-editable bindings for both Hilal actions and native Firefox commands.`,
           },
           {
             id: "hilal-workspaces",
-            title: "HilalWorkspaces (Isolated Containers)",
-            description: "Container-backed workspaces with independent cookie and session contexts.",
-            content: `Workspaces in Hilal are not just visual groupings; they leverage Firefox's native \`ContextualIdentityService\` (Containers):
+            title: "Isolated Workspaces (HilalWorkspaces)",
+            content: `Workspaces map directly onto Firefox's \`ContextualIdentityService\` containers rather than acting as visual tab groups:
 
-- Each workspace is assigned a distinct \`userContextId\`.
-- Cookies, localStorage, IndexedDB, and active session tokens are strictly partitioned between workspaces.
-- Pinned tabs can optionally be shared across all workspaces.
-- Tab drag-and-drop between workspaces is integrated directly via patches to \`tabbrowser.js\`.`
+- Each workspace owns a dedicated \`userContextId\`, partitioning cookies, \`localStorage\`, \`IndexedDB\`, and active logins.
+- Pinned tabs can optionally be shared across workspaces.
+- Session restore preserves each tab's workspace membership across restarts.`,
           },
           {
-            id: "hilal-bangs",
-            title: "HilalBangs (Address Bar Search Shortcuts)",
-            description: "Fast search engine dispatch directly in the urlbar.",
-            content: `Search shortcuts implemented in \`changes/browser/modules/HilalBangs.sys.mjs\` and \`changes/browser/components/urlbar/bangs.patch\`:
-
-- \`!w <query>\`: Search Wikipedia directly
-- \`!gh <query>\`: Search GitHub repositories
-- \`!yt <query>\`: Search YouTube videos
-- \`!ddg <query>\`: Search DuckDuckGo
-
-Users can configure custom bangs and modify default mappings via Hilal Preferences.`
-          }
-        ]
+            id: "hilal-boosts-and-bangs",
+            title: "Hilal Boosts & !bang Shortcuts",
+            content: `- **Hilal Boosts (\`changes/browser/components/hilal/boosts/\`):** Per-site recoloring without inverting images, forced dark mode, typography controls, an interactive element **Zap** tool, **Focus** mode, custom CSS, and shareable links. Automatic Boosts can also theme unboosted light sites to match the browser.
+- **HilalBangs (\`HilalBangs.sys.mjs\`):** Built-in (\`!w\`, \`!gh\`, \`!yt\`, \`!ddg\`) and custom address-bar shortcuts that dispatch queries straight to a site's search endpoint.`,
+          },
+        ],
       },
       {
         id: "mobile",
-        title: "Hilal Android & Mobile Architecture",
-        shortTitle: "Mobile",
-        iconName: "Smartphone",
-        description: "The Android app built on GeckoView with a Material 3 Expressive interface.",
+        group: "systems",
+        title: "Hilal for Android",
+        shortTitle: "Android",
+        sourcePath: "docs/MOBILE.md",
+        description:
+          "Architecture and release pipeline of the standalone GeckoView 153 and Jetpack Compose Android browser.",
         subsections: [
           {
             id: "mobile-overview",
-            title: "Android Architecture & Module Layout",
-            description: "Package layout, SDK levels, and engine.",
-            content: `Hilal for Android is a separate app built on Mozilla GeckoView, with a Jetpack Compose interface on Material 3 Expressive. It does not use the desktop patches; its code lives in \\\`android/\\\`.
+            title: "Module Layout & Engine",
+            content: `Hilal for Android does not share desktop patches; it is a standalone Kotlin and Jetpack Compose app in \`android/\`:
 
-- Package: \\\`com.vastsea.hilal\\\`
-- Min SDK 26, target SDK 36, compile SDK 37
-- Engine: \\\`org.mozilla.geckoview:geckoview-omni\\\` 135
+- **Package & SDK:** \`com.vastsea.hilal\` • \`minSdk 26\`, \`targetSdk 36\`, \`compileSdk 37\`
+- **Engine:** \`geckoview-omni-arm64-v8a:153\` (16 KB page-size aligned)
 
 \`\`\`text
 android/app/src/main/java/com/vastsea/hilal/
-├── HilalApplication.kt     # Single GeckoRuntime, database, stores
-├── MainActivity.kt         # Intents, immersive mode, permissions bridge
-├── gecko/GeckoProvider.kt  # Tracking protection, cookie isolation
-├── browser/                # Tabs, Gecko delegates, session persistence
-├── data/                   # Room: history, bookmarks, downloads; settings
-├── search/                 # Search engines, bangs, suggestions
-├── downloads/              # Saves downloads to MediaStore
-├── addons/                 # Bundled uBlock Origin, add-on install prompts
-├── telemetry/              # Opt-out daily usage ping
-└── ui/                     # Compose screens: browser, library, settings
-\`\`\`
-
-The full developer guide is \\\`docs/MOBILE.md\\\` in the repository.`
+├── HilalApplication.kt     # Single GeckoRuntime, Room database, and repositories
+├── MainActivity.kt         # External http/https intent filter, immersive mode, permissions queue
+├── gecko/GeckoProvider.kt  # Balanced / Strict / Maximum ETP & fingerprinting profiles
+├── browser/                # Tab store, per-tab desktop mode, session persistence
+├── addons/                 # Bundled uBlock Origin and WebExtension action popups
+├── live/                   # Signed OTA bundle applier and per-site Boost/Zapper bridge
+├── security/DeviceAuth.kt  # Biometric / device-credential lock for Private Tabs
+└── ui/                     # Gesture address bar, Liquid Glass chrome, Site Info, Settings
+\`\`\``,
           },
           {
-            id: "mobile-gestures",
-            title: "Address Bar Gestures",
-            description: "The bottom address bar and its gesture model.",
-            content: `The address bar sits at the bottom and floats over the page. It hides while you read and returns when you scroll up. All gestures live in \\\`ui/browser/BarGestures.kt\\\`:
-
-| Gesture | Result |
-| --- | --- |
-| Tap | Address editor; suggestions stack upward |
-| Swipe left / right | Next / previous tab |
-| Swipe up | Tab overview |
-| Long press | Paste and go, copy, share, edit |
-
-Vibration only fires when a swipe is far enough to act, and it can be turned off in settings.`
-          },
-          {
-            id: "mobile-build",
-            title: "Building from Source & Releases",
-            description: "Gradle commands and android-v tags.",
-            content: `You need JDK 17 and the Android SDK:
+            id: "mobile-gestures-and-build",
+            title: "Gestures, Building & Releases",
+            content: `The bottom address bar (\`ui/browser/BarGestures.kt\`) is built around one-handed gestures: tap to search with upward-stacking suggestions, swipe horizontally to switch tabs, pull up for the tab overview, and long-press for quick actions. Pages also support APZ-aware pull-to-refresh.
 
 \`\`\`bash
 cd android
-./gradlew assembleDebug
+./gradlew testDebugUnitTest assembleDebug
 ./gradlew installDebug
 \`\`\`
 
-Pushing an \\\`android-vX.Y.Z\\\` tag runs the \\\`android-release.yml\\\` workflow, which builds a signed APK and AAB and attaches the APK to a GitHub release. The signing key comes from repository secrets and is never committed.`
+Pushing an \`android-vX.Y.Z\` tag triggers \`.github/workflows/android-release.yml\`, which derives \`versionCode = MAJOR * 10000 + MINOR * 100 + PATCH\`, builds the signed APK and Google Play AAB, and refreshes the \`android-ota\` release metadata.`,
           },
-          {
-            id: "mobile-privacy",
-            title: "Privacy & Telemetry",
-            description: "What stays on the device and the anonymous daily ping.",
-            content: `- History, bookmarks, tabs, and downloads stay on the device. Private tabs are never written to history or the saved session.
-- Search suggestions send what you type to the selected search engine. They can be turned off and are never requested from private tabs.
-- The only data Hilal itself sends is an opt-out anonymous ping: a \\\`first_run\\\` event, then at most one \\\`daily_ping\\\` per day. It contains a random installation ID, the app version, Android API level, CPU architecture, language, search engine, theme, whether uBlock Origin is on, and a tab count range. Turn it off in Settings > Privacy.`
-          }
-        ]
-      },
-      {
-        id: "upstream",
-        title: "Upstream Synchronization",
-        shortTitle: "Upstream Sync",
-        iconName: "RefreshCw",
-        description: "Tracking Mozilla releases and advancing the pinned commit hash.",
-        subsections: [
-          {
-            id: "rolling-forward",
-            title: "Rolling Firefox Forward",
-            description: "Moving the Firefox ESR base to the next point release.",
-            content: `Desktop Hilal is based on Firefox ESR. The base moves to the next ESR point release, never to Nightly or Release.
-
-1. Update \\\`firefox_version\\\` and \\\`commit\\\` in \\\`upstream.lock\\\` to the new ESR release tag:
-\`\`\`toml
-firefox_version = "153.6.0esr"
-commit          = "<new-commit>"
-\`\`\`
-
-2. Fetch the new commit and apply the patches:
-\`\`\`bash
-./bin/hil setup
-./bin/hil apply --force
-\`\`\`
-
-3. Fix any patch that fails to apply as described in \\\`docs/UPSTREAM-SYNC.md\\\`, then do a full build and test:
-\`\`\`bash
-scripts/build-macos.sh
-(cd engine && ./mach run)
-\`\`\``
-          }
-        ]
+        ],
       },
       {
         id: "privacy",
-        title: "Privacy Architecture & Levels",
+        group: "systems",
+        title: "Privacy Profiles & Scope",
         shortTitle: "Privacy",
-        iconName: "Shield",
-        description: "Hardening profiles, LibreWolf alignment, and technical tradeoffs.",
+        sourcePath: "docs/PRIVACY_LEVELS.md",
+        description:
+          "What Balanced, Strict, and Maximum hardening profiles configure locally — and what they explicitly do not claim.",
         subsections: [
           {
             id: "privacy-levels",
-            title: "Hardening Profiles",
-            description: "Detailed breakdown of Balanced, Strict, and Maximum levels.",
-            content: `Hilal privacy levels are local **hardening profiles**, not anonymity promises.
+            title: "Hardening Matrix",
+            content: `Hilal's privacy levels are local browser **hardening presets**, not network anonymity tools. They do not hide your IP address or replace Tor or a VPN.
 
-### What Hilal Does Not Claim:
-- Hilal does not hide your public IP address (it does not replace a VPN or Tor Browser).
-- Hilal does not make every website anonymous.
-- Hilal does not guarantee site functionality at stricter levels.
-
-### Profile Comparison Matrix
-
-| Feature / Setting | Balanced (Default) | Strict | Maximum Local |
+| Capability | Balanced (Default) | Strict | Maximum |
 | --- | --- | --- | --- |
-| **uBlock Origin** | Bundled & Enabled | Bundled & Enabled | Bundled & Enabled |
-| **Telemetry & Analytics** | Completely Disabled | Completely Disabled | Completely Disabled |
-| **Resist Fingerprinting (RFP)** | Enabled | Enabled | Enabled |
-| **HTTPS-Only Mode** | Enabled | Enabled | Enabled |
-| **WebGL** | Disabled for fingerprint defense | Disabled | Disabled |
-| **WebRTC** | Enabled (Local host ICE masked) | **Completely Disabled** | **Completely Disabled** |
-| **First Party Isolation (FPI)** | Disabled | **Enabled** | **Enabled** |
-| **JavaScript** | Enabled | Enabled | **Disabled** |
-| **Camera / Mic / Location** | Prompt per site | Prompt per site | **Blocked by default** |
-| **Clear on Shutdown** | Cookies & Cache | Cookies & Cache | **All History & Downloads** |
+| uBlock Origin | Bundled & active | Bundled & active | Bundled & active |
+| Desktop telemetry | Disabled | Disabled | Disabled |
+| Fingerprinting resistance (RFP) | Enabled | Enabled | Enabled |
+| HTTPS-Only mode | Enabled | Enabled | Enabled |
+| WebRTC | Local IP masked | Disabled | Disabled |
+| First-Party Isolation | Off | Enabled | Enabled |
+| JavaScript | Enabled | Enabled | Disabled |
+| Clear on shutdown | Cookies & cache | Cookies & cache | All history & downloads |
 
-> **Technical Note:** \`Maximum Local\` disables JavaScript entirely. Modern single-page applications and authenticated dashboards will break. This profile is intended for zero-script document reading in high-risk environments.`
-          }
-        ]
-      },
-      {
-        id: "design-system",
-        title: "Material 3 Expressive Design System",
-        shortTitle: "Design System",
-        iconName: "Palette",
-        description: "Official M3E token specifications, component standards, and implementation rules across Hilal Browser.",
-        subsections: [
-          {
-            id: "m3e-foundations",
-            title: "Design Philosophy & Token Architecture",
-            description: "Brand anchor color, solid surfaces, and shape scale.",
-            content: `The Hilal Browser user interface (website, \`about:\` pages, workspace shells, and browser chrome) strictly follows Google's **Material 3 Expressive (M3E)** design system.
-
-### Core Architectural Principles
-1. **Brand Anchor:** Official seed color is **Google / Hilal Blue (\`#0b57d0\`)**, with dark mode primary derived as \`#a8c7fa\`.
-2. **Solid Surfaces Only:** No glassmorphism or \`backdrop-blur\` on navbars or menus. Surfaces are opaque and tonal.
-3. **Breathing Room:** Elements, chips, and buttons must never be squeezed. Adequate padding and space are strictly enforced.
-
-### Surface & Color Tokens
-
-| Token | Light Mode | Dark Mode | Usage |
-| --- | --- | --- | --- |
-| \`--primary\` | \`#0b57d0\` | \`#a8c7fa\` | Primary filled buttons, active tab indicators, accents |
-| \`--primary-container\` | \`#d3e3fd\` | \`#0842a0\` | Tonal pill buttons, active menu backgrounds, badges |
-| \`--surface\` | \`#f8f9ff\` | \`#111318\` | Default page background |
-| \`--surface-container-lowest\` | \`#ffffff\` | \`#0c0e12\` | Input fields, prominent card surfaces |
-| \`--surface-container\` | \`#eceef5\` | \`#1e2025\` | Modals, fixed top navigation bar |
-| \`--outline-variant\` | \`#c3c7cf\` | \`#43474e\` | Subtle borders and structural dividers |`
+> **Maximum** disables JavaScript completely and breaks most stateful web apps; it is meant for read-only browsing in untrusted environments. On Android, the only telemetry is an opt-out anonymous \`daily_ping\` toggleable under Settings > Privacy.`,
           },
-          {
-            id: "m3e-components",
-            title: "Component Anatomy & Rules",
-            description: "Pill buttons, generous chip padding, and spacious desktop dialogs.",
-            content: `All UI implementations must adhere to the following rules:
-
-### 1. Buttons
-- Buttons must be pill-shaped (\`rounded-full\`). Sharp 90-degree box buttons are forbidden.
-- Minimum padding is \`px-5 py-2.5\`, with icon-label spacing of at least \`gap-2.5\`.
-
-### 2. Chips & Badges
-- Text must never touch the border outline.
-- Explicit minimum padding is \`px-3.5 py-1 rounded-full text-xs font-semibold\`.
-
-### 3. Modals & Dialogs
-- Desktop modals must never be squeezed into \`max-w-lg\` (512px); use at least \`max-w-2xl\` (672px) or \`max-w-3xl\` (768px).
-- Artifact rows must display platform and size badges on the top line, with the full unclipped filename below.
-
-### 4. Google Material Symbols Only
-- Use ONLY Google Material Symbols Outlined (\`<i>icon_name</i>\`). Mixed icon libraries are forbidden.`
-          }
-        ]
-      }
-    ]
-  }
+        ],
+      },
+    ],
+  },
 };
