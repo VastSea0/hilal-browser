@@ -334,29 +334,88 @@ export function isAndroidRelease(release: GithubRelease): boolean {
   return /^(android|mobile)-/.test(release.tag_name) || hasApk(release);
 }
 
+/** Rolling CI pre-release built from main; only shown when a tester explicitly opts in. */
+export function isNightlyRelease(release: GithubRelease): boolean {
+  return release.tag_name.trim().toLowerCase() === "nightly";
+}
+
 /**
- * The release to offer on this device: the newest stable APK release on Android, the newest
- * desktop release everywhere else.
+ * The release to offer by default on this device: the newest stable APK release on Android,
+ * and the newest stable (non-prerelease, non-nightly) desktop release everywhere else.
+ * Nightly builds are never returned here so everyday users always get a vetted release.
  */
 export function pickReleaseFor(releases: GithubRelease[], os: DetectionOS): GithubRelease | null {
-  const published = releases.filter(release => !release.draft);
+  const published = releases.filter(release => !release.draft && !isNightlyRelease(release));
   if (os === "android") {
     return (
       published.find(release => !release.prerelease && hasApk(release)) ||
       published.find(hasApk) ||
-      published[0] ||
       null
     );
   }
   const desktop = published.filter(release => !isAndroidRelease(release));
+  const stableDesktop = desktop.filter(release => !release.prerelease);
+  const pool = stableDesktop.length > 0 ? stableDesktop : desktop;
   // The newest desktop release with a file for this system; builds do not
   // always cover every platform.
   return (
-    desktop.find(release => getRecommendedAsset(release.assets, os) !== null) ||
-    desktop[0] ||
-    published[0] ||
+    pool.find(release => getRecommendedAsset(release.assets, os) !== null) ||
+    pool[0] ||
     null
   );
+}
+
+/** Returns the rolling nightly pre-release when available, for explicit tester opt-in. */
+export function pickNightlyRelease(releases: GithubRelease[]): GithubRelease | null {
+  return (
+    releases.find(
+      release =>
+        !release.draft &&
+        isNightlyRelease(release) &&
+        (release.assets || []).some(isBrowserDownload)
+    ) || null
+  );
+}
+
+/** Orders installable assets so the visitor's platform and standard installer come first. */
+export function sortAssetsForPlatform(
+  assets: GithubAsset[],
+  preferred: DetectionOS | DownloadPlatform | null | undefined
+): GithubAsset[] {
+  const target =
+    preferred === "macos" || preferred === "windows" || preferred === "linux" || preferred === "android"
+      ? preferred
+      : null;
+
+  const assetRank = (asset: GithubAsset): number => {
+    const platform = getAssetPlatform(asset.name);
+    const n = asset.name.toLowerCase();
+    const platformOrder =
+      platform === target
+        ? 0
+        : platform === "windows"
+          ? 10
+          : platform === "macos"
+            ? 20
+            : platform === "linux"
+              ? 30
+              : platform === "android"
+                ? 40
+                : 50;
+
+    // Within a platform, put primary installers ahead of portable/archive variants.
+    let formatOrder = 5;
+    if (n.endsWith(".dmg") || n.endsWith(".apk")) formatOrder = 0;
+    else if (n.endsWith(".exe")) formatOrder = 0;
+    else if (n.endsWith(".deb")) formatOrder = 0;
+    else if (n.endsWith(".appimage")) formatOrder = 1;
+    else if (n.endsWith(".tar.xz") || n.endsWith(".tar.gz")) formatOrder = 2;
+    else if (n.endsWith(".zip")) formatOrder = 3;
+
+    return platformOrder + formatOrder;
+  };
+
+  return [...assets].sort((a, b) => assetRank(a) - assetRank(b));
 }
 
 export type DownloadPlatform = "macos" | "windows" | "linux" | "android";

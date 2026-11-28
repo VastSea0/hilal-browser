@@ -17,6 +17,7 @@ import {
   FALLBACK_RELEASE_EN,
   detectOS,
   getRecommendedAsset,
+  pickNightlyRelease,
   pickReleaseFor,
   formatBytes,
   computeDownloadStats,
@@ -112,7 +113,18 @@ export default function App() {
   const [isDownloadOpen, setIsDownloadOpen] = useState<boolean>(
     () => typeof window !== "undefined" && window.location.pathname === "/download"
   );
+  const [selectedPlatform, setSelectedPlatform] = useState<DownloadPlatform | null>(null);
+  const initialModalChannel: "stable" | "nightly" =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("channel") === "nightly"
+      ? "nightly"
+      : "stable";
   const [detectedOS, setDetectedOS] = useState<string>("other");
+
+  const openDownloadModal = (platform: DownloadPlatform | null = null) => {
+    setSelectedPlatform(platform);
+    setIsDownloadOpen(true);
+  };
   const [activeTab, setActiveTab] = useState<number>(0);
   const [androidTab, setAndroidTab] = useState<number>(0);
   const [copiedClone, setCopiedClone] = useState<boolean>(false);
@@ -271,6 +283,22 @@ export default function App() {
       el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
+
+  const desktopStableRelease = useMemo(
+    () =>
+      pickReleaseFor(
+        releases,
+        detectedOS === "macos" || detectedOS === "windows" || detectedOS === "linux"
+          ? detectedOS
+          : "other"
+      ),
+    [releases, detectedOS]
+  );
+  const androidStableRelease = useMemo(
+    () => pickReleaseFor(releases, "android"),
+    [releases]
+  );
+  const nightlyRelease = useMemo(() => pickNightlyRelease(releases), [releases]);
 
   const activeRelease =
     pickReleaseFor(releases, detectedOS as any) || (lang === "en" ? FALLBACK_RELEASE_EN : FALLBACK_RELEASE_TR);
@@ -749,7 +777,7 @@ export default function App() {
             <motion.button
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-              onClick={() => setIsDownloadOpen(true)}
+              onClick={() => openDownloadModal()}
               className="h-9 px-4 rounded-full bg-[var(--primary)] text-[var(--on-primary)] font-semibold text-xs transition-all shadow-sm hover:shadow flex items-center gap-1.5 cursor-pointer ml-1 border-0"
             >
               <i className="text-base">download</i>
@@ -765,7 +793,7 @@ export default function App() {
           <DocsPage
             lang={lang}
             onBack={() => navigateTo("home")}
-            onOpenDownload={() => setIsDownloadOpen(true)}
+            onOpenDownload={() => openDownloadModal()}
           />
         </Suspense>
       ) : currentView === "changelog" ? (
@@ -773,7 +801,7 @@ export default function App() {
           <ChangelogPage
             lang={lang}
             onBack={() => navigateTo("home")}
-            onOpenDownload={() => setIsDownloadOpen(true)}
+            onOpenDownload={() => openDownloadModal()}
           />
         </Suspense>
       ) : sharedBoostId ? (
@@ -833,7 +861,7 @@ export default function App() {
                   <motion.button
                     whileHover={{ scale: 1.04 }}
                     whileTap={{ scale: 0.96 }}
-                    onClick={() => setIsDownloadOpen(true)}
+                    onClick={() => openDownloadModal()}
                     className="h-14 px-8 rounded-full bg-[var(--primary)] text-[var(--on-primary)] font-bold text-sm sm:text-base flex items-center gap-3 shadow-xl hover:shadow-2xl transition-all cursor-pointer border-0"
                   >
                     <i className="text-xl">
@@ -1170,7 +1198,7 @@ export default function App() {
             )}
 
             {/* Platform cards */}
-            <div className="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {activeT.downloadSection.platforms.map((p, idx) => {
                 const platformKey = p.name.toLowerCase() as DownloadPlatform;
                 const platformCount = downloadStats.platforms[platformKey] || 0;
@@ -1179,7 +1207,7 @@ export default function App() {
                   key={idx}
                   whileHover={{ y: -6, scale: 1.02 }}
                   transition={springTransition}
-                  onClick={() => setIsDownloadOpen(true)}
+                  onClick={() => openDownloadModal(platformKey)}
                   className="p-7 rounded-[32px] bg-m3-container-low hover:bg-m3-container border border-[var(--outline-variant)]/20 transition-all text-left flex flex-col justify-between cursor-pointer group shadow-lg"
                 >
                   <div>
@@ -1301,7 +1329,11 @@ export default function App() {
       <DownloadModal
         isOpen={isDownloadOpen}
         onClose={() => setIsDownloadOpen(false)}
-        release={activeRelease}
+        release={desktopStableRelease || activeRelease}
+        androidRelease={androidStableRelease}
+        nightlyRelease={nightlyRelease}
+        preferredPlatform={selectedPlatform || (detectedOS as any)}
+        initialChannel={initialModalChannel}
         lang={lang}
         onDownloadStart={handleDownloadStart}
       />
