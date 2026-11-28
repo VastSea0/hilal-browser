@@ -1277,7 +1277,11 @@ def main():
               button.dispatchEvent(event);
             """, [event])
             check(f"extensions button opens the panel on {event}",
-                  wait_for(m, "return gUnifiedExtensions.panel.state == 'open'", 10))
+                  wait_for(m, """
+                      const panel = gUnifiedExtensions.panel;
+                      const ublock = panel.querySelector("#ublock0_raymondhill_net-browser-action");
+                      return panel.state == "open" && ublock?.getBoundingClientRect().width > 0;
+                  """, 10))
             if event == "mousedown":
                 m.screenshot(out / "07-extensions.png")
             m.script("gUnifiedExtensions.panel.hidePopup()")

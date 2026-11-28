@@ -935,7 +935,19 @@
           return;
         }
         event.preventDefault();
-        // Hilal keeps the panel accessible even when every extension is pinned.
+        const panel = gUnifiedExtensions.panel;
+        if (panel.state == "closed") {
+          // Show the same action and pin controls Firefox provides when a
+          // toolbar overflows, including when every extension is pinned.
+          gUnifiedExtensions.onToolbarVisibilityChange("nav-bar", false);
+          const restore = event => {
+            if (event.target != panel) return;
+            panel.removeEventListener("popuphidden", restore);
+            gUnifiedExtensions.onToolbarVisibilityChange("nav-bar", true);
+            this.syncExtensions();
+          };
+          panel.addEventListener("popuphidden", restore);
+        }
         gUnifiedExtensions.togglePanel();
       };
       extSlot.addEventListener("mousedown", toggleExtensions);
@@ -3010,6 +3022,7 @@
                 CustomizableUI.getWidget(id)?.forWindow(window)?.node;
               if (
                 node &&
+                !node.hasAttribute("artificallyOverflowed") &&
                 node.localName !== "toolbarspring" &&
                 node.localName !== "toolbarseparator" &&
                 node.parentNode !== extSlot
