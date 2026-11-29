@@ -385,8 +385,10 @@ export class HilalBoostsChild extends JSWindowActorChild {
     switch (message.name) {
       case "HilalBoost:BoostDataUpdated": {
         const { unloadStyles = false } = message.data || {};
-        this.#applyBoostForPageIfAvailable(unloadStyles);
-        this.#shareAccentWithHilalSite();
+        this.#applyBoostForPageIfAvailable(unloadStyles).catch(
+          HilalBoostsChild.#reportError
+        );
+        this.#shareAccentWithHilalSite().catch(HilalBoostsChild.#reportError);
         if (this.#currentState === HilalBoostsChild.STATES.ZAP) {
           this.#overlay?.updateZapList();
         }
@@ -403,11 +405,13 @@ export class HilalBoostsChild extends JSWindowActorChild {
         }
         break;
       case "HilalBoost:ToggleZapMode":
-        this.#toggleZapMode(message.data?.mode === "focus" ? "focus" : "zap");
+        this.#toggleZapMode(
+          message.data?.mode === "focus" ? "focus" : "zap"
+        ).catch(HilalBoostsChild.#reportError);
         break;
       case "HilalBoost:TogglePickerMode":
         if (this.#currentState === HilalBoostsChild.STATES.NONE) {
-          this.#startPickingOverlay();
+          this.#startPickingOverlay().catch(HilalBoostsChild.#reportError);
         } else if (this.#currentState === HilalBoostsChild.STATES.PICKER) {
           this.disablePickerMode();
         }
