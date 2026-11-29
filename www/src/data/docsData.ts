@@ -187,7 +187,7 @@ git commit -am "Describe logical change"
 [browser]
 name = "Hilal Browser"
 codename = "hilal"
-version = "0.4.0-alpha.3"
+version = "0.4.0-alpha.4"
 
 [branding]
 active_profile = "hilal-default"
@@ -543,7 +543,7 @@ git commit -am "Describe logical change"
 [browser]
 name = "Hilal Browser"
 codename = "hilal"
-version = "0.4.0-alpha.3"
+version = "0.4.0-alpha.4"
 
 [branding]
 active_profile = "hilal-default"
