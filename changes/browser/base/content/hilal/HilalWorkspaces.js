@@ -2,7 +2,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-/* global Ci, ContextualIdentityService, gBrowser, SessionStore */
+/* global Ci, ContextualIdentityService, gBrowser, PrivateBrowsingUtils,
+   SessionStore */
 
 (function () {
   "use strict";
@@ -22,6 +23,8 @@
   const DEFAULT_COLOR = "purple";
   const CONTAINER_NAME_PREFIX = "Hilal Workspace";
   const MAX_NAME_LENGTH = 64;
+  // Arc users can have hundreds of pinned tabs; the rest stay as bookmarks.
+  const ARC_IMPORT_TAB_LIMIT = 300;
 
   const EMOJIS = [
     "\u{1F5C2}",
@@ -1440,6 +1443,126 @@
       }
       this.create(normalizedName, emoji, color);
       return this._workspaces[this._workspaces.length - 1];
+    }
+
+    _nearestColor(rgb) {
+      if (!rgb) {
+        return "";
+      }
+      let best = "";
+      let bestDistance = Infinity;
+      for (const [name, hex] of Object.entries(COLOR_VALUES)) {
+        const value = Number.parseInt(hex.slice(1), 16);
+        const distance =
+          (rgb.r - (value >> 16)) ** 2 +
+          (rgb.g - ((value >> 8) & 0xff)) ** 2 +
+          (rgb.b - (value & 0xff)) ** 2;
+        if (distance < bestDistance) {
+          best = name;
+          bestDistance = distance;
+        }
+      }
+      return best;
+    }
+
+    _workspaceForImport({ title, emoji, color }, index) {
+      const name = this._normalizeName(title, `Space ${index + 1}`);
+      let workspace = this._workspaces.find(
+        existing => existing.name === name
+      );
+      if (workspace) {
+        return workspace;
+      }
+      const position = this._workspaces.length;
+      workspace = {
+        id: this._uuid(),
+        name,
+        emoji: this._normalizeChoice(
+          emoji,
+          EMOJIS,
+          this._defaultEmoji(position)
+        ),
+        color: this._nearestColor(color) || this._defaultColor(position),
+        containerId: 0,
+      };
+      this._workspaces.push(workspace);
+      this._ensureWorkspaceContainers();
+      this._saveData();
+      return workspace;
+    }
+
+    _workspaceURLs(workspaceId) {
+      const urls = new Set();
+      for (const tab of gBrowser.tabs) {
+        if (this._getTabWorkspace(tab) === workspaceId) {
+          urls.add(tab.linkedBrowser.currentURI.spec);
+        }
+      }
+      return urls;
+    }
+
+    /**
+     * Opens Arc's sidebar as Hilal tabs: each Space becomes a workspace with
+     * its pinned tabs (folders become tab groups) and Favorites become pinned
+     * tabs. Tabs load only when selected. Called by the Arc migrator.
+     */
+    importArcSpaces({ spaces = [], favorites = [] } = {}) {
+      if (!this._enabled || PrivateBrowsingUtils.isWindowPrivate(window)) {
+        return;
+      }
+      let budget = ARC_IMPORT_TAB_LIMIT;
+      const flatten = nodes =>
+        nodes.flatMap(node => (node.children ? flatten(node.children) : [node]));
+      const openTabs = (nodes, workspace, known) => {
+        const tabs = [];
+        for (const node of flatten(nodes)) {
+          if (budget <= 0) {
+            break;
+          }
+          if (known.has(node.url)) {
+            continue;
+          }
+          known.add(node.url);
+          budget--;
+          const tab = gBrowser.addTrustedTab(node.url, {
+            createLazyBrowser: true,
+            lazyTabTitle: node.title,
+            inBackground: true,
+            skipAnimation: true,
+            userContextId: workspace.containerId || 0,
+          });
+          this._setTabWorkspace(tab, workspace.id);
+          tabs.push(tab);
+        }
+        return tabs;
+      };
+
+      const active =
+        this._getWorkspaceById(this._activeId) || this._workspaces[0];
+      if (active) {
+        const known = this._workspaceURLs(active.id);
+        for (const tab of openTabs(favorites, active, known)) {
+          gBrowser.pinTab(tab);
+        }
+      }
+
+      spaces.forEach((space, index) => {
+        const workspace = this._workspaceForImport(space, index);
+        const known = this._workspaceURLs(workspace.id);
+        for (const node of space.nodes) {
+          const tabs = openTabs([node], workspace, known);
+          // Groups shared by every workspace would mix the Spaces together.
+          if (node.children && tabs.length && !this._groupsIsPublic) {
+            gBrowser.addTabGroup(tabs, {
+              label: node.title,
+              insertBefore: tabs[0],
+            });
+          }
+        }
+      });
+
+      this._updateUI();
+      this._apply();
     }
 
     rename(id, name, emoji, color) {

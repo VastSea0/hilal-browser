@@ -1,0 +1,144 @@
+diff --git a/browser/components/migration/ChromeMigrationUtils.sys.mjs b/browser/components/migration/ChromeMigrationUtils.sys.mjs
+index 8815f8324648..8e2a9bd68c7b 100644
+--- a/browser/components/migration/ChromeMigrationUtils.sys.mjs
++++ b/browser/components/migration/ChromeMigrationUtils.sys.mjs
+@@ -271,6 +271,19 @@ export var ChromeMigrationUtils = {
+ 
+     const SUB_DIRECTORIES = {
+       win: {
++        // The Microsoft Store build keeps its data in its package folder.
++        Arc: [
++          [
++            "LocalAppData",
++            "Packages",
++            "TheBrowserCompany.Arc_ttt1ap7aakyb4",
++            "LocalCache",
++            "Local",
++            "Arc",
++            "User Data",
++          ],
++          ["LocalAppData", "Arc", "User Data"],
++        ],
+         Brave: [
+           ["LocalAppData", "BraveSoftware", "Brave-Browser", "User Data"],
+         ],
+@@ -286,6 +299,7 @@ export var ChromeMigrationUtils = {
+         Vivaldi: [["LocalAppData", "Vivaldi", "User Data"]],
+       },
+       macosx: {
++        Arc: [["ULibDir", "Application Support", "Arc", "User Data"]],
+         Brave: [
+           ["ULibDir", "Application Support", "BraveSoftware", "Brave-Browser"],
+         ],
+diff --git a/browser/components/migration/ChromeProfileMigrator.sys.mjs b/browser/components/migration/ChromeProfileMigrator.sys.mjs
+index 69b6a9056637..0c247a646e12 100644
+--- a/browser/components/migration/ChromeProfileMigrator.sys.mjs
++++ b/browser/components/migration/ChromeProfileMigrator.sys.mjs
+@@ -17,6 +17,7 @@ const lazy = {};
+ ChromeUtils.defineESModuleGetters(lazy, {
+   ChromeMigrationUtils: "resource:///modules/ChromeMigrationUtils.sys.mjs",
+   FormHistory: "resource://gre/modules/FormHistory.sys.mjs",
++  HilalArcSidebar: "resource:///modules/HilalArcSidebar.sys.mjs",
+   NetUtil: "resource://gre/modules/NetUtil.sys.mjs",
+   PlacesUtils: "resource://gre/modules/PlacesUtils.sys.mjs",
+   Qihoo360seMigrationUtils: "resource:///modules/360seMigrationUtils.sys.mjs",
+@@ -1148,6 +1149,52 @@ export class BraveProfileMigrator extends ChromeProfileMigrator {
+   _keychainAccountName = "Brave Browser";
+ }
+ 
++/**
++ * Arc migrator. Arc is Chromium underneath, but keeps its Spaces, pinned
++ * tabs and Favorites in its own sidebar file instead of Chromium's
++ * bookmarks, so that file is imported as well.
++ */
++export class ArcProfileMigrator extends ChromeProfileMigrator {
++  static get key() {
++    return "arc";
++  }
++
++  static get displayNameL10nID() {
++    return "migration-wizard-migrator-display-name-arc";
++  }
++
++  static get brandImage() {
++    return "chrome://global/skin/icons/defaultFavicon.svg";
++  }
++
++  _chromeUserDataPathSuffix = "Arc";
++  _keychainServiceName = "Arc Safe Storage";
++  _keychainAccountName = "Arc";
++
++  async getSourceProfiles() {
++    let profiles = await super.getSourceProfiles();
++    // Arc keeps internal profiles of its own next to the user's.
++    return Array.isArray(profiles)
++      ? profiles.filter(profile => !profile.id.startsWith("__ARC_"))
++      : profiles;
++  }
++
++  async getResources(aProfile) {
++    let resources = await super.getResources(aProfile);
++    let userDataPath = await this._getChromeUserDataPathIfExists();
++    if (userDataPath) {
++      let sidebar = await lazy.HilalArcSidebar.getArcSidebarResource(
++        userDataPath,
++        aProfile?.id
++      );
++      if (sidebar) {
++        resources.push(sidebar);
++      }
++    }
++    return resources;
++  }
++}
++
+ /**
+  * Edge (Chromium-based) migrator
+  */
+diff --git a/browser/components/migration/MigrationUtils.sys.mjs b/browser/components/migration/MigrationUtils.sys.mjs
+index bbc1a1ebcf5c..9ba33b96e6ca 100644
+--- a/browser/components/migration/MigrationUtils.sys.mjs
++++ b/browser/components/migration/MigrationUtils.sys.mjs
+@@ -68,6 +68,10 @@ const MIGRATOR_MODULES = Object.freeze({
+ 
+   // The following migrators are all variants of the ChromeProfileMigrator
+ 
++  ArcProfileMigrator: {
++    moduleURI: "resource:///modules/ChromeProfileMigrator.sys.mjs",
++    platforms: ["macosx", "win"],
++  },
+   BraveProfileMigrator: {
+     moduleURI: "resource:///modules/ChromeProfileMigrator.sys.mjs",
+     platforms: ["linux", "macosx", "win"],
+@@ -506,6 +510,7 @@ class MigrationUtils {
+     // Canary uses the same description as Chrome so we can't distinguish them.
+     // Edge Beta on macOS uses "Microsoft Edge" with no "beta" indication.
+     const APP_DESC_TO_KEY = {
++      Arc: "arc",
+       "Internet Explorer": "ie",
+       "Microsoft Edge": "edge",
+       Safari: "safari",
+diff --git a/browser/components/migration/moz.build b/browser/components/migration/moz.build
+index f1f0587060b7..a689a45d3c16 100644
+--- a/browser/components/migration/moz.build
++++ b/browser/components/migration/moz.build
+@@ -26,6 +26,7 @@ EXTRA_JS_MODULES += [
+     "FileMigrators.sys.mjs",
+     "FirefoxProfileMigrator.sys.mjs",
+     "FirefoxSelectableProfileMigrator.sys.mjs",
++    "HilalArcSidebar.sys.mjs",
+     "InternalTestingProfileMigrator.sys.mjs",
+     "MigrationUtils.sys.mjs",
+     "MigratorBase.sys.mjs",
+diff --git a/browser/locales/en-US/browser/migrationWizard.ftl b/browser/locales/en-US/browser/migrationWizard.ftl
+index 8341f95a6fe4..0c04b8a37836 100644
+--- a/browser/locales/en-US/browser/migrationWizard.ftl
++++ b/browser/locales/en-US/browser/migrationWizard.ftl
+@@ -26,6 +26,7 @@ migration-wizard-selection-option-with-profile = { $sourceBrowser } — { $profi
+ # name string should have a key with "migration-wizard-migrator-display-name-"
+ # as a prefix followed by the unique identification key for the migrator.
+ 
++migration-wizard-migrator-display-name-arc = Arc
+ migration-wizard-migrator-display-name-brave = Brave
+ migration-wizard-migrator-display-name-canary = Chrome Canary
+ migration-wizard-migrator-display-name-chrome = Chrome
