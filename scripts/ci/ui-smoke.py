@@ -922,6 +922,23 @@ def main():
               and layout["end"][-2:] == ["home", "menu"] and layout["compact"] == "compact"
               and layout["otherStart"] == layout["start"]
               and layout["resetStart"] == ["back", "forward", "reload"], layout)
+        # Unknown !words are not bangs and stay in the search (#45).
+        bang_search = m.script(r"""
+          const { HilalBangs } = ChromeUtils.importESModule("resource:///modules/HilalBangs.sys.mjs");
+          const { UrlbarUtils } = ChromeUtils.importESModule("moz-src:///browser/components/urlbar/UrlbarUtils.sys.mjs");
+          const { SearchService } = ChromeUtils.importESModule("moz-src:///toolkit/components/search/SearchService.sys.mjs");
+          const engine = SearchService.defaultEngine;
+          const q = s => new URL(UrlbarUtils.getSearchQueryUrl(engine, s)[0]).searchParams;
+          const terms = s => [...q(s).values()].join(" ");
+          return {
+            unknown: terms("!important css"),
+            alone: terms("!important"),
+            known: HilalBangs.resolveQuery("!g kittens", { fallbackToDuckDuckGo: true })?.url || "",
+          };
+        """)
+        check("unknown !words are searched as typed and known bangs still resolve",
+              "!important css" in bang_search["unknown"] and "!important" in bang_search["alone"]
+              and "kittens" in bang_search["known"], bang_search)
         locales = m.script("return Services.locale.availableLocales")
         report["locales"] = locales
         check("Turkish is built in", "tr" in locales, locales)
