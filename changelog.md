@@ -4,16 +4,40 @@
 
 ## [Unreleased]
 
+---
+
+## [0.4.0-alpha.4] - 2026-11-29
+
+### Security
+- Based on Firefox ESR 153.8.0, which carries Mozilla's security fixes of 2026-11-24.
+- Private windows no longer share or record workspaces, so the sites they visit are not remembered.
+- Shared Boosts can no longer load resources on the site they style, and Boosts only accept messages about the sender's own site.
+- The new tab page has a Content Security Policy.
+- Add-on signing can no longer be turned off through policies.json.
+
 ### Added
+- Import from Arc on macOS and Windows: each Space becomes a workspace with its pinned tabs, Favorites become pinned tabs, and the whole sidebar is also saved as bookmarks with its folders. Bookmarks, history and passwords come over too.
+- A Material toolbar editor: Customize toolbar now opens Hilal's own editor under the top bar.
+- The tab lists work with the keyboard (arrow keys, Home, End, Enter, Delete), and tabs show page loading.
 - Install and update Hilal with Scoop on Windows and Homebrew on macOS. Hilal's own updater is turned off when a package manager updates it.
 - Package manifests for the AUR and winget, made for every release and install-tested on their own OS.
 - The welcome screen's logo flips when you hover over it (thanks to @AtaberkCelil).
 
 ### Changed
+- Balanced protection keeps everyday sites working again: copy and paste events, saved passwords, the disk cache and soft-fail certificate checks are back on.
+- Unknown !words in the address bar are searched as typed instead of being dropped.
+- Both tab lists show mute buttons and the pinned state.
+- Toolbar controls stay reachable in narrow windows.
+- The main menu fits its labels and can be used with the keyboard.
 - The Flathub listing describes Hilal's current features.
 
 ### Fixed
-- The clock and shortcut shapes on the new tab page are drawn again.
+- Find in page (Ctrl+F / Cmd+F) is full width again instead of collapsing.
+- The extensions button opens the extensions panel again.
+- Page popups no longer get the Hilal shell.
+- Restored tabs stay in the workspace they were saved in.
+- The clock and shortcut shapes on the new tab page are drawn again, and AM/PM stays with the clock.
+- No more errors when a tab closes while its boost is being looked up.
 
 ---
 
