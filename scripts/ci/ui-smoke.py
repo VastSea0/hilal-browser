@@ -1102,10 +1102,10 @@ def main():
               and arc.get("spaceTabs") == ["https://example.com/arc-one", "https://example.com/arc-three",
                                            "https://example.com/arc-two"]
               and arc.get("spaceTabsInContainer") and arc.get("spaceTabsHidden") and arc.get("activeKept"), arc)
-        check("Arc import pins Favorites, groups folders and loads nothing up front",
+        # Hilal's tab lists do not draw tab groups, so folders stay bookmarks only.
+        check("Arc import pins Favorites, makes no hidden tab groups and loads nothing up front",
               arc.get("pinned") == ["https://example.com/arc-fav"] and arc.get("lazy")
-              and arc.get("group") == {"label": "Arc folder",
-                                       "tabs": ["https://example.com/arc-three", "https://example.com/arc-two"]}, arc)
+              and arc.get("group") is None, arc)
         check("importing from Arc twice does not open its tabs twice", arc.get("reimportAddsNoTabs"), arc)
         check("Arc import test cleaned up after itself", arc.get("cleanedUp"), arc)
         split = m.script("""

@@ -48,7 +48,7 @@ The project is in alpha and was previously developed as Huma Browser.
 - Optional shared pinned tabs and tab groups
 - Workspace creation, switching, and visibility controls
 - First-run setup for theme, tab layout, workspaces, privacy level, search engine, and pinned sites
-- Import from Arc on macOS and Windows: each Space becomes a workspace, pinned folders become tab groups and Favorites become pinned tabs
+- Import from Arc on macOS and Windows: each Space becomes a workspace with its pinned tabs, Favorites become pinned tabs, and everything is also saved as bookmarks with its folders
 
 ### Browser controls
 

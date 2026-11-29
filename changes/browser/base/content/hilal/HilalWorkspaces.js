@@ -1503,8 +1503,10 @@
 
     /**
      * Opens Arc's sidebar as Hilal tabs: each Space becomes a workspace with
-     * its pinned tabs (folders become tab groups) and Favorites become pinned
-     * tabs. Tabs load only when selected. Called by the Arc migrator.
+     * its pinned tabs and Favorites become pinned tabs. Folders are kept only
+     * in the bookmarks the migrator saves, as Hilal's tab lists do not show
+     * tab groups yet. Tabs load only when selected. Called by the Arc
+     * migrator.
      */
     importArcSpaces({ spaces = [], favorites = [] } = {}) {
       if (!this._enabled || PrivateBrowsingUtils.isWindowPrivate(window)) {
@@ -1548,17 +1550,7 @@
 
       spaces.forEach((space, index) => {
         const workspace = this._workspaceForImport(space, index);
-        const known = this._workspaceURLs(workspace.id);
-        for (const node of space.nodes) {
-          const tabs = openTabs([node], workspace, known);
-          // Groups shared by every workspace would mix the Spaces together.
-          if (node.children && tabs.length && !this._groupsIsPublic) {
-            gBrowser.addTabGroup(tabs, {
-              label: node.title,
-              insertBefore: tabs[0],
-            });
-          }
-        }
+        openTabs(space.nodes, workspace, this._workspaceURLs(workspace.id));
       });
 
       this._updateUI();
