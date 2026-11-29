@@ -390,3 +390,36 @@
     animation: none;
   }
 }
+
+/* Keep the address field on its own row when toolbar controls need the space. */
+@media (max-width: 900px) {
+  #hilal-header-shell #hilal-topbar {
+    flex-wrap: wrap !important;
+    height: auto !important;
+    max-height: none !important;
+    gap: 4px !important;
+    padding-block: 4px !important;
+  }
+
+  #hilal-header-shell #hilal-url-container {
+    order: 1100;
+    flex: 1 0 100% !important;
+    max-width: none !important;
+    min-width: 0;
+  }
+
+  #hilal-header-shell #hilal-url-input {
+    min-width: 0;
+  }
+
+  #hilal-header-shell #hilal-top-right-group {
+    margin-inline-start: auto !important;
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  #hilal-header-shell #hilal-extensions-slot {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+}

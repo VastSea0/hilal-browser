@@ -12,26 +12,20 @@ visible to users.
 - Hilal does not guarantee that all fingerprinting is impossible.
 - Hilal does not guarantee site compatibility at stricter levels.
 
-## Balanced (LibreWolf-like)
+## Balanced
 
-This is the default level. It enables strict tracking protection, Resist
-Fingerprinting, HTTPS-only mode, URL query stripping, WebGL blocking, safer
-referrer handling, disk-cache reduction, search/form suggestion reduction, and
-cookie/cache cleanup on shutdown.
+The default profile enables strict tracking protection, HTTPS-only mode and
+tracking-parameter removal. Search suggestions and form autofill are disabled.
+Sites can handle clipboard events, the browser can remember passwords and HTTP
+disk caching is enabled. The profile allows OCSP soft failures.
 
-WebRTC remains enabled for compatibility, but local host candidates are reduced
-and proxy-aware behavior is enabled where Firefox supports it.
-
-Expected breakage:
-- Some sites may ask for canvas or fingerprinting-related access.
-- Some sites may behave differently because WebGL is disabled.
-- Saved passwords and form autofill are disabled.
-- Sessions may not persist because cookies/storage are cleared on close.
+WebGL and WebRTC are enabled. Local WebRTC host candidates are restricted.
+Resist Fingerprinting and automatic shutdown cleanup are off.
 
 ## Strict
 
 Strict includes Balanced and additionally enables First Party Isolation and
-disables WebRTC entirely.
+disables WebRTC, DOM clipboard events, password saving and the HTTP disk cache.
 
 Expected breakage:
 - Video calls and peer-to-peer web apps may fail.
@@ -40,8 +34,8 @@ Expected breakage:
 ## Maximum Local Hardening
 
 Maximum includes Strict and additionally disables JavaScript, blocks camera,
-microphone, and location by default, disables browsing history, and clears
-browsing history/download history on close.
+microphone, and location by default, disables browsing history, and enables Resist
+Fingerprinting and letterboxing.
 
 Expected breakage:
 - Many modern websites will not work.
