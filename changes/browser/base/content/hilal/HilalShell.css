@@ -247,14 +247,14 @@
 }
 
 /* Native downloads and main menu buttons in the topbar */
-#hilal-native-slot {
+:is(#hilal-native-slot, #hilal-downloads-slot) {
   display: flex;
   align-items: center;
   gap: 4px;
   -moz-window-dragging: no-drag;
 }
 
-#hilal-native-slot > toolbarbutton {
+:is(#hilal-native-slot, #hilal-downloads-slot) > toolbarbutton {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -268,20 +268,20 @@
   -moz-window-dragging: no-drag;
 }
 
-#hilal-native-slot > toolbarbutton:hover:not([disabled]) {
+:is(#hilal-native-slot, #hilal-downloads-slot) > toolbarbutton:hover:not([disabled]) {
   background-color: var(--md-sys-color-surface-container-high);
   color: var(--md-sys-color-on-surface);
 }
 
-#hilal-native-slot > toolbarbutton[hidden] {
+:is(#hilal-native-slot, #hilal-downloads-slot) > toolbarbutton[hidden] {
   display: none;
 }
 
-#hilal-native-slot > toolbarbutton .toolbarbutton-text {
+:is(#hilal-native-slot, #hilal-downloads-slot) > toolbarbutton .toolbarbutton-text {
   display: none;
 }
 
-#hilal-native-slot > toolbarbutton .toolbarbutton-icon {
+:is(#hilal-native-slot, #hilal-downloads-slot) > toolbarbutton .toolbarbutton-icon {
   width: 18px;
   height: 18px;
   -moz-context-properties: fill, fill-opacity;
@@ -389,8 +389,8 @@
 /* Firefox pads the icon box and paints its own hover background and focus
    ring on it, which clipped the icons in the 32px buttons and drew a square
    inside the round hover state. The button itself carries both instead. */
-#hilal-native-slot > toolbarbutton .toolbarbutton-icon,
-#hilal-native-slot > toolbarbutton .toolbarbutton-badge-stack,
+:is(#hilal-native-slot, #hilal-downloads-slot) > toolbarbutton .toolbarbutton-icon,
+:is(#hilal-native-slot, #hilal-downloads-slot) > toolbarbutton .toolbarbutton-badge-stack,
 #hilal-extensions-slot .toolbarbutton-icon,
 #hilal-extensions-slot .toolbarbutton-badge-stack {
   padding: 0 !important;
@@ -401,12 +401,12 @@
 }
 
 /* appearance: auto lets macOS draw its square toolbar button bezel on hover. */
-#hilal-native-slot > toolbarbutton,
+:is(#hilal-native-slot, #hilal-downloads-slot) > toolbarbutton,
 #hilal-extensions-slot toolbarbutton {
   appearance: none !important;
 }
 
-#hilal-native-slot > toolbarbutton:focus-visible,
+:is(#hilal-native-slot, #hilal-downloads-slot) > toolbarbutton:focus-visible,
 #hilal-extensions-slot toolbarbutton:focus-visible {
   outline: 2px solid var(--md-sys-color-primary) !important;
   outline-offset: 1px !important;
@@ -1880,7 +1880,7 @@ browser[type="content"],
   }
 }
 
-#hilal-native-slot > toolbarbutton,
+:is(#hilal-native-slot, #hilal-downloads-slot) > toolbarbutton,
 #hilal-extensions-slot toolbarbutton,
 #hilal-topbar button,
 #hilal-sidebar button {
@@ -1891,7 +1891,7 @@ browser[type="content"],
     transform 240ms var(--md-sys-motion-spring-spatial) !important;
 }
 
-#hilal-native-slot > toolbarbutton:active:not([disabled]),
+:is(#hilal-native-slot, #hilal-downloads-slot) > toolbarbutton:active:not([disabled]),
 #hilal-extensions-slot toolbarbutton:active:not([disabled]),
 #hilal-topbar button:active:not([disabled]),
 #hilal-sidebar button:not(.hilal-tab-pill *):active:not([disabled]) {

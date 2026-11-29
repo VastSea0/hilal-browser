@@ -821,24 +821,71 @@ def main():
         check("an extension pinned, unpinned and pinned again shows in the top bar each time it is pinned",
               pins == ["shell", "firefox", "shell"], pins)
 
-        # Firefox's customize mode edits the toolbar the shell hides.
+        # Firefox's customize mode edits the toolbar the shell hides; every
+        # way into it opens the shell's own editor instead.
         customize = m.script(r"""
           const resolve = arguments[arguments.length - 1];
           const tabs = gBrowser.tabs.length;
-          document.getElementById("hilal-toast")?.removeAttribute("data-l10n-id");
           document.getElementById("cmd_CustomizeToolbars").doCommand();
-          const toast = document.getElementById("hilal-toast")?.getAttribute("data-l10n-id");
-          gCustomizeMode.enter();
-          setTimeout(() => resolve({
-            toast,
-            customizing: document.documentElement.hasAttribute("customizing"),
-            customizeTab: gBrowser.tabs.some(t => t.hasAttribute("customizemode")),
-            tabsAdded: gBrowser.tabs.length - tabs,
-          }), 2000);
+          setTimeout(() => {
+            const sheet = document.getElementById("hilal-customize-sheet");
+            resolve({
+              editor: !!sheet && document.documentElement.hasAttribute("hilal-customizing"),
+              firefoxMode: document.documentElement.hasAttribute("customizing"),
+              tabsAdded: gBrowser.tabs.length - tabs,
+              zones: [...document.querySelectorAll(".hilal-tb-dropzone")].map(z => z.dataset.area),
+              tiles: document.querySelectorAll(".hcz-tile").length,
+              presets: document.querySelectorAll(".hcz-preset").length,
+              untranslated: [...(sheet?.querySelectorAll("[data-l10n-id]") || [])]
+                .filter(e => !e.textContent.trim() && !e.getAttribute("aria-label") && !e.title)
+                .map(e => e.getAttribute("data-l10n-id")),
+            });
+          }, 1000);
         """, asynchronous=True)
-        check("Customize toolbar says it is coming instead of opening Firefox's customize mode",
-              customize == {"toast": "hilal-toolbar-customize-soon", "customizing": False,
-                            "customizeTab": False, "tabsAdded": 0}, customize)
+        check("Customize toolbar opens Hilal's editor, not Firefox's customize mode",
+              customize["editor"] and not customize["firefoxMode"] and customize["tabsAdded"] == 0
+              and customize["zones"] == ["start", "url", "end"] and customize["tiles"] > 0
+              and customize["presets"] == 4 and not customize["untranslated"], customize)
+        m.screenshot(out / "11-customize-editor.png")
+
+        # Edits in the editor reach every window only when saved.
+        layout = m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          const L = HilalToolbarLayout;
+          const shown = area => [...L.areaElement(area).children]
+            .map(c => c.getAttribute("data-hilal-item")).filter(Boolean);
+          const chips = () => [...document.querySelectorAll('.hilal-tb-dropzone[data-area="start"] > .hilal-tb-chip')];
+          chips()[2].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", altKey: true, bubbles: true }));
+          document.querySelector('.hcz-tile[data-item="home"]').click();
+          L.remove("end", L.editor.layout.areas.end.indexOf("menu"));
+          document.querySelector('.hcz-segmented[data-option="buttons"] [data-value="compact"]').click();
+          const beforeSave = Services.prefs.getStringPref("hilal.toolbar.layout", "");
+          document.querySelector(".hcz-done").click();
+          const win = OpenBrowserWindow();
+          win.addEventListener("load", () => setTimeout(() => {
+            const other = win.HilalToolbarLayout;
+            const result = {
+              beforeSave,
+              start: shown("start"),
+              end: shown("end"),
+              compact: document.documentElement.getAttribute("hilal-toolbar-buttons"),
+              otherStart: [...other.areaElement("start").children].map(c => c.getAttribute("data-hilal-item")).filter(Boolean),
+              editorClosed: !document.documentElement.hasAttribute("hilal-customizing"),
+            };
+            win.close();
+            Services.prefs.clearUserPref("hilal.toolbar.layout");
+            setTimeout(() => {
+              result.resetStart = shown("start");
+              resolve(result);
+            }, 300);
+          }, 2000), { once: true });
+        """, asynchronous=True)
+        check("toolbar edits are saved on Done, keep the menu, and show in new windows",
+              layout["beforeSave"] == "" and layout["editorClosed"]
+              and layout["start"] == ["back", "reload", "forward"]
+              and layout["end"][-2:] == ["home", "menu"] and layout["compact"] == "compact"
+              and layout["otherStart"] == layout["start"]
+              and layout["resetStart"] == ["back", "forward", "reload"], layout)
         locales = m.script("return Services.locale.availableLocales")
         report["locales"] = locales
         check("Turkish is built in", "tr" in locales, locales)

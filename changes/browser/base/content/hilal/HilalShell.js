@@ -436,6 +436,7 @@
         () => this.installPopupAnchorFallback(),
         () => this.installDownloadsAnchor(),
         () => this.mountNativeToolbarElements(),
+        () => HilalToolbarLayout.init(),
         () => this.routeCustomizeMode(),
         () => this.bindBrowserEvents(),
         () => this.hookWorkspaces(),
@@ -847,7 +848,13 @@
           }, 1200);
         }
       });
-      urlContainer.appendChild(copyBtn);
+      // The address bar's own buttons; HilalToolbarLayout orders them.
+      const urlActions = document.createElement("div");
+      urlActions.id = "hilal-url-actions";
+      urlActions.className = "row tiny-space";
+      urlContainer.appendChild(urlActions);
+
+      urlActions.appendChild(copyBtn);
 
       // Theme action button
       const themeBtn = document.createElement("button");
@@ -861,7 +868,7 @@
         e.stopPropagation();
         this.openThemePicker(themeBtn, e);
       });
-      urlContainer.appendChild(themeBtn);
+      urlActions.appendChild(themeBtn);
 
       const boostBtn = document.createElement("button");
       boostBtn.id = "hilal-url-boost-btn";
@@ -873,7 +880,7 @@
         e.stopPropagation();
         this.openBoostsMenu(boostBtn);
       });
-      urlContainer.appendChild(boostBtn);
+      urlActions.appendChild(boostBtn);
 
       // Page Actions wrapper slot for native Firefox page actions (#star-button-box, reader-mode)
       const pageActionsSlot = document.createElement("div");
@@ -949,8 +956,13 @@
       });
       rightGroup.appendChild(sidebarToggle);
 
-      // Native downloads and main menu buttons are moved in here; the main
-      // menu is the only way to reach many commands on Windows and Linux.
+      // Native downloads and main menu buttons are moved in here, each in its
+      // own slot so the toolbar layout can place them apart.
+      const downloadsSlot = document.createElement("div");
+      downloadsSlot.id = "hilal-downloads-slot";
+      downloadsSlot.className = "row tiny-space";
+      rightGroup.appendChild(downloadsSlot);
+
       const nativeSlot = document.createElement("div");
       nativeSlot.id = "hilal-native-slot";
       nativeSlot.className = "row tiny-space";
@@ -2364,14 +2376,13 @@
 
     // Firefox's customize mode edits #navigator-toolbox, which the shell
     // hides. Its menu items, cmd_CustomizeToolbars and popup windows all go
-    // through gCustomizeMode.enter(), so that lands here until the shell has
-    // its own editor (docs/TOOLBAR-CUSTOMIZATION.md).
+    // through gCustomizeMode.enter(), so open the shell's own editor instead.
     routeCustomizeMode() {
       if (typeof gCustomizeMode == "undefined" || gCustomizeMode._hilalRouted) {
         return;
       }
       gCustomizeMode._hilalRouted = true;
-      gCustomizeMode.enter = () => this.showToast("hilal-toolbar-customize-soon");
+      gCustomizeMode.enter = () => HilalToolbarLayout.openEditor();
     },
 
     // Short message above the bottom of the window, used by Boosts.
@@ -2915,10 +2926,14 @@
       // 3. Downloads and main menu buttons
       const nativeSlot = document.getElementById("hilal-native-slot");
       if (nativeSlot) {
-        for (const id of ["downloads-button", "PanelUI-menu-button"]) {
+        for (const [id, slotId] of [
+          ["downloads-button", "hilal-downloads-slot"],
+          ["PanelUI-menu-button", "hilal-native-slot"],
+        ]) {
           const node = document.getElementById(id);
-          if (node && node.parentNode !== nativeSlot) {
-            nativeSlot.appendChild(node);
+          const slot = document.getElementById(slotId);
+          if (node && slot && node.parentNode !== slot) {
+            slot.appendChild(node);
           }
         }
         // The menu button opens Hilal's own menu instead of Firefox's panel.

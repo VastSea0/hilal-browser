@@ -1,0 +1,861 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* The shell's toolbar layout and its editor (HilalToolbarLayout.js). */
+
+/* ---------------------------------------------------------------------------
+ * Layout
+ * ------------------------------------------------------------------------- */
+
+#hilal-url-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+  -moz-window-dragging: no-drag;
+}
+
+#hilal-url-actions[empty]:not(:has(.hilal-tb-dropzone)) {
+  display: none;
+}
+
+#hilal-downloads-slot {
+  display: flex;
+  align-items: center;
+  -moz-window-dragging: no-drag;
+}
+
+.hilal-tb-spacer {
+  flex: 1 1 0;
+  min-width: 8px;
+  align-self: stretch;
+  -moz-window-dragging: drag;
+}
+
+/* The groups hug their buttons; with a flexible space in them they share
+   the room left next to the address bar. */
+#hilal-header-shell :is(#hilal-nav-group, #hilal-top-right-group):has(> .hilal-tb-spacer) {
+  flex: 1 1 0;
+}
+
+:root[hilal-urlbar="fill"] #hilal-header-shell #hilal-url-container {
+  max-width: none !important;
+  margin-inline: 8px !important;
+}
+
+/* Compact buttons */
+:root[hilal-toolbar-buttons="compact"] #hilal-header-shell :is(#hilal-nav-group, #hilal-top-right-group) > button.hilal-btn,
+:root[hilal-toolbar-buttons="compact"] #hilal-header-shell :is(#hilal-native-slot, #hilal-downloads-slot, #hilal-extensions-slot) toolbarbutton {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  border-radius: 16px !important;
+}
+
+:root[hilal-toolbar-buttons="compact"] #hilal-header-shell :is(#hilal-url-container, #hilal-url-actions) > button.hilal-btn {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  max-width: 30px !important;
+  max-height: 30px !important;
+  border-radius: 15px !important;
+}
+
+:root[hilal-toolbar-buttons="compact"] #hilal-header-shell :is(#hilal-nav-group, #hilal-top-right-group, #hilal-url-actions) > button.hilal-btn > i {
+  font-size: 18px !important;
+}
+
+/* ---------------------------------------------------------------------------
+ * Right-click menu on the top bar
+ * ------------------------------------------------------------------------- */
+
+#hilal-toolbar-menu {
+  position: fixed;
+  z-index: 100003;
+  padding: 6px;
+  border-radius: 20px;
+  background: var(--surface-container);
+  color: var(--on-surface);
+  box-shadow: var(--md-sys-elevation-3);
+  font-family: var(--font-sans);
+  animation: hcz-pop 200ms var(--md-sys-motion-easing-emphasized);
+}
+
+#hilal-toolbar-menu > button {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 18px 0 14px;
+  border: none;
+  border-radius: 14px;
+  background: var(--surface-container-high);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#hilal-toolbar-menu > button:is(:hover, :focus-visible) {
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+  outline: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * Edit mode on the top bar
+ * ------------------------------------------------------------------------- */
+
+#hilal-customize-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: color-mix(in srgb, var(--surface-container-lowest, #000) 62%, transparent);
+  animation: hcz-fade 250ms linear;
+}
+
+:root[hilal-customizing] #hilal-header-shell {
+  position: relative;
+  z-index: 100001;
+}
+
+:root[hilal-customizing] #hilal-topbar {
+  -moz-window-dragging: no-drag !important;
+}
+
+/* The real buttons give way to editable chips. */
+:root[hilal-customizing] #hilal-header-shell :is(#hilal-nav-group, #hilal-url-actions, #hilal-top-right-group) > [data-hilal-item] {
+  display: none !important;
+}
+
+:root[hilal-customizing] :is(#hilal-url-input, #hilal-url-security-icon, #hilal-page-actions-slot, #hilal-horizontal-tabs, #hilal-topbar-workspaces-slot) {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+:root[hilal-customizing] #hilal-url-container {
+  box-shadow: none !important;
+}
+
+:root[hilal-customizing] #hilal-url-input {
+  opacity: 0.4;
+}
+
+.hilal-tb-dropzone {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 56px;
+  min-height: 40px;
+  padding: 2px 4px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  outline: 1.5px dashed color-mix(in srgb, var(--outline, #8d9199) 70%, transparent);
+  outline-offset: -1.5px;
+  -moz-window-dragging: no-drag;
+  transition:
+    background-color 150ms linear,
+    outline-color 150ms linear;
+}
+
+#hilal-url-actions > .hilal-tb-dropzone {
+  min-height: 36px;
+  border-radius: 18px;
+}
+
+/* A group with a flexible space fills its share; so does its drop zone. */
+:is(#hilal-nav-group, #hilal-top-right-group) > .hilal-tb-dropzone {
+  flex: 1 1 auto;
+}
+
+#hilal-top-right-group > .hilal-tb-dropzone {
+  justify-content: flex-end;
+}
+
+.hilal-tb-dropzone[empty]::before {
+  content: "";
+  width: 40px;
+}
+
+.hilal-tb-dropzone.drag-over {
+  outline-style: solid;
+  outline-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+.hilal-tb-chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--surface-container-highest);
+  color: var(--on-surface);
+  cursor: grab;
+  -moz-window-dragging: no-drag;
+  transition:
+    border-radius 250ms var(--md-sys-motion-easing-emphasized),
+    background-color 150ms linear,
+    transform 250ms var(--md-sys-motion-easing-emphasized),
+    opacity 150ms linear;
+  animation: hcz-pop 250ms var(--md-sys-motion-easing-emphasized);
+}
+
+.hilal-tb-chip > i,
+.hcz-tile i,
+#hilal-customize-sheet i,
+#hilal-toolbar-menu i {
+  font-family: "Material Symbols Outlined";
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.hilal-tb-chip-spacer {
+  width: 56px;
+  background: transparent;
+  outline: 1.5px dashed var(--outline-variant);
+  outline-offset: -1.5px;
+  color: var(--on-surface-variant);
+}
+
+.hilal-tb-chip:hover {
+  border-radius: 17px;
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+.hilal-tb-chip:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.hilal-tb-chip:active {
+  cursor: grabbing;
+}
+
+.hilal-tb-chip.dragging {
+  opacity: 0.3;
+  transform: scale(0.9);
+}
+
+.hilal-tb-chip-remove,
+.hilal-tb-chip-lock {
+  appearance: none;
+  position: absolute;
+  inset-block-start: -6px;
+  inset-inline-end: -6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 9px;
+  background: var(--error, #ffb4ab);
+  color: var(--on-error, #690005);
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 150ms linear,
+    transform 200ms var(--md-sys-motion-easing-emphasized);
+}
+
+.hilal-tb-chip-lock {
+  background: var(--surface-container-high);
+  color: var(--on-surface-variant);
+  cursor: default;
+}
+
+.hilal-tb-chip-remove > i,
+.hilal-tb-chip-lock > i {
+  font-size: 13px !important;
+}
+
+.hilal-tb-chip:is(:hover, :focus-visible) > :is(.hilal-tb-chip-remove, .hilal-tb-chip-lock) {
+  opacity: 1;
+  transform: none;
+}
+
+.hilal-tb-marker {
+  width: 3px;
+  height: 26px;
+  margin-inline: -3.5px;
+  flex-shrink: 0;
+  border-radius: 2px;
+  background: var(--primary);
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * The sheet
+ * ------------------------------------------------------------------------- */
+
+#hilal-customize-sheet {
+  position: fixed;
+  z-index: 100003;
+  inset-block-end: 16px;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: min(960px, calc(100vw - 32px));
+  /* Leaves the top bar in view: it is what is being edited. */
+  max-height: calc(100vh - 92px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  border-radius: 28px;
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  box-shadow: var(--md-sys-elevation-3);
+  font-family: var(--font-sans);
+  overflow: hidden;
+  animation: hcz-sheet-in 400ms var(--md-sys-motion-easing-emphasized);
+  transition: outline-color 150ms linear;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+}
+
+#hilal-customize-sheet:focus-visible {
+  outline-color: transparent;
+}
+
+#hilal-customize-sheet[closing] {
+  animation: hcz-sheet-out 220ms var(--md-sys-motion-easing-emphasized) forwards;
+}
+
+#hilal-customize-sheet.drag-remove {
+  outline-color: var(--error, #ffb4ab);
+}
+
+.hcz-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 20px 12px 24px;
+}
+
+.hcz-hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 16px;
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.hcz-hero > i {
+  font-size: 26px !important;
+}
+
+.hcz-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.hcz-heading > h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 28px;
+}
+
+.hcz-heading > p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--on-surface-variant);
+}
+
+.hcz-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+:is(.hcz-text-btn, .hcz-tonal-btn, .hcz-filled-btn) {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 20px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-radius 300ms var(--md-sys-motion-easing-emphasized),
+    background-color 150ms linear;
+}
+
+:is(.hcz-text-btn, .hcz-tonal-btn, .hcz-filled-btn):active {
+  border-radius: 10px;
+}
+
+:is(.hcz-text-btn, .hcz-tonal-btn, .hcz-filled-btn):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.hcz-text-btn {
+  padding: 0 14px;
+  background: transparent;
+  color: var(--primary);
+}
+
+.hcz-text-btn:hover {
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+
+.hcz-tonal-btn {
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+.hcz-filled-btn {
+  padding-inline-start: 16px;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.hcz-filled-btn:hover {
+  background: color-mix(in srgb, var(--on-primary) 8%, var(--primary));
+}
+
+:is(.hcz-text-btn, .hcz-filled-btn) > i {
+  font-size: 18px !important;
+}
+
+.hcz-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-areas:
+    "presets presets"
+    "items side";
+  gap: 4px;
+  padding: 4px 12px 12px;
+  overflow-y: auto;
+}
+
+.hcz-presets-card {
+  grid-area: presets;
+}
+
+.hcz-items-card {
+  grid-area: items;
+  border-end-start-radius: 20px;
+}
+
+.hcz-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px 16px;
+  border-radius: 6px;
+  background: var(--surface-container);
+}
+
+.hcz-body > .hcz-card:first-child {
+  border-start-start-radius: 20px;
+  border-start-end-radius: 20px;
+}
+
+.hcz-columns {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hcz-columns > .hcz-card:last-child {
+  flex: 1;
+  border-end-end-radius: 20px;
+}
+
+@media (max-width: 760px) {
+  .hcz-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "presets" "items" "side";
+  }
+
+  .hcz-items-card {
+    border-end-start-radius: 6px;
+  }
+
+  .hcz-columns > .hcz-card:last-child {
+    border-end-start-radius: 20px;
+  }
+}
+
+.hcz-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hcz-card-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.hcz-card-hint {
+  font-size: 12px;
+  color: var(--on-surface-variant);
+}
+
+.hcz-empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--on-surface-variant);
+}
+
+/* Presets */
+.hcz-presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+}
+
+.hcz-preset {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 12px;
+  border: none;
+  border-radius: 16px;
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-radius 300ms var(--md-sys-motion-easing-emphasized),
+    background-color 150ms linear;
+}
+
+.hcz-preset:hover {
+  background: var(--surface-container-highest);
+}
+
+.hcz-preset:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.hcz-preset[aria-checked="true"] {
+  border-radius: 24px;
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.hcz-mini {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 13px;
+  background: var(--surface-container-lowest, var(--surface-container-low));
+  overflow: hidden;
+}
+
+.hcz-preset[aria-checked="true"] .hcz-mini {
+  background: color-mix(in srgb, var(--on-primary-container) 12%, transparent);
+}
+
+.hcz-mini-icons {
+  display: flex;
+  gap: 1px;
+  flex-shrink: 0;
+}
+
+.hcz-mini-icons > i {
+  font-size: 12px !important;
+}
+
+.hcz-mini-url {
+  display: flex;
+  justify-content: flex-end;
+  flex: 1;
+  min-width: 24px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.hcz-mini-url > .hcz-mini-icons > i {
+  font-size: 10px !important;
+  line-height: 16px;
+}
+
+.hcz-preset-name {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Item palette */
+.hcz-palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 2px;
+}
+
+.hcz-tile {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 4px 6px;
+  border: none;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--on-surface);
+  font: inherit;
+  cursor: grab;
+  transition: background-color 150ms linear;
+}
+
+.hcz-tile:hover {
+  background: var(--surface-container-high);
+}
+
+.hcz-tile:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.hcz-tile-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+  transition: border-radius 300ms var(--md-sys-motion-easing-emphasized);
+}
+
+.hcz-tile:hover .hcz-tile-icon {
+  border-radius: 20px;
+}
+
+.hcz-tile-label {
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  color: var(--on-surface-variant);
+}
+
+/* Extensions */
+.hcz-ext-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hcz-ext-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 4px 0 6px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.hcz-ext-row:hover {
+  background: var(--surface-container-high);
+}
+
+.hcz-ext-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.hcz-ext-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.hcz-switch {
+  appearance: none;
+  position: relative;
+  width: 52px;
+  height: 32px;
+  margin: 0;
+  flex-shrink: 0;
+  border: 2px solid var(--outline);
+  border-radius: 16px;
+  background: var(--surface-container-highest);
+  cursor: pointer;
+  transition: background-color 200ms linear, border-color 200ms linear;
+}
+
+.hcz-switch::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-start: 6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--outline);
+  transition:
+    inset-inline-start 250ms var(--md-sys-motion-easing-emphasized),
+    width 250ms var(--md-sys-motion-easing-emphasized),
+    height 250ms var(--md-sys-motion-easing-emphasized),
+    inset-block-start 250ms var(--md-sys-motion-easing-emphasized),
+    background-color 200ms linear;
+}
+
+.hcz-switch:checked {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.hcz-switch:checked::before {
+  inset-block-start: 2px;
+  inset-inline-start: 22px;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--on-primary);
+}
+
+.hcz-switch:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Appearance */
+.hcz-option {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hcz-option-label {
+  font-size: 13px;
+  color: var(--on-surface-variant);
+}
+
+.hcz-segmented {
+  display: flex;
+  gap: 2px;
+}
+
+.hcz-segment {
+  appearance: none;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 6px;
+  background: var(--surface-container-highest);
+  color: var(--on-surface);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-radius 250ms var(--md-sys-motion-easing-emphasized),
+    background-color 200ms linear;
+}
+
+.hcz-segment:first-child {
+  border-start-start-radius: 20px;
+  border-end-start-radius: 20px;
+}
+
+.hcz-segment:last-child {
+  border-start-end-radius: 20px;
+  border-end-end-radius: 20px;
+}
+
+.hcz-segment > i {
+  font-size: 18px !important;
+}
+
+.hcz-segment[aria-checked="true"] {
+  border-radius: 20px;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.hcz-segment:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.hcz-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---------------------------------------------------------------------------
+ * Motion
+ * ------------------------------------------------------------------------- */
+
+@keyframes hcz-fade {
+  from { opacity: 0; }
+}
+
+@keyframes hcz-pop {
+  from { opacity: 0; transform: scale(0.85); }
+}
+
+@keyframes hcz-sheet-in {
+  from { opacity: 0; transform: translateY(48px) scale(0.98); }
+}
+
+@keyframes hcz-sheet-out {
+  to { opacity: 0; transform: translateY(32px) scale(0.98); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hilal-customize-sheet,
+  #hilal-customize-sheet[closing],
+  #hilal-customize-scrim,
+  #hilal-toolbar-menu,
+  .hilal-tb-chip {
+    animation: none;
+  }
+}

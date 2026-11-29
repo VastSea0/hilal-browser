@@ -1,6 +1,7 @@
 # Toolbar Customization Plan
 
-Status: plan, not started. Target: 0.5 ("stand out").
+Status: first version in place (see "What is built" below). Target: 0.5
+("stand out").
 
 Customization is one of Hilal's three promises next to privacy and security,
 so the browser chrome has to be as customizable as the pages are. Today the
@@ -171,6 +172,22 @@ when the end area does not fit, the items that do not fit move into an
 overflow button (Material icon `more_horiz`) that opens a Material menu.
 Items keep their order; the address bar keeps a minimum width. This replaces
 CustomizableUI's overflowable toolbar, which only works on the hidden nav-bar.
+
+## What is built
+
+- `HilalToolbarLayout.js` holds the item registry, the layout model in
+  `hilal.toolbar.layout`, the renderer and the editor. `HilalCustomize.css`
+  styles both.
+- Areas: before the address bar (`start`), inside it (`url`) and after it
+  (`end`). 26 items, flexible spaces, four presets (Default, Minimal,
+  Classic, Everything at hand), address bar width and button size.
+- The editor opens from the main menu, from `cmd_CustomizeToolbars` and any
+  other `gCustomizeMode.enter()` caller, and from a right-click on the top
+  bar. Drag and drop, click to add, Alt+arrow keys to move, Delete to remove,
+  Done saves, Escape or Cancel restores. Extensions are pinned from the sheet.
+- Still to do: the overflow menu for narrow windows, a Settings row, the
+  sidebar footer as an area, and a check of drag and drop with a real mouse
+  on each OS (CI drives the editor with the keyboard).
 
 ## Phases
 
