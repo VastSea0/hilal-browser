@@ -453,6 +453,25 @@ const resolve = arguments[arguments.length - 1];
     await new Promise(done => again.migrate(done));
     result.reimportAddsNoTabs = gBrowser.tabs.length == count;
   }
+  window.hilalArcSmoke = { ws, tabsBefore, activeBefore, root };
+  if (ws) {
+    mgr.switchTo(ws.id);
+    await new Promise(r => setTimeout(r, 1000));
+  }
+  return result;
+})().then(resolve, e => resolve({ error: String(e), stack: e.stack }));
+"""
+
+ARC_CLEANUP_JS = r"""
+const resolve = arguments[arguments.length - 1];
+(async () => {
+  const { PlacesUtils } = ChromeUtils.importESModule("resource://gre/modules/PlacesUtils.sys.mjs");
+  const mgr = gHilalWorkspaces;
+  const { ws, tabsBefore, activeBefore, root } = window.hilalArcSmoke || {};
+  if (!tabsBefore) {
+    return false;
+  }
+  mgr.switchTo(activeBefore);
 
   for (const t of gBrowser.tabs.filter(t => !tabsBefore.has(t))) {
     gBrowser.removeTab(t, { animate: false });
@@ -466,9 +485,10 @@ const resolve = arguments[arguments.length - 1];
     }
   }
   await IOUtils.remove(root, { recursive: true });
-  result.cleanedUp = !mgr._workspaces.some(w => w.name == "Arc smoke") && mgr._activeId == activeBefore;
-  return result;
-})().then(resolve, e => resolve({ error: String(e), stack: e.stack }));
+  delete window.hilalArcSmoke;
+  return !mgr._workspaces.some(w => w.name == "Arc smoke") && mgr._activeId == activeBefore
+    && !gBrowser.selectedTab.hidden;
+})().then(resolve, e => resolve(String(e)));
 """
 
 def wait_for(m, js, timeout=60, interval=0.5):
@@ -1070,6 +1090,8 @@ def main():
         report["locales"] = locales
         check("Turkish is built in", "tr" in locales, locales)
         arc = m.script(ARC_IMPORT_JS, asynchronous=True) or {}
+        m.screenshot(out / "02-arc-import.png")
+        arc["cleanedUp"] = m.script(ARC_CLEANUP_JS, asynchronous=True)
         report["arc_import"] = arc
         if not sys.platform.startswith("linux"):
             check("Arc is offered in the import wizard", arc.get("registered"), arc)
