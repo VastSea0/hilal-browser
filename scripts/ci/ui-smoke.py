@@ -426,7 +426,9 @@ def os_screenshot(path):
         if sys.platform.startswith("linux") and shutil.which("import"):
             subprocess.run(["import", "-window", "root", str(path)], check=True, timeout=30)
             return True
-        if sys.platform == "darwin":
+        # A full-screen capture on a developer's Mac would record whatever
+        # else is open, so only CI runners take one.
+        if sys.platform == "darwin" and os.environ.get("GITHUB_ACTIONS") == "true":
             subprocess.run(["screencapture", "-x", str(path)], check=True, timeout=30)
             return True
         if sys.platform == "win32":
