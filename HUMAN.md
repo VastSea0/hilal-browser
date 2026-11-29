@@ -4,22 +4,18 @@ Hilal Browser is built by Egehan Kahraman, a self-taught developer from Kahraman
 
 The project started as Huma Browser and has been under active development since 2026. It is a personal project, not a startup or an organisation.
 
-## What is AI-generated in this repo
+## How AI is used
 
-This project uses AI coding assistants, including Claude, for:
+Most of Hilal's code, including many of the `.patch` files under `changes/`, is written by AI coding agents (Claude and Codex) working in this repository. The maintainer decides what gets built, reviews the changes and approves every release.
 
-- Drafting documentation
-- Generating boilerplate shell scripts
-- Code review and refactoring suggestions
-
-All patches applied to Firefox and all architectural decisions are written or reviewed and approved by the maintainer. The AI-generated parts are scaffolding; the browser customisations are reviewed before they land.
+Because no one can review everything by eye, every change is also checked by machines: each push is built for Linux, macOS and Windows on GitHub Actions, and the packages are launched on their own OS and checked by a UI smoke test (`scripts/ci/ui-smoke.py`), an update test and patch verification against the pinned Firefox ESR.
 
 ## What is not AI-generated
 
-- The `.patch` files under `changes/`, which are unified diffs against Firefox source
 - The branding assets in `changes/browser/branding/hilal/`
-- The patch-plus-overlay model, the gitignored `engine/` checkout, and the upstream-first workflow
-- The `FIREFOX_COMMIT` and `upstream.lock` pin for Firefox `153.6.0esr` at `a34c4160e3f75ab9918fbe4669ff7ae56f1977c8`
+- The patch-plus-overlay model, the gitignored `engine/` checkout, and the upstream-first workflow, which the maintainer designed
+
+The pinned Firefox ESR version is in `upstream.lock`.
 
 ## Contact
 
