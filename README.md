@@ -31,6 +31,7 @@ The project is in alpha and was previously developed as Huma Browser.
 
 - Material 3 Expressive shell with its own top bar, address bar, sidebar, menu and color panel
 - Vertical sidebar tabs, a horizontal tab strip, or both, switchable at any time
+- Split view: two tabs side by side, from the tab's context menu
 - Light, dark, and system themes with per-workspace or global accent colors
 - Material 3 Expressive shapes on the new tab page, the About dialog and error pages
 - Settings, the About dialog and Firefox's own panels restyled to match

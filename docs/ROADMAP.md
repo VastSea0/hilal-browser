@@ -32,7 +32,8 @@ features, so the order is: stay secure, reach people, then stand out.
 
 ## 0.5: stand out
 
-- [ ] Split view: two tabs side by side.
+- [x] Split view: two tabs side by side. Firefox ESR 153 brings it; the UI
+      smoke checks it works under the Hilal shell.
 - [ ] More languages. Firefox's own translations are built in, so only
       Hilal's strings need translating.
 
