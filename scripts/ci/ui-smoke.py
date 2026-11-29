@@ -818,6 +818,47 @@ def main():
         check("tab closes", wait_for(m, f"return gBrowser.tabs.length == {before}", 10))
         probe_workspace('tab closed')
 
+        # Both tab lists show a mute button for muted or noisy tabs and mark
+        # pinned tabs, which lose their close button (#47).
+        tab_state = m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          const tab = gBrowser.addTrustedTab("about:blank");
+          gBrowser.selectedTab = tab;
+          tab.toggleMuteAudio();
+          gBrowser.pinTab(tab);
+          const shown = el => !!el && el.checkVisibility();
+          const look = mode => new Promise(done => {
+            gHilalShell.setTabMode(mode, false);
+            setTimeout(() => {
+              const row = [...document.querySelectorAll(".hilal-tab-pill, .hilal-htab")]
+                .find(r => r.tab == tab && r.checkVisibility());
+              const sound = row?.querySelector(".hilal-tab-sound-btn, .hilal-htab-sound-btn");
+              done({
+                pinned: row?.hasAttribute("pinned"),
+                pin: shown(row?.querySelector(".hilal-tab-pin-badge")),
+                close: shown(row?.querySelector(".hilal-tab-close-btn, .hilal-htab-close-btn")),
+                sound: shown(sound) && sound.textContent.trim(),
+              });
+            }, 400);
+          });
+          (async () => {
+            const vertical = await look("vertical");
+            const horizontal = await look("horizontal");
+            gHilalShell.setTabMode("vertical", false);
+            await new Promise(r => setTimeout(r, 300));
+            [...document.querySelectorAll(".hilal-tab-pill")].find(r => r.tab == tab)
+              ?.querySelector(".hilal-tab-sound-btn")?.click();
+            const unmuted = !tab.muted;
+            gBrowser.unpinTab(tab);
+            gBrowser.removeTab(tab);
+            resolve({ vertical, horizontal, unmuted });
+          })();
+        """, asynchronous=True)
+        want = {"pinned": True, "pin": True, "close": False, "sound": "volume_off"}
+        check("pinned and muted tabs show a pin and a mute button in both tab lists",
+              tab_state["vertical"] == want and tab_state["horizontal"] == want and tab_state["unmuted"],
+              tab_state)
+
         # Release-critical pieces that only show up in a running browser.
         addons = None
         deadline = time.time() + 30

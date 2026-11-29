@@ -970,6 +970,28 @@
 }
 
 /* Split View Badge Indicator — hidden by default, visible only on split tabs */
+/* Pinned tabs: a pin instead of a close button, so a stray click cannot
+   close them. */
+.hilal-tab-pin-badge {
+  display: none;
+  align-items: center;
+  flex-shrink: 0;
+  color: inherit;
+  opacity: 0.7;
+}
+
+.hilal-tab-pin-badge i {
+  font-size: 16px !important;
+}
+
+:is(.hilal-tab-pill, .hilal-htab)[pinned] .hilal-tab-pin-badge {
+  display: flex;
+}
+
+:is(.hilal-tab-pill, .hilal-htab)[pinned] :is(.hilal-tab-close-btn, .hilal-htab-close-btn) {
+  display: none !important;
+}
+
 .hilal-split-badge {
   display: none;
   align-items: center;

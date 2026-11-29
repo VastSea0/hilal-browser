@@ -3159,17 +3159,8 @@
       splitBadge.innerHTML = '<i aria-hidden="true" class="tiny">splitscreen</i>';
       htab.appendChild(splitBadge);
 
-      // Sound indicator
-      const soundBtn = document.createElement("button");
-      soundBtn.className = "circle transparent small hilal-htab-sound-btn";
-      soundBtn.style.display = "none";
-      soundBtn.innerHTML = '<i aria-hidden="true" class="tiny">volume_up</i>';
-      soundBtn.addEventListener("click", e => {
-        e.stopPropagation();
-        tab.toggleMuteAudio?.();
-        this.renderTabs();
-      });
-      htab.appendChild(soundBtn);
+      htab.appendChild(this.createPinBadge());
+      htab.appendChild(this.createSoundButton(tab, "circle transparent small hilal-htab-sound-btn"));
 
       // Close button — Beer CSS circle transparent button with Material Symbols close icon
       const closeBtn = document.createElement("button");
@@ -3296,21 +3287,49 @@
         htab.title = newTitle;
       }
 
-      const soundBtn = htab.querySelector(".hilal-htab-sound-btn");
-      if (soundBtn) {
-        if (tab.soundPlaying || tab.muted) {
-          soundBtn.style.display = "inline-flex";
-          const l10nId = tab.muted
-            ? "tabbrowser-unmute-tab-audio-aria-label"
-            : "tabbrowser-mute-tab-audio-aria-label";
-          if (soundBtn.getAttribute("data-l10n-id") != l10nId) {
-            document.l10n.setAttributes(soundBtn, l10nId);
-            soundBtn.innerHTML = tab.muted ? '<i aria-hidden="true">volume_off</i>' : '<i aria-hidden="true">volume_up</i>';
-          }
-        } else {
-          soundBtn.style.display = "none";
-        }
+      htab.toggleAttribute("pinned", tab.pinned);
+      this.updateSoundButton(htab.querySelector(".hilal-htab-sound-btn"), tab);
+    },
+
+    // Plays or mutes the tab's audio; shown only while the tab plays sound
+    // or is muted.
+    createSoundButton(tab, className) {
+      const soundBtn = document.createElement("button");
+      soundBtn.className = className;
+      soundBtn.style.display = "none";
+      soundBtn.innerHTML = '<i aria-hidden="true" class="tiny">volume_up</i>';
+      soundBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        tab.toggleMuteAudio?.();
+        this.renderTabs();
+      });
+      return soundBtn;
+    },
+
+    updateSoundButton(soundBtn, tab) {
+      if (!soundBtn) {
+        return;
       }
+      if (!tab.soundPlaying && !tab.muted) {
+        soundBtn.style.display = "none";
+        return;
+      }
+      soundBtn.style.display = "inline-flex";
+      const l10nId = tab.muted
+        ? "tabbrowser-unmute-tab-audio-aria-label"
+        : "tabbrowser-mute-tab-audio-aria-label";
+      if (soundBtn.getAttribute("data-l10n-id") != l10nId) {
+        document.l10n.setAttributes(soundBtn, l10nId);
+        soundBtn.innerHTML = tab.muted ? '<i aria-hidden="true">volume_off</i>' : '<i aria-hidden="true">volume_up</i>';
+      }
+    },
+
+    // Marks a pinned tab; pinned rows also hide their close button.
+    createPinBadge() {
+      const badge = document.createElement("span");
+      badge.className = "hilal-tab-pin-badge";
+      badge.innerHTML = '<i aria-hidden="true" class="tiny">keep</i>';
+      return badge;
     },
 
     // Vertical Tab DOM Creator
@@ -3350,6 +3369,9 @@
       splitBadge.style.display = "none";
       splitBadge.innerHTML = '<i aria-hidden="true" class="tiny">splitscreen</i>';
       pill.appendChild(splitBadge);
+
+      pill.appendChild(this.createPinBadge());
+      pill.appendChild(this.createSoundButton(tab, "hilal-tab-sound-btn"));
 
       // Close button — Beer CSS circle transparent button with Material Symbols close icon
       const closeBtn = document.createElement("button");
@@ -3474,6 +3496,9 @@
         titleSpan.title = newTitle;
         pill.title = newTitle;
       }
+
+      pill.toggleAttribute("pinned", tab.pinned);
+      this.updateSoundButton(pill.querySelector(".hilal-tab-sound-btn"), tab);
     },
 
     handleTabClick(tab, event) {
@@ -4118,6 +4143,8 @@
           this.syncUrl();
         });
         tc.addEventListener("TabAttrModified", () => this.scheduleRenderTabs());
+        tc.addEventListener("TabPinned", () => this.scheduleRenderTabs());
+        tc.addEventListener("TabUnpinned", () => this.scheduleRenderTabs());
         tc.addEventListener("TabHide", () => this.scheduleRenderTabs());
         tc.addEventListener("TabShow", () => this.scheduleRenderTabs());
         tc.addEventListener("TabMultiSelect", () => this.scheduleRenderTabs());
