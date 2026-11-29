@@ -187,7 +187,7 @@
   font-weight: 500 !important;
 }
 
-#hilal-sidebar .hilal-tab-close-btn {
+#hilal-sidebar :is(.hilal-tab-close-btn, .hilal-tab-sound-btn) {
   appearance: none !important;
   display: flex;
   align-items: center;
@@ -204,12 +204,16 @@
   color: inherit !important;
 }
 
-#hilal-sidebar .hilal-tab-close-btn > i {
+#hilal-sidebar :is(.hilal-tab-close-btn, .hilal-tab-sound-btn) > i {
   font-size: 18px !important;
 }
 
-#hilal-sidebar .hilal-tab-close-btn:hover {
+#hilal-sidebar :is(.hilal-tab-close-btn, .hilal-tab-sound-btn):hover {
   background: color-mix(in srgb, currentColor 12%, transparent) !important;
+}
+
+#hilal-sidebar .hilal-tab-sound-btn {
+  display: none;
 }
 
 #hilal-sidebar .hilal-split-badge {
@@ -348,7 +352,7 @@
   font-size: 13px !important;
 }
 
-:root[hilal-sidebar-density="compact"] #hilal-sidebar .hilal-tab-close-btn {
+:root[hilal-sidebar-density="compact"] #hilal-sidebar :is(.hilal-tab-close-btn, .hilal-tab-sound-btn) {
   width: 26px !important;
   height: 26px !important;
   min-width: 26px !important;
