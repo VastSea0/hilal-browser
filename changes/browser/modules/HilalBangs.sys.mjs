@@ -238,8 +238,10 @@ export var HilalBangs = {
       shouldFallback = false;
     }
 
+    // Not a bang Hilal knows (say "!important css"): search for the words
+    // as typed instead of dropping the first one.
     if (!shouldFallback) {
-      return { query: bangInfo.query || "" };
+      return null;
     }
 
     const duckDuckGoQuery = `!${bangInfo.rawBang}${
