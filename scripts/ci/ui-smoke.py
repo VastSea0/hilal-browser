@@ -1060,6 +1060,20 @@ def main():
           Services.prefs.setStringPref('hilal.boosts.auto.mode', 'all');
           Services.prefs.setBoolPref('hilal.theme.followSite', true);
         """)
+        # Tabs that close while their automatic boost is still being looked
+        # up must not write to their discarded context (#49); a stray error
+        # shows in the actor check at the end.
+        m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          let left = 12;
+          const next = () => {
+            if (!left--) { resolve(); return; }
+            const tab = gBrowser.addTab(arguments[0] + "?race=" + left,
+              { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+            setTimeout(() => { gBrowser.removeTab(tab); next(); }, 15 + (left % 4) * 20);
+          };
+          next();
+        """, [site], asynchronous=True)
         m.script("gBrowser.selectedBrowser.loadURI(Services.io.newURI(arguments[0]), {triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal()})", [site])
         check("local page loads", wait_for(m, "return gBrowser.selectedBrowser.contentTitle == 'Hilal colors'", 30))
         check("automatic boost recolors an unboosted site",
@@ -1750,7 +1764,8 @@ def main():
     # Hilal's actors left unanswered when its page went away, only show up
     # in the log.
     actor_errors = [line.strip() for line in (out / "browser.log").read_text(errors="replace").splitlines()
-                    if "Actor 'Hilal" in line]
+                    if "Actor 'Hilal" in line
+                    or ("actors/Hilal" in line and "Error" in line)]
     check("no uncaught errors from Hilal's actors", not actor_errors, actor_errors[:10])
 
     (out / "report.json").write_text(json.dumps(report, indent=2))

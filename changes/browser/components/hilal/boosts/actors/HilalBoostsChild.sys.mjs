@@ -510,6 +510,10 @@ export class HilalBoostsChild extends JSWindowActorChild {
    * @param {number | boolean} value
    */
   #setSyncedField(browsingContext, field, value) {
+    // A discarded context throws InvalidStateError on any synced write.
+    if (browsingContext.isDiscarded) {
+      return;
+    }
     if (browsingContext[field] !== value) {
       browsingContext[field] = value;
     }
@@ -530,6 +534,11 @@ export class HilalBoostsChild extends JSWindowActorChild {
     }
 
     const boost = await this.getWebsiteBoost();
+
+    // The tab can close or navigate away while the boost is looked up.
+    if (browsingContext.isDiscarded) {
+      return;
+    }
 
     if (unloadStyles) {
       this.#unloadCurrentStyleSheet();
