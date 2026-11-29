@@ -324,11 +324,13 @@
       const root = document.documentElement;
       root.setAttribute("hilal-customizing", "true");
 
-      const scrim = html("div", { id: "hilal-customize-scrim" });
+      // The sheet sits right under the top bar and pushes the page down, so
+      // items have a short way to travel and nothing is covered. It stays
+      // out of #hilal-header-shell, whose Beer CSS restyles every button.
       const sheet = this.buildSheet();
-      this.editor.scrim = scrim;
       this.editor.sheet = sheet;
-      root.append(scrim, sheet);
+      this.editor.tab = "items";
+      document.getElementById("hilal-header-shell").after(sheet);
 
       this.editor.onKey = e => {
         if (e.key == "Escape" && !e.defaultPrevented) {
@@ -358,7 +360,6 @@
       for (const zone of document.querySelectorAll(".hilal-tb-dropzone")) {
         zone.remove();
       }
-      editor.scrim.remove();
       if (window.gHilalShell) {
         gHilalShell.closeWithAnimation(editor.sheet);
       } else {
@@ -580,19 +581,54 @@
     },
 
     buildSheet() {
+      const tab = (name, icon) =>
+        html(
+          "button",
+          {
+            class: "hcz-tab",
+            role: "tab",
+            id: `hcz-tab-${name}`,
+            "data-tab": name,
+            "aria-controls": `hcz-panel-${name}`,
+            onclick: () => {
+              this.editor.tab = name;
+              this.renderSheet();
+            },
+          },
+          html("i", {}, icon),
+          html("span", { l10n: `hilal-customize-tab-${name}` })
+        );
+      const panel = (name, ...children) =>
+        html("div", { class: "hcz-panel", role: "tabpanel", id: `hcz-panel-${name}`, "aria-labelledby": `hcz-tab-${name}` }, ...children);
+
+      const tabs = html(
+        "div",
+        { class: "hcz-tabs", role: "tablist" },
+        tab("items", "widgets"),
+        tab("layouts", "dashboard"),
+        tab("extensions", "extension"),
+        tab("appearance", "tune")
+      );
+      tabs.addEventListener("keydown", e => {
+        const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+        if (!step) {
+          return;
+        }
+        const all = [...tabs.children];
+        const next = all[(all.indexOf(e.target.closest(".hcz-tab")) + step + all.length) % all.length];
+        next.click();
+        next.focus();
+      });
+
       const sheet = html(
         "div",
-        { id: "hilal-customize-sheet", role: "dialog", tabindex: "-1", "aria-labelledby": "hcz-title" },
+        { id: "hilal-customize-sheet", role: "region", tabindex: "-1", "aria-labelledby": "hcz-title" },
         html(
-          "header",
+          "div",
           { class: "hcz-header" },
-          html("div", { class: "hcz-hero" }, html("i", {}, "dashboard_customize")),
-          html(
-            "div",
-            { class: "hcz-heading" },
-            html("h2", { id: "hcz-title", l10n: "hilal-customize-title" }),
-            html("p", { l10n: "hilal-customize-desc" })
-          ),
+          html("i", { class: "hcz-hero" }, "dashboard_customize"),
+          html("h2", { id: "hcz-title", class: "hcz-title", l10n: "hilal-customize-title" }),
+          tabs,
           html(
             "div",
             { class: "hcz-actions" },
@@ -611,48 +647,22 @@
             )
           )
         ),
-        html(
-          "div",
-          { class: "hcz-body" },
-          html(
-            "section",
-            { class: "hcz-card hcz-presets-card" },
-            html("h3", { class: "hcz-card-title", l10n: "hilal-customize-layouts" }),
-            html("div", { class: "hcz-presets", role: "radiogroup" })
-          ),
-          html(
-            "section",
-            { class: "hcz-card hcz-items-card" },
-            html(
-              "div",
-              { class: "hcz-card-head" },
-              html("h3", { class: "hcz-card-title", l10n: "hilal-customize-items" }),
-              html("span", { class: "hcz-card-hint", l10n: "hilal-customize-items-hint" })
-            ),
-            html("div", { class: "hcz-palette" })
-          ),
+        panel("items", html("p", { class: "hcz-hint", l10n: "hilal-customize-desc" }), html("div", { class: "hcz-palette" })),
+        panel("layouts", html("div", { class: "hcz-presets", role: "radiogroup", "aria-labelledby": "hcz-tab-layouts" })),
+        panel("extensions", html("div", { class: "hcz-ext-list" })),
+        panel(
+          "appearance",
           html(
             "div",
-            { class: "hcz-columns" },
-            html(
-              "section",
-              { class: "hcz-card hcz-ext-card" },
-              html("h3", { class: "hcz-card-title", l10n: "hilal-customize-extensions" }),
-              html("div", { class: "hcz-ext-list" })
-            ),
-            html(
-              "section",
-              { class: "hcz-card hcz-look-card" },
-              html("h3", { class: "hcz-card-title", l10n: "hilal-customize-appearance" }),
-              this.segmentedRow("urlbar", "hilal-customize-urlbar", [
-                ["center", "hilal-customize-urlbar-center", "width_normal"],
-                ["fill", "hilal-customize-urlbar-fill", "width_full"],
-              ]),
-              this.segmentedRow("buttons", "hilal-customize-buttons", [
-                ["comfortable", "hilal-customize-buttons-comfortable", "density_medium"],
-                ["compact", "hilal-customize-buttons-compact", "density_small"],
-              ])
-            )
+            { class: "hcz-options" },
+            this.segmentedRow("urlbar", "hilal-customize-urlbar", [
+              ["center", "hilal-customize-urlbar-center", "width_normal"],
+              ["fill", "hilal-customize-urlbar-fill", "width_full"],
+            ]),
+            this.segmentedRow("buttons", "hilal-customize-buttons", [
+              ["comfortable", "hilal-customize-buttons-comfortable", "density_medium"],
+              ["compact", "hilal-customize-buttons-compact", "density_small"],
+            ])
           )
         ),
         html("div", { class: "hcz-status", role: "status", "aria-live": "polite" })
@@ -719,13 +729,23 @@
     },
 
     renderSheet() {
-      const { sheet, layout, labels } = this.editor;
+      const { sheet, layout, labels, tab } = this.editor;
       const current = this.presetName(layout);
+      for (const button of sheet.querySelectorAll(".hcz-tab")) {
+        const selected = button.dataset.tab == tab;
+        button.setAttribute("aria-selected", selected ? "true" : "false");
+        button.tabIndex = selected ? 0 : -1;
+      }
+      for (const panel of sheet.querySelectorAll(".hcz-panel")) {
+        panel.hidden = panel.id != `hcz-panel-${tab}`;
+      }
 
       const presets = sheet.querySelector(".hcz-presets");
       presets.replaceChildren(
         ...Object.entries(this.PRESETS).map(([name, areas]) => {
-          const icons = list => html("span", { class: "hcz-mini-icons" }, ...list.filter(id => id != "spacer").map(id => html("i", {}, this.ITEMS[id].icon)));
+          // A sketch of the bar: one dot per button, the address bar as a pill.
+          const icons = list =>
+            html("span", { class: "hcz-mini-dots" }, ...list.filter(id => id != "spacer").map(() => html("span", { class: "hcz-mini-dot" })));
           return html(
             "button",
             {

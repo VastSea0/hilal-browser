@@ -111,19 +111,6 @@
  * Edit mode on the top bar
  * ------------------------------------------------------------------------- */
 
-#hilal-customize-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 100000;
-  background: color-mix(in srgb, var(--surface-container-lowest, #000) 62%, transparent);
-  animation: hcz-fade 250ms linear;
-}
-
-:root[hilal-customizing] #hilal-header-shell {
-  position: relative;
-  z-index: 100001;
-}
-
 :root[hilal-customizing] #hilal-topbar {
   -moz-window-dragging: no-drag !important;
 }
@@ -133,17 +120,8 @@
   display: none !important;
 }
 
-:root[hilal-customizing] :is(#hilal-url-input, #hilal-url-security-icon, #hilal-page-actions-slot, #hilal-horizontal-tabs, #hilal-topbar-workspaces-slot) {
+:root[hilal-customizing] :is(#hilal-url-input, #hilal-url-security-icon, #hilal-page-actions-slot) {
   pointer-events: none;
-  opacity: 0.5;
-}
-
-:root[hilal-customizing] #hilal-url-container {
-  box-shadow: none !important;
-}
-
-:root[hilal-customizing] #hilal-url-input {
-  opacity: 0.4;
 }
 
 .hilal-tb-dropzone {
@@ -298,31 +276,23 @@
 }
 
 /* ---------------------------------------------------------------------------
- * The sheet
+ * The sheet: docked under the top bar, in the page's flow
  * ------------------------------------------------------------------------- */
 
 #hilal-customize-sheet {
-  position: fixed;
-  z-index: 100003;
-  inset-block-end: 16px;
-  inset-inline: 0;
-  margin-inline: auto;
-  width: min(960px, calc(100vw - 32px));
-  /* Leaves the top bar in view: it is what is being edited. */
-  max-height: calc(100vh - 92px);
-  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  border-radius: 28px;
+  flex-shrink: 0;
+  margin: 2px 12px 10px;
+  border-radius: 24px;
   background: var(--surface-container-low);
   color: var(--on-surface);
-  box-shadow: var(--md-sys-elevation-3);
   font-family: var(--font-sans);
-  overflow: hidden;
-  animation: hcz-sheet-in 400ms var(--md-sys-motion-easing-emphasized);
-  transition: outline-color 150ms linear;
   outline: 2px solid transparent;
   outline-offset: -2px;
+  -moz-window-dragging: no-drag;
+  animation: hcz-sheet-in 300ms var(--md-sys-motion-easing-emphasized);
+  transition: outline-color 150ms linear;
 }
 
 #hilal-customize-sheet:focus-visible {
@@ -330,7 +300,7 @@
 }
 
 #hilal-customize-sheet[closing] {
-  animation: hcz-sheet-out 220ms var(--md-sys-motion-easing-emphasized) forwards;
+  animation: hcz-sheet-out 200ms var(--md-sys-motion-easing-emphasized) forwards;
 }
 
 #hilal-customize-sheet.drag-remove {
@@ -339,62 +309,111 @@
 
 .hcz-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
-  padding: 20px 20px 12px 24px;
+  gap: 8px 12px;
+  padding: 8px 8px 8px 10px;
 }
 
 .hcz-hero {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--primary-container);
   color: var(--on-primary-container);
+  font-size: 20px !important;
 }
 
-.hcz-hero > i {
-  font-size: 26px !important;
-}
-
-.hcz-heading {
-  flex: 1;
-  min-width: 0;
-}
-
-.hcz-heading > h2 {
+.hcz-title {
   margin: 0;
-  font-size: 22px;
+  font-size: 16px;
   font-weight: 500;
-  line-height: 28px;
+  white-space: nowrap;
 }
 
-.hcz-heading > p {
-  margin: 2px 0 0;
-  font-size: 13px;
+.hcz-hint {
+  margin: 0 4px 6px;
+  font-size: 12px;
   color: var(--on-surface-variant);
+}
+
+/* Tabs as a connected button group */
+.hcz-tabs {
+  display: flex;
+  gap: 2px;
+  margin-inline: auto;
+}
+
+.hcz-tab {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 6px;
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-radius 250ms var(--md-sys-motion-easing-emphasized),
+    background-color 150ms linear;
+}
+
+.hcz-tab:first-child {
+  border-start-start-radius: 18px;
+  border-end-start-radius: 18px;
+}
+
+.hcz-tab:last-child {
+  border-start-end-radius: 18px;
+  border-end-end-radius: 18px;
+}
+
+.hcz-tab:hover {
+  background: var(--surface-container-highest);
+}
+
+.hcz-tab[aria-selected="true"] {
+  border-radius: 18px;
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+.hcz-tab > i {
+  font-size: 18px !important;
+}
+
+.hcz-tab:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .hcz-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 :is(.hcz-text-btn, .hcz-tonal-btn, .hcz-filled-btn) {
   appearance: none;
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 20px;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
   border: none;
-  border-radius: 20px;
+  border-radius: 18px;
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   transition:
@@ -412,7 +431,7 @@
 }
 
 .hcz-text-btn {
-  padding: 0 14px;
+  padding: 0 12px;
   background: transparent;
   color: var(--primary);
 }
@@ -427,7 +446,7 @@
 }
 
 .hcz-filled-btn {
-  padding-inline-start: 16px;
+  padding-inline-start: 12px;
   background: var(--primary);
   color: var(--on-primary);
 }
@@ -440,94 +459,90 @@
   font-size: 18px !important;
 }
 
-.hcz-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  grid-template-areas:
-    "presets presets"
-    "items side";
-  gap: 4px;
-  padding: 4px 12px 12px;
+.hcz-panel {
+  flex-shrink: 0;
+  max-height: 210px;
+  padding: 2px 12px 12px;
   overflow-y: auto;
 }
 
-.hcz-presets-card {
-  grid-area: presets;
-}
-
-.hcz-items-card {
-  grid-area: items;
-  border-end-start-radius: 20px;
-}
-
-.hcz-card {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 14px 16px 16px;
-  border-radius: 6px;
-  background: var(--surface-container);
-}
-
-.hcz-body > .hcz-card:first-child {
-  border-start-start-radius: 20px;
-  border-start-end-radius: 20px;
-}
-
-.hcz-columns {
-  grid-area: side;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.hcz-columns > .hcz-card:last-child {
-  flex: 1;
-  border-end-end-radius: 20px;
-}
-
-@media (max-width: 760px) {
-  .hcz-body {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "presets" "items" "side";
-  }
-
-  .hcz-items-card {
-    border-end-start-radius: 6px;
-  }
-
-  .hcz-columns > .hcz-card:last-child {
-    border-end-start-radius: 20px;
-  }
-}
-
-.hcz-card-head {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.hcz-card-title {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.hcz-card-hint {
-  font-size: 12px;
-  color: var(--on-surface-variant);
+.hcz-panel[hidden] {
+  display: none;
 }
 
 .hcz-empty {
-  margin: 0;
+  margin: 8px 4px;
   font-size: 13px;
   color: var(--on-surface-variant);
 }
 
-/* Presets */
+/* Items */
+.hcz-palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 2px;
+}
+
+.hcz-tile {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px 6px;
+  border: none;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--on-surface);
+  font: inherit;
+  cursor: grab;
+  transition: background-color 150ms linear;
+}
+
+.hcz-tile:hover {
+  background: var(--surface-container-high);
+}
+
+.hcz-tile:active {
+  cursor: grabbing;
+}
+
+.hcz-tile:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.hcz-tile-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: var(--surface-container-highest);
+  color: var(--on-surface);
+  transition:
+    border-radius 300ms var(--md-sys-motion-easing-emphasized),
+    background-color 150ms linear;
+}
+
+.hcz-tile:hover .hcz-tile-icon {
+  border-radius: 20px;
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+.hcz-tile-label {
+  font-size: 12px;
+  line-height: 15px;
+  text-align: center;
+  color: var(--on-surface-variant);
+}
+
+/* Layouts */
 .hcz-presets {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 8px;
 }
 
@@ -540,7 +555,7 @@
   padding: 12px;
   border: none;
   border-radius: 16px;
-  background: var(--surface-container-high);
+  background: var(--surface-container);
   color: var(--on-surface);
   font: inherit;
   text-align: start;
@@ -551,7 +566,7 @@
 }
 
 .hcz-preset:hover {
-  background: var(--surface-container-highest);
+  background: var(--surface-container-high);
 }
 
 .hcz-preset:focus-visible {
@@ -568,42 +583,46 @@
 .hcz-mini {
   display: flex;
   align-items: center;
-  gap: 6px;
-  height: 26px;
-  padding: 0 6px;
-  border-radius: 13px;
-  background: var(--surface-container-lowest, var(--surface-container-low));
-  overflow: hidden;
+  gap: 8px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: var(--surface-container-highest);
 }
 
 .hcz-preset[aria-checked="true"] .hcz-mini {
-  background: color-mix(in srgb, var(--on-primary-container) 12%, transparent);
+  background: color-mix(in srgb, var(--on-primary-container) 14%, transparent);
 }
 
-.hcz-mini-icons {
+.hcz-mini-dots {
   display: flex;
-  gap: 1px;
+  align-items: center;
+  gap: 3px;
   flex-shrink: 0;
 }
 
-.hcz-mini-icons > i {
-  font-size: 12px !important;
+.hcz-mini-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 70%, transparent);
 }
 
 .hcz-mini-url {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   flex: 1;
-  min-width: 24px;
-  height: 16px;
+  min-width: 20px;
+  height: 12px;
   padding: 0 4px;
-  border-radius: 8px;
-  background: color-mix(in srgb, currentColor 14%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, currentColor 16%, transparent);
 }
 
-.hcz-mini-url > .hcz-mini-icons > i {
-  font-size: 10px !important;
-  line-height: 16px;
+.hcz-mini-url .hcz-mini-dot {
+  width: 4px;
+  height: 4px;
 }
 
 .hcz-preset-name {
@@ -611,75 +630,20 @@
   font-weight: 500;
 }
 
-/* Item palette */
-.hcz-palette {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-  gap: 2px;
-}
-
-.hcz-tile {
-  appearance: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 4px 6px;
-  border: none;
-  border-radius: 16px;
-  background: transparent;
-  color: var(--on-surface);
-  font: inherit;
-  cursor: grab;
-  transition: background-color 150ms linear;
-}
-
-.hcz-tile:hover {
-  background: var(--surface-container-high);
-}
-
-.hcz-tile:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: -2px;
-}
-
-.hcz-tile-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 14px;
-  background: var(--secondary-container);
-  color: var(--on-secondary-container);
-  transition: border-radius 300ms var(--md-sys-motion-easing-emphasized);
-}
-
-.hcz-tile:hover .hcz-tile-icon {
-  border-radius: 20px;
-}
-
-.hcz-tile-label {
-  font-size: 12px;
-  line-height: 16px;
-  text-align: center;
-  color: var(--on-surface-variant);
-}
-
 /* Extensions */
 .hcz-ext-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 2px 12px;
 }
 
 .hcz-ext-row {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 44px;
-  padding: 0 4px 0 6px;
-  border-radius: 12px;
+  min-height: 48px;
+  padding: 0 8px;
+  border-radius: 14px;
   cursor: pointer;
 }
 
@@ -759,6 +723,13 @@
 }
 
 /* Appearance */
+.hcz-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px 24px;
+  padding: 4px;
+}
+
 .hcz-option {
   display: flex;
   flex-direction: column;
@@ -843,17 +814,16 @@
 }
 
 @keyframes hcz-sheet-in {
-  from { opacity: 0; transform: translateY(48px) scale(0.98); }
+  from { opacity: 0; transform: translateY(-12px); }
 }
 
 @keyframes hcz-sheet-out {
-  to { opacity: 0; transform: translateY(32px) scale(0.98); }
+  to { opacity: 0; transform: translateY(-12px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   #hilal-customize-sheet,
   #hilal-customize-sheet[closing],
-  #hilal-customize-scrim,
   #hilal-toolbar-menu,
   .hilal-tb-chip {
     animation: none;

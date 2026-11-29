@@ -181,7 +181,9 @@ CustomizableUI's overflowable toolbar, which only works on the hidden nav-bar.
 - Areas: before the address bar (`start`), inside it (`url`) and after it
   (`end`). 26 items, flexible spaces, four presets (Default, Minimal,
   Classic, Everything at hand), address bar width and button size.
-- The editor opens from the main menu, from `cmd_CustomizeToolbars` and any
+- The editor is a sheet docked under the top bar that pushes the page down
+  (no scrim, nothing covered), with Items, Layouts, Extensions and Appearance
+  tabs. It opens from the main menu, from `cmd_CustomizeToolbars` and any
   other `gCustomizeMode.enter()` caller, and from a right-click on the top
   bar. Drag and drop, click to add, Alt+arrow keys to move, Delete to remove,
   Done saves, Escape or Cancel restores. Extensions are pinned from the sheet.
