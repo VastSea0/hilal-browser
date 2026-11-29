@@ -923,6 +923,35 @@
       const extSlot = document.createElement("div");
       extSlot.id = "hilal-extensions-slot";
       extSlot.className = "row tiny-space";
+      // The native toolbox delegates these events. Its listener cannot see
+      // the extensions button once the shell moves it into this slot.
+      const toggleExtensions = event => {
+        if (!event.target.closest("#unified-extensions-button")) return;
+        if (event.type == "mousedown") {
+          if (event.button != 0 || (AppConstants.platform == "macosx" && event.ctrlKey)) {
+            return;
+          }
+        } else if (event.key != "Enter" && event.key != " ") {
+          return;
+        }
+        event.preventDefault();
+        const panel = gUnifiedExtensions.panel;
+        if (panel.state == "closed") {
+          // Show the same action and pin controls Firefox provides when a
+          // toolbar overflows, including when every extension is pinned.
+          gUnifiedExtensions.onToolbarVisibilityChange("nav-bar", false);
+          const restore = event => {
+            if (event.target != panel) return;
+            panel.removeEventListener("popuphidden", restore);
+            gUnifiedExtensions.onToolbarVisibilityChange("nav-bar", true);
+            this.syncExtensions();
+          };
+          panel.addEventListener("popuphidden", restore);
+        }
+        gUnifiedExtensions.togglePanel();
+      };
+      extSlot.addEventListener("mousedown", toggleExtensions);
+      extSlot.addEventListener("keypress", toggleExtensions);
       rightGroup.appendChild(extSlot);
 
       // Tab Mode Switcher Button
@@ -2993,6 +3022,7 @@
                 CustomizableUI.getWidget(id)?.forWindow(window)?.node;
               if (
                 node &&
+                !node.hasAttribute("artificallyOverflowed") &&
                 node.localName !== "toolbarspring" &&
                 node.localName !== "toolbarseparator" &&
                 node.parentNode !== extSlot

@@ -426,6 +426,11 @@ def os_screenshot(path):
         if sys.platform.startswith("linux") and shutil.which("import"):
             subprocess.run(["import", "-window", "root", str(path)], check=True, timeout=30)
             return True
+        # A full-screen capture on a developer's Mac would record whatever
+        # else is open, so only CI runners take one.
+        if sys.platform == "darwin" and os.environ.get("GITHUB_ACTIONS") == "true":
+            subprocess.run(["screencapture", "-x", str(path)], check=True, timeout=30)
+            return True
         if sys.platform == "win32":
             ps = (
                 "Add-Type -AssemblyName System.Windows.Forms,System.Drawing;"
@@ -1267,6 +1272,26 @@ def main():
               m.script("return DownloadsPanel.panel.state"))
         m.screenshot(out / "07a-downloads.png")
         m.script("DownloadsPanel.hidePanel()")
+
+        for event in ("mousedown", "keypress"):
+            m.script("""
+              const button = document.getElementById("unified-extensions-button");
+              const event = arguments[0] == "mousedown"
+                ? new MouseEvent("mousedown", { bubbles: true, button: 0 })
+                : new KeyboardEvent("keypress", { bubbles: true, key: "Enter", keyCode: 13 });
+              button.dispatchEvent(event);
+            """, [event])
+            check(f"extensions button opens the panel on {event}",
+                  wait_for(m, """
+                      const panel = gUnifiedExtensions.panel;
+                      const ublock = panel.querySelector("#ublock0_raymondhill_net-browser-action");
+                      return panel.state == "open" && ublock?.getBoundingClientRect().width > 0;
+                  """, 10))
+            if event == "mousedown":
+                m.screenshot(out / "07-extensions.png")
+                os_screenshot(out / "07-extensions-panel.png")
+            m.script("gUnifiedExtensions.panel.hidePopup()")
+            wait_for(m, "return gUnifiedExtensions.panel.state == 'closed'", 5)
 
         # Add-ons is restyled by hilal-in-content.css and takes the accent.
         m.script("gBrowser.selectedTab = gBrowser.addTab('about:addons', {triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal()})")
