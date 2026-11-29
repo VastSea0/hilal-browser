@@ -27,6 +27,8 @@ features, so the order is: stay secure, reach people, then stand out.
 - [x] Scoop bucket and Homebrew tap served from this repository.
 - [ ] Publish to the AUR and winget.
 - [ ] Sign Windows builds through SignPath Foundation.
+- [x] Import Spaces, pinned tabs and Favorites from Arc before Arc stops
+      working on 2026-12-22.
 
 ## 0.5: stand out
 
