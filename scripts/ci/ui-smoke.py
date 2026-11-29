@@ -1086,6 +1086,32 @@ def main():
                                        "tabs": ["https://example.com/arc-three", "https://example.com/arc-two"]}, arc)
         check("importing from Arc twice does not open its tabs twice", arc.get("reimportAddsNoTabs"), arc)
         check("Arc import test cleaned up after itself", arc.get("cleanedUp"), arc)
+        split = m.script("""
+          const resolve = arguments[arguments.length - 1];
+          (async () => {
+            const page = t => "data:text/html," + encodeURIComponent(`<title>${t}</title><body style='background:#ddd'>${t}`);
+            const a = gBrowser.addTrustedTab(page("Split one"), { inBackground: false });
+            const b = gBrowser.addTrustedTab(page("Split two"), { inBackground: true });
+            const view = gBrowser.addTabSplitView([a, b]);
+            gBrowser.selectedTab = a;
+            await new Promise(r => setTimeout(r, 1500));
+            const rect = t => { const r = t.linkedBrowser.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
+            const shell = document.getElementById("hilal-header-shell")?.getBoundingClientRect();
+            return { made: !!view, menu: !!document.getElementById("context_moveTabToSplitView"),
+                     a: rect(a), b: rect(b), shell: shell ? shell.height : 0,
+                     badge: !!document.querySelector(".split-tab, [data-split-id]:not([data-split-id=''])") };
+          })().then(resolve, e => resolve({ error: String(e) }));
+        """, asynchronous=True) or {}
+        m.screenshot(out / "02-split-view.png")
+        report["split_view"] = split
+        a, b = split.get("a") or {}, split.get("b") or {}
+        check("split view shows two tabs side by side under the Hilal shell",
+              split.get("made") and split.get("menu") and a.get("w", 0) > 150 and b.get("w", 0) > 150
+              and a.get("h", 0) > 200 and b.get("h", 0) > 200 and a["x"] + a["w"] <= b["x"] + 4
+              and split.get("shell", 0) > 0 and split.get("badge"), split)
+        m.script("""
+          for (const t of gBrowser.tabs.filter(t => t.splitview)) { gBrowser.removeTab(t, { animate: false }); }
+        """)
         probe_workspace("locales")
 
         policies = m.script(POLICIES_JS)
