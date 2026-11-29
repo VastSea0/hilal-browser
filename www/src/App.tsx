@@ -27,6 +27,7 @@ import {
 } from "./utils/github";
 
 import DownloadModal from "./components/DownloadModal";
+import EsrStatus from "./components/EsrStatus";
 import { DesktopFrame, PhoneFrame, screen } from "./components/DeviceFrames";
 import { CONTRIBUTORS_DATA, ContributorItem } from "./data/contributorsData";
 import { applyAccentPalette, paletteFromAccent, useHilalBrowser } from "./utils/hilalAccent";
@@ -378,7 +379,7 @@ export default function App() {
         chip: "Açık Kaynak • Alpha",
         tagline: "Web sizin kontrolünüzde.",
         subtitle:
-          "Dikey sekmeler, izole çalışma alanları ve dahili reklam engelleyiciyle gelen açık kaynaklı masaüstü ve Android tarayıcısı.",
+          "Firefox ESR üzerine kurulu, açık kaynaklı bir tarayıcı. Çalışma alanları, her siteyi dilediğiniz gibi değiştiren Boosts ve telefonunuzda da aynı Hilal. Masaüstünde telemetri yok, uBlock Origin hazır gelir.",
         downloadBtn: {
           macos: "macOS için İndir",
           windows: "Windows için İndir",
@@ -393,9 +394,17 @@ export default function App() {
           chip: "Özelleştirme",
           title: "Çalışma şeklinize uyum sağlayan arayüz.",
           description:
-            "Dikey sekmeli kenar çubuğu ile yatay sekme şeridi arasında istediğiniz an geçin. Her çalışma alanının kendi vurgu rengi var; tarayıcı ve yeni sekme sayfası o renge bürünür.",
+            "Dikey sekmeli kenar çubuğu ile yatay sekme şeridi arasında istediğiniz an geçin, iki sekmeyi yan yana açın. Her çalışma alanının kendi vurgu rengi var; tarayıcı ve yeni sekme sayfası o renge bürünür.",
           shot: "layout",
           alt: "Yatay sekme düzeni ve turuncu vurgu rengiyle Hilal",
+        },
+        {
+          chip: "Boosts",
+          title: "Her siteyi kendinize göre değiştirin.",
+          description:
+            "Bir siteyi resimlerine dokunmadan yeniden renklendirin, karartın, yazı tipini ve boyutunu değiştirin ya da istemediğiniz öğeleri kaldırın. Boost'unuzu bir bağlantıyla paylaşabilirsiniz. Boosts, Zen Browser'dan uyarlandı.",
+          shot: "boosts",
+          alt: "Wikipedia'yı karartan bir Boost ve yanında Boosts düzenleyicisi",
         },
         {
           chip: "Çalışma Alanları",
@@ -434,7 +443,7 @@ export default function App() {
         chip: "Açık Kaynak",
         title: "Tüm kaynak kodu açık.",
         description:
-          "Hilal tamamen açık kaynaklı bir projedir. Gecko altyapısını kullanır ve güvenlik güncellemelerini doğrudan alır. Kaynak kodunu inceleyebilir, derleyebilir ve katkıda bulunabilirsiniz.",
+          "Hilal, Mozilla'nın uzun süreli destek sürümü Firefox ESR üzerine kurulu. Bir bot her gün yeni ESR sürümü olup olmadığına bakar; her sürüm Linux, macOS ve Windows'ta derlenip test edildikten sonra Hilal'in kendi güncelleyicisiyle gelir. Kaynak kodunu inceleyebilir, derleyebilir ve katkıda bulunabilirsiniz.",
         commandLabel: "Depoyu klonlayıp derleyin:",
       },
       downloadSection: {
@@ -454,12 +463,12 @@ export default function App() {
           },
           {
             name: "Linux",
-            spec: "Flatpak • Tarball (.tar.xz)",
+            spec: "AppImage • Tarball (.tar.xz)",
             iconName: "terminal",
           },
           {
             name: "Android",
-            spec: "GeckoView • APK ve Google Play",
+            spec: "GeckoView • APK",
             iconName: "smartphone",
           },
         ],
@@ -471,7 +480,15 @@ export default function App() {
         items: [
           {
             q: "Hilal Browser nedir?",
-            a: "Hilal, kişiselleştirilebilir arayüzü, izole çalışma alanları ve gizlilik odaklı yapısıyla öne çıkan açık kaynaklı bir masaüstü web tarayıcısıdır. Altyapısında Gecko motorunu kullanır.",
+            a: "Hilal, Firefox ESR üzerine kurulu, açık kaynaklı bir masaüstü ve Android tarayıcısıdır. Çalışma alanları, Boosts, Material 3 Expressive arayüzü ve gizlilik profilleriyle gelir. Henüz alfa aşamasındadır.",
+          },
+          {
+            q: "Zen Browser'dan farkı ne?",
+            a: "İkisi de Firefox tabanlı ve benzer fikirleri paylaşıyor; Hilal'in Boosts özelliği de Zen'den uyarlandı. Farklar şunlar: Hilal, her ay yeni özellik alan Firefox yerine uzun süreli destek sürümü ESR'ı kullanır, bu yüzden altyapı sürümler arasında daha az değişir. Hilal'in bir Android uygulaması var. Arayüz Material 3 Expressive ile tasarlandı ve Türkçe tam destekli.",
+          },
+          {
+            q: "Güvenlik güncellemeleri nasıl geliyor?",
+            a: "Mozilla bir Firefox ESR güvenlik sürümü yayımladığında bir bot bunu fark eder, Hilal'i yeni sürüme taşır ve üç platformda derleyip test eder. Kurulu Hilal kendi güncelleyicisiyle güncellenir. Yukarıdaki Açık Kaynak bölümünde son Hilal sürümünün hangi ESR sürümünde olduğunu canlı görebilirsiniz.",
           },
           {
             q: "Firefox eklentilerimi kullanabilir miyim?",
@@ -511,7 +528,7 @@ export default function App() {
         chip: "Open Source • Alpha",
         tagline: "Browse on your terms.",
         subtitle:
-          "An open-source desktop and Android browser with vertical tabs, isolated workspaces, and a built-in ad blocker.",
+          "An open source browser built on Firefox ESR. Workspaces, Boosts that restyle any site, and the same Hilal on your phone. No telemetry on desktop, uBlock Origin built in.",
         downloadBtn: {
           macos: "Download for macOS",
           windows: "Download for Windows",
@@ -526,9 +543,17 @@ export default function App() {
           chip: "Customization",
           title: "An interface that adapts to how you work.",
           description:
-            "Switch between vertical sidebar tabs and a horizontal tab strip at any time. Each workspace has its own accent color, and the browser and new tab page follow it.",
+            "Switch between vertical sidebar tabs and a horizontal tab strip at any time, and open two tabs side by side. Each workspace has its own accent color, and the browser and new tab page follow it.",
           shot: "layout",
           alt: "Hilal with horizontal tabs and an orange accent color",
+        },
+        {
+          chip: "Boosts",
+          title: "Make any site look the way you like.",
+          description:
+            "Recolor a site without touching its images, turn it dark, change its font and size, or zap away what you don't need. Share a boost as a link. Boosts is adapted from Zen Browser.",
+          shot: "boosts",
+          alt: "A boost turning Wikipedia dark, next to the Boosts editor",
         },
         {
           chip: "Workspaces",
@@ -567,7 +592,7 @@ export default function App() {
         chip: "Open Source",
         title: "Fully open source.",
         description:
-          "Hilal is a fully open-source project. It uses the Gecko engine under the hood and receives security updates directly. You can inspect the source, build it yourself, or contribute.",
+          "Hilal is built on Firefox ESR, Mozilla's extended support release. A bot checks every day for a new ESR release; each one is built and tested on Linux, macOS and Windows, then arrives through Hilal's own updater. You can inspect the source, build it yourself, or contribute.",
         commandLabel: "Clone and build locally:",
       },
       downloadSection: {
@@ -587,12 +612,12 @@ export default function App() {
           },
           {
             name: "Linux",
-            spec: "Flatpak • Tarball (.tar.xz)",
+            spec: "AppImage • Tarball (.tar.xz)",
             iconName: "terminal",
           },
           {
             name: "Android",
-            spec: "GeckoView • APK & Google Play",
+            spec: "GeckoView • APK",
             iconName: "smartphone",
           },
         ],
@@ -604,7 +629,15 @@ export default function App() {
         items: [
           {
             q: "What is Hilal Browser?",
-            a: "Hilal is an open-source desktop browser focused on customization, privacy, and workspace isolation. It uses the Gecko engine under the hood.",
+            a: "Hilal is an open source desktop and Android browser built on Firefox ESR. It comes with workspaces, Boosts, a Material 3 Expressive interface and privacy profiles. It is still in alpha.",
+          },
+          {
+            q: "How is it different from Zen Browser?",
+            a: "Both are built on Firefox and share ideas; Hilal's Boosts are adapted from Zen. The differences: Hilal uses Firefox ESR, the extended support release, instead of the monthly Firefox release, so its base changes less between versions. Hilal has an Android app. Its interface is designed with Material 3 Expressive, and Turkish is fully supported.",
+          },
+          {
+            q: "How do security updates arrive?",
+            a: "When Mozilla ships a Firefox ESR security release, a bot notices it, moves Hilal to the new version, and builds and tests it on all three platforms. Installed copies update themselves through Hilal's own updater. The Open Source section above shows live which ESR version the latest Hilal release is on.",
           },
           {
             q: "Can I use Firefox extensions?",
@@ -1117,6 +1150,8 @@ export default function App() {
               <p className="text-sm sm:text-base md:text-lg text-[var(--on-surface-variant)] max-w-2xl mx-auto leading-relaxed">
                 {activeT.openSourceSection.description}
               </p>
+
+              <EsrStatus lang={lang} />
 
               {/* M3 Tonal Interactive Terminal Card */}
               <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">

@@ -71,6 +71,9 @@ export default function DownloadModal({
       macTitle: "macOS'ta ilk açılış",
       macHint:
         "Hilal Apple tarafından imzalanmadığı için macOS uygulamayı \"hasarlı\" diye açmayabilir. Uygulamayı Uygulamalar klasörüne taşıdıktan sonra Terminal'de şunu bir kez çalıştırın:",
+      winTitle: "Windows'ta ilk açılış",
+      winHint:
+        "Hilal'in Windows imza sertifikası henüz yok, bu yüzden SmartScreen \"Windows bilgisayarınızı korudu\" diyebilir. \"Ek bilgi\" ve ardından \"Yine de çalıştır\"a tıklayın. Dosyanın değişmediğini sürümdeki SHA256SUMS ile doğrulayabilirsiniz.",
       copy: "Kopyala",
       copied: "Kopyalandı",
       platforms: {
@@ -109,6 +112,9 @@ export default function DownloadModal({
       macTitle: "First launch on macOS",
       macHint:
         "Hilal is not signed by Apple, so macOS may refuse to open it or call it \"damaged\". After moving it to the Applications folder, run this once in Terminal:",
+      winTitle: "First launch on Windows",
+      winHint:
+        "Hilal has no Windows signing certificate yet, so SmartScreen may say \"Windows protected your PC\". Click \"More info\", then \"Run anyway\". You can check the file is unchanged against SHA256SUMS in the release.",
       copy: "Copy",
       copied: "Copied",
       platforms: {
@@ -361,6 +367,15 @@ export default function DownloadModal({
                       {copied ? activeT.copied : activeT.copy}
                     </button>
                   </div>
+                </div>
+              )}
+              {downloadedAsset.name.toLowerCase().endsWith(".exe") && (
+                <div className="mx-auto max-w-lg text-left rounded-2xl bg-m3-container-high border border-[var(--outline-variant)]/30 p-4 space-y-2">
+                  <div className="flex items-center gap-2 text-sm font-bold text-[var(--on-surface)]">
+                    <i className="text-lg text-[var(--primary)]">info</i>
+                    <span>{activeT.winTitle}</span>
+                  </div>
+                  <p className="text-xs text-[var(--on-surface-variant)] m-0">{activeT.winHint}</p>
                 </div>
               )}
               <div className="pt-2 text-xs text-[var(--on-surface-variant)]">
