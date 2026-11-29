@@ -390,6 +390,107 @@ fetch("https://safebrowsing.googleapis.com/v4/threatLists?key=" + encodeURICompo
 """
 
 
+# Runs the Arc import end to end on a made-up StorableSidebar.json: bookmarks
+# under an "Arc" toolbar folder, a workspace per Space, Favorites as pinned
+# tabs and folders as tab groups. Everything it makes is removed again.
+ARC_IMPORT_JS = r"""
+const resolve = arguments[arguments.length - 1];
+(async () => {
+  const { MigrationUtils } = ChromeUtils.importESModule("resource:///modules/MigrationUtils.sys.mjs");
+  const HilalArcSidebar = ChromeUtils.importESModule("resource:///modules/HilalArcSidebar.sys.mjs");
+  const { PlacesUtils } = ChromeUtils.importESModule("resource://gre/modules/PlacesUtils.sys.mjs");
+  const mgr = gHilalWorkspaces;
+  const root = PathUtils.join(PathUtils.tempDir, "hilal-arc-smoke-" + Date.now());
+  const userData = PathUtils.join(root, "Arc", "User Data");
+  await IOUtils.makeDirectory(userData, { createAncestors: true });
+  const tab = (id, url, title) => [id, { id, childrenIds: [], data: { tab: { savedURL: url, savedTitle: title } } }];
+  await IOUtils.writeJSON(PathUtils.join(root, "Arc", "StorableSidebar.json"), { version: 1, sidebar: { containers: [
+    { global: {} },
+    { spaces: ["s1", { id: "s1", title: "Arc smoke", profile: { default: true },
+        newContainerIDs: [{ unpinned: {} }, "un", { pinned: {} }, "pin"],
+        customInfo: { iconType: { emoji_v2: "\u{1F680}" } } }],
+      topAppsContainerIDs: [{ default: true }, "fav"],
+      items: [
+        "pin", { id: "pin", childrenIds: ["t1", "f1"], data: { itemContainer: {} } },
+        "un", { id: "un", childrenIds: [], data: { itemContainer: {} } },
+        ...tab("t1", "https://example.com/arc-one", "Arc one"),
+        "f1", { id: "f1", title: "Arc folder", childrenIds: ["t2", "t3"], data: { list: {} } },
+        ...tab("t2", "https://example.com/arc-two", "Arc two"),
+        ...tab("t3", "https://example.com/arc-three", "Arc three"),
+        "fav", { id: "fav", childrenIds: ["t4"], data: { itemContainer: {} } },
+        ...tab("t4", "https://example.com/arc-fav", "Arc fav"),
+      ] },
+  ] } });
+
+  const activeBefore = mgr._activeId;
+  const tabsBefore = new Set(gBrowser.tabs);
+  const result = { registered: MigrationUtils.migratorExists("arc") };
+  const resource = await HilalArcSidebar.getArcSidebarResource(userData, "Default");
+  result.resource = !!resource;
+  if (resource) {
+    result.migrated = await new Promise(done => resource.migrate(done));
+  }
+  const ws = mgr._workspaces.find(w => w.name == "Arc smoke");
+  const added = gBrowser.tabs.filter(t => !tabsBefore.has(t));
+  const urls = t => t.linkedBrowser.currentURI.spec;
+  result.workspace = ws ? { emoji: ws.emoji, container: ws.containerId } : null;
+  result.activeKept = mgr._activeId == activeBefore;
+  result.spaceTabs = ws ? added.filter(t => mgr._getTabWorkspace(t) == ws.id).map(urls).sort() : [];
+  result.spaceTabsInContainer = ws ? added.filter(t => mgr._getTabWorkspace(t) == ws.id).every(t => t.userContextId == ws.containerId) : false;
+  result.spaceTabsHidden = ws ? added.filter(t => mgr._getTabWorkspace(t) == ws.id).every(t => t.hidden) : false;
+  result.lazy = added.every(t => !t.linkedPanel);
+  result.pinned = added.filter(t => t.pinned).map(urls);
+  const group = added.find(t => t.group)?.group;
+  result.group = group ? { label: group.label, tabs: group.tabs.map(urls).sort() } : null;
+  const toolbar = await PlacesUtils.promiseBookmarksTree(PlacesUtils.bookmarks.toolbarGuid);
+  const arcFolder = (toolbar.children || []).find(c => c.title == "Arc");
+  result.bookmarks = arcFolder ? arcFolder.children.map(c => [c.title, (c.children || []).length]) : null;
+
+  // A second import must not open the same tabs again.
+  if (resource) {
+    const again = await HilalArcSidebar.getArcSidebarResource(userData, "Default");
+    const count = gBrowser.tabs.length;
+    await new Promise(done => again.migrate(done));
+    result.reimportAddsNoTabs = gBrowser.tabs.length == count;
+  }
+  window.hilalArcSmoke = { ws, tabsBefore, activeBefore, root };
+  if (ws) {
+    mgr.switchTo(ws.id);
+    await new Promise(r => setTimeout(r, 1000));
+  }
+  return result;
+})().then(resolve, e => resolve({ error: String(e), stack: e.stack }));
+"""
+
+ARC_CLEANUP_JS = r"""
+const resolve = arguments[arguments.length - 1];
+(async () => {
+  const { PlacesUtils } = ChromeUtils.importESModule("resource://gre/modules/PlacesUtils.sys.mjs");
+  const mgr = gHilalWorkspaces;
+  const { ws, tabsBefore, activeBefore, root } = window.hilalArcSmoke || {};
+  if (!tabsBefore) {
+    return false;
+  }
+  mgr.switchTo(activeBefore);
+
+  for (const t of gBrowser.tabs.filter(t => !tabsBefore.has(t))) {
+    gBrowser.removeTab(t, { animate: false });
+  }
+  if (ws) {
+    await mgr.remove(ws.id);
+  }
+  for (const c of (await PlacesUtils.promiseBookmarksTree(PlacesUtils.bookmarks.toolbarGuid)).children || []) {
+    if (c.title == "Arc") {
+      await PlacesUtils.bookmarks.remove(c.guid);
+    }
+  }
+  await IOUtils.remove(root, { recursive: true });
+  delete window.hilalArcSmoke;
+  return !mgr._workspaces.some(w => w.name == "Arc smoke") && mgr._activeId == activeBefore
+    && !gBrowser.selectedTab.hidden;
+})().then(resolve, e => resolve(String(e)));
+"""
+
 def wait_for(m, js, timeout=60, interval=0.5):
     deadline = time.time() + timeout
     while time.time() < deadline:
@@ -988,6 +1089,51 @@ def main():
         locales = m.script("return Services.locale.availableLocales")
         report["locales"] = locales
         check("Turkish is built in", "tr" in locales, locales)
+        arc = m.script(ARC_IMPORT_JS, asynchronous=True) or {}
+        m.screenshot(out / "02-arc-import.png")
+        arc["cleanedUp"] = m.script(ARC_CLEANUP_JS, asynchronous=True)
+        report["arc_import"] = arc
+        if not sys.platform.startswith("linux"):
+            check("Arc is offered in the import wizard", arc.get("registered"), arc)
+        check("Arc import saves Spaces and Favorites as bookmarks",
+              arc.get("migrated") and arc.get("bookmarks") == [["Favorites", 1], ["Arc smoke", 2]], arc)
+        check("Arc import makes a workspace per Space with its pinned tabs, in its container",
+              arc.get("workspace") and arc["workspace"]["emoji"] == "\U0001F680"
+              and arc.get("spaceTabs") == ["https://example.com/arc-one", "https://example.com/arc-three",
+                                           "https://example.com/arc-two"]
+              and arc.get("spaceTabsInContainer") and arc.get("spaceTabsHidden") and arc.get("activeKept"), arc)
+        # Hilal's tab lists do not draw tab groups, so folders stay bookmarks only.
+        check("Arc import pins Favorites, makes no hidden tab groups and loads nothing up front",
+              arc.get("pinned") == ["https://example.com/arc-fav"] and arc.get("lazy")
+              and arc.get("group") is None, arc)
+        check("importing from Arc twice does not open its tabs twice", arc.get("reimportAddsNoTabs"), arc)
+        check("Arc import test cleaned up after itself", arc.get("cleanedUp"), arc)
+        split = m.script("""
+          const resolve = arguments[arguments.length - 1];
+          (async () => {
+            const page = t => "data:text/html," + encodeURIComponent(`<title>${t}</title><body style='background:#ddd'>${t}`);
+            const a = gBrowser.addTrustedTab(page("Split one"), { inBackground: false });
+            const b = gBrowser.addTrustedTab(page("Split two"), { inBackground: true });
+            const view = gBrowser.addTabSplitView([a, b]);
+            gBrowser.selectedTab = a;
+            await new Promise(r => setTimeout(r, 1500));
+            const rect = t => { const r = t.linkedBrowser.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
+            const shell = document.getElementById("hilal-header-shell")?.getBoundingClientRect();
+            return { made: !!view, menu: !!document.getElementById("context_moveTabToSplitView"),
+                     a: rect(a), b: rect(b), shell: shell ? shell.height : 0,
+                     badge: !!document.querySelector(".split-tab, [data-split-id]:not([data-split-id=''])") };
+          })().then(resolve, e => resolve({ error: String(e) }));
+        """, asynchronous=True) or {}
+        m.screenshot(out / "02-split-view.png")
+        report["split_view"] = split
+        a, b = split.get("a") or {}, split.get("b") or {}
+        check("split view shows two tabs side by side under the Hilal shell",
+              split.get("made") and split.get("menu") and a.get("w", 0) > 150 and b.get("w", 0) > 150
+              and a.get("h", 0) > 200 and b.get("h", 0) > 200 and a["x"] + a["w"] <= b["x"] + 4
+              and split.get("shell", 0) > 0 and split.get("badge"), split)
+        m.script("""
+          for (const t of gBrowser.tabs.filter(t => t.splitview)) { gBrowser.removeTab(t, { animate: false }); }
+        """)
         probe_workspace("locales")
 
         policies = m.script(POLICIES_JS)

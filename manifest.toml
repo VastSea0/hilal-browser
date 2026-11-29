@@ -189,3 +189,11 @@ reason = "Passwords page follows the browser's accent colors"
 [[patches]]
 path   = "toolkit/themes/shared/hilal-shape-cookie9.svg"
 reason = "Shape behind the error page illustration"
+
+[[patches]]
+path   = "browser/components/migration/HilalArcSidebar.sys.mjs"
+reason = "Read Arc's Spaces, pinned tabs and Favorites for import"
+
+[[patches]]
+path   = "browser/components/migration/arc-migrator.patch"
+reason = "Import from Arc: register the migrator and find Arc's profile"
