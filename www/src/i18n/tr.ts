@@ -12,6 +12,7 @@ export const tr: Messages = {
     docsTitle: "Belgeler · Hilal Browser",
     privacyTitle: "Gizlilik politikası · Hilal Browser",
     boostTitle: "Paylaşılan Boost · Hilal Browser",
+    boostGalleryTitle: "Topluluk Boost'ları · Hilal Browser",
     notFoundTitle: "Sayfa bulunamadı · Hilal Browser",
   },
 
@@ -105,6 +106,7 @@ export const tr: Messages = {
     lead: "Boost, tek bir sitenin size nasıl göründüğünü değiştirir: fotoğraflara dokunmayan yeni renkler, koyu bir görünüm, başka bir yazı tipi ya da boyutu. Hiç okumadığınız kısımları Zap ile kaldırın. Boost o sitede kalır ve bir bağlantıyla paylaşılabilir.",
     demoNote: "Bu düzenleyici yanındaki sayfada çalışır. Hilal'de her sitede çalışır.",
     credit: "Boosts, Zen Browser'dan alınıp Mozilla Kamu Lisansı 2.0 ile Hilal'e uyarlandı.",
+    gallery: "Topluluk Boost'ları",
     editor: {
       name: "Boost'um",
       colors: "Renkler",
@@ -380,6 +382,7 @@ export const tr: Messages = {
     discord: "Discord",
     contribute: "Katkıda bulun",
     translate: "Çeviriye yardım et",
+    boosts: "Topluluk Boost'ları",
     privacy: "Gizlilik politikası",
     license: "Lisans: MPL 2.0",
     notices: "Üçüncü taraf bildirimleri",
@@ -465,6 +468,29 @@ export const tr: Messages = {
     notFoundBody: "Bağlantı yanlış olabilir ya da Boost kaldırılmış olabilir.",
     previewAlt: "Boost önizlemesi",
     getHilal: "Hilal'i edinin",
+    gallery: "Diğer Boost'lar",
+  },
+
+  boostGallery: {
+    title: "Topluluk Boost'ları",
+    lead: "Hilal'de yapılıp paylaşılan Boost'lar. Birini Hilal'de açtığınızda, yapıldığı siteye eklenir.",
+    empty: "Burada henüz Boost yok.",
+    changes: {
+      colors: "Yeni renkler",
+      invert: "Ters renkler",
+      size: (percent: number) => `Yazı %${percent}`,
+      capitalize: "Baş harfler büyük",
+      uppercase: "Tümü büyük",
+      lowercase: "Tümü küçük",
+      zapped: (n: number) => `${n} öğe zaplandı`,
+      focus: "Odak",
+      css: "Özel CSS",
+      nightOnly: "Yalnızca koyu modda",
+    },
+    addTitle: "Sizinkini ekleyin",
+    addBody:
+      "Paylaşılan Boost bağlantıları, yapan kişi istemedikçe hiçbir yerde listelenmez. Boost'unuzu Hilal'deki Boost düzenleyicisinden paylaşın, sonra bağlantıyı bize gönderin. Yayına almadan önce ekran görüntüsüne bakıyoruz; böylece bu sayfaya özel bir şey düşmez.",
+    send: "Boost'unuzu gönderin",
   },
 
   notFound: {

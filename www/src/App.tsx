@@ -15,6 +15,7 @@ const ChangelogPage = lazy(() => import("./pages/ChangelogPage"));
 const DocsPage = lazy(() => import("./pages/DocsPage"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
 const BoostSharePage = lazy(() => import("./pages/BoostSharePage"));
+const BoostGalleryPage = lazy(() => import("./pages/BoostGalleryPage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 
 upgradeLegacyHash();
@@ -40,6 +41,8 @@ function titleFor(route: Route, t: ReturnType<typeof useI18n>["t"]) {
       return t.meta.privacyTitle;
     case "boost":
       return t.meta.boostTitle;
+    case "boosts":
+      return t.meta.boostGalleryTitle;
     case "notfound":
       return t.meta.notFoundTitle;
     default:
@@ -61,6 +64,8 @@ function Page({ route }: { route: Route }) {
       return <PrivacyPage />;
     case "boost":
       return <BoostSharePage id={route.id} />;
+    case "boosts":
+      return <BoostGalleryPage />;
     default:
       return <NotFoundPage />;
   }

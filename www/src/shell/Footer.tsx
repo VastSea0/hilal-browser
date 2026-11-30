@@ -127,6 +127,7 @@ export function Footer() {
             <FooterLink to={DISCORD_URL} external>
               {f.discord}
             </FooterLink>
+            <FooterLink to="/boosts">{f.boosts}</FooterLink>
             <FooterLink to={ISSUES_URL} external>
               {f.issues}
             </FooterLink>

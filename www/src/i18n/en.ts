@@ -10,6 +10,7 @@ export const en = {
     docsTitle: "Docs · Hilal Browser",
     privacyTitle: "Privacy policy · Hilal Browser",
     boostTitle: "Shared Boost · Hilal Browser",
+    boostGalleryTitle: "Community Boosts · Hilal Browser",
     notFoundTitle: "Page not found · Hilal Browser",
   },
 
@@ -103,6 +104,7 @@ export const en = {
     lead: "A boost changes how one site looks for you: new colors that leave photos alone, a dark version, another font or text size. Zap the parts you never read. Boosts stay with that site and can be shared as a link.",
     demoNote: "This editor works on the page next to it. In Hilal it works on any site.",
     credit: "Boosts come from Zen Browser and were adapted for Hilal under the Mozilla Public License 2.0.",
+    gallery: "Community Boosts",
     editor: {
       name: "My Boost",
       colors: "Colors",
@@ -378,6 +380,7 @@ export const en = {
     discord: "Discord",
     contribute: "Contribute",
     translate: "Help translate",
+    boosts: "Community Boosts",
     privacy: "Privacy policy",
     license: "License: MPL 2.0",
     notices: "Third-party notices",
@@ -463,6 +466,29 @@ export const en = {
     notFoundBody: "The link may be wrong, or the Boost may have been removed.",
     previewAlt: "Preview of the boost",
     getHilal: "Get Hilal",
+    gallery: "More Boosts",
+  },
+
+  boostGallery: {
+    title: "Community Boosts",
+    lead: "Boosts that people made in Hilal and shared. Open one in Hilal and it is added to the site it was made for.",
+    empty: "No Boosts here yet.",
+    changes: {
+      colors: "New colors",
+      invert: "Inverted colors",
+      size: (percent: number) => `Text ${percent}%`,
+      capitalize: "Capitalized",
+      uppercase: "Uppercase",
+      lowercase: "Lowercase",
+      zapped: (n: number) => (n === 1 ? "1 element zapped" : `${n} elements zapped`),
+      focus: "Focus",
+      css: "Custom CSS",
+      nightOnly: "Dark mode only",
+    },
+    addTitle: "Add yours",
+    addBody:
+      "Shared Boost links are not listed anywhere unless their maker asks. Share your Boost from the Boost editor in Hilal, then send us the link. Before it goes up, we look at its screenshot so nothing private ends up on this page.",
+    send: "Send your Boost",
   },
 
   notFound: {
