@@ -977,7 +977,7 @@ export default function App() {
           {/* Launch film */}
           <section className="pb-8 max-w-5xl mx-auto px-4 sm:px-6 text-center" id="film">
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">
-              {lang === "tr" ? "Hilal'i bir dakikada tanıyın" : "Meet Hilal in one minute"}
+              {lang === "tr" ? "Hilal'i 45 saniyede tanıyın" : "Meet Hilal in 45 seconds"}
             </h2>
             <p className="text-[var(--on-surface-variant)] mb-8">
               {lang === "tr"
@@ -986,8 +986,8 @@ export default function App() {
             </p>
             <video
               className="w-full rounded-[28px] shadow-2xl border border-[var(--outline-variant)]/30 bg-black"
-              src="/media/introducing-hilal-browser.mp4"
-              poster="/media/introducing-hilal-browser.jpg"
+              src="/media/hilal-browser-promo.mp4"
+              poster="/media/hilal-browser-promo.jpg"
               controls
               playsInline
               preload="none"
