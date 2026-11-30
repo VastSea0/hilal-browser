@@ -491,6 +491,52 @@ const resolve = arguments[arguments.length - 1];
 })().then(resolve, e => resolve(String(e)));
 """
 
+# Turns workspaces off and on again from the pref the Settings switch writes.
+# Off must hide the workspace bar, list every tab in the shell and ignore the
+# workspace shortcuts; on must bring the split back.
+WORKSPACES_TOGGLE_JS = r"""
+const resolve = arguments[arguments.length - 1];
+(async () => {
+  const PREF = "hilal.workspaces.enabled";
+  const mgr = gHilalWorkspaces;
+  const wait = () => new Promise(r => setTimeout(r, 800));
+  const bar = () => document.getElementById("hilal-workspaces-bar");
+  const barShown = () => { const b = bar(); return !!b && !b.hidden && b.getBoundingClientRect().width > 0; };
+  const listed = () => new Set(Array.from(document.querySelectorAll(
+    "#hilal-tab-list > *, #hilal-horizontal-tab-list > *"))
+    .filter(el => el._tab && !el.classList.contains("hilal-tab-leaving")).map(el => el._tab));
+  const activeBefore = mgr._activeId;
+  mgr.create("Toggle smoke", null, null);
+  const ws = mgr._workspaces.find(w => w.name == "Toggle smoke");
+  const other = gBrowser.addTrustedTab("about:blank", { inBackground: true });
+  mgr._setTabWorkspace(other, ws.id);
+  mgr.switchTo(activeBefore);
+  await wait();
+  const result = { barBefore: barShown(), hiddenBefore: other.hidden, listedBefore: listed().has(other) };
+  Services.prefs.setBoolPref(PREF, false);
+  await wait();
+  result.barOff = barShown();
+  result.hiddenOff = other.hidden;
+  result.listedOff = listed().has(other);
+  document.getElementById("key_hilalNextWorkspace")?.doCommand();
+  await wait();
+  result.shortcutIgnored = mgr._activeId == activeBefore;
+  Services.prefs.setBoolPref(PREF, true);
+  await wait();
+  result.barOn = barShown();
+  result.hiddenOn = other.hidden;
+  result.listedOn = listed().has(other);
+  gBrowser.removeTab(other, { animate: false });
+  await mgr.remove(ws.id);
+  mgr.switchTo(activeBefore);
+  result.cleanedUp = !mgr._workspaces.some(w => w.name == "Toggle smoke") && mgr._activeId == activeBefore;
+  return result;
+})().then(resolve, e => {
+  Services.prefs.setBoolPref("hilal.workspaces.enabled", true);
+  resolve({ error: String(e), stack: e.stack });
+});
+"""
+
 def wait_for(m, js, timeout=60, interval=0.5):
     deadline = time.time() + timeout
     while time.time() < deadline:
@@ -1108,6 +1154,15 @@ def main():
               and arc.get("group") is None, arc)
         check("importing from Arc twice does not open its tabs twice", arc.get("reimportAddsNoTabs"), arc)
         check("Arc import test cleaned up after itself", arc.get("cleanedUp"), arc)
+        toggle = m.script(WORKSPACES_TOGGLE_JS, asynchronous=True) or {}
+        report["workspaces_toggle"] = toggle
+        check("turning workspaces off hides the bar, lists every tab and ignores workspace shortcuts",
+              toggle.get("barBefore") and toggle.get("hiddenBefore") and not toggle.get("listedBefore")
+              and not toggle.get("barOff") and not toggle.get("hiddenOff") and toggle.get("listedOff")
+              and toggle.get("shortcutIgnored"), toggle)
+        check("turning workspaces back on brings the bar and the split back",
+              toggle.get("barOn") and toggle.get("hiddenOn") and not toggle.get("listedOn")
+              and toggle.get("cleanedUp"), toggle)
         split = m.script("""
           const resolve = arguments[arguments.length - 1];
           (async () => {

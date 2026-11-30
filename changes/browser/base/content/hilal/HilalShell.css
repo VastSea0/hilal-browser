@@ -1187,6 +1187,11 @@
   flex-shrink: 0;
 }
 
+#hilal-workspaces-bar[hidden],
+#hilal-topbar-workspaces-slot #hilal-workspaces-bar[hidden] {
+  display: none !important;
+}
+
 #hilal-workspaces-bar::-webkit-scrollbar {
   display: none;
 }

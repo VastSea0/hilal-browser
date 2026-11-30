@@ -47,6 +47,21 @@ class HilalKeyboardShortcutsManager {
       this.applyOverrides();
 
       mainKeyset.addEventListener("command", event => {
+        const workspacesOff = !Services.prefs.getBoolPref(
+          "hilal.workspaces.enabled",
+          true
+        );
+        if (
+          workspacesOff &&
+          [
+            "key_hilalNewWorkspace",
+            "key_hilalNextWorkspace",
+            "key_hilalPrevWorkspace",
+          ].includes(event.target.id)
+        ) {
+          event.stopPropagation();
+          return;
+        }
         switch (event.target.id) {
           case "key_hilalNewWorkspace":
             if (window.gHilalWorkspaces) {

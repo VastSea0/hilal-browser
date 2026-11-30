@@ -165,6 +165,7 @@
           "hilal.theme.accentMode",
           "hilal.theme.globalAccentColor",
           "hilal.workspaces.data",
+          "hilal.workspaces.enabled",
           "layout.css.prefers-color-scheme.content-override",
         ];
         try {
@@ -1971,14 +1972,24 @@
       }
     },
 
+    // Read from the pref rather than the manager: pref observers run in no
+    // fixed order, so the manager's copy may still be stale here.
+    workspacesEnabled() {
+      return Services.prefs.getBoolPref("hilal.workspaces.enabled", true);
+    },
+
     renderWorkspaces() {
       const wsBar = document.getElementById("hilal-workspaces-bar");
       if (!wsBar) return;
       wsBar.replaceChildren();
-      if (PrivateBrowsingUtils.isWindowPrivate(window)) {
+      if (
+        PrivateBrowsingUtils.isWindowPrivate(window) ||
+        !this.workspacesEnabled()
+      ) {
         wsBar.hidden = true;
         return;
       }
+      wsBar.hidden = false;
 
       const manager = window.gHilalWorkspaces;
       let workspaces = manager?._workspaces;
@@ -3770,7 +3781,7 @@
       const visibleTabs = allTabs.filter(tab => {
         if (tab.hidden || tab.closing || !tab.isConnected) return false;
         if (tab.isOpen !== undefined && !tab.isOpen) return false;
-        if (manager && activeWsId) {
+        if (manager && activeWsId && this.workspacesEnabled()) {
           const tabWs =
             typeof manager._getTabWorkspace === "function"
               ? manager._getTabWorkspace(tab)
