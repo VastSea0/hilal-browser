@@ -14,7 +14,7 @@ test("formatDocsInline preserves glob ** inside backticks without bolding text b
     "text between glob code spans must not become bold"
   );
   assert.ok(
-    html.includes('<strong class="font-semibold text-[var(--on-surface)]"><code'),
+    html.includes('<strong class="font-semibold text-on-surface"><code'),
     "explicit **bold** around code span still works"
   );
 });

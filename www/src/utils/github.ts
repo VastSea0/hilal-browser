@@ -185,7 +185,15 @@ export function detectOS(): DetectionOS {
     return "other";
   }
   const userAgent = window.navigator.userAgent.toLowerCase();
-  
+
+  // iPhones and iPads say "like Mac OS X", and iPads ask for desktop sites
+  // as a Mac with a touch screen. Hilal has no iOS app.
+  if (/iphone|ipad|ipod/.test(userAgent)) {
+    return "other";
+  }
+  if (userAgent.includes("macintosh") && window.navigator.maxTouchPoints > 1) {
+    return "other";
+  }
   if (userAgent.includes("android")) {
     return "android";
   }

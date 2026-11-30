@@ -37,13 +37,10 @@ components and, under "Hilal Browser Components", the components Hilal adds.
 | [React](https://react.dev) and React DOM | The site's UI | MIT |
 | [Vite](https://vite.dev) and @vitejs/plugin-react | Building the site | MIT |
 | [Tailwind CSS](https://tailwindcss.com) | Layout styles | MIT |
-| [Beer CSS](https://github.com/beercss/beercss) | Material Design components and the Material Symbols font | MIT (font: Apache 2.0) |
-| [material-dynamic-colors](https://github.com/leonardorafael/material-dynamic-colors) | Material color themes | MIT |
-| [Motion](https://motion.dev) | Animations | MIT |
-| [Lucide](https://lucide.dev) (lucide-react) | Icons | ISC |
+| [Material Symbols](https://github.com/google/material-design-icons) | Icons, inlined as SVG paths in `www/src/ui/icons.ts` | Apache 2.0, Copyright Google LLC |
 | [@vercel/blob](https://github.com/vercel/storage) | Storing shared Boosts | Apache 2.0 |
-| [Roboto Flex, Roboto](https://fonts.google.com/specimen/Roboto+Flex) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) | Fonts, served by Google Fonts | SIL Open Font License 1.1 |
-| TypeScript, tsx, esbuild, autoprefixer | Development only, not shipped | Apache 2.0 / MIT |
+| [Google Sans Flex](https://fonts.google.com/specimen/Google+Sans+Flex) and [Google Sans Code](https://fonts.google.com/specimen/Google+Sans+Code) | Fonts, Latin subsets served from the site itself (`www/src/fonts/`) | SIL Open Font License 1.1 |
+| TypeScript, tsx, esbuild, autoprefixer, @types/react | Development only, not shipped | Apache 2.0 / MIT |
 
 ## Tools
 

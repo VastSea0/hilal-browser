@@ -101,7 +101,7 @@ const RELEASES_QUERY = `
           isDraft
           isPrerelease
           releaseAssets(first: 50) {
-            nodes { name size downloadUrl contentType downloadCount }
+            nodes { name size downloadUrl contentType downloadCount digest }
           }
         }
       }
@@ -150,6 +150,7 @@ async function fetchGithubReleasesGraphQL(limit: number): Promise<ReleaseSummary
           size: asset.size,
           browser_download_url: asset.downloadUrl,
           content_type: asset.contentType,
+          digest: asset.digest,
           download_count: Number(asset.downloadCount || 0),
         })),
       })
