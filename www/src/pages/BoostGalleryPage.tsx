@@ -47,7 +47,7 @@ function BoostCard({ boost, inHilal }: { boost: SharedBoost; inHilal: boolean })
     <CardLink id={boost.id} inHilal={inHilal}>
       <div className="aspect-[16/10] overflow-hidden rounded-[20px] bg-surface-high">
         {boost.preview ? (
-          <img src={boost.preview} alt="" decoding="async" className="h-full w-full object-cover object-top" />
+          <img src={boost.preview} alt="" className="h-full w-full object-cover object-top" />
         ) : (
           <div className="grid h-full place-items-center">
             <span className="relative grid h-20 w-20 place-items-center">
