@@ -101,9 +101,20 @@ function liveContributorsPlugin(): Plugin {
   };
 }
 
+// The serverless functions in api/ only run on Vercel; local servers ask the
+// live site for releases, the changelog and shared Boosts instead.
+const liveApi = {
+  "^/api/(releases|changelog|boosts)": {
+    target: "https://hilal-browser.vercel.app",
+    changeOrigin: true,
+  },
+};
+
 export default defineConfig(() => {
   return {
     plugins: [react(), tailwindcss(), liveContributorsPlugin()],
+    server: { proxy: liveApi },
+    preview: { proxy: liveApi },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

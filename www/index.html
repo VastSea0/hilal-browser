@@ -1,29 +1,32 @@
 <!doctype html>
-<html lang="tr" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" href="/default128.png" />
-    <title>Hilal Browser: Firefox ESR tabanlı açık kaynak tarayıcı</title>
-    <meta name="description" content="Firefox ESR üzerine kurulu, açık kaynak masaüstü ve Android tarayıcısı. Çalışma alanları, siteleri yeniden boyayan Boosts, uBlock Origin ve telemetrisiz masaüstü." />
+    <title>Hilal Browser: an open source browser built on Firefox ESR</title>
+    <meta name="description" content="Hilal is an open source browser for desktop and Android, built on Firefox ESR. Workspaces with their own color and logins, Boosts that restyle any site, uBlock Origin built in, and no telemetry on desktop." />
     <link rel="canonical" href="https://hilal-browser.vercel.app/" />
-    <meta name="theme-color" content="#111318" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/default128.png" />
+    <link rel="apple-touch-icon" href="/default128.png" />
+    <meta name="theme-color" content="#f6f8fc" />
+    <meta name="color-scheme" content="light dark" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Hilal Browser" />
     <meta property="og:url" content="https://hilal-browser.vercel.app/" />
     <meta property="og:title" content="Hilal Browser" />
-    <meta property="og:description" content="An open source desktop and Android browser built on Firefox ESR: workspaces, Boosts that restyle any site, uBlock Origin, no desktop telemetry." />
-    <meta property="og:image" content="https://hilal-browser.vercel.app/og.png" />
+    <meta property="og:description" content="An open source browser for desktop and Android, built on Firefox ESR: workspaces with their own color and logins, Boosts that restyle any site, uBlock Origin built in, no telemetry on desktop." />
+    <meta property="og:image" content="https://hilal-browser.vercel.app/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Hilal Browser, with a boost turning Wikipedia dark" />
-    <meta property="og:locale" content="tr_TR" />
-    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:image:alt" content="Meet Hilal. The expressive browser." />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="tr_TR" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Hilal Browser" />
-    <meta name="twitter:description" content="An open source desktop and Android browser built on Firefox ESR: workspaces, Boosts, uBlock Origin, no desktop telemetry." />
-    <meta name="twitter:image" content="https://hilal-browser.vercel.app/og.png" />
+    <meta name="twitter:description" content="An open source browser for desktop and Android, built on Firefox ESR: workspaces, Boosts, uBlock Origin, no desktop telemetry." />
+    <meta name="twitter:image" content="https://hilal-browser.vercel.app/og.jpg" />
 
     <script type="application/ld+json">
       {
@@ -32,32 +35,54 @@
         "name": "Hilal Browser",
         "applicationCategory": "BrowserApplication",
         "operatingSystem": "Windows, macOS, Linux, Android",
-        "description": "An open source desktop and Android browser built on Firefox ESR, with workspaces, Boosts, uBlock Origin and no desktop telemetry.",
+        "description": "An open source browser for desktop and Android, built on Firefox ESR, with workspaces, Boosts, uBlock Origin and no desktop telemetry.",
         "url": "https://hilal-browser.vercel.app/",
-        "downloadUrl": "https://github.com/VastSea0/hilal-browser/releases",
+        "downloadUrl": "https://hilal-browser.vercel.app/download",
         "license": "https://www.mozilla.org/MPL/2.0/",
-        "image": "https://hilal-browser.vercel.app/og.png",
+        "image": "https://hilal-browser.vercel.app/og.jpg",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
       }
     </script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght,wdth@8..144,100..1000,25..151&family=Roboto:ital,wght@0,100..900;1,100..900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <!-- Applies the visitor's theme, color and language before the first
+         paint; src/lib/theme.ts and src/i18n keep these keys up to date. -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+        try {
+          var theme = localStorage.getItem("hilal-theme");
+          if (theme !== "light" && theme !== "dark") {
+            theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          }
+          root.dataset.theme = theme;
+          root.style.colorScheme = theme;
+          var hc = (localStorage.getItem("hilal-accent-hc") || "").split(" ");
+          if (hc.length === 2 && isFinite(hc[0]) && isFinite(hc[1])) {
+            root.style.setProperty("--accent-h", hc[0]);
+            root.style.setProperty("--accent-c", hc[1]);
+          }
+          var lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("hilal-lang");
+          if (lang !== "en" && lang !== "tr") {
+            lang = (navigator.language || "en").toLowerCase().indexOf("tr") === 0 ? "tr" : "en";
+          }
+          root.lang = lang;
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="antialiased">
+  <body>
     <div id="root">
       <!-- Replaced by the app; read by search engines and browsers without JavaScript. -->
-      <main style="max-width: 720px; margin: 0 auto; padding: 48px 20px; font-family: sans-serif">
+      <main style="max-width: 720px; margin: 0 auto; padding: 48px 20px; font-family: system-ui, sans-serif; line-height: 1.5">
         <h1>Hilal Browser</h1>
-        <p>Firefox ESR üzerine kurulu, açık kaynak bir masaüstü ve Android tarayıcısı.</p>
-        <p>An open source desktop and Android browser built on Firefox ESR.</p>
+        <p>An open source browser for desktop and Android, built on Firefox ESR.</p>
+        <p lang="tr">Firefox ESR üzerine kurulu, masaüstü ve Android için açık kaynak bir tarayıcı.</p>
         <ul>
-          <li>Workspaces: each one keeps its own cookies and logins, so work and personal accounts stay apart.</li>
+          <li>Workspaces: each one has its own color, cookies and logins, so work and personal accounts stay apart.</li>
           <li>Boosts: recolor any site, turn it dark, change its font, or zap away what you don't need, and share it as a link.</li>
-          <li>Vertical or horizontal tabs, split view, and a Material 3 Expressive interface.</li>
-          <li>uBlock Origin built in, three privacy profiles, and no telemetry on desktop.</li>
-          <li>Firefox extensions from addons.mozilla.org work as they do in Firefox.</li>
+          <li>Tabs in a sidebar, along the top, or both; split view; a Material 3 Expressive interface.</li>
+          <li>uBlock Origin built in, three privacy levels, and no telemetry on desktop.</li>
+          <li>Firefox add-ons from addons.mozilla.org work as they do in Firefox.</li>
           <li>Hilal for Android, built on GeckoView.</li>
         </ul>
         <p>
