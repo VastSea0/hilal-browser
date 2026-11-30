@@ -31,7 +31,7 @@ async function call(
   method: string,
   url: string,
   body?: string
-): Promise<{ status: number; json: any }> {
+): Promise<{ status: number; json: any; headers: Record<string, string> }> {
   const req = new PassThrough() as unknown as IncomingMessage & PassThrough;
   req.method = method;
   req.url = url;
@@ -39,17 +39,20 @@ async function call(
   req.end(body ?? "");
   let status = 0;
   let out = "";
+  const headers: Record<string, string> = {};
   const res = {
     set statusCode(value: number) {
       status = value;
     },
-    setHeader() {},
+    setHeader(name: string, value: string) {
+      headers[name.toLowerCase()] = value;
+    },
     end(text: string) {
       out = text;
     },
   } as unknown as ServerResponse;
   await createHandler(store)(req, res);
-  return { status, json: JSON.parse(out) };
+  return { status, json: JSON.parse(out), headers };
 }
 
 const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
@@ -159,6 +162,16 @@ test("rejects bodies over the size limit", async () => {
 
 test("unknown ids are not found", async () => {
   const store = memoryStore();
-  assert.equal((await call(store, "GET", "/api/boosts?id=AAAA-AAAA-AAAA-AAAA")).status, 404);
+  const missing = await call(store, "GET", "/api/boosts?id=AAAA-AAAA-AAAA-AAAA");
+  assert.equal(missing.status, 404);
+  assert.equal(missing.headers["cache-control"], "no-store");
   assert.equal((await call(store, "GET", "/api/boosts?id=../x")).status, 404);
+});
+
+test("the CDN may keep a stored share", async () => {
+  const store = memoryStore();
+  const created = await call(store, "POST", "/api/boosts", JSON.stringify(share()));
+  assert.equal(created.headers["cache-control"], "no-store");
+  const read = await call(store, "GET", `/api/boosts?id=${created.json.id}`);
+  assert.match(read.headers["cache-control"], /\bs-maxage=\d+/);
 });

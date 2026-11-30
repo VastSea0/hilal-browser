@@ -78,10 +78,13 @@ const blobStore: BoostStore = {
   },
 };
 
+// A stored share never changes (its id is a hash of its content), so the CDN
+// keeps it for a day. Every uncached read costs a Blob operation, and the
+// community gallery reads several shares per visit.
 function send(res: ServerResponse, status: number, body: Json) {
   res.statusCode = status;
   res.setHeader("Content-Type", "application/json; charset=utf-8");
-  res.setHeader("Cache-Control", status == 200 ? "public, max-age=300" : "no-store");
+  res.setHeader("Cache-Control", status == 200 ? "public, max-age=300, s-maxage=86400" : "no-store");
   res.end(JSON.stringify(body));
 }
 
