@@ -559,6 +559,8 @@ const resolve = arguments[arguments.length - 1];
     label: header?.querySelector(".hilal-tab-group-label")?.textContent,
     order: header ? [rows[rows.indexOf(header) + 1]?._tab == a, rows[rows.indexOf(header) + 2]?._tab == b] : [],
     inGroup: rows.filter(el => el.classList.contains("in-group")).length,
+    indented: rows.find(el => el._tab == a)?.getBoundingClientRect().left
+      > rows.find(el => el._tab == outside)?.getBoundingClientRect().left,
     colored: !!header && getComputedStyle(header).color != getComputedStyle(list).color,
   };
 })().then(resolve, e => resolve({ error: String(e), stack: e.stack }));
@@ -1222,7 +1224,7 @@ def main():
         report["tab_groups"] = groups
         check("a tab group shows a colored header with its name above its tabs",
               groups.get("header") and groups.get("label") == "Smoke group"
-              and groups.get("order") == [True, True] and groups.get("inGroup") == 2
+              and groups.get("order") == [True, True] and groups.get("inGroup") == 2 and groups.get("indented")
               and groups.get("colored"), groups)
         check("clicking a group header collapses and expands the group",
               groups.get("collapsed") and groups.get("expanded"), groups)

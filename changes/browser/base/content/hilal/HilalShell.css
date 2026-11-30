@@ -2564,9 +2564,10 @@ browser[type="content"],
   transform: scaleX(-1);
 }
 
-.hilal-tab-pill.in-group {
-  margin-inline-start: 10px;
-  box-shadow: inset 3px 0 0 var(--hilal-group-color);
+/* The ID outranks HilalSidebar.css, which zeroes pill margins and shadows. */
+#hilal-sidebar .hilal-tab-pill.in-group:not(.multiselected) {
+  margin-inline-start: 10px !important;
+  box-shadow: inset 3px 0 0 var(--hilal-group-color) !important;
 }
 
 .hilal-htab-group {
@@ -2577,8 +2578,8 @@ browser[type="content"],
   background-color: color-mix(in srgb, var(--hilal-group-color) 20%, transparent);
 }
 
-.hilal-htab.in-group {
-  box-shadow: inset 0 -2px 0 var(--hilal-group-color);
+.hilal-htab.in-group:not(.multiselected) {
+  box-shadow: inset 0 -2px 0 var(--hilal-group-color) !important;
 }
 
 .hilal-tab-group-header.hilal-tab-leaving {
