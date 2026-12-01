@@ -2499,3 +2499,89 @@ browser[type="content"],
     animation: none !important;
   }
 }
+
+/* Tab groups: a header row with the group's name and color, followed by
+ * its tabs, which carry a stripe in the same color. */
+.hilal-tab-group-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 0 2px 0 6px;
+  border-radius: 10px;
+  color: var(--hilal-group-color);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  flex-shrink: 0;
+  -moz-window-dragging: no-drag;
+}
+
+.hilal-tab-group-header:hover {
+  background-color: var(--surface-container-high, rgba(255, 255, 255, 0.06));
+}
+
+.hilal-tab-group-header:focus-visible {
+  outline: 2px solid var(--primary, #a8c7fa);
+  outline-offset: -2px;
+}
+
+.hilal-tab-group-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hilal-tab-group-count {
+  padding: 0 6px;
+  border-radius: 8px;
+  background-color: color-mix(in srgb, var(--hilal-group-color) 18%, transparent);
+  font-weight: 500;
+}
+
+.hilal-tab-group-count:empty {
+  display: none;
+}
+
+.hilal-tab-group-header .hilal-tab-group-more {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: inherit !important;
+  visibility: hidden;
+}
+
+.hilal-tab-group-header:is(:hover, :focus-within) .hilal-tab-group-more {
+  visibility: visible;
+}
+
+.hilal-tab-group-chevron:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+/* The ID outranks HilalSidebar.css, which zeroes pill margins and shadows. */
+#hilal-sidebar .hilal-tab-pill.in-group:not(.multiselected) {
+  margin-inline-start: 10px !important;
+  box-shadow: inset 3px 0 0 var(--hilal-group-color) !important;
+}
+
+.hilal-htab-group {
+  height: 28px;
+  max-width: 160px;
+  padding: 0 2px 0 6px;
+  border-radius: 14px;
+  background-color: color-mix(in srgb, var(--hilal-group-color) 20%, transparent);
+}
+
+.hilal-htab.in-group:not(.multiselected) {
+  box-shadow: inset 0 -2px 0 var(--hilal-group-color) !important;
+}
+
+.hilal-tab-group-header.hilal-tab-leaving {
+  display: none;
+}

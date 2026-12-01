@@ -3793,14 +3793,30 @@
         return true;
       });
 
+      // Each tab group gets a header row before its tabs, which Firefox
+      // keeps next to each other. A collapsed group still lists its
+      // selected tab, as Firefox's own tab strip does.
+      const items = [];
+      const listedGroups = new Set();
+      for (const tab of visibleTabs) {
+        const group = tab.group;
+        if (group && !listedGroups.has(group)) {
+          listedGroups.add(group);
+          items.push(group);
+        }
+        if (!group || !group.collapsed || group.isTabVisibleInGroup(tab)) {
+          items.push(tab);
+        }
+      }
+
       // 1. Render Vertical Tab List (if vertical or dual mode)
       if (this.tabMode === "vertical" || this.tabMode === "dual") {
-        this.renderVerticalTabs(visibleTabs);
+        this.renderVerticalTabs(items);
       }
 
       // 2. Render Horizontal Tab List (if dual or horizontal mode)
       if (this.tabMode === "dual" || this.tabMode === "horizontal") {
-        this.renderHorizontalTabs(visibleTabs);
+        this.renderHorizontalTabs(items);
       }
 
       this.updateNavButtons();
@@ -3840,6 +3856,7 @@
           continue;
         }
         el._tab = null;
+        el._group = null;
         el.tabIndex = -1;
         el.classList.remove("hilal-tab-entering");
         el.classList.add("hilal-tab-leaving");
@@ -3853,21 +3870,159 @@
       }
     },
 
-    renderVerticalTabs(visibleTabs) {
+    // Firefox's group colors: the plain shade is for light themes, the
+    // -invert one for dark themes.
+    groupColor(group) {
+      const color = group.color || "gray";
+      return MaterialYouTheme.isDarkMode()
+        ? `var(--tab-group-color-${color}-invert)`
+        : `var(--tab-group-color-${color})`;
+    },
+
+    // A group header shows the group's name and color, collapses or expands
+    // the group on click, and opens Firefox's group editor (rename, color,
+    // ungroup, delete) from its menu button or context menu.
+    createGroupHeader(group, horizontal) {
+      const header = document.createElement("div");
+      header.className = horizontal
+        ? "hilal-tab-group-header hilal-htab-group"
+        : "hilal-tab-group-header";
+      header._group = group;
+      header.setAttribute("role", "button");
+      header.tabIndex = 0;
+
+      const chevron = document.createElement("i");
+      chevron.className = "tiny hilal-tab-group-chevron";
+      chevron.setAttribute("aria-hidden", "true");
+      const label = document.createElement("span");
+      label.className = "hilal-tab-group-label";
+      const count = document.createElement("span");
+      count.className = "hilal-tab-group-count";
+      const more = document.createElement("button");
+      more.className = "circle transparent small hilal-tab-group-more";
+      more.tabIndex = -1;
+      more.innerHTML = '<i aria-hidden="true" class="tiny">more_horiz</i>';
+      const editLabel = window.gBrowser.tabLocalization?.formatValueSync(
+        "tab-group-editor-title-edit"
+      );
+      if (editLabel) {
+        more.title = editLabel;
+        more.setAttribute("aria-label", editLabel);
+      }
+      header.append(chevron, label, count, more);
+
+      const toggle = () => {
+        if (header._group) {
+          header._group.collapsed = !header._group.collapsed;
+        }
+      };
+      header.addEventListener("click", e => {
+        if (e.button == 0) {
+          toggle();
+        }
+      });
+      header.addEventListener("keydown", e => {
+        if (e.key == "Enter" || e.key == " ") {
+          e.preventDefault();
+          e.stopPropagation();
+          toggle();
+        }
+      });
+      header.addEventListener("contextmenu", e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (header._group) {
+          this.openGroupEditor(header._group, header);
+        }
+      });
+      more.addEventListener("click", e => {
+        e.stopPropagation();
+        if (header._group) {
+          this.openGroupEditor(header._group, header);
+        }
+      });
+      return header;
+    },
+
+    updateGroupHeader(header, group) {
+      const name = group.label || group.defaultGroupName;
+      const label = header.querySelector(".hilal-tab-group-label");
+      if (label.textContent !== name) {
+        label.textContent = name;
+      }
+      header.title = name;
+      header.style.setProperty("--hilal-group-color", this.groupColor(group));
+      header.toggleAttribute("collapsed", group.collapsed);
+      header.setAttribute("aria-expanded", !group.collapsed);
+      header.querySelector(".hilal-tab-group-chevron").textContent =
+        group.collapsed ? "chevron_right" : "expand_more";
+      header.querySelector(".hilal-tab-group-count").textContent =
+        group.collapsed ? String(group.tabs.length) : "";
+    },
+
+    placeGroupHeader(container, existing, group, index, horizontal) {
+      let header = existing.get(group);
+      if (!header) {
+        header = this.createGroupHeader(group, horizontal);
+        existing.set(group, header);
+        this.markEntering(header);
+      }
+      this.updateGroupHeader(header, group);
+      const currentChild = this.liveTabElements(container)[index];
+      if (currentChild !== header) {
+        container.insertBefore(header, currentChild || null);
+      }
+    },
+
+    updateGroupMember(row, tab) {
+      const group = tab.group;
+      row.classList.toggle("in-group", !!group);
+      if (group) {
+        row.style.setProperty("--hilal-group-color", this.groupColor(group));
+      } else {
+        row.style.removeProperty("--hilal-group-color");
+      }
+    },
+
+    // The editor anchors to the group's label in the native tab strip,
+    // which the shell hides, so open it against the shell's header.
+    openGroupEditor(group, anchor) {
+      const menu = window.gBrowser?.tabGroupMenu;
+      const panel = menu?.querySelector("panel");
+      if (!panel) {
+        return;
+      }
+      const openPopup = panel.openPopup;
+      panel.openPopup = (_anchor, options) =>
+        openPopup.call(panel, anchor, options);
+      try {
+        menu.openEditModal(group);
+      } finally {
+        delete panel.openPopup;
+      }
+    },
+
+    renderVerticalTabs(items) {
       const container = document.getElementById("hilal-tab-list");
       if (!container) return;
       const hadFocus = container.contains(document.activeElement);
 
       const existingPills = new Map();
       for (const child of Array.from(container.children)) {
-        if (child._tab) {
-          existingPills.set(child._tab, child);
+        const item = child._tab || child._group;
+        if (item) {
+          existingPills.set(item, child);
         }
       }
 
-      this.retireTabElements(container, existingPills, visibleTabs);
+      this.retireTabElements(container, existingPills, items);
 
-      visibleTabs.forEach((tab, index) => {
+      items.forEach((item, index) => {
+        if (item.localName == "tab-group") {
+          this.placeGroupHeader(container, existingPills, item, index, false);
+          return;
+        }
+        const tab = item;
         let pill = existingPills.get(tab);
         const isSelected = tab.selected || tab === window.gBrowser.selectedTab;
         const isMultiSelected = !!tab.multiselected;
@@ -3907,6 +4062,7 @@
         }
 
         this.updateTabPillContent(pill, tab);
+        this.updateGroupMember(pill, tab);
 
         const currentChild = this.liveTabElements(container)[index];
         if (currentChild !== pill) {
@@ -3916,21 +4072,27 @@
       this.syncTabListFocus(container, hadFocus);
     },
 
-    renderHorizontalTabs(visibleTabs) {
+    renderHorizontalTabs(items) {
       const container = document.getElementById("hilal-horizontal-tab-list");
       if (!container) return;
       const hadFocus = container.contains(document.activeElement);
 
       const existingTabs = new Map();
       for (const child of Array.from(container.children)) {
-        if (child._tab) {
-          existingTabs.set(child._tab, child);
+        const item = child._tab || child._group;
+        if (item) {
+          existingTabs.set(item, child);
         }
       }
 
-      this.retireTabElements(container, existingTabs, visibleTabs);
+      this.retireTabElements(container, existingTabs, items);
 
-      visibleTabs.forEach((tab, index) => {
+      items.forEach((item, index) => {
+        if (item.localName == "tab-group") {
+          this.placeGroupHeader(container, existingTabs, item, index, true);
+          return;
+        }
+        const tab = item;
         let htab = existingTabs.get(tab);
         const isSelected = tab.selected || tab === window.gBrowser.selectedTab;
         const isMultiSelected = !!tab.multiselected;
@@ -3971,6 +4133,7 @@
         }
 
         this.updateHorizontalTabContent(htab, tab);
+        this.updateGroupMember(htab, tab);
 
         const currentChild = this.liveTabElements(container)[index];
         if (currentChild !== htab) {
@@ -4192,6 +4355,19 @@
       }
 
       window.addEventListener("TabMultiSelect", () => this.scheduleRenderTabs());
+      for (const type of [
+        "TabMove",
+        "TabGrouped",
+        "TabUngrouped",
+        "TabGroupCreate",
+        "TabGroupRemoved",
+        "TabGroupUpdate",
+        "TabGroupCollapse",
+        "TabGroupExpand",
+        "TabGroupMoved",
+      ]) {
+        window.addEventListener(type, () => this.scheduleRenderTabs());
+      }
       window.addEventListener("TabSplitViewActivate", () => this.scheduleRenderTabs());
       window.addEventListener("TabSplitViewDeactivate", () => this.scheduleRenderTabs());
       window.addEventListener("SplitViewCreated", () => this.scheduleRenderTabs());

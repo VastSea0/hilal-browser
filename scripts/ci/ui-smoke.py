@@ -537,6 +537,70 @@ const resolve = arguments[arguments.length - 1];
 });
 """
 
+# Makes a tab group the way the tab context menu does and drives its header
+# in the sidebar tab list: collapse, expand, the group editor and ungroup.
+TAB_GROUPS_SETUP_JS = r"""
+const resolve = arguments[arguments.length - 1];
+(async () => {
+  const wait = () => new Promise(r => setTimeout(r, 800));
+  const page = t => "data:text/html," + encodeURIComponent(`<title>${t}</title>${t}`);
+  const outside = gBrowser.selectedTab;
+  const a = gBrowser.addTrustedTab(page("Group one"), { inBackground: true });
+  const b = gBrowser.addTrustedTab(page("Group two"), { inBackground: true });
+  const group = gBrowser.addTabGroup([a, b], { label: "Smoke group", color: "blue" });
+  gBrowser.selectedTab = outside;
+  window._hilalSmokeGroup = { a, b, group };
+  await wait();
+  const list = document.getElementById("hilal-tab-list");
+  const rows = Array.from(list.children).filter(el => !el.classList.contains("hilal-tab-leaving"));
+  const header = rows.find(el => el._group == group);
+  return {
+    header: !!header,
+    label: header?.querySelector(".hilal-tab-group-label")?.textContent,
+    order: header ? [rows[rows.indexOf(header) + 1]?._tab == a, rows[rows.indexOf(header) + 2]?._tab == b] : [],
+    inGroup: rows.filter(el => el.classList.contains("in-group")).length,
+    indented: rows.find(el => el._tab == a)?.getBoundingClientRect().left
+      > rows.find(el => el._tab == outside)?.getBoundingClientRect().left,
+    colored: !!header && getComputedStyle(header).color != getComputedStyle(list).color,
+  };
+})().then(resolve, e => resolve({ error: String(e), stack: e.stack }));
+"""
+
+TAB_GROUPS_JS = r"""
+const resolve = arguments[arguments.length - 1];
+(async () => {
+  const wait = () => new Promise(r => setTimeout(r, 800));
+  const { a, b, group } = window._hilalSmokeGroup;
+  const list = document.getElementById("hilal-tab-list");
+  const rows = () => Array.from(list.children).filter(el => !el.classList.contains("hilal-tab-leaving"));
+  const header = () => rows().find(el => el._group == group);
+  const listed = tab => rows().some(el => el._tab == tab);
+  const result = {};
+  header().click();
+  await wait();
+  result.collapsed = group.collapsed && !listed(a) && !listed(b)
+    && header()?.querySelector(".hilal-tab-group-count")?.textContent == "2";
+  header().click();
+  await wait();
+  result.expanded = !group.collapsed && listed(a) && listed(b);
+  const panel = gBrowser.tabGroupMenu.querySelector("panel");
+  const shown = new Promise(r => panel.addEventListener("popupshown", r, { once: true }));
+  header().querySelector(".hilal-tab-group-more").click();
+  await Promise.race([shown, wait()]);
+  result.editor = panel.state == "open" && panel.anchorNode == header() && gBrowser.tabGroupMenu.activeGroup == group;
+  panel.hidePopup();
+  await wait();
+  group.ungroupTabs();
+  await wait();
+  result.ungrouped = !header() && listed(a) && listed(b)
+    && !rows().some(el => el.classList.contains("in-group"));
+  gBrowser.removeTab(a, { animate: false });
+  gBrowser.removeTab(b, { animate: false });
+  delete window._hilalSmokeGroup;
+  return result;
+})().then(resolve, e => resolve({ error: String(e), stack: e.stack }));
+"""
+
 def wait_for(m, js, timeout=60, interval=0.5):
     deadline = time.time() + timeout
     while time.time() < deadline:
@@ -1155,6 +1219,18 @@ def main():
               and arc.get("group") is None, arc)
         check("importing from Arc twice does not open its tabs twice", arc.get("reimportAddsNoTabs"), arc)
         check("Arc import test cleaned up after itself", arc.get("cleanedUp"), arc)
+        groups = m.script(TAB_GROUPS_SETUP_JS, asynchronous=True) or {}
+        m.screenshot(out / "02-tab-groups.png")
+        groups.update(m.script(TAB_GROUPS_JS, asynchronous=True) or {})
+        report["tab_groups"] = groups
+        check("a tab group shows a colored header with its name above its tabs",
+              groups.get("header") and groups.get("label") == "Smoke group"
+              and groups.get("order") == [True, True] and groups.get("inGroup") == 2 and groups.get("indented")
+              and groups.get("colored"), groups)
+        check("clicking a group header collapses and expands the group",
+              groups.get("collapsed") and groups.get("expanded"), groups)
+        check("the group header opens Firefox's group editor next to it", groups.get("editor"), groups)
+        check("ungrouping removes the header and keeps the tabs", groups.get("ungrouped"), groups)
         toggle = m.script(WORKSPACES_TOGGLE_JS, asynchronous=True) or {}
         report["workspaces_toggle"] = toggle
         check("turning workspaces off hides the bar, lists every tab and ignores workspace shortcuts",
