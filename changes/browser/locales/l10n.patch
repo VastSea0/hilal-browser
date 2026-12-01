@@ -10,7 +10,7 @@ index 759a6d2638c3..26421e0c4eff 100644
  fullscreen-exit-button = Exit Full Screen (Esc)
  # "esc" is lowercase on mac keyboards, but uppercase elsewhere.
  fullscreen-exit-mac-button = Exit Full Screen (esc)
-@@ -1676,3 +1675,278 @@ reduced-protection-infobar-reload-button = Reload
+@@ -1676,3 +1675,283 @@ reduced-protection-infobar-reload-button = Reload
    .accesskey = R
  reduced-protection-infobar-never-show-button = Don’t show again
    .accesskey = D
@@ -28,6 +28,11 @@ index 759a6d2638c3..26421e0c4eff 100644
 +hilal-welcome-start = Get started
 +hilal-welcome-intro-title = Welcome to { -brand-short-name }
 +hilal-welcome-intro-sub = A few choices and you are ready to browse.
++
++hilal-welcome-arc-title = Coming from Arc?
++hilal-welcome-arc-sub = Bring your Spaces, pinned tabs and Favorites. Each Space becomes a workspace with its own color and logins.
++hilal-welcome-arc-import = Import from Arc
++hilal-welcome-arc-done = Importing. Your Spaces show up as workspaces in the sidebar.
 +
 +hilal-welcome-look-title = Choose your look
 +hilal-welcome-look-sub = You can change these later in Settings.

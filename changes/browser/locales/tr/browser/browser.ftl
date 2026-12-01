@@ -274,3 +274,7 @@ hilal-welcome-tabs-sidebar = Kenar çubuğu
 hilal-welcome-tabs-sidebar-desc = Her şey kenar çubuğunda; sayfalar tam yükseklikte, yeni sekmeler için arama çubuğu
 hilal-command-bar =
     .aria-label = Yeni sekme
+hilal-welcome-arc-title = Arc'tan mı geliyorsunuz?
+hilal-welcome-arc-sub = Alanlarınızı, sabitlenmiş sekmelerinizi ve Favorilerinizi getirin. Her Alan, kendi rengi ve oturumlarıyla bir çalışma alanı olur.
+hilal-welcome-arc-import = Arc'tan içe aktar
+hilal-welcome-arc-done = İçe aktarılıyor. Alanlarınız kenar çubuğunda çalışma alanı olarak görünecek.

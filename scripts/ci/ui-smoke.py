@@ -824,6 +824,45 @@ def main():
         check("welcome step count is centered", all(w["countOffset"] <= 2 for w in welcome_steps), welcome_steps)
         check("welcome offers no site search (Wikipedia) as the default engine",
               not any(w["siteSearch"] for w in welcome_steps), welcome_steps)
+        # People with Arc installed get a first step that brings their Spaces
+        # over in one click. The runners have no Arc, so a stand-in migrator
+        # shows the step and the wizard call is recorded, not opened.
+        arc_step = m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          (async () => {
+            const calls = [];
+            const show = MigrationUtils.showMigrationWizard;
+            MigrationUtils.showMigrationWizard = (win, options) => calls.push(options);
+            try {
+              const w = new HilalWelcome(gHilalWorkspaces);
+              w._arcMigrator = async () => ({ getSourceProfiles: async () => [{ id: "Default" }] });
+              await w.start();
+              await w._arcReady;
+              await w._go(0);
+              const shown = !!w._overlay.querySelector(".hw-arc-import");
+              await w._importArc();
+              const result = {
+                steps: [...w._steps], shown,
+                key: calls[0]?.migratorKey, auto: calls[0]?.skipSourceSelection,
+                profile: calls[0]?.profileId, starterWorkspaces: w._createWorkspaces,
+                done: !!w._overlay.querySelector(".hw-arc-done"),
+              };
+              w._restoreTrafficLights();
+              w._overlay.remove();
+              w._style.remove();
+              document.documentElement.removeAttribute("hilal-welcome-stage");
+              return result;
+            } finally {
+              MigrationUtils.showMigrationWizard = show;
+            }
+          })().then(resolve, e => resolve({ error: String(e) }));
+        """, asynchronous=True) or {}
+        report["welcome_arc"] = arc_step
+        check("welcome offers Arc import first when Arc is installed and imports it in one click",
+              arc_step.get("steps") == ["arc", "look", "privacy", "ready"] and arc_step.get("shown")
+              and arc_step.get("key") == "arc" and arc_step.get("auto") and arc_step.get("profile") == "Default"
+              and arc_step.get("starterWorkspaces") is False and arc_step.get("done"), arc_step)
+
         time.sleep(2)
         state = m.script(STATE_JS)
         report["after_welcome"] = state
