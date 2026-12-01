@@ -114,26 +114,33 @@ checked on the UI smoke screenshots of all three before it is merged.
 
 ### 4. Surfaces
 
-- [ ] App menu, color panel, Boosts menu: plain rows in grouped sections,
-      no filled card per row.
-- [ ] Address suggestions, context menus, find bar, downloads, extensions
-      panel, workspace dialog and toasts share the same panel style.
+- [x] App menu, color panel, Boosts menu, address suggestions and the small
+      menus: one popup surface (`--hilal-popup*`), plain rows, hairline
+      sections, no filled card per row.
+- [ ] Firefox's own panels (context menus, downloads, extensions, find
+      bar), the workspace dialog and toasts in the same style.
 
 ### 5. Welcome
 
-- [ ] "Coming from Arc?" step with one-click import of Spaces, pinned tabs
-      and Favorites.
+- [x] "Coming from Arc?" as the first step when Arc is installed: one
+      click imports everything through Firefox's automatic import; each
+      Space becomes a workspace and the starter workspaces are left out.
+- [x] The layout step offers the sidebar layout first.
 - [ ] Pick a color and a layout on a live preview of the window.
 
 ### 6. Motion and detail
 
-- [ ] Tab open and close, workspace switch, sidebar collapse and compact
-      mode peek on the shared springs; all off with reduced motion.
+- [x] Workspace switch: the frame color glides (registered `--hilal-hue`,
+      shortest way round), the tab list slides in from the side, the new
+      workspace's cookie turns. Off with reduced motion.
+- [ ] Tab open and close, sidebar collapse and compact mode peek on the
+      same springs.
 - [ ] Focus rings, tooltips and hover states checked in both themes.
 
 ### 7. New tab page and website
 
-- [ ] New tab page matches the new frame.
+- [x] New tab page sits just above the frame in dark mode (it was darker
+      than the frame).
 - [ ] `www/src/home/BrowserReplica.tsx` redrawn from the new chrome.
 
 ## How changes are tried
