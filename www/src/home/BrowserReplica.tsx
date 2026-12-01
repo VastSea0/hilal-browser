@@ -55,14 +55,6 @@ function CaptionButtons({ os }: { os: string }) {
   );
 }
 
-function ToolbarIcon({ name }: { name: IconName }) {
-  return (
-    <span className="grid h-9 w-9 place-items-center rounded-full text-on-surface-variant" aria-hidden="true">
-      <Icon name={name} size={20} />
-    </span>
-  );
-}
-
 function WorkspaceChips({
   active,
   onSelect,
@@ -92,17 +84,17 @@ function WorkspaceChips({
               name={isActive ? ws.shape : "circle"}
               stiffness={800}
               dampingRatio={0.6}
-              className={`absolute inset-0 h-full w-full transition-colors duration-300 ${isActive ? "text-primary" : "text-primary-container"}`}
+              className={`absolute inset-0 h-full w-full transition-colors duration-300 ${isActive ? "text-primary-container" : "text-transparent"}`}
             />
             <Icon
               name={isActive ? ws.activeIcon : ws.icon}
               size={size * 0.52}
-              className={`relative transition-colors duration-300 ${isActive ? "text-on-primary" : "text-on-primary-container"}`}
+              className={`relative transition-colors duration-300 ${isActive ? "text-on-primary-container" : "text-on-frame-variant"}`}
             />
           </button>
         );
       })}
-      <span className="grid place-items-center text-primary" style={{ width: size, height: size }} aria-hidden="true">
+      <span className="grid place-items-center text-on-frame-variant" style={{ width: size, height: size }} aria-hidden="true">
         <Icon name="add" size={size * 0.6} />
       </span>
     </div>
@@ -184,35 +176,96 @@ function NewTab({ compact }: { compact: boolean }) {
   );
 }
 
+// Pinned tabs as favicon tiles, as in the browser's sidebar.
+const PINNED: { letter: string; color: string }[] = [
+  { letter: "M", color: "#ea4335" },
+  { letter: "31", color: "#1a73e8" },
+  { letter: "\u266B", color: "#1db954" },
+  { letter: "N", color: "#191919" },
+];
+
+function NavIcon({ name }: { name: IconName }) {
+  return (
+    <span className="grid h-8 w-8 place-items-center rounded-[10px] text-on-frame-variant" aria-hidden="true">
+      <Icon name={name} size={18} />
+    </span>
+  );
+}
+
+// The sidebar layout, a new profile's default: window buttons and
+// navigation on top, the address under them, the page at full height.
 function Sidebar({ active, onSelect }: { active: WorkspaceId; onSelect: (id: WorkspaceId) => void }) {
   const { t } = useI18n();
+  const { os } = useReleases();
   const titles = t.replica.tabTitles[active];
   return (
-    <div className="flex w-[240px] shrink-0 flex-col rounded-[20px] bg-surface-low p-2">
-      <div className="px-1.5 pt-1.5">
-        <WorkspaceChips active={active} onSelect={onSelect} size={36} />
+    <div className="flex w-[260px] shrink-0 flex-col text-on-frame">
+      <div className="flex h-11 items-center" aria-hidden="true">
+        <WindowControls os={os} />
+        <div className="ms-auto flex items-center">
+          <NavIcon name="arrow_back" />
+          <NavIcon name="arrow_forward" />
+          <NavIcon name="refresh" />
+        </div>
+        <CaptionButtons os={os} />
       </div>
-      <div className="mt-4 flex items-center justify-between px-3 text-[13px] text-on-surface-variant" aria-hidden="true">
-        <span>{t.replica.tabs}</span>
-        <Icon name="add" size={20} />
+      <div
+        className="mt-0.5 flex h-[38px] items-center gap-2 rounded-[12px] bg-field px-2.5 text-[13.5px] text-on-frame-faint"
+        aria-hidden="true"
+      >
+        <Icon name="info" size={17} className="text-on-frame-variant" />
+        <span className="truncate">{t.replica.address}</span>
       </div>
-      <div className="mt-1.5 flex flex-col gap-0.5" aria-hidden="true">
-        <div className="flex h-10 items-center gap-3 rounded-full bg-primary-container px-3 text-[14px] text-on-primary-container transition-colors duration-300">
+      <div className="mt-2 flex h-8 items-center justify-between ps-2.5 pe-1 text-[12px] font-semibold text-on-frame-faint" aria-hidden="true">
+        <span>{t.workspaces[active]}</span>
+        <Icon name="add" size={18} className="text-on-frame-variant" />
+      </div>
+      <div className="grid grid-cols-4 gap-1.5" aria-hidden="true">
+        {PINNED.map(({ letter, color }, i) => (
+          <span key={i} className="grid h-11 place-items-center rounded-[12px] bg-field">
+            <span
+              className="grid h-5 w-5 place-items-center rounded-[5px] text-[10px] font-bold text-white"
+              style={{ background: color }}
+            >
+              {letter}
+            </span>
+          </span>
+        ))}
+      </div>
+      <div className="mt-2.5 flex flex-col gap-0.5" aria-hidden="true">
+        <div
+          className="flex h-9 items-center gap-2.5 rounded-[10px] bg-raised ps-2.5 pe-2 text-[13.5px] font-medium"
+          style={{ boxShadow: "var(--raised-shadow)" }}
+        >
           <CrescentMark size={16} className="text-primary" />
           <span className="flex-1 truncate">{t.replica.newTab}</span>
-          <Icon name="close" size={16} />
+          <Icon name="close" size={15} className="text-on-frame-variant" />
         </div>
         {titles.map(title => (
-          <div key={title} className="flex h-10 items-center gap-3 rounded-full px-3 text-[14px] text-on-surface-variant">
-            <Icon name="public" size={16} />
+          <div key={title} className="flex h-9 items-center gap-2.5 rounded-[10px] ps-2.5 text-[13.5px]">
+            <Icon name="public" size={16} className="text-on-frame-variant" />
             <span className="truncate">{title}</span>
           </div>
         ))}
       </div>
-      <div className="mt-auto flex justify-between px-2 pb-1 text-on-surface-variant" aria-hidden="true">
-        {(["bookmarks", "history", "download", "key", "shield", "settings"] as IconName[]).map(icon => (
-          <Icon key={icon} name={icon} size={20} />
-        ))}
+      <div className="mt-auto flex justify-center pb-1">
+        <WorkspaceChips active={active} onSelect={onSelect} size={32} />
+      </div>
+      <div className="flex items-center justify-between pb-0.5 text-on-frame-variant" aria-hidden="true">
+        <div className="flex gap-0.5">
+          {(["bookmarks", "history", "settings"] as IconName[]).map(icon => (
+            <span key={icon} className="grid h-[30px] w-[30px] place-items-center">
+              <Icon name={icon} size={19} />
+            </span>
+          ))}
+        </div>
+        <div className="flex gap-0.5">
+          {(["extension", "download", "menu"] as IconName[]).map(icon => (
+            <span key={icon} className="grid h-[30px] w-[30px] place-items-center">
+              <Icon name={icon} size={19} />
+            </span>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -243,42 +296,31 @@ export function BrowserReplica({ active, onSelect }: { active: WorkspaceId; onSe
         <div
           role="group"
           aria-label={t.replica.label}
-          className="absolute start-0 top-0 flex origin-top-left flex-col overflow-hidden rounded-[22px] bg-surface shadow-[0_1px_0_0_var(--md-sys-color-outline-variant)_inset,0_40px_80px_-32px_rgb(0_0_0/0.45)] ring-1 ring-outline-variant/70 rtl:origin-top-right"
-          style={{ width: design.width, height: design.height, transform: `scale(${scale})` }}
+          className="absolute start-0 top-0 flex origin-top-left flex-col overflow-hidden rounded-[22px] shadow-[0_40px_80px_-32px_rgb(0_0_0/0.45)] ring-1 ring-outline-variant/70 rtl:origin-top-right"
+          style={{
+            width: design.width,
+            height: design.height,
+            transform: `scale(${scale})`,
+            background: "linear-gradient(160deg, var(--frame), var(--frame-end))",
+          }}
         >
-          <div className="flex h-[52px] shrink-0 items-center gap-2.5 px-4">
-            <WindowControls os={os} />
-            {compact ? (
+          {compact && (
+            <div className="flex h-[52px] shrink-0 items-center gap-2.5 px-3">
+              <WindowControls os={os} />
               <WorkspaceChips active={active} onSelect={onSelect} size={30} />
-            ) : (
-              <div className="flex items-center gap-1" aria-hidden="true">
-                <ToolbarIcon name="arrow_back" />
-                <ToolbarIcon name="arrow_forward" />
-                <ToolbarIcon name="refresh" />
+              <div
+                className="flex h-[38px] min-w-0 flex-1 items-center gap-2 rounded-[12px] bg-field px-3 text-[13.5px] text-on-frame-faint"
+                aria-hidden="true"
+              >
+                <Icon name="info" size={17} className="text-on-frame-variant" />
+                <span className="truncate">{t.replica.address}</span>
               </div>
-            )}
-            <div
-              className="mx-auto flex h-10 min-w-0 flex-1 items-center gap-3 rounded-full bg-surface-high px-4 text-[14px] text-on-surface-variant"
-              style={{ maxWidth: compact ? undefined : 560 }}
-              aria-hidden="true"
-            >
-              <Icon name="info" size={18} />
-              <span className="truncate">{t.replica.address}</span>
+              <CaptionButtons os={os} />
             </div>
-            {!compact && (
-              <div className="flex items-center" aria-hidden="true">
-                <ToolbarIcon name="shield" />
-                <ToolbarIcon name="extension" />
-                <ToolbarIcon name="side_navigation" />
-                <ToolbarIcon name="download" />
-                <ToolbarIcon name="menu" />
-              </div>
-            )}
-            <CaptionButtons os={os} />
-          </div>
-          <div className="flex min-h-0 flex-1 gap-2 px-2 pb-2">
+          )}
+          <div className={`flex min-h-0 flex-1 gap-2 px-2 pb-2 ${compact ? "" : "pt-2"}`}>
             {!compact && <Sidebar active={active} onSelect={onSelect} />}
-            <div className="min-w-0 flex-1 rounded-[16px] bg-surface ring-1 ring-outline-variant">
+            <div className="min-w-0 flex-1 rounded-[10px] bg-page" style={{ boxShadow: "var(--page-shadow)" }}>
               <NewTab compact={compact} />
             </div>
           </div>
