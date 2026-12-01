@@ -19,6 +19,7 @@
   const PREF_SEEN = "hilal.welcome-screen.seen";
   const PREF_THEME = "layout.css.prefers-color-scheme.content-override";
   const PREF_TAB_LAYOUT = "hilal.tabs.layoutMode";
+  const PREF_TOOLBAR_POSITION = "hilal.toolbar.position";
   const PREF_PRIVACY_LEVEL = "hilal.privacy.level";
   const PREF_WORKSPACES_ENABLED = "hilal.workspaces.enabled";
 
@@ -30,6 +31,7 @@
   ];
 
   const TAB_LAYOUTS = [
+    { value: "sidebar", label: "Sidebar", desc: "Tabs and the address bar on the left, pages at full height" },
     { value: "vertical", label: "Vertical", desc: "Tabs in a sidebar on the left" },
     { value: "horizontal", label: "Horizontal", desc: "Tabs along the top of the window" },
   ];
@@ -92,10 +94,14 @@
 
       const prefs = Services.prefs;
       this._theme = prefs.getIntPref(PREF_THEME, 2);
-      this._tabLayout =
-        prefs.getStringPref(PREF_TAB_LAYOUT, "vertical") === "horizontal"
-          ? "horizontal"
-          : "vertical";
+      // A new profile starts with the sidebar layout preselected.
+      if (prefs.getStringPref(PREF_TAB_LAYOUT, "vertical") === "horizontal") {
+        this._tabLayout = "horizontal";
+      } else if (prefs.getStringPref(PREF_TOOLBAR_POSITION, "") === "top") {
+        this._tabLayout = "vertical";
+      } else {
+        this._tabLayout = "sidebar";
+      }
       const level = prefs.getStringPref(PREF_PRIVACY_LEVEL, "standard");
       this._privacy = PRIVACY_LEVELS.some(l => l.value === level) ? level : "standard";
       this._engine = null;
@@ -273,7 +279,7 @@
           "Tabs",
           h(
             "div",
-            { class: "hw-tiles hw-tiles-2", role: "radiogroup" },
+            { class: "hw-tiles hw-tiles-3", role: "radiogroup" },
             TAB_LAYOUTS.map(layout =>
               this._tile({
                 selected: this._tabLayout === layout.value,
@@ -545,10 +551,13 @@
         prefs.setIntPref(PREF_THEME, this._theme);
         // The shell reads its layout pref; native sidebar.* prefs stay as the
         // branding sets them so Firefox's own sidebar never comes back.
+        // The sidebar layout is vertical tabs with the toolbar in the sidebar.
+        prefs.setStringPref(PREF_TOOLBAR_POSITION, this._tabLayout === "sidebar" ? "sidebar" : "top");
+        const mode = this._tabLayout === "horizontal" ? "horizontal" : "vertical";
         if (window.gHilalShell?.setTabMode) {
-          window.gHilalShell.setTabMode(this._tabLayout);
+          window.gHilalShell.setTabMode(mode);
         } else {
-          prefs.setStringPref(PREF_TAB_LAYOUT, this._tabLayout);
+          prefs.setStringPref(PREF_TAB_LAYOUT, mode);
         }
         prefs.setStringPref(PREF_PRIVACY_LEVEL, this._privacy);
       } catch (e) {

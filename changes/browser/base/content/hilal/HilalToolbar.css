@@ -29,7 +29,7 @@
   padding-inline: var(--hilal-bar-inset) !important;
 }
 
-#hilal-header-shell :is(#hilal-nav-group, #hilal-top-right-group, #hilal-extensions-slot, :is(#hilal-native-slot, #hilal-downloads-slot)) {
+:is(#hilal-header-shell, #hilal-sidebar-footer) :is(#hilal-nav-group, #hilal-top-right-group, #hilal-extensions-slot, :is(#hilal-native-slot, #hilal-downloads-slot)) {
   display: flex !important;
   align-items: center !important;
   gap: 2px !important;
@@ -44,8 +44,8 @@
 
 /* Display is left to Firefox and the shell: many of these buttons are hidden
    or collapsed on purpose. */
-#hilal-header-shell :is(#hilal-nav-group, #hilal-top-right-group) > button.hilal-btn,
-#hilal-header-shell :is(:is(#hilal-native-slot, #hilal-downloads-slot), #hilal-extensions-slot) toolbarbutton {
+:is(#hilal-header-shell, #hilal-sidebar-footer) :is(#hilal-nav-group, #hilal-top-right-group) > button.hilal-btn,
+:is(#hilal-header-shell, #hilal-sidebar-footer) :is(:is(#hilal-native-slot, #hilal-downloads-slot), #hilal-extensions-slot) toolbarbutton {
   appearance: none !important;
   align-items: center !important;
   justify-content: center !important;
@@ -67,27 +67,27 @@
     transform 200ms var(--md-sys-motion-easing-emphasized) !important;
 }
 
-#hilal-header-shell :is(#hilal-nav-group, #hilal-top-right-group) > button.hilal-btn:hover:not([disabled]),
-#hilal-header-shell :is(:is(#hilal-native-slot, #hilal-downloads-slot), #hilal-extensions-slot) toolbarbutton:hover:not([disabled]),
-#hilal-header-shell :is(:is(#hilal-native-slot, #hilal-downloads-slot), #hilal-extensions-slot) toolbarbutton[open] {
+:is(#hilal-header-shell, #hilal-sidebar-footer) :is(#hilal-nav-group, #hilal-top-right-group) > button.hilal-btn:hover:not([disabled]),
+:is(#hilal-header-shell, #hilal-sidebar-footer) :is(:is(#hilal-native-slot, #hilal-downloads-slot), #hilal-extensions-slot) toolbarbutton:hover:not([disabled]),
+:is(#hilal-header-shell, #hilal-sidebar-footer) :is(:is(#hilal-native-slot, #hilal-downloads-slot), #hilal-extensions-slot) toolbarbutton[open] {
   background: var(--hilal-frame-hover) !important;
   color: var(--hilal-on-frame) !important;
   fill: var(--hilal-on-frame) !important;
 }
 
 /* Pressed: the button gives a little under the pointer */
-#hilal-header-shell :is(#hilal-nav-group, #hilal-top-right-group) > button.hilal-btn:active:not([disabled]),
-#hilal-header-shell :is(:is(#hilal-native-slot, #hilal-downloads-slot), #hilal-extensions-slot) toolbarbutton:active:not([disabled]) {
+:is(#hilal-header-shell, #hilal-sidebar-footer) :is(#hilal-nav-group, #hilal-top-right-group) > button.hilal-btn:active:not([disabled]),
+:is(#hilal-header-shell, #hilal-sidebar-footer) :is(:is(#hilal-native-slot, #hilal-downloads-slot), #hilal-extensions-slot) toolbarbutton:active:not([disabled]) {
   background: var(--hilal-frame-press) !important;
   transform: scale(0.92);
 }
 
-#hilal-header-shell :is(#hilal-nav-group, #hilal-top-right-group) > button.hilal-btn[disabled] {
+:is(#hilal-header-shell, #hilal-sidebar-footer) :is(#hilal-nav-group, #hilal-top-right-group) > button.hilal-btn[disabled] {
   opacity: 0.38 !important;
 }
 
-#hilal-header-shell button.hilal-btn > i,
-#hilal-header-shell :is(:is(#hilal-native-slot, #hilal-downloads-slot), #hilal-extensions-slot) toolbarbutton:is(#downloads-button, #PanelUI-menu-button, #unified-extensions-button)::before {
+:is(#hilal-header-shell, #hilal-sidebar-footer) button.hilal-btn > i,
+:is(#hilal-header-shell, #hilal-sidebar-footer) :is(:is(#hilal-native-slot, #hilal-downloads-slot), #hilal-extensions-slot) toolbarbutton:is(#downloads-button, #PanelUI-menu-button, #unified-extensions-button)::before {
   font-family: "Material Symbols Outlined" !important;
   font-style: normal !important;
   font-weight: 400 !important;
@@ -98,33 +98,33 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-#hilal-header-shell :is(:is(#hilal-native-slot, #hilal-downloads-slot), #hilal-extensions-slot) toolbarbutton:is(#downloads-button, #PanelUI-menu-button, #unified-extensions-button) :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
+:is(#hilal-header-shell, #hilal-sidebar-footer) :is(:is(#hilal-native-slot, #hilal-downloads-slot), #hilal-extensions-slot) toolbarbutton:is(#downloads-button, #PanelUI-menu-button, #unified-extensions-button) :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
   display: none !important;
 }
 
-#hilal-header-shell #downloads-button::before {
+:is(#hilal-header-shell, #hilal-sidebar-footer) #downloads-button::before {
   content: "download";
 }
 
-#hilal-header-shell #PanelUI-menu-button::before {
+:is(#hilal-header-shell, #hilal-sidebar-footer) #PanelUI-menu-button::before {
   content: "menu";
 }
 
-#hilal-header-shell #unified-extensions-button::before {
+:is(#hilal-header-shell, #hilal-sidebar-footer) #unified-extensions-button::before {
   content: "extension";
 }
 
 /* A download in progress or finished keeps Firefox's indicator */
-#hilal-header-shell #downloads-button:is([progress], [attention])::before {
+:is(#hilal-header-shell, #hilal-sidebar-footer) #downloads-button:is([progress], [attention])::before {
   display: none;
 }
 
-#hilal-header-shell #downloads-button:is([progress], [attention]) .toolbarbutton-badge-stack {
+:is(#hilal-header-shell, #hilal-sidebar-footer) #downloads-button:is([progress], [attention]) .toolbarbutton-badge-stack {
   display: flex !important;
 }
 
 /* Extension buttons keep their own icon at the Material size */
-#hilal-header-shell #hilal-extensions-slot toolbarbutton:not(#unified-extensions-button) .toolbarbutton-icon {
+:is(#hilal-header-shell, #hilal-sidebar-footer) #hilal-extensions-slot toolbarbutton:not(#unified-extensions-button) .toolbarbutton-icon {
   width: 20px !important;
   height: 20px !important;
   padding: 0 !important;
@@ -545,3 +545,31 @@
   color: var(--hilal-on-frame-variant) !important;
 }
 
+
+/* Pinned tabs along the top are favicon-only */
+#hilal-header-shell #hilal-horizontal-tab-list .hilal-htab[pinned] {
+  flex: 0 0 40px !important;
+  min-width: 40px !important;
+  max-width: 40px !important;
+  justify-content: center !important;
+  padding: 0 !important;
+}
+
+#hilal-header-shell #hilal-horizontal-tab-list .hilal-htab[pinned] :is(.hilal-htab-title, .hilal-tab-pin-badge, .hilal-split-badge, .hilal-htab-close-btn) {
+  display: none !important;
+}
+
+#hilal-header-shell #hilal-horizontal-tab-list .hilal-htab[pinned] .hilal-htab-sound-btn {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  min-height: 18px !important;
+}
+
+#hilal-header-shell #hilal-horizontal-tab-list .hilal-htab[pinned] {
+  position: relative;
+  overflow: visible !important;
+}

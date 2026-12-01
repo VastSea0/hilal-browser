@@ -270,3 +270,5 @@ hilal-tbitem-mode-switch = Sekme düzeni
 hilal-tbitem-sidebar-toggle = Kenar çubuğu
 hilal-tbitem-menu = Menü
 hilal-tbitem-spacer = Esnek boşluk
+hilal-welcome-tabs-sidebar = Kenar çubuğu
+hilal-welcome-tabs-sidebar-desc = Sekmeler ve adres çubuğu solda, sayfalar tam yükseklikte

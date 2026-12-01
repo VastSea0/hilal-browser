@@ -1776,7 +1776,7 @@
   pointer-events: auto;
 }
 
-:root[hilal-compact-topbar] #hilal-header-shell {
+:root[hilal-compact-topbar]:not([hilal-sidebar-toolbar]) #hilal-header-shell {
   position: fixed;
   inset-inline: 0;
   top: 0;
@@ -1789,11 +1789,11 @@
     background-color 300ms ease;
 }
 
-:root[hilal-compact-topbar]:is([hilal-compact-show-topbar], :has(#hilal-header-shell:focus-within)) #hilal-header-shell {
+:root[hilal-compact-topbar]:not([hilal-sidebar-toolbar]):is([hilal-compact-show-topbar], :has(#hilal-header-shell:focus-within)) #hilal-header-shell {
   transform: none;
 }
 
-:root[hilal-compact-topbar] #browser {
+:root[hilal-compact-topbar]:not([hilal-sidebar-toolbar]) #browser {
   padding-top: var(--hilal-gap) !important;
 }
 

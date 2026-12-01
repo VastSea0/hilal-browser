@@ -909,15 +909,38 @@ def main():
         """)
         check("toolbar buttons are named by their label, not the icon text", not unnamed, unnamed)
 
-        for mode in ("vertical", "dual", "horizontal"):
-            m.script("gHilalShell.setTabMode(arguments[0], false)", [mode])
+        sidebar_layout = m.script(r"""
+          const rect = el => el?.getBoundingClientRect();
+          const page = rect(gBrowser.selectedBrowser.closest('.browserContainer'));
+          const field = rect(document.getElementById('hilal-url-container'));
+          const sidebar = rect(document.getElementById('hilal-sidebar'));
+          return {
+            pref: Services.prefs.getStringPref('hilal.toolbar.position', ''),
+            attr: document.documentElement.hasAttribute('hilal-sidebar-toolbar'),
+            inSidebar: document.getElementById('hilal-header-shell').parentNode.id == 'hilal-sidebar',
+            endAtBottom: document.getElementById('hilal-top-right-group').parentNode.id == 'hilal-sidebar-footer',
+            pageTop: page && Math.round(page.top),
+            fieldInSidebar: !!field && !!sidebar && field.width > 150 && field.left >= sidebar.left && field.right <= sidebar.right + 1,
+          };
+        """)
+        report["sidebar_layout"] = sidebar_layout
+        check("welcome sets up the sidebar layout: toolbar in the sidebar, page at full height",
+              sidebar_layout["pref"] == "sidebar" and sidebar_layout["attr"] and sidebar_layout["inSidebar"]
+              and sidebar_layout["endAtBottom"] and sidebar_layout["fieldInSidebar"]
+              and sidebar_layout["pageTop"] is not None and sidebar_layout["pageTop"] < 24, sidebar_layout)
+
+        for mode, position in (("sidebar", "sidebar"), ("vertical", "top"), ("dual", "top"), ("horizontal", "top")):
+            m.script("Services.prefs.setStringPref('hilal.toolbar.position', arguments[1]); gHilalShell.setTabMode(arguments[0], false)",
+                     ["vertical" if mode == "sidebar" else mode, position])
             time.sleep(1)
             s = m.script(STATE_JS)
             report[f"mode_{mode}"] = s
             m.screenshot(out / f"02-mode-{mode}.png")
+            if mode == "sidebar":
+                os_screenshot(out / "02-mode-sidebar-window.png")
             check(f"{mode} tabs: top bar laid out", s["topbar"] and s["topbar"]["w"] > 200 and s["topbar"]["h"] > 0, s["topbar"])
             check_window_buttons(f"{mode} tabs", s)
-            if mode != "vertical":
+            if mode in ("dual", "horizontal"):
                 line = m.script("const b = document.querySelector('#hilal-topbar-workspaces-slot #hilal-workspaces-bar'); return b ? getComputedStyle(b).borderBottomWidth : null")
                 check(f"{mode} tabs: no divider line under the workspace switcher", line == "0px", line)
             if mode == "horizontal":
@@ -926,7 +949,8 @@ def main():
                 if args.locale == "tr":
                     pill_ok = pill_ok and "Click" not in pill
                 check("horizontal tabs: workspace switcher has a translated tooltip", pill_ok, pill)
-        m.script("gHilalShell.setTabMode(arguments[0], false)", ["vertical"])
+        # Back to the layout the welcome set up.
+        m.script("Services.prefs.setStringPref('hilal.toolbar.position', 'sidebar'); gHilalShell.setTabMode('vertical', false)")
 
         # Both tab lists work from the keyboard and keep focus through renders.
         for mode, list_id in (("vertical", "hilal-tab-list"), ("horizontal", "hilal-horizontal-tab-list")):
@@ -1066,8 +1090,8 @@ def main():
         check("tab closes", wait_for(m, f"return gBrowser.tabs.length == {before}", 10))
         probe_workspace('tab closed')
 
-        # Both tab lists show a mute button for muted or noisy tabs and mark
-        # pinned tabs, which lose their close button (#47).
+        # Both tab lists show a mute button for muted or noisy tabs and draw
+        # pinned tabs as favicon tiles without a close button (#47).
         tab_state = m.script(r"""
           const resolve = arguments[arguments.length - 1];
           const tab = gBrowser.addTrustedTab("about:blank");
@@ -1083,7 +1107,9 @@ def main():
               const sound = row?.querySelector(".hilal-tab-sound-btn, .hilal-htab-sound-btn");
               done({
                 pinned: row?.hasAttribute("pinned"),
-                pin: shown(row?.querySelector(".hilal-tab-pin-badge")),
+                tile: shown(row?.querySelector(".hilal-tab-favicon, .hilal-htab-favicon"))
+                  && !shown(row?.querySelector(".hilal-tab-title, .hilal-htab-title"))
+                  && row.getBoundingClientRect().width < 64,
                 close: shown(row?.querySelector(".hilal-tab-close-btn, .hilal-htab-close-btn")),
                 sound: shown(sound) && sound.textContent.trim(),
               });
@@ -1102,8 +1128,8 @@ def main():
             resolve({ vertical, horizontal, unmuted });
           })();
         """, asynchronous=True)
-        want = {"pinned": True, "pin": True, "close": False, "sound": "volume_off"}
-        check("pinned and muted tabs show a pin and a mute button in both tab lists",
+        want = {"pinned": True, "tile": True, "close": False, "sound": "volume_off"}
+        check("pinned and muted tabs are favicon tiles with a mute button in both tab lists",
               tab_state["vertical"] == want and tab_state["horizontal"] == want and tab_state["unmuted"],
               tab_state)
 

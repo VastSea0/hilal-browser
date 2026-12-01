@@ -82,14 +82,23 @@ checked on the UI smoke screenshots of all three before it is merged.
 
 ### 2. Sidebar layout
 
-- [ ] A "Sidebar" layout: Back, Forward, Reload and the address field move
-      into the top of the sidebar and the page takes the full window height.
-      Default for new profiles; existing profiles keep their layout.
-- [ ] Pinned tabs as a grid of large favicons at the top of the sidebar
-      (Arc's Favorites import into it).
-- [ ] Workspace switcher at the bottom of the sidebar; switching slides the
-      tab list sideways.
-- [ ] Window controls fit the sidebar layout on macOS, Windows and Linux.
+- [x] A "Sidebar" layout (`hilal.toolbar.position` = `sidebar`, vertical
+      tabs): Back, Forward, Reload and the address field move into the top
+      of the sidebar and the page takes the full window height. The welcome
+      preselects it for new profiles; existing profiles keep their layout,
+      and Settings has a "Toolbar: Top / Sidebar" choice.
+- [x] The address field shows only the site's host until it is focused.
+- [x] The toolbar's end area (extensions, downloads, menu) joins the sidebar
+      buttons in the bottom row; panels open above their button when there
+      is no room below (`placePanel`).
+- [x] Hiding the sidebar in this layout turns on compact mode, so it slides
+      back in from the window edge.
+- [x] Pinned tabs as a grid of favicon tiles at the top of the list (Arc's
+      Favorites import into it), and favicon-only along the top.
+- [x] Workspace switcher at the bottom of the sidebar in this layout.
+- [ ] Switching workspaces slides the tab list sideways.
+- [ ] Window controls checked in the sidebar layout on macOS, Windows and
+      Linux (CI screenshots).
 
 ### 3. Command bar
 
