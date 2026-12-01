@@ -958,11 +958,12 @@ def main():
         drawn = drawn and rect[4] == "none" and "hilal-shape" in rect[5]
         check("new tab clock shapes are drawn", drawn, pixels)
         # In 12-hour locales AM/PM belongs to the clock, not the date chip
-        # ("Monday, November 23 PM"). The English runs use en-US, which is 12h.
+        # ("Monday, November 23 PM"). CI runs en-US, which is 12h; local runs may
+        # resolve to plain "en" in other regions, which is still 12h.
         if args.locale == "tr":
             clock_ok = bool(clock) and not clock["period"] and clock["inClock"]
         else:
-            clock_ok = bool(clock) and clock["locale"] == "en-US" and clock["hourCycle"] in ("h11", "h12") \
+            clock_ok = bool(clock) and clock["locale"].startswith("en") and clock["hourCycle"] in ("h11", "h12") \
                 and bool(clock["period"]) and clock["inClock"] and clock["period"] not in clock["chip"]
         check("new tab clock keeps AM/PM with the time, not on the date", clock_ok, clock)
 
