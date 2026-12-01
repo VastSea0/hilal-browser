@@ -131,20 +131,25 @@
       return false;
     },
 
+    // Tab group colors pick a light or dark shade when the tab list is drawn,
+    // so redraw it when the theme flips.
+    onDarkModeChange() {
+      this.applyTheme(this._currentColor);
+      window.gHilalShell?.scheduleRenderTabs();
+    },
+
     initListeners() {
       if (this._listenerAttached) return;
       this._listenerAttached = true;
       if (window.matchMedia) {
         window
           .matchMedia("(prefers-color-scheme: dark)")
-          .addEventListener("change", () => {
-            this.applyTheme(this._currentColor);
-          });
+          .addEventListener("change", () => this.onDarkModeChange());
       }
       const obs = new MutationObserver(mutations => {
         for (const m of mutations) {
           if (m.attributeName === "lwtheme-brighttext") {
-            this.applyTheme(this._currentColor);
+            this.onDarkModeChange();
             break;
           }
         }
