@@ -669,7 +669,7 @@
   display: none;
 }
 
-:root[hilal-sidebar-toolbar] #hilal-url-container:not(:focus-within, [editing]) #hilal-url-host:not(:empty) {
+:root[hilal-sidebar-toolbar]:not([hilal-command-bar]) #hilal-url-container:not(:focus-within, [editing]) #hilal-url-host:not(:empty) {
   display: block;
   flex: 1;
   min-width: 0;
@@ -682,7 +682,7 @@
 }
 
 /* Hidden, but still in place for the keyboard and screen readers */
-:root[hilal-sidebar-toolbar] #hilal-url-container:not(:focus-within, [editing]):has(#hilal-url-host:not(:empty)) #hilal-url-input {
+:root[hilal-sidebar-toolbar]:not([hilal-command-bar]) #hilal-url-container:not(:focus-within, [editing]):has(#hilal-url-host:not(:empty)) #hilal-url-input {
   position: absolute !important;
   inset-inline: 36px 8px;
   opacity: 0;

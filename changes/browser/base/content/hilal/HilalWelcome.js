@@ -20,6 +20,7 @@
   const PREF_THEME = "layout.css.prefers-color-scheme.content-override";
   const PREF_TAB_LAYOUT = "hilal.tabs.layoutMode";
   const PREF_TOOLBAR_POSITION = "hilal.toolbar.position";
+  const PREF_NEWTAB_MODE = "hilal.newtab.mode";
   const PREF_PRIVACY_LEVEL = "hilal.privacy.level";
   const PREF_WORKSPACES_ENABLED = "hilal.workspaces.enabled";
 
@@ -31,7 +32,7 @@
   ];
 
   const TAB_LAYOUTS = [
-    { value: "sidebar", label: "Sidebar", desc: "Tabs and the address bar on the left, pages at full height" },
+    { value: "sidebar", label: "Sidebar", desc: "Everything in the sidebar, pages at full height and a search bar for new tabs" },
     { value: "vertical", label: "Vertical", desc: "Tabs in a sidebar on the left" },
     { value: "horizontal", label: "Horizontal", desc: "Tabs along the top of the window" },
   ];
@@ -551,8 +552,10 @@
         prefs.setIntPref(PREF_THEME, this._theme);
         // The shell reads its layout pref; native sidebar.* prefs stay as the
         // branding sets them so Firefox's own sidebar never comes back.
-        // The sidebar layout is vertical tabs with the toolbar in the sidebar.
+        // The sidebar layout is vertical tabs with the toolbar in the sidebar,
         prefs.setStringPref(PREF_TOOLBAR_POSITION, this._tabLayout === "sidebar" ? "sidebar" : "top");
+        // and new tabs as a search bar over the page.
+        prefs.setStringPref(PREF_NEWTAB_MODE, this._tabLayout === "sidebar" ? "commandbar" : "page");
         const mode = this._tabLayout === "horizontal" ? "horizontal" : "vertical";
         if (window.gHilalShell?.setTabMode) {
           window.gHilalShell.setTabMode(mode);

@@ -126,6 +126,21 @@
 
   <div class="settings-row">
     <div class="settings-row-text">
+      <span class="settings-row-title" data-l10n-id="hilal-newtab-mode-title"/>
+      <span class="settings-row-desc" data-l10n-id="hilal-newtab-mode-desc"/>
+    </div>
+    <html:m3e-segmented-button id="hilalNewTabMode" data-pref="hilal.newtab.mode" data-default="page">
+      <html:m3e-button-segment value="page">
+        <html:span data-l10n-id="hilal-newtab-mode-page"/>
+      </html:m3e-button-segment>
+      <html:m3e-button-segment value="commandbar">
+        <html:span data-l10n-id="hilal-newtab-mode-commandbar"/>
+      </html:m3e-button-segment>
+    </html:m3e-segmented-button>
+  </div>
+
+  <div class="settings-row">
+    <div class="settings-row-text">
       <span class="settings-row-title" data-l10n-id="hilal-sidebar-density-title"/>
       <span class="settings-row-desc" data-l10n-id="hilal-sidebar-density-desc"/>
     </div>

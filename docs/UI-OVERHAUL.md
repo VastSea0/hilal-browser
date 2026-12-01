@@ -102,9 +102,15 @@ checked on the UI smoke screenshots of all three before it is merged.
 
 ### 3. Command bar
 
-- [ ] Ctrl/Cmd+T and Ctrl/Cmd+L open a command bar over the page: search,
-      open tabs, history, bookmarks, !bangs and browser actions.
-- [ ] Setting to keep opening the new tab page instead.
+- [x] Ctrl/Cmd+T (and the shell's new tab buttons) open a command bar over
+      the page: the address field lifted into a panel, with its suggestions
+      (search, open tabs, history, !bangs). What is chosen opens in a new
+      tab; Escape or a click outside opens none.
+- [x] `hilal.newtab.mode`: "commandbar" or "page", in Settings ("New tab").
+      The welcome's sidebar layout turns the command bar on; other layouts
+      and existing profiles keep the new tab page.
+- [ ] Show open tabs and frequent sites while the bar is still empty.
+- [ ] Browser actions in the bar (new workspace, toggle dark mode, ...).
 
 ### 4. Surfaces
 

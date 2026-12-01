@@ -271,4 +271,6 @@ hilal-tbitem-sidebar-toggle = Kenar çubuğu
 hilal-tbitem-menu = Menü
 hilal-tbitem-spacer = Esnek boşluk
 hilal-welcome-tabs-sidebar = Kenar çubuğu
-hilal-welcome-tabs-sidebar-desc = Sekmeler ve adres çubuğu solda, sayfalar tam yükseklikte
+hilal-welcome-tabs-sidebar-desc = Her şey kenar çubuğunda; sayfalar tam yükseklikte, yeni sekmeler için arama çubuğu
+hilal-command-bar =
+    .aria-label = Yeni sekme

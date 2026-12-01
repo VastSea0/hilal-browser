@@ -1022,6 +1022,43 @@ def main():
         check("Escape closes suggestions, then restores the page address",
               typed["afterFirst"] == {"expanded": "false", "value": "hilal smoke typed"} and typed["afterSecond"] == typed["url"], typed)
 
+        # The welcome's sidebar layout turns a new tab into a search bar over
+        # the page: what is entered there opens in a new tab, Escape opens none.
+        bar = m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          (async () => {
+            const before = gBrowser.tabs.length;
+            BrowserCommands.openTab({});
+            const result = {
+              mode: Services.prefs.getStringPref('hilal.newtab.mode', ''),
+              opened: !!document.getElementById('hilal-command-bar'),
+              noTabYet: gBrowser.tabs.length == before,
+            };
+            const input = document.getElementById('hilal-url-input');
+            input.value = 'about:robots';
+            input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+            await new Promise(r => setTimeout(r, 1500));
+            Object.assign(result, {
+              newTab: gBrowser.tabs.length == before + 1,
+              url: gBrowser.currentURI.spec,
+              closed: !document.getElementById('hilal-command-bar'),
+              fieldBack: document.getElementById('hilal-url-container')?.parentNode?.id == 'hilal-topbar',
+            });
+            BrowserCommands.openTab({});
+            input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+            result.escapeCloses = !document.getElementById('hilal-command-bar') && gBrowser.tabs.length == before + 1;
+            gBrowser.removeTab(gBrowser.selectedTab);
+            return result;
+          })().then(resolve, e => resolve({ error: String(e) }));
+        """, asynchronous=True) or {}
+        report["command_bar"] = bar
+        check("new tab opens a search bar over the page and its result in a new tab",
+              bar.get("mode") == "commandbar" and bar.get("opened") and bar.get("noTabYet") and bar.get("newTab")
+              and bar.get("url") == "about:robots" and bar.get("closed") and bar.get("fieldBack"), bar)
+        check("Escape closes the search bar without opening a tab", bar.get("escapeCloses"), bar)
+
+        # The new tab page, for those who keep it.
+        m.script("Services.prefs.setStringPref('hilal.newtab.mode', 'page')")
         before = m.script("return gBrowser.tabs.length")
         m.script("gHilalShell.openNewTab()")
         check("new tab opens", wait_for(m, f"return gBrowser.tabs.length == {before + 1}", 10))

@@ -475,6 +475,18 @@
         window.gURLBar.focus = () => this.focusUrlInput(false);
         window.gURLBar.select = () => this.focusUrlInput(true);
       }
+      // A plain new tab (Ctrl/Cmd+T, the menu) may open the command bar;
+      // middle clicks and tabs for an address keep Firefox's handling.
+      if (window.BrowserCommands?.openTab) {
+        const openTab = window.BrowserCommands.openTab.bind(window.BrowserCommands);
+        window.BrowserCommands.openTab = (options = {}) => {
+          if (!options.url && options.event?.button !== 1 && this.commandBarEnabled()) {
+            this.openCommandBar();
+            return;
+          }
+          openTab(options);
+        };
+      }
       // The initial focus happens at DOMContentLoaded, before the shell
       // exists, so repeat Firefox's own decision once.
       window.gBrowserInit?._callWithURIToLoad?.(uri => {
@@ -1503,6 +1515,11 @@
       });
 
       input.addEventListener("keydown", e => {
+        if (e.key === "Escape" && this._commandBar) {
+          e.preventDefault();
+          this.closeCommandBar();
+          return;
+        }
         if (dropdown.style.display === "flex" && this._suggestions.length > 0) {
           if (e.key === "ArrowDown") {
             e.preventDefault();
@@ -1843,6 +1860,7 @@
     executeSuggestion(item) {
       if (!item) return;
       if (item.type === "tab" && item.tab) {
+        this.closeCommandBar();
         window.gBrowser.selectedTab = item.tab;
       } else if (
         item.type === "url" ||
@@ -3197,6 +3215,8 @@
     },
 
     navigate(rawUrl) {
+      const fromCommandBar = !!this._commandBar;
+      this.closeCommandBar();
       // Firefox has no pages at these addresses; open the matching panels.
       const panels = {
         "about:bookmarks": "viewBookmarksSidebar",
@@ -3247,6 +3267,10 @@
         return;
       }
 
+      if (fromCommandBar) {
+        this.openNewTab(uri.spec, { focus: false });
+        return;
+      }
       // openTrustedLinkIn is the address bar's own loading path.
       window.openTrustedLinkIn(uri.spec, "current");
     },
@@ -3261,8 +3285,94 @@
       }
     },
 
-    openNewTab(url = "about:newtab") {
+    NEWTAB_MODE_PREF: "hilal.newtab.mode",
+
+    commandBarEnabled() {
+      return Services.prefs.getStringPref(this.NEWTAB_MODE_PREF, "page") == "commandbar";
+    },
+
+    // The command bar is the address field lifted into a panel over the
+    // page, with the same suggestions; what is chosen there opens in a new
+    // tab. A placeholder keeps the field's place in the toolbar meanwhile.
+    openCommandBar() {
+      const container = document.getElementById("hilal-url-container");
+      const input = document.getElementById("hilal-url-input");
+      if (this._commandBar) {
+        input?.focus();
+        return;
+      }
+      if (!container || !input) {
+        this.openNewTab("about:newtab");
+        return;
+      }
+      const rect = container.getBoundingClientRect();
+      const placeholder = document.createElement("div");
+      placeholder.id = "hilal-url-placeholder";
+      placeholder.style.width = `${rect.width}px`;
+      placeholder.style.height = `${rect.height}px`;
+      container.replaceWith(placeholder);
+
+      const overlay = document.createElement("div");
+      overlay.id = "hilal-command-bar";
+      overlay.className = "beer";
+      const panel = document.createElement("div");
+      panel.id = "hilal-command-panel";
+      panel.setAttribute("role", "dialog");
+      document.l10n.setAttributes(panel, "hilal-command-bar");
+      panel.append(container);
+      overlay.append(panel);
+      overlay.addEventListener("mousedown", e => {
+        if (e.target == overlay) {
+          e.preventDefault();
+          this.closeCommandBar();
+        }
+      });
+      document.documentElement.append(overlay);
+      this._commandBar = { overlay, placeholder };
+      document.documentElement.setAttribute("hilal-command-bar", "true");
+
+      this.hideSuggestions();
+      input.value = "";
+      const hostLabel = document.getElementById("hilal-url-host");
+      if (hostLabel) {
+        hostLabel.textContent = "";
+      }
+      container.setAttribute("editing", "");
+      const clearBtn = document.getElementById("hilal-url-clear-btn");
+      if (clearBtn) {
+        clearBtn.style.display = "none";
+      }
+      input.focus();
+    },
+
+    closeCommandBar() {
+      const state = this._commandBar;
+      if (!state) {
+        return;
+      }
+      this._commandBar = null;
+      this.hideSuggestions();
+      const container = document.getElementById("hilal-url-container");
+      if (container) {
+        state.placeholder.replaceWith(container);
+      }
+      state.overlay.remove();
+      document.documentElement.removeAttribute("hilal-command-bar");
+      document.getElementById("hilal-url-input")?.blur();
+      this.syncUrl();
+    },
+
+    // Without an address this is the user asking for a new tab: the command
+    // bar when hilal.newtab.mode is "commandbar", else the new tab page.
+    openNewTab(url, { focus = true } = {}) {
       if (!window.gBrowser) return;
+      if (!url) {
+        if (this.commandBarEnabled()) {
+          this.openCommandBar();
+          return;
+        }
+        url = "about:newtab";
+      }
       try {
         const principal = Services.scriptSecurityManager.getSystemPrincipal();
         const tab = window.gBrowser.addTab(url, {
@@ -3280,7 +3390,9 @@
         this.syncUrl();
         MaterialYouTheme.broadcastTheme({ force: true });
         setTimeout(() => {
-          this.focusUrlInput(false);
+          if (focus) {
+            this.focusUrlInput(false);
+          }
           MaterialYouTheme.broadcastTheme({ force: true });
         }, 30);
       } catch (e) {
@@ -4272,6 +4384,10 @@
     },
 
     syncUrl() {
+      if (this._commandBar) {
+        this.updateNavButtons();
+        return;
+      }
       const input = document.getElementById("hilal-url-input");
       const clearBtn = document.getElementById("hilal-url-clear-btn");
       const copyBtn = document.getElementById("hilal-url-copy-btn");

@@ -181,3 +181,7 @@ hilal-toolbar-position-title = Araç çubuğu
 hilal-toolbar-position-desc = Sekmeler kenar çubuğundayken Geri, İleri ve adres çubuğu onun içine taşınabilir; sayfalar pencerenin tüm yüksekliğini kullanır
 hilal-toolbar-position-top = Üstte
 hilal-toolbar-position-sidebar = Kenar çubuğunda
+hilal-newtab-mode-title = Yeni sekme
+hilal-newtab-mode-desc = Yeni sekme, yeni sekme sayfasını ya da bulunduğunuz sayfanın üstünde bir arama çubuğunu açar
+hilal-newtab-mode-page = Sayfa
+hilal-newtab-mode-commandbar = Arama çubuğu

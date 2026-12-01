@@ -134,7 +134,7 @@
  * Address bar: an M3 search bar
  * ------------------------------------------------------------------------- */
 
-#hilal-header-shell #hilal-url-container {
+:is(#hilal-header-shell, #hilal-command-bar) #hilal-url-container {
   display: flex !important;
   align-items: center !important;
   gap: 2px !important;
@@ -152,17 +152,17 @@
     box-shadow 250ms var(--md-sys-motion-easing-emphasized) !important;
 }
 
-#hilal-header-shell #hilal-url-container:hover {
+:is(#hilal-header-shell, #hilal-command-bar) #hilal-url-container:hover {
   background: var(--hilal-frame-hover) !important;
 }
 
 /* Focused: the field lifts off the frame like the selected tab */
-#hilal-header-shell #hilal-url-container:focus-within {
+:is(#hilal-header-shell, #hilal-command-bar) #hilal-url-container:focus-within {
   background: var(--hilal-raised) !important;
   box-shadow: var(--hilal-raised-shadow) !important;
 }
 
-#hilal-header-shell #hilal-url-security-icon {
+:is(#hilal-header-shell, #hilal-command-bar) #hilal-url-security-icon {
   width: 24px !important;
   height: 24px !important;
   margin-inline-end: 4px !important;
@@ -174,20 +174,20 @@
   cursor: pointer !important;
 }
 
-#hilal-header-shell #hilal-url-input {
+:is(#hilal-header-shell, #hilal-command-bar) #hilal-url-input {
   height: 100% !important;
   color: var(--hilal-on-frame) !important;
   font-size: 13.5px !important;
   font-weight: 400 !important;
 }
 
-#hilal-header-shell #hilal-url-input::placeholder {
+:is(#hilal-header-shell, #hilal-command-bar) #hilal-url-input::placeholder {
   color: var(--hilal-on-frame-faint) !important;
   opacity: 1 !important;
 }
 
 /* No !important on display: the clear button is hidden with an inline style */
-#hilal-header-shell :is(#hilal-url-container, #hilal-url-actions) > button.hilal-btn {
+:is(#hilal-header-shell, #hilal-command-bar) :is(#hilal-url-container, #hilal-url-actions) > button.hilal-btn {
   appearance: none !important;
   display: flex;
   align-items: center !important;
@@ -210,22 +210,22 @@
     transform 200ms var(--md-sys-motion-easing-emphasized) !important;
 }
 
-#hilal-header-shell :is(#hilal-url-container, #hilal-url-actions) > button.hilal-btn > i {
+:is(#hilal-header-shell, #hilal-command-bar) :is(#hilal-url-container, #hilal-url-actions) > button.hilal-btn > i {
   font-size: 18px !important;
 }
 
-#hilal-header-shell :is(#hilal-url-container, #hilal-url-actions) > button.hilal-btn:hover {
+:is(#hilal-header-shell, #hilal-command-bar) :is(#hilal-url-container, #hilal-url-actions) > button.hilal-btn:hover {
   background: color-mix(in srgb, var(--hilal-on-frame) 8%, transparent) !important;
   color: var(--hilal-on-frame) !important;
 }
 
-#hilal-header-shell :is(#hilal-url-container, #hilal-url-actions) > button.hilal-btn:active {
+:is(#hilal-header-shell, #hilal-command-bar) :is(#hilal-url-container, #hilal-url-actions) > button.hilal-btn:active {
   background: color-mix(in srgb, var(--hilal-on-frame) 12%, transparent) !important;
   transform: scale(0.9);
 }
 
 /* Firefox's page actions (bookmark star, reader view) in the same size */
-#hilal-header-shell #hilal-page-actions-slot :is(.urlbar-page-action, #star-button-box):not([hidden]) {
+:is(#hilal-header-shell, #hilal-command-bar) #hilal-page-actions-slot :is(.urlbar-page-action, #star-button-box):not([hidden]) {
   width: 30px !important;
   height: 30px !important;
   padding: 0 !important;
@@ -235,11 +235,11 @@
   justify-content: center !important;
 }
 
-#hilal-header-shell #hilal-page-actions-slot :is(.urlbar-page-action, #star-button-box):hover {
+:is(#hilal-header-shell, #hilal-command-bar) #hilal-page-actions-slot :is(.urlbar-page-action, #star-button-box):hover {
   background: color-mix(in srgb, var(--hilal-on-frame) 8%, transparent) !important;
 }
 
-#hilal-header-shell #hilal-page-actions-slot .urlbar-icon {
+:is(#hilal-header-shell, #hilal-command-bar) #hilal-page-actions-slot .urlbar-icon {
   width: 16px !important;
   height: 16px !important;
   fill: var(--hilal-on-frame-variant) !important;
@@ -250,7 +250,7 @@
  * with the accent
  * ------------------------------------------------------------------------- */
 
-#hilal-header-shell #hilal-search-dropdown {
+:is(#hilal-header-shell, #hilal-command-bar) #hilal-search-dropdown {
   top: calc(100% + 6px) !important;
   inset-inline: 0 !important;
   flex-direction: column !important;
@@ -269,7 +269,7 @@
   from { opacity: 0; transform: translateY(-6px); }
 }
 
-#hilal-header-shell .hilal-search-header {
+:is(#hilal-header-shell, #hilal-command-bar) .hilal-search-header {
   padding: 8px 10px 4px !important;
   font-size: 12px !important;
   font-weight: 600 !important;
@@ -278,13 +278,13 @@
   color: var(--hilal-on-popup-variant) !important;
 }
 
-#hilal-header-shell .hilal-search-list {
+:is(#hilal-header-shell, #hilal-command-bar) .hilal-search-list {
   display: flex !important;
   flex-direction: column !important;
   gap: 0 !important;
 }
 
-#hilal-header-shell .hilal-search-item {
+:is(#hilal-header-shell, #hilal-command-bar) .hilal-search-item {
   display: flex !important;
   align-items: center !important;
   gap: 10px !important;
@@ -298,16 +298,16 @@
   transition: background-color 120ms linear;
 }
 
-#hilal-header-shell .hilal-search-item:hover {
+:is(#hilal-header-shell, #hilal-command-bar) .hilal-search-item:hover {
   background: var(--hilal-popup-hover) !important;
 }
 
-#hilal-header-shell .hilal-search-item.selected {
+:is(#hilal-header-shell, #hilal-command-bar) .hilal-search-item.selected {
   background: color-mix(in srgb, var(--primary) 14%, transparent) !important;
   color: var(--hilal-on-popup) !important;
 }
 
-#hilal-header-shell .hilal-search-icon-slot {
+:is(#hilal-header-shell, #hilal-command-bar) .hilal-search-icon-slot {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -321,25 +321,25 @@
   color: var(--hilal-on-popup-variant) !important;
 }
 
-#hilal-header-shell .hilal-search-item.selected .hilal-search-icon-slot {
+:is(#hilal-header-shell, #hilal-command-bar) .hilal-search-item.selected .hilal-search-icon-slot {
   background: color-mix(in srgb, var(--primary) 18%, transparent) !important;
   color: var(--primary) !important;
 }
 
-#hilal-header-shell .hilal-search-icon-slot > i,
-#hilal-header-shell .hilal-search-trail {
+:is(#hilal-header-shell, #hilal-command-bar) .hilal-search-icon-slot > i,
+:is(#hilal-header-shell, #hilal-command-bar) .hilal-search-trail {
   font-family: "Material Symbols Outlined";
   font-style: normal;
   font-size: 20px;
   line-height: 1;
 }
 
-#hilal-header-shell .hilal-search-favicon {
+:is(#hilal-header-shell, #hilal-command-bar) .hilal-search-favicon {
   width: 18px !important;
   height: 18px !important;
 }
 
-#hilal-header-shell .hilal-search-item-text {
+:is(#hilal-header-shell, #hilal-command-bar) .hilal-search-item-text {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -347,8 +347,8 @@
   min-width: 0;
 }
 
-#hilal-header-shell .hilal-search-item-label,
-#hilal-header-shell .hilal-search-item-sub {
+:is(#hilal-header-shell, #hilal-command-bar) .hilal-search-item-label,
+:is(#hilal-header-shell, #hilal-command-bar) .hilal-search-item-sub {
   overflow: hidden;
   padding-inline: 2px;
   margin-inline: -2px;
@@ -356,21 +356,21 @@
   white-space: nowrap;
 }
 
-#hilal-header-shell .hilal-search-item-label {
+:is(#hilal-header-shell, #hilal-command-bar) .hilal-search-item-label {
   font-size: 13.5px;
   font-weight: 500;
 }
 
-#hilal-header-shell .hilal-search-item-sub {
+:is(#hilal-header-shell, #hilal-command-bar) .hilal-search-item-sub {
   font-size: 12px;
   color: var(--hilal-on-popup-variant);
 }
 
-#hilal-header-shell .hilal-search-trail {
+:is(#hilal-header-shell, #hilal-command-bar) .hilal-search-trail {
   color: var(--hilal-on-popup-variant);
 }
 
-#hilal-header-shell .hilal-search-chip {
+:is(#hilal-header-shell, #hilal-command-bar) .hilal-search-chip {
   flex-shrink: 0;
   padding: 4px 12px;
   border-radius: 8px;
@@ -381,7 +381,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #hilal-header-shell #hilal-search-dropdown {
+  :is(#hilal-header-shell, #hilal-command-bar) #hilal-search-dropdown {
     animation: none;
   }
 }
@@ -561,3 +561,96 @@
   position: relative;
   overflow: visible !important;
 }
+
+/* ---------------------------------------------------------------------------
+ * Command bar (hilal.newtab.mode "commandbar"): the address field in a panel
+ * over the page, for a new tab.
+ * ------------------------------------------------------------------------- */
+
+#hilal-command-bar {
+  position: fixed;
+  inset: 0;
+  z-index: 100001;
+  background: oklch(0.2 0.03 var(--hilal-hue) / 0.16);
+  animation: hilal-scrim-in 180ms linear;
+}
+
+:root[data-theme-mode="dark"] #hilal-command-bar {
+  background: oklch(0 0 0 / 0.38);
+}
+
+#hilal-command-panel {
+  position: absolute;
+  top: max(48px, 14vh);
+  inset-inline: 0;
+  width: min(680px, calc(100vw - 48px));
+  margin-inline: auto;
+  animation: hilal-command-in 320ms var(--md-sys-motion-spring-spatial, cubic-bezier(0.38, 1.21, 0.22, 1));
+}
+
+@keyframes hilal-scrim-in {
+  from { opacity: 0; }
+}
+
+@keyframes hilal-command-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+  }
+}
+
+#hilal-command-bar #hilal-url-container {
+  height: 54px !important;
+  min-height: 54px !important;
+  max-height: 54px !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 10px 0 16px !important;
+  border-radius: 16px !important;
+  background: var(--hilal-popup) !important;
+  box-shadow: var(--hilal-popup-shadow) !important;
+}
+
+#hilal-command-bar #hilal-url-container::before {
+  content: "search";
+  margin-inline-end: 10px;
+  font-family: "Material Symbols Outlined";
+  font-size: 22px;
+  line-height: 1;
+  color: var(--hilal-on-popup-variant);
+}
+
+#hilal-command-bar #hilal-url-input {
+  position: static !important;
+  opacity: 1 !important;
+  font-size: 17px !important;
+  color: var(--hilal-on-popup) !important;
+}
+
+#hilal-command-bar :is(#hilal-url-security-icon, #hilal-url-host, #hilal-url-actions, #hilal-page-actions-slot) {
+  display: none !important;
+}
+
+#hilal-command-bar #hilal-search-dropdown {
+  top: calc(100% + 8px) !important;
+  max-height: min(480px, 64vh) !important;
+}
+
+/* The field's place in the toolbar while it is in the command bar */
+#hilal-url-placeholder {
+  flex: none;
+  border-radius: 12px;
+  background: var(--hilal-field);
+}
+
+:root[hilal-sidebar-toolbar] #hilal-url-placeholder {
+  order: 10;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hilal-command-bar,
+  #hilal-command-panel {
+    animation: none;
+  }
+}
+
