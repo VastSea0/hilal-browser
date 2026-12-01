@@ -559,8 +559,9 @@ const resolve = arguments[arguments.length - 1];
     label: header?.querySelector(".hilal-tab-group-label")?.textContent,
     order: header ? [rows[rows.indexOf(header) + 1]?._tab == a, rows[rows.indexOf(header) + 2]?._tab == b] : [],
     inGroup: rows.filter(el => el.classList.contains("in-group")).length,
-    indented: rows.find(el => el._tab == a)?.getBoundingClientRect().left
-      > rows.find(el => el._tab == outside)?.getBoundingClientRect().left,
+    // Grouped rows hang off the group's rail, so their favicons sit further in.
+    indented: rows.find(el => el._tab == a)?.querySelector(".hilal-tab-icon").getBoundingClientRect().left
+      > rows.find(el => el._tab == outside)?.querySelector(".hilal-tab-icon").getBoundingClientRect().left,
     colored: !!header && getComputedStyle(header).color != getComputedStyle(list).color,
   };
 })().then(resolve, e => resolve({ error: String(e), stack: e.stack }));
@@ -828,6 +829,36 @@ def main():
         report["after_welcome"] = state
         m.screenshot(out / "01-after-welcome.png")
         check_shell("after welcome", state)
+
+        # The window is one frame tinted by the workspace and the page floats
+        # on it: no other surface may paint over the frame, and the page has
+        # a shadow but no outline.
+        frame = m.script(r"""
+          const css = el => el && getComputedStyle(el);
+          const root = css(document.documentElement);
+          const page = css(gBrowser.selectedBrowser.closest('.browserContainer'));
+          const clear = id => { const c = css(document.getElementById(id) || document.querySelector(id)); return !!c && c.backgroundColor == 'rgba(0, 0, 0, 0)'; };
+          const ws = gHilalWorkspaces?._workspaces.find(w => w.id == gHilalWorkspaces._activeId);
+          return {
+            gradient: root.backgroundImage.startsWith('linear-gradient'),
+            hue: root.getPropertyValue('--hilal-hue').trim(),
+            overFrame: ['body', 'browser', 'hilal-header-shell', 'hilal-sidebar'].filter(id => !clear(id)),
+            pageShadow: page?.boxShadow || '',
+            pageBorder: page?.borderTopWidth,
+            heading: document.getElementById('hilal-tabs-label')?.textContent,
+            workspace: ws?.name || null,
+            footer: [...document.querySelectorAll('#hilal-sidebar-footer .hilal-footer-btn')].map(b => [b.id, !b.hidden, Services.prefs.getBoolPref(b.dataset.pref, b.dataset.default == 'true')]),
+          };
+        """)
+        report["frame"] = frame
+        check("window frame is tinted by the workspace and nothing paints over it",
+              frame["gradient"] and frame["hue"] and not frame["overFrame"], frame)
+        check("page floats on the frame with a shadow and no outline",
+              frame["pageShadow"] not in ("", "none") and frame["pageBorder"] == "0px", frame)
+        check("sidebar heading names the active workspace",
+              frame["workspace"] and frame["heading"] == frame["workspace"], frame)
+        check("sidebar buttons follow their settings from the first window on",
+              frame["footer"] and all(shown == wanted for _, shown, wanted in frame["footer"]), frame)
         # Where the selected tab ends up relative to the active workspace,
         # to tell which step leaves it outside (see the workspace checks).
         original_rect = m.send("WebDriver:GetWindowRect")

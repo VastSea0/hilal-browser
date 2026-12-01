@@ -11,13 +11,15 @@
  * over the older rules there and over Beer CSS classes.
  */
 
+/* The sidebar is part of the frame, not a card on it. */
 #hilal-sidebar {
   gap: 2px !important;
-  padding: 8px 6px !important;
+  padding: 2px 0 0 !important;
   border: none !important;
-  border-radius: 24px !important;
-  background-color: var(--surface-container-low) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
   box-shadow: none !important;
+  color: var(--hilal-on-frame) !important;
 }
 
 #hilal-sidebar i {
@@ -32,9 +34,9 @@
  * ------------------------------------------------------------------------- */
 
 #hilal-sidebar #hilal-workspaces-bar {
-  gap: 6px !important;
-  padding: 2px 4px 8px !important;
-  margin: 0 0 4px !important;
+  gap: 4px !important;
+  padding: 2px 2px 6px !important;
+  margin: 0 !important;
   border-bottom: none !important;
 }
 
@@ -42,17 +44,21 @@
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  min-height: 36px;
+  min-height: 34px;
   margin: 0 !important;
-  padding: 0 4px 0 12px !important;
+  padding: 0 2px 0 10px !important;
 }
 
+/* Names the active workspace (or says Tabs without workspaces) */
 #hilal-sidebar .hilal-tabs-label {
-  font-size: 13px !important;
-  font-weight: 500 !important;
-  letter-spacing: 0.1px !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.2px !important;
   text-transform: none !important;
-  color: var(--on-surface-variant) !important;
+  color: var(--hilal-on-frame-faint) !important;
 }
 
 /* ---------------------------------------------------------------------------
@@ -71,12 +77,12 @@
   margin: 0 !important;
   padding: 0 !important;
   border: none !important;
-  border-radius: 18px !important;
+  border-radius: 10px !important;
   background: transparent !important;
-  color: var(--on-surface-variant) !important;
+  color: var(--hilal-on-frame-variant) !important;
   transition:
     background-color 150ms linear,
-    border-radius 300ms var(--md-sys-motion-easing-emphasized) !important;
+    transform 200ms var(--md-sys-motion-easing-emphasized) !important;
 }
 
 #hilal-sidebar button.hilal-btn[hidden] {
@@ -90,29 +96,29 @@
 }
 
 #hilal-sidebar button.hilal-btn:hover {
-  background: color-mix(in srgb, var(--on-surface) 8%, transparent) !important;
-  color: var(--on-surface) !important;
+  background: var(--hilal-frame-hover) !important;
+  color: var(--hilal-on-frame) !important;
 }
 
 #hilal-sidebar button.hilal-btn:active {
-  background: color-mix(in srgb, var(--on-surface) 12%, transparent) !important;
-  border-radius: 10px !important;
+  background: var(--hilal-frame-press) !important;
+  transform: scale(0.94);
 }
 
 /* A footer button whose panel is open */
 #hilal-sidebar button.hilal-btn[checked] {
-  background: var(--secondary-container) !important;
-  color: var(--on-secondary-container) !important;
-  border-radius: 12px !important;
+  background: var(--hilal-raised) !important;
+  box-shadow: var(--hilal-raised-shadow) !important;
+  color: var(--hilal-on-frame) !important;
 }
 
 #hilal-sidebar #hilal-sidebar-footer {
   display: flex !important;
   align-items: center !important;
-  justify-content: center !important;
+  justify-content: flex-start !important;
   gap: 2px !important;
   margin: 4px 0 0 !important;
-  padding: 6px 0 0 !important;
+  padding: 4px 0 0 !important;
   border-top: none !important;
 }
 
@@ -125,38 +131,41 @@
   padding: 0 !important;
 }
 
+/* Rows sit on the frame; the selected tab is lifted off it like the page. */
 #hilal-sidebar .hilal-tab-pill {
   display: flex !important;
   align-items: center !important;
   gap: 10px !important;
-  height: 40px !important;
-  min-height: 40px !important;
+  height: 36px !important;
+  min-height: 36px !important;
   margin: 0 !important;
-  padding: 0 4px 0 12px !important;
+  padding: 0 3px 0 10px !important;
   border: none !important;
-  border-radius: 20px !important;
+  border-radius: 10px !important;
   background: transparent !important;
-  color: var(--on-surface-variant) !important;
+  color: var(--hilal-on-frame) !important;
   box-shadow: none !important;
+  transition:
+    background-color 120ms linear,
+    box-shadow 200ms var(--md-sys-motion-easing-emphasized),
+    transform 200ms var(--md-sys-motion-easing-emphasized) !important;
 }
 
 #hilal-sidebar .hilal-tab-pill:not(.active):hover {
-  background: color-mix(in srgb, var(--on-surface) 8%, transparent) !important;
-  color: var(--on-surface) !important;
+  background: var(--hilal-frame-hover) !important;
 }
 
 #hilal-sidebar .hilal-tab-pill.active {
-  background: var(--secondary-container) !important;
-  color: var(--on-secondary-container) !important;
+  background: var(--hilal-raised) !important;
+  box-shadow: var(--hilal-raised-shadow) !important;
 }
 
 #hilal-sidebar .hilal-tab-pill:active:not(.dragging) {
-  border-radius: 12px !important;
-  transform: none;
+  transform: scale(0.985);
 }
 
 #hilal-sidebar .hilal-tab-pill.multiselected {
-  background: color-mix(in srgb, var(--primary) 14%, transparent) !important;
+  background: color-mix(in srgb, var(--primary) 16%, var(--hilal-frame-hover)) !important;
   box-shadow: none !important;
 }
 
@@ -183,7 +192,11 @@
   margin-inline: -2px;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 14px !important;
+  font-size: 13.5px !important;
+  font-weight: 400 !important;
+}
+
+#hilal-sidebar .hilal-tab-pill.active .hilal-tab-title {
   font-weight: 500 !important;
 }
 
@@ -193,23 +206,29 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 32px !important;
-  height: 32px !important;
-  min-width: 32px !important;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
   margin: 0 !important;
   padding: 0 !important;
   border: none !important;
-  border-radius: 16px !important;
+  border-radius: 8px !important;
   background: transparent !important;
-  color: inherit !important;
+  color: var(--hilal-on-frame-variant) !important;
 }
 
 #hilal-sidebar :is(.hilal-tab-close-btn, .hilal-tab-sound-btn) > i {
-  font-size: 18px !important;
+  font-size: 16px !important;
 }
 
 #hilal-sidebar :is(.hilal-tab-close-btn, .hilal-tab-sound-btn):hover {
-  background: color-mix(in srgb, currentColor 12%, transparent) !important;
+  background: color-mix(in srgb, var(--hilal-on-frame) 10%, transparent) !important;
+  color: var(--hilal-on-frame) !important;
+}
+
+/* The close button waits for the pointer, except on the selected tab */
+#hilal-sidebar .hilal-tab-pill:not(.active, :hover, :focus-within) .hilal-tab-close-btn {
+  opacity: 0 !important;
 }
 
 #hilal-sidebar .hilal-tab-sound-btn {
@@ -227,16 +246,21 @@
   font-size: 16px !important;
 }
 
-/* Split view: the two tabs read as one tonal group, joined in the middle */
+/* Split view: the two tabs read as one group, joined in the middle */
 #hilal-sidebar .hilal-tab-pill.split-tab {
   border-left: none !important;
-  background: var(--surface-container-high) !important;
-  color: var(--on-surface) !important;
+  background: var(--hilal-frame-hover) !important;
 }
 
 #hilal-sidebar .hilal-tab-pill.split-tab.split-active {
-  background: var(--secondary-container) !important;
-  color: var(--on-secondary-container) !important;
+  background: var(--hilal-raised) !important;
+  box-shadow: var(--hilal-raised-shadow) !important;
+}
+
+/* The other page of the selected split: part of the same card, not lifted */
+#hilal-sidebar .hilal-tab-pill.split-tab.split-active.split-partner {
+  background: color-mix(in srgb, var(--hilal-raised) 55%, transparent) !important;
+  box-shadow: none !important;
 }
 
 #hilal-sidebar .hilal-tab-pill.split-tab.split-partner {
@@ -245,12 +269,12 @@
 
 #hilal-sidebar .hilal-tab-pill.split-first {
   margin-bottom: 0 !important;
-  border-radius: 20px 20px 6px 6px !important;
+  border-radius: 10px 10px 4px 4px !important;
 }
 
 #hilal-sidebar .hilal-tab-pill.split-last {
   margin-top: 0 !important;
-  border-radius: 6px 6px 20px 20px !important;
+  border-radius: 4px 4px 10px 10px !important;
 }
 
 /* ---------------------------------------------------------------------------
@@ -310,30 +334,68 @@
  * Workspaces: the active one takes an M3 Expressive cookie shape
  * ------------------------------------------------------------------------- */
 
-#hilal-sidebar .hilal-ws-chip {
-  width: 36px !important;
-  height: 36px !important;
-  min-width: 36px !important;
-  max-width: 36px !important;
-  min-height: 36px !important;
-  max-height: 36px !important;
+#hilal-workspaces-bar .hilal-ws-chip {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  max-width: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
   border: none !important;
-  border-radius: 18px !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: var(--hilal-on-frame-variant) !important;
+  font-size: 17px !important;
   transition:
-    border-radius 300ms var(--md-sys-motion-easing-emphasized),
     transform 300ms var(--md-sys-motion-easing-emphasized),
-    background-color 150ms linear !important;
+    background-color 150ms linear,
+    filter 150ms linear !important;
 }
 
-#hilal-sidebar .hilal-ws-chip:hover {
-  transform: scale(1.06);
+/* Other workspaces wait in muted color */
+#hilal-workspaces-bar .hilal-ws-chip[data-workspace-id]:not(.active) {
+  filter: saturate(0.4) opacity(0.75);
 }
 
-#hilal-sidebar .hilal-ws-chip.active {
-  border-radius: 0 !important;
+#hilal-workspaces-bar .hilal-ws-chip:hover {
+  background: var(--hilal-frame-hover) !important;
+  filter: none;
+}
+
+#hilal-workspaces-bar .hilal-ws-chip:active {
+  transform: scale(0.92);
+}
+
+/* The active one sits on a cookie in its own color; the cookie turns into
+   place when the workspace is picked, the emoji stays upright. */
+#hilal-workspaces-bar .hilal-ws-chip.active {
+  position: relative;
+  isolation: isolate;
+  background: transparent !important;
+}
+
+#hilal-workspaces-bar .hilal-ws-chip.active::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--primary-container);
   mask-image: url("chrome://browser/content/hilal/shapes/cookie9.svg");
   mask-size: 100% 100%;
   transform: rotate(20deg);
+  animation: hilal-ws-cookie-in 500ms var(--md-sys-motion-spring-spatial, cubic-bezier(0.38, 1.21, 0.22, 1));
+}
+
+@keyframes hilal-ws-cookie-in {
+  from {
+    transform: rotate(-60deg) scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hilal-workspaces-bar .hilal-ws-chip.active::before {
+    animation: none;
+  }
 }
 
 /* ---------------------------------------------------------------------------

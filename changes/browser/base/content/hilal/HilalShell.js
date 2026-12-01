@@ -210,6 +210,10 @@
         "data-theme-mode",
         isDark ? "dark" : "light"
       );
+      // The frame tokens in hilal-m3-tokens.css. A gray site color has no
+      // real hue, so it leaves the frame untinted.
+      rootStyle.setProperty("--hilal-hue", h);
+      rootStyle.setProperty("--hilal-tint", Math.min(1, rawChroma / 0.1).toFixed(2));
 
       const setToken = (name, val) => {
         rootStyle.setProperty(`--md-sys-color-${name}`, val);
@@ -1132,7 +1136,6 @@
       footer.appendChild(settingsBtn);
 
       sidebar.appendChild(footer);
-      this.updateFooterButtons();
       this.themeSidebarPanels();
       Services.prefs.addObserver("hilal.sidebar.footer.", this._footerObserver = () => this.updateFooterButtons());
       window.addEventListener("unload", () => Services.prefs.removeObserver("hilal.sidebar.footer.", this._footerObserver), { once: true });
@@ -1177,6 +1180,8 @@
       if (browserEl) {
         browserEl.insertBefore(sidebar, browserEl.firstElementChild);
       }
+      // Looks the buttons up in the document, so only once it is there.
+      this.updateFooterButtons();
     },
 
     // Firefox's bookmarks and history panels are separate documents; give
@@ -1983,6 +1988,21 @@
       return Services.prefs.getBoolPref("hilal.workspaces.enabled", true);
     },
 
+    // The sidebar's list heading: the active workspace's name, or "Tabs"
+    // when there are no workspaces.
+    updateTabsHeading(workspace) {
+      const label = document.getElementById("hilal-tabs-label");
+      if (!label) {
+        return;
+      }
+      if (workspace?.name) {
+        label.removeAttribute("data-l10n-id");
+        label.textContent = workspace.name;
+      } else if (label.getAttribute("data-l10n-id") != "urlbar-search-mode-tabs") {
+        document.l10n.setAttributes(label, "urlbar-search-mode-tabs");
+      }
+    },
+
     renderWorkspaces() {
       const wsBar = document.getElementById("hilal-workspaces-bar");
       if (!wsBar) return;
@@ -1992,6 +2012,7 @@
         !this.workspacesEnabled()
       ) {
         wsBar.hidden = true;
+        this.updateTabsHeading(null);
         return;
       }
       wsBar.hidden = false;
@@ -2039,6 +2060,7 @@
       if (activeWs?.color) {
         MaterialYouTheme.applyTheme(activeWs.color);
       }
+      this.updateTabsHeading(activeWs);
 
       // In horizontal Chrome mode, render a compact active workspace pill to prevent topbar overflow
       if (this.tabMode === "horizontal") {
