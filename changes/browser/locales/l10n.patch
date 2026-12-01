@@ -10,7 +10,7 @@ index 759a6d2638c3..26421e0c4eff 100644
  fullscreen-exit-button = Exit Full Screen (Esc)
  # "esc" is lowercase on mac keyboards, but uppercase elsewhere.
  fullscreen-exit-mac-button = Exit Full Screen (esc)
-@@ -1676,3 +1675,283 @@ reduced-protection-infobar-reload-button = Reload
+@@ -1676,3 +1675,284 @@ reduced-protection-infobar-reload-button = Reload
    .accesskey = R
  reduced-protection-infobar-never-show-button = Don’t show again
    .accesskey = D
@@ -187,6 +187,7 @@ index 759a6d2638c3..26421e0c4eff 100644
 +hilal-auto-boost-all = All sites
 +hilal-auto-boost-darken-title = Darken light pages in dark mode
 +hilal-shell-results = Results
++hilal-shell-recent-tabs = Recent tabs
 +hilal-shell-switch-to-tab = Switch to tab
 +hilal-shell-bang = Bang
 +hilal-shell-shortcut = Shortcut

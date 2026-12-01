@@ -109,7 +109,8 @@ checked on the UI smoke screenshots of all three before it is merged.
 - [x] `hilal.newtab.mode`: "commandbar" or "page", in Settings ("New tab").
       The welcome's sidebar layout turns the command bar on; other layouts
       and existing profiles keep the new tab page.
-- [ ] Show open tabs and frequent sites while the bar is still empty.
+- [x] While the bar is empty it lists the workspace's most recently used
+      tabs.
 - [ ] Browser actions in the bar (new workspace, toggle dark mode, ...).
 
 ### 4. Surfaces

@@ -1596,6 +1596,7 @@
 
       const items = [];
       const trimmed = (query || "").trim();
+      let headerId = "hilal-shell-results";
 
       if (trimmed) {
         // Bang query detection & shortcut hints
@@ -1687,6 +1688,21 @@
           );
           webSuggestions.forEach(s => items.push(s));
         } catch (e) {}
+      } else if (this._commandBar) {
+        // An empty search bar offers the tabs used last in this workspace.
+        headerId = "hilal-shell-recent-tabs";
+        const recent = window.gBrowser.visibleTabs
+          .filter(tab => !tab.selected && !tab.closing)
+          .sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0))
+          .slice(0, 5);
+        for (const tab of recent) {
+          items.push({
+            type: "tab",
+            label: tab.label,
+            sub: tab.linkedBrowser?.currentURI?.spec || "",
+            tab,
+          });
+        }
       }
 
       this._suggestions = items;
@@ -1697,10 +1713,10 @@
         return;
       }
 
-      this.renderSuggestionsDropdown(items);
+      this.renderSuggestionsDropdown(items, headerId);
     },
 
-    renderSuggestionsDropdown(items) {
+    renderSuggestionsDropdown(items, headerId = "hilal-shell-results") {
       const dropdown = document.getElementById("hilal-search-dropdown");
       if (!dropdown) return;
       dropdown.replaceChildren();
@@ -1708,7 +1724,7 @@
       const header = document.createElement("div");
       header.className = "hilal-search-header";
       header.setAttribute("aria-hidden", "true");
-      header.setAttribute("data-l10n-id", "hilal-shell-results");
+      header.setAttribute("data-l10n-id", headerId);
       header.textContent = "Results";
       dropdown.appendChild(header);
 
@@ -3371,6 +3387,7 @@
         hostLabel.textContent = "";
       }
       container.setAttribute("editing", "");
+      this.fetchAndRenderSuggestions("");
       const clearBtn = document.getElementById("hilal-url-clear-btn");
       if (clearBtn) {
         clearBtn.style.display = "none";

@@ -1066,12 +1066,17 @@ def main():
         bar = m.script(r"""
           const resolve = arguments[arguments.length - 1];
           (async () => {
+            const earlier = gBrowser.addTrustedTab('about:blank#recent', { inBackground: true });
+            await new Promise(r => setTimeout(r, 300));
             const before = gBrowser.tabs.length;
             BrowserCommands.openTab({});
+            await new Promise(r => setTimeout(r, 500));
             const result = {
               mode: Services.prefs.getStringPref('hilal.newtab.mode', ''),
               opened: !!document.getElementById('hilal-command-bar'),
               noTabYet: gBrowser.tabs.length == before,
+              // Empty, it lists the tabs used last.
+              recent: gHilalShell._suggestions.some(item => item.type == 'tab' && item.tab == earlier),
             };
             const input = document.getElementById('hilal-url-input');
             input.value = 'about:robots';
@@ -1087,12 +1092,13 @@ def main():
             input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
             result.escapeCloses = !document.getElementById('hilal-command-bar') && gBrowser.tabs.length == before + 1;
             gBrowser.removeTab(gBrowser.selectedTab);
+            gBrowser.removeTab(earlier);
             return result;
           })().then(resolve, e => resolve({ error: String(e) }));
         """, asynchronous=True) or {}
         report["command_bar"] = bar
         check("new tab opens a search bar over the page and its result in a new tab",
-              bar.get("mode") == "commandbar" and bar.get("opened") and bar.get("noTabYet") and bar.get("newTab")
+              bar.get("mode") == "commandbar" and bar.get("opened") and bar.get("noTabYet") and bar.get("recent") and bar.get("newTab")
               and bar.get("url") == "about:robots" and bar.get("closed") and bar.get("fieldBack"), bar)
         check("Escape closes the search bar without opening a tab", bar.get("escapeCloses"), bar)
 

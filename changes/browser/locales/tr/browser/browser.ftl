@@ -278,3 +278,4 @@ hilal-welcome-arc-title = Arc'tan mı geliyorsunuz?
 hilal-welcome-arc-sub = Alanlarınızı, sabitlenmiş sekmelerinizi ve Favorilerinizi getirin. Her Alan, kendi rengi ve oturumlarıyla bir çalışma alanı olur.
 hilal-welcome-arc-import = Arc'tan içe aktar
 hilal-welcome-arc-done = İçe aktarılıyor. Alanlarınız kenar çubuğunda çalışma alanı olarak görünecek.
+hilal-shell-recent-tabs = Son sekmeler

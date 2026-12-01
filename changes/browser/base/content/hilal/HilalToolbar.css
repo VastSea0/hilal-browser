@@ -372,12 +372,17 @@
 
 :is(#hilal-header-shell, #hilal-command-bar) .hilal-search-chip {
   flex-shrink: 0;
-  padding: 4px 12px;
+  padding: 3px 10px;
   border-radius: 8px;
-  background: var(--tertiary-container);
-  color: var(--on-tertiary-container);
+  background: var(--hilal-popup-hover);
+  color: var(--hilal-on-popup-variant);
   font-size: 12px;
   font-weight: 500;
+}
+
+:is(#hilal-header-shell, #hilal-command-bar) .hilal-search-item.selected .hilal-search-chip {
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+  color: var(--primary);
 }
 
 @media (prefers-reduced-motion: reduce) {
