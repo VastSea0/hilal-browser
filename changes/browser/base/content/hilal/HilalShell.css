@@ -15,6 +15,20 @@
 }
 
 /* 2. Window Root & Dynamic Variables */
+
+/* Registered so the frame glides to a new workspace color */
+@property --hilal-hue {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 255;
+}
+
+@property --hilal-tint {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
 :root[windowtype="navigator:browser"] {
   background: var(--hilal-frame-bg) !important;
   color: var(--hilal-on-frame) !important;
@@ -24,6 +38,8 @@
   display: flex !important;
   flex-direction: column !important;
   transition:
+    --hilal-hue 450ms cubic-bezier(0.2, 0, 0, 1),
+    --hilal-tint 450ms cubic-bezier(0.2, 0, 0, 1),
     background-color 300ms ease,
     color 300ms ease;
 
@@ -1803,6 +1819,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  :root[windowtype="navigator:browser"] {
+    transition: none !important;
+  }
+
   :root[hilal-compact-sidebar] #hilal-sidebar,
   :root[hilal-compact-topbar] #hilal-header-shell {
     transition: none !important;

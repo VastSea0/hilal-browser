@@ -215,8 +215,15 @@
         isDark ? "dark" : "light"
       );
       // The frame tokens in hilal-m3-tokens.css. A gray site color has no
-      // real hue, so it leaves the frame untinted.
-      rootStyle.setProperty("--hilal-hue", h);
+      // real hue, so it leaves the frame untinted. The hue is kept within
+      // half a turn of the last one, so the frame's color transition takes
+      // the short way around the color wheel.
+      let frameHue = hue;
+      if (this._frameHue !== undefined) {
+        frameHue += Math.round((this._frameHue - hue) / 360) * 360;
+      }
+      this._frameHue = frameHue;
+      rootStyle.setProperty("--hilal-hue", frameHue.toFixed(1));
       rootStyle.setProperty("--hilal-tint", Math.min(1, rawChroma / 0.1).toFixed(2));
 
       const setToken = (name, val) => {
@@ -2080,6 +2087,24 @@
 
     PRIVATE_ACCENT: "#8000d7",
 
+    // Switching workspaces slides the tab list in from the side of the
+    // workspace it came from (direction 1: from the next one).
+    slideTabList(direction) {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return;
+      }
+      const offset = 28 * direction * (document.dir == "rtl" ? -1 : 1);
+      for (const id of ["hilal-tab-list", "hilal-tabs-label", "hilal-horizontal-tab-list"]) {
+        document.getElementById(id)?.animate(
+          [
+            { transform: `translateX(${offset}px)`, opacity: 0 },
+            { transform: "none", opacity: 1 },
+          ],
+          { duration: 360, easing: "cubic-bezier(0.38, 1.21, 0.22, 1)" }
+        );
+      }
+    },
+
     // The sidebar's list heading: the active workspace's name, or "Tabs"
     // when there are no workspaces.
     updateTabsHeading(workspace) {
@@ -2158,6 +2183,12 @@
         MaterialYouTheme.applyTheme(activeWs.color);
       }
       this.updateTabsHeading(activeWs);
+      const shownIndex = workspaces.indexOf(activeWs);
+      const switched = !!this._shownWorkspace && this._shownWorkspace.id != activeWs.id;
+      if (switched) {
+        this.slideTabList(shownIndex > this._shownWorkspace.index ? 1 : -1);
+      }
+      this._shownWorkspace = { id: activeWs.id, index: shownIndex };
 
       // In horizontal Chrome mode, render a compact active workspace pill to prevent topbar overflow
       if (this.tabMode === "horizontal") {
@@ -2193,6 +2224,8 @@
         const isAct = ws.id === activeId;
         const chip = document.createElement("button");
         chip.className = `circle small ${isAct ? "primary active" : "secondary-container"} hilal-ws-chip`;
+        // Its cookie turns into place only when the workspace was just picked.
+        chip.classList.toggle("hilal-ws-arrived", isAct && switched);
         chip.textContent = ws.emoji || "\u{1F5C2}";
         document.l10n.setAttributes(chip, "hilal-ws-chip", { name: ws.name || ws.id });
         chip.setAttribute("aria-label", ws.name || ws.id);
