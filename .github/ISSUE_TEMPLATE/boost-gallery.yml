@@ -1,0 +1,35 @@
+name: Boost for the gallery
+description: Ask for a Boost you shared to be listed on hilal-browser.vercel.app/boosts.
+title: "[Boost]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Shared Boost links are unlisted. Send yours here if you want it in the community gallery. A maintainer opens it and checks its screenshot, name and author before listing it.
+
+  - type: input
+    id: link
+    attributes:
+      label: Boost link
+      description: The link Hilal copied when you shared the Boost.
+      placeholder: https://hilal-browser.vercel.app/boost/XXXX-XXXX-XXXX-XXXX
+    validations:
+      required: true
+
+  - type: textarea
+    id: about
+    attributes:
+      label: What it does
+      description: Optional. A sentence or two for the people who review it.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Before you send it
+      options:
+        - label: I made this Boost.
+          required: true
+        - label: Its screenshot shows nothing private, such as an inbox, an account page or a name I do not want to be public.
+          required: true

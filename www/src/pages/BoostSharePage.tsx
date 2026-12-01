@@ -1,20 +1,9 @@
 import { useEffect, useState } from "react";
 import { useI18n } from "../i18n";
+import { fetchSharedBoost, type SharedBoost } from "../lib/boosts";
 import { Link } from "../lib/router";
 import { Icon } from "../ui/Icon";
 import { LoadingIndicator, Shape } from "../ui/Shape";
-
-interface SharedBoost {
-  name: string | null;
-  data: {
-    shared: {
-      name: string;
-      domain: string;
-      author?: string;
-      preview?: string;
-    };
-  };
-}
 
 // Shown when a shared Boost link is opened outside Hilal. Inside Hilal the
 // browser catches the link and offers the Boost itself.
@@ -25,24 +14,16 @@ export default function BoostSharePage({ id }: { id: string }) {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    let active = true;
-    fetch(`/api/boosts/${encodeURIComponent(id)}`)
-      .then(response => (response.ok ? response.json() : Promise.reject()))
-      .then(data => {
-        if (active) setBoost(data);
-      })
+    const controller = new AbortController();
+    setBoost(null);
+    setFailed(false);
+    fetchSharedBoost(id, controller.signal)
+      .then(setBoost)
       .catch(() => {
-        if (active) setFailed(true);
+        if (!controller.signal.aborted) setFailed(true);
       });
-    return () => {
-      active = false;
-    };
+    return () => controller.abort();
   }, [id]);
-
-  const shared = boost?.data.shared;
-  const author = shared?.author || boost?.name;
-  // Only images the Boost service stored itself.
-  const preview = shared?.preview && /^(https:\/\/|data:image\/(png|jpeg|webp);)/.test(shared.preview) ? shared.preview : null;
 
   return (
     <div className="page-narrow py-12 sm:py-20">
@@ -54,7 +35,7 @@ export default function BoostSharePage({ id }: { id: string }) {
             {t.notFound.home}
           </Link>
         </div>
-      ) : !shared ? (
+      ) : !boost ? (
         <div className="grid h-72 place-items-center rounded-[32px] bg-surface-container">
           <LoadingIndicator label={t.common.loading} />
         </div>
@@ -68,19 +49,26 @@ export default function BoostSharePage({ id }: { id: string }) {
               </span>
               <div className="min-w-0">
                 <p className="text-label-lg font-medium text-primary">{b.eyebrow}</p>
-                <h1 className="truncate text-headline-lg font-semibold">{shared.name}</h1>
+                <h1 dir="auto" className="truncate text-headline-lg font-semibold">
+                  {boost.name}
+                </h1>
                 <p className="text-body-lg text-on-surface-variant">
-                  {b.forSite(shared.domain)}
-                  {author ? ` · ${b.by(author)}` : ""}
+                  {b.forSite(boost.domain)}
+                  {boost.author ? ` · ${b.by(boost.author)}` : ""}
                 </p>
               </div>
             </div>
-            {preview && <img src={preview} alt={b.previewAlt} className="w-full rounded-[20px] ring-1 ring-outline-variant" />}
+            {boost.preview && <img src={boost.preview} alt={b.previewAlt} className="w-full rounded-[20px] ring-1 ring-outline-variant" />}
             <p className="text-body-lg text-on-surface-variant">{b.body}</p>
-            <Link to="/download" className="btn btn-filled btn-m state">
-              <Icon name="download" />
-              {b.getHilal}
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link to="/download" className="btn btn-filled btn-m state">
+                <Icon name="download" />
+                {b.getHilal}
+              </Link>
+              <Link to="/boosts" className="btn btn-text btn-m state">
+                {b.gallery}
+              </Link>
+            </div>
           </div>
         </article>
       )}

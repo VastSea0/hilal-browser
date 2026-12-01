@@ -1,4 +1,5 @@
 import { useI18n } from "../i18n";
+import { Link } from "../lib/router";
 import { Icon } from "../ui/Icon";
 import { BoostsDemo } from "./BoostsDemo";
 
@@ -11,7 +12,13 @@ export function Boosts() {
           <h2 id="boosts-title" className="max-w-[16ch] text-display-lg font-[640]">
             {t.boosts.title}
           </h2>
-          <p className="text-lead text-on-surface-variant">{t.boosts.lead}</p>
+          <div className="space-y-5">
+            <p className="text-lead text-on-surface-variant">{t.boosts.lead}</p>
+            <Link to="/boosts" className="btn btn-tonal state">
+              {t.boosts.gallery}
+              <Icon name="arrow_forward" className="rtl:-scale-x-100" />
+            </Link>
+          </div>
         </div>
         <div className="mt-12 rounded-[32px] bg-surface-container-low p-2 ring-1 ring-outline-variant/60 sm:rounded-[44px] sm:p-3">
           <BoostsDemo />

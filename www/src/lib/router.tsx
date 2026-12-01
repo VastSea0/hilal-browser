@@ -7,6 +7,7 @@ export type Route =
   | { name: "docs"; section: string | null; sub: string | null }
   | { name: "privacy" }
   | { name: "boost"; id: string }
+  | { name: "boosts" }
   | { name: "notfound" };
 
 const listeners = new Set<() => void>();
@@ -39,6 +40,7 @@ export function parseRoute(pathname: string, search: string): Route {
   }
   if (path === "/changelog" || path === "/releases") return { name: "changelog" };
   if (path === "/privacy") return { name: "privacy" };
+  if (path === "/boosts") return { name: "boosts" };
   if (path === "/mobile") return { name: "docs", section: "mobile", sub: null };
   const docs = /^\/docs(?:\/([\w-]+))?(?:\/([\w-]+))?$/.exec(path);
   if (docs) return { name: "docs", section: docs[1] ?? null, sub: docs[2] ?? null };
