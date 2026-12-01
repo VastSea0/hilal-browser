@@ -160,13 +160,9 @@
     align-items: stretch;
   }
 
-  #hilal-topbar-traffic-slot {
-    margin-block: -7px;
-    margin-inline-end: -16px;
-  }
-
+  #hilal-topbar-traffic-slot,
   #hilal-htabs-traffic-slot {
-    margin-inline-end: -12px;
+    margin-inline-end: calc(-1 * var(--hilal-bar-inset, 10px));
   }
 }
 

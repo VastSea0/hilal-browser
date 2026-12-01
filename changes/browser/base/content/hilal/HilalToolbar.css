@@ -14,13 +14,19 @@
  * Bar
  * ------------------------------------------------------------------------- */
 
+/* The bars' side inset. The Windows caption buttons pull themselves into
+   the window corner by the same amount (HilalShell.css). */
+#hilal-header-shell {
+  --hilal-bar-inset: 10px;
+}
+
 #hilal-header-shell #hilal-topbar {
   display: flex !important;
   align-items: center !important;
   gap: 8px !important;
   min-height: 52px !important;
   padding-block: 0 !important;
-  padding-inline: 10px !important;
+  padding-inline: var(--hilal-bar-inset) !important;
 }
 
 #hilal-header-shell :is(#hilal-nav-group, #hilal-top-right-group, #hilal-extensions-slot, :is(#hilal-native-slot, #hilal-downloads-slot)) {
@@ -434,7 +440,7 @@
   height: 40px !important;
   min-height: 40px !important;
   max-height: 40px !important;
-  padding: 0 10px !important;
+  padding: 0 var(--hilal-bar-inset) !important;
 }
 
 #hilal-header-shell #hilal-horizontal-tab-list {
