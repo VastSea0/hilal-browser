@@ -246,21 +246,22 @@
 }
 
 /* ---------------------------------------------------------------------------
- * Suggestions: an M3 search view under the bar, rows as grouped cards
+ * Suggestions: a panel under the field, plain rows, the chosen one tinted
+ * with the accent
  * ------------------------------------------------------------------------- */
 
 #hilal-header-shell #hilal-search-dropdown {
   top: calc(100% + 6px) !important;
   inset-inline: 0 !important;
   flex-direction: column !important;
-  gap: 2px !important;
+  gap: 0 !important;
   max-height: 480px !important;
-  padding: 6px !important;
+  padding: 5px !important;
   border: none !important;
-  border-radius: 24px !important;
-  background: var(--surface-container) !important;
-  color: var(--on-surface) !important;
-  box-shadow: var(--md-sys-elevation-3) !important;
+  border-radius: var(--hilal-popup-radius) !important;
+  background: var(--hilal-popup) !important;
+  color: var(--hilal-on-popup) !important;
+  box-shadow: var(--hilal-popup-shadow) !important;
   animation: hilal-search-in 250ms var(--md-sys-motion-easing-emphasized);
 }
 
@@ -269,50 +270,41 @@
 }
 
 #hilal-header-shell .hilal-search-header {
-  padding: 8px 14px 6px !important;
+  padding: 8px 10px 4px !important;
   font-size: 12px !important;
-  font-weight: 500 !important;
+  font-weight: 600 !important;
   letter-spacing: 0.2px !important;
   text-transform: none !important;
-  color: var(--on-surface-variant) !important;
+  color: var(--hilal-on-popup-variant) !important;
 }
 
 #hilal-header-shell .hilal-search-list {
   display: flex !important;
   flex-direction: column !important;
-  gap: 2px !important;
+  gap: 0 !important;
 }
 
 #hilal-header-shell .hilal-search-item {
   display: flex !important;
   align-items: center !important;
-  gap: 12px !important;
-  min-height: 52px !important;
+  gap: 10px !important;
+  min-height: 44px !important;
   margin: 0 !important;
-  padding: 6px 12px !important;
-  border-radius: 6px !important;
-  background: var(--surface-container-high) !important;
-  color: var(--on-surface) !important;
+  padding: 4px 8px !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: var(--hilal-on-popup) !important;
   cursor: pointer;
-  transition:
-    background-color 120ms linear,
-    border-radius 300ms var(--md-sys-motion-easing-emphasized);
+  transition: background-color 120ms linear;
 }
 
-#hilal-header-shell .hilal-search-item:first-child {
-  border-start-start-radius: 18px !important;
-  border-start-end-radius: 18px !important;
-}
-
-#hilal-header-shell .hilal-search-item:last-child {
-  border-end-start-radius: 18px !important;
-  border-end-end-radius: 18px !important;
+#hilal-header-shell .hilal-search-item:hover {
+  background: var(--hilal-popup-hover) !important;
 }
 
 #hilal-header-shell .hilal-search-item.selected {
-  background: var(--secondary-container) !important;
-  color: var(--on-secondary-container) !important;
-  border-radius: 18px !important;
+  background: color-mix(in srgb, var(--primary) 14%, transparent) !important;
+  color: var(--hilal-on-popup) !important;
 }
 
 #hilal-header-shell .hilal-search-icon-slot {
@@ -320,18 +312,18 @@
   align-items: center !important;
   justify-content: center !important;
   flex-shrink: 0;
-  width: 36px !important;
-  height: 36px !important;
-  min-width: 36px !important;
-  max-width: 36px !important;
-  border-radius: 18px !important;
-  background: var(--surface-container-highest) !important;
-  color: var(--on-surface-variant) !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  max-width: 32px !important;
+  border-radius: 8px !important;
+  background: var(--hilal-popup-hover) !important;
+  color: var(--hilal-on-popup-variant) !important;
 }
 
 #hilal-header-shell .hilal-search-item.selected .hilal-search-icon-slot {
-  background: color-mix(in srgb, var(--on-secondary-container) 12%, transparent) !important;
-  color: var(--on-secondary-container) !important;
+  background: color-mix(in srgb, var(--primary) 18%, transparent) !important;
+  color: var(--primary) !important;
 }
 
 #hilal-header-shell .hilal-search-icon-slot > i,
@@ -365,21 +357,17 @@
 }
 
 #hilal-header-shell .hilal-search-item-label {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 500;
 }
 
 #hilal-header-shell .hilal-search-item-sub {
   font-size: 12px;
-  color: var(--on-surface-variant);
-}
-
-#hilal-header-shell .hilal-search-item.selected .hilal-search-item-sub {
-  color: color-mix(in srgb, var(--on-secondary-container) 80%, transparent);
+  color: var(--hilal-on-popup-variant);
 }
 
 #hilal-header-shell .hilal-search-trail {
-  color: var(--on-surface-variant);
+  color: var(--hilal-on-popup-variant);
 }
 
 #hilal-header-shell .hilal-search-chip {

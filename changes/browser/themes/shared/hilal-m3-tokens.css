@@ -189,6 +189,19 @@
     0 2px 8px -2px oklch(0.25 0.03 var(--hilal-hue) / 0.1);
   --hilal-field: oklch(1 0 0 / 0.5);
 
+  /* Menus and panels the shell opens over the page */
+  --hilal-popup: oklch(0.995 calc(0.004 * var(--hilal-tint)) var(--hilal-hue));
+  --hilal-on-popup: oklch(0.22 calc(0.02 * var(--hilal-tint)) var(--hilal-hue));
+  --hilal-on-popup-variant: oklch(0.45 calc(0.025 * var(--hilal-tint)) var(--hilal-hue));
+  --hilal-popup-hover: oklch(0.3 calc(0.04 * var(--hilal-tint)) var(--hilal-hue) / 0.07);
+  --hilal-popup-press: oklch(0.3 calc(0.04 * var(--hilal-tint)) var(--hilal-hue) / 0.12);
+  --hilal-popup-line: oklch(0.3 calc(0.04 * var(--hilal-tint)) var(--hilal-hue) / 0.1);
+  --hilal-popup-radius: 14px;
+  --hilal-popup-shadow:
+    0 0 0 0.5px oklch(0.25 0.03 var(--hilal-hue) / 0.12),
+    0 4px 10px -4px oklch(0.25 0.03 var(--hilal-hue) / 0.14),
+    0 16px 36px -8px oklch(0.25 0.03 var(--hilal-hue) / 0.24);
+
   /* The page */
   --hilal-gap: 8px;
   --hilal-page-radius: 10px;
@@ -220,6 +233,17 @@
     0 0 0 1px oklch(1 0 0 / 0.07),
     0 2px 4px oklch(0 0 0 / 0.25),
     0 10px 30px -8px oklch(0 0 0 / 0.5);
+
+  --hilal-popup: oklch(0.26 calc(0.022 * var(--hilal-tint)) var(--hilal-hue));
+  --hilal-on-popup: oklch(0.95 calc(0.01 * var(--hilal-tint)) var(--hilal-hue));
+  --hilal-on-popup-variant: oklch(0.78 calc(0.02 * var(--hilal-tint)) var(--hilal-hue));
+  --hilal-popup-hover: oklch(1 0 0 / 0.07);
+  --hilal-popup-press: oklch(1 0 0 / 0.12);
+  --hilal-popup-line: oklch(1 0 0 / 0.08);
+  --hilal-popup-shadow:
+    0 0 0 1px oklch(1 0 0 / 0.08),
+    0 4px 10px -4px oklch(0 0 0 / 0.4),
+    0 18px 40px -8px oklch(0 0 0 / 0.6);
 }
 
 /* ------------------------------------------------------------
