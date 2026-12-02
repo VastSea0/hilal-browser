@@ -2140,6 +2140,26 @@ def main():
                 bang_ok = bang_ok and "(default)" not in bang_form["types"]
             check("bang form explains a missing {query} in place and lists translated bang types", bang_ok, bang_form)
             m.script("gBrowser.selectedBrowser.contentDocument.getElementById('hilalBangsCancel').click()")
+            # Every pane opens on its own hero; Hilal's must not stay on
+            # top of the next pane.
+            m.script("""
+              const win = gBrowser.selectedBrowser.contentWindow;
+              win.scrollTo(0, 0);
+              win.gotoPref('panePrivacy');
+            """)
+            hero_js = """
+              const doc = gBrowser.selectedBrowser.contentDocument;
+              const shown = el => !!el && el.getBoundingClientRect().height > 0;
+              const header = doc.querySelector('setting-pane[data-category="panePrivacy"] moz-page-header');
+              if (!shown(header)) return null;
+              const radius = parseFloat(doc.defaultView.getComputedStyle(header).borderTopLeftRadius);
+              return {hilal: shown(doc.getElementById('hilalCategory')), radius};
+            """
+            wait_for(m, hero_js, 10)
+            heroes = m.script(hero_js)
+            m.screenshot(out / "10-settings-privacy.png")
+            check("each Settings pane shows only its own hero", bool(heroes) and not heroes["hilal"] and heroes["radius"] >= 24,
+                  heroes)
         m.script("gBrowser.removeTab(gBrowser.selectedTab, {animate: false})")
 
         # Errors from the first run; the restarted process has its own console.
