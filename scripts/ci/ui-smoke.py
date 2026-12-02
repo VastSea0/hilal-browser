@@ -1089,6 +1089,12 @@ def main():
               fieldBack: document.getElementById('hilal-url-container')?.parentNode?.id == 'hilal-topbar',
             });
             BrowserCommands.openTab({});
+            // Browser actions are found by name and chosen first.
+            input.value = 'new priv';
+            input.dispatchEvent(new Event('input'));
+            await new Promise(r => setTimeout(r, 800));
+            const first = gHilalShell._suggestions[0];
+            result.action = first?.type == 'action' && gHilalShell._selectedSuggestionIndex == 0 ? first.label : null;
             input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
             result.escapeCloses = !document.getElementById('hilal-command-bar') && gBrowser.tabs.length == before + 1;
             gBrowser.removeTab(gBrowser.selectedTab);
@@ -1101,6 +1107,7 @@ def main():
               bar.get("mode") == "commandbar" and bar.get("opened") and bar.get("noTabYet") and bar.get("recent") and bar.get("newTab")
               and bar.get("url") == "about:robots" and bar.get("closed") and bar.get("fieldBack"), bar)
         check("Escape closes the search bar without opening a tab", bar.get("escapeCloses"), bar)
+        check("the search bar finds browser actions by name", bool(bar.get("action")), bar)
 
         # The new tab page, for those who keep it.
         m.script("Services.prefs.setStringPref('hilal.newtab.mode', 'page')")
