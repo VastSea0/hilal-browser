@@ -1458,6 +1458,49 @@ def main():
               groups.get("collapsed") and groups.get("expanded"), groups)
         check("the group header opens Firefox's group editor next to it", groups.get("editor"), groups)
         check("ungrouping removes the header and keeps the tabs", groups.get("ungrouped"), groups)
+
+        # New groups made by hand: the new folder button and Firefox's "Add
+        # tab to new group". Firefox would open its editor next to the hidden
+        # native tab strip, where it closes at once and cancels the group.
+        made = m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          (async () => {
+            const sleep = ms => new Promise(r => setTimeout(r, ms));
+            const panel = gBrowser.tabGroupMenu.querySelector('panel');
+            const result = {};
+            document.getElementById('hilal-newgroup-btn').click();
+            await sleep(1200);
+            const folder = gBrowser.selectedTab.group;
+            result.button = { grouped: !!folder, editor: panel.state, header: !!(folder && gHilalShell.groupHeaderFor(folder)) };
+            // Closing the editor without Cancel keeps the group.
+            gBrowser.tabGroupMenu.close();
+            await sleep(600);
+            result.button.kept = !!folder?.isConnected;
+            const tab = gBrowser.addTrustedTab('about:blank', { inBackground: true });
+            await sleep(300);
+            TabContextMenu.contextTab = tab;
+            TabContextMenu.contextTabs = [tab];
+            TabContextMenu.moveTabsToNewGroup();
+            await sleep(1200);
+            result.menu = { grouped: !!tab.group, editor: panel.state };
+            gBrowser.tabGroupMenu.close();
+            await sleep(600);
+            result.menu.kept = !!tab.group?.isConnected;
+            for (const group of [folder, tab.group]) {
+              if (group?.isConnected) {
+                gBrowser.removeTabGroup(group, { animate: false, isUserTriggered: false });
+              }
+            }
+            await sleep(300);
+            return result;
+          })().then(resolve, e => resolve({ error: String(e) }));
+        """, asynchronous=True) or {}
+        report["new_groups"] = made
+        button, menu = made.get("button") or {}, made.get("menu") or {}
+        check("the new folder button makes a group and opens its editor next to the folder",
+              button.get("grouped") and button.get("editor") in ("open", "showing") and button.get("header") and button.get("kept"), made)
+        check("Add tab to new group keeps the group and opens its editor",
+              menu.get("grouped") and menu.get("editor") in ("open", "showing") and menu.get("kept"), made)
         toggle = m.script(WORKSPACES_TOGGLE_JS, asynchronous=True) or {}
         report["workspaces_toggle"] = toggle
         check("turning workspaces off hides the bar, lists every tab and ignores workspace shortcuts",

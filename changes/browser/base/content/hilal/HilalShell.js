@@ -4507,24 +4507,51 @@
     // in Firefox's group editor next to its folder.
     newTabGroup() {
       const gBrowser = window.gBrowser;
-      const tab = gBrowser.addTrustedTab("about:newtab", { inBackground: false });
       const manager = window.gHilalWorkspaces;
-      if (manager?._activeId) {
-        manager._setTabWorkspace(tab, manager._activeId);
+      // The tab starts in the workspace's container. A tab opened outside it
+      // would be replaced by a copy in the container, and the group would
+      // close with the original.
+      let tab =
+        manager?._activeId && this.workspacesEnabled()
+          ? manager._createWorkspaceTab(manager._activeId, { select: true })
+          : null;
+      if (!tab) {
+        tab = gBrowser.addTrustedTab("about:newtab", { inBackground: false });
+        if (manager?._activeId) {
+          manager._setTabWorkspace(tab, manager._activeId);
+        }
       }
       gBrowser.selectedTab = tab;
-      const group = gBrowser.addTabGroup([tab], {
+      // A user-made group fires TabGroupCreateByUser, which opens the editor
+      // next to its folder (see onTabGroupCreateByUser).
+      return gBrowser.addTabGroup([tab], {
         insertBefore: tab,
         isUserTriggered: true,
         telemetryUserCreateSource: "unknown",
       });
+    },
+
+    // The visible folder header of a group, in whichever tab list shows it.
+    groupHeaderFor(group) {
+      return [
+        ...document.querySelectorAll(
+          "#hilal-tab-list .hilal-tab-group-header, #hilal-horizontal-tab-list .hilal-tab-group-header"
+        ),
+      ].find(el => el._group == group && el.checkVisibility());
+    },
+
+    // Firefox opens its editor for a new group next to the group's label in
+    // the native tab strip, which Hilal hides. There the panel closes at
+    // once, Firefox reads that as Cancel and removes the group again. This
+    // covers the new folder button, "Add tab to new group" and the rest.
+    onTabGroupCreateByUser(event) {
+      const group = event.target;
+      event.stopImmediatePropagation();
       this.renderTabs();
-      const header = [...document.querySelectorAll("#hilal-tab-list .hilal-tab-group-header, #hilal-horizontal-tab-list .hilal-tab-group-header")]
-        .find(el => el._group == group && el.checkVisibility());
+      const header = this.groupHeaderFor(group);
       if (header) {
         this.openGroupEditor(group, header, { create: true });
       }
-      return group;
     },
 
     renderVerticalTabs(items) {
@@ -4899,6 +4926,8 @@
       }
 
       window.addEventListener("TabMultiSelect", () => this.scheduleRenderTabs());
+      // Capturing, so tabbrowser's own handler on the window never sees it.
+      window.addEventListener("TabGroupCreateByUser", e => this.onTabGroupCreateByUser(e), true);
       for (const type of [
         "TabMove",
         "TabGrouped",
