@@ -624,22 +624,41 @@
   z-index: 3000;
 }
 
-/* Bottom row: the sidebar buttons, then the toolbar's end area */
+/* Bottom row: the sidebar buttons, then the toolbar's end area, always on
+   one row. In a narrow sidebar the buttons shrink to 24px; if pinned
+   extensions still do not fit, their slot scrolls sideways. */
 :root[hilal-sidebar-toolbar] #hilal-sidebar #hilal-sidebar-footer {
-  flex-wrap: wrap !important;
-  row-gap: 2px !important;
+  flex-wrap: nowrap !important;
+  gap: 0 !important;
+  min-width: 0;
   padding-bottom: 0 !important;
 }
 
 :root[hilal-sidebar-toolbar] #hilal-sidebar-footer #hilal-top-right-group {
+  flex: 0 1 auto !important;
+  min-width: 0;
   margin-inline-start: auto !important;
+  gap: 0 !important;
+}
+
+:root[hilal-sidebar-toolbar] #hilal-sidebar-footer :is(#hilal-native-slot, #hilal-downloads-slot) {
+  gap: 0 !important;
+}
+
+:root[hilal-sidebar-toolbar] #hilal-sidebar-footer #hilal-extensions-slot {
+  flex: 0 1 auto !important;
+  min-width: 0;
+  gap: 0 !important;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 /* Two IDs, to outrank the top bar's button size in HilalToolbar.css */
 :root[hilal-sidebar-toolbar] #hilal-sidebar #hilal-sidebar-footer :is(button.hilal-btn, toolbarbutton) {
+  flex: 0 1 30px !important;
   width: 30px !important;
   height: 30px !important;
-  min-width: 30px !important;
+  min-width: 24px !important;
   min-height: 30px !important;
 }
 
