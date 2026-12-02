@@ -73,7 +73,7 @@ export const en = {
       intro: "On macOS (Apple silicon) and Windows, Hilal can read a local Arc profile. Spaces become workspaces, pinned tabs and Favorites become pinned tabs, and pinned folders are saved in bookmarks.",
       steps: [
         "Install Hilal 0.4.0-alpha.4 or later on the computer with your Arc profile.",
-        "In Hilal, open Settings → General → Import Browser Data → Import Data. Select Arc and the profile you want, if prompted.",
+        "In Hilal, open Settings, search for Import Browser Data, and choose Import Data. Select Arc and the profile you want, if prompted.",
         "Select Bookmarks to bring over your Spaces, pinned tabs and Favorites. Select history or saved passwords too if the wizard offers them and you want to move them.",
         "Check your workspaces, pinned tabs and the Arc folder in your bookmarks before removing your old profile.",
       ],
@@ -94,7 +94,7 @@ export const en = {
         "Open the Bookmark Manager’s three-dot menu and choose Export bookmarks.",
       ],
     },
-    htmlStep: "In Hilal, open Settings → General → Import Browser Data → Import Data. Choose Bookmarks from HTML file and open the exported file.",
+    htmlStep: "In Hilal, open Settings, search for Import Browser Data, and choose Import Data. Choose Bookmarks from HTML file and open the exported file.",
     htmlScope: "The HTML file carries bookmarks and folders. Recreate workspaces and pin the tabs you want in Hilal.",
     feedbackTitle: "How did the switch go?",
     feedbackBody: "Hilal is in alpha. If an import fails, share your operating system, Hilal version, source browser and which items were missing. Keep profile files and private links out of the report.",

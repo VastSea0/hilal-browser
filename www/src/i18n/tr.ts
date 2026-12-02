@@ -75,7 +75,7 @@ export const tr: Messages = {
       intro: "macOS (Apple Silicon) ve Windows’ta Hilal yerel Arc profilinizi okuyabilir. Arc alanları çalışma alanına dönüşür, sabitlenmiş sekmeler ve favoriler sabitlenir, sabitlenmiş klasörler yer imlerine kaydedilir.",
       steps: [
         "Arc profilinizin bulunduğu bilgisayara Hilal 0.4.0-alpha.4 veya daha yeni bir sürümü kurun.",
-        "Hilal’de Ayarlar → Genel → Tarayıcı verilerini içe aktar → Verileri içe aktar yolunu izleyin. Arc’ı ve istenirse taşımak istediğiniz profili seçin.",
+        "Hilal’de Ayarlar’ı açın, içe aktar diye arayın ve tarayıcı verilerini içe aktarma seçeneğini açın. Arc’ı ve istenirse taşımak istediğiniz profili seçin.",
         "Alanları, sabitlenmiş sekmeleri ve favorileri taşımak için Yer imleri’ni seçin. Sihirbaz geçmişi veya kayıtlı parolaları listeliyorsa dilediğiniz verileri de seçebilirsiniz.",
         "Eski profilinizi kaldırmadan önce çalışma alanlarınızı, sabitlenmiş sekmelerinizi ve yer imlerindeki Arc klasörünü kontrol edin.",
       ],
@@ -96,7 +96,7 @@ export const tr: Messages = {
         "Yer İmi Yöneticisi’ndeki üç nokta menüsünden Yer imlerini dışa aktar’ı seçin.",
       ],
     },
-    htmlStep: "Hilal’de Ayarlar → Genel → Tarayıcı verilerini içe aktar → Verileri içe aktar yolunu izleyin. HTML dosyasından yer imleri seçeneğini seçip dışa aktardığınız dosyayı açın.",
+    htmlStep: "Hilal’de Ayarlar’ı açın, içe aktar diye arayın ve tarayıcı verilerini içe aktarma seçeneğini açın. HTML dosyasından yer imleri seçeneğini seçip dışa aktardığınız dosyayı açın.",
     htmlScope: "HTML dosyası yer imlerini ve klasörleri taşır. Çalışma alanlarınızı Hilal’de yeniden kurabilir, dilediğiniz sekmeleri sabitleyebilirsiniz.",
     feedbackTitle: "Geçiş nasıl gitti?",
     feedbackBody: "Hilal alfa aşamasında. İçe aktarmada sorun yaşarsanız işletim sisteminizi, Hilal sürümünü, hangi tarayıcıdan geçtiğinizi ve eksik kalan öğeleri yazın. Profil dosyalarınızı ve özel bağlantılarınızı rapora eklemeyin.",
