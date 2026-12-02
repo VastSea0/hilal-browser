@@ -1162,8 +1162,11 @@ def main():
               fieldBack: document.getElementById('hilal-url-container')?.parentNode?.id == 'hilal-topbar',
             });
             BrowserCommands.openTab({});
-            // Browser actions are found by name and chosen first.
-            input.value = 'new priv';
+            // Browser actions are found by name and chosen first. The query
+            // is the start of each word of the action's name in the browser's
+            // own language ("new priv" in English).
+            const actionName = (await HilalToolbarLayout.labels())['private-window'] || 'New private window';
+            input.value = actionName.split(/\s+/).map(word => word.slice(0, 4)).join(' ');
             input.dispatchEvent(new Event('input'));
             // Results settle after the live search suggestions come back.
             for (let i = 0; i < 40 && gHilalShell._suggestions[0]?.type != 'action'; i++) {
