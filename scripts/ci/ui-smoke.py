@@ -2235,20 +2235,59 @@ def main():
 
         server.shutdown()
 
-        # Hilal's settings page, top to bottom, for review.
+        # Hilal's settings: four pages of its own, each opening on its header
+        # with only its groups, and groups placed on Firefox's own pages.
         m.script("openPreferences()")
         settings = wait_for(m, """
           const doc = gBrowser.selectedBrowser.contentDocument;
-          const group = doc?.getElementById('hilalWorkspacesGroup');
+          const group = doc?.getElementById('hilalThemeColorsGroup');
           return doc?.readyState == 'complete' && group && !group.hidden && group.getBoundingClientRect().height > 0;
         """, 15)
         check("Hilal settings page opens", settings)
         if settings:
             time.sleep(1)
-            for i, group in enumerate(("hilalWorkspacesGroup", "hilalThemeColorsGroup", "hilalBangsGroup", "hilalAboutGroup")):
-                m.script("gBrowser.selectedBrowser.contentDocument.getElementById(arguments[0])?.scrollIntoView({block: 'start'})", [group])
+            pages = {
+              "paneHilal": ("hilalLookHeader", ["hilalThemeColorsGroup", "hilalAutoColorsGroup"]),
+              "paneHilalTabs": ("hilalTabsHeader", ["hilalSidebarGroup", "hilalCompactGroup"]),
+              "paneHilalWorkspaces": ("hilalWorkspacesHeader", ["hilalWorkspacesGroup"]),
+              "paneHilalShortcuts": ("hilalShortcutsHeader", ["hilalShortcutsGroup"]),
+            }
+            seen = {}
+            for i, (pane, (header, groups)) in enumerate(pages.items()):
+                m.script("gBrowser.selectedBrowser.contentWindow.gotoPref(arguments[0])", [pane])
+                wait_for(m, "return gBrowser.selectedBrowser.contentDocument.getElementById(arguments[0])?.getBoundingClientRect().height > 0".replace("arguments[0]", repr(header)), 10)
                 time.sleep(0.5)
+                seen[pane] = m.script("""
+                  const doc = gBrowser.selectedBrowser.contentDocument;
+                  const shown = id => doc.getElementById(id)?.getBoundingClientRect().height > 0;
+                  const all = [...doc.querySelectorAll('#mainPrefPane > [id^="hilal"]')].filter(e => e.getBoundingClientRect().height > 0).map(e => e.id);
+                  return { header: shown(arguments[0]), shown: all, nav: doc.querySelector('moz-page-nav')?.currentView };
+                """, [header])
                 m.screenshot(out / f"10-settings-{i}.png")
+            report["settings_pages"] = seen
+            check("Hilal's settings pages each show their header, their own groups and their nav button",
+                  all(seen[p]["header"] and sorted(seen[p]["shown"]) == sorted([pages[p][0]] + pages[p][1]) and seen[p]["nav"] == p
+                      for p in pages), seen)
+            # The protection level sits under Privacy's header, bangs at the
+            # end of Search.
+            m.script("gBrowser.selectedBrowser.contentWindow.gotoPref('panePrivacy')")
+            hosted_js = """
+              const doc = gBrowser.selectedBrowser.contentDocument;
+              const group = doc.getElementById('hilalPrivacyGroup');
+              const header = doc.querySelector('setting-pane[data-category="panePrivacy"] > section > moz-page-header');
+              return !!group && !!header && group.previousElementSibling == header && group.getBoundingClientRect().height > 0;
+            """
+            privacy_placed = wait_for(m, hosted_js, 10)
+            m.screenshot(out / "10-settings-privacy.png")
+            check("the protection level shows under the Privacy page's header", privacy_placed)
+            m.script("gBrowser.selectedBrowser.contentWindow.gotoPref('paneSearch')")
+            bangs_placed = wait_for(m, """
+              const doc = gBrowser.selectedBrowser.contentDocument;
+              const group = doc.getElementById('hilalBangsGroup');
+              const section = doc.querySelector('setting-pane[data-category="paneSearch"] > section');
+              return !!group && !!section && section.lastElementChild == group && group.getBoundingClientRect().height > 0;
+            """, 10)
+            check("bangs show at the end of the Search page", bangs_placed)
             # A custom bang without {query} is refused with a message under
             # the form, not a modal alert.
             m.script("""
@@ -2278,26 +2317,22 @@ def main():
                 bang_ok = bang_ok and "(default)" not in bang_form["types"]
             check("bang form explains a missing {query} in place and lists translated bang types", bang_ok, bang_form)
             m.script("gBrowser.selectedBrowser.contentDocument.getElementById('hilalBangsCancel').click()")
-            # Every pane opens on its own hero; Hilal's must not stay on
-            # top of the next pane.
-            m.script("""
-              const win = gBrowser.selectedBrowser.contentWindow;
-              win.scrollTo(0, 0);
-              win.gotoPref('panePrivacy');
-            """)
-            hero_js = """
+            # The shortcuts list is laid out and translated: keycaps, and
+            # names from Fluent rather than empty or raw text.
+            m.script("gBrowser.selectedBrowser.contentWindow.gotoPref('paneHilalShortcuts')")
+            wait_for(m, "return gBrowser.selectedBrowser.contentDocument.querySelectorAll('.shortcut-keycap').length > 0", 10)
+            time.sleep(0.5)
+            shortcuts = m.script("""
               const doc = gBrowser.selectedBrowser.contentDocument;
-              const shown = el => !!el && el.getBoundingClientRect().height > 0;
-              const header = doc.querySelector('setting-pane[data-category="panePrivacy"] moz-page-header');
-              if (!shown(header)) return null;
-              const radius = parseFloat(doc.defaultView.getComputedStyle(header).borderTopLeftRadius);
-              return {hilal: shown(doc.getElementById('hilalCategory')), radius};
-            """
-            wait_for(m, hero_js, 10)
-            heroes = m.script(hero_js)
-            m.screenshot(out / "10-settings-privacy.png")
-            check("each Settings pane shows only its own hero", bool(heroes) and not heroes["hilal"] and heroes["radius"] >= 24,
-                  heroes)
+              const rows = [...doc.querySelectorAll('.shortcut-row')];
+              return {
+                rows: rows.length,
+                named: rows.filter(r => r.querySelector('.shortcut-label')?.textContent.trim() && r.querySelector('.shortcut-desc')?.textContent.trim()).length,
+                flex: rows[0] && getComputedStyle(rows[0]).display,
+              };
+            """)
+            check("the keyboard shortcuts list is laid out and every shortcut is named",
+                  shortcuts.get("rows", 0) >= 15 and shortcuts.get("named") == shortcuts.get("rows") and shortcuts.get("flex") == "flex", shortcuts)
         m.script("gBrowser.removeTab(gBrowser.selectedTab, {animate: false})")
 
         # Errors from the first run; the restarted process has its own console.
