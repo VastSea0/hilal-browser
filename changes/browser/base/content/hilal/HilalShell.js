@@ -2583,42 +2583,69 @@
 
       const menu = document.createElement("div");
       menu.id = "hilal-boosts-menu";
-      menu.className =
-        "beer menu vertical round medium-elevate active surface-container-high";
+      menu.setAttribute("role", "dialog");
 
-      const title = document.createElement("label");
-      title.className = "bold uppercase small-text opacity padding";
+      // The site the boosts are for, under a bolt on a cookie.
+      const header = document.createElement("div");
+      header.className = "hbm-header";
+      const badge = document.createElement("span");
+      badge.className = "hbm-badge";
+      badge.innerHTML = '<i aria-hidden="true">bolt</i>';
+      const heading = document.createElement("div");
+      heading.className = "hbm-heading";
+      const title = document.createElement("span");
+      title.className = "hbm-title";
       title.setAttribute("data-l10n-id", "hilal-site-data-boosts");
-      menu.appendChild(title);
+      title.textContent = "Boosts";
+      const site = document.createElement("span");
+      site.className = "hbm-site";
+      site.textContent = domain.replace(/^www\./, "");
+      heading.append(title, site);
+      header.append(badge, heading);
+      menu.appendChild(header);
 
+      // Each boost a segment: its color, its name, a switch and an editor.
+      const list = document.createElement("div");
+      list.className = "hbm-list";
       const activeId = manager.getActiveBoostId(domain);
       for (const boost of boosts) {
+        const data = boost.boostEntry.boostData;
+        const on = boost.id == activeId;
         const row = document.createElement("div");
         row.className = "hilal-boosts-menu-row";
+        row.toggleAttribute("active", on);
         const toggle = document.createElement("button");
-        toggle.className = "row wave round tiny-space transparent";
-        toggle.toggleAttribute("aria-pressed", boost.id == activeId);
-        const icon = document.createElement("i");
-        icon.setAttribute("aria-hidden", "true");
-        icon.textContent = boost.id == activeId ? "toggle_on" : "toggle_off";
+        toggle.className = "hbm-toggle";
+        toggle.setAttribute("role", "switch");
+        toggle.setAttribute("aria-checked", on);
+        toggle.toggleAttribute("aria-pressed", on);
+        const dot = document.createElement("span");
+        dot.className = "hbm-dot";
+        if (data.enableColorBoost) {
+          dot.style.setProperty("--hbm-dot", `hsl(${Math.round(data.dotAngleDeg || 0)}deg 75% 58%)`);
+        }
         const name = document.createElement("span");
-        name.className = "max";
-        name.textContent = boost.boostEntry.boostData.boostName || domain;
-        toggle.append(icon, name);
-        if (boost.boostEntry.boostData.nightOnly) {
+        name.className = "hbm-name";
+        name.textContent = data.boostName || domain;
+        toggle.append(dot, name);
+        if (data.nightOnly) {
           const night = document.createElement("i");
           night.className = "hilal-boosts-night-badge";
           night.setAttribute("data-l10n-id", "hilal-boosts-night-only-badge");
           night.textContent = "dark_mode";
           toggle.append(night);
         }
+        const knob = document.createElement("span");
+        knob.className = "hbm-switch";
+        knob.setAttribute("aria-hidden", "true");
+        toggle.append(knob);
         toggle.addEventListener("click", () => {
           manager.toggleBoostActiveForDomain(domain, boost.id);
           menu.remove();
           this.updateBoostButton();
         });
         const edit = document.createElement("button");
-        edit.className = "circle transparent small";
+        edit.className = "hbm-edit";
         edit.setAttribute("data-l10n-id", "hilal-boosts-edit");
         edit.innerHTML = '<i aria-hidden="true">edit</i>';
         edit.addEventListener("click", () => {
@@ -2626,12 +2653,13 @@
           openEditor(manager.loadBoostFromStore(domain, boost.id));
         });
         row.append(toggle, edit);
-        menu.appendChild(row);
+        list.appendChild(row);
       }
+      menu.appendChild(list);
 
       const create = document.createElement("button");
-      create.className = "row wave round tiny-space transparent";
-      create.innerHTML = '<i aria-hidden="true">add</i><span class="max" data-l10n-id="hilal-boosts-new"></span>';
+      create.className = "hbm-create";
+      create.innerHTML = '<i aria-hidden="true">add</i><span data-l10n-id="hilal-boosts-new">New Boost</span>';
       create.addEventListener("click", () => {
         menu.remove();
         openEditor(manager.createNewBoost(domain));
