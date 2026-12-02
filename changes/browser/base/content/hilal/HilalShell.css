@@ -2688,14 +2688,14 @@
    chevron. The rail runs through the gaps between rows, so it is one line. */
 #hilal-sidebar .hilal-tab-pill.in-group {
   overflow: visible !important;
-  padding-inline-start: 26px !important;
+  padding-inline-start: 34px !important;
 }
 
 #hilal-sidebar .hilal-tab-pill.in-group::before {
   content: "";
   position: absolute;
   inset-block: -1px;
-  inset-inline-start: 13px;
+  inset-inline-start: 20px;
   width: 2px;
   background: var(--hilal-group-color);
   pointer-events: none;

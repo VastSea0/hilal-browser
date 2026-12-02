@@ -672,3 +672,17 @@
   font-size: 17px;
   line-height: 1;
 }
+
+/* A group along the top is a folder chip */
+#hilal-header-shell .hilal-htab-group .hilal-tab-group-icon {
+  font-size: 17px !important;
+  color: var(--hilal-group-color);
+  font-variation-settings: "FILL" 1;
+}
+
+#hilal-header-shell .hilal-htab-group {
+  gap: 6px !important;
+  padding-inline: 10px 4px !important;
+  border-radius: var(--hilal-pill) !important;
+}
+

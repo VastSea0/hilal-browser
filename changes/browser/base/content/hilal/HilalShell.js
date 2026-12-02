@@ -1125,7 +1125,20 @@
       newTabBtn.title = "New Tab";
       newTabBtn.innerHTML = '<i aria-hidden="true">add</i>';
       newTabBtn.addEventListener("click", () => this.openNewTab());
-      tabsHeader.appendChild(newTabBtn);
+
+      const newGroupBtn = document.createElement("button");
+      newGroupBtn.className = "circle transparent small hilal-btn";
+      newGroupBtn.id = "hilal-newgroup-btn";
+      newGroupBtn.innerHTML = '<i aria-hidden="true">create_new_folder</i>';
+      const groupLabel = window.gBrowser?.tabLocalization?.formatValueSync("tab-group-editor-title-create") || "Create tab group";
+      newGroupBtn.title = groupLabel;
+      newGroupBtn.setAttribute("aria-label", groupLabel);
+      newGroupBtn.addEventListener("click", () => this.newTabGroup());
+
+      const headerActions = document.createElement("div");
+      headerActions.className = "hilal-tabs-header-actions";
+      headerActions.append(newGroupBtn, newTabBtn);
+      tabsHeader.appendChild(headerActions);
 
       sidebar.appendChild(tabsHeader);
 
@@ -4326,8 +4339,9 @@
       header.setAttribute("role", "button");
       header.tabIndex = 0;
 
+      // A folder, like Arc's: closed or open with the group, in its color.
       const chevron = document.createElement("i");
-      chevron.className = "tiny hilal-tab-group-chevron";
+      chevron.className = "tiny hilal-tab-group-chevron hilal-tab-group-icon";
       chevron.setAttribute("aria-hidden", "true");
       const label = document.createElement("span");
       label.className = "hilal-tab-group-label";
@@ -4390,7 +4404,7 @@
       header.toggleAttribute("collapsed", group.collapsed);
       header.setAttribute("aria-expanded", !group.collapsed);
       header.querySelector(".hilal-tab-group-chevron").textContent =
-        group.collapsed ? "chevron_right" : "expand_more";
+        group.collapsed ? "folder" : "folder_open";
       header.querySelector(".hilal-tab-group-count").textContent =
         group.collapsed ? String(group.tabs.length) : "";
     },
@@ -4421,7 +4435,7 @@
 
     // The editor anchors to the group's label in the native tab strip,
     // which the shell hides, so open it against the shell's header.
-    openGroupEditor(group, anchor) {
+    openGroupEditor(group, anchor, { create = false } = {}) {
       const menu = window.gBrowser?.tabGroupMenu;
       const panel = menu?.querySelector("panel");
       if (!panel) {
@@ -4431,10 +4445,38 @@
       panel.openPopup = (_anchor, options) =>
         openPopup.call(panel, anchor, options);
       try {
-        menu.openEditModal(group);
+        if (create) {
+          menu.openCreateModal(group);
+        } else {
+          menu.openEditModal(group);
+        }
       } finally {
         delete panel.openPopup;
       }
+    },
+
+    // Arc's "New folder": a tab group holding a fresh tab, named right away
+    // in Firefox's group editor next to its folder.
+    newTabGroup() {
+      const gBrowser = window.gBrowser;
+      const tab = gBrowser.addTrustedTab("about:newtab", { inBackground: false });
+      const manager = window.gHilalWorkspaces;
+      if (manager?._activeId) {
+        manager._setTabWorkspace(tab, manager._activeId);
+      }
+      gBrowser.selectedTab = tab;
+      const group = gBrowser.addTabGroup([tab], {
+        insertBefore: tab,
+        isUserTriggered: true,
+        telemetryUserCreateSource: "unknown",
+      });
+      this.renderTabs();
+      const header = [...document.querySelectorAll("#hilal-tab-list .hilal-tab-group-header, #hilal-horizontal-tab-list .hilal-tab-group-header")]
+        .find(el => el._group == group && el.checkVisibility());
+      if (header) {
+        this.openGroupEditor(group, header, { create: true });
+      }
+      return group;
     },
 
     renderVerticalTabs(items) {

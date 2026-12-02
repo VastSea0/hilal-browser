@@ -562,7 +562,9 @@ const resolve = arguments[arguments.length - 1];
     // Grouped rows hang off the group's rail, so their favicons sit further in.
     indented: rows.find(el => el._tab == a)?.querySelector(".hilal-tab-icon").getBoundingClientRect().left
       > rows.find(el => el._tab == outside)?.querySelector(".hilal-tab-icon").getBoundingClientRect().left,
-    colored: !!header && getComputedStyle(header).color != getComputedStyle(list).color,
+    // A folder in the group's color, open while the group is.
+    colored: !!header && getComputedStyle(header.querySelector(".hilal-tab-group-icon")).color != getComputedStyle(list).color,
+    folder: header?.querySelector(".hilal-tab-group-icon")?.textContent,
   };
 })().then(resolve, e => resolve({ error: String(e), stack: e.stack }));
 """
@@ -1406,10 +1408,10 @@ def main():
         m.screenshot(out / "02-tab-groups.png")
         groups.update(m.script(TAB_GROUPS_JS, asynchronous=True) or {})
         report["tab_groups"] = groups
-        check("a tab group shows a colored header with its name above its tabs",
+        check("a tab group shows as a folder in its color, open, with its name above its tabs",
               groups.get("header") and groups.get("label") == "Smoke group"
               and groups.get("order") == [True, True] and groups.get("inGroup") == 2 and groups.get("indented")
-              and groups.get("colored"), groups)
+              and groups.get("colored") and groups.get("folder") == "folder_open", groups)
         check("clicking a group header collapses and expands the group",
               groups.get("collapsed") and groups.get("expanded"), groups)
         check("the group header opens Firefox's group editor next to it", groups.get("editor"), groups)
