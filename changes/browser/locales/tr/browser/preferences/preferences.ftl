@@ -185,3 +185,4 @@ hilal-newtab-mode-title = Yeni sekme
 hilal-newtab-mode-desc = Yeni sekme, yeni sekme sayfasını ya da bulunduğunuz sayfanın üstünde bir arama çubuğunu açar
 hilal-newtab-mode-page = Sayfa
 hilal-newtab-mode-commandbar = Arama çubuğu
+hilal-settings-hero-sub = Renklerin, düzenin, çalışma alanların. Hilal'i kendine göre yap.

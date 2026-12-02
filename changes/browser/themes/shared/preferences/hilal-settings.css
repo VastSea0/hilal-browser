@@ -527,3 +527,241 @@ groupbox.settings-group-card html|button:not(.m3-swatch-circle) {
 .hilal-footer-choice:last-child {
   border-end-end-radius: 18px;
 }
+
+/* ===========================================================================
+ * The page's personality: a glow in the workspace's color at the top, every
+ * pane opening on a hero with its own turning M3 Expressive shape, a bold
+ * navigation, bright segments on tinted cards, and cards that rise into
+ * place on a spring. Everything follows the window's accent (--primary and
+ * --hilal-hue, copied in by preferences.js).
+ * ======================================================================== */
+
+html|body,
+#search-container {
+  background:
+    radial-gradient(900px 380px at 80% -120px, color-mix(in oklab, var(--primary) 20%, transparent), transparent 70%),
+    radial-gradient(700px 320px at 5% -80px, color-mix(in oklab, var(--primary) 10%, transparent), transparent 70%),
+    var(--surface) !important;
+  /* Fixed to the viewport, the sticky search bar's copy lines up with the
+     body's, so the glow runs behind it without a seam. */
+  background-attachment: fixed !important;
+}
+
+/* Navigation: a bold "Settings", tall pill buttons, the chosen one tonal
+   with its icon in the accent. */
+html|moz-page-nav {
+  --font-size-xlarge: 26px;
+  --font-size-xxlarge: 28px;
+  --font-weight-heading: 750;
+  --page-nav-heading-logo-size: 30px;
+}
+
+html|moz-page-nav-button {
+  --page-nav-button-padding: 11px 16px;
+  --page-nav-button-border-radius: 9999px;
+  --page-nav-button-background-color-selected: color-mix(in oklab, var(--primary) 18%, var(--surface));
+  --page-nav-button-indicator-color: var(--on-surface);
+}
+
+/* Search: a bright pill that lifts when used */
+#searchInput {
+  --input-text-background-color: light-dark(var(--surface-container-lowest), var(--surface-container-high));
+  border-radius: 28px;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--on-surface) 10%, transparent);
+  transition: box-shadow 250ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+#searchInput:focus-within {
+  --input-text-background-color: light-dark(var(--surface-container-lowest), var(--surface-container-highest));
+  box-shadow: 0 10px 28px -10px color-mix(in srgb, var(--primary) 55%, transparent);
+}
+
+/* Each pane opens on a hero: its title large and bold on a soft gradient
+   of the accent, with an expressive shape turning at the side. */
+html|moz-page-header,
+#hilalCategory {
+  --font-size-heading-xlarge: 34px;
+  --font-size-heading-large: 30px;
+  --font-weight-heading: 750;
+  --icon-size: 26px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-block: 0 22px !important;
+  padding: 28px !important;
+  border-radius: 32px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--primary) 22%, var(--surface)) 0%,
+    color-mix(in oklab, var(--primary) 7%, var(--surface)) 100%
+  );
+  animation: hs-hero-in 560ms cubic-bezier(0.38, 1.21, 0.22, 1) both;
+}
+
+#hilalCategory:not([hidden]) {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 6px;
+}
+
+#hilalCategory > html|h1 {
+  margin: 0 !important;
+  font-size: 34px !important;
+  font-weight: 750 !important;
+  letter-spacing: -0.02em !important;
+}
+
+#hilalCategory > .hilal-hero-sub {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--on-surface-variant);
+  font-size: 15px;
+}
+
+html|moz-page-header::after,
+#hilalCategory::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  inset-inline-end: -36px;
+  width: 190px;
+  height: 190px;
+  margin-top: -95px;
+  background: color-mix(in oklab, var(--primary) 26%, transparent);
+  mask-image: var(--hs-shape, url("chrome://browser/content/hilal/shapes/cookie12.svg"));
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  animation: hs-shape-turn 48s linear infinite;
+}
+
+#hilalCategory {
+  --hs-shape: url("chrome://browser/content/hilal/shapes/sunny.svg");
+}
+
+[data-category="paneSync"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/clover4.svg"); }
+[data-category="paneHome"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/flower.svg"); }
+[data-category="paneSearch"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/soft-burst.svg"); }
+[data-category="panePrivacy"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/gem.svg"); }
+[data-category="paneAppearance"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/cookie9.svg"); }
+[data-category="paneDownloads"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/pentagon.svg"); }
+[data-category="paneTabsBrowsing"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/clover8.svg"); }
+[data-category="paneAbout"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/very-sunny.svg"); }
+
+@keyframes hs-hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+}
+
+@keyframes hs-shape-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Cards: tinted containers with bright segments, rising into place one
+   after another when a pane opens. */
+:root,
+html|moz-card,
+html|moz-box-group,
+html|moz-box-item,
+html|moz-box-link,
+html|moz-box-button {
+  --card-background-color: light-dark(
+    color-mix(in oklab, var(--primary) 5%, var(--surface-container-low)),
+    var(--surface-container-low)
+  );
+  --card-border-radius: 32px;
+  --box-border-radius: 20px;
+  --box-border-radius-inner: 4px;
+}
+
+html|moz-box-item,
+html|moz-box-link,
+html|moz-box-button,
+.settings-row {
+  background-color: light-dark(var(--surface-container-lowest), var(--surface-container-high)) !important;
+}
+
+.settings-row {
+  border-radius: 4px !important;
+}
+
+#mainPrefPane > groupbox:not([hidden]),
+groupbox.settings-group-card:not([hidden]) {
+  border-radius: 32px !important;
+  background-color: light-dark(
+    color-mix(in oklab, var(--primary) 5%, var(--surface-container-low)),
+    var(--surface-container-low)
+  ) !important;
+}
+
+setting-group,
+html|moz-card,
+groupbox.settings-group-card:not([hidden]) {
+  animation: hs-card-in 520ms cubic-bezier(0.38, 1.21, 0.22, 1) both;
+}
+
+:is(setting-group, html|moz-card, groupbox.settings-group-card):nth-of-type(2) { animation-delay: 50ms; }
+:is(setting-group, html|moz-card, groupbox.settings-group-card):nth-of-type(3) { animation-delay: 100ms; }
+:is(setting-group, html|moz-card, groupbox.settings-group-card):nth-of-type(4) { animation-delay: 150ms; }
+:is(setting-group, html|moz-card, groupbox.settings-group-card):nth-of-type(n + 5) { animation-delay: 200ms; }
+
+@keyframes hs-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+/* Hilal's groups: the icon sits on a shape, a different one per group */
+.settings-group-header {
+  position: relative;
+}
+
+.settings-group-header::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
+  background: var(--primary-container);
+  mask-image: url("chrome://browser/content/hilal/shapes/cookie9.svg");
+  mask-size: 100% 100%;
+  transition: transform 500ms cubic-bezier(0.38, 1.21, 0.22, 1);
+}
+
+groupbox:hover > .settings-group-header::before {
+  transform: rotate(30deg);
+}
+
+groupbox:nth-of-type(3n + 1) > .settings-group-header::before { mask-image: url("chrome://browser/content/hilal/shapes/clover4.svg"); }
+groupbox:nth-of-type(3n + 2) > .settings-group-header::before { mask-image: url("chrome://browser/content/hilal/shapes/soft-burst.svg"); }
+
+.settings-group-header svg {
+  position: relative;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+.settings-group-header html|h2 {
+  font-size: 20px !important;
+  font-weight: 650 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html|moz-page-header,
+  #hilalCategory,
+  html|moz-page-header::after,
+  #hilalCategory::after,
+  setting-group,
+  html|moz-card,
+  groupbox.settings-group-card:not([hidden]) {
+    animation: none !important;
+  }
+}
