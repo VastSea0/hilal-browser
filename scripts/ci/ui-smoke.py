@@ -1169,13 +1169,26 @@ def main():
             }
             await new Promise(r => setTimeout(r, 800));
             const rows = gHilalShell._suggestions.filter(s => (s.url || s.sub) == url).map(s => s.type);
+            // A pointer resting over the results does not pick a row; one
+            // that moves does.
+            const row = document.querySelectorAll('#hilal-search-dropdown .hilal-search-item')[1];
+            const move = (x, y) => row?.dispatchEvent(new MouseEvent('mousemove', { screenX: x, screenY: y, bubbles: true }));
+            const before = gHilalShell._selectedSuggestionIndex;
+            move(400, 300);
+            move(400, 300);
+            const resting = gHilalShell._selectedSuggestionIndex;
+            move(420, 310);
+            const moved = gHilalShell._selectedSuggestionIndex;
             input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
             gBrowser.removeTab(tab);
             await PlacesUtils.history.remove(url);
-            return rows;
-          })().then(resolve, e => resolve(String(e)));
-        """, asynchronous=True)
-        check("a page open in a tab is offered once in the search bar", dupes == ["tab"], dupes)
+            return { rows, hover: { row: !!row, before, resting, moved } };
+          })().then(resolve, e => resolve({ error: String(e) }));
+        """, asynchronous=True) or {}
+        check("a page open in a tab is offered once in the search bar", dupes.get("rows") == ["tab"], dupes)
+        hover = dupes.get("hover") or {}
+        check("a resting pointer leaves the chosen result alone; moving it picks the row under it",
+              hover.get("row") and hover.get("resting") == hover.get("before") and hover.get("moved") == 1, dupes)
 
         # The new tab page, for those who keep it.
         m.script("Services.prefs.setStringPref('hilal.newtab.mode', 'page')")
