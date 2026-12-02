@@ -77,12 +77,12 @@
   margin: 0 !important;
   padding: 0 !important;
   border: none !important;
-  border-radius: 10px !important;
+  border-radius: var(--hilal-pill) !important;
   background: transparent !important;
   color: var(--hilal-on-frame-variant) !important;
   transition:
     background-color 150ms linear,
-    transform 200ms var(--md-sys-motion-easing-emphasized) !important;
+    border-radius 350ms var(--md-sys-motion-spring-spatial, cubic-bezier(0.38, 1.21, 0.22, 1)) !important;
 }
 
 #hilal-sidebar button.hilal-btn[hidden] {
@@ -102,14 +102,13 @@
 
 #hilal-sidebar button.hilal-btn:active {
   background: var(--hilal-frame-press) !important;
-  transform: scale(0.94);
+  border-radius: 10px !important;
 }
 
 /* A footer button whose panel is open */
 #hilal-sidebar button.hilal-btn[checked] {
-  background: var(--hilal-raised) !important;
-  box-shadow: var(--hilal-raised-shadow) !important;
-  color: var(--hilal-on-frame) !important;
+  background: var(--hilal-tonal) !important;
+  color: var(--hilal-on-tonal) !important;
 }
 
 #hilal-sidebar #hilal-sidebar-footer {
@@ -131,7 +130,8 @@
   padding: 0 !important;
 }
 
-/* Rows sit on the frame; the selected tab is lifted off it like the page. */
+/* Rows are pills on the frame; the selected tab is a tonal pill in the
+   workspace's color, and a pressed row squares off (M3 Expressive). */
 #hilal-sidebar .hilal-tab-pill {
   display: flex !important;
   align-items: center !important;
@@ -139,15 +139,16 @@
   height: 36px !important;
   min-height: 36px !important;
   margin: 0 !important;
-  padding: 0 3px 0 10px !important;
+  padding: 0 3px 0 12px !important;
   border: none !important;
-  border-radius: 10px !important;
+  border-radius: var(--hilal-pill) !important;
   background: transparent !important;
   color: var(--hilal-on-frame) !important;
   box-shadow: none !important;
   transition:
-    background-color 120ms linear,
-    box-shadow 200ms var(--md-sys-motion-easing-emphasized),
+    background-color 150ms linear,
+    color 150ms linear,
+    border-radius 350ms var(--md-sys-motion-spring-spatial, cubic-bezier(0.38, 1.21, 0.22, 1)),
     transform 200ms var(--md-sys-motion-easing-emphasized) !important;
 }
 
@@ -156,12 +157,12 @@
 }
 
 #hilal-sidebar .hilal-tab-pill.active {
-  background: var(--hilal-raised) !important;
-  box-shadow: var(--hilal-raised-shadow) !important;
+  background: var(--hilal-tonal) !important;
+  color: var(--hilal-on-tonal) !important;
 }
 
 #hilal-sidebar .hilal-tab-pill:active:not(.dragging) {
-  transform: scale(0.985);
+  border-radius: 12px !important;
 }
 
 #hilal-sidebar .hilal-tab-pill.multiselected {
@@ -212,7 +213,7 @@
   margin: 0 !important;
   padding: 0 !important;
   border: none !important;
-  border-radius: 8px !important;
+  border-radius: 14px !important;
   background: transparent !important;
   color: var(--hilal-on-frame-variant) !important;
 }
@@ -253,14 +254,13 @@
 }
 
 #hilal-sidebar .hilal-tab-pill.split-tab.split-active {
-  background: var(--hilal-raised) !important;
-  box-shadow: var(--hilal-raised-shadow) !important;
+  background: var(--hilal-tonal) !important;
+  color: var(--hilal-on-tonal) !important;
 }
 
-/* The other page of the selected split: part of the same card, not lifted */
+/* The other page of the selected split: the same pill, lighter */
 #hilal-sidebar .hilal-tab-pill.split-tab.split-active.split-partner {
-  background: color-mix(in srgb, var(--hilal-raised) 55%, transparent) !important;
-  box-shadow: none !important;
+  background: color-mix(in srgb, var(--hilal-tonal) 50%, transparent) !important;
 }
 
 #hilal-sidebar .hilal-tab-pill.split-tab.split-partner {
@@ -269,12 +269,12 @@
 
 #hilal-sidebar .hilal-tab-pill.split-first {
   margin-bottom: 0 !important;
-  border-radius: 10px 10px 4px 4px !important;
+  border-radius: 18px 18px 6px 6px !important;
 }
 
 #hilal-sidebar .hilal-tab-pill.split-last {
   margin-top: 0 !important;
-  border-radius: 4px 4px 10px 10px !important;
+  border-radius: 6px 6px 18px 18px !important;
 }
 
 /* ---------------------------------------------------------------------------
@@ -342,7 +342,7 @@
   min-height: 34px !important;
   max-height: 34px !important;
   border: none !important;
-  border-radius: 10px !important;
+  border-radius: var(--hilal-pill) !important;
   background: transparent !important;
   color: var(--hilal-on-frame-variant) !important;
   font-size: 17px !important;
@@ -410,7 +410,6 @@
   min-height: 32px !important;
   gap: 8px !important;
   padding-inline-start: 10px !important;
-  border-radius: 16px !important;
 }
 
 :root[hilal-sidebar-density="compact"] #hilal-sidebar .hilal-tab-title {
@@ -462,13 +461,15 @@
   grid-column: 1 / -1;
 }
 
+/* Tiles are rounded squares; the selected one morphs into a pill in the
+   workspace's tonal color. */
 #hilal-sidebar .hilal-tab-pill[pinned] {
   justify-content: center !important;
   height: 44px !important;
   min-height: 44px !important;
   margin-block-end: 4px !important;
   padding: 0 !important;
-  border-radius: 12px !important;
+  border-radius: 14px !important;
   background: var(--hilal-field) !important;
 }
 
@@ -477,7 +478,12 @@
 }
 
 #hilal-sidebar .hilal-tab-pill[pinned].active {
-  background: var(--hilal-raised) !important;
+  border-radius: var(--hilal-pill) !important;
+  background: var(--hilal-tonal) !important;
+}
+
+#hilal-sidebar .hilal-tab-pill[pinned]:active:not(.dragging) {
+  border-radius: 10px !important;
 }
 
 #hilal-sidebar .hilal-tab-pill[pinned] :is(.hilal-tab-title, .hilal-tab-pin-badge, .hilal-split-badge, .hilal-tab-close-btn) {
@@ -521,7 +527,6 @@
 :root[hilal-sidebar-density="compact"] #hilal-sidebar .hilal-tab-pill[pinned] {
   height: 36px !important;
   min-height: 36px !important;
-  border-radius: 10px !important;
 }
 
 /* ---------------------------------------------------------------------------
