@@ -1554,6 +1554,71 @@ def main():
               button.get("grouped") and button.get("editor") in ("open", "showing") and button.get("header") and button.get("kept"), made)
         check("Add tab to new group keeps the group and opens its editor",
               menu.get("grouped") and menu.get("editor") in ("open", "showing") and menu.get("kept"), made)
+
+        # Tabs and folders rearrange by dragging: inside a folder, into one
+        # (at its end or on its header), out of one, before a folder, whole
+        # folders, and to the end of the list.
+        moves = m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          (async () => {
+            const sleep = ms => new Promise(x => setTimeout(x, ms));
+            const m = gHilalWorkspaces;
+            const mk = n => { const t = m._createWorkspaceTab(m._activeId, { select: false }); t.setAttribute('hxname', n); return t; };
+            const L1 = mk('L1'), A = mk('A'), B = mk('B'), C = mk('C'), L2 = mk('L2'), D = mk('D'), E = mk('E');
+            await sleep(300);
+            const G = gBrowser.addTabGroup([A, B, C], { label: 'G', insertBefore: A });
+            const H = gBrowser.addTabGroup([D, E], { label: 'H', insertBefore: D });
+            gHilalShell.renderTabs();
+            await sleep(500);
+            const tabs = [L1, A, B, C, L2, D, E];
+            const order = () => tabs.slice().sort((x, y) => x._tPos - y._tPos)
+              .map(t => t.getAttribute('hxname') + (t.group ? '' + (t.group === G ? 'g' : 'h') : '')).join(' ');
+            const list = document.getElementById('hilal-tab-list');
+            const row = item => [...list.children].find(p => p._tab === item || (!p._tab && p._group === item));
+            const fire = (el, type, x, y, dt) => el.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, dataTransfer: dt }));
+            const drag = async (fromItem, toEl, where) => {
+              gHilalShell.renderTabs(); for (const a of document.getAnimations()) { try { a.finish(); } catch (e) {} } await sleep(150);
+              const src = row(fromItem), dst = typeof toEl == 'string' ? list : row(toEl);
+              if (!src || !dst) return 'missing row';
+              const dt = new DataTransfer();
+              fire(src, 'dragstart', 0, 0, dt);
+              const rect = dst === list ? { left: 0, top: 0, width: 0, height: 0 } : dst.getBoundingClientRect();
+              const y = where == 'before' ? rect.top + 2 : where == 'into' ? rect.top + rect.height * 0.7 : rect.top + rect.height - 2;
+              const x = rect.left + 30;
+              fire(dst, 'dragover', x, y, dt);
+              fire(dst, 'drop', x, y, dt);
+              fire(src, 'dragend', 0, 0, dt);
+              await sleep(250);
+              return order();
+            };
+            const out = { start: order() };
+            out['1 C before A (inside folder)'] = await drag(C, A, 'before');
+            out['2 L2 after B, the folder end, joins it'] = await drag(L2, B, 'after');
+            out['3 L1 into folder H via header'] = await drag(L1, H, 'into');
+            out['4 A before folder H (leading edge)'] = await drag(A, H, 'before');
+            out['5 D (in H) before A (loose) leaves H'] = await drag(D, A, 'before');
+            out['6 folder H before C'] = await drag(H, C, 'before');
+            out['7 folder G before L1 (inside H)'] = await drag(G, L1, 'before');
+            out['8 B to list end'] = await drag(B, 'list', 'after');
+            out['9 E onto itself'] = await drag(E, E, 'before');
+            for (const t of tabs) gBrowser.removeTab(t, { animate: false });
+            return out;
+          })().then(resolve, e => resolve({ error: String(e) }));
+        """, asynchronous=True) or {}
+        report["tab_drag"] = moves
+        expected = {
+            "1 C before A (inside folder)": "L1 Cg Ag Bg L2 Dh Eh",
+            "2 L2 after B, the folder end, joins it": "L1 Cg Ag Bg L2g Dh Eh",
+            "3 L1 into folder H via header": "Cg Ag Bg L2g L1h Dh Eh",
+            "4 A before folder H (leading edge)": "Cg Bg L2g A L1h Dh Eh",
+            "5 D (in H) before A (loose) leaves H": "Cg Bg L2g D A L1h Eh",
+            "6 folder H before C": "L1h Eh Cg Bg L2g D A",
+            "7 folder G before L1 (inside H)": "Cg Bg L2g L1h Eh D A",
+            "8 B to list end": "Cg L2g L1h Eh D A B",
+            "9 E onto itself": "Cg L2g L1h Eh D A B",
+        }
+        check("dragging moves tabs within, into and out of folders, and whole folders",
+              all(moves.get(k) == v for k, v in expected.items()), moves)
         toggle = m.script(WORKSPACES_TOGGLE_JS, asynchronous=True) or {}
         report["workspaces_toggle"] = toggle
         check("turning workspaces off hides the bar, lists every tab and ignores workspace shortcuts",
