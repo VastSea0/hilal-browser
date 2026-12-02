@@ -83,6 +83,14 @@ export const en = {
       study: ["Linear algebra notes", "Library catalog"],
       art: ["Color theory", "Sketchbook"],
     },
+    // Each workspace's open folder (holding the tabs above) and a closed one.
+    folders: {
+      personal: ["Moon notes", "Trips"],
+      work: ["Launch", "Hiring"],
+      study: ["Exam week", "Reading list"],
+      art: ["References", "Commissions"],
+    },
+    newFolder: "New folder",
   },
 
   esr: {

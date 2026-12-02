@@ -186,9 +186,58 @@ const PINNED: { letter: string; color: string }[] = [
 
 function NavIcon({ name }: { name: IconName }) {
   return (
-    <span className="grid h-8 w-8 place-items-center rounded-[10px] text-on-frame-variant" aria-hidden="true">
+    <span className="grid h-8 w-8 place-items-center rounded-full text-on-frame-variant" aria-hidden="true">
       <Icon name={name} size={18} />
     </span>
+  );
+}
+
+// A tab row: a pill, tonal when it is the selected tab, as in
+// HilalSidebar.css.
+function TabRow({ title, active }: { title: string; active?: boolean }) {
+  return (
+    <div
+      className={`flex h-9 items-center gap-2.5 rounded-full ps-3 pe-2 text-[13.5px] ${
+        active ? "bg-secondary-container font-medium text-on-secondary-container" : ""
+      }`}
+    >
+      {active ? (
+        <CrescentMark size={16} className="text-primary" />
+      ) : (
+        <Icon name="public" size={16} className="text-on-frame-variant" />
+      )}
+      <span className="flex-1 truncate">{title}</span>
+      {active && <Icon name="close" size={15} className="opacity-70" />}
+    </div>
+  );
+}
+
+// A tab group drawn as a folder: its icon in the group's color, its tabs
+// indented under it along a rail, or a count when it is closed.
+function Folder({ name, color, titles, open }: { name: string; color: string; titles: readonly string[]; open: boolean }) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <div className="flex h-9 items-center gap-2.5 rounded-full ps-2.5 pe-2 text-[13.5px] font-medium">
+        <Icon name={open ? "folder_open-fill" : "folder-fill"} size={19} style={{ color }} />
+        <span className="flex-1 truncate">{name}</span>
+        {!open && (
+          <span
+            className="grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[11px] font-semibold"
+            style={{ background: `color-mix(in oklab, ${color} 22%, transparent)` }}
+          >
+            {titles.length}
+          </span>
+        )}
+      </div>
+      {open && (
+        <div className="relative ms-[19px] flex flex-col gap-0.5 ps-2.5">
+          <span className="absolute inset-y-1 start-0 w-0.5 rounded-full" style={{ background: color }} />
+          {titles.map(title => (
+            <TabRow key={title} title={title} />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -198,6 +247,7 @@ function Sidebar({ active, onSelect }: { active: WorkspaceId; onSelect: (id: Wor
   const { t } = useI18n();
   const { os } = useReleases();
   const titles = t.replica.tabTitles[active];
+  const [openFolder, closedFolder] = t.replica.folders[active];
   return (
     <div className="flex w-[260px] shrink-0 flex-col text-on-frame">
       <div className="flex h-11 items-center" aria-hidden="true">
@@ -210,19 +260,24 @@ function Sidebar({ active, onSelect }: { active: WorkspaceId; onSelect: (id: Wor
         <CaptionButtons os={os} />
       </div>
       <div
-        className="mt-0.5 flex h-[38px] items-center gap-2 rounded-[12px] bg-field px-2.5 text-[13.5px] text-on-frame-faint"
+        className="mt-0.5 flex h-10 items-center gap-2 rounded-full bg-field px-3.5 text-[13.5px] text-on-frame-faint"
         aria-hidden="true"
       >
         <Icon name="info" size={17} className="text-on-frame-variant" />
         <span className="truncate">{t.replica.address}</span>
       </div>
-      <div className="mt-2 flex h-8 items-center justify-between ps-2.5 pe-1 text-[12px] font-semibold text-on-frame-faint" aria-hidden="true">
-        <span>{t.workspaces[active]}</span>
-        <Icon name="add" size={18} className="text-on-frame-variant" />
+      <div className="mt-2 flex h-8 items-center ps-2.5 pe-1 text-[12px] font-semibold text-on-frame-faint" aria-hidden="true">
+        <span className="flex-1">{t.workspaces[active]}</span>
+        <span className="grid h-[30px] w-[30px] place-items-center" title={t.replica.newFolder}>
+          <Icon name="create_new_folder" size={18} className="text-on-frame-variant" />
+        </span>
+        <span className="grid h-[30px] w-[30px] place-items-center">
+          <Icon name="add" size={18} className="text-on-frame-variant" />
+        </span>
       </div>
       <div className="grid grid-cols-4 gap-1.5" aria-hidden="true">
         {PINNED.map(({ letter, color }, i) => (
-          <span key={i} className="grid h-11 place-items-center rounded-[12px] bg-field">
+          <span key={i} className="grid h-11 place-items-center rounded-[14px] bg-field">
             <span
               className="grid h-5 w-5 place-items-center rounded-[5px] text-[10px] font-bold text-white"
               style={{ background: color }}
@@ -233,20 +288,9 @@ function Sidebar({ active, onSelect }: { active: WorkspaceId; onSelect: (id: Wor
         ))}
       </div>
       <div className="mt-2.5 flex flex-col gap-0.5" aria-hidden="true">
-        <div
-          className="flex h-9 items-center gap-2.5 rounded-[10px] bg-raised ps-2.5 pe-2 text-[13.5px] font-medium"
-          style={{ boxShadow: "var(--raised-shadow)" }}
-        >
-          <CrescentMark size={16} className="text-primary" />
-          <span className="flex-1 truncate">{t.replica.newTab}</span>
-          <Icon name="close" size={15} className="text-on-frame-variant" />
-        </div>
-        {titles.map(title => (
-          <div key={title} className="flex h-9 items-center gap-2.5 rounded-[10px] ps-2.5 text-[13.5px]">
-            <Icon name="public" size={16} className="text-on-frame-variant" />
-            <span className="truncate">{title}</span>
-          </div>
-        ))}
+        <TabRow title={t.replica.newTab} active />
+        <Folder name={openFolder} color="#4a8cf7" titles={titles} open />
+        <Folder name={closedFolder} color="#a35ad8" titles={titles.slice(0, 3)} open={false} />
       </div>
       <div className="mt-auto flex justify-center pb-1">
         <WorkspaceChips active={active} onSelect={onSelect} size={32} />

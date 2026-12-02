@@ -85,6 +85,13 @@ export const tr: Messages = {
       study: ["Lineer cebir notları", "Kütüphane kataloğu"],
       art: ["Renk kuramı", "Eskiz defteri"],
     },
+    folders: {
+      personal: ["Ay notları", "Geziler"],
+      work: ["Lansman", "İşe alım"],
+      study: ["Sınav haftası", "Okuma listesi"],
+      art: ["Referanslar", "Siparişler"],
+    },
+    newFolder: "Yeni klasör",
   },
 
   esr: {
