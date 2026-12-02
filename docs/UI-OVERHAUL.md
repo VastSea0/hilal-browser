@@ -121,8 +121,9 @@ checked on the UI smoke screenshots of all three before it is merged.
       sections, no filled card per row.
 - [x] Firefox's own panels (extensions, downloads, site information and
       the rest) on the same surface: plain rows, hairline separators.
-- [ ] Context menus on Windows and Linux, the find bar, the workspace
-      dialog and toasts.
+- [x] The workspace dialog: a strip in the new workspace's own color
+      previews its emoji and name as they are chosen.
+- [ ] Context menus on Windows and Linux, the find bar and toasts.
 
 ### 5. Welcome
 
