@@ -1022,6 +1022,40 @@ def main():
         time.sleep(0.5)
         live = m.script("return [document.documentElement.getAttribute('hilal-sidebar-density'), gHilalShell.tabMode]")
         check("sidebar follows layout and density settings", live == ["compact", "dual"], live)
+
+        # Dragging the sidebar's edge sets its width for every window; a
+        # double click goes back to the default.
+        resized = m.script(r"""
+          gHilalShell.setTabMode('vertical', false);
+          const r = arguments[arguments.length - 1];
+          (async () => {
+            // The sidebar animates to its new width first.
+            await new Promise(res => setTimeout(res, 700));
+            const h = document.getElementById('hilal-sidebar-resizer');
+            const sb = document.getElementById('hilal-sidebar');
+            const before = sb.getBoundingClientRect().width;
+            const b = h.getBoundingClientRect();
+            const x = b.left + 3, y = b.top + 200;
+            h.dispatchEvent(new PointerEvent('pointerdown', { button: 0, clientX: x, clientY: y, pointerId: 1, bubbles: true }));
+            for (let i = 1; i <= 10; i++) {
+              h.dispatchEvent(new PointerEvent('pointermove', { clientX: x + i * 6, clientY: y, pointerId: 1, bubbles: true }));
+              await new Promise(res => setTimeout(res, 20));
+            }
+            h.dispatchEvent(new PointerEvent('pointerup', { clientX: x + 60, clientY: y, pointerId: 1, bubbles: true }));
+            await new Promise(res => setTimeout(res, 300));
+            const result = { before, after: sb.getBoundingClientRect().width, pref: Services.prefs.getIntPref('hilal.sidebar.width', 0) };
+            h.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+            await new Promise(res => setTimeout(res, 500));
+            result.reset = sb.getBoundingClientRect().width;
+            result.prefAfterReset = Services.prefs.getIntPref('hilal.sidebar.width', 0);
+            return result;
+          })().then(r, e => r(String(e)));
+        """, asynchronous=True) or {}
+        report["sidebar_resize"] = resized
+        check("dragging the sidebar edge widens it and keeps the width; a double click resets it",
+              isinstance(resized, dict) and resized.get("after", 0) > resized.get("before", 0) + 40
+              and resized.get("pref") == round(resized.get("after", 0))
+              and resized.get("reset") == resized.get("before") and resized.get("prefAfterReset") == 0, resized)
         m.script("Services.prefs.clearUserPref('hilal.sidebar.density'); Services.prefs.setStringPref('hilal.tabs.layoutMode', 'vertical')")
 
         # Load a page in the content process.

@@ -662,9 +662,9 @@
 }
 
 :root[hilal-sidebar-toolbar] #hilal-sidebar {
-  width: 260px !important;
-  min-width: 260px !important;
-  max-width: 260px !important;
+  width: var(--hilal-sidebar-width, 260px) !important;
+  min-width: var(--hilal-sidebar-width, 260px) !important;
+  max-width: var(--hilal-sidebar-width, 260px) !important;
 }
 
 /* The address field shows the host and keeps its buttons for the pointer */
@@ -704,4 +704,48 @@
 
 :root[hilal-sidebar-toolbar] #hilal-header-shell #hilal-url-container {
   min-width: 0 !important;
+}
+
+/* ---------------------------------------------------------------------------
+ * The sidebar's edge can be dragged to set its width (hilal.sidebar.width);
+ * a double click goes back to the default.
+ * ------------------------------------------------------------------------- */
+
+#hilal-sidebar {
+  position: relative;
+}
+
+#hilal-sidebar-resizer {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 5;
+  width: 6px;
+  cursor: ew-resize;
+  -moz-window-dragging: no-drag;
+}
+
+#hilal-sidebar-resizer::after {
+  content: "";
+  position: absolute;
+  inset-block: 12px;
+  inset-inline-end: 1px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--primary);
+  opacity: 0;
+  transition: opacity 150ms linear;
+}
+
+#hilal-sidebar-resizer:hover::after,
+#hilal-sidebar[resizing] #hilal-sidebar-resizer::after {
+  opacity: 0.6;
+}
+
+#hilal-sidebar[resizing] {
+  transition: none !important;
+}
+
+#hilal-sidebar[collapsed="true"] #hilal-sidebar-resizer {
+  display: none;
 }

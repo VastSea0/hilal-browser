@@ -1223,6 +1223,8 @@
           { attributes: true, attributeFilter: ["hidden", "sidebarcommand"] }
         );
 
+      this.setupSidebarResizer(sidebar);
+
       // Insert sidebar as first child of #browser
       const browserEl = document.getElementById("browser");
       if (browserEl) {
@@ -1230,6 +1232,71 @@
       }
       // Looks the buttons up in the document, so only once it is there.
       this.updateFooterButtons();
+    },
+
+    SIDEBAR_WIDTH_PREF: "hilal.sidebar.width",
+
+    // A handle on the sidebar's edge sets its width, kept in
+    // hilal.sidebar.width for every window; a double click resets it.
+    setupSidebarResizer(sidebar) {
+      const handle = document.createElement("div");
+      handle.id = "hilal-sidebar-resizer";
+      handle.setAttribute("aria-hidden", "true");
+      sidebar.appendChild(handle);
+
+      const root = document.documentElement;
+      const apply = () => {
+        const width = Services.prefs.getIntPref(this.SIDEBAR_WIDTH_PREF, 0);
+        if (width > 0) {
+          root.style.setProperty("--hilal-sidebar-width", `${width}px`);
+        } else {
+          root.style.removeProperty("--hilal-sidebar-width");
+        }
+      };
+      apply();
+      Services.prefs.addObserver(this.SIDEBAR_WIDTH_PREF, apply);
+      window.addEventListener(
+        "unload",
+        () => Services.prefs.removeObserver(this.SIDEBAR_WIDTH_PREF, apply),
+        { once: true }
+      );
+
+      const clamp = width => Math.round(Math.min(420, Math.max(200, width)));
+      let dragging = false;
+      handle.addEventListener("pointerdown", e => {
+        if (e.button != 0) {
+          return;
+        }
+        e.preventDefault();
+        dragging = true;
+        sidebar.setAttribute("resizing", "true");
+        // Keeps the drag going when the pointer runs ahead of the edge.
+        try {
+          handle.setPointerCapture(e.pointerId);
+        } catch (ex) {}
+      });
+      handle.addEventListener("pointermove", e => {
+        if (!dragging) {
+          return;
+        }
+        const rect = sidebar.getBoundingClientRect();
+        const width = document.dir == "rtl" ? rect.right - e.clientX : e.clientX - rect.left;
+        root.style.setProperty("--hilal-sidebar-width", `${clamp(width)}px`);
+      });
+      const finish = e => {
+        if (!dragging) {
+          return;
+        }
+        dragging = false;
+        try {
+          handle.releasePointerCapture(e.pointerId);
+        } catch (ex) {}
+        sidebar.removeAttribute("resizing");
+        Services.prefs.setIntPref(this.SIDEBAR_WIDTH_PREF, Math.round(sidebar.getBoundingClientRect().width));
+      };
+      handle.addEventListener("pointerup", finish);
+      handle.addEventListener("pointercancel", finish);
+      handle.addEventListener("dblclick", () => Services.prefs.clearUserPref(this.SIDEBAR_WIDTH_PREF));
     },
 
     // Firefox's bookmarks and history panels are separate documents; give
