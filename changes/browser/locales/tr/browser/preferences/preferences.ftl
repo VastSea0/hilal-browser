@@ -5,15 +5,15 @@ hilal-settings-header = Hilal Tarayıcı
 ## Workspaces
 
 hilal-workspaces-header = Çalışma Alanları
-hilal-workspaces-enabled = Çalışma alanlarını etkinleştir
+hilal-workspaces-enabled = Çalışma alanlarını kullan
     .label = Çalışma alanlarını etkinleştir
-hilal-workspaces-pinned-public = Sabitlenmiş sekmeleri tüm çalışma alanlarında görünür yap
+hilal-workspaces-pinned-public = Sabitlenmiş sekmeler her çalışma alanında
     .label = Sabitlenmiş sekmeleri tüm çalışma alanlarında görünür yap
-hilal-workspaces-groups-public = Sekme gruplarını tüm çalışma alanlarında görünür yap
+hilal-workspaces-groups-public = Klasörler her çalışma alanında
     .label = Sekme gruplarını tüm çalışma alanlarında görünür yap
-hilal-workspaces-enabled-desc = Kişisel, iş ve sosyal sekmeleri ayrı alanlarda tutun
-hilal-workspaces-pinned-public-desc = Sabitlenmiş sekmeleri her çalışma alanında göster
-hilal-workspaces-groups-public-desc = Sekme gruplarını her çalışma alanında göster
+hilal-workspaces-enabled-desc = Kişisel, iş ve sosyal sekmeleri her biri kendi renginde ayrı tut
+hilal-workspaces-pinned-public-desc = Sabitlenmiş siteler geçiş yaptığında seninle kalır
+hilal-workspaces-groups-public-desc = Sekme grupları geçiş yaptığında seninle kalır
 hilal-compact-header = Kompakt mod
 hilal-compact-sidebar = Kenar çubuğunu gizle
 hilal-compact-sidebar-desc = Göstermek için imleci pencerenin sol kenarına götürün. { PLATFORM() ->
@@ -27,10 +27,10 @@ hilal-compact-topbar-desc = Göstermek için imleci pencerenin üst kenarına g�
     } ile açıp kapatabilirsiniz.
 hilal-urlbar-show-workspace-name =
     .label = Çalışma alanı ismini adres çubuğunda göster
-hilal-workspaces-reset-description = Tüm çalışma alanı verilerini sıfırla (geri alınamaz).
-hilal-workspaces-reset-button = Çalışma Alanlarını Sıfırla
+hilal-workspaces-reset-description = Her çalışma alanını ve ayarlarını siler. Geri alınamaz.
+hilal-workspaces-reset-button = Çalışma alanlarını sıfırla
     .label = Çalışma Alanlarını Sıfırla
-hilal-workspaces-reset-confirm-title = Çalışma Alanlarını Sıfırla
+hilal-workspaces-reset-confirm-title = Çalışma alanlarını sıfırla
 hilal-workspaces-reset-confirm-message = Bu işlem tüm çalışma alanı verilerini silecek ve geri alınamaz. Devam edilsin mi?
 
 hilal-sidebar-custom-shortcuts-label = Özel Kenar Çubuğu Kısayolları:
@@ -60,8 +60,8 @@ hilal-sidebar-custom-cancel =
 
 ## Privacy Level
 
-hilal-privacy-header = Gizlilik Seviyesi
-hilal-privacy-description = Hilal gizlilik seviyeleri açık koruma profilleridir. Genel IP adresinizi gizlemezler, Tor Tarayıcı'nın yerini almazlar ve parmak izi çıkarma, WebGL, WebRTC, kalıcı çerezler, kayıtlı parolalar veya JavaScript'e bağlı olan siteleri bozabilirler.
+hilal-privacy-header = Hilal koruma seviyesi
+hilal-privacy-description = Her seviye Firefox'un kendi ayarlarını bir adım daha sıkılaştırır. Daha sıkı seviyeler bazı siteleri bozabilir ve hiçbiri IP adresini Tor Browser gibi gizlemez.
 hilal-privacy-level-title = Koruma seviyesi
 hilal-privacy-level-standard = Dengeli
 hilal-privacy-level-strict = Sıkı
@@ -84,9 +84,9 @@ hilal-boosts-browser-ui =
 ## Bangs
 
 hilal-bangs-header = Bang Özelliği
-hilal-bangs-add-button = Bang Ekle
+hilal-bangs-add-button = Bang ekle
     .label = Bang Ekle
-hilal-bangs-remove-button = Seçileni Kaldır
+hilal-bangs-remove-button = Kaldır
     .label = Seçileni Kaldır
 hilal-bangs-save-button = Kaydet
     .label = Kaydet
@@ -99,16 +99,16 @@ hilal-bangs-default-label = (varsayılan)
 
 ## Language Selection
 
-hilal-language-header = Dil Seçimi
-hilal-language-description = Tarayıcının arayüz dilini seçin. Değişikliklerin etkili olması için tarayıcının yeniden başlatılması gerekir.
-hilal-language-apply-button = Uygula ve Yeniden Başlat
+hilal-language-header = Hilal'in dili
+hilal-language-description = Menülerin, ayarların ve iletilerin dili. Değiştirmek için Hilal yeniden başlar.
+hilal-language-apply-button = Uygula ve yeniden başlat
     .label = Uygula ve Yeniden Başlat
 
 ## Keyboard Shortcuts
 
-hilal-shortcuts-header = Klavye Kısayolları
-hilal-shortcuts-description = Hilal eylemleri ve yerleşik tarayıcı işlevleri için klavye kısayollarını özelleştirin.
-hilal-shortcuts-reset = Varsayılana Dön
+hilal-shortcuts-header = Klavye kısayolları
+hilal-shortcuts-description = Hilal'in ve Firefox'un bazı eylemlerinin kısayolları.
+hilal-shortcuts-reset = Varsayılanlara dön
     .label = Varsayılana Dön
 
 hilal-about-header = Hilal Browser Bilgileri
@@ -116,16 +116,16 @@ hilal-about-version-button = Sürüm Ayrıntıları
     .label = Sürüm Ayrıntıları
 hilal-about-version-subtitle = Firefox ESR tabanlı
 hilal-about-version-title = { -brand-full-name }
-hilal-accent-mode-desc = Vurgu renginin çalışma alanları ve tarayıcı genelinde nasıl belirleneceğini seçin
-hilal-accent-mode-global = Genel Vurgu
+hilal-accent-mode-desc = Her çalışma alanına bir renk ya da her yerde tek renk
+hilal-accent-mode-global = Tek renk
     .label = Genel Vurgu
-hilal-accent-mode-title = Vurgu Rengi Modu
-hilal-accent-mode-workspace = Çalışma Alanları
+hilal-accent-mode-title = Vurgu rengi
+hilal-accent-mode-workspace = Çalışma alanı başına
     .label = Çalışma Alanları
-hilal-global-color-desc = Tüm çalışma alanlarında ve tarayıcı arayüzünde tek bir vurgu rengi kullan
-hilal-global-color-title = Ana Vurgu Rengi
-hilal-theme-color-header = Vurgu Rengi ve Tema
-hilal-workspace-colors-subdesc = Her çalışma alanı için ayrı bir vurgu rengi seçin. Çalışma alanı değiştiğinde tarayıcı teması da güncellenir.
+hilal-global-color-desc = Her çalışma alanında ve tüm tarayıcıda kullanılır
+hilal-global-color-title = Renk
+hilal-theme-color-header = Renkler
+hilal-workspace-colors-subdesc = Bir çalışma alanına geçtiğinde tarayıcı onun rengine bürünür.
 
 hilal-accent-mode-boosts = Dinamik Boost
     .label = Dinamik Boost
@@ -139,7 +139,7 @@ hilal-bangs-custom-label = (özel)
 
 ## Automatic colors
 
-hilal-auto-colors-header = Otomatik Renkler
+hilal-auto-colors-header = Siteler senin renklerinde
 hilal-auto-boost-title = Otomatik Boost
 hilal-auto-boost-desc = Boost yapmadığınız siteleri tarayıcının vurgu rengiyle yeniden boyar. "Uyumlu" seçeneği zaten koyu teması olan siteleri olduğu gibi bırakır.
 hilal-auto-boost-off = Kapalı
@@ -152,7 +152,7 @@ hilal-follow-site-desc = Bulunduğunuz sayfanın vurgu rengini alır: sitenin te
 
 ## Hilal sidebar and tabs
 
-hilal-sidebar-header = Kenar çubuğu ve sekmeler
+hilal-sidebar-header = Düzen
 hilal-tab-layout-title = Sekme düzeni
 hilal-tab-layout-desc = Sekmelerin gösterileceği yer
 hilal-tab-layout-vertical = Kenar çubuğu
@@ -185,4 +185,65 @@ hilal-newtab-mode-title = Yeni sekme
 hilal-newtab-mode-desc = Yeni sekme, yeni sekme sayfasını ya da bulunduğunuz sayfanın üstünde bir arama çubuğunu açar
 hilal-newtab-mode-page = Sayfa
 hilal-newtab-mode-commandbar = Arama çubuğu
-hilal-settings-hero-sub = Renklerin, düzenin, çalışma alanların. Hilal'i kendine göre yap.
+hilal-settings-nav-look = Görünüm
+hilal-settings-nav-tabs = Kenar çubuğu ve sekmeler
+hilal-settings-nav-workspaces = Çalışma alanları
+hilal-settings-nav-shortcuts = Klavye kısayolları
+hilal-page-look =
+    .heading = Görünüm
+    .description = Her çalışma alanına bir renk ya da hepsine tek renk; renklerine bürünen siteler.
+hilal-page-tabs =
+    .heading = Kenar çubuğu ve sekmeler
+    .description = Sekmelerin ve araç çubuğunun yeri, yeni sekmenin açtığı şey ve gerekene dek gizlenenler.
+hilal-page-workspaces =
+    .heading = Çalışma alanları
+    .description = Hayatının her parçası için kendi sekmeleri ve rengi olan bir alan. Geçmek için kenar çubuğunda kaydır.
+hilal-page-shortcuts =
+    .heading = Klavye kısayolları
+    .description = Hilal'in eylemlerinin tuşları. Düzenle'yi seç, sonra yeni tuşlara bas.
+hilal-shortcuts-cat-workspaces = Çalışma alanları
+hilal-shortcuts-cat-sidebar = Kenar çubuğu
+hilal-shortcuts-cat-tabs = Sekmeler ve pencereler
+hilal-shortcuts-cat-navigation = Gezinme
+hilal-shortcut-new-workspace = Yeni çalışma alanı
+hilal-shortcut-new-workspace-desc = Kendi rengi ve sekmeleri olan bir çalışma alanı oluştur
+hilal-shortcut-toggle-workspaces = Çalışma alanlarını aç veya kapat
+hilal-shortcut-toggle-workspaces-desc = Her sekmeyi görmek için çalışma alanlarını kapat ya da yeniden aç
+hilal-shortcut-next-workspace = Sonraki çalışma alanı
+hilal-shortcut-next-workspace-desc = Bundan sonraki çalışma alanına geç
+hilal-shortcut-prev-workspace = Önceki çalışma alanı
+hilal-shortcut-prev-workspace-desc = Bundan önceki çalışma alanına geç
+hilal-shortcut-compact-sidebar = Kenar çubuğunu gizle
+hilal-shortcut-compact-sidebar-desc = İşaretçi pencerenin kenarına gelince geri kayar
+hilal-shortcut-compact-topbar = Üst çubuğu gizle
+hilal-shortcut-compact-topbar-desc = İşaretçi pencerenin üstüne gelince geri kayar
+hilal-shortcut-sidebar-panel = Kenar çubuğu paneli
+hilal-shortcut-sidebar-panel-desc = Kenar çubuğunun yanındaki paneli göster veya gizle
+hilal-shortcut-bookmarks = Yer imleri
+hilal-shortcut-bookmarks-desc = Yer imlerini kenar çubuğunun yanında göster veya gizle
+hilal-shortcut-history = Geçmiş
+hilal-shortcut-history-desc = Geçmişini kenar çubuğunun yanında göster veya gizle
+hilal-shortcut-new-tab = Yeni sekme
+hilal-shortcut-new-tab-desc = Yeni bir sekme aç
+hilal-shortcut-close-tab = Sekmeyi kapat
+hilal-shortcut-close-tab-desc = Bulunduğun sekmeyi kapat
+hilal-shortcut-reopen-tab = Kapatılan sekmeyi yeniden aç
+hilal-shortcut-reopen-tab-desc = En son kapattığın sekmeyi geri getir
+hilal-shortcut-new-window = Yeni pencere
+hilal-shortcut-new-window-desc = Yeni bir pencere aç
+hilal-shortcut-close-window = Pencereyi kapat
+hilal-shortcut-close-window-desc = Bu pencereyi ve sekmelerini kapat
+hilal-shortcut-address-bar = Adres çubuğu
+hilal-shortcut-address-bar-desc = Arama yapmak ya da adres girmek için adres çubuğuna geç
+hilal-shortcut-edit = Düzenle
+hilal-shortcut-recording = Tuşlara bas…
+hilal-shortcut-off = Kapalı
+hilal-shortcut-clear =
+    .title = Bu kısayolu kapat
+hilal-shortcut-conflict = Zaten “{ $action }” için kullanılıyor
+hilal-shortcut-overwrite = Burada kullan
+hilal-shortcut-cancel = Vazgeç
+hilal-shortcuts-reset-confirm-title = Varsayılanlara dön
+hilal-shortcuts-reset-confirm-message = Tüm klavye kısayolları varsayılanlarına dönsün mü?
+hilal-global-custom-color =
+    .title = Özel renk

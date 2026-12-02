@@ -4,8 +4,9 @@
 
 /*
  * Settings as a Material 3 Expressive page, in the same language as the
- * Boosts editor and Hilal's menus: tonal surfaces, grouped cards with large
- * outer and small inner corners, pill buttons and an M3 navigation drawer.
+ * browser: a calm tinted page, one kind of card for Firefox's groups and
+ * Hilal's, list rows that answer the pointer, pill navigation, and each
+ * page opening on its icon set in a slowly turning shape.
  *
  * Loaded after Firefox's preferences.css, hilal-m3-tokens.css and
  * hilal-m3-firefox.css. Firefox's settings widgets draw inside shadow DOM, so
@@ -63,31 +64,31 @@ html|moz-button {
   --page-nav-hr-background-color: var(--outline-variant);
 
   /* Cards hold groups of settings */
-  --card-background-color: var(--surface-container);
+  --card-background-color: var(--hs-card);
   --card-border: none;
   --card-border-radius: 28px;
   --card-box-shadow: none;
-  --card-padding: 20px;
+  --card-padding: 24px;
 
   /* Rows inside cards: tonal segments, as in Hilal's menus */
   --box-border: none;
   --box-border-width: 0;
-  --box-border-radius: 18px;
-  --box-border-radius-inner: 6px;
+  --box-border-radius: 20px;
+  --box-border-radius-inner: 4px;
   --box-padding: 16px;
   --box-label-font-weight: 500;
   /* List rows read as list items, not links */
   --box-button-text-color: var(--on-surface);
   --box-button-text-color-hover: var(--on-surface);
   --box-button-text-color-active: var(--on-surface);
-  --box-button-background-color: var(--surface-container-high);
-  --box-button-background-color-hover: color-mix(in srgb, var(--on-surface) 6%, var(--surface-container-high));
-  --box-button-background-color-active: color-mix(in srgb, var(--on-surface) 10%, var(--surface-container-high));
+  --box-button-background-color: var(--hs-row);
+  --box-button-background-color-hover: color-mix(in srgb, var(--on-surface) 6%, var(--hs-row));
+  --box-button-background-color-active: color-mix(in srgb, var(--on-surface) 10%, var(--hs-row));
 
   /* Promos such as "Hilal isn't your default" */
   --promo-border: none;
   --promo-border-radius: 18px;
-  --promo-background-color: var(--surface-container-high);
+  --promo-background-color: var(--hs-row);
   --promo-heading-text-color: var(--on-surface);
   --promo-message-text-color: var(--on-surface-variant);
 
@@ -136,6 +137,15 @@ html|moz-button {
 }
 
 :root {
+  /* Cards are a step brighter than the page in light mode and a step
+     lighter in dark mode; rows inside Firefox's cards sit between. */
+  --hs-card: light-dark(var(--surface-container-lowest), var(--surface-container));
+  --hs-row: light-dark(var(--surface-container-low), var(--surface-container-high));
+  --hs-line: color-mix(in srgb, var(--outline-variant) 60%, transparent);
+  --hs-hover: color-mix(in srgb, var(--on-surface) 5%, transparent);
+  --hs-press: color-mix(in srgb, var(--on-surface) 9%, transparent);
+  --hs-spring: cubic-bezier(0.38, 1.21, 0.22, 1);
+  --hs-ease: cubic-bezier(0.2, 0, 0, 1);
   background-color: var(--surface) !important;
   color: var(--on-surface);
   font-family: var(--font-sans);
@@ -146,7 +156,27 @@ html|body {
 }
 
 /* ---------------------------------------------------------------------------
- * Navigation drawer
+ * Page: the workspace's color glows faintly at the top
+ * ------------------------------------------------------------------------- */
+
+html|body,
+#search-container {
+  background:
+    radial-gradient(1100px 420px at 85% -200px, color-mix(in oklab, var(--primary) 12%, transparent), transparent 70%),
+    var(--surface) !important;
+  /* Fixed to the viewport, the sticky search bar's copy lines up with the
+     body's, so the glow runs behind it without a seam. */
+  background-attachment: fixed !important;
+}
+
+/* Firefox caps the page at 600px, which leaves rows with a choice no room
+   for their text next to it. */
+.pane-container {
+  width: min(100%, 720px) !important;
+}
+
+/* ---------------------------------------------------------------------------
+ * Navigation: a quiet column of pills, the chosen one tonal
  * ------------------------------------------------------------------------- */
 
 #categories,
@@ -154,52 +184,119 @@ html|moz-page-nav {
   --page-nav-margin-inline-start: 12px;
   --page-nav-gap: 2px;
   --page-nav-button-gap: 2px;
+  --font-size-xlarge: 22px;
+  --font-size-xxlarge: 22px;
+  --font-weight-heading: 700;
+  --page-nav-heading-logo-size: 24px;
 }
 
 html|moz-page-nav-button {
+  --page-nav-button-padding: 9px 16px;
+  --page-nav-button-border-radius: 9999px;
+  --page-nav-button-background-color-selected: var(--secondary-container);
+  /* Firefox colors the chosen button's label with its indicator color; the
+     side indicator itself has no width here. */
+  --page-nav-button-indicator-color: var(--on-secondary-container);
+  --page-nav-button-indicator-width: 0;
   font-size: 14px;
   font-weight: 500;
 }
 
 html|moz-page-nav-button[selected] {
-  font-weight: 600;
+  font-weight: 650;
 }
 
 /* ---------------------------------------------------------------------------
- * Search: an M3 search bar
+ * Search
  * ------------------------------------------------------------------------- */
 
 #searchInput {
-  --input-text-background-color: var(--surface-container-high);
+  --input-text-background-color: var(--hs-row);
   --input-text-border: none;
   --input-text-border-color: transparent;
-  --focus-outline-color: transparent;
-  --input-text-border-radius: 28px;
-  --input-text-min-height: 56px;
-  --input-height: 56px;
+  --input-text-border-radius: 24px;
+  --input-text-min-height: 48px;
+  --input-height: 48px;
   --focus-outline: 0 solid transparent;
   --focus-outline-width: 0;
-  margin-block: 8px 20px !important;
+  --focus-outline-color: transparent;
+  margin-block: 4px 20px !important;
+  border-radius: 24px;
+  transition: box-shadow 250ms var(--hs-ease);
 }
 
 #searchInput:focus-within {
-  --input-text-background-color: var(--surface-container-highest);
-  border-radius: 28px;
-  box-shadow: var(--md-sys-elevation-2);
+  --input-text-background-color: var(--hs-card);
+  box-shadow:
+    0 0 0 2px var(--primary),
+    0 8px 24px -12px color-mix(in srgb, var(--primary) 50%, transparent);
+}
+
+/* Hilal ships its own default policies, so Firefox's "managed by your
+   organization" notice is always there; it stays, but as a quiet line. */
+#policies-container,
+#policies-container-content,
+html|nav-notice {
+  --border-color: transparent;
+  border: none !important;
+  background: transparent !important;
+  color: var(--on-surface-variant) !important;
+  font-size: 13px;
 }
 
 /* ---------------------------------------------------------------------------
- * Page and group headings
+ * Page headers: the page's icon in a slowly turning shape, a bold title and
+ * one line on what the page is for. Firefox's pages and Hilal's share it.
  * ------------------------------------------------------------------------- */
 
-html|moz-page-header,
-.header-name,
-.pane-container h1 {
-  font-size: 32px !important;
-  font-weight: 400 !important;
-  letter-spacing: 0 !important;
-  color: var(--on-surface) !important;
+html|moz-page-header {
+  --font-size-heading-xlarge: 30px;
+  --font-size-heading-large: 30px;
+  --font-size-heading-medium: 30px;
+  --font-weight-heading: 700;
+  --icon-size: 24px;
+  --space-small: 22px;
+  --text-color-deemphasized: var(--on-surface-variant);
+  position: relative;
+  isolation: isolate;
+  margin-block: 0 24px !important;
+  padding: 14px 0 0 14px !important;
+  color: var(--on-surface);
+  font-size: 15px;
+  animation: hs-rise 420ms var(--hs-spring) both;
 }
+
+html|moz-page-header::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-inline-start: 0;
+  top: 4px;
+  width: 52px;
+  height: 52px;
+  background: var(--primary-container);
+  mask-image: var(--hs-shape, url("chrome://browser/content/hilal/shapes/cookie9.svg"));
+  mask-size: 100% 100%;
+  animation: hs-turn 40s linear infinite;
+}
+
+/* Every page its own shape */
+:is([data-category="paneHilal"], #hilalLookHeader) { --hs-shape: url("chrome://browser/content/hilal/shapes/sunny.svg"); }
+#hilalTabsHeader { --hs-shape: url("chrome://browser/content/hilal/shapes/cookie12.svg"); }
+#hilalWorkspacesHeader { --hs-shape: url("chrome://browser/content/hilal/shapes/clover4.svg"); }
+#hilalShortcutsHeader { --hs-shape: url("chrome://browser/content/hilal/shapes/soft-burst.svg"); }
+[data-category="paneSync"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/flower.svg"); }
+[data-category="paneHome"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/pentagon.svg"); }
+[data-category="paneSearch"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/soft-burst.svg"); }
+[data-category="panePrivacy"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/gem.svg"); }
+[data-category="paneAppearance"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/sunny.svg"); }
+[data-category="paneDownloads"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/arch.svg"); }
+[data-category="paneTabsBrowsing"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/clover8.svg"); }
+[data-category="paneAbout"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/flower.svg"); }
+
+/* ---------------------------------------------------------------------------
+ * Cards: Firefox's groups and Hilal's look the same
+ * ------------------------------------------------------------------------- */
 
 setting-group,
 groupbox {
@@ -207,118 +304,106 @@ groupbox {
 }
 
 html|moz-card::part(heading),
-html|moz-fieldset::part(label),
-groupbox > label > html|h2,
-groupbox > html|h2,
-.settings-group-header html|h2 {
-  font-size: 18px !important;
-  font-weight: 500 !important;
+html|moz-fieldset::part(label) {
+  font-size: 17px !important;
+  font-weight: 600 !important;
   color: var(--on-surface) !important;
 }
-
-/* ---------------------------------------------------------------------------
- * Rows: every control row is a tonal segment of its card's group
- * ------------------------------------------------------------------------- */
 
 html|moz-box-item,
 html|moz-box-link,
 html|moz-box-button {
   --link-color: var(--on-surface);
   --link-color-hover: var(--on-surface);
-  background-color: var(--surface-container-high) !important;
-  border-radius: 6px;
 }
-
-/* Firefox draws its rows inside setting-control's shadow DOM; they take
-   their color and corners from the --box-* tokens above. */
-
-/* ---------------------------------------------------------------------------
- * Classic groupboxes (panes not yet on Firefox's new widgets) as cards
- * ------------------------------------------------------------------------- */
 
 #mainPrefPane > groupbox:not([hidden]),
 groupbox.settings-group-card:not([hidden]) {
-  padding: 20px !important;
+  display: flex !important;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px !important;
   border: none !important;
   border-radius: 28px !important;
-  background-color: var(--surface-container) !important;
+  background-color: var(--hs-card) !important;
 }
 
-/* The policies notice above search: a tonal banner, not an outlined box */
-#policies-container-content,
-html|nav-notice {
-  --border-color: transparent;
-  border: none !important;
-  border-radius: 18px;
-  background-color: var(--secondary-container) !important;
-  color: var(--on-secondary-container) !important;
+setting-group,
+groupbox.settings-group-card:not([hidden]) {
+  animation: hs-rise 460ms var(--hs-spring) both;
 }
 
-/* ---------------------------------------------------------------------------
- * Hilal's own pane
- * ------------------------------------------------------------------------- */
+:is(setting-group, groupbox.settings-group-card):nth-of-type(2) { animation-delay: 40ms; }
+:is(setting-group, groupbox.settings-group-card):nth-of-type(3) { animation-delay: 80ms; }
+:is(setting-group, groupbox.settings-group-card):nth-of-type(n + 4) { animation-delay: 120ms; }
 
+/* Hilal's groups: a title, then list rows */
 .settings-group-header {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: 10px;
+  padding: 12px 16px 6px;
 }
 
-.settings-group-header svg {
-  width: 22px;
-  height: 22px;
-  padding: 9px;
-  border-radius: 14px;
-  background-color: var(--primary-container);
-  color: var(--on-primary-container);
-  fill: currentColor;
+/* Firefox's own browser layout (its tab strip, vertical tabs, its
+   sidebar) is not what Hilal draws; Sidebar and tabs holds Hilal's. */
+setting-group:has(#setting-control-browserLayoutRadioGroup) {
+  display: none !important;
+}
+
+/* The protection level's group title already names its one row */
+#hilalPrivacyGroup .settings-row-title {
+  display: none;
+}
+
+/* On pages that hold one group, the page's title already names it */
+:is(#hilalWorkspacesGroup, #hilalShortcutsGroup) > .settings-group-header {
+  display: none;
 }
 
 .settings-group-header html|h2 {
-  margin: 0 !important;
+  margin: 0;
+  font-size: 17px !important;
+  font-weight: 600 !important;
+  color: var(--on-surface) !important;
 }
 
-groupbox.settings-group-card:not([hidden]) {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 2px !important;
+.hilal-section-desc {
+  display: block;
+  padding: 0 16px 8px;
 }
 
 .settings-row {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
   min-height: 56px;
-  margin: 0 !important;
-  padding: 12px 16px !important;
+  padding: 12px 16px;
+  box-sizing: border-box;
   border: none !important;
-  border-radius: 6px !important;
-  background-color: var(--surface-container-high) !important;
-  transition: background-color 150ms linear, border-radius 300ms cubic-bezier(0.2, 0, 0, 1);
+  border-radius: 18px;
+  background: none !important;
+  transition: background-color 150ms linear;
 }
 
-/* First and last row of a card get the large corners */
-.settings-group-header + .settings-row,
-groupbox.settings-group-card > .settings-row:first-of-type {
-  border-start-start-radius: 18px !important;
-  border-start-end-radius: 18px !important;
+/* A row with a switch toggles it when clicked anywhere */
+.settings-row:has(html|m3e-switch) {
+  cursor: pointer;
 }
 
-groupbox.settings-group-card > .settings-row:last-of-type,
-groupbox.settings-group-card > .settings-row:has(+ :not(.settings-row)) {
-  border-end-start-radius: 18px !important;
-  border-end-end-radius: 18px !important;
+.settings-row:has(html|m3e-switch):hover {
+  background-color: var(--hs-hover) !important;
 }
 
-.settings-row:hover {
-  background-color: color-mix(in srgb, var(--on-surface) 6%, var(--surface-container-high)) !important;
+.settings-row:has(html|m3e-switch):active {
+  background-color: var(--hs-press) !important;
 }
 
 .settings-row-text {
   display: flex;
-  flex: 1;
+  flex: 1 1 260px;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
@@ -338,34 +423,23 @@ groupbox.settings-group-card > .settings-row:has(+ :not(.settings-row)) {
 
 html|m3e-switch {
   flex-shrink: 0;
-  cursor: pointer;
-  --m3e-switch-selected-track-color: var(--primary);
-  --m3e-switch-selected-handle-color: var(--on-primary);
-  --m3e-switch-selected-icon-color: var(--primary);
-  --m3e-switch-unselected-track-color: var(--surface-container-highest);
-  --m3e-switch-unselected-handle-color: var(--outline);
-  --m3e-switch-unselected-icon-color: var(--surface-container-highest);
-  --m3e-switch-unselected-track-outline-color: var(--outline);
 }
 
 html|m3e-segmented-button {
   flex-shrink: 0;
-  max-width: 100%;
-  --m3e-segmented-button-height: 40px;
-  --m3e-segmented-button-selected-container-color: var(--secondary-container);
-  --m3e-segmented-button-selected-label-text-color: var(--on-secondary-container);
-  --m3e-segmented-button-unselected-label-text-color: var(--on-surface);
-  --m3e-segmented-button-outline-color: var(--outline-variant);
 }
 
 html|m3e-button-segment {
-  min-width: 96px;
+  min-width: 88px;
   font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
 }
 
-/* Workspace colors */
+/* ---------------------------------------------------------------------------
+ * Look and feel: workspace colors
+ * ------------------------------------------------------------------------- */
+
 .workspace-color-container {
   display: flex;
   flex-direction: column;
@@ -375,22 +449,13 @@ html|m3e-button-segment {
 
 .workspace-color-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 10px 16px;
-  border-radius: 6px;
-  background-color: var(--surface-container-high);
-}
-
-.workspace-color-row:first-child {
-  border-start-start-radius: 18px;
-  border-start-end-radius: 18px;
-}
-
-.workspace-color-row:last-child {
-  border-end-start-radius: 18px;
-  border-end-end-radius: 18px;
+  gap: 10px 16px;
+  padding: 8px 16px;
+  border-radius: 18px;
+  background: none;
 }
 
 .workspace-meta {
@@ -407,7 +472,7 @@ html|m3e-button-segment {
   width: 40px;
   height: 40px;
   border-radius: 14px;
-  background-color: var(--surface-container-highest);
+  background-color: var(--hs-row);
   font-size: 20px;
 }
 
@@ -419,11 +484,11 @@ html|m3e-button-segment {
 
 .workspace-active-badge {
   padding: 3px 10px;
-  border-radius: 8px;
+  border-radius: 9999px;
   background-color: var(--primary-container);
   color: var(--on-primary-container);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .color-picker-wrapper {
@@ -442,11 +507,9 @@ html|m3e-button-segment {
 .m3-swatch-circle {
   appearance: none;
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  min-width: 32px;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
   margin: 0;
   padding: 0;
   border: none;
@@ -454,24 +517,24 @@ html|m3e-button-segment {
   background-color: var(--swatch-color, #af51f5);
   cursor: pointer;
   transition:
-    border-radius 300ms cubic-bezier(0.2, 0, 0, 1),
-    transform 150ms cubic-bezier(0.2, 0, 0, 1);
+    border-radius 300ms var(--hs-ease),
+    transform 200ms var(--hs-spring);
 }
 
 .m3-swatch-circle:hover {
-  transform: scale(1.08);
+  transform: scale(1.12);
 }
 
-/* Selected: the circle morphs into a rounded square with a ring */
+/* The chosen color morphs into a rounded square with a ring */
 .m3-swatch-circle[selected="true"] {
-  border-radius: 10px;
-  box-shadow: 0 0 0 2px var(--surface-container), 0 0 0 4px var(--on-surface);
+  border-radius: 9px;
+  box-shadow: 0 0 0 2px var(--hs-card), 0 0 0 4px var(--on-surface);
 }
 
 .custom-color-input {
   appearance: none;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   margin: 0;
   padding: 0;
   border: none;
@@ -480,288 +543,346 @@ html|m3e-button-segment {
   cursor: pointer;
 }
 
-/* Text buttons inside rows */
-.settings-row html|button:not(.m3-swatch-circle),
-groupbox.settings-group-card html|button:not(.m3-swatch-circle) {
-  min-height: 40px;
-  padding-inline: 20px;
-  border: none;
-  border-radius: 20px;
-  background-color: var(--secondary-container);
-  color: var(--on-secondary-container);
-  font-weight: 500;
+/* ---------------------------------------------------------------------------
+ * Sidebar and tabs: the sidebar's buttons as list rows with switches
+ * ------------------------------------------------------------------------- */
+
+.hilal-footer-row {
+  min-height: 0;
+  padding-bottom: 4px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .settings-row,
-  .m3-swatch-circle {
-    transition: none;
-  }
-}
-
-/* Sidebar buttons: a grid of switches, each with its label */
 .hilal-footer-choices {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 2px;
-  margin-top: 4px;
 }
 
 .hilal-footer-choice {
   display: flex;
+  flex-direction: row-reverse;
   align-items: center;
-  gap: 12px;
-  min-height: 52px;
-  padding: 0 16px;
-  border-radius: 6px;
-  background-color: var(--surface-container-high);
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  padding: 4px 16px;
+  border-radius: 18px;
   color: var(--on-surface);
-  font-weight: 500;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background-color 150ms linear;
+}
+
+.hilal-footer-choice:hover {
+  background-color: var(--hs-hover);
+}
+
+/* ---------------------------------------------------------------------------
+ * Buttons Hilal draws as plain HTML buttons
+ * ------------------------------------------------------------------------- */
+
+groupbox.settings-group-card html|button:not(.m3-swatch-circle, .shortcut-clear-btn) {
+  min-height: 36px;
+  padding-inline: 16px;
+  border: none;
+  border-radius: 18px;
+  background-color: var(--secondary-container);
+  color: var(--on-secondary-container);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
 }
 
-.hilal-footer-choice:first-child {
-  border-start-start-radius: 18px;
+/* ---------------------------------------------------------------------------
+ * Bangs (on Firefox's Search page)
+ * ------------------------------------------------------------------------- */
+
+#hilalBangsList {
+  max-height: 320px;
+  margin: 4px 4px 8px;
+  padding: 6px;
+  border: none;
+  border-radius: 20px;
+  background: var(--hs-row);
 }
 
-.hilal-footer-choice:last-child {
-  border-end-end-radius: 18px;
+.hilal-bang-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 4px 12px;
+  border-radius: 12px;
 }
 
-/* ===========================================================================
- * The page's personality: a glow in the workspace's color at the top, every
- * pane opening on a hero with its own turning M3 Expressive shape, a bold
- * navigation, bright segments on tinted cards, and cards that rise into
- * place on a spring. Everything follows the window's accent (--primary and
- * --hilal-hue, copied in by preferences.js).
- * ======================================================================== */
-
-html|body,
-#search-container {
-  background:
-    radial-gradient(900px 380px at 80% -120px, color-mix(in oklab, var(--primary) 20%, transparent), transparent 70%),
-    radial-gradient(700px 320px at 5% -80px, color-mix(in oklab, var(--primary) 10%, transparent), transparent 70%),
-    var(--surface) !important;
-  /* Fixed to the viewport, the sticky search bar's copy lines up with the
-     body's, so the glow runs behind it without a seam. */
-  background-attachment: fixed !important;
+.hilal-bang-row[selected] {
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
 }
 
-/* Navigation: a bold "Settings", tall pill buttons, the chosen one tonal
-   with its icon in the accent. */
-html|moz-page-nav {
-  --font-size-xlarge: 26px;
-  --font-size-xxlarge: 28px;
-  --font-weight-heading: 750;
-  --page-nav-heading-logo-size: 30px;
+.hilal-bang-trigger {
+  flex-shrink: 0;
+  min-width: 108px;
+  margin: 0;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 600;
 }
 
-html|moz-page-nav-button {
-  --page-nav-button-padding: 11px 16px;
-  --page-nav-button-border-radius: 9999px;
-  --page-nav-button-background-color-selected: color-mix(in oklab, var(--primary) 18%, var(--surface));
-  --page-nav-button-indicator-color: var(--on-surface);
+.hilal-bang-type {
+  flex-shrink: 0;
+  min-width: 72px;
+  margin: 0;
+  color: var(--on-surface-variant);
+  font-size: 12px;
 }
 
-/* Search: a bright pill that lifts when used */
-#searchInput {
-  --input-text-background-color: light-dark(var(--surface-container-lowest), var(--surface-container-high));
-  border-radius: 28px;
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--on-surface) 10%, transparent);
-  transition: box-shadow 250ms cubic-bezier(0.2, 0, 0, 1);
+.hilal-bang-url {
+  flex: 1;
+  margin: 0;
+  color: var(--on-surface-variant);
+  font-size: 13px;
 }
 
-#searchInput:focus-within {
-  --input-text-background-color: light-dark(var(--surface-container-lowest), var(--surface-container-highest));
-  box-shadow: 0 10px 28px -10px color-mix(in srgb, var(--primary) 55%, transparent);
+.hilal-bangs-actions {
+  gap: 8px;
+  padding: 0 4px 6px;
 }
 
-/* Each pane opens on a hero: its title large and bold on a soft gradient
-   of the accent, with an expressive shape turning at the side. */
-html|moz-page-header,
-#hilalCategory {
-  --font-size-heading-xlarge: 34px;
-  --font-size-heading-large: 30px;
-  --font-weight-heading: 750;
-  --icon-size: 26px;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  margin-block: 0 22px !important;
-  padding: 28px !important;
-  border-radius: 32px;
-  background: linear-gradient(
-    135deg,
-    color-mix(in oklab, var(--primary) 22%, var(--surface)) 0%,
-    color-mix(in oklab, var(--primary) 7%, var(--surface)) 100%
-  );
-  animation: hs-hero-in 560ms cubic-bezier(0.38, 1.21, 0.22, 1) both;
+.hilal-bangs-form {
+  margin: 8px 4px 4px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--hs-row);
 }
 
-#hilalCategory:not([hidden]) {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-start !important;
+.hilal-bangs-fields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.hilal-bangs-fields > label {
+  font-weight: 500;
+}
+
+.hilal-bangs-fields > html|input {
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 12px;
+  background: var(--hs-card);
+  color: var(--on-surface);
+  font: inherit;
+}
+
+#hilalBangsError {
+  margin: 10px 0 0;
+  color: var(--error, #b3261e);
+}
+
+.hilal-bangs-form > .hilal-bangs-actions {
+  margin-top: 12px;
+  padding: 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * Keyboard shortcuts
+ * ------------------------------------------------------------------------- */
+
+.hilal-shortcuts-intro {
+  min-height: 0;
+}
+
+.shortcuts-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.shortcuts-category-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.shortcuts-category-title {
+  padding: 10px 16px 4px;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 18px;
+  transition: background-color 150ms linear;
+}
+
+.shortcut-row:hover {
+  background-color: var(--hs-hover);
+}
+
+.shortcut-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.shortcut-label {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--on-surface);
+}
+
+.shortcut-desc {
+  font-size: 13px;
+  color: var(--on-surface-variant);
+}
+
+.shortcut-controls {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
   gap: 6px;
 }
 
-#hilalCategory > html|h1 {
-  margin: 0 !important;
-  font-size: 34px !important;
-  font-weight: 750 !important;
-  letter-spacing: -0.02em !important;
-}
-
-#hilalCategory > .hilal-hero-sub {
-  max-width: 46ch;
-  margin: 0;
+.kbd-container {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
   color: var(--on-surface-variant);
-  font-size: 15px;
 }
 
-html|moz-page-header::after,
-#hilalCategory::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: 50%;
-  inset-inline-end: -36px;
-  width: 190px;
-  height: 190px;
-  margin-top: -95px;
-  background: color-mix(in oklab, var(--primary) 26%, transparent);
-  mask-image: var(--hs-shape, url("chrome://browser/content/hilal/shapes/cookie12.svg"));
-  mask-size: 100% 100%;
-  mask-repeat: no-repeat;
-  animation: hs-shape-turn 48s linear infinite;
+.shortcut-keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: var(--hs-row);
+  box-shadow: inset 0 -2px 0 var(--hs-line);
+  color: var(--on-surface);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
 }
 
-#hilalCategory {
-  --hs-shape: url("chrome://browser/content/hilal/shapes/sunny.svg");
+groupbox.settings-group-card html|button.shortcut-action-btn {
+  min-height: 32px;
+  padding-inline: 14px;
+  background: transparent;
+  color: var(--primary);
 }
 
-[data-category="paneSync"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/clover4.svg"); }
-[data-category="paneHome"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/flower.svg"); }
-[data-category="paneSearch"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/soft-burst.svg"); }
-[data-category="panePrivacy"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/gem.svg"); }
-[data-category="paneAppearance"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/cookie9.svg"); }
-[data-category="paneDownloads"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/pentagon.svg"); }
-[data-category="paneTabsBrowsing"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/clover8.svg"); }
-[data-category="paneAbout"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/very-sunny.svg"); }
+groupbox.settings-group-card html|button.shortcut-action-btn:hover {
+  background: var(--hs-hover);
+}
 
-@keyframes hs-hero-in {
+groupbox.settings-group-card html|button.shortcut-action-btn.recording-active {
+  background: var(--primary);
+  color: var(--on-primary);
+  animation: hs-recording 1.2s ease-in-out infinite;
+}
+
+.shortcut-clear-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--on-surface-variant);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.shortcut-clear-btn:hover {
+  background: var(--hs-hover);
+  color: var(--on-surface);
+}
+
+.shortcut-conflict-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 2px 8px 8px 16px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--error-container, #ffdad6);
+  color: var(--on-error-container, #410002);
+  font-size: 13px;
+}
+
+.shortcut-conflict-actions {
+  display: flex;
+  gap: 6px;
+}
+
+groupbox.settings-group-card html|button.conflict-action-link {
+  min-height: 30px;
+  padding-inline: 12px;
+  background: transparent;
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* ---------------------------------------------------------------------------
+ * Motion
+ * ------------------------------------------------------------------------- */
+
+@keyframes hs-rise {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.985);
+    transform: translateY(10px);
   }
 }
 
-@keyframes hs-shape-turn {
+@keyframes hs-turn {
   to {
     transform: rotate(360deg);
   }
 }
 
-/* Cards: tinted containers with bright segments, rising into place one
-   after another when a pane opens. */
-:root,
-html|moz-card,
-html|moz-box-group,
-html|moz-box-item,
-html|moz-box-link,
-html|moz-box-button {
-  --card-background-color: light-dark(
-    color-mix(in oklab, var(--primary) 5%, var(--surface-container-low)),
-    var(--surface-container-low)
-  );
-  --card-border-radius: 32px;
-  --box-border-radius: 20px;
-  --box-border-radius-inner: 4px;
-}
-
-html|moz-box-item,
-html|moz-box-link,
-html|moz-box-button,
-.settings-row {
-  background-color: light-dark(var(--surface-container-lowest), var(--surface-container-high)) !important;
-}
-
-.settings-row {
-  border-radius: 4px !important;
-}
-
-#mainPrefPane > groupbox:not([hidden]),
-groupbox.settings-group-card:not([hidden]) {
-  border-radius: 32px !important;
-  background-color: light-dark(
-    color-mix(in oklab, var(--primary) 5%, var(--surface-container-low)),
-    var(--surface-container-low)
-  ) !important;
-}
-
-setting-group,
-html|moz-card,
-groupbox.settings-group-card:not([hidden]) {
-  animation: hs-card-in 520ms cubic-bezier(0.38, 1.21, 0.22, 1) both;
-}
-
-:is(setting-group, html|moz-card, groupbox.settings-group-card):nth-of-type(2) { animation-delay: 50ms; }
-:is(setting-group, html|moz-card, groupbox.settings-group-card):nth-of-type(3) { animation-delay: 100ms; }
-:is(setting-group, html|moz-card, groupbox.settings-group-card):nth-of-type(4) { animation-delay: 150ms; }
-:is(setting-group, html|moz-card, groupbox.settings-group-card):nth-of-type(n + 5) { animation-delay: 200ms; }
-
-@keyframes hs-card-in {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
+@keyframes hs-recording {
+  50% {
+    opacity: 0.7;
   }
-}
-
-/* Hilal's groups: the icon sits on a shape, a different one per group */
-.settings-group-header {
-  position: relative;
-}
-
-.settings-group-header::before {
-  content: "";
-  position: absolute;
-  inset-inline-start: 0;
-  top: 50%;
-  width: 40px;
-  height: 40px;
-  margin-top: -20px;
-  background: var(--primary-container);
-  mask-image: url("chrome://browser/content/hilal/shapes/cookie9.svg");
-  mask-size: 100% 100%;
-  transition: transform 500ms cubic-bezier(0.38, 1.21, 0.22, 1);
-}
-
-groupbox:hover > .settings-group-header::before {
-  transform: rotate(30deg);
-}
-
-groupbox:nth-of-type(3n + 1) > .settings-group-header::before { mask-image: url("chrome://browser/content/hilal/shapes/clover4.svg"); }
-groupbox:nth-of-type(3n + 2) > .settings-group-header::before { mask-image: url("chrome://browser/content/hilal/shapes/soft-burst.svg"); }
-
-.settings-group-header svg {
-  position: relative;
-  background: transparent !important;
-  border-radius: 0 !important;
-}
-
-.settings-group-header html|h2 {
-  font-size: 20px !important;
-  font-weight: 650 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html|moz-page-header,
-  #hilalCategory,
-  html|moz-page-header::after,
-  #hilalCategory::after,
+  html|moz-page-header::before,
   setting-group,
-  html|moz-card,
-  groupbox.settings-group-card:not([hidden]) {
+  groupbox.settings-group-card:not([hidden]),
+  groupbox.settings-group-card html|button.shortcut-action-btn.recording-active {
     animation: none !important;
+  }
+
+  .settings-row,
+  .m3-swatch-circle,
+  .hilal-footer-choice,
+  .shortcut-row {
+    transition: none;
   }
 }
