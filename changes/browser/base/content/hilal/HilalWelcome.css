@@ -651,3 +651,81 @@ You can obtain one at http://mozilla.org/MPL/2.0/. */
     animation: none;
   }
 }
+
+/* The first screen: the crescent on a slowly turning cookie, over a glow
+   that drifts through the workspace colors. */
+
+@property --hw-hue {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 244;
+}
+
+#hilal-welcome-overlay:has(.hw-intro) {
+  background:
+    radial-gradient(120% 75% at 50% -5%, oklch(0.92 0.06 var(--hw-hue)) 0%, transparent 70%),
+    var(--hw-bg);
+  animation: hw-hue-drift 18s linear infinite;
+}
+
+#hilal-welcome-overlay[data-theme="dark"]:has(.hw-intro) {
+  background:
+    radial-gradient(120% 75% at 50% -5%, oklch(0.32 0.07 var(--hw-hue)) 0%, transparent 70%),
+    var(--hw-bg);
+}
+
+@keyframes hw-hue-drift {
+  to {
+    --hw-hue: 604;
+  }
+}
+
+#hilal-welcome-overlay .hw-intro .hw-logo-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 132px;
+  height: 132px;
+  margin-bottom: 30px;
+}
+
+#hilal-welcome-overlay .hw-intro .hw-logo-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: oklch(0.5 0.15 var(--hw-hue));
+  mask-image: url("chrome://browser/content/hilal/shapes/cookie9.svg");
+  mask-size: 100% 100%;
+  animation: hw-cookie-turn 30s linear infinite;
+}
+
+#hilal-welcome-overlay[data-theme="dark"] .hw-intro .hw-logo-wrap::before {
+  background: oklch(0.36 0.09 var(--hw-hue));
+}
+
+@keyframes hw-cookie-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+#hilal-welcome-overlay .hw-intro .hw-logo {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  margin: 0;
+}
+
+#hilal-welcome-overlay .hw-intro .hw-title {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hilal-welcome-overlay:has(.hw-intro),
+  #hilal-welcome-overlay .hw-intro .hw-logo-wrap::before {
+    animation: none;
+  }
+}
+

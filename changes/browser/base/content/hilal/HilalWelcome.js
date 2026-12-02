@@ -251,7 +251,7 @@
       return h(
         "div",
         { class: "hw-column hw-intro" },
-        h("img", { class: "hw-logo", src: BRAND_LOGO_URL, alt: "" }),
+        h("span", { class: "hw-logo-wrap" }, h("img", { class: "hw-logo", src: BRAND_LOGO_URL, alt: "" })),
         this._title(
           "hilal-welcome-intro-title",
           "Welcome to Hilal",
