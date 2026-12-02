@@ -1916,7 +1916,19 @@
           row.appendChild(trail);
         }
 
-        row.addEventListener("mouseenter", () => {
+        // Only a pointer that moves picks a row. Results drawn under a
+        // resting pointer keep the first one chosen; otherwise Enter would
+        // open whatever happens to lie under the pointer.
+        row.addEventListener("mousemove", e => {
+          const last = this._suggestionPointer;
+          this._suggestionPointer = { x: e.screenX, y: e.screenY };
+          if (
+            !last ||
+            (last.x == e.screenX && last.y == e.screenY) ||
+            this._selectedSuggestionIndex == index
+          ) {
+            return;
+          }
           this._selectedSuggestionIndex = index;
           this.highlightSuggestion(index);
         });
