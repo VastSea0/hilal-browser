@@ -3,6 +3,7 @@ import { useSyncExternalStore, type AnchorHTMLAttributes, type MouseEvent } from
 export type Route =
   | { name: "home" }
   | { name: "download"; channel: "stable" | "nightly" }
+  | { name: "switch" }
   | { name: "changelog" }
   | { name: "docs"; section: string | null; sub: string | null }
   | { name: "privacy" }
@@ -39,6 +40,7 @@ export function parseRoute(pathname: string, search: string): Route {
     };
   }
   if (path === "/changelog" || path === "/releases") return { name: "changelog" };
+  if (path === "/switch") return { name: "switch" };
   if (path === "/privacy") return { name: "privacy" };
   if (path === "/boosts") return { name: "boosts" };
   if (path === "/mobile") return { name: "docs", section: "mobile", sub: null };

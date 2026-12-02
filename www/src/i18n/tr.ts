@@ -8,6 +8,8 @@ export const tr: Messages = {
     homeDescription:
       "Hilal, Firefox ESR üzerine kurulu, masaüstü ve Android için açık kaynak bir tarayıcı. Kendi rengi ve oturumları olan çalışma alanları, her siteyi yeniden düzenleyen Boosts, hazır gelen uBlock Origin ve masaüstünde sıfır telemetri.",
     downloadTitle: "Hilal Browser'ı indir",
+    switchTitle: "Arc, Zen veya Helium’dan Hilal Browser’a geçin",
+    switchDescription: "macOS veya Windows’ta Arc alanlarını, sabitlenmiş sekmelerinizi ve favorilerinizi Hilal’e taşıyın ya da Zen ve Helium’dan yer imlerinizi aktarın.",
     changelogTitle: "Sürüm notları · Hilal Browser",
     docsTitle: "Belgeler · Hilal Browser",
     privacyTitle: "Gizlilik politikası · Hilal Browser",
@@ -61,6 +63,44 @@ export const tr: Messages = {
     },
     tryIt: "Çalışma alanını değiştirin. Hilal her biri için rengini değiştirir, bu sayfa da öyle.",
     workspaceLabel: "Çalışma alanı",
+  },
+
+  migration: {
+    link: "Arc, Zen veya Helium’dan mı geliyorsunuz?",
+    title: "Tarayıcı düzeninizi Hilal’e taşıyın.",
+    lead: "Arc alanlarınızı ya da Zen ve Helium’daki yer imlerinizi taşıyın. Hilal, ayrı oturumlara sahip çalışma alanları, esnek sekme düzenleri, paylaşılabilen Boost’lar ve yerleşik uBlock Origin sunan açık kaynaklı bir masaüstü tarayıcısıdır.",
+    download: "Hilal’i indir",
+    jump: "Kullandığınız tarayıcıyı seçin",
+    arc: {
+      intro: "macOS (Apple Silicon) ve Windows’ta Hilal yerel Arc profilinizi okuyabilir. Arc alanları çalışma alanına dönüşür, sabitlenmiş sekmeler ve favoriler sabitlenir, sabitlenmiş klasörler yer imlerine kaydedilir.",
+      steps: [
+        "Arc profilinizin bulunduğu bilgisayara Hilal 0.4.0-alpha.4 veya daha yeni bir sürümü kurun.",
+        "Hilal’de Ayarlar → Genel → Tarayıcı verilerini içe aktar → Verileri içe aktar yolunu izleyin. Arc’ı ve istenirse taşımak istediğiniz profili seçin.",
+        "Alanları, sabitlenmiş sekmeleri ve favorileri taşımak için Yer imleri’ni seçin. Sihirbaz geçmişi veya kayıtlı parolaları listeliyorsa dilediğiniz verileri de seçebilirsiniz.",
+        "Eski profilinizi kaldırmadan önce çalışma alanlarınızı, sabitlenmiş sekmelerinizi ve yer imlerindeki Arc klasörünü kontrol edin.",
+      ],
+      backup: "Arc’ın duyurduğu kapanış tarihi 22 Aralık 2026. Bağlantılarınızın bir kopyasını saklamak için bu tarihten önce Arc’taki Export Data seçeneğini kullanın. Oluşan Markdown dosyasını bir metin düzenleyicide açıp bağlantıları Hilal’de tek tek yer imlerine ekleyebilirsiniz.",
+      source: "Arc’ın dışa aktarma rehberi",
+    },
+    zen: {
+      intro: "Yer imlerinizi bir HTML dosyasıyla taşıyın. Açık veya sabitlenmiş sekmeleri saklamak için dışa aktarmadan önce Zen’de yer imlerine ekleyin.",
+      steps: [
+        "Zen’de Yer imleri → Yer imlerini yönet yolunu izleyin.",
+        "Arşiv penceresinde İçe aktarma ve yedekleme → Yer imlerini HTML olarak dışa aktar seçeneğini kullanıp dosyayı kaydedin.",
+      ],
+    },
+    helium: {
+      intro: "Yer imlerinizi bir HTML dosyasıyla taşıyın. Kullandığınız eklentilerin varsa Firefox sürümlerini kurabilirsiniz.",
+      steps: [
+        "Helium’da adres çubuğuna chrome://bookmarks yazarak Yer İmi Yöneticisi’ni açın.",
+        "Yer İmi Yöneticisi’ndeki üç nokta menüsünden Yer imlerini dışa aktar’ı seçin.",
+      ],
+    },
+    htmlStep: "Hilal’de Ayarlar → Genel → Tarayıcı verilerini içe aktar → Verileri içe aktar yolunu izleyin. HTML dosyasından yer imleri seçeneğini seçip dışa aktardığınız dosyayı açın.",
+    htmlScope: "HTML dosyası yer imlerini ve klasörleri taşır. Çalışma alanlarınızı Hilal’de yeniden kurabilir, dilediğiniz sekmeleri sabitleyebilirsiniz.",
+    feedbackTitle: "Geçiş nasıl gitti?",
+    feedbackBody: "Hilal alfa aşamasında. İçe aktarmada sorun yaşarsanız işletim sisteminizi, Hilal sürümünü, hangi tarayıcıdan geçtiğinizi ve eksik kalan öğeleri yazın. Profil dosyalarınızı ve özel bağlantılarınızı rapora eklemeyin.",
+    feedback: "İçe aktarma sorunu bildir",
   },
 
   workspaces: {

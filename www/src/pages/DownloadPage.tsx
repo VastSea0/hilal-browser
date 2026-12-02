@@ -323,6 +323,9 @@ export default function DownloadPage({ channel }: { channel: "stable" | "nightly
           )}
 
           <div className="flex flex-wrap gap-x-5 gap-y-2 px-2 pt-2 text-body-md">
+            {platform !== "android" && (
+              <Link to="/switch" className="link">{t.migration.link}</Link>
+            )}
             <a href={release?.html_url || RELEASES_URL} target="_blank" rel="noreferrer" className="link">
               {d.allReleases}
             </a>
