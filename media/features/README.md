@@ -34,7 +34,7 @@ Names ending in `-dark` or `-light` are the same view in the other theme.
 | `sidebar-layout.webp`, `sidebar-layout-dark.webp` | Tabs in the sidebar: pinned sites as tiles, an open and a closed folder (tab groups), the page floating on the workspace's color. |
 | `search-bar.webp`, `search-bar-dark.webp` | A new tab opens a search bar over the page; typing "new" offers browser actions, a search and an open tab. |
 | `boosts-menu.webp`, `boosts-menu-dark.webp` | The Boosts menu for Wikipedia: three Boosts, one on, with switches and edit buttons. |
-| `settings.webp`, `settings-light.webp` | Hilal's settings page, opening on a hero in the workspace's color. |
+| `settings.webp`, `settings-light.webp` | Hilal's Look and feel settings, with the other three Hilal pages in the navigation. |
 | `new-tab.webp`, `new-tab-dark.webp` | The new tab page: the time on Material 3 Expressive shapes, search and shortcuts. |
 | `color-panel.webp` | The color panel opened from the palette button. |
 | `menu.webp`, `menu-light.webp` | Hilal's Material 3 Expressive menu. |

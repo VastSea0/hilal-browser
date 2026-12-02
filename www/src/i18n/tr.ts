@@ -166,7 +166,7 @@ export const tr: Messages = {
       sidebarDark: "Aynı pencere koyu temada.",
       searchBar: "Yeni sekme, sayfanın üzerinde bir arama çubuğu açar. Tarayıcı eylemlerini ve çalışma alanlarını da adıyla bulur.",
       boostsMenu: "Bir sitenin bütün Boost'ları tek menüde: birini açın, düzenleyin ya da yenisini yapın.",
-      settings: "Ayarlar her sayfayı çalışma alanının renginde, kendine ait bir şekille açar.",
+      settings: "Görünüm sayfasından çalışma alanı renklerini ayarlayın. Kenar çubuğu ve sekmeler, Çalışma alanları ve Klavye kısayolları için ayrı sayfalar var.",
       newTab: "Yeni sekme sayfası saati Material 3 Expressive şekilleri üzerinde gösterir.",
       colorPanel: "Renk paneli: bir vurgu rengi ya da bulunduğunuz sitenin rengi.",
       menu: "Hilal'in araçlar ve yardım sayfaları olan kendi menüsü.",

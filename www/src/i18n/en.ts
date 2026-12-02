@@ -165,7 +165,7 @@ export const en = {
       sidebarDark: "The same window in dark mode.",
       searchBar: "A new tab opens a search bar over the page. It also finds browser actions and workspaces by name.",
       boostsMenu: "Every Boost for a site in one menu: switch one on, edit it or make a new one.",
-      settings: "Settings open each page on a shape of its own, in the workspace's color.",
+      settings: "The Look and feel page manages workspace colors. Sidebar and tabs, Workspaces, and Keyboard shortcuts have their own pages.",
       newTab: "The new tab page tells the time on Material 3 Expressive shapes.",
       colorPanel: "The color panel: an accent color, or the color of the site you are on.",
       menu: "Hilal's own menu, with pages for tools and help.",
