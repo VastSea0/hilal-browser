@@ -1237,6 +1237,7 @@
         );
 
       this.setupSidebarResizer(sidebar);
+      this.setupWorkspaceSwipe(sidebar);
 
       // Insert sidebar as first child of #browser
       const browserEl = document.getElementById("browser");
@@ -1245,6 +1246,93 @@
       }
       // Looks the buttons up in the document, so only once it is there.
       this.updateFooterButtons();
+    },
+
+    // Arc's gesture: a two-finger swipe across the sidebar moves to the next
+    // or previous workspace. Trackpads send it as horizontal wheel events;
+    // the tab list follows the fingers, switches once the swipe is long
+    // enough and springs back otherwise. After a switch the gesture is
+    // spent until the events stop, so the trackpad's momentum cannot switch
+    // a second time.
+    SWIPE_DISTANCE: 90,
+
+    setupWorkspaceSwipe(sidebar) {
+      if (PrivateBrowsingUtils.isWindowPrivate(window)) {
+        return;
+      }
+      const moving = () =>
+        ["hilal-tab-list", "hilal-tabs-label"].map(id => document.getElementById(id)).filter(Boolean);
+      const gesture = { dx: 0, axis: null, spent: false, idle: 0 };
+      const show = offset => {
+        for (const el of moving()) {
+          el.style.transform = offset ? `translateX(${offset}px)` : "";
+          el.style.opacity = offset ? String(1 - Math.min(Math.abs(offset) / 160, 0.4)) : "";
+        }
+      };
+      const springBack = () => {
+        for (const el of moving()) {
+          const from = el.style.transform;
+          show(0);
+          if (from && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            el.animate([{ transform: from }, { transform: "none" }], {
+              duration: 320,
+              easing: "cubic-bezier(0.38, 1.21, 0.22, 1)",
+            });
+          }
+        }
+      };
+      const end = () => {
+        if (!gesture.spent) {
+          springBack();
+        }
+        gesture.dx = 0;
+        gesture.axis = null;
+        gesture.spent = false;
+      };
+      sidebar.addEventListener(
+        "wheel",
+        event => {
+          const manager = window.gHilalWorkspaces;
+          const workspaces = manager?._workspaces || [];
+          if (!this.workspacesEnabled() || workspaces.length < 2) {
+            return;
+          }
+          const scale = event.deltaMode == WheelEvent.DOM_DELTA_LINE ? 16 : 1;
+          const dx = event.deltaX * scale;
+          const dy = event.deltaY * scale;
+          clearTimeout(gesture.idle);
+          gesture.idle = setTimeout(end, gesture.spent ? 300 : 140);
+          // The first clear movement decides: a vertical gesture scrolls the
+          // list and is left alone until it ends.
+          if (!gesture.axis && Math.abs(dx) + Math.abs(dy) > 2) {
+            gesture.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+          }
+          if (gesture.axis != "x") {
+            return;
+          }
+          event.preventDefault();
+          if (gesture.spent) {
+            return;
+          }
+          gesture.dx += dx;
+          const rtl = document.dir == "rtl" ? -1 : 1;
+          const step = Math.sign(gesture.dx) * rtl;
+          const index = workspaces.findIndex(w => w.id == manager._activeId);
+          const target = workspaces[index + step];
+          if (target && Math.abs(gesture.dx) >= this.SWIPE_DISTANCE) {
+            gesture.spent = true;
+            show(0);
+            manager.switchTo(target.id);
+            return;
+          }
+          // The list follows the fingers, with resistance, and much more of
+          // it when there is no workspace that way. In a right-to-left
+          // window only the order of the workspaces flips, not the fingers.
+          const pull = target ? 0.4 : 0.12;
+          show(-Math.max(-56, Math.min(56, gesture.dx * pull)));
+        },
+        { passive: false }
+      );
     },
 
     SIDEBAR_WIDTH_PREF: "hilal.sidebar.width",

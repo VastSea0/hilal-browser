@@ -1060,6 +1060,43 @@ def main():
               and resized.get("reset") == resized.get("before") and resized.get("prefAfterReset") == 0, resized)
         m.script("Services.prefs.clearUserPref('hilal.sidebar.density'); Services.prefs.setStringPref('hilal.tabs.layoutMode', 'vertical')")
 
+        # Arc's gesture: a two-finger swipe across the sidebar (horizontal
+        # wheel events) switches workspaces, once per swipe.
+        swipe = m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          (async () => {
+            const sleep = ms => new Promise(x => setTimeout(x, ms));
+            const m = gHilalWorkspaces, side = document.getElementById('hilal-sidebar');
+            const list = document.getElementById('hilal-tab-list');
+            const wheel = (dx, dy = 0) => side.querySelector('#hilal-tab-list').dispatchEvent(new WheelEvent('wheel', { deltaX: dx, deltaY: dy, deltaMode: 0, bubbles: true, cancelable: true }));
+            const ids = m._workspaces.map(w => w.id);
+            if (m._activeId != ids[0]) { m.switchTo(ids[0]); await sleep(500); }
+            const out = { start: ids.indexOf(m._activeId), count: ids.length };
+            // A short swipe follows the fingers, then springs back.
+            for (let i = 0; i < 3; i++) { wheel(15); await sleep(16); }
+            out.followed = list.style.transform;
+            await sleep(500);
+            out.short = { index: ids.indexOf(m._activeId), transform: list.style.transform };
+            // A long swipe switches once, even with momentum after it.
+            for (let i = 0; i < 12; i++) { wheel(25); await sleep(16); }
+            await sleep(600);
+            out.long = ids.indexOf(m._activeId);
+            // Vertical scrolling never switches.
+            for (let i = 0; i < 12; i++) { wheel(3, 40); await sleep(16); }
+            await sleep(400);
+            out.vertical = ids.indexOf(m._activeId);
+            // Swiping the other way goes back.
+            for (let i = 0; i < 8; i++) { wheel(-25); await sleep(16); }
+            await sleep(600);
+            out.back = ids.indexOf(m._activeId);
+            return out;
+          })().then(resolve, e => resolve({ error: String(e) }));
+        """, asynchronous=True) or {}
+        report["workspace_swipe"] = swipe
+        check("a swipe across the sidebar follows the fingers and switches workspaces once; vertical scrolling does not",
+              swipe.get("count", 0) >= 2 and swipe.get("followed") and swipe.get("short") == {"index": 0, "transform": ""}
+              and swipe.get("long") == 1 and swipe.get("vertical") == 1 and swipe.get("back") == 0, swipe)
+
         # Load a page in the content process.
         page = "data:text/html;charset=utf-8,<title>Hilal smoke</title><h1 style='font:48px sans-serif'>Hilal smoke page</h1>"
         m.script("gBrowser.selectedBrowser.loadURI(Services.io.newURI(arguments[0]), {triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal()})", [page])
