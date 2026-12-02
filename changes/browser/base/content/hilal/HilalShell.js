@@ -1762,10 +1762,14 @@
         const matchingTabs = this.getMatchingOpenTabs(trimmed);
         matchingTabs.forEach(t => items.push(t));
 
-        // 4. Places History from SQLite database
+        // 4. Places History from SQLite database, minus the pages already
+        // offered as open tabs above.
         try {
+          const openUrls = new Set(matchingTabs.map(t => t.sub));
           const placesHistory = await this.queryPlacesHistory(trimmed);
-          placesHistory.forEach(h => items.push(h));
+          placesHistory
+            .filter(h => !openUrls.has(h.url))
+            .forEach(h => items.push(h));
         } catch (e) {}
 
         // 5. Live Search Suggestions (Google/Firefox suggestions API)

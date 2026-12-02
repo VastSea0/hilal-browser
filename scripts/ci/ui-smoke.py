@@ -1148,6 +1148,35 @@ def main():
         check("Escape closes the search bar without opening a tab", bar.get("escapeCloses"), bar)
         check("the search bar finds browser actions by name", bool(bar.get("action")), bar)
 
+        # A page open in a tab is offered once, as that tab, not again from
+        # history.
+        dupes = m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          (async () => {
+            const url = 'http://127.0.0.1:9/hilal-smoke-dupe';
+            await PlacesUtils.history.insert({ url, title: 'Hilal smoke dupe', visits: [{ date: new Date() }] });
+            const tab = gBrowser.addTrustedTab(url, { inBackground: true });
+            for (let i = 0; i < 50 && tab.linkedBrowser.currentURI.spec != url; i++) {
+              await new Promise(r => setTimeout(r, 100));
+            }
+            BrowserCommands.openTab({});
+            await new Promise(r => setTimeout(r, 500));
+            const input = document.getElementById('hilal-url-input');
+            input.value = 'hilal-smoke-dupe';
+            input.dispatchEvent(new Event('input'));
+            for (let i = 0; i < 40 && !gHilalShell._suggestions.some(s => s.type == 'history' || s.type == 'tab'); i++) {
+              await new Promise(r => setTimeout(r, 200));
+            }
+            await new Promise(r => setTimeout(r, 800));
+            const rows = gHilalShell._suggestions.filter(s => (s.url || s.sub) == url).map(s => s.type);
+            input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+            gBrowser.removeTab(tab);
+            await PlacesUtils.history.remove(url);
+            return rows;
+          })().then(resolve, e => resolve(String(e)));
+        """, asynchronous=True)
+        check("a page open in a tab is offered once in the search bar", dupes == ["tab"], dupes)
+
         # The new tab page, for those who keep it.
         m.script("Services.prefs.setStringPref('hilal.newtab.mode', 'page')")
         before = m.script("return gBrowser.tabs.length")
