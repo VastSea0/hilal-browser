@@ -1126,7 +1126,10 @@ def main():
             // Browser actions are found by name and chosen first.
             input.value = 'new priv';
             input.dispatchEvent(new Event('input'));
-            await new Promise(r => setTimeout(r, 800));
+            // Results settle after the live search suggestions come back.
+            for (let i = 0; i < 40 && gHilalShell._suggestions[0]?.type != 'action'; i++) {
+              await new Promise(r => setTimeout(r, 200));
+            }
             const first = gHilalShell._suggestions[0];
             result.action = first?.type == 'action' && gHilalShell._selectedSuggestionIndex == 0 ? first.label : null;
             input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
