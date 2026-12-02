@@ -111,15 +111,18 @@ checked on the UI smoke screenshots of all three before it is merged.
       and existing profiles keep the new tab page.
 - [x] While the bar is empty it lists the workspace's most recently used
       tabs.
-- [ ] Browser actions in the bar (new workspace, toggle dark mode, ...).
+- [x] Browser actions found by name (the toolbar items' names), "New
+      workspace" and the other workspaces; a match is chosen first.
 
 ### 4. Surfaces
 
 - [x] App menu, color panel, Boosts menu, address suggestions and the small
       menus: one popup surface (`--hilal-popup*`), plain rows, hairline
       sections, no filled card per row.
-- [ ] Firefox's own panels (context menus, downloads, extensions, find
-      bar), the workspace dialog and toasts in the same style.
+- [x] Firefox's own panels (extensions, downloads, site information and
+      the rest) on the same surface: plain rows, hairline separators.
+- [ ] Context menus on Windows and Linux, the find bar, the workspace
+      dialog and toasts.
 
 ### 5. Welcome
 
@@ -127,6 +130,8 @@ checked on the UI smoke screenshots of all three before it is merged.
       click imports everything through Firefox's automatic import; each
       Space becomes a workspace and the starter workspaces are left out.
 - [x] The layout step offers the sidebar layout first.
+- [x] The first screen: the crescent on a turning cookie over a glow that
+      drifts through the workspace colors.
 - [ ] Pick a color and a layout on a live preview of the window.
 
 ### 6. Motion and detail
@@ -134,8 +139,12 @@ checked on the UI smoke screenshots of all three before it is merged.
 - [x] Workspace switch: the frame color glides (registered `--hilal-hue`,
       shortest way round), the tab list slides in from the side, the new
       workspace's cookie turns. Off with reduced motion.
-- [ ] Tab open and close, sidebar collapse and compact mode peek on the
-      same springs.
+- [x] Opening and closing a tab grows and collapses its row, so the
+      others slide (a registered `--hilal-row-h` the !important height
+      reads).
+- [x] The sidebar's edge drags to set its width (200 to 420px,
+      `hilal.sidebar.width`); a double click resets it.
+- [ ] Sidebar collapse and the compact mode peek on the same springs.
 - [ ] Focus rings, tooltips and hover states checked in both themes.
 
 ### 7. New tab page and website
