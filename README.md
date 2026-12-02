@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="media/features/images/new-tab.webp" alt="Hilal's new tab page: the time on Material 3 Expressive shapes, a search bar and shortcuts" width="800" />
+  <img src="media/features/images/sidebar-layout.webp" alt="Hilal with its tabs in the sidebar: pinned sites as tiles, tab groups as folders and the page floating on the workspace's color" width="800" />
 </p>
 
 <p align="center">
@@ -66,12 +66,14 @@ Privacy profiles are hardening presets, not anonymity modes; they do not hide yo
 
 | | |
 |---|---|
-| <img src="media/features/images/color-panel.webp" alt="The color panel with accent colors, site colors and automatic boosts" /> | <img src="media/features/images/boosts-dark.webp" alt="The Boosts editor next to a Wikipedia page it has turned dark" /> |
-| **Colors that follow you.** Each workspace has an accent color; the palette button also lets the browser take each site's own color. [Video](media/features/videos/02-colors.mp4) | **Boosts.** Recolor any site, turn it dark, change its font and size, then share it as a link. [Video](media/features/videos/03-boosts.mp4) |
-| <img src="media/features/images/menu.webp" alt="Hilal's Material 3 Expressive menu" /> | <img src="media/features/images/bookmarks-panel.webp" alt="The bookmarks panel next to the sidebar" /> |
-| **A menu of its own,** with sub pages for tools and help. [Video](media/features/videos/04-menu-sidebar-layouts.mp4) | **Bookmarks and history** open right next to your tabs. |
-| <img src="media/features/images/horizontal-tabs.webp" alt="Hilal with horizontal tabs" /> | <img src="media/features/images/settings.webp" alt="Hilal's settings" /> |
-| **Tabs your way:** in a sidebar, along the top, or both. | **Settings** in the same style, Firefox's own panes included. [Video](media/features/videos/05-settings.mp4) |
+| <img src="media/features/images/sidebar-layout-dark.webp" alt="Hilal in dark mode with tabs and folders in the sidebar" /> | <img src="media/features/images/search-bar.webp" alt="The search bar over a page, offering browser actions, a search and an open tab" /> |
+| **Tabs in folders.** Tabs live in the sidebar, pinned sites become tiles and tab groups become folders. The frame takes the workspace's color, in light or dark. | **A search bar for everything.** A new tab opens a search bar over the page that also runs browser actions and switches workspaces. |
+| <img src="media/features/images/boosts-menu.webp" alt="The Boosts menu listing three Boosts for Wikipedia" /> | <img src="media/features/images/settings.webp" alt="Hilal's settings in dark mode, opening on a hero in the workspace's color" /> |
+| **Boosts.** Recolor any site, turn it dark, change its font and size, then share it as a link. Every Boost for a site is one switch away. [Video](media/features/videos/03-boosts.mp4) | **Settings** open each page on a shape of its own, in the workspace's color, Firefox's own panes included. [Video](media/features/videos/05-settings.mp4) |
+| <img src="media/features/images/color-panel.webp" alt="The color panel with accent colors, site colors and automatic boosts" /> | <img src="media/features/images/menu.webp" alt="Hilal's Material 3 Expressive menu" /> |
+| **Colors that follow you.** Each workspace has an accent color; the palette button also lets the browser take each site's own color. [Video](media/features/videos/02-colors.mp4) | **A menu of its own,** with sub pages for tools and help. [Video](media/features/videos/04-menu-sidebar-layouts.mp4) |
+| <img src="media/features/images/horizontal-tabs.webp" alt="Hilal with horizontal tabs and folders as chips" /> | <img src="media/features/images/welcome.webp" alt="The first page of Hilal's welcome" /> |
+| **Tabs your way:** in a sidebar, along the top, or both. | **A one-minute welcome:** theme, layout, privacy, search and starter workspaces. [Video](media/features/videos/01-welcome.mp4) |
 
 More images and videos, and what each one shows, are in [media/features](media/features/README.md).
 

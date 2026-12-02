@@ -14,6 +14,8 @@ browser does.
 
 ## Videos
 
+The videos were recorded with alpha.4's interface, before the overhaul.
+
 | File | Length | What it shows |
 |---|---|---|
 | [01-welcome.mp4](videos/01-welcome.mp4) | 21 s | The welcome flow: theme, tab layout, privacy level and search engine, then the starter workspaces and the new tab page. |
@@ -24,19 +26,30 @@ browser does.
 
 ## Images
 
+Recorded on 2026-12-02 from the newest build, after the interface overhaul.
+Names ending in `-dark` or `-light` are the same view in the other theme.
+
 | File | What it shows |
 |---|---|
-| `new-tab.webp` | The new tab page: the time on Material 3 Expressive shapes, search and shortcuts. |
-| `welcome.webp` | The first page of the welcome flow. |
+| `sidebar-layout.webp`, `sidebar-layout-dark.webp` | Tabs in the sidebar: pinned sites as tiles, an open and a closed folder (tab groups), the page floating on the workspace's color. |
+| `search-bar.webp`, `search-bar-dark.webp` | A new tab opens a search bar over the page; typing "new" offers browser actions, a search and an open tab. |
+| `boosts-menu.webp`, `boosts-menu-dark.webp` | The Boosts menu for Wikipedia: three Boosts, one on, with switches and edit buttons. |
+| `settings.webp`, `settings-light.webp` | Hilal's settings page, opening on a hero in the workspace's color. |
+| `new-tab.webp`, `new-tab-dark.webp` | The new tab page: the time on Material 3 Expressive shapes, search and shortcuts. |
 | `color-panel.webp` | The color panel opened from the palette button. |
+| `menu.webp`, `menu-light.webp` | Hilal's Material 3 Expressive menu. |
+| `horizontal-tabs.webp` | Hilal with tabs along the top and folders as chips. |
+| `welcome.webp`, `welcome-dark.webp` | The first page of the welcome flow. |
+
+Recorded earlier with alpha.4's interface:
+
+| File | What it shows |
+|---|---|
 | `site-color-twitch.webp` | The browser in Twitch's purple, taken from the site. |
 | `site-color-the-verge.webp` | The browser in The Verge's mint, taken from the site. |
 | `boosts-colors.webp` | The Boosts editor recoloring Wikipedia. |
 | `boosts-dark.webp` | The Boosts editor turning Wikipedia dark. |
-| `menu.webp` | Hilal's Material 3 Expressive menu. |
 | `bookmarks-panel.webp` | The bookmarks panel next to the sidebar. |
-| `horizontal-tabs.webp` | Hilal with tabs along the top. |
-| `settings.webp` | Hilal's settings. |
 
 Websites shown in the media belong to their owners and appear only to show
 how Hilal displays them.
