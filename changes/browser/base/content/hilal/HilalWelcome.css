@@ -729,3 +729,149 @@ You can obtain one at http://mozilla.org/MPL/2.0/. */
   }
 }
 
+/* Motion between steps: the new step slides in from the side the user is
+   moving to, its tiles and rows rise one after another, a chosen tile
+   springs, and the welcome opens up onto the browser when it is done. */
+
+#hilal-welcome-overlay .hw-main[data-enter="forward"] > * {
+  animation: hw-step-forward 460ms cubic-bezier(0.38, 1.21, 0.22, 1) both;
+}
+
+#hilal-welcome-overlay .hw-main[data-enter="back"] > * {
+  animation: hw-step-back 460ms cubic-bezier(0.38, 1.21, 0.22, 1) both;
+}
+
+@keyframes hw-step-forward {
+  from {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+}
+
+@keyframes hw-step-back {
+  from {
+    opacity: 0;
+    transform: translateX(-48px);
+  }
+}
+
+#hilal-welcome-overlay .hw-main[data-enter] :is(.hw-tile, .hw-row, .hw-arc-art, .hw-arc-import) {
+  animation: hw-rise 520ms cubic-bezier(0.38, 1.21, 0.22, 1) both;
+}
+
+#hilal-welcome-overlay .hw-main[data-enter] :is(.hw-tile, .hw-row):nth-child(2) { animation-delay: 50ms; }
+#hilal-welcome-overlay .hw-main[data-enter] :is(.hw-tile, .hw-row):nth-child(3) { animation-delay: 100ms; }
+#hilal-welcome-overlay .hw-main[data-enter] :is(.hw-tile, .hw-row):nth-child(4) { animation-delay: 150ms; }
+#hilal-welcome-overlay .hw-main[data-enter] :is(.hw-tile, .hw-row):nth-child(5) { animation-delay: 200ms; }
+#hilal-welcome-overlay .hw-main[data-enter] :is(.hw-tile, .hw-row):nth-child(n + 6) { animation-delay: 250ms; }
+#hilal-welcome-overlay .hw-main[data-enter] .hw-arc-import { animation-delay: 160ms; }
+
+@keyframes hw-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+
+#hilal-welcome-overlay .hw-tile.is-selected {
+  animation: hw-pick 420ms cubic-bezier(0.38, 1.21, 0.22, 1);
+}
+
+@keyframes hw-pick {
+  40% {
+    transform: scale(0.97);
+  }
+}
+
+/* The current step's bar is a longer pill that grows into place */
+#hilal-welcome-overlay .hw-progress-bar.is-current {
+  width: 48px;
+  animation: hw-bar-grow 500ms cubic-bezier(0.38, 1.21, 0.22, 1);
+}
+
+@keyframes hw-bar-grow {
+  from {
+    width: 28px;
+  }
+}
+
+#hilal-welcome-overlay .hw-primary {
+  transition:
+    transform 200ms cubic-bezier(0.2, 0, 0, 1),
+    border-radius 350ms cubic-bezier(0.38, 1.21, 0.22, 1);
+}
+
+#hilal-welcome-overlay .hw-primary:active {
+  border-radius: 12px;
+  transform: scale(0.98);
+}
+
+#hilal-welcome-overlay[leaving] {
+  pointer-events: none;
+  animation: hw-leave 360ms cubic-bezier(0.3, 0, 0.8, 0.15) both;
+}
+
+@keyframes hw-leave {
+  to {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hilal-welcome-overlay .hw-main[data-enter] > *,
+  #hilal-welcome-overlay .hw-main[data-enter] :is(.hw-tile, .hw-row, .hw-arc-art, .hw-arc-import),
+  #hilal-welcome-overlay .hw-tile.is-selected,
+  #hilal-welcome-overlay .hw-progress-bar.is-current,
+  #hilal-welcome-overlay[leaving] {
+    animation: none;
+  }
+}
+
+
+/* Material 3 Expressive choices: tonal containers instead of outlines; a
+   chosen one takes the accent's container and rounds further. */
+
+#hilal-welcome-overlay {
+  --hw-tile: #edf1f8;
+  --hw-tile-hover: #e4e9f2;
+}
+
+#hilal-welcome-overlay[data-theme="dark"] {
+  --hw-tile: #1c1f26;
+  --hw-tile-hover: #242832;
+}
+
+#hilal-welcome-overlay :is(.hw-tile, .hw-row) {
+  border: none;
+  border-radius: 20px;
+  background: var(--hw-tile);
+  transition:
+    background-color 200ms linear,
+    border-radius 400ms cubic-bezier(0.38, 1.21, 0.22, 1),
+    box-shadow 200ms linear;
+}
+
+#hilal-welcome-overlay .hw-tile {
+  padding: 12px;
+}
+
+#hilal-welcome-overlay :is(.hw-tile, .hw-row:not(.hw-row-static)):hover {
+  background: var(--hw-tile-hover);
+}
+
+#hilal-welcome-overlay :is(.hw-tile, .hw-row).is-selected {
+  border-radius: 28px;
+  background: var(--hw-accent-soft);
+  box-shadow: inset 0 0 0 2px var(--hw-accent);
+}
+
+#hilal-welcome-overlay .hw-preview {
+  border: none;
+  border-radius: 12px;
+  transition: border-radius 400ms cubic-bezier(0.38, 1.21, 0.22, 1);
+}
+
+#hilal-welcome-overlay .hw-tile.is-selected .hw-preview {
+  border-radius: 18px;
+}
