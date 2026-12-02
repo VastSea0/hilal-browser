@@ -1737,6 +1737,27 @@ def main():
         if args.locale == "tr":
             translated = translated and dialog["title"].lower() != "new workspace" and "Create" not in dialog["buttons"]
         check("workspace dialog is translated", translated, dialog)
+        # The strip at the top previews the workspace as it is chosen.
+        preview = m.script("""
+          const d = document.getElementById('hilal-ws-dialog');
+          const hue = () => parseFloat(getComputedStyle(d).getPropertyValue('--ws-hue'));
+          const before = hue();
+          const other = [...d.querySelectorAll('.hilal-ws-color-choice')].find(c => !c.classList.contains('hilal-ws-choice-selected'));
+          other.click();
+          const emoji = d.querySelectorAll('.hilal-ws-emoji-choice')[5];
+          emoji.click();
+          const input = document.getElementById('hilal-ws-name-input');
+          input.value = 'Preview check';
+          input.dispatchEvent(new Event('input'));
+          return {
+            hueChanged: Math.abs(d.style.getPropertyValue('--ws-hue') - before) > 1,
+            chip: document.getElementById('hilal-ws-preview-chip').textContent == emoji.dataset.emoji,
+            name: document.getElementById('hilal-ws-preview-name').textContent,
+          };
+        """)
+        report["workspace_dialog_preview"] = preview
+        check("workspace dialog previews the chosen color, emoji and name",
+              preview["hueChanged"] and preview["chip"] and preview["name"] == "Preview check", preview)
         m.script("document.getElementById('hilal-ws-dialog-overlay')?.remove()")
         probe_workspace("ws dialog")
 

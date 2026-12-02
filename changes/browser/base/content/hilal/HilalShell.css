@@ -1570,7 +1570,14 @@
   border: none !important;
 }
 
-/* 8. Material 3 Expressive Workspace Dialog */
+/* 8. Workspace dialog: the popup surface, with a strip at the top in the
+   chosen workspace's own frame color that follows the choices. */
+@property --ws-hue {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 255;
+}
+
 #hilal-ws-dialog-overlay {
   position: fixed !important;
   inset: 0 !important;
@@ -1580,46 +1587,126 @@
   align-items: center !important;
   justify-content: center !important;
   z-index: 999999 !important;
-  background: rgba(0, 0, 0, 0.65) !important;
-  backdrop-filter: blur(8px) !important;
+  background: oklch(0.2 0.03 var(--hilal-hue) / 0.3) !important;
+  backdrop-filter: blur(6px) !important;
+}
+
+:root[data-theme-mode="dark"] #hilal-ws-dialog-overlay {
+  background: oklch(0 0 0 / 0.5) !important;
 }
 
 #hilal-ws-dialog {
-  background: var(--md-sys-color-surface-container-high, #21252d) !important;
-  color: var(--md-sys-color-on-surface, #f3f4f6) !important;
+  --ws-hue: var(--hilal-hue);
+  --ws-container: oklch(0.88 0.09 var(--ws-hue));
+  --ws-accent: oklch(0.47 0.15 var(--ws-hue));
+  --ws-on-accent: oklch(0.98 0.01 var(--ws-hue));
+  /* Firefox's buttons: Create in the chosen color, Cancel quiet. The
+     window's values are resolved at the root, so they are set again here. */
+  --button-background-color-primary: var(--ws-accent);
+  --button-background-color-primary-hover: color-mix(in srgb, var(--ws-on-accent) 8%, var(--ws-accent));
+  --button-background-color-primary-active: color-mix(in srgb, var(--ws-on-accent) 12%, var(--ws-accent));
+  --button-text-color-primary: var(--ws-on-accent);
+  --button-text-color-primary-hover: var(--ws-on-accent);
+  --button-text-color-primary-active: var(--ws-on-accent);
+  --button-background-color: var(--hilal-popup-hover);
+  --button-background-color-hover: var(--hilal-popup-press);
+  --button-background-color-active: var(--hilal-popup-press);
+  --button-text-color: var(--hilal-on-popup);
+  --button-text-color-hover: var(--hilal-on-popup);
+  --button-text-color-active: var(--hilal-on-popup);
+  background: var(--hilal-popup) !important;
+  color: var(--hilal-on-popup) !important;
   border: none !important;
-  border-radius: 28px !important;
-  box-shadow: var(--md-sys-elevation-3) !important;
-  padding: 24px !important;
-  width: 440px !important;
+  border-radius: 20px !important;
+  box-shadow: var(--hilal-popup-shadow) !important;
+  padding: 0 22px 20px !important;
+  width: 420px !important;
   max-width: 90vw !important;
   display: flex !important;
   flex-direction: column !important;
-  gap: 14px !important;
+  gap: 10px !important;
   box-sizing: border-box !important;
+  overflow: hidden !important;
+  transition: --ws-hue 400ms cubic-bezier(0.2, 0, 0, 1);
+  animation: hcp-in 250ms var(--md-sys-motion-easing-emphasized);
+}
+
+:root[data-theme-mode="dark"] #hilal-ws-dialog {
+  --ws-container: oklch(0.36 0.09 var(--ws-hue));
+  --ws-accent: oklch(0.82 0.13 var(--ws-hue));
+  --ws-on-accent: oklch(0.2 0.05 var(--ws-hue));
+}
+
+#hilal-ws-preview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 92px;
+  margin: 0 -22px 6px;
+  padding: 0 22px;
+  background: linear-gradient(160deg, oklch(0.935 0.03 var(--ws-hue)), oklch(0.91 0.045 calc(var(--ws-hue) + 20)));
+  color: oklch(0.22 0.02 var(--ws-hue));
+}
+
+:root[data-theme-mode="dark"] #hilal-ws-preview {
+  background: linear-gradient(160deg, oklch(0.215 0.025 var(--ws-hue)), oklch(0.18 0.035 calc(var(--ws-hue) + 20)));
+  color: oklch(0.95 0.01 var(--ws-hue));
+}
+
+#hilal-ws-preview-chip {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 50px;
+  height: 50px;
+  font-size: 24px;
+}
+
+#hilal-ws-preview-chip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ws-container);
+  mask-image: url("chrome://browser/content/hilal/shapes/cookie9.svg");
+  mask-size: 100% 100%;
+  transform: rotate(20deg);
+}
+
+#hilal-ws-preview-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
 
 #hilal-ws-dialog h3 {
   margin: 0 !important;
-  font-size: 24px !important;
-  font-weight: 400 !important;
-  color: var(--md-sys-color-on-surface, #ffffff) !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  color: var(--hilal-on-popup) !important;
 }
 
 #hilal-ws-dialog label {
-  font-size: 14px !important;
-  font-weight: 500 !important;
-  letter-spacing: 0.1px !important;
-  color: var(--md-sys-color-on-surface-variant, #c3c7cf) !important;
+  margin-top: 2px;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.2px !important;
+  color: var(--hilal-on-popup-variant) !important;
 }
 
 #hilal-ws-name-input {
   appearance: none !important;
-  background: var(--md-sys-color-surface-container-highest, rgba(255, 255, 255, 0.08)) !important;
-  color: var(--md-sys-color-on-surface, #ffffff) !important;
+  background: var(--hilal-popup-hover) !important;
+  color: var(--hilal-on-popup) !important;
   border: 1px solid transparent !important;
-  border-radius: 12px !important;
-  padding: 10px 16px !important;
+  border-radius: 10px !important;
+  padding: 9px 12px !important;
   font-size: 14px !important;
   outline: none !important;
   width: 100% !important;
@@ -1628,8 +1715,8 @@
 }
 
 #hilal-ws-name-input:focus {
-  border-color: var(--md-sys-color-primary, #af51f5) !important;
-  box-shadow: inset 0 0 0 1px var(--md-sys-color-primary, #af51f5) !important;
+  border-color: var(--ws-accent) !important;
+  box-shadow: inset 0 0 0 1px var(--ws-accent) !important;
 }
 
 #hilal-ws-name-input[aria-invalid] {
@@ -1639,12 +1726,12 @@
 #hilal-ws-emoji-grid {
   display: grid !important;
   grid-template-columns: repeat(8, 1fr) !important;
-  gap: 6px !important;
-  max-height: 130px !important;
+  gap: 4px !important;
+  max-height: 124px !important;
   overflow-y: auto !important;
-  padding: 8px !important;
-  background: var(--md-sys-color-surface-container-low, rgba(0, 0, 0, 0.25)) !important;
-  border-radius: 16px !important;
+  padding: 6px !important;
+  background: var(--hilal-popup-hover) !important;
+  border-radius: 12px !important;
   border: none !important;
   scrollbar-width: thin !important;
 }
@@ -1652,22 +1739,25 @@
 #hilal-ws-color-grid {
   display: flex !important;
   flex-wrap: wrap !important;
-  gap: 10px !important;
-  padding: 4px 0 !important;
+  gap: 8px !important;
+  padding: 2px 0 !important;
 }
 
 .hilal-ws-choice {
   appearance: none !important;
   border: 1px solid transparent !important;
   background: transparent !important;
-  border-radius: 12px !important;
+  border-radius: 10px !important;
   cursor: pointer !important;
-  width: 38px !important;
-  height: 38px !important;
+  width: 36px !important;
+  height: 36px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  transition: all 120ms ease !important;
+  transition:
+    background-color 120ms linear,
+    border-radius 300ms var(--md-sys-motion-easing-emphasized),
+    transform 200ms var(--md-sys-motion-easing-emphasized) !important;
 }
 
 .hilal-ws-emoji-choice {
@@ -1675,27 +1765,27 @@
 }
 
 .hilal-ws-emoji-choice:hover {
-  background: var(--md-sys-color-surface-container-highest, rgba(255, 255, 255, 0.1)) !important;
+  background: var(--hilal-popup-hover) !important;
 }
 
 .hilal-ws-emoji-choice.hilal-ws-choice-selected {
-  background: var(--md-sys-color-primary-container, rgba(175, 81, 245, 0.25)) !important;
+  background: var(--ws-container) !important;
   border-color: transparent !important;
-  border-radius: 16px !important;
+  border-radius: 14px !important;
 }
 
 .hilal-ws-color-choice {
-  width: 34px !important;
-  height: 34px !important;
+  width: 32px !important;
+  height: 32px !important;
   border-radius: 50% !important;
-  border: 2px solid transparent !important;
+  border: none !important;
   padding: 0 !important;
 }
 
 .hilal-ws-color-choice::before {
   content: "" !important;
-  width: 22px !important;
-  height: 22px !important;
+  width: 24px !important;
+  height: 24px !important;
   border-radius: 50% !important;
   background: var(--hilal-ws-accent) !important;
 }
@@ -1705,14 +1795,18 @@
 }
 
 .hilal-ws-color-choice.hilal-ws-choice-selected {
-  border-color: transparent !important;
   background: transparent !important;
-  box-shadow: 0 0 0 2px var(--md-sys-color-on-surface, #fff) !important;
+  box-shadow: 0 0 0 2px var(--hilal-on-popup) !important;
+}
+
+.hilal-ws-choice:focus-visible {
+  outline: 2px solid var(--ws-accent) !important;
+  outline-offset: 1px !important;
 }
 
 #hilal-ws-dialog-actions {
   display: flex !important;
-  gap: 10px !important;
+  gap: 8px !important;
   justify-content: flex-end !important;
   align-items: center !important;
   margin-top: 8px !important;
@@ -1730,6 +1824,12 @@
   margin-inline-end: auto !important;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  #hilal-ws-dialog {
+    transition: none;
+    animation: none;
+  }
+}
 
 /* Video and other DOM fullscreen: hide the shell and the content frame, as
  * Firefox does with its own toolbars. hilal-material3.css excludes this state

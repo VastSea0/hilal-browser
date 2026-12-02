@@ -1787,6 +1787,18 @@
       box.setAttribute("aria-modal", "true");
       box.setAttribute("aria-labelledby", "hilal-ws-dialog-title");
 
+      // A strip in the workspace's own frame color, with its emoji and
+      // name, follows the choices below as they change.
+      const preview = document.createElement("div");
+      preview.id = "hilal-ws-preview";
+      preview.setAttribute("aria-hidden", "true");
+      const previewChip = document.createElement("span");
+      previewChip.id = "hilal-ws-preview-chip";
+      const previewName = document.createElement("span");
+      previewName.id = "hilal-ws-preview-name";
+      preview.append(previewChip, previewName);
+      box.appendChild(preview);
+
       const title = document.createElement("h3");
       title.id = "hilal-ws-dialog-title";
       document.l10n.setAttributes(title, titleText);
@@ -1824,6 +1836,7 @@
             choice.classList.toggle("hilal-ws-choice-selected", selected);
             choice.setAttribute("aria-checked", selected ? "true" : "false");
           }
+          updatePreview();
         });
         emojiGrid.appendChild(button);
       }
@@ -1860,6 +1873,7 @@
             choice.classList.toggle("hilal-ws-choice-selected", selected);
             choice.setAttribute("aria-checked", selected ? "true" : "false");
           }
+          updatePreview();
         });
         colorGrid.appendChild(button);
       }
@@ -1890,6 +1904,25 @@
       const getName = () => nameInput.value.trim();
       const getEmoji = () => selectedEmoji;
       const getColor = () => selectedColor;
+
+      // The dialog takes the chosen color's hue, turning the short way round.
+      let previewHue;
+      const updatePreview = () => {
+        const theme = window.MaterialYouTheme;
+        const rgb = theme?.hexToRgb(COLOR_VALUES[selectedColor]);
+        if (rgb) {
+          let hue = theme.srgbToOklch(...rgb).H;
+          if (previewHue !== undefined) {
+            hue += Math.round((previewHue - hue) / 360) * 360;
+          }
+          previewHue = hue;
+          box.style.setProperty("--ws-hue", hue.toFixed(1));
+        }
+        previewChip.textContent = selectedEmoji;
+        previewName.textContent = getName() || nameInput.placeholder || "";
+      };
+      nameInput.addEventListener("input", updatePreview);
+      updatePreview();
 
       overlay.addEventListener("click", event => {
         if (event.target === overlay) {
