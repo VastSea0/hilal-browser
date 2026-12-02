@@ -3599,6 +3599,10 @@
       state.overlay.remove();
       document.documentElement.removeAttribute("hilal-command-bar");
       document.getElementById("hilal-url-input")?.blur();
+      // openCommandBar set this itself; with no blur event (the window was
+      // not active) nothing else would clear it and the field would keep
+      // showing the full address.
+      container?.removeAttribute("editing");
       this.syncUrl();
     },
 
