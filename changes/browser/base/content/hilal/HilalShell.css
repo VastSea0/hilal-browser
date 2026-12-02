@@ -1337,6 +1337,32 @@
   box-shadow: inset 0 -2px 0 0 var(--primary, var(--md-sys-color-primary, #a8c7fa)) !important;
 }
 
+/* Folders: dragged as a whole, and a tab dropped on one goes into it */
+.hilal-tab-group-header.dragging {
+  opacity: 0.35 !important;
+}
+
+#hilal-tab-list .hilal-tab-group-header.drop-before {
+  box-shadow: inset 0 2px 0 0 var(--primary) !important;
+}
+
+#hilal-tab-list .hilal-tab-group-header.drop-after {
+  box-shadow: inset 0 -2px 0 0 var(--primary) !important;
+}
+
+#hilal-horizontal-tab-list .hilal-tab-group-header.drop-before {
+  box-shadow: inset 2px 0 0 0 var(--primary) !important;
+}
+
+#hilal-horizontal-tab-list .hilal-tab-group-header.drop-after {
+  box-shadow: inset -2px 0 0 0 var(--primary) !important;
+}
+
+.hilal-tab-group-header.drop-into {
+  background: color-mix(in srgb, var(--hilal-group-color, var(--primary)) 22%, transparent) !important;
+  box-shadow: inset 0 0 0 2px var(--hilal-group-color, var(--primary)) !important;
+}
+
 @keyframes hilal-tab-enter {
   from {
     opacity: 0;

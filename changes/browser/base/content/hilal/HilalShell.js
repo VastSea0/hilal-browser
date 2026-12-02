@@ -417,9 +417,6 @@
   const HilalShell = {
     initialized: false,
     tabMode: "vertical", // "vertical" | "dual" | "horizontal"
-    _draggedTab: null,
-    _draggedPill: null,
-    _draggedHTab: null,
     _searchDebounceTimer: null,
     _searchAbortController: null,
     _defaultEngineIcon: null,
@@ -1070,6 +1067,7 @@
       hTabList.id = "hilal-horizontal-tab-list";
       hTabList.className = "row tiny-space max";
       this.setupTabList(hTabList, "horizontal");
+      this.wireListEndDrop(hTabList);
       hTabs.appendChild(hTabList);
 
       // New Tab Button
@@ -1146,6 +1144,7 @@
       const tabList = document.createElement("div");
       tabList.id = "hilal-tab-list";
       this.setupTabList(tabList, "vertical");
+      this.wireListEndDrop(tabList);
       sidebar.appendChild(tabList);
 
       // Footer: bookmarks, history, downloads, passwords, privacy and
@@ -3821,68 +3820,7 @@
         this.handleTabContextMenu(tab, htab, e);
       });
 
-      // Drag and drop horizontal reordering
-      htab.addEventListener("dragstart", e => {
-        this._draggedTab = tab;
-        this._draggedHTab = htab;
-        htab.classList.add("dragging");
-        e.dataTransfer.effectAllowed = "move";
-        e.dataTransfer.setData(
-          "text/plain",
-          tab.getAttribute("data-tab-id") || "hilal-htab"
-        );
-      });
-
-      htab.addEventListener("dragover", e => {
-        e.preventDefault();
-        e.dataTransfer.dropEffect = "move";
-        if (!this._draggedTab || this._draggedTab === tab) return;
-
-        const rect = htab.getBoundingClientRect();
-        const mid = rect.left + rect.width / 2;
-        if (e.clientX < mid) {
-          htab.classList.add("drop-before");
-          htab.classList.remove("drop-after");
-        } else {
-          htab.classList.add("drop-after");
-          htab.classList.remove("drop-before");
-        }
-      });
-
-      htab.addEventListener("dragleave", () => {
-        htab.classList.remove("drop-before", "drop-after");
-      });
-
-      htab.addEventListener("drop", e => {
-        e.preventDefault();
-        const dropAfter = htab.classList.contains("drop-after");
-        htab.classList.remove("drop-before", "drop-after");
-
-        if (!this._draggedTab || this._draggedTab === tab) return;
-
-        const allTabs = Array.from(window.gBrowser.tabs);
-        const targetIdx = allTabs.indexOf(tab);
-        const draggedIdx = allTabs.indexOf(this._draggedTab);
-
-        if (targetIdx !== -1 && draggedIdx !== -1) {
-          let finalIndex = targetIdx;
-          if (dropAfter && draggedIdx > targetIdx) {
-            finalIndex = targetIdx + 1;
-          } else if (!dropAfter && draggedIdx < targetIdx) {
-            finalIndex = targetIdx - 1;
-          }
-          window.gBrowser.moveTabTo(this._draggedTab, {
-            tabIndex: Math.max(0, finalIndex),
-          });
-          this.renderTabs();
-        }
-      });
-
-      htab.addEventListener("dragend", () => {
-        htab.classList.remove("dragging", "drop-before", "drop-after");
-        this._draggedTab = null;
-        this._draggedHTab = null;
-      });
+      this.wireRowDrag(htab, true);
 
       return htab;
     },
@@ -4031,68 +3969,7 @@
         this.handleTabContextMenu(tab, pill, e);
       });
 
-      // Drag and Drop Vertical Reordering
-      pill.addEventListener("dragstart", e => {
-        this._draggedTab = tab;
-        this._draggedPill = pill;
-        pill.classList.add("dragging");
-        e.dataTransfer.effectAllowed = "move";
-        e.dataTransfer.setData(
-          "text/plain",
-          tab.getAttribute("data-tab-id") || "hilal-tab"
-        );
-      });
-
-      pill.addEventListener("dragover", e => {
-        e.preventDefault();
-        e.dataTransfer.dropEffect = "move";
-        if (!this._draggedTab || this._draggedTab === tab) return;
-
-        const rect = pill.getBoundingClientRect();
-        const mid = rect.top + rect.height / 2;
-        if (e.clientY < mid) {
-          pill.classList.add("drop-before");
-          pill.classList.remove("drop-after");
-        } else {
-          pill.classList.add("drop-after");
-          pill.classList.remove("drop-before");
-        }
-      });
-
-      pill.addEventListener("dragleave", () => {
-        pill.classList.remove("drop-before", "drop-after");
-      });
-
-      pill.addEventListener("drop", e => {
-        e.preventDefault();
-        const dropAfter = pill.classList.contains("drop-after");
-        pill.classList.remove("drop-before", "drop-after");
-
-        if (!this._draggedTab || this._draggedTab === tab) return;
-
-        const allTabs = Array.from(window.gBrowser.tabs);
-        const targetIdx = allTabs.indexOf(tab);
-        const draggedIdx = allTabs.indexOf(this._draggedTab);
-
-        if (targetIdx !== -1 && draggedIdx !== -1) {
-          let finalIndex = targetIdx;
-          if (dropAfter && draggedIdx > targetIdx) {
-            finalIndex = targetIdx + 1;
-          } else if (!dropAfter && draggedIdx < targetIdx) {
-            finalIndex = targetIdx - 1;
-          }
-          window.gBrowser.moveTabTo(this._draggedTab, {
-            tabIndex: Math.max(0, finalIndex),
-          });
-          this.renderTabs();
-        }
-      });
-
-      pill.addEventListener("dragend", () => {
-        pill.classList.remove("dragging", "drop-before", "drop-after");
-        this._draggedTab = null;
-        this._draggedPill = null;
-      });
+      this.wireRowDrag(pill, false);
 
       return pill;
     },
@@ -4463,6 +4340,191 @@
         : `var(--tab-group-color-${color})`;
     },
 
+    // ---- Drag and drop in the tab lists ----
+    // Tabs and folders move the way Firefox's own tab strip moves them: a
+    // tab placed next to a tab in a folder joins that folder, one placed
+    // next to a loose tab or a whole folder leaves it. A tab dropped on a
+    // folder's header goes into the folder (on its leading edge, before
+    // it), and the header drags the whole folder. Moves go through
+    // moveTabBefore/moveTabAfter, which know about folders and pinned tabs;
+    // a plain index cannot say on which side of a folder's edge a tab lands.
+
+    _draggedTab: null,
+    _draggedGroup: null,
+
+    // The tab or folder a row stands for.
+    rowItem(row) {
+      return row._tab || row._group || null;
+    },
+
+    // "before", "after" or "into", from where the pointer is over the row.
+    dropZone(row, event, horizontal) {
+      const rect = row.getBoundingClientRect();
+      // Pinned tiles sit in a grid, so they read left to right too.
+      const across = horizontal || row._tab?.pinned;
+      let along = across
+        ? (event.clientX - rect.left) / rect.width
+        : (event.clientY - rect.top) / rect.height;
+      if (across && document.dir == "rtl") {
+        along = 1 - along;
+      }
+      if (row._group && this._draggedTab) {
+        return along < 0.3 ? "before" : "into";
+      }
+      return along < 0.5 ? "before" : "after";
+    },
+
+    canDropOn(row) {
+      const tab = this._draggedTab;
+      const group = this._draggedGroup;
+      const target = row._tab;
+      if (target) {
+        if (target === tab || (group && target.group === group)) {
+          return false;
+        }
+        // Pinned tabs stay among pinned tabs, the rest among the rest.
+        return !!target.pinned == !!tab?.pinned;
+      }
+      if (row._group) {
+        return row._group !== group && !tab?.pinned;
+      }
+      return false;
+    },
+
+    showDropZone(row, zone) {
+      row.classList.toggle("drop-before", zone == "before");
+      row.classList.toggle("drop-after", zone == "after");
+      row.classList.toggle("drop-into", zone == "into");
+    },
+
+    clearDropZone(row) {
+      row.classList.remove("drop-before", "drop-after", "drop-into");
+    },
+
+    dropOn(row, zone) {
+      const gBrowser = window.gBrowser;
+      const tab = this._draggedTab;
+      const group = this._draggedGroup;
+      if (group) {
+        // A folder lands next to a tab, or next to the folder that tab is in.
+        const target = row._tab ? row._tab.group || row._tab : row._group;
+        if (zone == "before") {
+          gBrowser.moveTabBefore(group, target);
+        } else {
+          gBrowser.moveTabAfter(group, target);
+        }
+      } else if (tab && row._tab) {
+        if (zone == "before") {
+          gBrowser.moveTabBefore(tab, row._tab);
+        } else {
+          gBrowser.moveTabAfter(tab, row._tab);
+        }
+      } else if (tab && row._group) {
+        if (zone == "before") {
+          gBrowser.moveTabBefore(tab, row._group);
+        } else {
+          if (tab.group !== row._group) {
+            gBrowser.moveTabToExistingGroup(tab, row._group);
+          }
+          const first = row._group.tabs[0];
+          if (first && first !== tab) {
+            gBrowser.moveTabBefore(tab, first);
+          }
+        }
+      }
+      this.renderTabs();
+    },
+
+    endDrag() {
+      for (const row of document.querySelectorAll(
+        ":is(#hilal-tab-list, #hilal-horizontal-tab-list) :is(.dragging, .drop-before, .drop-after, .drop-into)"
+      )) {
+        row.classList.remove("dragging");
+        this.clearDropZone(row);
+      }
+      this._draggedTab = null;
+      this._draggedGroup = null;
+    },
+
+    wireRowDrag(row, horizontal) {
+      row.addEventListener("dragstart", e => {
+        const item = this.rowItem(row);
+        if (!item) {
+          return;
+        }
+        if (row._tab) {
+          this._draggedTab = row._tab;
+        } else {
+          this._draggedGroup = row._group;
+        }
+        row.classList.add("dragging");
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", row._tab?.label || row._group?.label || "hilal");
+      });
+      row.addEventListener("dragover", e => {
+        if (!this.canDropOn(row)) {
+          return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        e.dataTransfer.dropEffect = "move";
+        this.showDropZone(row, this.dropZone(row, e, horizontal));
+      });
+      row.addEventListener("dragleave", () => this.clearDropZone(row));
+      row.addEventListener("drop", e => {
+        if (!this.canDropOn(row)) {
+          return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        const zone = this.dropZone(row, e, horizontal);
+        this.clearDropZone(row);
+        this.dropOn(row, zone);
+      });
+      row.addEventListener("dragend", () => this.endDrag());
+    },
+
+    // The space after the last row takes a tab or folder to the end of the
+    // list, outside any folder: the only way out of a folder that is last.
+    wireListEndDrop(list) {
+      if (!list || list._hilalEndDrop) {
+        return;
+      }
+      list._hilalEndDrop = true;
+      const last = () => {
+        const rows = [...this.liveTabElements(list)].filter(r => !r._tab?.pinned);
+        const item = this.rowItem(rows.at(-1) || {});
+        return item?.group || item;
+      };
+      const overRow = e =>
+        e.target.closest?.(".hilal-tab-pill, .hilal-htab, .hilal-tab-group-header");
+      list.addEventListener("dragover", e => {
+        if (overRow(e)) {
+          return;
+        }
+        const target = last();
+        if ((this._draggedTab && !this._draggedTab.pinned) || this._draggedGroup) {
+          if (target && target !== this._draggedGroup) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = "move";
+          }
+        }
+      });
+      list.addEventListener("drop", e => {
+        if (overRow(e)) {
+          return;
+        }
+        const target = last();
+        const item = this._draggedGroup || this._draggedTab;
+        if (!item || !target || target === item || item.pinned) {
+          return;
+        }
+        e.preventDefault();
+        window.gBrowser.moveTabAfter(item, target);
+        this.renderTabs();
+      });
+    },
+
     // A group header shows the group's name and color, collapses or expands
     // the group on click, and opens Firefox's group editor (rename, color,
     // ungroup, delete) from its menu button or context menu.
@@ -4495,6 +4557,8 @@
         more.setAttribute("aria-label", editLabel);
       }
       header.append(chevron, label, count, more);
+      header.draggable = true;
+      this.wireRowDrag(header, horizontal);
 
       const toggle = () => {
         if (header._group) {
