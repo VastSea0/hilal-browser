@@ -123,7 +123,8 @@ checked on the UI smoke screenshots of all three before it is merged.
       the rest) on the same surface: plain rows, hairline separators.
 - [x] The workspace dialog: a strip in the new workspace's own color
       previews its emoji and name as they are chosen.
-- [ ] Context menus on Windows and Linux, the find bar and toasts.
+- [x] The tab context menu on the same surface.
+- [ ] Firefox's other context menus on Windows and Linux.
 
 ### 5. Welcome
 
@@ -145,7 +146,8 @@ checked on the UI smoke screenshots of all three before it is merged.
       reads).
 - [x] The sidebar's edge drags to set its width (200 to 420px,
       `hilal.sidebar.width`); a double click resets it.
-- [ ] Sidebar collapse and the compact mode peek on the same springs.
+- [x] Sidebar collapse and the compact mode peek already run on the same
+      springs (width and transform transitions).
 - [ ] Focus rings, tooltips and hover states checked in both themes.
 
 ### 7. New tab page and website
