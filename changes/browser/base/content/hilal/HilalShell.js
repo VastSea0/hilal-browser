@@ -110,6 +110,10 @@
     },
 
     isDarkMode() {
+      // Private windows are always dark, as in Firefox.
+      if (PrivateBrowsingUtils.isWindowPrivate(window)) {
+        return true;
+      }
       try {
         if (typeof Services !== "undefined" && Services.prefs) {
           const contentOverride = Services.prefs.getIntPref(
@@ -1988,6 +1992,8 @@
       return Services.prefs.getBoolPref("hilal.workspaces.enabled", true);
     },
 
+    PRIVATE_ACCENT: "#8000d7",
+
     // The sidebar's list heading: the active workspace's name, or "Tabs"
     // when there are no workspaces.
     updateTabsHeading(workspace) {
@@ -2013,6 +2019,11 @@
       ) {
         wsBar.hidden = true;
         this.updateTabsHeading(null);
+        // The frame still needs its colors and light or dark: the deep
+        // purple of private browsing, or the global accent.
+        MaterialYouTheme.applyTheme(
+          PrivateBrowsingUtils.isWindowPrivate(window) ? this.PRIVATE_ACCENT : undefined
+        );
         return;
       }
       wsBar.hidden = false;

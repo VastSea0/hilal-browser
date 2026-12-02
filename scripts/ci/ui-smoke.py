@@ -1843,6 +1843,8 @@ def main():
                 url: w.gBrowser.currentURI.spec,
                 errors: w.gHilalShell.startupErrors || [],
                 private: PrivateBrowsingUtils.isWindowPrivate(w),
+                theme: w.document.documentElement.getAttribute("data-theme-mode"),
+                hue: w.getComputedStyle(w.document.documentElement).getPropertyValue("--hilal-hue").trim(),
               };
             """)
             time.sleep(2)
@@ -1856,6 +1858,9 @@ def main():
             check(f"{kind} window: is {'private' if kind == 'private' else 'not private'}", first["private"] == (kind == "private"), first)
             check(f"{kind} window: tabs settle", first["tabs"] == later["tabs"] == 1 and later["sameTab"], report[f"window_{kind}"])
             check(f"{kind} window: shell started without errors", not first["errors"], first["errors"])
+            # The frame is themed in every window; private ones are always dark.
+            check(f"{kind} window: frame is themed" + (", dark" if kind == "private" else ""),
+                  first["theme"] in ("light", "dark") and first["hue"] and (kind != "private" or first["theme"] == "dark"), first)
             if kind == "private":
                 before = m.script("""
                   Services.prefs.setBoolPref("hilal.workspaces.remember_host_mapping", true);
