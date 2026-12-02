@@ -1527,34 +1527,32 @@
   outline-offset: -1px;
 }
 
-/* 7. Material 3 Expressive Context Menu */
+/* 7. The tab context menu, on the shell's popup surface */
 #tabContextMenu {
   appearance: none !important;
-  background-color: var(--md-sys-color-surface-container-high, #262b32) !important;
-  color: var(--md-sys-color-on-surface, #e1e2e9) !important;
-  border-radius: var(--md-sys-shape-corner-medium, 14px) !important;
-  border: 1px solid var(--md-sys-color-outline-variant, #31363e) !important;
-  padding: 6px !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+  background-color: var(--hilal-popup) !important;
+  color: var(--hilal-on-popup) !important;
+  border-radius: 12px !important;
+  border: none !important;
+  padding: 5px !important;
+  box-shadow: var(--hilal-popup-shadow) !important;
 }
 
 #tabContextMenu menuitem,
 #tabContextMenu menu {
   appearance: none !important;
   border-radius: 8px !important;
-  padding: 6px 12px !important;
-  color: var(--md-sys-color-on-surface, #e1e2e9) !important;
+  padding: 5px 10px !important;
+  color: var(--hilal-on-popup) !important;
   font-size: 13px !important;
-  transition:
-    background-color 150ms ease,
-    transform 150ms var(--md-sys-motion-spring-spatial);
+  transition: background-color 120ms linear;
 }
 
 #tabContextMenu menuitem:hover:not([disabled="true"]),
-#tabContextMenu menu:hover:not([disabled="true"]) {
-  background-color: var(--md-sys-color-surface-container-highest, #31363e) !important;
-  color: var(--md-sys-color-primary, #a8c7fa) !important;
-  transform: translateX(2px);
+#tabContextMenu menu:hover:not([disabled="true"]),
+#tabContextMenu menu[open] {
+  background-color: var(--hilal-popup-hover) !important;
+  color: var(--hilal-on-popup) !important;
 }
 
 #tabContextMenu menuitem[disabled="true"],
@@ -1565,8 +1563,8 @@
 #tabContextMenu menuseparator {
   appearance: none !important;
   height: 1px !important;
-  background-color: var(--md-sys-color-outline-variant, #31363e) !important;
-  margin: 4px 6px !important;
+  background-color: var(--hilal-popup-line) !important;
+  margin: 4px 0 !important;
   border: none !important;
 }
 
