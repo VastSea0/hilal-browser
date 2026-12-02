@@ -115,9 +115,29 @@
   -moz-window-dragging: no-drag !important;
 }
 
-/* The real buttons give way to editable chips. */
-:root[hilal-customizing] #hilal-header-shell :is(#hilal-nav-group, #hilal-url-actions, #hilal-top-right-group) > [data-hilal-item] {
+/* The real buttons give way to editable chips, in the top bar and, in the
+   sidebar layout, in the sidebar's bottom row. */
+:root[hilal-customizing] :is(#hilal-header-shell, #hilal-sidebar-footer) :is(#hilal-nav-group, #hilal-url-actions, #hilal-top-right-group) > [data-hilal-item] {
   display: none !important;
+}
+
+/* Sidebar layout: the end area's drop zone takes the whole bottom row and
+   its chips wrap inside the sidebar instead of running past its edge. */
+:root[hilal-customizing][hilal-sidebar-toolbar] #hilal-sidebar #hilal-sidebar-footer {
+  flex-wrap: wrap !important;
+  row-gap: 6px !important;
+}
+
+:root[hilal-customizing][hilal-sidebar-toolbar] #hilal-sidebar-footer #hilal-top-right-group {
+  flex: 1 1 100% !important;
+  margin-inline-start: 0 !important;
+}
+
+:root[hilal-customizing][hilal-sidebar-toolbar] #hilal-sidebar-footer #hilal-top-right-group > .hilal-tb-dropzone {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  min-width: 0;
+  max-width: 100%;
 }
 
 :root[hilal-customizing] :is(#hilal-url-input, #hilal-url-security-icon, #hilal-page-actions-slot) {
@@ -293,6 +313,23 @@
   -moz-window-dragging: no-drag;
   animation: hcz-sheet-in 300ms var(--md-sys-motion-easing-emphasized);
   transition: outline-color 150ms linear;
+}
+
+/* Sidebar layout: the sheet floats over the page beside the sidebar, next
+   to both of its drop areas, instead of squeezing into the sidebar. */
+#hilal-customize-sheet[floating] {
+  position: fixed;
+  z-index: 100002;
+  inset-block-start: calc(var(--hilal-gap, 8px) + 4px);
+  inset-inline-start: calc(var(--hilal-sidebar-width, 260px) + 2 * var(--hilal-gap, 8px) + 8px);
+  width: min(720px, calc(100vw - var(--hilal-sidebar-width, 260px) - 4 * var(--hilal-gap, 8px) - 16px));
+  max-height: calc(100vh - 2 * var(--hilal-gap, 8px) - 8px);
+  margin: 0;
+  overflow-y: auto;
+  border-radius: var(--hilal-popup-radius, 24px);
+  background: var(--hilal-popup, var(--surface-container-low));
+  color: var(--hilal-on-popup, var(--on-surface));
+  box-shadow: var(--hilal-popup-shadow);
 }
 
 #hilal-customize-sheet:focus-visible {

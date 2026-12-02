@@ -1360,6 +1360,16 @@ def main():
               untranslated: [...(sheet?.querySelectorAll("[data-l10n-id]") || [])]
                 .filter(e => !e.textContent.trim() && !e.getAttribute("aria-label") && !e.title)
                 .map(e => e.getAttribute("data-l10n-id")),
+              // In the sidebar layout the sheet floats beside the sidebar,
+              // and the bottom row's real buttons give way to the chips.
+              sidebarLayout: document.documentElement.hasAttribute("hilal-sidebar-toolbar"),
+              sheetBeside: (() => {
+                const box = sheet?.getBoundingClientRect();
+                const side = document.getElementById("hilal-sidebar")?.getBoundingClientRect();
+                return !!box && !!side && box.left >= side.right && box.width >= 400 && box.right <= window.innerWidth;
+              })(),
+              footerButtonsShown: [...document.querySelectorAll("#hilal-sidebar-footer #hilal-top-right-group > [data-hilal-item]")]
+                .filter(e => e.checkVisibility()).length,
             });
           }, 1000);
         """, asynchronous=True)
@@ -1367,6 +1377,9 @@ def main():
               customize["editor"] and not customize["firefoxMode"] and customize["tabsAdded"] == 0
               and customize["zones"] == ["start", "url", "end"] and customize["tiles"] > 0
               and customize["presets"] == 4 and not customize["untranslated"], customize)
+        if customize.get("sidebarLayout"):
+            check("in the sidebar layout the toolbar editor floats beside the sidebar and only chips show in its bottom row",
+                  customize.get("sheetBeside") and customize.get("footerButtonsShown") == 0, customize)
         m.screenshot(out / "11-customize-editor.png")
 
         # Edits in the editor reach every window only when saved.
