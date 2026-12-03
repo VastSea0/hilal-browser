@@ -370,6 +370,74 @@ const resolve = arguments[arguments.length - 1];
 """
 
 
+# Opens the Boost editor from the address bar on the selected (unboosted)
+# site, measures the window and picks a color on its wheel.
+BOOST_EDITOR_JS = r"""
+const resolve = arguments[arguments.length - 1];
+(async () => {
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  // With no Boosts for the site, the button opens the editor directly.
+  document.getElementById("hilal-boosts-menu")?.remove();
+  document.getElementById("hilal-url-boost-btn").click();
+  let ed = null;
+  for (let i = 0; i < 60 && !ed?.boostEditor?.codeEditorReady; i++) {
+    await wait(250);
+    ed = Services.wm.getMostRecentWindow("Hilal:BoostEditor");
+  }
+  if (!ed) {
+    return { error: "no editor" };
+  }
+  await wait(800);
+  window._smokeBoostEditor = ed;
+  const d = ed.document;
+  const content = d.getElementById("hilal-boost-filter-wrapper");
+  const tools = d.querySelector(".hb-tiles").getBoundingClientRect();
+  const share = d.getElementById("hilal-boost-share").getBoundingClientRect();
+  const { availTop, availHeight } = ed.screen;
+  const result = {
+    size: [ed.outerWidth, ed.outerHeight],
+    top: ed.screenY,
+    screen: [availTop, availHeight],
+    onScreen: ed.screenY >= availTop && ed.screenY + ed.outerHeight <= availTop + availHeight,
+    scrolls: content.scrollHeight > content.clientHeight + 1,
+    toolsShown: tools.bottom <= ed.innerHeight && share.bottom <= ed.innerHeight,
+    site: d.getElementById("hilal-boost-site").textContent,
+    before: gBrowser.selectedBrowser.browsingContext.hilalBoostsData,
+  };
+  const wheel = d.querySelector(".hilal-boost-color-picker-gradient");
+  const box = wheel.getBoundingClientRect();
+  const at = { bubbles: true, button: 0, view: ed,
+    clientX: box.left + box.width * 0.8, clientY: box.top + box.height * 0.35 };
+  for (const type of ["mousedown", "mouseup", "click"]) {
+    wheel.dispatchEvent(new ed.MouseEvent(type, at));
+  }
+  for (let i = 0; i < 20 && !gBrowser.selectedBrowser.browsingContext.hilalBoostsData; i++) {
+    await wait(250);
+  }
+  result.after = gBrowser.selectedBrowser.browsingContext.hilalBoostsData;
+  result.colorOn = d.getElementById("hilal-boost-disable").checked;
+  d.getElementById("hilal-boost-controls").click();
+  await wait(500);
+  result.withSliders = ed.outerHeight;
+  return result;
+})().then(resolve, e => resolve({ error: String(e) }));
+"""
+
+# Deletes the Boost the editor check made, which closes the editor.
+BOOST_EDITOR_CLEANUP_JS = r"""
+const resolve = arguments[arguments.length - 1];
+(async () => {
+  const ed = window._smokeBoostEditor;
+  delete window._smokeBoostEditor;
+  ed.document.getElementById("cmd_hilalBoostDelete").doCommand();
+  const bc = gBrowser.selectedBrowser.browsingContext;
+  for (let i = 0; i < 20 && (!ed.closed || bc.hilalBoostsData); i++) {
+    await new Promise(r => setTimeout(r, 250));
+  }
+  return { closed: ed.closed, boosted: bc.hilalBoostsData };
+})().then(resolve, e => resolve({ error: String(e) }));
+"""
+
 # Asks Google's Safe Browsing API for its threat lists with the key built into
 # the browser. The response is 200 only when Google accepts the key. The key
 # itself is never returned, so it does not end up in the report.
@@ -1840,6 +1908,28 @@ def main():
         check("turning automatic boosts off restores the site",
               wait_for(m, "return gBrowser.selectedBrowser.browsingContext.hilalBoostsData == 0", 10))
         probe_workspace("boosts off")
+
+        # The Boost editor is a small palette sized to its content: every
+        # tool shows without scrolling when the screen is tall enough, and
+        # a color picked on its wheel reaches the page at once.
+        editor = m.script(BOOST_EDITOR_JS, asynchronous=True)
+        report["boost_editor"] = editor
+        size = editor.get("size") or [0, 0]
+        screen_height = (editor.get("screen") or [0, 0])[1]
+        check("the Boost editor opens as a compact palette on the screen",
+              0 < size[0] <= 300 and size[1] <= 720 and editor.get("onScreen"), editor)
+        check("the Boost editor names its site and shows every tool",
+              editor.get("site") == "127.0.0.1" and editor.get("toolsShown")
+              and (not editor.get("scrolls") or screen_height < 720), editor)
+        check("a color picked in the Boost editor applies to the page",
+              not editor.get("before") and editor.get("after") and editor.get("colorOn"), editor)
+        check("the Boost editor grows to show its color sliders",
+              (editor.get("withSliders") or 0) > size[1] or 0 < screen_height < 800, editor)
+        if editor.get("size"):
+            save_window_snapshot(m, "_smokeBoostEditor", out / "05-boost-editor.png")
+            cleanup = m.script(BOOST_EDITOR_CLEANUP_JS, asynchronous=True)
+            check("deleting a Boost from its editor closes it and restores the site",
+                  cleanup.get("closed") and not cleanup.get("boosted"), cleanup)
 
         # A popup a page opens with window features gets Firefox's minimal
         # chrome, not the Hilal shell, and goes away cleanly.
