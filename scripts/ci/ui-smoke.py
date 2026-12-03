@@ -1385,6 +1385,20 @@ def main():
         check("the tab list shows no scrollbar and fades at an edge with more tabs",
               scroll.get("gutter") == 0 and scroll.get("scrollbar") == "none" and scroll.get("longer") and scroll.get("fadeAfter"), scroll)
 
+        membership = m.script("""
+          const rows = Array.from({length: 500}, () => ({}));
+          const map = new Map(rows.map(row => [row, {}]));
+          let reads = 0;
+          const visible = new Proxy(rows, {get(array, key) {
+            if (typeof key == "string" && /^[0-9]+$/.test(key)) reads++;
+            return Reflect.get(array, key);
+          }});
+          gHilalShell.retireTabElements(null, map, visible);
+          return {reads, retained: map.size};
+        """)
+        check("500 unchanged tab rows use a single membership pass",
+              membership == {"reads": 500, "retained": 500}, membership)
+
         # Load a page in the content process.
         page = "data:text/html;charset=utf-8,<title>Hilal smoke</title><h1 style='font:48px sans-serif'>Hilal smoke page</h1>"
         m.script("gBrowser.selectedBrowser.loadURI(Services.io.newURI(arguments[0]), {triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal()})", [page])

@@ -4362,7 +4362,13 @@
     // remove many at once, and those are dropped right away so the list does
     // not shrink in front of the new workspace's tabs.
     retireTabElements(container, existing, visibleTabs) {
-      const leaving = [...existing].filter(([tab]) => !visibleTabs.includes(tab));
+      if (!existing.size || (existing.size === visibleTabs.length &&
+          visibleTabs.every(item => existing.has(item)))) return;
+      const visible = new Set(visibleTabs);
+      const leaving = [];
+      for (const entry of existing) {
+        if (!visible.has(entry[0])) leaving.push(entry);
+      }
       const animate =
         leaving.length == 1 &&
         !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -4474,7 +4480,16 @@
           this.beginSort(list, row, start);
         }
         ev.preventDefault();
-        this.updateSort(ev.clientX, ev.clientY);
+        const sort = this._sort;
+        if (!sort) return;
+        sort.x = ev.clientX;
+        sort.y = ev.clientY;
+        if (!sort.pointerFrame) {
+          sort.pointerFrame = requestAnimationFrame(() => {
+            sort.pointerFrame = 0;
+            if (this._sort === sort) this.updateSort(sort.x, sort.y);
+          });
+        }
       };
       const cleanup = () => {
         this._sortPress = null;
@@ -4486,6 +4501,7 @@
       const up = ev => {
         cleanup();
         if (this._sort) {
+          if (ev.type === "pointerup") this.updateSort(ev.clientX, ev.clientY);
           this.endSort(ev.type == "pointerup");
         }
       };
@@ -4620,7 +4636,10 @@
         } else if (!o.after && i >= index) {
           shift = s.blockSize;
         }
-        o.row.style.transform = shift ? `${s.ax.translate}(${shift}px)` : "";
+        if ((o.shift || 0) !== shift) {
+          o.row.style.transform = shift ? `${s.ax.translate}(${shift}px)` : "";
+          o.shift = shift;
+        }
       }
       if (!s.group) {
         s.row.toggleAttribute("sort-in-folder", !!join);
