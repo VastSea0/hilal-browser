@@ -196,15 +196,6 @@ jobs:
           tar -xf package/*.linux-*.tar.* -C app
           ls app/*
 
-      - name: UI smoke (X11)
-        if: matrix.session == 'x11'
-        run: |
-          # Draw our own titlebar, as on GNOME and KDE desktops, so the window
-          # buttons are tested.
-          dbus-run-session -- xvfb-run -a -s "-screen 0 1600x1000x24" \
-            python3 scripts/ci/ui-smoke.py --binary app/firefox/firefox \
-              --pref browser.tabs.inTitlebar=1 --require-safebrowsing --out ui-smoke
-
       - name: Build the AppImage
         if: matrix.session == 'x11'
         run: |
@@ -217,21 +208,30 @@ jobs:
           mkdir appimage && mv dist/*.AppImage appimage/Hilal-x86_64.AppImage
           cp package/BUILD_INFO appimage/
 
-      # Runs from the extracted image: runners have no FUSE. A restart would
-      # outlive the extracted copy, so that part is left to the tarball runs.
-      - name: UI smoke (AppImage)
-        if: matrix.session == 'x11'
-        run: |
-          APPIMAGE_EXTRACT_AND_RUN=1 dbus-run-session -- xvfb-run -a -s "-screen 0 1600x1000x24" \
-            python3 scripts/ci/ui-smoke.py --binary appimage/Hilal-x86_64.AppImage \
-              --no-restart --out ui-smoke-appimage
-
       - uses: actions/upload-artifact@v7
         if: matrix.session == 'x11'
         with:
           name: package-appimage
           path: appimage/
           retention-days: 14
+
+      - name: UI smoke (X11)
+        if: matrix.session == 'x11'
+        run: |
+          # Draw our own titlebar, as on GNOME and KDE desktops, so the window
+          # buttons are tested.
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1600x1000x24" \
+            python3 scripts/ci/ui-smoke.py --binary app/firefox/firefox \
+              --pref browser.tabs.inTitlebar=1 --require-safebrowsing --out ui-smoke
+
+      # Runs from the extracted image: runners have no FUSE. A restart would
+      # outlive the extracted copy, so that part is left to the tarball runs.
+      - name: UI smoke (AppImage)
+        if: ${{ !cancelled() && matrix.session == 'x11' && hashFiles('appimage/*.AppImage') != '' }}
+        run: |
+          APPIMAGE_EXTRACT_AND_RUN=1 dbus-run-session -- xvfb-run -a -s "-screen 0 1600x1000x24" \
+            python3 scripts/ci/ui-smoke.py --binary appimage/Hilal-x86_64.AppImage \
+              --no-restart --out ui-smoke-appimage
 
       - name: UI smoke (Wayland)
         if: matrix.session == 'wayland'

@@ -6,6 +6,11 @@ name: Packaging test
 
 on:
   workflow_dispatch:
+    inputs:
+      candidate_run:
+        description: "Compare Linux packages from this branch CI run to desktop alpha.4"
+        required: false
+        default: ""
   push:
     branches: [main]
     paths:
@@ -22,7 +27,102 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  linux-distros:
+    if: inputs.candidate_run != ''
+    name: distro (${{ matrix.distro.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        distro:
+          - name: fedora-41
+            image: fedora:41
+            setup: >-
+              dnf install -y --setopt=install_weak_deps=False
+              gtk3 dbus-glib alsa-lib pulseaudio-libs nss libXt libXtst
+              libXdamage libXrandr libXcomposite libXcursor libXi libxkbcommon
+              libdrm mesa-dri-drivers mesa-libGL mesa-libEGL
+              xorg-x11-server-Xvfb xwininfo dbus-x11
+              google-noto-sans-fonts procps-ng findutils which shadow-utils
+          - name: ubuntu-24.04
+            image: ubuntu:24.04
+            setup: >-
+              apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends
+              libgtk-3-0t64 libdbus-glib-1-2 libasound2t64 libpulse0 libnss3
+              libxt6t64 libxtst6 libx11-xcb1 libxdamage1 libxrandr2
+              libxcomposite1 libxcursor1 libxi6 libgbm1 libdrm2 libgl1-mesa-dri
+              xvfb x11-utils dbus-x11 fonts-dejavu-core procps
+          - name: ubuntu-22.04
+            image: ubuntu:22.04
+            setup: >-
+              apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends
+              libgtk-3-0 libdbus-glib-1-2 libasound2 libpulse0 libnss3
+              libxt6 libxtst6 libx11-xcb1 libxdamage1 libxrandr2
+              libxcomposite1 libxcursor1 libxi6 libgbm1 libdrm2 libgl1-mesa-dri
+              xvfb x11-utils dbus-x11 fonts-dejavu-core procps
+          - name: debian-12-bookworm
+            image: debian:bookworm
+            setup: >-
+              apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends
+              libgtk-3-0 libdbus-glib-1-2 libasound2 libpulse0 libnss3
+              libxt6 libxtst6 libx11-xcb1 libxdamage1 libxrandr2
+              libxcomposite1 libxcursor1 libxi6 libgbm1 libdrm2 libgl1-mesa-dri
+              xvfb x11-utils dbus-x11 fonts-dejavu-core procps
+          - name: debian-13-trixie
+            image: debian:trixie
+            setup: >-
+              apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends
+              libgtk-3-0t64 libdbus-glib-1-2 libasound2t64 libpulse0 libnss3
+              libxt6t64 libxtst6 libx11-xcb1 libxdamage1 libxrandr2
+              libxcomposite1 libxcursor1 libxi6 libgbm1 libdrm2 libgl1-mesa-dri
+              xvfb x11-utils dbus-x11 fonts-dejavu-core procps
+          - name: opensuse-tumbleweed
+            image: opensuse/tumbleweed
+            setup: >-
+              zypper --non-interactive install --no-recommends
+              libgtk-3-0 libdbus-glib-1-2 libasound2 libpulse0 mozilla-nss
+              libXt6 libXtst6 libX11-xcb1 libXdamage1 libXrandr2 libXcomposite1
+              libXcursor1 libXi6 libgbm1 libdrm2 Mesa-dri Mesa-libGL1
+              xvfb-run xorg-x11-server xwininfo dbus-1 /usr/bin/dbus-run-session dejavu-fonts
+              procps shadow gzip tar xz glibc-locale-base
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: package-linux
+          path: candidate
+          run-id: ${{ inputs.candidate_run }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: package-appimage
+          path: candidate
+          run-id: ${{ inputs.candidate_run }}
+          github-token: ${{ github.token }}
+      - name: Prepare paired packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.4.0-alpha.4 -R "$GITHUB_REPOSITORY" -p '*-linux-x86_64.tar.xz' -p '*.AppImage' -D alpha4
+          for variant in alpha4 candidate; do
+            tar -xf "$variant"/*.tar.xz -C "$variant"
+            chmod +x "$variant"/*.AppImage
+          done
+      - name: Start, render and exit in disposable profiles
+        env:
+          IMAGE: ${{ matrix.distro.image }}
+          SETUP: ${{ matrix.distro.setup }}
+        run: |
+          docker run --rm --shm-size=2g -e SETUP -v "$PWD:/work:ro" "$IMAGE" bash -ec '
+            bash -ec "$SETUP"
+            command -v dbus-run-session
+            useradd -m tester
+            su - tester -c "dbus-run-session -- bash /work/scripts/ci/distro-launch.sh"
+          '
+
   aur:
+    if: inputs.candidate_run == ''
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container: archlinux:base-devel
@@ -51,6 +151,7 @@ jobs:
           test -s /tmp/aur.png
 
   scoop:
+    if: inputs.candidate_run == ''
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -77,6 +178,7 @@ jobs:
           if (-not (Test-Path scoop.png)) { throw "Hilal installed with Scoop did not start." }
 
   winget:
+    if: inputs.candidate_run == ''
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -124,6 +226,7 @@ jobs:
           if (-not (Test-Path winget.png)) { throw "Hilal installed with winget did not start." }
 
   homebrew:
+    if: inputs.candidate_run == ''
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -145,6 +248,7 @@ jobs:
           test -s brew.png
 
   flathub:
+    if: inputs.candidate_run == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
