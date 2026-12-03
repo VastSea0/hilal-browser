@@ -25,8 +25,6 @@
   padding: 28px 28px 12px;
 }
 
-/* Logo on a large tonal tile */
-/* Firefox gives #leftBox flex="1"; the tile keeps a fixed size. */
 #leftBox {
   flex: 0 0 168px !important;
   width: 168px !important;
@@ -36,13 +34,7 @@
   height: 168px;
   min-height: 168px !important;
   margin: 0 !important;
-  border-radius: 0;
-  /* The pale crescent needs the darker primary in light mode */
-  background-color: light-dark(var(--primary), var(--primary-container));
-  /* M3 Expressive cookie shape */
-  mask-image: url("chrome://browser/content/hilal/shapes/cookie9.svg");
-  mask-size: 100% 100%;
-  background-size: 116px auto !important;
+  background-size: contain !important;
   background-position: center !important;
 }
 

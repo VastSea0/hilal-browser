@@ -743,6 +743,21 @@ def main():
         m.screenshot(out / "01-first-run.png")
         check("welcome screen shown on first run", state["welcome"])
 
+        check("welcome displays the packaged Hilal icon", wait_for(m, """
+          const logo = document.querySelector("#hilal-welcome-overlay .hw-logo");
+          if (!logo?.complete || logo.naturalWidth !== 256 || !logo.getBoundingClientRect().width) {
+            return false;
+          }
+          const canvas = document.createElementNS("http://www.w3.org/1999/xhtml", "canvas");
+          canvas.width = canvas.height = 32;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(logo, 0, 0, 32, 32);
+          const pixel = (x, y) => ctx.getImageData(x, y, 1, 1).data;
+          const center = pixel(16, 16);
+          return pixel(0, 0)[3] < 8 && center[3] === 255 && center[2] > center[0] &&
+                 pixel(8, 16)[0] > center[0] + 32;
+        """, 10))
+
         is_mac = state["platform"] == "macosx"
 
         def check_window_buttons(label, s):
