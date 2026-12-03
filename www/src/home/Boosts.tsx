@@ -20,7 +20,7 @@ export function Boosts() {
             </Link>
           </div>
         </div>
-        <div className="mt-12 rounded-[32px] bg-surface-container-low p-2 ring-1 ring-outline-variant/60 sm:rounded-[44px] sm:p-3">
+        <div className="mt-12">
           <BoostsDemo />
         </div>
         <div className="mt-5 flex flex-col gap-2 px-2 text-body-md text-on-surface-variant sm:flex-row sm:items-start sm:justify-between">
