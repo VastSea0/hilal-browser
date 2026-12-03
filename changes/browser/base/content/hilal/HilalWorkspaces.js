@@ -586,15 +586,6 @@
         return;
       }
       try {
-        if (typeof Services !== "undefined" && Services.clearData) {
-          Services.clearData.deleteDataFromOriginAttributesPattern({
-            userContextId: workspace.containerId,
-          });
-        }
-      } catch (e) {
-        this._warn(`failed to clear site data for ${workspace.name}`, e);
-      }
-      try {
         ContextualIdentityService.remove(workspace.containerId);
       } catch (e) {
         this._warn(`failed to remove container for ${workspace.name}`, e);
@@ -1241,15 +1232,12 @@
         return null;
       }
 
-      try {
-        const { TabStateFlusher } = ChromeUtils.importESModule(
+      const { TabStateFlusher } = ChromeUtils.importESModule(
           "resource:///modules/sessionstore/TabStateFlusher.sys.mjs"
         );
-        if (TabStateFlusher && tab.linkedBrowser) {
-          await TabStateFlusher.flush(tab.linkedBrowser);
-        }
-      } catch (e) {
-        this._warn("failed to flush tab state before move", e);
+      await TabStateFlusher.flush(tab.linkedBrowser);
+      if (!tab.isConnected || tab.closing || this._getWorkspaceById(workspaceId) !== workspace) {
+        return null;
       }
 
       const targetUserContextId = this._requireContainer(workspace);
@@ -1266,34 +1254,17 @@
       }
 
       let newTab = null;
-      let isFreshNewTab = false;
-      let state = null;
       const currentURI =
         locationURI?.spec || tab.linkedBrowser?.currentURI?.spec || "";
       const isActuallyLoadingRealURL =
         currentURI &&
         !/^(about:blank|about:newtab|about:home)$/i.test(currentURI);
-      let rawState = "";
-      try {
-        if (typeof SessionStore !== "undefined") {
-          rawState = SessionStore.getTabState(tab);
-          if (rawState) {
-            state = JSON.parse(rawState);
-            const entries = state.entries || [];
-            if (
-              entries.length === 0 ||
-              (entries.length === 1 &&
-                (entries[0].url === "about:blank" ||
-                  entries[0].url === "about:newtab" ||
-                  entries[0].url === "about:home"))
-            ) {
-              isFreshNewTab = !isActuallyLoadingRealURL;
-            }
-          }
-        }
-      } catch (e) {
-        this._warn("failed to parse initial tab state", e);
-      }
+      const state = JSON.parse(SessionStore.getTabState(tab));
+      if (!Array.isArray(state?.entries)) throw new Error("Tab history unavailable");
+      const entries = state.entries;
+      const isFreshNewTab = !isActuallyLoadingRealURL && !state.formdata &&
+        (entries.length === 0 ||
+         (entries.length === 1 && ["about:blank", "about:newtab", "about:home"].includes(entries[0].url)));
 
       if (isFreshNewTab) {
         newTab = gBrowser.addTrustedTab("about:newtab", {
@@ -1304,76 +1275,59 @@
         this._setTabWorkspace(newTab, workspaceId);
       } else {
         try {
-          if (!state && typeof SessionStore !== "undefined") {
-            if (!rawState) {
-              rawState = SessionStore.getTabState(tab);
+          if (tab.userContextId !== targetUserContextId) delete state.storage;
+          state.userContextId = targetUserContextId;
+          state.pinned = false;
+          state.hidden = false;
+          if (workspaceId !== this._activeId) {
+            delete state.groupId;
+            delete state.splitViewId;
+          }
+          if (isActuallyLoadingRealURL) {
+            if (!state.entries) {
+              state.entries = [];
             }
-            if (rawState) {
-              state = JSON.parse(rawState);
+            const activeIndex =
+              (state.index || state.entries.length || 1) - 1;
+            const activeEntry = state.entries[activeIndex];
+            if (
+              !activeEntry ||
+              /^(about:blank|about:newtab|about:home)$/i.test(activeEntry.url)
+            ) {
+              state.entries[activeIndex >= 0 ? activeIndex : 0] = {
+                url: currentURI,
+                title: currentURI,
+              };
+            } else if (activeEntry.url !== currentURI) {
+              state.entries.push({ url: currentURI, title: currentURI });
+              state.index = state.entries.length;
             }
           }
-          if (state) {
-            state.userContextId = targetUserContextId;
-            state.pinned = false;
-            state.hidden = false;
-            if (workspaceId !== this._activeId) {
-              delete state.groupId;
-              delete state.splitViewId;
-            }
-            if (isActuallyLoadingRealURL) {
-              if (!state.entries) {
-                state.entries = [];
-              }
-              const activeIndex =
-                (state.index || state.entries.length || 1) - 1;
-              const activeEntry = state.entries[activeIndex];
-              if (
-                !activeEntry ||
-                /^(about:blank|about:newtab|about:home)$/i.test(activeEntry.url)
-              ) {
-                state.entries[activeIndex >= 0 ? activeIndex : 0] = {
-                  url: currentURI,
-                  title: currentURI,
-                };
-              } else if (activeEntry.url !== currentURI) {
-                state.entries.push({ url: currentURI, title: currentURI });
-                state.index = state.entries.length;
-              }
-            }
-            state.extData = state.extData || {};
-            state.extData[STORE_KEY] = workspaceId;
-            if (sourceWasPinned) {
-              state.extData[PINNED_KEY] = "true";
-            } else {
-              delete state.extData[PINNED_KEY];
-            }
-
-            newTab = gBrowser.addTrustedTab("about:blank", {
-              inBackground: !(select || sourceWasSelected),
-              skipLoad: true,
-              tabIndex: tab._tPos + 1,
-              userContextId: targetUserContextId,
-            });
-            this._setTabWorkspace(newTab, workspaceId);
-            SessionStore.setTabState(newTab, JSON.stringify(state));
+          state.extData = state.extData || {};
+          state.extData[STORE_KEY] = workspaceId;
+          if (sourceWasPinned) {
+            state.extData[PINNED_KEY] = "true";
           } else {
-            throw new Error("SessionStore unavailable or failed");
+            delete state.extData[PINNED_KEY];
           }
-        } catch (e) {
-          this._warn(
-            "failed to preserve tab state while moving workspace tab",
-            e
-          );
-          const uri = currentURI || "about:newtab";
-          newTab = gBrowser.addWebTab(uri, {
-            inBackground: !(select || sourceWasSelected),
+
+          newTab = gBrowser.addTrustedTab("about:blank", {
+            inBackground: true,
+            skipLoad: true,
             tabIndex: tab._tPos + 1,
             userContextId: targetUserContextId,
           });
           this._setTabWorkspace(newTab, workspaceId);
-          if (sourceWasPinned) {
-            this._rememberPinned(newTab);
+          SessionStore.setTabState(newTab, JSON.stringify(state));
+          const restored = JSON.parse(SessionStore.getTabState(newTab));
+          if (restored.userContextId !== targetUserContextId ||
+              restored.entries?.length !== state.entries.length ||
+              !restored.entries.every((entry, i) => entry.url === state.entries[i].url)) {
+            throw new Error("Workspace tab history was not restored");
           }
+        } catch (error) {
+          if (newTab?.isConnected) gBrowser.removeTab(newTab, { animate: false });
+          throw error;
         }
       }
 
@@ -1408,7 +1362,7 @@
     }
 
     _apply() {
-      if (this._isCustomizing) {
+      if (this._isCustomizing || this._removingWorkspace) {
         return;
       }
       if (!this._enabled) {
@@ -1723,39 +1677,50 @@
     }
 
     async remove(id) {
-      if (this._workspaces.length <= 1) {
-        return;
-      }
-
-      const index = this._workspaces.findIndex(
-        workspace => workspace.id === id
-      );
-      if (index < 0) {
-        return;
-      }
-
-      const workspace = this._workspaces[index];
+      const workspace = this._getWorkspaceById(id);
       const fallback = this._workspaces.find(candidate => candidate.id !== id);
-      if (!fallback) {
-        return;
-      }
+      if (!workspace || !fallback) return;
 
-      const tabsToMove = [...gBrowser.tabs].filter(
-        tab => this._getTabWorkspace(tab) === id
-      );
-      for (const tab of tabsToMove) {
-        await this._moveTabToWorkspace(tab, fallback.id, {
-          copy: false,
-          select: tab.selected,
-        });
-      }
+      const windows = () => Array.from(Services.wm.getEnumerator("navigator:browser"));
+      const managers = windows().map(win => win.gHilalWorkspaces).filter(Boolean);
+      if (managers.some(manager => manager._removingWorkspace)) return;
+      const belongs = (tab, manager) => !tab.closing &&
+        ((workspace.containerId && tab.userContextId === workspace.containerId) ||
+          manager?._getTabWorkspace(tab) === id);
 
-      this._workspaces.splice(index, 1);
+      for (const manager of managers) manager._removingWorkspace = true;
+      try {
+        for (const win of windows()) {
+          const manager = win.gHilalWorkspaces;
+          for (const tab of Array.from(win.gBrowser?.tabs || [])) {
+            if (!belongs(tab, manager)) continue;
+            if (!manager || !(await manager._moveTabToWorkspace(tab, fallback.id, {
+              select: tab.selected,
+            }))) throw new Error("A workspace tab could not be moved");
+          }
+        }
+        // A window, tab or workspace may have changed while SessionStore flushed.
+        if (this._getWorkspaceById(id)?.containerId !== workspace.containerId ||
+            !this._getWorkspaceById(fallback.id) ||
+            windows().some(win => Array.from(win.gBrowser?.tabs || []).some(
+              tab => belongs(tab, win.gHilalWorkspaces)))) {
+          throw new Error("Workspace changed during deletion");
+        }
+        this._finishRemoval(id, fallback.id, workspace);
+      } finally {
+        for (const manager of managers) {
+          manager._removingWorkspace = false;
+          manager._apply();
+        }
+      }
+    }
+
+    _finishRemoval(id, fallbackId, workspace) {
+      this._workspaces.splice(this._workspaces.findIndex(item => item.id === id), 1);
       if (this._activeId === id) {
-        this._activeId = fallback.id;
+        this._activeId = fallbackId;
         this._saveActive();
       }
-      this._removeWorkspaceContainer(workspace);
 
       // Clean up host mappings from preference
       try {
@@ -1794,6 +1759,7 @@
       }
 
       this._saveData();
+      this._removeWorkspaceContainer(workspace);
       this._updateUI();
       this._apply();
     }

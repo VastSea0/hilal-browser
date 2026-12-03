@@ -2783,6 +2783,31 @@ def main():
               })().then(resolve, e => resolve(String(e)));
             """, asynchronous=True)
             check(f"{kind} search honors provider, privacy, and address suppression", privacy is True, privacy)
+            if kind == "normal":
+                moved = m.script(r"""
+                  const resolve = arguments[arguments.length - 1];
+                  (async () => {
+                    const main = gHilalWorkspaces;
+                    const w = window._smokeWin;
+                    const other = w.gHilalWorkspaces;
+                    const previous = main._activeId;
+                    main.create("Smoke multiwindow deletion", "x", "blue");
+                    const id = main._activeId;
+                    const cid = main.activeContainerId;
+                    const tab = other._createWorkspaceTab(id);
+                    const url = "https://example.invalid/workspace-history";
+                    SessionStore.setTabState(tab, { entries: [{url}, {url: "about:blank"}],
+                      index: 2, userContextId: cid, extData: {hilalWorkspace: id} });
+                    await main.remove(id);
+                    const restored = [...w.gBrowser.tabs].some(t => {
+                      const state = JSON.parse(SessionStore.getTabState(t));
+                      return t.userContextId !== cid && state.entries.some(e => e.url === url);
+                    });
+                    main.switchTo(previous);
+                    return restored && !main._getWorkspaceById(id) && !other._getWorkspaceById(id);
+                  })().then(resolve, e => resolve(String(e)));
+                """, asynchronous=True)
+                check("deleting a workspace preserves the second window's tab history", moved is True, moved)
             if kind == "private":
                 before = m.script("""
                   Services.prefs.setBoolPref("hilal.workspaces.remember_host_mapping", true);
