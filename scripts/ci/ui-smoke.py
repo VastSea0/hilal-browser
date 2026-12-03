@@ -396,6 +396,7 @@ const resolve = arguments[arguments.length - 1];
   const { availTop, availHeight } = ed.screen;
   const result = {
     size: [ed.outerWidth, ed.outerHeight],
+    inner: [ed.innerWidth, ed.innerHeight],
     top: ed.screenY,
     screen: [availTop, availHeight],
     onScreen: ed.screenY >= availTop && ed.screenY + ed.outerHeight <= availTop + availHeight,
@@ -1915,9 +1916,11 @@ def main():
         editor = m.script(BOOST_EDITOR_JS, asynchronous=True)
         report["boost_editor"] = editor
         size = editor.get("size") or [0, 0]
+        inner = editor.get("inner") or [0, 0]
         screen_height = (editor.get("screen") or [0, 0])[1]
+        # GTK on Wayland includes client-side shadow margins in outerWidth/outerHeight.
         check("the Boost editor opens as a compact palette on the screen",
-              0 < size[0] <= 300 and size[1] <= 720 and editor.get("onScreen"), editor)
+              0 < inner[0] <= 300 and inner[1] <= 700 and editor.get("onScreen"), editor)
         check("the Boost editor names its site and shows every tool",
               editor.get("site") == "127.0.0.1" and editor.get("toolsShown")
               and (not editor.get("scrolls") or screen_height < 720), editor)
