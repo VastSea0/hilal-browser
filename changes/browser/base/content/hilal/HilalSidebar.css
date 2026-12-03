@@ -900,13 +900,35 @@
   -moz-window-dragging: no-drag;
 }
 
-#hilal-sidebar #hilal-tab-list[sorting] {
-  cursor: grabbing;
+/* Rows are pressed and dragged, never selected as text */
+:is(#hilal-tab-list, #hilal-horizontal-tab-list) > * {
   user-select: none;
 }
 
-#hilal-sidebar #hilal-tab-list .sort-shifting {
+:is(#hilal-tab-list, #hilal-horizontal-tab-list) > * img {
+  -moz-user-drag: none;
+}
+
+:is(#hilal-tab-list, #hilal-horizontal-tab-list)[sorting] {
+  cursor: grabbing;
+}
+
+:is(#hilal-tab-list, #hilal-horizontal-tab-list) .sort-shifting {
   transition: transform 260ms cubic-bezier(0.2, 0, 0, 1) !important;
+}
+
+#hilal-horizontal-tab-list .sort-lifted {
+  position: relative;
+  z-index: 5;
+  transition: none !important;
+  box-shadow: 0 8px 22px -10px rgb(0 0 0 / 0.4) !important;
+  cursor: grabbing;
+}
+
+#hilal-horizontal-tab-list .sort-lifted[sort-in-folder] {
+  box-shadow:
+    0 8px 22px -10px rgb(0 0 0 / 0.4),
+    inset 0 -3px 0 var(--hilal-group-color, var(--primary)) !important;
 }
 
 #hilal-sidebar #hilal-tab-list .sort-lifted {
@@ -929,7 +951,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #hilal-sidebar #hilal-tab-list .sort-shifting {
+  :is(#hilal-tab-list, #hilal-horizontal-tab-list) .sort-shifting {
     transition: none !important;
   }
 }
