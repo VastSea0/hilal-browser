@@ -391,6 +391,14 @@
     return gHilalBangs;
   }
 
+  const searchModules = {};
+  ChromeUtils.defineESModuleGetters(searchModules, {
+    SearchSuggestionController: "moz-src:///toolkit/components/search/SearchSuggestionController.sys.mjs",
+    UrlbarQueryContext: "moz-src:///browser/components/urlbar/UrlbarUtils.sys.mjs",
+    UrlbarSearchUtils: "moz-src:///browser/components/urlbar/UrlbarSearchUtils.sys.mjs",
+    UrlbarTokenizer: "moz-src:///browser/components/urlbar/UrlbarTokenizer.sys.mjs",
+  });
+
   let gSearchService = null;
   function getSearchService() {
     if (gSearchService) return gSearchService;
@@ -1651,9 +1659,9 @@
 
       // Prefetch default search engine icon asynchronously
       try {
-        const ss = getSearchService();
-        if (ss?.defaultEngine?.getIconURL) {
-          ss.defaultEngine.getIconURL(32).then(icon => {
+        const engine = searchModules.UrlbarSearchUtils.getDefaultEngine(PrivateBrowsingUtils.isWindowPrivate(window));
+        if (engine?.getIconURL) {
+          engine.getIconURL(32).then(icon => {
             if (icon) this._defaultEngineIcon = icon;
           }).catch(() => {});
         }
@@ -1679,7 +1687,7 @@
       input.addEventListener("focus", () => {
         updateClearBtn();
         input.select();
-        this.fetchAndRenderSuggestions(input.value.trim());
+        this.fetchAndRenderSuggestions("");
       });
 
       input.addEventListener("blur", () => {
@@ -1818,7 +1826,7 @@
         if (!bangResolved || !bangResolved.url) {
           let engineName = "";
           try {
-            engineName = getSearchService()?.defaultEngine?.name || "";
+            engineName = searchModules.UrlbarSearchUtils.getDefaultEngine(PrivateBrowsingUtils.isWindowPrivate(window))?.name || "";
           } catch (e) {}
           items.push({
             type: "search",
@@ -1869,7 +1877,7 @@
           );
           webSuggestions.forEach(s => items.push(s));
         } catch (e) {}
-      } else if (this._commandBar) {
+      } else if (this._commandBar && Services.prefs.getBoolPref("browser.urlbar.suggest.openpage", true)) {
         // An empty search bar offers the tabs used last in this workspace.
         headerId = "hilal-shell-recent-tabs";
         const recent = window.gBrowser.visibleTabs
@@ -2118,7 +2126,7 @@
     },
 
     getMatchingOpenTabs(query) {
-      if (!window.gBrowser || !window.gBrowser.tabs) return [];
+      if (!window.gBrowser?.tabs || !Services.prefs.getBoolPref("browser.urlbar.suggest.openpage", true)) return [];
       const term = query.toLowerCase();
       const results = [];
       for (const tab of window.gBrowser.tabs) {
@@ -2149,6 +2157,7 @@
     },
 
     async queryPlacesHistory(query) {
+      if (!Services.prefs.getBoolPref("browser.urlbar.suggest.history", true)) return [];
       try {
         const { PlacesUtils } = ChromeUtils.importESModule(
           "resource://gre/modules/PlacesUtils.sys.mjs"
@@ -2195,29 +2204,30 @@
       ) {
         return [];
       }
+      const isPrivate = PrivateBrowsingUtils.isWindowPrivate(window);
+      const userContextId = window.gBrowser.selectedTab?.userContextId || 0;
+      const context = new searchModules.UrlbarQueryContext({
+        sapName: "urlbar", searchString: query, isPrivate, userContextId,
+        maxResults: 4, allowAutofill: false,
+      });
+      context.tokens = searchModules.UrlbarTokenizer.tokenize(context);
+      if (signal.aborted || !context.allowRemoteResults()) return [];
+      const engine = searchModules.UrlbarSearchUtils.getDefaultEngine(isPrivate);
+      if (!engine) return [];
+      const controller = new searchModules.SearchSuggestionController();
+      const stop = () => controller.stop();
+      signal.addEventListener("abort", stop, { once: true });
       try {
-        let url = "";
-        try {
-          const engine = getSearchService()?.defaultEngine;
-          url =
-            engine?.getSubmission(query, "application/x-suggestions+json")?.uri
-              ?.spec || "";
-        } catch (e) {}
-        if (!url) {
-          return [];
-        }
-        const res = await fetch(url, { signal });
-        if (!res.ok) return [];
-        const data = await res.json();
-        const queries = Array.isArray(data[1]) ? data[1] : [];
-        return queries.slice(0, 4).map(q => ({
-          type: "suggestion",
-          label: q,
+        const result = await controller.fetch({
+          searchString: query, inPrivateBrowsing: isPrivate, userContextId,
+          engine, maxLocalResults: 0, maxRemoteResults: 4,
+        });
+        return (result?.remote || []).slice(0, 4).map(({ value }) => ({
+          type: "suggestion", label: value, query: value,
           sub: { id: "hilal-shell-search-suggestion" },
-          query: q,
         }));
-      } catch (e) {
-        return [];
+      } finally {
+        signal.removeEventListener("abort", stop);
       }
     },
 

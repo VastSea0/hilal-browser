@@ -2722,6 +2722,46 @@ def main():
             # The frame is themed in every window; private ones are always dark.
             check(f"{kind} window: frame is themed" + (", dark" if kind == "private" else ""),
                   first["theme"] in ("light", "dark") and first["hue"] and (kind != "private" or first["theme"] == "dark"), first)
+            privacy = m.script(r"""
+              const resolve = arguments[arguments.length - 1];
+              (async () => {
+                const w = window._smokeWin;
+                const shell = w.gHilalShell;
+                const { SearchSuggestionController } = ChromeUtils.importESModule(
+                  "moz-src:///toolkit/components/search/SearchSuggestionController.sys.mjs");
+                const { UrlbarSearchUtils } = ChromeUtils.importESModule(
+                  "moz-src:///browser/components/urlbar/UrlbarSearchUtils.sys.mjs");
+                const prefs = Services.prefs;
+                const keys = ["browser.search.suggest.enabled", "browser.urlbar.suggest.searches",
+                  "browser.search.suggest.enabled.private", "browser.urlbar.suggest.history",
+                  "browser.urlbar.suggest.openpage"];
+                const old = keys.map(k => prefs.prefHasUserValue(k) ? prefs.getBoolPref(k) : null);
+                const fetch = SearchSuggestionController.prototype.fetch;
+                const calls = [];
+                const signal = new w.AbortController().signal;
+                try {
+                  for (const [i,k] of keys.entries()) prefs.setBoolPref(k, i < 3);
+                  SearchSuggestionController.prototype.fetch = async options => {
+                    const expected = UrlbarSearchUtils.getDefaultEngine(PrivateBrowsingUtils.isWindowPrivate(w));
+                    calls.push(options.engine === expected &&
+                      options.inPrivateBrowsing === PrivateBrowsingUtils.isWindowPrivate(w) &&
+                      options.userContextId === w.gBrowser.selectedTab.userContextId);
+                    return {remote: [{value: "sample suggestion"}]};
+                  };
+                  const selected = await shell.fetchLiveSearchSuggestions("sample search", signal);
+                  await shell.fetchLiveSearchSuggestions("https://example.org/account", signal);
+                  prefs.setBoolPref(keys[0], false);
+                  await shell.fetchLiveSearchSuggestions("another search", signal);
+                  const history = await shell.queryPlacesHistory("sample");
+                  return selected[0]?.query == "sample suggestion" &&
+                    calls.length == 1 && calls[0] && !history.length && !shell.getMatchingOpenTabs("").length;
+                } finally {
+                  SearchSuggestionController.prototype.fetch = fetch;
+                  keys.forEach((k,i) => old[i] === null ? prefs.clearUserPref(k) : prefs.setBoolPref(k, old[i]));
+                }
+              })().then(resolve, e => resolve(String(e)));
+            """, asynchronous=True)
+            check(f"{kind} search honors provider, privacy, and address suppression", privacy is True, privacy)
             if kind == "private":
                 before = m.script("""
                   Services.prefs.setBoolPref("hilal.workspaces.remember_host_mapping", true);
