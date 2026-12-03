@@ -604,6 +604,142 @@ const resolve = arguments[arguments.length - 1];
 })().then(resolve, e => resolve({ error: String(e), stack: e.stack }));
 """
 
+# The workspace dialog: its shape, its parts and its radio groups, which Tab
+# reaches once each and the arrow keys move through.
+WS_DIALOG_PARTS_JS = r"""
+const resolve = arguments[arguments.length - 1];
+(async () => {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const mgr = gHilalWorkspaces;
+  mgr._showCreateDialog();
+  await sleep(300);
+  const d = document.getElementById('hilal-ws-dialog');
+  const key = (el, k, extra = {}) => el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...extra }));
+  const groups = [...d.querySelectorAll('[role=radiogroup]')];
+  const result = {
+    radius: getComputedStyle(d).borderTopLeftRadius,
+    nameFocused: document.activeElement?.id == 'hilal-ws-name-input',
+    emoji: d.querySelectorAll('#hilal-ws-emoji-grid [role=radio]').length,
+    colors: d.querySelectorAll('#hilal-ws-color-grid [role=radio]').length,
+    shapes: d.querySelectorAll('#hilal-ws-shape-grid [role=radio]').length,
+    // Tab reaches one choice per group, the chosen one.
+    oneTabStop: groups.every(g => [...g.children].filter(c => c.getAttribute('tabindex') == '0').length == 1),
+    labelled: groups.every(g => document.getElementById(g.getAttribute('aria-labelledby'))?.textContent),
+    buttons: [...d.querySelectorAll('moz-button')].map(b => b.getAttribute('type')),
+  };
+  const grid = document.getElementById('hilal-ws-shape-grid');
+  const chosen = () => grid.querySelector('[aria-checked=true]');
+  const before = chosen();
+  before.focus();
+  key(before, 'ArrowRight');
+  const after = chosen();
+  result.arrowChooses = after != before && document.activeElement == after
+    && d.style.getPropertyValue('--ws-shape').includes(after.dataset.shape);
+  key(after, 'Escape');
+  await sleep(500);
+  result.escapeCloses = !document.getElementById('hilal-ws-dialog-overlay');
+  resolve(result);
+})().catch(e => resolve({ error: String(e) }));
+"""
+
+# A shape chosen in the workspace dialog is saved, drawn in the switcher and
+# kept when the workspace is edited.
+WS_SHAPE_JS = r"""
+const resolve = arguments[arguments.length - 1];
+(async () => {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const mgr = gHilalWorkspaces;
+  const first = mgr._activeId;
+  const result = {};
+  // Workspaces saved before shapes existed have none and get a default.
+  result.oldDataDefault = mgr.shapeOf({ id: 'ws-old', name: 'Old', emoji: '\u{1F5C2}', color: 'blue' });
+  mgr._showCreateDialog();
+  await sleep(300);
+  const d = document.getElementById('hilal-ws-dialog');
+  const input = document.getElementById('hilal-ws-name-input');
+  input.value = 'Shape smoke';
+  input.dispatchEvent(new Event('input'));
+  d.querySelector('#hilal-ws-shape-grid [data-shape="clover8"]').click();
+  d.querySelector('moz-button[type=primary]').click();
+  await sleep(800);
+  const ws = mgr._workspaces.find(w => w.name == 'Shape smoke');
+  const saved = () => JSON.parse(Services.prefs.getStringPref('hilal.workspaces.data')).find(w => w.id == ws?.id);
+  const chip = () => document.querySelector(`#hilal-workspaces-bar .hilal-ws-chip[data-workspace-id="${ws?.id}"]`);
+  result.saved = saved()?.shape;
+  result.active = mgr._activeId == ws?.id;
+  result.chipShape = chip()?.style.getPropertyValue('--hilal-ws-shape') || null;
+  result.chipMask = chip() ? getComputedStyle(chip(), '::before').maskImage : null;
+  result.chipFill = chip() ? getComputedStyle(chip(), '::before').backgroundColor : null;
+  // Editing keeps the shape: in the dialog, and through rename() without one.
+  mgr._showRenameDialog(ws);
+  await sleep(300);
+  result.editShows = document.querySelector('#hilal-ws-shape-grid [aria-checked=true]')?.dataset.shape;
+  document.querySelector('#hilal-ws-emoji-grid [data-emoji]:nth-child(3)').click();
+  document.querySelector('#hilal-ws-dialog moz-button[type=primary]').click();
+  await sleep(500);
+  mgr.rename(ws.id, 'Shape smoke 2', ws.emoji, ws.color);
+  result.afterEdit = saved()?.shape;
+  mgr.switchTo(first);
+  await sleep(300);
+  await mgr.remove(ws.id);
+  result.cleanedUp = !mgr._workspaces.some(w => w.id == ws.id) && mgr._activeId == first;
+  resolve(result);
+})().catch(e => resolve({ error: String(e) }));
+"""
+
+# Firefox's tab group editor, opened next to a folder, in Hilal's look.
+# "open" makes a folder and opens its editor; "close" closes and removes it.
+FOLDER_EDITOR_JS = r"""
+const resolve = arguments[arguments.length - 1];
+const [phase] = arguments;
+(async () => {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const menu = gBrowser.tabGroupMenu;
+  const panel = menu.panel;
+  if (phase == 'close') {
+    menu.close();
+    await sleep(400);
+    const group = window._smokeFolder;
+    if (group?.isConnected) {
+      gBrowser.removeTabGroup(group, { animate: false, isUserTriggered: false });
+    }
+    await sleep(300);
+    resolve({ closed: panel.state == 'closed', removed: !group?.isConnected });
+    return;
+  }
+  const tab = gBrowser.addTrustedTab('about:blank', { inBackground: true });
+  const group = gBrowser.addTabGroup([tab], { label: 'Smoke folder', color: 'green' });
+  window._smokeFolder = group;
+  gHilalShell.renderTabs();
+  await sleep(400);
+  const shown = new Promise(r => panel.addEventListener('popupshown', r, { once: true }));
+  gHilalShell.openGroupEditor(group, gHilalShell.groupHeaderFor(group));
+  await Promise.race([shown, sleep(2000)]);
+  await sleep(300);
+  const cs = (sel, pseudo) => { const el = panel.querySelector(sel); return el ? getComputedStyle(el, pseudo) : null; };
+  const root = getComputedStyle(document.documentElement);
+  const swatch = cs('input:checked + .tab-group-editor-swatch');
+  resolve({
+    open: panel.state,
+    // Hilal's popup surface and radius
+    background: getComputedStyle(panel).getPropertyValue('--panel-background-color').trim(),
+    radius: getComputedStyle(panel).getPropertyValue('--panel-border-radius').trim(),
+    popupRadius: root.getPropertyValue('--hilal-popup-radius').trim(),
+    headline: cs('#tab-group-editor-title-edit')?.fontSize,
+    folderIcon: cs('.panel-header', '::before')?.content,
+    nameRadius: cs('#tab-group-name')?.borderTopLeftRadius,
+    swatchWidth: swatch?.width,
+    chosenSwatchRadius: swatch?.borderTopLeftRadius,
+    rowIcon: cs('#tabGroupEditor_ungroupTabs', '::before')?.content,
+    rowBackground: cs('#tabGroupEditor_ungroupTabs')?.backgroundColor,
+    deleteColor: cs('#tabGroupEditor_deleteGroup')?.color,
+    // Firefox's hidden suggestions section stays hidden.
+    suggestionsHidden: cs('#tab-group-suggestions-container')?.display == 'none',
+  });
+})().catch(e => resolve({ error: String(e) }));
+"""
+
+
 def wait_for(m, js, timeout=60, interval=0.5):
     deadline = time.time() + timeout
     while time.time() < deadline:
@@ -1579,6 +1715,22 @@ def main():
         check("Add tab to new group keeps the group and opens its editor",
               menu.get("grouped") and menu.get("editor") in ("open", "showing") and menu.get("kept"), made)
 
+        folder = m.script(FOLDER_EDITOR_JS, ["open"], asynchronous=True) or {}
+        os_screenshot(out / "02-folder-editor.png")
+        folder.update(m.script(FOLDER_EDITOR_JS, ["close"], asynchronous=True) or {})
+        report["folder_editor"] = folder
+        try:
+            name_radius = round(float((folder.get("nameRadius") or "").removesuffix("px")))
+        except ValueError:
+            name_radius = 0
+        check("the folder editor uses Hilal's popup surface, headline, field, swatches and action rows",
+              folder.get("open") == "open" and "oklch" in folder.get("background", "")
+              and folder.get("radius") == folder.get("popupRadius")
+              and folder.get("headline") == "20px" and folder.get("folderIcon") == '"folder"'
+              and name_radius in (12, 16) and folder.get("swatchWidth") == "28px"
+              and folder.get("chosenSwatchRadius") == "9px" and folder.get("rowIcon") == '"folder_off"'
+              and folder.get("suggestionsHidden") and folder.get("removed"), folder)
+
         # Tabs and folders rearrange by dragging: inside a folder, into one
         # (at its end or on its header), out of one, before a folder, whole
         # folders, and to the end of the list.
@@ -2088,7 +2240,23 @@ def main():
         report["workspace_dialog_preview"] = preview
         check("workspace dialog previews the chosen color, emoji and name",
               preview["hueChanged"] and preview["chip"] and preview["name"] == "Preview check", preview)
-        m.script("document.getElementById('hilal-ws-dialog-overlay')?.remove()")
+        m.script("gHilalWorkspaces._closeOpenSurfaces()")
+        parts = m.script(WS_DIALOG_PARTS_JS, asynchronous=True) or {}
+        report["workspace_dialog_parts"] = parts
+        check("workspace dialog is a 28px dialog with a name field, emoji, colors, shapes and pill buttons",
+              parts.get("radius") == "28px" and parts.get("nameFocused") and parts.get("emoji") == 50
+              and parts.get("colors", 0) >= 8 and parts.get("shapes") == 16 and parts.get("labelled")
+              and parts.get("buttons") == ["ghost", "primary"], parts)
+        check("workspace dialog choices work with the keyboard and Escape closes it",
+              parts.get("oneTabStop") and parts.get("arrowChooses") and parts.get("escapeCloses"), parts)
+        shape = m.script(WS_SHAPE_JS, asynchronous=True) or {}
+        report["workspace_shape"] = shape
+        check("a workspace's shape is saved, shown in the switcher and kept when editing",
+              shape.get("saved") == "clover8" and shape.get("active")
+              and "clover8" in (shape.get("chipShape") or "") and "clover8" in (shape.get("chipMask") or "")
+              and shape.get("editShows") == "clover8" and shape.get("afterEdit") == "clover8"
+              and shape.get("oldDataDefault") and shape.get("cleanedUp"), shape)
+        m.screenshot(out / "07-workspace-shapes.png")
         probe_workspace("ws dialog")
 
         before_handles = m.send("WebDriver:GetWindowHandles")

@@ -101,6 +101,11 @@ hilal-ws-dialog-new-title = Yeni çalışma alanı
 hilal-ws-dialog-edit-title = Çalışma alanını düzenle
 hilal-ws-dialog-emoji = Emoji
 hilal-ws-dialog-color = Renk
+hilal-ws-dialog-shape = Şekil
+# Variables:
+#   $number (Number) - the shape's place in the list of shapes
+hilal-ws-dialog-shape-choice =
+    .aria-label = Şekil { $number }
 hilal-ws-dialog-name = Ad
 hilal-ws-dialog-name-input =
     .placeholder = Çalışma alanı adı

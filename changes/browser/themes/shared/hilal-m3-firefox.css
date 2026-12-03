@@ -501,4 +501,317 @@
   #editBookmarkPanel .panel-footer {
     padding: 12px 10px 10px !important;
   }
+
+  /* Panels hide sections Firefox marks hidden; the rule above would show
+     them (the tab group editor's suggestions, for one). */
+  .panel-subview-body[hidden] {
+    display: none !important;
+  }
+
+  /* ------------------------------------------------------------------
+   * Folder editor (Firefox's tab group editor): a headline next to the
+   * folder in its color, a filled name field, the colors as swatches and
+   * the actions as one group of segments, Create and Done as pills.
+   * ---------------------------------------------------------------- */
+  .tab-group-editor-panel {
+    --panel-width: 336px;
+    --hilal-folder: light-dark(var(--tab-group-color-gray), var(--tab-group-color-gray-invert));
+    --hilal-folder-field: oklch(0.91 0.035 var(--hilal-hue));
+    font: inherit;
+    font-family: var(--font-sans, inherit);
+  }
+
+  :root[data-theme-mode="dark"] .tab-group-editor-panel {
+    --hilal-folder-field: oklch(0.36 0.04 var(--hilal-hue));
+  }
+
+  .tab-group-editor-panel:has(#tab-group-editor-swatch-blue:checked) { --hilal-folder: light-dark(var(--tab-group-color-blue), var(--tab-group-color-blue-invert)); }
+  .tab-group-editor-panel:has(#tab-group-editor-swatch-purple:checked) { --hilal-folder: light-dark(var(--tab-group-color-purple), var(--tab-group-color-purple-invert)); }
+  .tab-group-editor-panel:has(#tab-group-editor-swatch-cyan:checked) { --hilal-folder: light-dark(var(--tab-group-color-cyan), var(--tab-group-color-cyan-invert)); }
+  .tab-group-editor-panel:has(#tab-group-editor-swatch-orange:checked) { --hilal-folder: light-dark(var(--tab-group-color-orange), var(--tab-group-color-orange-invert)); }
+  .tab-group-editor-panel:has(#tab-group-editor-swatch-yellow:checked) { --hilal-folder: light-dark(var(--tab-group-color-yellow), var(--tab-group-color-yellow-invert)); }
+  .tab-group-editor-panel:has(#tab-group-editor-swatch-pink:checked) { --hilal-folder: light-dark(var(--tab-group-color-pink), var(--tab-group-color-pink-invert)); }
+  .tab-group-editor-panel:has(#tab-group-editor-swatch-green:checked) { --hilal-folder: light-dark(var(--tab-group-color-green), var(--tab-group-color-green-invert)); }
+  .tab-group-editor-panel:has(#tab-group-editor-swatch-red:checked) { --hilal-folder: light-dark(var(--tab-group-color-red), var(--tab-group-color-red-invert)); }
+
+  .tab-group-editor-panel .panel-header {
+    justify-content: flex-start !important;
+    gap: 14px;
+    min-height: 0 !important;
+    padding: 20px 20px 4px !important;
+    text-align: start;
+  }
+
+  /* The folder, in the color being chosen */
+  .tab-group-editor-panel .panel-header::before {
+    content: "folder";
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--hilal-folder) 22%, var(--hilal-segment));
+    color: var(--hilal-folder);
+    font-family: "Material Symbols Outlined";
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 1;
+    transition: background-color 200ms linear, color 200ms linear;
+  }
+
+  .tab-group-editor-panel.tab-group-editor-mode-create .panel-header::before {
+    content: "create_new_folder";
+  }
+
+  panel.tab-group-editor-panel .panel-header > h1 {
+    font-size: 20px !important;
+    font-weight: 500 !important;
+    line-height: 26px;
+    color: var(--hilal-on-popup) !important;
+    text-align: start;
+  }
+
+  .tab-group-editor-panel .tab-group-editor-name {
+    gap: 6px;
+    margin: 12px 16px 0 !important;
+    padding: 0 !important;
+  }
+
+  .tab-group-editor-panel .tab-group-editor-name > label {
+    margin: 0 !important;
+    padding-inline: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    color: var(--hilal-on-popup-variant);
+  }
+
+  #tab-group-name {
+    appearance: none !important;
+    height: 48px;
+    margin: 0 !important;
+    padding: 0 16px !important;
+    box-sizing: border-box;
+    border: none !important;
+    border-radius: 16px !important;
+    outline: 2px solid transparent !important;
+    outline-offset: -2px !important;
+    background-color: var(--hilal-folder-field) !important;
+    color: var(--hilal-on-popup) !important;
+    font: inherit;
+    font-size: 15px !important;
+    transition:
+      outline-color 150ms linear,
+      border-radius 300ms var(--md-sys-motion-easing-emphasized);
+  }
+
+  #tab-group-name::placeholder {
+    color: var(--hilal-on-popup-variant);
+    opacity: 1;
+  }
+
+  #tab-group-name:focus {
+    border-radius: 12px !important;
+    outline-color: var(--primary) !important;
+  }
+
+  .tab-group-editor-panel #tab-group-main {
+    padding: 12px 8px 8px !important;
+  }
+
+  .tab-group-editor-panel #tab-group-properties-and-actions {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  /* Colors: round swatches in a bright segment; the chosen one becomes a
+     rounded square with a ring, as in Settings */
+  .tab-group-editor-panel .tab-group-editor-swatches {
+    flex-wrap: wrap !important;
+    justify-content: space-between !important;
+    gap: 6px 4px;
+    margin: 0 !important;
+    padding: 12px !important;
+    border-radius: 20px;
+    background-color: var(--hilal-segment);
+  }
+
+  .tab-group-editor-panel .tab-group-editor-swatch {
+    width: 28px !important;
+    height: 28px !important;
+    box-sizing: border-box;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 14px !important;
+    background-clip: border-box !important;
+    cursor: pointer;
+    transition:
+      border-radius 350ms var(--md-sys-motion-spring-spatial, cubic-bezier(0.38, 1.21, 0.22, 1)),
+      box-shadow 150ms linear,
+      transform 250ms var(--md-sys-motion-spring-spatial, cubic-bezier(0.38, 1.21, 0.22, 1));
+  }
+
+  .tab-group-editor-panel .tab-group-editor-swatch:hover {
+    transform: scale(1.1);
+  }
+
+  .tab-group-editor-panel input:checked + .tab-group-editor-swatch {
+    border-radius: 9px !important;
+    box-shadow: 0 0 0 2px var(--hilal-segment), 0 0 0 4px var(--hilal-on-popup);
+  }
+
+  .tab-group-editor-panel input:focus-visible + .tab-group-editor-swatch {
+    outline: 2px solid var(--primary) !important;
+    outline-offset: 5px !important;
+  }
+
+  .tab-group-editor-panel #tab-group-properties-and-actions > toolbarseparator {
+    appearance: none !important;
+    height: 6px !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    background: none !important;
+    visibility: hidden;
+  }
+
+  /* Actions: rows as bright segments with icons, round at the group's
+     ends; Delete stands alone below */
+  .tab-group-editor-panel .tab-group-edit-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .tab-group-editor-panel .tab-group-edit-actions > .subviewbutton {
+    gap: 12px;
+    min-height: 44px;
+    margin: 0 !important;
+    padding: 0 16px 0 14px !important;
+    border-radius: 4px !important;
+    background-color: var(--hilal-segment) !important;
+    color: var(--hilal-on-popup) !important;
+    font-size: 14px;
+    font-weight: 500;
+    transition:
+      background-color 120ms linear,
+      border-radius 350ms var(--md-sys-motion-spring-spatial, cubic-bezier(0.38, 1.21, 0.22, 1));
+  }
+
+  .tab-group-editor-panel .tab-group-edit-actions > .subviewbutton::before {
+    flex-shrink: 0;
+    width: 20px;
+    color: var(--hilal-on-popup-variant);
+    font-family: "Material Symbols Outlined";
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1;
+    text-align: center;
+  }
+
+  .tab-group-editor-panel .tab-group-edit-actions > .subviewbutton > .toolbarbutton-icon {
+    display: none;
+  }
+
+  .tab-group-editor-panel .tab-group-edit-actions > .subviewbutton > .toolbarbutton-text {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  #tabGroupEditor_addNewTabInGroup::before { content: "add"; }
+  #tabGroupEditor_moveGroupToNewWindow::before { content: "open_in_new"; }
+  #tabGroupEditor_copyAllLinks::before { content: "link"; }
+  #tabGroupEditor_saveAndCloseGroup::before { content: "archive"; }
+  #tabGroupEditor_ungroupTabs::before { content: "folder_off"; }
+  #tabGroupEditor_shareTabGroup::before { content: "share"; }
+  #tabGroupEditor_deleteGroup::before { content: "delete"; }
+
+  .tab-group-editor-panel .tab-group-edit-actions > .subviewbutton:is(:first-child, toolbarseparator + *) {
+    border-start-start-radius: 20px !important;
+    border-start-end-radius: 20px !important;
+  }
+
+  .tab-group-editor-panel .tab-group-edit-actions > .subviewbutton:is(:last-child, :has(+ toolbarseparator), :has(+ [hidden] + toolbarseparator)) {
+    border-end-start-radius: 20px !important;
+    border-end-end-radius: 20px !important;
+  }
+
+  .tab-group-editor-panel .tab-group-edit-actions > .subviewbutton:not([disabled]):hover {
+    background-color: color-mix(in srgb, var(--hilal-on-popup) 6%, var(--hilal-segment)) !important;
+  }
+
+  .tab-group-editor-panel .tab-group-edit-actions > .subviewbutton:not([disabled]):hover:active {
+    background-color: color-mix(in srgb, var(--hilal-on-popup) 10%, var(--hilal-segment)) !important;
+    border-radius: 22px !important;
+  }
+
+  .tab-group-editor-panel .tab-group-edit-actions > .subviewbutton:focus-visible {
+    outline: 2px solid var(--primary) !important;
+    outline-offset: -2px !important;
+  }
+
+  .tab-group-editor-panel .tab-group-edit-actions > .subviewbutton[disabled] {
+    opacity: 0.38;
+  }
+
+  .tab-group-editor-panel .tab-group-edit-actions > toolbarseparator {
+    appearance: none !important;
+    height: 6px !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    background: none !important;
+    visibility: hidden;
+  }
+
+  #tabGroupEditor_deleteGroup,
+  #tabGroupEditor_deleteGroup::before {
+    color: var(--error) !important;
+  }
+
+  /* Create: Cancel as a text button, Done as a filled pill */
+  .tab-group-editor-panel #tab-group-default-actions {
+    justify-content: flex-end;
+    padding: 12px 8px 4px !important;
+  }
+
+  #tab-group-editor-button-cancel {
+    --button-background-color: transparent;
+    --button-background-color-hover: color-mix(in srgb, var(--primary) 8%, transparent);
+    --button-background-color-active: color-mix(in srgb, var(--primary) 12%, transparent);
+    --button-text-color: var(--primary);
+    --button-text-color-hover: var(--primary);
+    --button-text-color-active: var(--primary);
+  }
+
+  .tab-group-editor-panel moz-button {
+    --button-padding: 0 20px;
+    --button-font-size: 14px;
+    --button-font-weight: 500;
+  }
+
+  .tab-group-editor-panel moz-button::part(button) {
+    transition:
+      border-radius 300ms var(--md-sys-motion-spring-spatial, cubic-bezier(0.38, 1.21, 0.22, 1)),
+      background-color 150ms linear;
+  }
+
+  .tab-group-editor-panel moz-button:not([disabled]):active::part(button) {
+    border-radius: 12px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tab-group-editor-panel :is(.tab-group-editor-swatch, #tab-group-name, .subviewbutton),
+    .tab-group-editor-panel .panel-header::before,
+    .tab-group-editor-panel moz-button::part(button) {
+      transition: none !important;
+    }
+
+    .tab-group-editor-panel .tab-group-editor-swatch:hover {
+      transform: none;
+    }
+  }
 }
