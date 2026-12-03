@@ -5,15 +5,16 @@ import { Icon } from "../ui/Icon";
 // Stills recorded from a real build (media/features/window), resized for the
 // web into public/screens/real.
 const SHOTS = [
+  { file: "sidebar-layout", caption: "sidebar" },
+  { file: "search-bar", caption: "searchBar" },
+  { file: "boosts-menu", caption: "boostsMenu" },
+  { file: "settings", caption: "settings" },
+  { file: "sidebar-layout-dark", caption: "sidebarDark" },
   { file: "new-tab", caption: "newTab" },
   { file: "color-panel", caption: "colorPanel" },
-  { file: "site-color-the-verge", caption: "siteColor" },
-  { file: "boosts-colors", caption: "boostsColors" },
-  { file: "boosts-dark", caption: "boostsDark" },
   { file: "menu", caption: "menu" },
-  { file: "bookmarks-panel", caption: "bookmarks" },
   { file: "horizontal-tabs", caption: "horizontal" },
-  { file: "settings", caption: "settings" },
+  { file: "welcome", caption: "welcome" },
 ] as const;
 
 export function Gallery() {

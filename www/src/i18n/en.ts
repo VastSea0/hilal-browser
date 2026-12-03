@@ -83,6 +83,14 @@ export const en = {
       study: ["Linear algebra notes", "Library catalog"],
       art: ["Color theory", "Sketchbook"],
     },
+    // Each workspace's open folder (holding the tabs above) and a closed one.
+    folders: {
+      personal: ["Moon notes", "Trips"],
+      work: ["Launch", "Hiring"],
+      study: ["Exam week", "Reading list"],
+      art: ["References", "Commissions"],
+    },
+    newFolder: "New folder",
   },
 
   esr: {
@@ -150,18 +158,19 @@ export const en = {
   },
 
   gallery: {
-    title: "Screens from a real build.",
-    lead: "Recorded on macOS with a clean profile. The accent really changes, the site color really comes from the site, and the boost really applies.",
+    title: "The new look, from a real build.",
+    lead: "Recorded on macOS from the newest build, in light and dark: tabs and folders in the sidebar, a search bar that also runs commands, Boosts and Settings.",
     items: {
+      sidebar: "Tabs in the sidebar, pinned sites as tiles, tab groups as folders, the page floating on the workspace's color.",
+      sidebarDark: "The same window in dark mode.",
+      searchBar: "A new tab opens a search bar over the page. It also finds browser actions and workspaces by name.",
+      boostsMenu: "Every Boost for a site in one menu: switch one on, edit it or make a new one.",
+      settings: "The Look and feel page manages workspace colors. Sidebar and tabs, Workspaces, and Keyboard shortcuts have their own pages.",
       newTab: "The new tab page tells the time on Material 3 Expressive shapes.",
       colorPanel: "The color panel: an accent color, or the color of the site you are on.",
-      siteColor: "The browser in The Verge's mint, taken from the site itself.",
-      boostsDark: "A boost turning Wikipedia dark.",
-      boostsColors: "A boost recoloring Wikipedia without touching its photos.",
       menu: "Hilal's own menu, with pages for tools and help.",
-      bookmarks: "Bookmarks open next to your tabs.",
-      horizontal: "Tabs along the top instead of in the sidebar.",
-      settings: "Settings in the same style, Firefox's own panes included.",
+      horizontal: "Tabs along the top, folders as chips, if you prefer the classic layout.",
+      welcome: "The welcome takes a minute: theme, layout, privacy, search and starter workspaces.",
     },
     previous: "Previous screen",
     next: "Next screen",

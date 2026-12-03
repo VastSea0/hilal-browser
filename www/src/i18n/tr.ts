@@ -85,6 +85,13 @@ export const tr: Messages = {
       study: ["Lineer cebir notları", "Kütüphane kataloğu"],
       art: ["Renk kuramı", "Eskiz defteri"],
     },
+    folders: {
+      personal: ["Ay notları", "Geziler"],
+      work: ["Lansman", "İşe alım"],
+      study: ["Sınav haftası", "Okuma listesi"],
+      art: ["Referanslar", "Siparişler"],
+    },
+    newFolder: "Yeni klasör",
   },
 
   esr: {
@@ -152,18 +159,19 @@ export const tr: Messages = {
   },
 
   gallery: {
-    title: "Gerçek bir derlemeden ekranlar.",
-    lead: "macOS'ta temiz bir profille kaydedildi. Vurgu rengi gerçekten değişiyor, site rengi gerçekten sitenin kendisinden geliyor ve Boost gerçekten uygulanıyor.",
+    title: "Yeni görünüm, gerçek bir derlemeden.",
+    lead: "macOS'ta en yeni derlemeden, açık ve koyu temada kaydedildi: kenar çubuğunda sekmeler ve klasörler, komut da çalıştıran bir arama çubuğu, Boost'lar ve Ayarlar.",
     items: {
+      sidebar: "Kenar çubuğunda sekmeler, döşeme olarak sabitlenmiş siteler, klasör olarak sekme grupları; sayfa çalışma alanının renginin üzerinde süzülür.",
+      sidebarDark: "Aynı pencere koyu temada.",
+      searchBar: "Yeni sekme, sayfanın üzerinde bir arama çubuğu açar. Tarayıcı eylemlerini ve çalışma alanlarını da adıyla bulur.",
+      boostsMenu: "Bir sitenin bütün Boost'ları tek menüde: birini açın, düzenleyin ya da yenisini yapın.",
+      settings: "Görünüm sayfasından çalışma alanı renklerini ayarlayın. Kenar çubuğu ve sekmeler, Çalışma alanları ve Klavye kısayolları için ayrı sayfalar var.",
       newTab: "Yeni sekme sayfası saati Material 3 Expressive şekilleri üzerinde gösterir.",
       colorPanel: "Renk paneli: bir vurgu rengi ya da bulunduğunuz sitenin rengi.",
-      siteColor: "Tarayıcı, The Verge'ün nane yeşiline sitenin kendisinden bürünmüş.",
-      boostsDark: "Wikipedia'yı karartan bir Boost.",
-      boostsColors: "Wikipedia'yı fotoğraflarına dokunmadan yeniden boyayan bir Boost.",
       menu: "Hilal'in araçlar ve yardım sayfaları olan kendi menüsü.",
-      bookmarks: "Yer imleri sekmelerinizin hemen yanında açılır.",
-      horizontal: "Kenar çubuğu yerine üstte sekmeler.",
-      settings: "Aynı tarzda ayarlar; Firefox'un kendi bölmeleri de dahil.",
+      horizontal: "Klasik düzeni sevenler için üstte sekmeler, çip olarak klasörler.",
+      welcome: "Karşılama bir dakika sürer: tema, düzen, gizlilik, arama ve başlangıç çalışma alanları.",
     },
     previous: "Önceki ekran",
     next: "Sonraki ekran",
