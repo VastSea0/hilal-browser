@@ -903,6 +903,87 @@ i {
   border-radius: 12px;
 }
 
+/* Colors from the picked image, on Material shapes: the chosen one turns
+   from a circle into a cookie. */
+.seeds {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 20px;
+  background: light-dark(var(--surface-container-lowest, #fff), var(--surface-container-high));
+}
+
+.seeds[hidden] {
+  display: none;
+}
+
+.seeds h4 {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--on-surface-variant);
+}
+
+.seed-swatches {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.seed {
+  position: relative;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.seed > input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.seed:has(input:focus-visible) {
+  outline: 3px solid var(--primary);
+  outline-offset: 4px;
+}
+
+.seed-fill {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  background: var(--seed);
+  clip-path: url(#hilal-shape-circle);
+  transition: rotate 500ms cubic-bezier(0.38, 1.21, 0.22, 1), scale 300ms cubic-bezier(0.38, 1.21, 0.22, 1);
+}
+
+.seed:hover .seed-fill {
+  scale: 1.06;
+}
+
+.seed > input:checked + .seed-fill {
+  clip-path: url(#hilal-shape-cookie9);
+  rotate: 40deg;
+}
+
+.seed-fill > i {
+  rotate: -40deg;
+  color: #fff;
+  font-size: 22px;
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.45);
+  scale: 0;
+  transition: scale 300ms cubic-bezier(0.38, 1.21, 0.22, 1);
+}
+
+.seed > input:checked + .seed-fill > i {
+  scale: 1;
+}
+
+.filled-button:disabled {
+  background: color-mix(in srgb, var(--on-surface) 12%, transparent);
+  color: color-mix(in srgb, var(--on-surface) 50%, transparent);
+  cursor: default;
+}
+
 /* Rows as one segmented list: bright segments, small inner corners. */
 .segments {
   display: flex;
@@ -1051,6 +1132,8 @@ label.segment-row {
   .customize-button,
   .swatch-fill,
   .swatch-fill > i,
+  .seed-fill,
+  .seed-fill > i,
   .switch,
   .switch::before,
   .segmented label {

@@ -15,7 +15,7 @@ diff --git a/browser/components/DesktopActorRegistry.sys.mjs b/browser/component
 index 0c863af65622..aaf1e1be8466 100644
 --- a/browser/components/DesktopActorRegistry.sys.mjs
 +++ b/browser/components/DesktopActorRegistry.sys.mjs
-@@ -554,6 +554,27 @@ let JSWINDOWACTORS = {
+@@ -554,6 +554,28 @@ let JSWINDOWACTORS = {
      },
    },
  
@@ -34,6 +34,7 @@ index 0c863af65622..aaf1e1be8466 100644
 +        "HilalNewTab:PickImage": { wantUntrusted: true },
 +        "HilalNewTab:ResetSettings": { wantUntrusted: true },
 +        "HilalNewTab:SetSetting": { wantUntrusted: true },
++        "HilalNewTab:UseSeedColor": { wantUntrusted: true },
 +      },
 +    },
 +    matches: ["about:home*", "about:newtab*"],

@@ -77,6 +77,11 @@ export class HilalNewTabChild extends JSWindowActorChild {
       case "HilalNewTab:PickImage":
         this.sendQuery("PickImage").catch(reportError);
         break;
+      case "HilalNewTab:UseSeedColor":
+        if (typeof event.detail == "string") {
+          this.sendAsyncMessage("UseSeedColor", { color: event.detail });
+        }
+        break;
       case "HilalNewTab:GetSiteIcons":
         this.#sendSiteIcons(event.detail).catch(reportError);
         break;

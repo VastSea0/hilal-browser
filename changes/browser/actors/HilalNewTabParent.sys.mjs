@@ -43,6 +43,7 @@ const SETTINGS = {
   chips: { pref: "hilal.newtab.chips", type: "bool" },
 };
 const IMAGE_PREF = "hilal.newtab.background.image";
+const SEEDS_PREF = "hilal.newtab.background.seeds";
 const IMAGE_FOLDER = "hilal-newtab";
 // Large enough for a 5K screen's width, small enough to send to every page.
 const IMAGE_MAX_SIZE = 2560;
@@ -84,6 +85,88 @@ function imageName() {
   return /^background-\d+\.jpg$/.test(name) ? name : "";
 }
 
+function seedColors() {
+  return Services.prefs
+    .getStringPref(SEEDS_PREF, "")
+    .split(",")
+    .filter(color => /^#[0-9a-f]{6}$/.test(color));
+}
+
+function toOklch(r, g, b) {
+  const linear = c => {
+    c /= 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  const [lr, lg, lb] = [linear(r), linear(g), linear(b)];
+  const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
+  const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
+  const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return [L, Math.hypot(A, B), ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360];
+}
+
+const toHex = rgb =>
+  "#" + rgb.map(c => Math.round(c).toString(16).padStart(2, "0")).join("");
+
+/**
+ * Up to four seed colors for Material You, from a small sample of the
+ * image: pixels are grouped by hue, and groups of vivid, mid-tone pixels win.
+ * Grays only come out of an image without any color.
+ *
+ * @param {ImageData} pixels
+ * @returns {string[]} "#rrggbb" colors, the strongest first.
+ */
+export function extractSeedColors({ data }) {
+  const HUE_STEP = 15;
+  const groups = new Map();
+  const all = [0, 0, 0];
+  let count = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
+    all[0] += r;
+    all[1] += g;
+    all[2] += b;
+    count++;
+    const [L, C, H] = toOklch(r, g, b);
+    if (C < 0.04 || L < 0.25 || L > 0.92) {
+      continue;
+    }
+    const weight = Math.min(C, 0.25) * (1 - Math.abs(L - 0.62));
+    const key = Math.floor(H / HUE_STEP);
+    const group = groups.get(key) ?? { key, n: 0, score: 0, rgb: [0, 0, 0] };
+    group.n++;
+    group.score += weight;
+    group.rgb[0] += r * weight;
+    group.rgb[1] += g * weight;
+    group.rgb[2] += b * weight;
+    groups.set(key, group);
+  }
+  const buckets = 360 / HUE_STEP;
+  const chosen = [];
+  for (const group of [...groups.values()].sort((a, b) => b.score - a.score)) {
+    // Too few pixels to stand for the image, or too close to a chosen hue.
+    if (group.n < count * 0.01) {
+      continue;
+    }
+    const near = chosen.some(other => {
+      const distance = Math.abs(other.key - group.key);
+      return Math.min(distance, buckets - distance) < 2;
+    });
+    if (!near) {
+      chosen.push(group);
+    }
+    if (chosen.length == 4) {
+      break;
+    }
+  }
+  if (!chosen.length) {
+    return count ? [toHex(all.map(c => c / count))] : [];
+  }
+  return chosen.map(group => toHex(group.rgb.map(c => c / group.score)));
+}
+
 /**
  * Copies an image into the profile, scaled down and as a JPEG, and makes it
  * the new tab page's background. The copy is what the page shows, so the
@@ -95,7 +178,7 @@ function imageName() {
 export async function importBackgroundImage(win, path) {
   const bytes = await IOUtils.read(path);
   const url = win.URL.createObjectURL(new win.Blob([bytes]));
-  let data;
+  let data, seeds;
   try {
     const img = new win.Image();
     img.src = url;
@@ -119,6 +202,19 @@ export async function importBackgroundImage(win, path) {
       canvas.toBlob(resolve, "image/jpeg", 0.9)
     );
     data = new Uint8Array(await blob.arrayBuffer());
+
+    const sample = win.document.createElementNS(
+      "http://www.w3.org/1999/xhtml",
+      "canvas"
+    );
+    const sampleScale = 64 / Math.max(canvas.width, canvas.height);
+    sample.width = Math.max(1, Math.round(canvas.width * sampleScale));
+    sample.height = Math.max(1, Math.round(canvas.height * sampleScale));
+    const sampleContext = sample.getContext("2d");
+    sampleContext.drawImage(canvas, 0, 0, sample.width, sample.height);
+    seeds = extractSeedColors(
+      sampleContext.getImageData(0, 0, sample.width, sample.height)
+    );
   } finally {
     win.URL.revokeObjectURL(url);
   }
@@ -131,8 +227,23 @@ export async function importBackgroundImage(win, path) {
   // A new name each time, so pages that hold the old image notice.
   const name = `background-${Date.now()}.jpg`;
   await IOUtils.write(PathUtils.join(folder, name), data);
+  Services.prefs.setStringPref(SEEDS_PREF, seeds.join(","));
   Services.prefs.setStringPref(IMAGE_PREF, name);
   Services.prefs.setStringPref(SETTINGS.background.pref, "image");
+}
+
+// The image's color becomes the active workspace's, as when it is picked
+// from the workspace's colors; with one color for everything, that one.
+function useSeedColor(win, color) {
+  if (!seedColors().includes(color)) {
+    return;
+  }
+  const mode = Services.prefs.getStringPref("hilal.theme.accentMode", "workspace");
+  if (mode == "global") {
+    Services.prefs.setStringPref("hilal.theme.globalAccentColor", color);
+  } else {
+    win.gHilalShell?.setWorkspaceAccent(color);
+  }
 }
 
 async function pickBackgroundImage(win) {
@@ -162,6 +273,7 @@ function resetSettings() {
     Services.prefs.clearUserPref(pref);
   }
   Services.prefs.clearUserPref(IMAGE_PREF);
+  Services.prefs.clearUserPref(SEEDS_PREF);
   IOUtils.remove(imageFolder(), { recursive: true, ignoreAbsent: true }).catch(
     console.error
   );
@@ -177,6 +289,7 @@ export class HilalNewTabParent extends JSWindowActorParent {
           settings[name] = getSetting(setting);
         }
         settings.image = imageName();
+        settings.seeds = settings.image ? seedColors() : [];
         if (settings.background == "image" && !settings.image) {
           settings.background = "none";
         }
@@ -233,6 +346,9 @@ export class HilalNewTabParent extends JSWindowActorParent {
       }
       case "PickImage":
         return pickBackgroundImage(win);
+      case "UseSeedColor":
+        useSeedColor(win, message.data.color);
+        return null;
       case "Navigate": {
         const input = message.data.input;
         // The page's chips open the browser's own panels and windows.

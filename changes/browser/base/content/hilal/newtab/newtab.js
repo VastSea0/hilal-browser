@@ -50,9 +50,14 @@
     applyTheme(JSON.parse(localStorage.getItem("hilal_newtab_theme")));
   } catch (e) {}
 
-  window.addEventListener("HilalNewTab:Theme", event =>
-    applyTheme(event.detail)
-  );
+  // The browser's accent, to tell whether one of the image's colors is in use.
+  let themeColor = null;
+  let onThemeColor = null;
+  window.addEventListener("HilalNewTab:Theme", event => {
+    applyTheme(event.detail);
+    themeColor = event.detail?.color ?? null;
+    onThemeColor?.();
+  });
   window.dispatchEvent(
     new CustomEvent("HilalNewTab:GetTheme", { bubbles: true })
   );
@@ -80,6 +85,7 @@
     shortcuts: true,
     rows: 2,
     chips: true,
+    seeds: [],
   };
   const BACKGROUND_COLORS = ["sage", "sky", "lavender", "rose", "sand", "slate"];
   let settings = { ...DEFAULT_SETTINGS };
@@ -288,10 +294,11 @@
   }
 
   // As many tiles as fit in one or two rows; the grid's columns are 96px
-  // with a 4px gap.
+  // with a 4px gap. The width comes from a ResizeObserver, so drawing the
+  // tiles never forces a layout; until then it is the page's own (.home).
+  let shortcutsWidth = Math.min(720, window.innerWidth - 48);
   function shortcutColumns() {
-    const width = document.getElementById("shortcuts").clientWidth || 720;
-    return Math.max(1, Math.floor((width + 4) / 100));
+    return Math.max(1, Math.floor((shortcutsWidth + 4) / 100));
   }
 
   function renderShortcuts() {
@@ -386,7 +393,8 @@
     .addEventListener("click", () => dialog.close());
 
   let columns = shortcutColumns();
-  new ResizeObserver(() => {
+  new ResizeObserver(([entry]) => {
+    shortcutsWidth = entry.contentRect.width;
     if (columns != shortcutColumns()) {
       columns = shortcutColumns();
       renderShortcuts();
@@ -456,7 +464,70 @@
         ? "hilal-newtab-bg-change-image"
         : "hilal-newtab-bg-choose-image"
     );
+    renderSeeds();
   }
+
+  // Material You from the picked image: HilalNewTabParent takes up to four
+  // seed colors from it, and the chosen one becomes the workspace's color.
+  const seedsBox = document.getElementById("seeds");
+  const seedSwatches = document.getElementById("seed-swatches");
+  const useSeedButton = document.getElementById("use-seed");
+  const useSeedLabel = document.getElementById("use-seed-label");
+  let chosenSeed = null;
+
+  function renderSeeds() {
+    const seeds = settings.imageURL ? settings.seeds : [];
+    seedsBox.hidden = !seeds.length;
+    if (!seeds.includes(chosenSeed)) {
+      chosenSeed = seeds.includes(themeColor) ? themeColor : (seeds[0] ?? null);
+    }
+    if (seedSwatches.dataset.seeds != seeds.join()) {
+      seedSwatches.dataset.seeds = seeds.join();
+      seedSwatches.replaceChildren(
+        ...seeds.map((color, index) => {
+          const label = document.createElement("label");
+          label.className = "seed";
+          const input = document.createElement("input");
+          input.type = "radio";
+          input.name = "seed";
+          input.value = color;
+          document.l10n.setAttributes(input, "hilal-newtab-seed", {
+            number: index + 1,
+          });
+          const fill = document.createElement("span");
+          fill.className = "hilal-shape seed-fill";
+          fill.style.setProperty("--seed", color);
+          const check = document.createElement("i");
+          check.setAttribute("aria-hidden", "true");
+          check.textContent = "check";
+          fill.append(check);
+          label.append(input, fill);
+          return label;
+        })
+      );
+    }
+    for (const input of seedSwatches.querySelectorAll("input")) {
+      input.checked = input.value == chosenSeed;
+    }
+    const inUse = !!chosenSeed && chosenSeed == themeColor;
+    useSeedButton.disabled = inUse;
+    document.l10n.setAttributes(
+      useSeedLabel,
+      inUse ? "hilal-newtab-seeds-in-use" : "hilal-newtab-seeds-apply"
+    );
+  }
+  onThemeColor = renderSeeds;
+
+  useSeedButton.addEventListener("click", () => {
+    if (chosenSeed) {
+      window.dispatchEvent(
+        new CustomEvent("HilalNewTab:UseSeedColor", {
+          bubbles: true,
+          detail: chosenSeed,
+        })
+      );
+    }
+  });
 
   sheet.addEventListener("change", event => {
     const input = event.target;
@@ -473,6 +544,10 @@
         break;
       case "clockFormat":
         update({ clockFormat: input.value });
+        break;
+      case "seed":
+        chosenSeed = input.value;
+        renderSeeds();
         break;
       case "rows":
         update({ rows: Number(input.value) });

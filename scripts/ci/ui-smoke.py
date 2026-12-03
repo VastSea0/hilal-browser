@@ -1374,6 +1374,37 @@ def main():
               and custom.get("swatches") == 9 and custom.get("checked") == "rose"
               and custom.get("dateSwitch") is False and custom.get("labels") == 0, custom)
 
+        # Material You from the background image: seeds come from its vivid
+        # colors (grays only from a gray image), and a custom seed stays the
+        # workspace's color when the workspaces are read back.
+        seeds = m.script("""
+          const { extractSeedColors } = ChromeUtils.importESModule("resource:///actors/HilalNewTabParent.sys.mjs");
+          const image = (...colors) => {
+            const data = new Uint8ClampedArray(64 * 4 * colors.length);
+            colors.forEach(([r, g, b], c) => {
+              for (let i = 0; i < 64; i++) data.set([r, g, b, 255], (c * 64 + i) * 4);
+            });
+            return { data };
+          };
+          const hue = hex => {
+            const n = parseInt(hex.slice(1), 16);
+            return MaterialYouTheme.srgbToOklch(n >> 16, (n >> 8) & 255, n & 255).H;
+          };
+          const mixed = extractSeedColors(image([200, 40, 40], [128, 128, 128], [40, 80, 200], [128, 128, 128]));
+          const gray = extractSeedColors(image([120, 120, 120], [130, 130, 130]));
+          const mgr = gHilalWorkspaces;
+          const before = mgr._getWorkspaceById(mgr._activeId).color;
+          gHilalShell.setWorkspaceAccent("#336699");
+          mgr._loadData();
+          const kept = mgr._getWorkspaceById(mgr._activeId).color;
+          gHilalShell.setWorkspaceAccent(before);
+          return { mixed, mixedHues: mixed.map(hue).map(Math.round), gray, kept, theme: kept && MaterialYouTheme.hexToRgb(kept) };
+        """)
+        report["newtab_seeds"] = seeds
+        check("background image seeds prefer vivid colors and a custom seed stays the workspace color",
+              len(seeds.get("mixed") or []) == 2 and len(seeds.get("gray") or []) == 1
+              and seeds.get("kept") == "#336699", seeds)
+
         m.script("gBrowser.removeTab(gBrowser.selectedTab)")
         check("tab closes", wait_for(m, f"return gBrowser.tabs.length == {before}", 10))
         probe_workspace('tab closed')

@@ -258,6 +258,30 @@
       return choices.includes(value) ? value : fallback;
     }
 
+    // A named color, or a custom seed such as one taken from the new tab
+    // page's background image ("#rrggbb").
+    _normalizeColor(value, fallback) {
+      if (typeof value == "string" && /^#[0-9a-f]{6}$/i.test(value)) {
+        return value.toLowerCase();
+      }
+      return this._normalizeChoice(value, WORKSPACE_COLORS, fallback);
+    }
+
+    // Containers only take named colors; a custom one uses the nearest.
+    _containerColor(color) {
+      if (!color.startsWith("#")) {
+        return color;
+      }
+      const value = Number.parseInt(color.slice(1), 16);
+      return (
+        this._nearestColor({
+          r: value >> 16,
+          g: (value >> 8) & 0xff,
+          b: value & 0xff,
+        }) || DEFAULT_COLOR
+      );
+    }
+
     _normalizePrivacyLevel(value) {
       return Object.hasOwn(PRIVACY_LEVEL_PREFS, value) ? value : "standard";
     }
@@ -333,11 +357,7 @@
         id,
         name: this._normalizeName(raw.name, fallbackName),
         emoji: this._normalizeChoice(emoji, EMOJIS, emojiFallback),
-        color: this._normalizeChoice(
-          raw.color,
-          WORKSPACE_COLORS,
-          colorFallback
-        ),
+        color: this._normalizeColor(raw.color, colorFallback),
         containerId,
       };
     }
@@ -449,7 +469,7 @@
             identity = ContextualIdentityService.create(
               this._workspaceContainerName(workspace),
               "circle",
-              workspace.color
+              this._containerColor(workspace.color)
             );
             workspace.containerId = identity.userContextId;
             changed = true;
@@ -464,14 +484,14 @@
         if (
           identity.name !== name ||
           identity.icon !== "circle" ||
-          identity.color !== workspace.color
+          identity.color !== this._containerColor(workspace.color)
         ) {
           try {
             ContextualIdentityService.update(
               workspace.containerId,
               name,
               "circle",
-              workspace.color
+              this._containerColor(workspace.color)
             );
           } catch (e) {
             this._warn(`failed to update container for ${workspace.name}`, e);
@@ -1434,11 +1454,7 @@
         id: this._uuid(),
         name: this._normalizeName(name, "Workspace"),
         emoji: this._normalizeChoice(emoji, EMOJIS, this._defaultEmoji(index)),
-        color: this._normalizeChoice(
-          color,
-          WORKSPACE_COLORS,
-          this._defaultColor(index)
-        ),
+        color: this._normalizeColor(color, this._defaultColor(index)),
         containerId: 0,
       };
       this._workspaces.push(workspace);
@@ -1579,11 +1595,7 @@
       }
       workspace.name = this._normalizeName(name, workspace.name);
       workspace.emoji = this._normalizeChoice(emoji, EMOJIS, workspace.emoji);
-      workspace.color = this._normalizeChoice(
-        color,
-        WORKSPACE_COLORS,
-        workspace.color
-      );
+      workspace.color = this._normalizeColor(color, workspace.color);
       this._ensureWorkspaceContainers();
       this._saveData();
       this._updateUI();
@@ -1924,7 +1936,7 @@
       let previewHue;
       const updatePreview = () => {
         const theme = window.MaterialYouTheme;
-        const rgb = theme?.hexToRgb(COLOR_VALUES[selectedColor]);
+        const rgb = theme?.hexToRgb(COLOR_VALUES[selectedColor] ?? selectedColor);
         if (rgb) {
           let hue = theme.srgbToOklch(...rgb).H;
           if (previewHue !== undefined) {
@@ -2326,6 +2338,9 @@
         ]
           .filter(Boolean)
           .join(" ");
+        if (workspace.color.startsWith("#")) {
+          button.style.setProperty("--hilal-ws-accent", workspace.color);
+        }
         button.dataset.wsId = workspace.id;
         button.title = `${workspace.name} (${count})`;
         button.setAttribute(

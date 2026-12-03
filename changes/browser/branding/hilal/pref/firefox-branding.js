@@ -240,6 +240,8 @@ pref("hilal.newtab.background", "none");
 pref("hilal.newtab.background.color", "sage");
 // The picked image's file name in the profile's hilal-newtab folder.
 pref("hilal.newtab.background.image", "");
+// Colors taken from that image, offered as the workspace's color.
+pref("hilal.newtab.background.seeds", "");
 pref("hilal.newtab.clock.shapes", true);
 // "auto" follows the language, or "12" / "24".
 pref("hilal.newtab.clock.format", "auto");

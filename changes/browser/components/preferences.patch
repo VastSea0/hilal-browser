@@ -42,7 +42,7 @@ index de83282c2c8a..5e67f723b792 100644
     content/browser/preferences/home.js
     content/browser/preferences/search.js
 diff --git a/browser/components/preferences/main.js b/browser/components/preferences/main.js
-index b3ffca79af8f..6d9ad8d83830 100644
+index b3ffca79af8f..33f1e381cf64 100644
 --- a/browser/components/preferences/main.js
 +++ b/browser/components/preferences/main.js
 @@ -13,7 +13,7 @@
@@ -99,7 +99,7 @@ index b3ffca79af8f..6d9ad8d83830 100644
    };
  
    const items = includeIsDefaultPane
-@@ -1824,6 +1840,2122 @@ gMainPane.initialized = new Promise(res => {
+@@ -1824,6 +1840,2123 @@ gMainPane.initialized = new Promise(res => {
    gMainPane.setInitialized = res;
  });
  
@@ -1278,6 +1278,7 @@ index b3ffca79af8f..6d9ad8d83830 100644
 +    { id: "hilal.newtab.background", type: "string" },
 +    { id: "hilal.newtab.background.color", type: "string" },
 +    { id: "hilal.newtab.background.image", type: "string" },
++    { id: "hilal.newtab.background.seeds", type: "string" },
 +    { id: "hilal.newtab.clock.shapes", type: "bool" },
 +    { id: "hilal.newtab.clock.format", type: "string" },
 +    { id: "hilal.newtab.date", type: "bool" },

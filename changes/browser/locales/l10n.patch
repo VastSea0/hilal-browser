@@ -10,7 +10,7 @@ index 759a6d2638c3..26421e0c4eff 100644
  fullscreen-exit-button = Exit Full Screen (Esc)
  # "esc" is lowercase on mac keyboards, but uppercase elsewhere.
  fullscreen-exit-mac-button = Exit Full Screen (esc)
-@@ -1676,3 +1675,317 @@ reduced-protection-infobar-reload-button = Reload
+@@ -1676,3 +1675,323 @@ reduced-protection-infobar-reload-button = Reload
    .accesskey = R
  reduced-protection-infobar-never-show-button = Don’t show again
    .accesskey = D
@@ -328,6 +328,12 @@ index 759a6d2638c3..26421e0c4eff 100644
 +hilal-newtab-rows-two = Two rows
 +hilal-newtab-chips = Bookmarks, history and more
 +hilal-newtab-sheet-reset = Reset
++hilal-newtab-seeds-title = Colors from your image
++hilal-newtab-seed =
++    .aria-label = Color { $number }
++    .title = Color { $number }
++hilal-newtab-seeds-apply = Use for this workspace
++hilal-newtab-seeds-in-use = This workspace’s color
 diff --git a/browser/locales/en-US/browser/preferences/preferences.ftl b/browser/locales/en-US/browser/preferences/preferences.ftl
 index a890aeb558f8..dc488319d4d8 100644
 --- a/browser/locales/en-US/browser/preferences/preferences.ftl
