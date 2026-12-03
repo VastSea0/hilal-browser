@@ -2505,6 +2505,7 @@ def main():
                   importLabel,
                   importData: await search(importLabel),
                   bangs: await search('bang'),
+                  homePage: await search(arguments[0]),
                 };
                 input.value = '';
                 input.dispatchEvent(new win.Event('input', { bubbles: true }));
@@ -2515,11 +2516,45 @@ def main():
                 result.bangsOnSearchPage = shown(doc.getElementById('hilalBangsGroup'));
                 return result;
               })().then(resolve, e => resolve({ error: String(e) }));
-            """, asynchronous=True) or {}
+            """, ["ana sayfa" if args.locale == "tr" else "home page"], asynchronous=True) or {}
             report["settings_search"] = found
-            check("Settings search finds Import browser data and Hilal's bangs, and clearing it returns to Look and feel",
+            check("Settings search finds Import browser data, Hilal's bangs and the home page, and clearing it returns to Look and feel",
                   "importBrowserData" in (found.get("importData") or []) and "hilalBangsGroup" in (found.get("bangs") or [])
+                  and "homepage" in (found.get("homePage") or [])
                   and found.get("afterClear") == "paneHilal" and found.get("bangsOnSearchPage"), found)
+            # Hilal serves its own new tab page, so it registers the Home
+            # page's groups itself; Firefox's newtab feed would otherwise.
+            home = m.script(r"""
+              const resolve = arguments[arguments.length - 1];
+              (async () => {
+                const sleep = ms => new Promise(r => setTimeout(r, ms));
+                const win = gBrowser.selectedBrowser.contentWindow, doc = win.document;
+                win.gotoPref('paneHome');
+                await sleep(1500);
+                const pane = doc.querySelector('setting-pane[data-category="paneHome"]');
+                const groups = [...pane.querySelectorAll('setting-group')]
+                  .filter(g => g.getBoundingClientRect().height > 0).map(g => g.getAttribute('groupid'));
+                const select = id => doc.getElementById('setting-control-' + id)?.controlEl;
+                doc.querySelector('setting-group[groupid=homepage]')?.scrollIntoView({ block: 'start' });
+                return {
+                  groups,
+                  newWindows: select('homepageNewWindows')?.value,
+                  newTabs: select('homepageNewTabs')?.value,
+                  options: [...(select('homepageNewWindows')?.querySelectorAll('moz-option') ?? [])].map(o => o.label),
+                  newTabRows: pane.querySelectorAll('setting-group[groupid=home] moz-checkbox').length,
+                  missing: Services.console.getMessageArray().map(e => e.message || String(e))
+                    .filter(t => /Setting group "[^"]*" not found/.test(t)),
+                };
+              })().then(resolve, e => resolve({ error: String(e) }));
+            """, asynchronous=True) or {}
+            report["settings_home"] = home
+            time.sleep(0.5)
+            m.screenshot(out / "10-settings-home.png")
+            check("Settings > Home and startup shows the home page, new tab and new tab page groups",
+                  all(g in (home.get("groups") or []) for g in ("homepage", "home"))
+                  and home.get("newWindows") == "home" and home.get("newTabs") == "home"
+                  and len(home.get("options") or []) == 3 and all(home.get("options"))
+                  and home.get("newTabRows", 0) >= 5 and not home.get("missing"), home)
         m.script("gBrowser.removeTab(gBrowser.selectedTab, {animate: false})")
 
         # Errors from the first run; the restarted process has its own console.

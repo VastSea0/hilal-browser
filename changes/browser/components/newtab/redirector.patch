@@ -1,5 +1,5 @@
 diff --git a/browser/components/newtab/AboutNewTabRedirector.sys.mjs b/browser/components/newtab/AboutNewTabRedirector.sys.mjs
-index 33ebe5111a15..c7938c576e1f 100644
+index 33ebe5111a15..6359e1796343 100644
 --- a/browser/components/newtab/AboutNewTabRedirector.sys.mjs
 +++ b/browser/components/newtab/AboutNewTabRedirector.sys.mjs
 @@ -425,21 +425,7 @@ class BaseAboutNewTabRedirector {
@@ -25,15 +25,6 @@ index 33ebe5111a15..c7938c576e1f 100644
    }
  
    newChannel() {
-@@ -542,7 +528,7 @@ export class AboutNewTabRedirectorParent extends BaseAboutNewTabRedirector {
- 
-     if (
-       uri.spec.startsWith("about:home") ||
--      (uri.spec.startsWith("about:newtab") && lazy.BUILTIN_NEWTAB_ENABLED)
-+      uri.spec.startsWith("about:newtab")
-     ) {
-       chromeURI = Services.io.newURI(this.defaultURL);
-     }
 @@ -553,10 +539,6 @@ export class AboutNewTabRedirectorParent extends BaseAboutNewTabRedirector {
      );
      resultChannel.originalURI = uri;
@@ -45,7 +36,7 @@ index 33ebe5111a15..c7938c576e1f 100644
      return resultChannel;
    }
  
-@@ -595,29 +577,11 @@ export class AboutNewTabRedirectorChild extends BaseAboutNewTabRedirector {
+@@ -595,29 +577,18 @@ export class AboutNewTabRedirectorChild extends BaseAboutNewTabRedirector {
  
      let pageURI;
  
@@ -59,6 +50,13 @@ index 33ebe5111a15..c7938c576e1f 100644
 -      }
 +    if (uri.spec.startsWith("about:home") || uri.spec.startsWith("about:newtab")) {
 +      AboutHomeStartupCacheChild.disqualifyCache();
++    }
++    // With "New tabs" set to a blank page in Settings, about:newtab is
++    // Firefox's blank tab page; about:home stays Hilal's page.
++    if (
++      uri.spec.startsWith("about:home") ||
++      (uri.spec.startsWith("about:newtab") && lazy.BUILTIN_NEWTAB_ENABLED)
++    ) {
        pageURI = Services.io.newURI(this.defaultURL);
      } else {
 -      // The only other possibility is about:newtab.
