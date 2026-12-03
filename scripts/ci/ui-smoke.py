@@ -1703,6 +1703,44 @@ def main():
         }
         check("dragging a tab or folder in the sidebar slides the others aside and drops it where it was let go",
               all(sorting.get(k) == v for k, v in sort_expected.items()) and sorting.get("selectionKept"), sorting)
+
+        # The same with a real mouse: pressing on a tab's title must not
+        # start the platform's own text or image drag, which cancels the
+        # pointer and leaves the row behind.
+        real = {}
+        try:
+            pos = m.script(r"""
+              const ws = gHilalWorkspaces;
+              const a = ws._createWorkspaceTab(ws._activeId, { select: false });
+              const b = ws._createWorkspaceTab(ws._activeId, { select: false });
+              const c = ws._createWorkspaceTab(ws._activeId, { select: false });
+              window.__realDrag = [a, b, c];
+              gHilalShell.renderTabs();
+              for (const an of document.getAnimations()) { try { an.finish(); } catch (e) {} }
+              const row = t => [...document.getElementById('hilal-tab-list').children].find(r => r._tab === t).getBoundingClientRect();
+              const ra = row(a), rc = row(c);
+              return { x: Math.round(ra.left + 60), from: Math.round(rc.top + rc.height / 2), to: Math.round(ra.top + 4) };
+            """)
+            m.script("window.__realLog = []; for (const t of ['dragstart', 'pointercancel']) window.addEventListener(t, () => window.__realLog.push(t), { capture: true });")
+            moves = [{"type": "pointerMove", "x": pos["x"], "y": pos["from"]}, {"type": "pointerDown", "button": 0}]
+            for i in range(1, 11):
+                moves.append({"type": "pointerMove", "x": pos["x"] + 3, "y": int(pos["from"] + (pos["to"] - pos["from"]) * i / 10), "duration": 30})
+            m.send("WebDriver:PerformActions", {"actions": [{"type": "pointer", "id": "smoke-mouse", "parameters": {"pointerType": "mouse"}, "actions": moves}]})
+            real["lifted"] = m.script("return !!document.querySelector('#hilal-tab-list .sort-lifted') && !!gHilalShell._sort;")
+            m.send("WebDriver:PerformActions", {"actions": [{"type": "pointer", "id": "smoke-mouse", "parameters": {"pointerType": "mouse"}, "actions": [{"type": "pointerUp", "button": 0}]}]})
+            m.send("WebDriver:ReleaseActions", {})
+            time.sleep(0.6)
+            real.update(m.script(r"""
+              const [a, b, c] = window.__realDrag;
+              const result = { firstIsC: c._tPos < a._tPos && a._tPos < b._tPos, cancelled: window.__realLog.includes('pointercancel') };
+              for (const t of window.__realDrag) gBrowser.removeTab(t, { animate: false });
+              return result;
+            """))
+        except MarionetteError as e:
+            real["error"] = str(e)
+        report["tab_sort_real_mouse"] = real
+        check("a real mouse drag lifts the tab, follows the pointer and drops it there",
+              real.get("lifted") and real.get("firstIsC") and not real.get("cancelled"), real)
         toggle = m.script(WORKSPACES_TOGGLE_JS, asynchronous=True) or {}
         report["workspaces_toggle"] = toggle
         check("turning workspaces off hides the bar, lists every tab and ignores workspace shortcuts",
