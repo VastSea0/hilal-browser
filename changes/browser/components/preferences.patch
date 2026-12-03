@@ -1,3 +1,34 @@
+diff --git a/browser/components/preferences/findInPage.js b/browser/components/preferences/findInPage.js
+index 533d4db7731b..358fe4de2bf7 100644
+--- a/browser/components/preferences/findInPage.js
++++ b/browser/components/preferences/findInPage.js
+@@ -365,8 +365,10 @@ var gSearchResultsPane = {
+         // is in the pane title (moz-page-header) or in content rendered
+         // outside any setting-group (e.g. paneExperimental's description).
+         if (child.localName === "setting-pane") {
++          // Hilal's groups that sit on Firefox's pages (groupbox cards) are
++          // searched like its own setting-groups.
+           const BASE_SELECTOR =
+-            "setting-group:not([data-hidden-from-search]):not([hidden]):not([data-hidden-by-setting-group])";
++            ":is(setting-group, groupbox.settings-group-card):not([data-hidden-from-search]):not([hidden]):not([data-hidden-by-setting-group])";
+           let groupSelector = subQuery
+             ? `${BASE_SELECTOR}:not(.visually-hidden)`
+             : BASE_SELECTOR;
+@@ -473,12 +475,8 @@ var gSearchResultsPane = {
+     } else {
+       noResultsEl.hidden = true;
+       document.getElementById("sorry-message-query").textContent = "";
+-      // Going back to Account and sync or General when cleared
+-      let redesignEnabled = Services.prefs.getBoolPref(
+-        "browser.settings-redesign.enabled"
+-      );
+-      let defaultPane = redesignEnabled ? "paneSync" : "paneGeneral";
+-      await gotoPref(defaultPane);
++      // Going back to where Hilal's Settings open, Look and feel.
++      await gotoPref("paneHilal");
+       if (signal.aborted) {
+         return;
+       }
 diff --git a/browser/components/preferences/jar.mn b/browser/components/preferences/jar.mn
 index de83282c2c8a..5e67f723b792 100644
 --- a/browser/components/preferences/jar.mn
@@ -1613,7 +1644,7 @@ index b3ffca79af8f..783136b6d604 100644
    InternalHandlerInfoWrapper,
    getFileDisplayName,
 diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
-index c76a0647e14b..5e5a4e7fbf5c 100644
+index c76a0647e14b..91aeb1bc0269 100644
 --- a/browser/components/preferences/preferences.js
 +++ b/browser/components/preferences/preferences.js
 @@ -483,7 +483,7 @@ function register_module(categoryName, categoryObject) {
@@ -1625,18 +1656,24 @@ index c76a0647e14b..5e5a4e7fbf5c 100644
          // Replace the template element with the nodes inside of it.
          template.replaceWith(template.content);
  
-@@ -494,7 +494,9 @@ function register_module(categoryName, categoryObject) {
+@@ -494,7 +494,15 @@ function register_module(categoryName, categoryObject) {
          Preferences.queueUpdateOfAllElements();
        }
  
 -      categoryObject.init();
-+      if (categoryObject?.init) {
-+        categoryObject.init();
++      // One pane failing to set up must not stop the others: Settings search
++      // sets up every pane in one loop and stops at the first error. Hilal
++      // replaces Firefox's new tab page, so the newtab feed that registers
++      // the Home pane's "homepage" and "home" groups never runs.
++      try {
++        categoryObject?.init?.();
++      } catch (e) {
++        console.error(`Setting up ${categoryName} failed:`, e);
 +      }
        ChromeUtils.addProfilerMarker(
          "Preferences",
          { startTime },
-@@ -524,6 +526,17 @@ function init_all() {
+@@ -524,6 +532,17 @@ function init_all() {
      document.getElementById("category-general").hidden = false;
      document.getElementById("nav-separator").hidden = true;
    }
@@ -1654,7 +1691,7 @@ index c76a0647e14b..5e5a4e7fbf5c 100644
    register_module("paneHome", gHomePane);
    register_module("paneSearch", gSearchPane);
    register_module("panePrivacy", gPrivacyPane);
-@@ -655,10 +668,8 @@ async function gotoPref(
+@@ -655,10 +674,8 @@ async function gotoPref(
  ) {
    let redesignEnabled = srdSectionPrefs.all;
    let categories = document.getElementById("categories");
@@ -1667,6 +1704,17 @@ index c76a0647e14b..5e5a4e7fbf5c 100644
    let hash = document.location.hash;
    let category = aCategory || hash.substring(1) || kDefaultCategoryInternalName;
  
+@@ -912,7 +929,9 @@ function search(aQuery, aAttribute) {
+     // when we leave the search-results pane.
+     if (element.localName === "setting-pane") {
+       /** @type {SettingPane} */ (element).onSearchPane = false;
+-      for (let group of element.querySelectorAll("setting-group")) {
++      for (let group of element.querySelectorAll(
++        "setting-group, groupbox.settings-group-card"
++      )) {
+         group.classList.remove("visually-hidden");
+       }
+     }
 diff --git a/browser/components/preferences/preferences.xhtml b/browser/components/preferences/preferences.xhtml
 index 1b8c38159314..19298cb478dc 100644
 --- a/browser/components/preferences/preferences.xhtml
