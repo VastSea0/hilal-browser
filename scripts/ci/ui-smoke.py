@@ -1097,6 +1097,30 @@ def main():
               swipe.get("count", 0) >= 2 and swipe.get("followed") and swipe.get("short") == {"index": 0, "transform": ""}
               and swipe.get("long") == 1 and swipe.get("vertical") == 1 and swipe.get("back") == 0, swipe)
 
+        # No scrollbar beside the tabs, even with classic scrollbars; a list
+        # longer than the sidebar fades at its edge instead.
+        scroll = m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          (async () => {
+            const m = gHilalWorkspaces;
+            const extra = [];
+            for (let i = 0; i < 30; i++) extra.push(m._createWorkspaceTab(m._activeId, { select: false }));
+            await new Promise(r => setTimeout(r, 600));
+            gHilalShell.renderTabs();
+            const list = document.getElementById('hilal-tab-list');
+            const result = {
+              gutter: list.offsetWidth - list.clientWidth,
+              scrollbar: getComputedStyle(list).scrollbarWidth,
+              longer: list.scrollHeight > list.clientHeight,
+              fadeAfter: list.hasAttribute('overflow-after'),
+            };
+            for (const t of extra) gBrowser.removeTab(t, { animate: false });
+            return result;
+          })().then(resolve, e => resolve({ error: String(e) }));
+        """, asynchronous=True) or {}
+        check("the tab list shows no scrollbar and fades at an edge with more tabs",
+              scroll.get("gutter") == 0 and scroll.get("scrollbar") == "none" and scroll.get("longer") and scroll.get("fadeAfter"), scroll)
+
         # Load a page in the content process.
         page = "data:text/html;charset=utf-8,<title>Hilal smoke</title><h1 style='font:48px sans-serif'>Hilal smoke page</h1>"
         m.script("gBrowser.selectedBrowser.loadURI(Services.io.newURI(arguments[0]), {triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal()})", [page])
