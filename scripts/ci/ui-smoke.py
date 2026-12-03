@@ -883,18 +883,18 @@ def free_port():
 
 def check_extension_filter(m, site, install=False):
     """Exercise the bundled extension using a rule in the disposable profile."""
-    tab = m.script("""
-      const tab = gBrowser.addTrustedTab("about:blank");
-      gBrowser.selectedTab = tab;
-      window._hilalFilterProbeTab = tab;
-      return WebExtensionPolicy.getByID("uBlock0@raymondhill.net")?.getURL("1p-filters.html");
-    """)
+    dashboard = m.script('return WebExtensionPolicy.getByID("uBlock0@raymondhill.net")?.getURL("1p-filters.html")')
+    if not dashboard:
+        return False
+    m.context("content")
+    original = m.send("WebDriver:GetWindowHandle")
+    original = original["value"] if isinstance(original, dict) else original
+    created = m.send("WebDriver:NewWindow", {"type": "tab"})
+    tab = created.get("value", created)["handle"]
     try:
-        if not tab:
-            return False
-        m.context("content")
+        m.send("WebDriver:SwitchToWindow", {"handle": tab})
         if install:
-            m.send("WebDriver:Navigate", {"url": tab})
+            m.send("WebDriver:Navigate", {"url": dashboard})
             if not wait_for(m, "return !!document.querySelector('.CodeMirror')?.wrappedJSObject?.CodeMirror", 15):
                 return False
             m.script(r"""
@@ -916,11 +916,11 @@ def check_extension_filter(m, site, install=False):
             .then(([allowed, blocked]) => resolve(allowed && !blocked));
         """, 10, asynchronous=True)
     finally:
-        m.context("chrome")
-        m.script("""
-          if (window._hilalFilterProbeTab?.isConnected) gBrowser.removeTab(window._hilalFilterProbeTab);
-          delete window._hilalFilterProbeTab;
-        """)
+        try:
+            m.send("WebDriver:CloseWindow")
+            m.send("WebDriver:SwitchToWindow", {"handle": original})
+        finally:
+            m.context("chrome")
 
 
 def main():
@@ -952,7 +952,7 @@ def main():
         "".join(f"user_pref({json.dumps(k)}, {json.dumps(v)});\n" for k, v in prefs.items())
     )
 
-    log = open(out / "browser.log", "w")
+    log = open(out / "browser.log", "a")
     env = dict(os.environ, MOZ_CRASHREPORTER_DISABLE="1", MOZ_DISABLE_AUTO_SAFE_MODE="1")
     cmd = [args.binary, "-no-remote", "-marionette", "-remote-allow-system-access",
            "-purgecaches", "-profile", str(profile)]
