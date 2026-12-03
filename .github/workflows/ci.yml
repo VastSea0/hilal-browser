@@ -215,6 +215,7 @@ jobs:
           cp package/*.linux-*.tar.* dist/
           HILAL_FIREFOX_SRC=/nonexistent APPIMAGE_EXTRACT_AND_RUN=1 scripts/build-appimage.sh build
           mkdir appimage && mv dist/*.AppImage appimage/Hilal-x86_64.AppImage
+          cp package/BUILD_INFO appimage/
 
       # Runs from the extracted image: runners have no FUSE. A restart would
       # outlive the extracted copy, so that part is left to the tarball runs.

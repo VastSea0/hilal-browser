@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 const options = parseArgs(process.argv.slice(2));
 const errors = [];
 const tag = options.tag || "";
-const version = stripTagPrefix(tag);
 
 if (!tag) {
   errors.push("Missing --tag.");
@@ -19,11 +18,11 @@ if (!options.releaseJson) {
   }
 
   const names = assetNames(release);
-  const expectedPrerelease = isPrerelease(version);
-  if (Boolean(release.isPrerelease ?? release.prerelease) !== expectedPrerelease) {
-    errors.push(
-      `GitHub release prerelease flag is ${Boolean(release.isPrerelease ?? release.prerelease)}, expected ${expectedPrerelease}.`
-    );
+  if ((release.tagName ?? release.tag_name) !== tag) {
+    errors.push("GitHub release tag does not match the requested version.");
+  }
+  if (release.isPrerelease ?? release.prerelease) {
+    errors.push("Desktop release channel packages must be visible to the updater.");
   }
 
   requireAsset(names, "hilal-update-manifest.json");
@@ -127,13 +126,14 @@ function expectedPlatformAssets(releaseTag, platform) {
       `hilal-${releaseTag}-macos-arm64.complete.mar`,
     ];
   }
-  return [`hilal-${releaseTag}-${platform}.complete.mar`];
+  const mar = `hilal-${releaseTag}-${platform}.complete.mar`;
+  const prefix = `Hilal-${stripTagPrefix(releaseTag)}`;
+  if (platform === "linux-x86_64") return [mar, prefix + "-linux-x86_64.tar.xz", prefix + "-x86_64.AppImage"];
+  if (platform === "windows-x86_64") return [mar, prefix + "-win64.zip", prefix + "-win64-setup.exe"];
+  errors.push(`Unknown platform: ${platform}`);
+  return [];
 }
 
 function stripTagPrefix(value) {
   return String(value || "").replace(/^v/i, "");
-}
-
-function isPrerelease(value) {
-  return /(?:^|[.-])(?:alpha|beta|rc|nightly|dev)(?:[.-]|\d|$)/i.test(value);
 }

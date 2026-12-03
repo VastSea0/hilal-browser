@@ -71,7 +71,7 @@ case "$target" in
 esac
 
 # The packaged app version, used by later steps for naming.
-python3 - "$objdir/dist/bin/application.ini" "$objdir/dist/Hilal Browser.app/Contents/Resources/application.ini" <<'EOF' > "$repo/dist/BUILD_INFO" || true
+python3 - "$objdir/dist/bin/application.ini" "$objdir/dist/Hilal Browser.app/Contents/Resources/application.ini" <<'EOF' > "$repo/dist/BUILD_INFO"
 import configparser, sys
 for path in sys.argv[1:]:
     c = configparser.ConfigParser()
@@ -79,7 +79,10 @@ for path in sys.argv[1:]:
         app = c["App"]
         print(f"version={app.get('Version')}\nbuildid={app.get('BuildID')}")
         break
+else:
+    raise SystemExit("Missing packaged application.ini")
 EOF
+git -C "$repo" rev-parse --verify HEAD | sed 's/^/source=/' >> "$repo/dist/BUILD_INFO"
 
 echo "=== dist/"
 ls -la "$repo/dist"

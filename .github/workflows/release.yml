@@ -31,11 +31,18 @@ jobs:
     steps:
       - name: Determine tag
         id: vars
-        run: echo "tag=${{ inputs.tag || github.ref_name }}" >> "$GITHUB_OUTPUT"
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          if [[ "$GITHUB_REF" != "refs/tags/$TAG" || ! "$TAG" =~ ^v[0-9]+([.][0-9]+){2}(-[a-zA-Z0-9.-]+)?$ ]]; then
+            echo "::error::Select the release tag itself as the workflow ref."
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v7
         with:
-          ref: ${{ steps.vars.outputs.tag }}
+          ref: ${{ github.sha }}
 
       - name: Check release metadata
         run: |
@@ -63,7 +70,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.prepare.outputs.tag }}
+          ref: ${{ github.sha }}
 
       - uses: actions/download-artifact@v8
         with:
@@ -83,6 +90,15 @@ jobs:
           # Windows installer or the AppImage is not shipped.
           cp artifacts/package-windows/*.installer.exe "dist/Hilal-$v-win64-setup.exe"
           cp artifacts/package-appimage/Hilal-x86_64.AppImage "dist/Hilal-$v-x86_64.AppImage"
+
+          expected_source="$(git rev-parse HEAD)"
+          for package in package-linux package-appimage package-macos-signed package-windows; do
+            info="artifacts/$package/BUILD_INFO"
+            grep -Fx "source=$expected_source" "$info"
+            grep -Eq '^buildid=[0-9]{14}$' "$info"
+            cmp artifacts/package-linux/BUILD_INFO "$info"
+          done
+          cp artifacts/package-linux/BUILD_INFO dist/BUILD_INFO
 
           mars=()
           for pair in linux:package-linux/hilal-linux macos:package-macos-signed/hilal-macos windows:package-windows/hilal-windows; do
@@ -114,6 +130,9 @@ jobs:
               "${mars[@]}" \
               --output dist/hilal-update-manifest.json
           fi
+          node scripts/check-release-metadata.mjs --release-version "$v" --release-tag "$TAG" \
+            --check-dist --require-update-manifest --require-platform linux-x86_64 \
+            --require-platform macos-arm64 --require-platform windows-x86_64
           ls -la dist
 
       - name: Generate SBOM
@@ -125,7 +144,7 @@ jobs:
       - name: Create checksums
         run: |
           set -euo pipefail
-          sha256sum dist/* | sed 's#dist/##' > dist/SHA256SUMS
+          (cd dist && sha256sum * > SHA256SUMS && sha256sum --check SHA256SUMS)
           ls -la dist
 
       - name: Upload and publish
@@ -141,6 +160,9 @@ jobs:
               ${prev:+--notes-start-tag "$prev"}
           fi
           gh release upload "$TAG" dist/* --clobber
+          gh release view "$TAG" --json tagName,isPrerelease,assets > release.json
+          node scripts/check-release-assets.mjs --release-json release.json --tag "$TAG" \
+            --platform linux-x86_64 --platform macos-arm64 --platform windows-x86_64
           gh release edit "$TAG" --draft=false
 
   packaging:
