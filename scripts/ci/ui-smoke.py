@@ -1022,6 +1022,40 @@ def main():
         time.sleep(0.5)
         live = m.script("return [document.documentElement.getAttribute('hilal-sidebar-density'), gHilalShell.tabMode]")
         check("sidebar follows layout and density settings", live == ["compact", "dual"], live)
+
+        # Dragging the sidebar's edge sets its width for every window; a
+        # double click goes back to the default.
+        resized = m.script(r"""
+          gHilalShell.setTabMode('vertical', false);
+          const r = arguments[arguments.length - 1];
+          (async () => {
+            // The sidebar animates to its new width first.
+            await new Promise(res => setTimeout(res, 700));
+            const h = document.getElementById('hilal-sidebar-resizer');
+            const sb = document.getElementById('hilal-sidebar');
+            const before = sb.getBoundingClientRect().width;
+            const b = h.getBoundingClientRect();
+            const x = b.left + 3, y = b.top + 200;
+            h.dispatchEvent(new PointerEvent('pointerdown', { button: 0, clientX: x, clientY: y, pointerId: 1, bubbles: true }));
+            for (let i = 1; i <= 10; i++) {
+              h.dispatchEvent(new PointerEvent('pointermove', { clientX: x + i * 6, clientY: y, pointerId: 1, bubbles: true }));
+              await new Promise(res => setTimeout(res, 20));
+            }
+            h.dispatchEvent(new PointerEvent('pointerup', { clientX: x + 60, clientY: y, pointerId: 1, bubbles: true }));
+            await new Promise(res => setTimeout(res, 300));
+            const result = { before, after: sb.getBoundingClientRect().width, pref: Services.prefs.getIntPref('hilal.sidebar.width', 0) };
+            h.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+            await new Promise(res => setTimeout(res, 500));
+            result.reset = sb.getBoundingClientRect().width;
+            result.prefAfterReset = Services.prefs.getIntPref('hilal.sidebar.width', 0);
+            return result;
+          })().then(r, e => r(String(e)));
+        """, asynchronous=True) or {}
+        report["sidebar_resize"] = resized
+        check("dragging the sidebar edge widens it and keeps the width; a double click resets it",
+              isinstance(resized, dict) and resized.get("after", 0) > resized.get("before", 0) + 40
+              and resized.get("pref") == round(resized.get("after", 0))
+              and resized.get("reset") == resized.get("before") and resized.get("prefAfterReset") == 0, resized)
         m.script("Services.prefs.clearUserPref('hilal.sidebar.density'); Services.prefs.setStringPref('hilal.tabs.layoutMode', 'vertical')")
 
         # Load a page in the content process.
@@ -1089,6 +1123,18 @@ def main():
               fieldBack: document.getElementById('hilal-url-container')?.parentNode?.id == 'hilal-topbar',
             });
             BrowserCommands.openTab({});
+            // Browser actions are found by name and chosen first. The query
+            // is the start of each word of the action's name in the browser's
+            // own language ("new priv" in English).
+            const actionName = (await HilalToolbarLayout.labels())['private-window'] || 'New private window';
+            input.value = actionName.split(/\s+/).map(word => word.slice(0, 4)).join(' ');
+            input.dispatchEvent(new Event('input'));
+            // Results settle after the live search suggestions come back.
+            for (let i = 0; i < 40 && gHilalShell._suggestions[0]?.type != 'action'; i++) {
+              await new Promise(r => setTimeout(r, 200));
+            }
+            const first = gHilalShell._suggestions[0];
+            result.action = first?.type == 'action' && gHilalShell._selectedSuggestionIndex == 0 ? first.label : null;
             input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
             result.escapeCloses = !document.getElementById('hilal-command-bar') && gBrowser.tabs.length == before + 1;
             gBrowser.removeTab(gBrowser.selectedTab);
@@ -1101,6 +1147,7 @@ def main():
               bar.get("mode") == "commandbar" and bar.get("opened") and bar.get("noTabYet") and bar.get("recent") and bar.get("newTab")
               and bar.get("url") == "about:robots" and bar.get("closed") and bar.get("fieldBack"), bar)
         check("Escape closes the search bar without opening a tab", bar.get("escapeCloses"), bar)
+        check("the search bar finds browser actions by name", bool(bar.get("action")), bar)
 
         # The new tab page, for those who keep it.
         m.script("Services.prefs.setStringPref('hilal.newtab.mode', 'page')")
@@ -1696,6 +1743,27 @@ def main():
         if args.locale == "tr":
             translated = translated and dialog["title"].lower() != "new workspace" and "Create" not in dialog["buttons"]
         check("workspace dialog is translated", translated, dialog)
+        # The strip at the top previews the workspace as it is chosen.
+        preview = m.script("""
+          const d = document.getElementById('hilal-ws-dialog');
+          const hue = () => parseFloat(getComputedStyle(d).getPropertyValue('--ws-hue'));
+          const before = hue();
+          const other = [...d.querySelectorAll('.hilal-ws-color-choice')].find(c => !c.classList.contains('hilal-ws-choice-selected'));
+          other.click();
+          const emoji = d.querySelectorAll('.hilal-ws-emoji-choice')[5];
+          emoji.click();
+          const input = document.getElementById('hilal-ws-name-input');
+          input.value = 'Preview check';
+          input.dispatchEvent(new Event('input'));
+          return {
+            hueChanged: Math.abs(d.style.getPropertyValue('--ws-hue') - before) > 1,
+            chip: document.getElementById('hilal-ws-preview-chip').textContent == emoji.dataset.emoji,
+            name: document.getElementById('hilal-ws-preview-name').textContent,
+          };
+        """)
+        report["workspace_dialog_preview"] = preview
+        check("workspace dialog previews the chosen color, emoji and name",
+              preview["hueChanged"] and preview["chip"] and preview["name"] == "Preview check", preview)
         m.script("document.getElementById('hilal-ws-dialog-overlay')?.remove()")
         probe_workspace("ws dialog")
 

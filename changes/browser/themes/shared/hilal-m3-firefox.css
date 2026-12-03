@@ -102,73 +102,60 @@
     --checkbox-background-color-checked-hover: var(--primary);
     --checkbox-background-color-checked-active: var(--primary);
 
-    /* Panels and menus: tonal surfaces, large corners, no hard borders */
-    --panel-background-color: var(--surface-container);
-    --panel-text-color: var(--on-surface);
+    /* Panels and menus: the shell's popup surface (--hilal-popup*) */
+    --panel-background-color: var(--hilal-popup);
+    --panel-text-color: var(--hilal-on-popup);
     --panel-border-color: transparent;
-    --panel-border-radius: 24px;
-    --panel-box-shadow: var(--md-sys-elevation-3);
-    --panel-menuitem-border-radius: 12px;
-    --panel-menuitem-padding-block: 8px;
-    --panel-menuitem-padding-inline: 12px;
-    --panel-separator-color: var(--outline-variant);
-    --arrowpanel-background: var(--surface-container);
-    --arrowpanel-color: var(--on-surface);
+    --panel-border-radius: var(--hilal-popup-radius);
+    --panel-box-shadow: var(--hilal-popup-shadow);
+    --panel-menuitem-border-radius: 8px;
+    --panel-menuitem-padding-block: 6px;
+    --panel-menuitem-padding-inline: 10px;
+    --panel-separator-color: var(--hilal-popup-line);
+    --arrowpanel-background: var(--hilal-popup);
+    --arrowpanel-color: var(--hilal-on-popup);
     --arrowpanel-border-color: transparent;
-    --arrowpanel-border-radius: 24px;
+    --arrowpanel-border-radius: var(--hilal-popup-radius);
   }
 
   /* ------------------------------------------------------------------
-   * Panels: Material 3 Expressive grouped lists, like the color panel.
-   * Each run of rows between separators is a group of tonal cards: the
-   * group's outer corners are large, the inner ones small, with a 2px gap.
+   * Panels: plain rows in sections split by hairlines, like the shell's
+   * own menus.
    * ---------------------------------------------------------------- */
   panel[type="arrow"] {
-    --panel-padding: 6px;
-    --panel-border-radius: 24px;
+    --panel-padding: 5px;
+    --panel-border-radius: var(--hilal-popup-radius);
   }
 
   .panel-subview-body {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 0;
     padding: 0 !important;
   }
 
   .panel-subview-body > :is(.subviewbutton, toolbaritem, .toolbaritem-combined-buttons):where(:not(#appMenu-menu-message)) {
     margin: 0 !important;
-    min-height: 40px;
-    padding-inline: 14px !important;
-    border-radius: 6px !important;
-    background-color: var(--surface-container-high) !important;
-    color: var(--on-surface) !important;
-    font-size: 14px;
-    font-weight: 500;
-  }
-
-  /* Hidden rows (Firefox keeps many) are skipped when finding a group's
-     first and last visible row. */
-  .panel-subview-body > :is(.subviewbutton, toolbaritem, .toolbaritem-combined-buttons):is(:first-child, toolbarseparator + *, toolbarseparator + [hidden] + *, toolbarseparator + [hidden] + [hidden] + *, toolbarseparator + [hidden] + [hidden] + [hidden] + *, #appMenu-fxa-status2) {
-    border-start-start-radius: 18px !important;
-    border-start-end-radius: 18px !important;
-  }
-
-  .panel-subview-body > :is(.subviewbutton, toolbaritem, .toolbaritem-combined-buttons):is(:last-child, :has(+ toolbarseparator), :has(+ [hidden] + toolbarseparator), :has(+ [hidden] + [hidden] + toolbarseparator), :has(+ [hidden] + [hidden] + [hidden] + toolbarseparator), #appMenu-fxa-status2) {
-    border-end-start-radius: 18px !important;
-    border-end-end-radius: 18px !important;
+    min-height: 32px;
+    padding-inline: 10px !important;
+    border-radius: 8px !important;
+    background-color: transparent !important;
+    color: var(--hilal-on-popup) !important;
+    font-size: 13.5px;
+    font-weight: 400;
   }
 
   .panel-subview-body > .subviewbutton:not([disabled]):hover,
   .panel-subview-body > .subviewbutton[open] {
-    background-color: color-mix(in srgb, var(--on-surface) 8%, var(--surface-container-high)) !important;
+    background-color: var(--hilal-popup-hover) !important;
   }
 
   .panel-subview-body > .subviewbutton:not([disabled]):hover:active {
-    background-color: color-mix(in srgb, var(--on-surface) 12%, var(--surface-container-high)) !important;
+    background-color: var(--hilal-popup-press) !important;
   }
 
   .subviewbutton > .toolbarbutton-icon {
-    fill: var(--on-surface-variant) !important;
+    fill: var(--hilal-on-popup-variant) !important;
     -moz-context-properties: fill, fill-opacity;
   }
 
@@ -176,21 +163,20 @@
   .subviewbutton :is(.toolbarbutton-text + .menu-accel-container, .menu-accel, [shortcut]::after),
   .subviewbutton > .subviewbutton-iconic-arrow,
   .subviewbutton-nav::after {
-    color: var(--on-surface-variant) !important;
-    fill: var(--on-surface-variant) !important;
+    color: var(--hilal-on-popup-variant) !important;
+    fill: var(--hilal-on-popup-variant) !important;
   }
 
-  /* Separators become the gap between groups */
+  /* Separators are hairlines between sections */
   .panel-subview-body > toolbarseparator {
     appearance: none !important;
     min-height: 0 !important;
-    height: 6px !important;
-    margin: 0 !important;
+    height: 1px !important;
+    margin: 4px 0 !important;
     padding: 0 !important;
     border: none !important;
     border-image: none !important;
-    background: none !important;
-    visibility: hidden;
+    background: var(--hilal-popup-line) !important;
   }
 
   /* Firefox's message slot at the top of the app menu stays out of the
@@ -398,20 +384,12 @@
 
   #identity-popup-security-button,
   #identity-popup-clear-sitedata-button {
-    min-height: 48px !important;
-    margin: 0 0 2px !important;
-    padding-inline: 14px !important;
-    border-radius: 6px !important;
-    background-color: var(--surface-container-high) !important;
-    color: var(--on-surface) !important;
-  }
-
-  #identity-popup-security-button {
-    border-radius: 18px 18px 6px 6px !important;
-  }
-
-  #identity-popup-mainView:has(#identity-popup-clear-sitedata-footer[hidden]) #identity-popup-security-button {
-    border-radius: 18px !important;
+    min-height: 40px !important;
+    margin: 0 !important;
+    padding-inline: 10px !important;
+    border-radius: 8px !important;
+    background-color: transparent !important;
+    color: var(--hilal-on-popup) !important;
   }
 
   #identity-popup-clear-sitedata-footer {
@@ -424,12 +402,8 @@
     display: none;
   }
 
-  #identity-popup-clear-sitedata-button {
-    border-radius: 6px 6px 18px 18px !important;
-  }
-
   :is(#identity-popup-security-button, #identity-popup-clear-sitedata-button):hover {
-    background-color: color-mix(in srgb, var(--on-surface) 8%, var(--surface-container-high)) !important;
+    background-color: var(--hilal-popup-hover) !important;
   }
 
   .identity-popup-warning-box {
@@ -437,31 +411,21 @@
   }
 
   /* ------------------------------------------------------------------
-   * Downloads: each download a tonal row, "Show all downloads" a
+   * Downloads: plain rows that tint on hover, "Show all downloads" a
    * tonal button.
    * ---------------------------------------------------------------- */
   #downloadsPanel-mainView {
-    padding: 6px !important;
+    padding: 5px !important;
   }
 
   #downloadsListBox > richlistitem {
-    margin: 0 0 2px !important;
-    border-radius: 6px !important;
-    background-color: var(--surface-container-high) !important;
-  }
-
-  #downloadsListBox > richlistitem:first-child {
-    border-start-start-radius: 18px !important;
-    border-start-end-radius: 18px !important;
-  }
-
-  #downloadsListBox > richlistitem:last-child {
-    border-end-start-radius: 18px !important;
-    border-end-end-radius: 18px !important;
+    margin: 0 !important;
+    border-radius: 10px !important;
+    background-color: transparent !important;
   }
 
   #downloadsListBox > richlistitem:hover {
-    background-color: color-mix(in srgb, var(--on-surface) 8%, var(--surface-container-high)) !important;
+    background-color: var(--hilal-popup-hover) !important;
   }
 
   #downloadsListBox .downloadProgress::-moz-progress-bar {
@@ -472,9 +436,9 @@
   #emptyDownloads {
     margin: 0 !important;
     padding: 18px 16px !important;
-    border-radius: 18px;
-    background-color: var(--surface-container-high);
-    color: var(--on-surface-variant) !important;
+    border-radius: 10px;
+    background-color: transparent;
+    color: var(--hilal-on-popup-variant) !important;
   }
 
   #downloadsFooterButtons > toolbarseparator {
@@ -483,13 +447,13 @@
 
   #downloadsHistory {
     appearance: none !important;
-    min-height: 44px !important;
-    margin: 6px 0 0 !important;
+    min-height: 36px !important;
+    margin: 4px 0 0 !important;
     padding-inline: 16px !important;
     border: none !important;
-    border-radius: 9999px !important;
-    background-color: var(--secondary-container) !important;
-    color: var(--on-secondary-container) !important;
+    border-radius: 10px !important;
+    background-color: var(--hilal-popup-hover) !important;
+    color: var(--hilal-on-popup) !important;
     font-weight: 500 !important;
   }
 

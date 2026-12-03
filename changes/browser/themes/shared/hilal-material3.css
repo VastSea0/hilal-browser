@@ -341,12 +341,9 @@
    * ---------------------------------------------------------------- */
   :root[windowtype="navigator:browser"] menupopup,
   :root[windowtype="navigator:browser"] panel[type="arrow"] {
-    --panel-background: var(--surface-container-high) !important;
-    --panel-color: var(--on-surface) !important;
-    --panel-border-color: var(--outline-variant) !important;
-    --panel-border-radius: var(--md-sys-shape-corner-large) !important;
-    border-radius: var(--md-sys-shape-corner-large) !important;
-    box-shadow: var(--md-sys-elevation-3) !important;
+    --panel-border-color: transparent !important;
+    --panel-border-radius: var(--hilal-popup-radius) !important;
+    border-radius: var(--hilal-popup-radius) !important;
   }
 
   /* ------------------------------------------------------------------
@@ -457,25 +454,5 @@
     color: var(--on-primary-container) !important;
   }
 
-  :root[windowtype="navigator:browser"] #hilal-ws-dialog {
-    background-color: var(--surface-container-high) !important;
-    border-radius: var(--md-sys-shape-corner-extra-large) !important;
-    box-shadow: var(--md-sys-elevation-3) !important;
-    border: 1px solid var(--outline-variant) !important;
-    font-family: var(--font-sans) !important;
-  }
-
-  :root[windowtype="navigator:browser"] .hilal-ws-choice {
-    border-radius: var(--md-sys-shape-corner-small) !important;
-    transition: background-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-emphasized) !important;
-  }
-
-  :root[windowtype="navigator:browser"] .hilal-ws-choice:hover {
-    background-color: var(--surface-container-highest) !important;
-  }
-
-  :root[windowtype="navigator:browser"] .hilal-ws-choice-selected {
-    background-color: var(--primary-container) !important;
-    border-color: var(--primary) !important;
-  }
+  /* The workspace dialog is drawn by HilalShell.css, section 8. */
 }

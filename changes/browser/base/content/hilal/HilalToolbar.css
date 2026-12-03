@@ -659,3 +659,9 @@
   }
 }
 
+
+/* A workspace offered by the search bar shows its emoji */
+:is(#hilal-header-shell, #hilal-command-bar) .hilal-search-emoji {
+  font-size: 17px;
+  line-height: 1;
+}

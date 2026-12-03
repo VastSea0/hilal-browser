@@ -1223,6 +1223,8 @@
           { attributes: true, attributeFilter: ["hidden", "sidebarcommand"] }
         );
 
+      this.setupSidebarResizer(sidebar);
+
       // Insert sidebar as first child of #browser
       const browserEl = document.getElementById("browser");
       if (browserEl) {
@@ -1230,6 +1232,71 @@
       }
       // Looks the buttons up in the document, so only once it is there.
       this.updateFooterButtons();
+    },
+
+    SIDEBAR_WIDTH_PREF: "hilal.sidebar.width",
+
+    // A handle on the sidebar's edge sets its width, kept in
+    // hilal.sidebar.width for every window; a double click resets it.
+    setupSidebarResizer(sidebar) {
+      const handle = document.createElement("div");
+      handle.id = "hilal-sidebar-resizer";
+      handle.setAttribute("aria-hidden", "true");
+      sidebar.appendChild(handle);
+
+      const root = document.documentElement;
+      const apply = () => {
+        const width = Services.prefs.getIntPref(this.SIDEBAR_WIDTH_PREF, 0);
+        if (width > 0) {
+          root.style.setProperty("--hilal-sidebar-width", `${width}px`);
+        } else {
+          root.style.removeProperty("--hilal-sidebar-width");
+        }
+      };
+      apply();
+      Services.prefs.addObserver(this.SIDEBAR_WIDTH_PREF, apply);
+      window.addEventListener(
+        "unload",
+        () => Services.prefs.removeObserver(this.SIDEBAR_WIDTH_PREF, apply),
+        { once: true }
+      );
+
+      const clamp = width => Math.round(Math.min(420, Math.max(200, width)));
+      let dragging = false;
+      handle.addEventListener("pointerdown", e => {
+        if (e.button != 0) {
+          return;
+        }
+        e.preventDefault();
+        dragging = true;
+        sidebar.setAttribute("resizing", "true");
+        // Keeps the drag going when the pointer runs ahead of the edge.
+        try {
+          handle.setPointerCapture(e.pointerId);
+        } catch (ex) {}
+      });
+      handle.addEventListener("pointermove", e => {
+        if (!dragging) {
+          return;
+        }
+        const rect = sidebar.getBoundingClientRect();
+        const width = document.dir == "rtl" ? rect.right - e.clientX : e.clientX - rect.left;
+        root.style.setProperty("--hilal-sidebar-width", `${clamp(width)}px`);
+      });
+      const finish = e => {
+        if (!dragging) {
+          return;
+        }
+        dragging = false;
+        try {
+          handle.releasePointerCapture(e.pointerId);
+        } catch (ex) {}
+        sidebar.removeAttribute("resizing");
+        Services.prefs.setIntPref(this.SIDEBAR_WIDTH_PREF, Math.round(sidebar.getBoundingClientRect().width));
+      };
+      handle.addEventListener("pointerup", finish);
+      handle.addEventListener("pointercancel", finish);
+      handle.addEventListener("dblclick", () => Services.prefs.clearUserPref(this.SIDEBAR_WIDTH_PREF));
     },
 
     // Firefox's bookmarks and history panels are separate documents; give
@@ -1599,6 +1666,14 @@
       let headerId = "hilal-shell-results";
 
       if (trimmed) {
+        if (this._commandBar) {
+          try {
+            items.push(...(await this.matchCommandActions(trimmed)));
+          } catch (e) {
+            console.error("Hilal: could not list actions", e);
+          }
+        }
+
         // Bang query detection & shortcut hints
         const bangs = getHilalBangs();
         let bangResolved = null;
@@ -1706,7 +1781,8 @@
       }
 
       this._suggestions = items;
-      this._selectedSuggestionIndex = -1;
+      this._selectedSuggestionIndex =
+        this._commandBar && items[0]?.type == "action" ? 0 : -1;
 
       if (items.length === 0) {
         this.hideSuggestions();
@@ -1768,9 +1844,16 @@
         } else if (item.type === "bang" || item.type === "bang_hint") {
           favSrc = item.url ? `page-icon:${item.url}` : null;
           iconName = "bolt";
+        } else if (item.type === "action") {
+          iconName = item.icon || "play_arrow";
         }
 
-        if (favSrc) {
+        if (item.emoji) {
+          const emoji = document.createElement("span");
+          emoji.className = "hilal-search-emoji";
+          emoji.textContent = item.emoji;
+          iconDiv.appendChild(emoji);
+        } else if (favSrc) {
           const img = document.createElement("img");
           img.className = "hilal-search-favicon";
           img.src = favSrc;
@@ -1833,7 +1916,19 @@
           row.appendChild(trail);
         }
 
-        row.addEventListener("mouseenter", () => {
+        // Only a pointer that moves picks a row. Results drawn under a
+        // resting pointer keep the first one chosen; otherwise Enter would
+        // open whatever happens to lie under the pointer.
+        row.addEventListener("mousemove", e => {
+          const last = this._suggestionPointer;
+          this._suggestionPointer = { x: e.screenX, y: e.screenY };
+          if (
+            !last ||
+            (last.x == e.screenX && last.y == e.screenY) ||
+            this._selectedSuggestionIndex == index
+          ) {
+            return;
+          }
           this._selectedSuggestionIndex = index;
           this.highlightSuggestion(index);
         });
@@ -1882,7 +1977,10 @@
 
     executeSuggestion(item) {
       if (!item) return;
-      if (item.type === "tab" && item.tab) {
+      if (item.type === "action") {
+        this.closeCommandBar();
+        item.run();
+      } else if (item.type === "tab" && item.tab) {
         this.closeCommandBar();
         window.gBrowser.selectedTab = item.tab;
       } else if (
@@ -3393,6 +3491,65 @@
         clearBtn.style.display = "none";
       }
       input.focus();
+    },
+
+    // Toolbar items the search bar can run by name. Each has a command (or
+    // a shell button) in HilalToolbarLayout.ITEMS and a name there.
+    COMMAND_ACTIONS: [
+      "copy-url", "find", "screenshot", "print", "bookmarks", "history",
+      "passwords", "settings", "new-window", "private-window", "fullscreen",
+      "sidebar-toggle", "zoom-in", "zoom-out",
+    ],
+
+    // Actions whose names start with every word typed: toolbar actions,
+    // "New workspace" and the other workspaces by name.
+    async matchCommandActions(query) {
+      const words = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+      if (!words.length || query.length < 2) {
+        return [];
+      }
+      const matches = label => {
+        const labelWords = String(label).toLocaleLowerCase().split(/[\s,()]+/);
+        return words.every(word => labelWords.some(part => part.startsWith(word)));
+      };
+      const actions = [];
+      const labels = await HilalToolbarLayout.labels();
+      for (const id of this.COMMAND_ACTIONS) {
+        const item = HilalToolbarLayout.ITEMS[id];
+        const run = item?.command || (item?.el && (() => document.getElementById(item.el)?.click()));
+        if (run && labels[id]) {
+          actions.push({ type: "action", label: labels[id], icon: item.icon, run });
+        }
+      }
+      const manager = window.gHilalWorkspaces;
+      if (manager && this.workspacesEnabled() && !PrivateBrowsingUtils.isWindowPrivate(window)) {
+        const [newLabel, groupLabel] = await document.l10n.formatValues([
+          "hilal-shell-new-workspace",
+          "hilal-shell-workspaces",
+        ]);
+        actions.push({ type: "action", label: newLabel, icon: "add_circle", run: () => manager._showCreateDialog() });
+        for (const ws of manager._workspaces || []) {
+          if (ws.id != manager._activeId) {
+            actions.push({
+              type: "action",
+              label: ws.name,
+              sub: groupLabel,
+              emoji: ws.emoji,
+              run: () => manager.switchTo(ws.id),
+            });
+          }
+        }
+      }
+      // An exact name first, then names that start with what was typed.
+      const typed = query.trim().toLocaleLowerCase();
+      const rank = action => {
+        const label = String(action.label).toLocaleLowerCase();
+        return label == typed ? 0 : label.startsWith(typed) ? 1 : 2;
+      };
+      return actions
+        .filter(action => matches(action.label))
+        .sort((a, b) => rank(a) - rank(b))
+        .slice(0, 3);
     },
 
     closeCommandBar() {

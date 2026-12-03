@@ -662,9 +662,9 @@
 }
 
 :root[hilal-sidebar-toolbar] #hilal-sidebar {
-  width: 260px !important;
-  min-width: 260px !important;
-  max-width: 260px !important;
+  width: var(--hilal-sidebar-width, 260px) !important;
+  min-width: var(--hilal-sidebar-width, 260px) !important;
+  max-width: var(--hilal-sidebar-width, 260px) !important;
 }
 
 /* The address field shows the host and keeps its buttons for the pointer */
@@ -704,4 +704,108 @@
 
 :root[hilal-sidebar-toolbar] #hilal-header-shell #hilal-url-container {
   min-width: 0 !important;
+}
+
+/* ---------------------------------------------------------------------------
+ * The sidebar's edge can be dragged to set its width (hilal.sidebar.width);
+ * a double click goes back to the default.
+ * ------------------------------------------------------------------------- */
+
+#hilal-sidebar {
+  position: relative;
+}
+
+#hilal-sidebar-resizer {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 5;
+  width: 6px;
+  cursor: ew-resize;
+  -moz-window-dragging: no-drag;
+}
+
+#hilal-sidebar-resizer::after {
+  content: "";
+  position: absolute;
+  inset-block: 12px;
+  inset-inline-end: 1px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--primary);
+  opacity: 0;
+  transition: opacity 150ms linear;
+}
+
+#hilal-sidebar-resizer:hover::after,
+#hilal-sidebar[resizing] #hilal-sidebar-resizer::after {
+  opacity: 0.6;
+}
+
+#hilal-sidebar[resizing] {
+  transition: none !important;
+}
+
+#hilal-sidebar[collapsed="true"] #hilal-sidebar-resizer {
+  display: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * Rows grow in and collapse out, so the tabs around them slide instead of
+ * jumping. The row height is !important, which animations cannot change, so
+ * it reads a registered length that they can.
+ * ------------------------------------------------------------------------- */
+
+@property --hilal-row-h {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 36px;
+}
+
+#hilal-sidebar .hilal-tab-pill[pinned] {
+  --hilal-row-h: 44px;
+}
+
+:root[hilal-sidebar-density="compact"] #hilal-sidebar .hilal-tab-pill {
+  --hilal-row-h: 32px;
+}
+
+:root[hilal-sidebar-density="compact"] #hilal-sidebar .hilal-tab-pill[pinned] {
+  --hilal-row-h: 36px;
+}
+
+#hilal-sidebar .hilal-tab-pill:is(.hilal-tab-entering, .hilal-tab-leaving) {
+  height: var(--hilal-row-h) !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+#hilal-sidebar .hilal-tab-pill.hilal-tab-entering {
+  animation: hilal-row-in 340ms var(--md-sys-motion-spring-spatial, cubic-bezier(0.38, 1.21, 0.22, 1)) both !important;
+}
+
+#hilal-sidebar .hilal-tab-pill.hilal-tab-leaving {
+  animation: hilal-row-out 220ms cubic-bezier(0.3, 0, 0.8, 0.15) both !important;
+}
+
+@keyframes hilal-row-in {
+  from {
+    --hilal-row-h: 0px;
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+
+@keyframes hilal-row-out {
+  to {
+    --hilal-row-h: 0px;
+    opacity: 0;
+    transform: translateX(-10px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hilal-sidebar .hilal-tab-pill:is(.hilal-tab-entering, .hilal-tab-leaving) {
+    animation: none !important;
+  }
 }
