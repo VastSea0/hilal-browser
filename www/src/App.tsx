@@ -11,6 +11,7 @@ import { LoadingIndicator, ShapeClipDefs } from "./ui/Shape";
 // Pages other than home load on demand, so the commit history and the docs
 // are not part of the first download.
 const DownloadPage = lazy(() => import("./pages/DownloadPage"));
+const SwitchPage = lazy(() => import("./pages/SwitchPage"));
 const ChangelogPage = lazy(() => import("./pages/ChangelogPage"));
 const DocsPage = lazy(() => import("./pages/DocsPage"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
@@ -33,6 +34,8 @@ function titleFor(route: Route, t: ReturnType<typeof useI18n>["t"]) {
   switch (route.name) {
     case "download":
       return t.meta.downloadTitle;
+    case "switch":
+      return t.meta.switchTitle;
     case "changelog":
       return t.meta.changelogTitle;
     case "docs":
@@ -56,6 +59,8 @@ function Page({ route }: { route: Route }) {
       return <HomePage />;
     case "download":
       return <DownloadPage channel={route.channel} />;
+    case "switch":
+      return <SwitchPage />;
     case "changelog":
       return <ChangelogPage />;
     case "docs":
@@ -82,7 +87,9 @@ function Shell() {
   useEffect(() => {
     document.title = titleFor(route, t);
     const description = document.querySelector('meta[name="description"]');
-    if (description) description.setAttribute("content", t.meta.homeDescription);
+    description?.setAttribute("content", route.name === "switch" ? t.meta.switchDescription : t.meta.homeDescription);
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonical) canonical.href = new URL(route.name === "switch" ? "/switch" : "/", canonical.href).href;
   }, [route, t]);
 
   // A new page starts at the top, or at the section its link points to.

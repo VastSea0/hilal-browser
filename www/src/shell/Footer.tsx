@@ -107,6 +107,7 @@ export function Footer() {
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
           <FooterColumn title={f.product}>
             <FooterLink to="/download">{f.download}</FooterLink>
+            <FooterLink to="/switch">{t.migration.link}</FooterLink>
             <FooterLink to="/#android">{f.android}</FooterLink>
             <FooterLink to="/changelog">{f.changelog}</FooterLink>
             <FooterLink to="/download?channel=nightly">{f.nightly}</FooterLink>

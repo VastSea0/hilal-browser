@@ -22,6 +22,10 @@ const SHELL_THEME_TOKENS = [
   "--on-surface-variant",
   "--outline",
   "--outline-variant",
+  "--hilal-popup",
+  "--hilal-segment",
+  "--hilal-on-popup",
+  "--hilal-on-popup-variant",
   "--font",
 ];
 
@@ -41,6 +45,8 @@ class nsHilalBoostsManager {
   // The user CSS last written for each boost id, so a save only touches the
   // files that changed. Writes run one after another to keep their order.
   #writtenCSS = new Map();
+  // Where the editor was last closed, so it opens there again this session.
+  #editorPosition = null;
   #cssWrites = Promise.resolve();
 
   /** Resolves once the stored boosts are loaded (or failed to load). */
@@ -778,14 +784,16 @@ class nsHilalBoostsManager {
     }
 
     const domain = boost.domain;
-    const { availLeft, availWidth } = parentWindow.screen;
+    const { availLeft, availTop, availWidth, availHeight } =
+      parentWindow.screen;
     const screenX = parentWindow.screenX;
     const screenY = parentWindow.screenY;
     const width = parentWindow.outerWidth;
     const height = parentWindow.outerHeight;
-    const editorWidth = 340;
-    const editorHeight = 760;
     const pad = 20;
+    const editorWidth = 280;
+    // The editor fits itself to its content once it loads; this is close.
+    const editorHeight = Math.min(640, availHeight - pad * 2);
 
     let left = screenX + width - editorWidth / 2;
     if (this.#areTabsOnRightSide()) {
@@ -801,11 +809,26 @@ class nsHilalBoostsManager {
       }
     }
 
+    const last = this.#editorPosition;
+    if (
+      last &&
+      last.left >= availLeft &&
+      last.left + editorWidth <= availLeft + availWidth &&
+      last.top >= availTop &&
+      last.top < availTop + availHeight - pad * 2
+    ) {
+      ({ left, top } = last);
+    }
+    top = Math.max(
+      availTop + pad,
+      Math.min(top, availTop + availHeight - editorHeight - pad)
+    );
+
     const editor = Services.ww.openWindow(
       parentWindow,
       "chrome://browser/content/hilal/boosts/hilal-boost-editor.xhtml",
       null,
-      `left=${left},top=${top},chrome,alwaysontop,resizable=no,minimizable=no,dependent,dialog=yes`,
+      `left=${left},top=${top},width=${editorWidth},height=${editorHeight},chrome,alwaysontop,resizable=no,minimizable=no,dependent,dialog=yes`,
       null
     );
 
@@ -869,6 +892,16 @@ class nsHilalBoostsManager {
     this.makeBoostActiveForDomain(domain, boost.id);
 
     return editor;
+  }
+
+  /**
+   * Remembers where the editor was closed, for the next one.
+   *
+   * @param {number} left - Its screenX.
+   * @param {number} top - Its screenY.
+   */
+  rememberEditorPosition(left, top) {
+    this.#editorPosition = { left, top };
   }
 
   /**

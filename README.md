@@ -25,6 +25,8 @@ Hilal is an experimental desktop browser built on Firefox ESR. It combines isola
 
 The project is in alpha and was previously developed as Huma Browser.
 
+[Download Hilal](https://hilal-browser.vercel.app/download) · [Switch from Arc, Zen or Helium](https://hilal-browser.vercel.app/switch)
+
 ## Features
 
 ### Interface
@@ -49,7 +51,7 @@ The project is in alpha and was previously developed as Huma Browser.
 - Optional shared pinned tabs and tab groups
 - Workspace creation, switching, and visibility controls
 - First-run setup for theme, tab layout, workspaces, privacy level, search engine, and pinned sites
-- Import from Arc on macOS and Windows: each Space becomes a workspace with its pinned tabs, Favorites become pinned tabs, and everything is also saved as bookmarks with its folders
+- Import from Arc on macOS and Windows: Spaces become workspaces, pinned tabs and Favorites become pinned tabs, and pinned folders are saved in bookmarks
 
 ### Browser controls
 
@@ -58,7 +60,6 @@ The project is in alpha and was previously developed as Huma Browser.
 - Balanced, Strict, and Maximum local privacy profiles
 - uBlock Origin included by default
 - Telemetry disabled by default
-- In-browser language selection and Turkish localization
 
 Privacy profiles are hardening presets, not anonymity modes; they do not hide your public IP address.
 

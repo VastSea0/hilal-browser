@@ -40,6 +40,7 @@ components and, under "Hilal Browser Components", the components Hilal adds.
 | [Material Symbols](https://github.com/google/material-design-icons) | Icons, inlined as SVG paths in `www/src/ui/icons.ts` | Apache 2.0, Copyright Google LLC |
 | [@vercel/blob](https://github.com/vercel/storage) | Storing shared Boosts | Apache 2.0 |
 | [Google Sans Flex](https://fonts.google.com/specimen/Google+Sans+Flex) and [Google Sans Code](https://fonts.google.com/specimen/Google+Sans+Code) | Fonts, Latin subsets served from the site itself (`www/src/fonts/`) | SIL Open Font License 1.1 |
+| [NASA Images](https://images.nasa.gov) (`iss066e086973`, `GSFC_20171208_Archive_e000865`) | Crescent Moon photographs in the interactive Boosts preview (`www/public/media/crescent-horizon.webp`, `crescent-lro.webp`) | Public domain (17 U.S.C. 105) |
 | TypeScript, tsx, esbuild, autoprefixer, @types/react | Development only, not shipped | Apache 2.0 / MIT |
 
 ## Tools

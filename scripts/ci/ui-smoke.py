@@ -370,6 +370,75 @@ const resolve = arguments[arguments.length - 1];
 """
 
 
+# Opens the Boost editor from the address bar on the selected (unboosted)
+# site, measures the window and picks a color on its wheel.
+BOOST_EDITOR_JS = r"""
+const resolve = arguments[arguments.length - 1];
+(async () => {
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  // With no Boosts for the site, the button opens the editor directly.
+  document.getElementById("hilal-boosts-menu")?.remove();
+  document.getElementById("hilal-url-boost-btn").click();
+  let ed = null;
+  for (let i = 0; i < 60 && !ed?.boostEditor?.codeEditorReady; i++) {
+    await wait(250);
+    ed = Services.wm.getMostRecentWindow("Hilal:BoostEditor");
+  }
+  if (!ed) {
+    return { error: "no editor" };
+  }
+  await wait(800);
+  window._smokeBoostEditor = ed;
+  const d = ed.document;
+  const content = d.getElementById("hilal-boost-filter-wrapper");
+  const tools = d.querySelector(".hb-tiles").getBoundingClientRect();
+  const share = d.getElementById("hilal-boost-share").getBoundingClientRect();
+  const { availTop, availHeight } = ed.screen;
+  const result = {
+    size: [ed.outerWidth, ed.outerHeight],
+    inner: [ed.innerWidth, ed.innerHeight],
+    top: ed.screenY,
+    screen: [availTop, availHeight],
+    onScreen: ed.screenY >= availTop && ed.screenY + ed.outerHeight <= availTop + availHeight,
+    scrolls: content.scrollHeight > content.clientHeight + 1,
+    toolsShown: tools.bottom <= ed.innerHeight && share.bottom <= ed.innerHeight,
+    site: d.getElementById("hilal-boost-site").textContent,
+    before: gBrowser.selectedBrowser.browsingContext.hilalBoostsData,
+  };
+  const wheel = d.querySelector(".hilal-boost-color-picker-gradient");
+  const box = wheel.getBoundingClientRect();
+  const at = { bubbles: true, button: 0, view: ed,
+    clientX: box.left + box.width * 0.8, clientY: box.top + box.height * 0.35 };
+  for (const type of ["mousedown", "mouseup", "click"]) {
+    wheel.dispatchEvent(new ed.MouseEvent(type, at));
+  }
+  for (let i = 0; i < 20 && !gBrowser.selectedBrowser.browsingContext.hilalBoostsData; i++) {
+    await wait(250);
+  }
+  result.after = gBrowser.selectedBrowser.browsingContext.hilalBoostsData;
+  result.colorOn = d.getElementById("hilal-boost-disable").checked;
+  d.getElementById("hilal-boost-controls").click();
+  await wait(500);
+  result.withSliders = ed.outerHeight;
+  return result;
+})().then(resolve, e => resolve({ error: String(e) }));
+"""
+
+# Deletes the Boost the editor check made, which closes the editor.
+BOOST_EDITOR_CLEANUP_JS = r"""
+const resolve = arguments[arguments.length - 1];
+(async () => {
+  const ed = window._smokeBoostEditor;
+  delete window._smokeBoostEditor;
+  ed.document.getElementById("cmd_hilalBoostDelete").doCommand();
+  const bc = gBrowser.selectedBrowser.browsingContext;
+  for (let i = 0; i < 20 && (!ed.closed || bc.hilalBoostsData); i++) {
+    await new Promise(r => setTimeout(r, 250));
+  }
+  return { closed: ed.closed, boosted: bc.hilalBoostsData };
+})().then(resolve, e => resolve({ error: String(e) }));
+"""
+
 # Asks Google's Safe Browsing API for its threat lists with the key built into
 # the browser. The response is 200 only when Google accepts the key. The key
 # itself is never returned, so it does not end up in the report.
@@ -603,6 +672,142 @@ const resolve = arguments[arguments.length - 1];
   return result;
 })().then(resolve, e => resolve({ error: String(e), stack: e.stack }));
 """
+
+# The workspace dialog: its shape, its parts and its radio groups, which Tab
+# reaches once each and the arrow keys move through.
+WS_DIALOG_PARTS_JS = r"""
+const resolve = arguments[arguments.length - 1];
+(async () => {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const mgr = gHilalWorkspaces;
+  mgr._showCreateDialog();
+  await sleep(300);
+  const d = document.getElementById('hilal-ws-dialog');
+  const key = (el, k, extra = {}) => el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...extra }));
+  const groups = [...d.querySelectorAll('[role=radiogroup]')];
+  const result = {
+    radius: getComputedStyle(d).borderTopLeftRadius,
+    nameFocused: document.activeElement?.id == 'hilal-ws-name-input',
+    emoji: d.querySelectorAll('#hilal-ws-emoji-grid [role=radio]').length,
+    colors: d.querySelectorAll('#hilal-ws-color-grid [role=radio]').length,
+    shapes: d.querySelectorAll('#hilal-ws-shape-grid [role=radio]').length,
+    // Tab reaches one choice per group, the chosen one.
+    oneTabStop: groups.every(g => [...g.children].filter(c => c.getAttribute('tabindex') == '0').length == 1),
+    labelled: groups.every(g => document.getElementById(g.getAttribute('aria-labelledby'))?.textContent),
+    buttons: [...d.querySelectorAll('moz-button')].map(b => b.getAttribute('type')),
+  };
+  const grid = document.getElementById('hilal-ws-shape-grid');
+  const chosen = () => grid.querySelector('[aria-checked=true]');
+  const before = chosen();
+  before.focus();
+  key(before, 'ArrowRight');
+  const after = chosen();
+  result.arrowChooses = after != before && document.activeElement == after
+    && d.style.getPropertyValue('--ws-shape').includes(after.dataset.shape);
+  key(after, 'Escape');
+  await sleep(500);
+  result.escapeCloses = !document.getElementById('hilal-ws-dialog-overlay');
+  resolve(result);
+})().catch(e => resolve({ error: String(e) }));
+"""
+
+# A shape chosen in the workspace dialog is saved, drawn in the switcher and
+# kept when the workspace is edited.
+WS_SHAPE_JS = r"""
+const resolve = arguments[arguments.length - 1];
+(async () => {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const mgr = gHilalWorkspaces;
+  const first = mgr._activeId;
+  const result = {};
+  // Workspaces saved before shapes existed have none and get a default.
+  result.oldDataDefault = mgr.shapeOf({ id: 'ws-old', name: 'Old', emoji: '\u{1F5C2}', color: 'blue' });
+  mgr._showCreateDialog();
+  await sleep(300);
+  const d = document.getElementById('hilal-ws-dialog');
+  const input = document.getElementById('hilal-ws-name-input');
+  input.value = 'Shape smoke';
+  input.dispatchEvent(new Event('input'));
+  d.querySelector('#hilal-ws-shape-grid [data-shape="clover8"]').click();
+  d.querySelector('moz-button[type=primary]').click();
+  await sleep(800);
+  const ws = mgr._workspaces.find(w => w.name == 'Shape smoke');
+  const saved = () => JSON.parse(Services.prefs.getStringPref('hilal.workspaces.data')).find(w => w.id == ws?.id);
+  const chip = () => document.querySelector(`#hilal-workspaces-bar .hilal-ws-chip[data-workspace-id="${ws?.id}"]`);
+  result.saved = saved()?.shape;
+  result.active = mgr._activeId == ws?.id;
+  result.chipShape = chip()?.style.getPropertyValue('--hilal-ws-shape') || null;
+  result.chipMask = chip() ? getComputedStyle(chip(), '::before').maskImage : null;
+  result.chipFill = chip() ? getComputedStyle(chip(), '::before').backgroundColor : null;
+  // Editing keeps the shape: in the dialog, and through rename() without one.
+  mgr._showRenameDialog(ws);
+  await sleep(300);
+  result.editShows = document.querySelector('#hilal-ws-shape-grid [aria-checked=true]')?.dataset.shape;
+  document.querySelector('#hilal-ws-emoji-grid [data-emoji]:nth-child(3)').click();
+  document.querySelector('#hilal-ws-dialog moz-button[type=primary]').click();
+  await sleep(500);
+  mgr.rename(ws.id, 'Shape smoke 2', ws.emoji, ws.color);
+  result.afterEdit = saved()?.shape;
+  mgr.switchTo(first);
+  await sleep(300);
+  await mgr.remove(ws.id);
+  result.cleanedUp = !mgr._workspaces.some(w => w.id == ws.id) && mgr._activeId == first;
+  resolve(result);
+})().catch(e => resolve({ error: String(e) }));
+"""
+
+# Firefox's tab group editor, opened next to a folder, in Hilal's look.
+# "open" makes a folder and opens its editor; "close" closes and removes it.
+FOLDER_EDITOR_JS = r"""
+const resolve = arguments[arguments.length - 1];
+const [phase] = arguments;
+(async () => {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const menu = gBrowser.tabGroupMenu;
+  const panel = menu.panel;
+  if (phase == 'close') {
+    menu.close();
+    await sleep(400);
+    const group = window._smokeFolder;
+    if (group?.isConnected) {
+      gBrowser.removeTabGroup(group, { animate: false, isUserTriggered: false });
+    }
+    await sleep(300);
+    resolve({ closed: panel.state == 'closed', removed: !group?.isConnected });
+    return;
+  }
+  const tab = gBrowser.addTrustedTab('about:blank', { inBackground: true });
+  const group = gBrowser.addTabGroup([tab], { label: 'Smoke folder', color: 'green' });
+  window._smokeFolder = group;
+  gHilalShell.renderTabs();
+  await sleep(400);
+  const shown = new Promise(r => panel.addEventListener('popupshown', r, { once: true }));
+  gHilalShell.openGroupEditor(group, gHilalShell.groupHeaderFor(group));
+  await Promise.race([shown, sleep(2000)]);
+  await sleep(300);
+  const cs = (sel, pseudo) => { const el = panel.querySelector(sel); return el ? getComputedStyle(el, pseudo) : null; };
+  const root = getComputedStyle(document.documentElement);
+  const swatch = cs('input:checked + .tab-group-editor-swatch');
+  resolve({
+    open: panel.state,
+    // Hilal's popup surface and radius
+    background: getComputedStyle(panel).getPropertyValue('--panel-background-color').trim(),
+    radius: getComputedStyle(panel).getPropertyValue('--panel-border-radius').trim(),
+    popupRadius: root.getPropertyValue('--hilal-popup-radius').trim(),
+    headline: cs('#tab-group-editor-title-edit')?.fontSize,
+    folderIcon: cs('.panel-header', '::before')?.content,
+    nameRadius: cs('#tab-group-name')?.borderTopLeftRadius,
+    swatchWidth: swatch?.width,
+    chosenSwatchRadius: swatch?.borderTopLeftRadius,
+    rowIcon: cs('#tabGroupEditor_ungroupTabs', '::before')?.content,
+    rowBackground: cs('#tabGroupEditor_ungroupTabs')?.backgroundColor,
+    deleteColor: cs('#tabGroupEditor_deleteGroup')?.color,
+    // Firefox's hidden suggestions section stays hidden.
+    suggestionsHidden: cs('#tab-group-suggestions-container')?.display == 'none',
+  });
+})().catch(e => resolve({ error: String(e) }));
+"""
+
 
 def wait_for(m, js, timeout=60, interval=0.5):
     deadline = time.time() + timeout
@@ -1664,6 +1869,22 @@ def main():
         check("Add tab to new group keeps the group and opens its editor",
               menu.get("grouped") and menu.get("editor") in ("open", "showing") and menu.get("kept"), made)
 
+        folder = m.script(FOLDER_EDITOR_JS, ["open"], asynchronous=True) or {}
+        os_screenshot(out / "02-folder-editor.png")
+        folder.update(m.script(FOLDER_EDITOR_JS, ["close"], asynchronous=True) or {})
+        report["folder_editor"] = folder
+        try:
+            name_radius = round(float((folder.get("nameRadius") or "").removesuffix("px")))
+        except ValueError:
+            name_radius = 0
+        check("the folder editor uses Hilal's popup surface, headline, field, swatches and action rows",
+              folder.get("open") == "open" and "oklch" in folder.get("background", "")
+              and folder.get("radius") == folder.get("popupRadius")
+              and folder.get("headline") == "20px" and folder.get("folderIcon") == '"folder"'
+              and name_radius in (12, 16) and folder.get("swatchWidth") == "28px"
+              and folder.get("chosenSwatchRadius") == "9px" and folder.get("rowIcon") == '"folder_off"'
+              and folder.get("suggestionsHidden") and folder.get("removed"), folder)
+
         # Tabs and folders rearrange by dragging: inside a folder, into one
         # (at its end or on its header), out of one, before a folder, whole
         # folders, and to the end of the list.
@@ -1788,6 +2009,44 @@ def main():
         }
         check("dragging a tab or folder in the sidebar slides the others aside and drops it where it was let go",
               all(sorting.get(k) == v for k, v in sort_expected.items()) and sorting.get("selectionKept"), sorting)
+
+        # The same with a real mouse: pressing on a tab's title must not
+        # start the platform's own text or image drag, which cancels the
+        # pointer and leaves the row behind.
+        real = {}
+        try:
+            pos = m.script(r"""
+              const ws = gHilalWorkspaces;
+              const a = ws._createWorkspaceTab(ws._activeId, { select: false });
+              const b = ws._createWorkspaceTab(ws._activeId, { select: false });
+              const c = ws._createWorkspaceTab(ws._activeId, { select: false });
+              window.__realDrag = [a, b, c];
+              gHilalShell.renderTabs();
+              for (const an of document.getAnimations()) { try { an.finish(); } catch (e) {} }
+              const row = t => [...document.getElementById('hilal-tab-list').children].find(r => r._tab === t).getBoundingClientRect();
+              const ra = row(a), rc = row(c);
+              return { x: Math.round(ra.left + 60), from: Math.round(rc.top + rc.height / 2), to: Math.round(ra.top + 4) };
+            """)
+            m.script("window.__realLog = []; for (const t of ['dragstart', 'pointercancel']) window.addEventListener(t, () => window.__realLog.push(t), { capture: true });")
+            moves = [{"type": "pointerMove", "x": pos["x"], "y": pos["from"]}, {"type": "pointerDown", "button": 0}]
+            for i in range(1, 11):
+                moves.append({"type": "pointerMove", "x": pos["x"] + 3, "y": int(pos["from"] + (pos["to"] - pos["from"]) * i / 10), "duration": 30})
+            m.send("WebDriver:PerformActions", {"actions": [{"type": "pointer", "id": "smoke-mouse", "parameters": {"pointerType": "mouse"}, "actions": moves}]})
+            real["lifted"] = m.script("return !!document.querySelector('#hilal-tab-list .sort-lifted') && !!gHilalShell._sort;")
+            m.send("WebDriver:PerformActions", {"actions": [{"type": "pointer", "id": "smoke-mouse", "parameters": {"pointerType": "mouse"}, "actions": [{"type": "pointerUp", "button": 0}]}]})
+            m.send("WebDriver:ReleaseActions", {})
+            time.sleep(0.6)
+            real.update(m.script(r"""
+              const [a, b, c] = window.__realDrag;
+              const result = { firstIsC: c._tPos < a._tPos && a._tPos < b._tPos, cancelled: window.__realLog.includes('pointercancel') };
+              for (const t of window.__realDrag) gBrowser.removeTab(t, { animate: false });
+              return result;
+            """))
+        except MarionetteError as e:
+            real["error"] = str(e)
+        report["tab_sort_real_mouse"] = real
+        check("a real mouse drag lifts the tab, follows the pointer and drops it there",
+              real.get("lifted") and real.get("firstIsC") and not real.get("cancelled"), real)
         toggle = m.script(WORKSPACES_TOGGLE_JS, asynchronous=True) or {}
         report["workspaces_toggle"] = toggle
         check("turning workspaces off hides the bar, lists every tab and ignores workspace shortcuts",
@@ -1925,6 +2184,30 @@ def main():
         check("turning automatic boosts off restores the site",
               wait_for(m, "return gBrowser.selectedBrowser.browsingContext.hilalBoostsData == 0", 10))
         probe_workspace("boosts off")
+
+        # The Boost editor is a small palette sized to its content: every
+        # tool shows without scrolling when the screen is tall enough, and
+        # a color picked on its wheel reaches the page at once.
+        editor = m.script(BOOST_EDITOR_JS, asynchronous=True)
+        report["boost_editor"] = editor
+        size = editor.get("size") or [0, 0]
+        inner = editor.get("inner") or [0, 0]
+        screen_height = (editor.get("screen") or [0, 0])[1]
+        # GTK on Wayland includes client-side shadow margins in outerWidth/outerHeight.
+        check("the Boost editor opens as a compact palette on the screen",
+              0 < inner[0] <= 300 and inner[1] <= 700 and editor.get("onScreen"), editor)
+        check("the Boost editor names its site and shows every tool",
+              editor.get("site") == "127.0.0.1" and editor.get("toolsShown")
+              and (not editor.get("scrolls") or screen_height < 720), editor)
+        check("a color picked in the Boost editor applies to the page",
+              not editor.get("before") and editor.get("after") and editor.get("colorOn"), editor)
+        check("the Boost editor grows to show its color sliders",
+              (editor.get("withSliders") or 0) > size[1] or 0 < screen_height < 800, editor)
+        if editor.get("size"):
+            save_window_snapshot(m, "_smokeBoostEditor", out / "05-boost-editor.png")
+            cleanup = m.script(BOOST_EDITOR_CLEANUP_JS, asynchronous=True)
+            check("deleting a Boost from its editor closes it and restores the site",
+                  cleanup.get("closed") and not cleanup.get("boosted"), cleanup)
 
         # A popup a page opens with window features gets Firefox's minimal
         # chrome, not the Hilal shell, and goes away cleanly.
@@ -2135,7 +2418,23 @@ def main():
         report["workspace_dialog_preview"] = preview
         check("workspace dialog previews the chosen color, emoji and name",
               preview["hueChanged"] and preview["chip"] and preview["name"] == "Preview check", preview)
-        m.script("document.getElementById('hilal-ws-dialog-overlay')?.remove()")
+        m.script("gHilalWorkspaces._closeOpenSurfaces()")
+        parts = m.script(WS_DIALOG_PARTS_JS, asynchronous=True) or {}
+        report["workspace_dialog_parts"] = parts
+        check("workspace dialog is a 28px dialog with a name field, emoji, colors, shapes and pill buttons",
+              parts.get("radius") == "28px" and parts.get("nameFocused") and parts.get("emoji") == 50
+              and parts.get("colors", 0) >= 8 and parts.get("shapes") == 16 and parts.get("labelled")
+              and parts.get("buttons") == ["ghost", "primary"], parts)
+        check("workspace dialog choices work with the keyboard and Escape closes it",
+              parts.get("oneTabStop") and parts.get("arrowChooses") and parts.get("escapeCloses"), parts)
+        shape = m.script(WS_SHAPE_JS, asynchronous=True) or {}
+        report["workspace_shape"] = shape
+        check("a workspace's shape is saved, shown in the switcher and kept when editing",
+              shape.get("saved") == "clover8" and shape.get("active")
+              and "clover8" in (shape.get("chipShape") or "") and "clover8" in (shape.get("chipMask") or "")
+              and shape.get("editShows") == "clover8" and shape.get("afterEdit") == "clover8"
+              and shape.get("oldDataDefault") and shape.get("cleanedUp"), shape)
+        m.screenshot(out / "07-workspace-shapes.png")
         probe_workspace("ws dialog")
 
         before_handles = m.send("WebDriver:GetWindowHandles")

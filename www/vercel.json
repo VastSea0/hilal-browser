@@ -28,6 +28,10 @@
       "destination": "/api/boosts?id=:id"
     },
     {
+      "source": "/switch",
+      "destination": "/switch.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
