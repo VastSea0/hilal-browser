@@ -1678,7 +1678,7 @@
 
       input.addEventListener("input", () => {
         updateClearBtn();
-        clearTimeout(this._searchDebounceTimer);
+        this.hideSuggestions();
         this._searchDebounceTimer = setTimeout(() => {
           this.fetchAndRenderSuggestions(input.value.trim());
         }, 120);
@@ -1690,7 +1690,11 @@
         this.fetchAndRenderSuggestions("");
       });
 
+      dropdown.addEventListener("mousedown", event => {
+        if (event.button === 0) event.preventDefault();
+      });
       input.addEventListener("blur", () => {
+        this.hideSuggestions();
         setTimeout(() => {
           if (clearBtn && document.activeElement !== input) {
             clearBtn.style.display = "none";
@@ -1732,6 +1736,7 @@
         // Firefox's address bar.
         if (e.key === "Escape") {
           e.preventDefault();
+          this.hideSuggestions();
           input.value = window.gBrowser?.currentURI?.spec || "";
           this.syncUrl();
           input.select();
@@ -1769,7 +1774,9 @@
       if (this._searchAbortController) {
         this._searchAbortController.abort();
       }
-      this._searchAbortController = new AbortController();
+      const controller = new AbortController();
+      this._searchAbortController = controller;
+      const { signal } = controller;
 
       const items = [];
       const trimmed = (query || "").trim();
@@ -1855,6 +1862,7 @@
           });
         }
 
+        if (signal.aborted) return;
         // 3. Open Tabs matching query
         const matchingTabs = this.getMatchingOpenTabs(trimmed);
         matchingTabs.forEach(t => items.push(t));
@@ -1869,11 +1877,12 @@
             .forEach(h => items.push(h));
         } catch (e) {}
 
+        if (signal.aborted) return;
         // 5. Live Search Suggestions (Google/Firefox suggestions API)
         try {
           const webSuggestions = await this.fetchLiveSearchSuggestions(
             trimmed,
-            this._searchAbortController.signal
+            signal
           );
           webSuggestions.forEach(s => items.push(s));
         } catch (e) {}
@@ -1894,6 +1903,7 @@
         }
       }
 
+      if (signal.aborted) return;
       this._suggestions = items;
       this._selectedSuggestionIndex =
         this._commandBar && items[0]?.type == "action" ? 0 : -1;
@@ -2116,6 +2126,9 @@
     },
 
     hideSuggestions() {
+      clearTimeout(this._searchDebounceTimer);
+      this._searchAbortController?.abort();
+      this._searchAbortController = null;
       const dropdown = document.getElementById("hilal-search-dropdown");
       if (dropdown) {
         dropdown.style.display = "none";
@@ -5455,6 +5468,7 @@
         });
         tc.addEventListener("TabClose", () => this.scheduleRenderTabs());
         tc.addEventListener("TabSelect", () => {
+          this.hideSuggestions();
           this.scheduleRenderTabs();
           this.syncUrl();
         });

@@ -1422,6 +1422,30 @@ def main():
         check("Escape closes suggestions, then restores the page address",
               typed["afterFirst"] == {"expanded": "false", "value": "hilal smoke typed"} and typed["afterSecond"] == typed["url"], typed)
 
+        current_query = m.script("""
+          const resolve = arguments[arguments.length - 1];
+          (async () => {
+            const shell = gHilalShell, pending = new Map();
+            const history = shell.queryPlacesHistory;
+            shell.queryPlacesHistory = q => new Promise(done => pending.set(q, done));
+            try {
+              const old = shell.fetchAndRenderSuggestions("old query");
+              const next = shell.fetchAndRenderSuggestions("new query");
+              pending.get("new query")([]); await next;
+              pending.get("old query")([]); await old;
+              const newest = shell._suggestions[0]?.query == "new query";
+              const dismissed = shell.fetchAndRenderSuggestions("dismissed query");
+              shell.hideSuggestions();
+              pending.get("dismissed query")([]); await dismissed;
+              return newest && !shell._suggestions.length;
+            } finally {
+              shell.queryPlacesHistory = history;
+              shell.hideSuggestions();
+            }
+          })().then(resolve, e => resolve(String(e)));
+        """, asynchronous=True)
+        check("late results preserve the latest search and respect dismissal", current_query is True, current_query)
+
         # The welcome's sidebar layout turns a new tab into a search bar over
         # the page: what is entered there opens in a new tab, Escape opens none.
         bar = m.script(r"""
