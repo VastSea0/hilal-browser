@@ -1057,7 +1057,7 @@
   z-index: 100002;
   border: none !important;
   box-shadow: var(--hilal-popup-shadow) !important;
-  padding: 5px;
+  padding: 8px;
   gap: 0;
   /* The menus are shown with an inline display: flex, which would lay the
      items out in a row. */
@@ -1070,7 +1070,7 @@
 #hilal-theme-menu {
   background-color: var(--hilal-popup) !important;
   color: var(--hilal-on-popup) !important;
-  border-radius: var(--hilal-popup-radius) !important;
+  border-radius: 20px !important;
 }
 
 #hilal-mode-context-menu > button,
@@ -1081,10 +1081,10 @@
   justify-content: flex-start !important;
   gap: 10px !important;
   width: 100% !important;
-  min-height: 32px !important;
+  min-height: 36px !important;
   height: auto !important;
-  padding: 4px 10px !important;
-  border-radius: 8px !important;
+  padding: 4px 12px !important;
+  border-radius: var(--hilal-pill) !important;
   background: transparent !important;
   color: var(--hilal-on-popup) !important;
   font-size: 13.5px !important;
@@ -1253,14 +1253,22 @@
   overflow-y: auto;
   overflow-x: hidden;
   padding: 2px 2px 2px 0;
+  /* No scrollbar beside the tabs, as in Arc; the list scrolls with the
+     wheel, the trackpad and the keyboard. */
+  scrollbar-width: none;
 }
 
-#hilal-tab-list::-webkit-scrollbar {
-  width: 4px;
+/* An edge with more tabs beyond it fades out (updateScrollEdges). */
+#hilal-tab-list[overflow-after] {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
 }
-#hilal-tab-list::-webkit-scrollbar-thumb {
-  background: var(--outline-variant, var(--md-sys-color-outline-variant, #31363e));
-  border-radius: 4px;
+
+#hilal-tab-list[overflow-before] {
+  mask-image: linear-gradient(to top, #000 calc(100% - 32px), transparent);
+}
+
+#hilal-tab-list[overflow-before][overflow-after] {
+  mask-image: linear-gradient(to bottom, transparent, #000 32px, #000 calc(100% - 32px), transparent);
 }
 
 .hilal-tab-pill {
@@ -1335,6 +1343,32 @@
 
 .hilal-tab-pill.drop-after {
   box-shadow: inset 0 -2px 0 0 var(--primary, var(--md-sys-color-primary, #a8c7fa)) !important;
+}
+
+/* Folders: dragged as a whole, and a tab dropped on one goes into it */
+.hilal-tab-group-header.dragging {
+  opacity: 0.35 !important;
+}
+
+#hilal-tab-list .hilal-tab-group-header.drop-before {
+  box-shadow: inset 0 2px 0 0 var(--primary) !important;
+}
+
+#hilal-tab-list .hilal-tab-group-header.drop-after {
+  box-shadow: inset 0 -2px 0 0 var(--primary) !important;
+}
+
+#hilal-horizontal-tab-list .hilal-tab-group-header.drop-before {
+  box-shadow: inset 2px 0 0 0 var(--primary) !important;
+}
+
+#hilal-horizontal-tab-list .hilal-tab-group-header.drop-after {
+  box-shadow: inset -2px 0 0 0 var(--primary) !important;
+}
+
+.hilal-tab-group-header.drop-into {
+  background: color-mix(in srgb, var(--hilal-group-color, var(--primary)) 22%, transparent) !important;
+  box-shadow: inset 0 0 0 2px var(--hilal-group-color, var(--primary)) !important;
 }
 
 @keyframes hilal-tab-enter {
@@ -1532,17 +1566,17 @@
   appearance: none !important;
   background-color: var(--hilal-popup) !important;
   color: var(--hilal-on-popup) !important;
-  border-radius: 12px !important;
+  border-radius: 20px !important;
   border: none !important;
-  padding: 5px !important;
+  padding: 8px !important;
   box-shadow: var(--hilal-popup-shadow) !important;
 }
 
 #tabContextMenu menuitem,
 #tabContextMenu menu {
   appearance: none !important;
-  border-radius: 8px !important;
-  padding: 5px 10px !important;
+  border-radius: var(--hilal-pill) !important;
+  padding: 6px 12px !important;
   color: var(--hilal-on-popup) !important;
   font-size: 13px !important;
   transition: background-color 120ms linear;
@@ -1615,7 +1649,7 @@
   background: var(--hilal-popup) !important;
   color: var(--hilal-on-popup) !important;
   border: none !important;
-  border-radius: 20px !important;
+  border-radius: 28px !important;
   box-shadow: var(--hilal-popup-shadow) !important;
   padding: 0 22px 20px !important;
   width: 420px !important;
@@ -2062,63 +2096,278 @@
   color: var(--md-sys-color-on-primary-container) !important;
 }
 
+/* The Boosts menu: an M3 Expressive card with the site under a bolt on a
+   cookie, each boost a segment with its color, a switch and an editor, and
+   a tonal pill for a new one. */
 #hilal-boosts-menu {
+  position: fixed;
   z-index: 100002;
-  flex-direction: column !important;
-  min-width: 240px;
-  padding: 5px;
-  gap: 0;
-  border-radius: var(--hilal-popup-radius) !important;
-  border: none !important;
-  background-color: var(--hilal-popup) !important;
-  color: var(--hilal-on-popup) !important;
-  box-shadow: var(--hilal-popup-shadow) !important;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 300px;
+  padding: 8px;
+  box-sizing: border-box;
+  border-radius: var(--hilal-popup-radius);
+  background-color: var(--hilal-popup);
+  color: var(--hilal-on-popup);
+  box-shadow: var(--hilal-popup-shadow);
+  font-family: var(--font-sans);
   transform-origin: top right;
   animation: hilal-menu-open 260ms var(--md-sys-motion-spring-spatial);
 }
 
-#hilal-boosts-menu > label {
-  padding: 6px 10px 4px !important;
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.2px !important;
-  color: var(--hilal-on-popup-variant) !important;
+#hilal-boosts-menu i {
+  font-family: "Material Symbols Outlined";
+  font-style: normal;
+  line-height: 1;
 }
 
-#hilal-boosts-menu button.row {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 10px !important;
-  width: 100% !important;
-  min-height: 32px !important;
-  padding: 4px 10px !important;
-  border-radius: 8px !important;
-  background: transparent !important;
-  color: var(--hilal-on-popup) !important;
-  font-size: 13.5px !important;
-  font-weight: 400 !important;
-  text-align: start !important;
-  white-space: nowrap !important;
-}
-
-#hilal-boosts-menu button.row:hover {
-  background-color: var(--hilal-popup-hover) !important;
-}
-
-#hilal-boosts-menu button[aria-pressed] i {
-  color: var(--md-sys-color-primary);
-}
-
-.hilal-boosts-menu-row {
+#hilal-boosts-menu .hbm-header {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 12px;
+  padding: 6px 8px 2px;
+}
+
+#hilal-boosts-menu .hbm-badge {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  color: var(--hilal-on-tonal);
+}
+
+#hilal-boosts-menu .hbm-badge::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--hilal-tonal);
+  mask-image: url("chrome://browser/content/hilal/shapes/cookie9.svg");
+  mask-size: 100% 100%;
+  animation: hbm-badge-turn 600ms var(--md-sys-motion-spring-spatial, cubic-bezier(0.38, 1.21, 0.22, 1));
+}
+
+#hilal-boosts-menu .hbm-badge > i {
+  font-size: 22px;
+  font-variation-settings: "FILL" 1;
+}
+
+@keyframes hbm-badge-turn {
+  from {
+    transform: rotate(-90deg) scale(0.6);
+  }
+}
+
+#hilal-boosts-menu .hbm-heading {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+#hilal-boosts-menu .hbm-title {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+#hilal-boosts-menu .hbm-site {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  color: var(--hilal-on-popup-variant);
+}
+
+#hilal-boosts-menu .hbm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#hilal-boosts-menu .hilal-boosts-menu-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-inline-end: 6px;
+  border-radius: 4px;
+  background: var(--hilal-segment);
+  transition: border-radius 350ms var(--md-sys-motion-spring-spatial, cubic-bezier(0.38, 1.21, 0.22, 1));
+}
+
+#hilal-boosts-menu .hilal-boosts-menu-row:first-child {
+  border-start-start-radius: 18px;
+  border-start-end-radius: 18px;
+}
+
+#hilal-boosts-menu .hilal-boosts-menu-row:last-child {
+  border-end-start-radius: 18px;
+  border-end-end-radius: 18px;
+}
+
+#hilal-boosts-menu .hilal-boosts-menu-row:active {
+  border-radius: 20px;
+}
+
+#hilal-boosts-menu .hbm-toggle {
+  appearance: none;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 8px 0 14px;
+  border: none;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--hilal-on-popup);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+}
+
+#hilal-boosts-menu .hbm-dot {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--hbm-dot, var(--hilal-on-popup-variant));
+  box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.12);
+}
+
+#hilal-boosts-menu .hbm-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 #hilal-boosts-menu .hilal-boosts-night-badge {
-  font-size: 18px;
-  color: var(--md-sys-color-on-surface-variant);
+  font-size: 17px;
+  color: var(--hilal-on-popup-variant);
+}
+
+/* M3 switch: the handle grows and moves across when the boost is on */
+#hilal-boosts-menu .hbm-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 26px;
+  box-sizing: border-box;
+  border: 2px solid var(--hilal-on-popup-variant);
+  border-radius: 13px;
+  transition:
+    background-color 200ms linear,
+    border-color 200ms linear;
+}
+
+#hilal-boosts-menu .hbm-switch::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--hilal-on-popup-variant);
+  transform: translateY(-50%);
+  transition:
+    inset-inline-start 300ms var(--md-sys-motion-spring-spatial, cubic-bezier(0.38, 1.21, 0.22, 1)),
+    width 300ms var(--md-sys-motion-spring-spatial, cubic-bezier(0.38, 1.21, 0.22, 1)),
+    height 300ms var(--md-sys-motion-spring-spatial, cubic-bezier(0.38, 1.21, 0.22, 1)),
+    background-color 200ms linear;
+}
+
+#hilal-boosts-menu .hilal-boosts-menu-row[active] .hbm-switch {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+#hilal-boosts-menu .hilal-boosts-menu-row[active] .hbm-switch::before {
+  inset-inline-start: 20px;
+  width: 18px;
+  height: 18px;
+  background: var(--on-primary);
+}
+
+#hilal-boosts-menu .hbm-edit {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: var(--hilal-pill);
+  background: transparent;
+  color: var(--hilal-on-popup-variant);
+  cursor: pointer;
+  transition:
+    background-color 120ms linear,
+    border-radius 350ms var(--md-sys-motion-spring-spatial, cubic-bezier(0.38, 1.21, 0.22, 1));
+}
+
+#hilal-boosts-menu .hbm-edit > i {
+  font-size: 19px;
+}
+
+#hilal-boosts-menu .hbm-edit:hover {
+  background: var(--hilal-popup-hover);
+  color: var(--hilal-on-popup);
+}
+
+#hilal-boosts-menu .hbm-edit:active {
+  border-radius: 10px;
+}
+
+#hilal-boosts-menu .hbm-create {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border: none;
+  border-radius: var(--hilal-pill);
+  background: var(--hilal-tonal);
+  color: var(--hilal-on-tonal);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-radius 350ms var(--md-sys-motion-spring-spatial, cubic-bezier(0.38, 1.21, 0.22, 1));
+}
+
+#hilal-boosts-menu .hbm-create > i {
+  font-size: 20px;
+}
+
+#hilal-boosts-menu .hbm-create:hover {
+  background: color-mix(in srgb, var(--hilal-on-tonal) 8%, var(--hilal-tonal));
+}
+
+#hilal-boosts-menu .hbm-create:active {
+  border-radius: 14px;
+}
+
+#hilal-boosts-menu :is(button):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hilal-boosts-menu,
+  #hilal-boosts-menu .hbm-badge::before {
+    animation: none;
+  }
 }
 
 #hilal-toast {
@@ -2155,8 +2404,8 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 0;
-  padding: 4px;
+  gap: 2px;
+  padding: 8px;
   border-radius: var(--hilal-popup-radius);
   background: var(--hilal-popup);
   color: var(--hilal-on-popup);
@@ -2180,12 +2429,19 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px;
-  background: transparent;
+  padding: 14px;
+  border-radius: 4px;
+  background: var(--hilal-segment);
 }
 
-#hilal-color-panel .hcp-card + .hcp-card {
-  border-top: 1px solid var(--hilal-popup-line);
+#hilal-color-panel .hcp-card:first-child {
+  border-start-start-radius: 18px;
+  border-start-end-radius: 18px;
+}
+
+#hilal-color-panel .hcp-card:last-child {
+  border-end-start-radius: 18px;
+  border-end-end-radius: 18px;
 }
 
 #hilal-color-panel .hcp-title {
@@ -2391,18 +2647,23 @@
   display: inline;
 }
 
-/* Hilal's main menu: plain rows in sections split by hairlines */
+/* Hilal's main menu: Material 3 Expressive segmented groups, bright rows
+   on the tinted container, rounder at each group's ends */
 #hilal-app-menu {
   position: fixed;
   z-index: 100003;
   /* As wide as the longest label, so translations are not cut off */
   width: max-content;
-  min-width: 260px;
+  min-width: 280px;
   max-width: min(420px, calc(100vw - 16px));
   max-height: calc(100vh - 32px);
   overflow-y: auto;
+  /* With classic scrollbars, a short window makes the menu scroll; the
+     gutter then widens the menu instead of cutting its labels. */
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
   box-sizing: border-box;
-  padding: 5px;
+  padding: 8px;
   border-radius: var(--hilal-popup-radius);
   background: var(--hilal-popup);
   color: var(--hilal-on-popup);
@@ -2421,13 +2682,7 @@
 #hilal-app-menu .ham-page {
   display: flex;
   flex-direction: column;
-  gap: 0;
-}
-
-#hilal-app-menu .ham-group + .ham-group {
-  margin-top: 4px;
-  padding-top: 4px;
-  border-top: 1px solid var(--hilal-popup-line);
+  gap: 8px;
 }
 
 #hilal-app-menu .ham-enter {
@@ -2449,34 +2704,44 @@
 #hilal-app-menu .ham-group {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: 2px;
 }
 
 #hilal-app-menu .ham-row {
   appearance: none;
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 32px;
+  gap: 12px;
+  min-height: 38px;
   margin: 0;
-  padding: 0 10px;
+  padding: 0 12px;
   border: none;
-  border-radius: 8px;
-  background: transparent;
+  border-radius: 4px;
+  background: var(--hilal-segment);
   color: var(--hilal-on-popup);
   font: inherit;
   font-size: 13.5px;
-  font-weight: 400;
+  font-weight: 500;
   text-align: start;
   cursor: pointer;
   transition:
     background-color 120ms linear,
-    border-radius 300ms var(--md-sys-motion-easing-emphasized);
+    border-radius 350ms var(--md-sys-motion-spring-spatial, cubic-bezier(0.38, 1.21, 0.22, 1));
+}
+
+#hilal-app-menu .ham-group > .ham-row:first-child {
+  border-start-start-radius: 18px;
+  border-start-end-radius: 18px;
+}
+
+#hilal-app-menu .ham-group > .ham-row:last-child {
+  border-end-start-radius: 18px;
+  border-end-end-radius: 18px;
 }
 
 #hilal-app-menu button.ham-row:hover:not([disabled]),
 #hilal-app-menu button.ham-row:focus-visible {
-  background: var(--hilal-popup-hover);
+  background: color-mix(in srgb, var(--hilal-on-popup) 6%, var(--hilal-segment));
   outline: none;
 }
 
@@ -2487,9 +2752,8 @@
 
 /* M3 Expressive: a pressed row rounds into a pill */
 #hilal-app-menu button.ham-row:active:not([disabled]) {
-  background: var(--hilal-popup-press);
-  border-radius: 16px;
-  transition-duration: 120ms, 150ms;
+  background: color-mix(in srgb, var(--hilal-on-popup) 10%, var(--hilal-segment));
+  border-radius: 19px;
 }
 
 #hilal-app-menu .ham-row[disabled] {
@@ -2539,7 +2803,7 @@
   height: 32px;
   padding: 0;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--hilal-pill);
   background: transparent;
   color: var(--hilal-on-popup);
   cursor: pointer;
@@ -2552,11 +2816,11 @@
 #hilal-app-menu .ham-zoom-value {
   appearance: none;
   min-width: 52px;
-  height: 26px;
-  padding: 0 8px;
+  height: 28px;
+  padding: 0 10px;
   border: none;
-  border-radius: 13px;
-  background: var(--hilal-popup-hover);
+  border-radius: 14px;
+  background: var(--hilal-tonal);
   color: var(--hilal-on-popup);
   font: inherit;
   font-size: 12.5px;
@@ -2677,14 +2941,14 @@
    chevron. The rail runs through the gaps between rows, so it is one line. */
 #hilal-sidebar .hilal-tab-pill.in-group {
   overflow: visible !important;
-  padding-inline-start: 26px !important;
+  padding-inline-start: 34px !important;
 }
 
 #hilal-sidebar .hilal-tab-pill.in-group::before {
   content: "";
   position: absolute;
   inset-block: -1px;
-  inset-inline-start: 13px;
+  inset-inline-start: 20px;
   width: 2px;
   background: var(--hilal-group-color);
   pointer-events: none;
@@ -2727,4 +2991,22 @@
 
 .hilal-tab-group-header.hilal-tab-leaving {
   display: none;
+}
+
+/* With classic scrollbars (a mouse plugged in, or "Show scroll bars:
+   Always"), the shell shows no bar beside the sidebar and a thin, quiet
+   one in its scrolling panels instead of the system's grey one. */
+#hilal-sidebar {
+  scrollbar-width: none;
+}
+
+:is(#hilal-search-dropdown, #hilal-color-panel, #hilal-app-menu, #hilal-customize-sheet, .hcz-panel, #hilal-ws-emoji-grid, #hilal-welcome-overlay .hw-main) {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, currentColor 28%, transparent) transparent;
+}
+
+/* Folder chips in the top bar take the pointer, like the tabs beside them;
+   the bar around them moves the window. */
+#hilal-horizontal-tab-list .hilal-tab-group-header {
+  -moz-window-dragging: no-drag;
 }

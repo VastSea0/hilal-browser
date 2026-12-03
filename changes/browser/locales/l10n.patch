@@ -299,7 +299,7 @@ diff --git a/browser/locales/en-US/browser/preferences/preferences.ftl b/browser
 index a890aeb558f8..dc488319d4d8 100644
 --- a/browser/locales/en-US/browser/preferences/preferences.ftl
 +++ b/browser/locales/en-US/browser/preferences/preferences.ftl
-@@ -2686,3 +2686,192 @@ security-privacy-issue-warning-ech =
+@@ -2686,3 +2686,254 @@ security-privacy-issue-warning-ech =
  security-privacy-issue-warning-proxy-autodetection =
    .label = Proxy auto-configuration is enabled
    .description = Proxy auto-configuration could let untrusted networks to monitor your activity.
@@ -307,19 +307,35 @@ index a890aeb558f8..dc488319d4d8 100644
 +## Hilal Browser Settings
 +
 +hilal-settings-header = Hilal Browser
++hilal-settings-nav-look = Look and feel
++hilal-settings-nav-tabs = Sidebar and tabs
++hilal-settings-nav-workspaces = Workspaces
++hilal-settings-nav-shortcuts = Keyboard shortcuts
++hilal-page-look =
++    .heading = Look and feel
++    .description = One color for each workspace or one for everything, and sites that take on your colors.
++hilal-page-tabs =
++    .heading = Sidebar and tabs
++    .description = Where your tabs and toolbar go, what a new tab opens, and what hides until you need it.
++hilal-page-workspaces =
++    .heading = Workspaces
++    .description = A space for each part of your life, with its own tabs and color. Swipe across the sidebar to switch.
++hilal-page-shortcuts =
++    .heading = Keyboard shortcuts
++    .description = The keys for Hilal's actions. Choose Edit, then press the new keys.
 +
 +## Workspaces
 +
 +hilal-workspaces-header = Workspaces
-+hilal-workspaces-enabled = Enable workspaces
++hilal-workspaces-enabled = Use workspaces
 +    .label = Enable workspaces
-+hilal-workspaces-pinned-public = Make pinned tabs visible in all workspaces
++hilal-workspaces-pinned-public = Pinned tabs in every workspace
 +    .label = Make pinned tabs visible in all workspaces
-+hilal-workspaces-groups-public = Make tab groups visible in all workspaces
++hilal-workspaces-groups-public = Folders in every workspace
 +    .label = Make tab groups visible in all workspaces
-+hilal-workspaces-enabled-desc = Keep personal, work, and social tabs in separate spaces
-+hilal-workspaces-pinned-public-desc = Show pinned tabs in every workspace
-+hilal-workspaces-groups-public-desc = Show tab groups in every workspace
++hilal-workspaces-enabled-desc = Keep personal, work and social tabs apart, each with its own color
++hilal-workspaces-pinned-public-desc = Pinned sites stay with you when you switch
++hilal-workspaces-groups-public-desc = Tab groups stay with you when you switch
 +hilal-compact-header = Compact mode
 +hilal-compact-sidebar = Hide the sidebar
 +hilal-compact-sidebar-desc = Move the pointer to the left edge of the window to show it. Toggle with { PLATFORM() ->
@@ -333,18 +349,18 @@ index a890aeb558f8..dc488319d4d8 100644
 +    }.
 +hilal-urlbar-show-workspace-name = Show workspace name in address bar
 +    .label = Show workspace name in address bar
-+hilal-workspaces-reset-description = Reset all workspace data (cannot be undone).
-+hilal-workspaces-reset-button = Reset Workspaces
++hilal-workspaces-reset-description = Deletes every workspace and its settings. This can't be undone.
++hilal-workspaces-reset-button = Reset workspaces
 +    .label = Reset Workspaces
-+hilal-workspaces-reset-confirm-title = Reset Workspaces
++hilal-workspaces-reset-confirm-title = Reset workspaces
 +hilal-workspaces-reset-confirm-message = This will delete all workspace data and cannot be undone. Continue?
 +
 +## Theme & Accent Color
 +
-+hilal-theme-color-header = Accent Color & Theme
-+hilal-accent-mode-title = Accent Color Mode
-+hilal-accent-mode-desc = Choose how theme accent colors are determined across workspaces and the browser
-+hilal-auto-colors-header = Automatic Colors
++hilal-theme-color-header = Colors
++hilal-accent-mode-title = Accent color
++hilal-accent-mode-desc = A color for each workspace, or one color everywhere
++hilal-auto-colors-header = Sites in your colors
 +hilal-auto-boost-title = Automatic boosts
 +hilal-auto-boost-desc = Recolor sites you have not boosted with the browser's accent color. "Compatible" leaves sites that already have a dark theme alone.
 +hilal-auto-boost-off = Off
@@ -354,17 +370,19 @@ index a890aeb558f8..dc488319d4d8 100644
 +hilal-auto-boost-darken-desc = Automatic boosts turn light pages dark while Hilal is dark.
 +hilal-follow-site-title = Use the site's color for the browser
 +hilal-follow-site-desc = Take the accent color of the page you are on, from its theme color or a guess from its design.
-+hilal-accent-mode-workspace = Workspaces
++hilal-accent-mode-workspace = Per workspace
 +    .label = Workspaces
-+hilal-accent-mode-global = Global Accent
++hilal-accent-mode-global = One color
 +    .label = Global Accent
 +hilal-accent-mode-boosts = Dynamic Boosts
 +    .label = Dynamic Boosts
-+hilal-workspace-colors-subdesc = Set a distinct accent color for each workspace. When you switch workspaces, the browser theme updates dynamically.
++hilal-workspace-colors-subdesc = The browser takes on a workspace's color when you switch to it.
 +hilal-workspace-active-badge = Active
 +    .label = Active
-+hilal-global-color-title = Master Accent Color
-+hilal-global-color-desc = Override all workspaces and chrome elements with a single unified accent color
++hilal-global-color-title = Color
++hilal-global-color-desc = Used for every workspace and the whole browser
++hilal-global-custom-color =
++    .title = Custom color
 +hilal-boosts-mode-title = Hilal Boosts Active Color
 +hilal-boosts-mode-desc = Automatically extracts the dominant accent color from the visited website and applies it dynamically throughout the entire browser
 +hilal-boosts-live-status = Live Web Tinting Active
@@ -405,8 +423,8 @@ index a890aeb558f8..dc488319d4d8 100644
 +
 +## Privacy Level
 +
-+hilal-privacy-header = Privacy Level
-+hilal-privacy-description = Hilal privacy levels are explicit hardening profiles. They do not hide your public IP address, do not replace Tor Browser, and may break sites that depend on fingerprinting surfaces, WebGL, WebRTC, persistent cookies, saved passwords, or JavaScript.
++hilal-privacy-header = Hilal protection level
++hilal-privacy-description = Each level hardens Firefox's own settings a step further. Stricter levels can break some sites, and none of them hide your IP address the way Tor Browser does.
 +hilal-privacy-level-title = Protection level
 +hilal-privacy-level-standard = Balanced
 +hilal-privacy-level-strict = Strict
@@ -421,9 +439,9 @@ index a890aeb558f8..dc488319d4d8 100644
 +## Bangs
 +
 +hilal-bangs-header = Bangs
-+hilal-bangs-add-button = Add Bang
++hilal-bangs-add-button = Add bang
 +    .label = Add Bang
-+hilal-bangs-remove-button = Remove Selected
++hilal-bangs-remove-button = Remove
 +    .label = Remove Selected
 +hilal-bangs-save-button = Save
 +    .label = Save
@@ -442,16 +460,60 @@ index a890aeb558f8..dc488319d4d8 100644
 +
 +## Language Selection
 +
-+hilal-language-header = Language Selection
-+hilal-language-description = Select the interface language for the browser. The browser must be restarted for changes to take effect.
-+hilal-language-apply-button = Apply and Restart
++hilal-language-header = Hilal's language
++hilal-language-description = The language of menus, settings and messages. Hilal restarts to switch.
++hilal-language-apply-button = Apply and restart
 +    .label = Apply and Restart
 +
 +## Keyboard Shortcuts
 +
-+hilal-shortcuts-header = Keyboard Shortcuts
-+hilal-shortcuts-description = Customize keyboard shortcuts for Hilal actions and native browser functions.
-+hilal-shortcuts-reset = Restore Defaults
++hilal-shortcuts-header = Keyboard shortcuts
++hilal-shortcuts-description = Shortcuts for Hilal's actions and some of Firefox's.
++hilal-shortcuts-reset = Restore defaults
++hilal-shortcuts-cat-workspaces = Workspaces
++hilal-shortcuts-cat-sidebar = Sidebar
++hilal-shortcuts-cat-tabs = Tabs and windows
++hilal-shortcuts-cat-navigation = Navigation
++hilal-shortcut-new-workspace = New workspace
++hilal-shortcut-new-workspace-desc = Make a workspace, with its own color and tabs
++hilal-shortcut-toggle-workspaces = Workspaces on or off
++hilal-shortcut-toggle-workspaces-desc = Turn workspaces off to see every tab, or back on
++hilal-shortcut-next-workspace = Next workspace
++hilal-shortcut-next-workspace-desc = Switch to the workspace after this one
++hilal-shortcut-prev-workspace = Previous workspace
++hilal-shortcut-prev-workspace-desc = Switch to the workspace before this one
++hilal-shortcut-compact-sidebar = Hide the sidebar
++hilal-shortcut-compact-sidebar-desc = It slides back in when the pointer reaches the window's edge
++hilal-shortcut-compact-topbar = Hide the top bar
++hilal-shortcut-compact-topbar-desc = It slides back in when the pointer reaches the window's top
++hilal-shortcut-sidebar-panel = Sidebar panel
++hilal-shortcut-sidebar-panel-desc = Show or hide the panel next to the sidebar
++hilal-shortcut-bookmarks = Bookmarks
++hilal-shortcut-bookmarks-desc = Show or hide your bookmarks next to the sidebar
++hilal-shortcut-history = History
++hilal-shortcut-history-desc = Show or hide your history next to the sidebar
++hilal-shortcut-new-tab = New tab
++hilal-shortcut-new-tab-desc = Open a new tab
++hilal-shortcut-close-tab = Close tab
++hilal-shortcut-close-tab-desc = Close the tab you are on
++hilal-shortcut-reopen-tab = Reopen closed tab
++hilal-shortcut-reopen-tab-desc = Bring back the tab you closed last
++hilal-shortcut-new-window = New window
++hilal-shortcut-new-window-desc = Open a new window
++hilal-shortcut-close-window = Close window
++hilal-shortcut-close-window-desc = Close this window and its tabs
++hilal-shortcut-address-bar = Address bar
++hilal-shortcut-address-bar-desc = Jump to the address bar to search or enter an address
++hilal-shortcut-edit = Edit
++hilal-shortcut-recording = Press the keys…
++hilal-shortcut-off = Off
++hilal-shortcut-clear =
++    .title = Turn this shortcut off
++hilal-shortcut-conflict = Already used by “{ $action }”
++hilal-shortcut-overwrite = Use it here
++hilal-shortcut-cancel = Cancel
++hilal-shortcuts-reset-confirm-title = Restore defaults
++hilal-shortcuts-reset-confirm-message = Set every keyboard shortcut back to its default?
 +    .label = Restore Defaults
 +
 +## Hilal About
@@ -466,7 +528,7 @@ index a890aeb558f8..dc488319d4d8 100644
 +
 +## Hilal sidebar and tabs
 +
-+hilal-sidebar-header = Sidebar and tabs
++hilal-sidebar-header = Layout
 +hilal-tab-layout-title = Tab layout
 +hilal-tab-layout-desc = Where your tabs are shown
 +hilal-tab-layout-vertical = Sidebar

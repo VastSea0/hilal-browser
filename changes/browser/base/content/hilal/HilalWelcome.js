@@ -152,6 +152,12 @@
 
     _render({ focus = false } = {}) {
       const main = h("div", { class: "hw-main" }, this._stepContent());
+      // Moving between steps slides the new one in from that side; picking
+      // an option re-renders without replaying it.
+      if (this._enterDirection) {
+        main.setAttribute("data-enter", this._enterDirection > 0 ? "forward" : "back");
+        this._enterDirection = 0;
+      }
       this._overlay.replaceChildren(...[this._header(), main, this._footer()].filter(Boolean));
       this._attachTrafficLights();
       if (focus) {
@@ -164,7 +170,9 @@
         "div",
         { class: "hw-progress", "aria-hidden": "true" },
         Array.from({ length: this._steps.length }, (_, i) =>
-          h("span", { class: i <= this._step ? "hw-progress-bar is-done" : "hw-progress-bar" })
+          h("span", {
+            class: i < this._step ? "hw-progress-bar is-done" : i == this._step ? "hw-progress-bar is-done is-current" : "hw-progress-bar",
+          })
         )
       );
       return h(
@@ -566,7 +574,9 @@
       if (this._steps[step] === "privacy") {
         await this._enginesReady;
       }
-      this._step = Math.min(step, this._steps.length - 1);
+      const next = Math.min(step, this._steps.length - 1);
+      this._enterDirection = next >= this._step ? 1 : -1;
+      this._step = next;
       this._render({ focus: true });
     }
 
@@ -720,7 +730,14 @@
         console.error("HilalWelcome: could not save the seen pref", e);
       }
       this._restoreTrafficLights();
-      this._overlay?.remove();
+      // The welcome fades and opens up onto the browser.
+      const overlay = this._overlay;
+      if (overlay && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        overlay.setAttribute("leaving", "true");
+        setTimeout(() => overlay.remove(), 360);
+      } else {
+        overlay?.remove();
+      }
       this._overlay = null;
       this._style?.remove();
       this._style = null;

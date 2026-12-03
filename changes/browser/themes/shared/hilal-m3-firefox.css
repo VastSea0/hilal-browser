@@ -119,39 +119,54 @@
   }
 
   /* ------------------------------------------------------------------
-   * Panels: plain rows in sections split by hairlines, like the shell's
-   * own menus.
+   * Panels: Material 3 Expressive segmented groups, like the shell's own
+   * menus. Each run of rows between separators is a group of bright
+   * segments on the tinted container: the group's outer corners are
+   * large, the inner ones small, with a 2px gap.
    * ---------------------------------------------------------------- */
   panel[type="arrow"] {
-    --panel-padding: 5px;
+    --panel-padding: 8px;
     --panel-border-radius: var(--hilal-popup-radius);
   }
 
   .panel-subview-body {
     display: flex;
     flex-direction: column;
-    gap: 0;
+    gap: 2px;
     padding: 0 !important;
   }
 
   .panel-subview-body > :is(.subviewbutton, toolbaritem, .toolbaritem-combined-buttons):where(:not(#appMenu-menu-message)) {
     margin: 0 !important;
-    min-height: 32px;
-    padding-inline: 10px !important;
-    border-radius: 8px !important;
-    background-color: transparent !important;
+    min-height: 38px;
+    padding-inline: 12px !important;
+    border-radius: 4px !important;
+    background-color: var(--hilal-segment) !important;
     color: var(--hilal-on-popup) !important;
     font-size: 13.5px;
-    font-weight: 400;
+    font-weight: 500;
+  }
+
+  /* Hidden rows (Firefox keeps many) are skipped when finding a group's
+     first and last visible row. */
+  .panel-subview-body > :is(.subviewbutton, toolbaritem, .toolbaritem-combined-buttons):is(:first-child, toolbarseparator + *, toolbarseparator + [hidden] + *, toolbarseparator + [hidden] + [hidden] + *, toolbarseparator + [hidden] + [hidden] + [hidden] + *, #appMenu-fxa-status2) {
+    border-start-start-radius: 18px !important;
+    border-start-end-radius: 18px !important;
+  }
+
+  .panel-subview-body > :is(.subviewbutton, toolbaritem, .toolbaritem-combined-buttons):is(:last-child, :has(+ toolbarseparator), :has(+ [hidden] + toolbarseparator), :has(+ [hidden] + [hidden] + toolbarseparator), :has(+ [hidden] + [hidden] + [hidden] + toolbarseparator), #appMenu-fxa-status2) {
+    border-end-start-radius: 18px !important;
+    border-end-end-radius: 18px !important;
   }
 
   .panel-subview-body > .subviewbutton:not([disabled]):hover,
   .panel-subview-body > .subviewbutton[open] {
-    background-color: var(--hilal-popup-hover) !important;
+    background-color: color-mix(in srgb, var(--hilal-on-popup) 6%, var(--hilal-segment)) !important;
   }
 
   .panel-subview-body > .subviewbutton:not([disabled]):hover:active {
-    background-color: var(--hilal-popup-press) !important;
+    background-color: color-mix(in srgb, var(--hilal-on-popup) 10%, var(--hilal-segment)) !important;
+    border-radius: 19px !important;
   }
 
   .subviewbutton > .toolbarbutton-icon {
@@ -167,16 +182,17 @@
     fill: var(--hilal-on-popup-variant) !important;
   }
 
-  /* Separators are hairlines between sections */
+  /* Separators become the gap between groups */
   .panel-subview-body > toolbarseparator {
     appearance: none !important;
     min-height: 0 !important;
-    height: 1px !important;
-    margin: 4px 0 !important;
+    height: 6px !important;
+    margin: 0 !important;
     padding: 0 !important;
     border: none !important;
     border-image: none !important;
-    background: var(--hilal-popup-line) !important;
+    background: none !important;
+    visibility: hidden;
   }
 
   /* Firefox's message slot at the top of the app menu stays out of the
@@ -419,13 +435,23 @@
   }
 
   #downloadsListBox > richlistitem {
-    margin: 0 !important;
-    border-radius: 10px !important;
-    background-color: transparent !important;
+    margin: 0 0 2px !important;
+    border-radius: 4px !important;
+    background-color: var(--hilal-segment) !important;
+  }
+
+  #downloadsListBox > richlistitem:first-child {
+    border-start-start-radius: 18px !important;
+    border-start-end-radius: 18px !important;
+  }
+
+  #downloadsListBox > richlistitem:last-child {
+    border-end-start-radius: 18px !important;
+    border-end-end-radius: 18px !important;
   }
 
   #downloadsListBox > richlistitem:hover {
-    background-color: var(--hilal-popup-hover) !important;
+    background-color: color-mix(in srgb, var(--hilal-on-popup) 6%, var(--hilal-segment)) !important;
   }
 
   #downloadsListBox .downloadProgress::-moz-progress-bar {
@@ -447,13 +473,13 @@
 
   #downloadsHistory {
     appearance: none !important;
-    min-height: 36px !important;
-    margin: 4px 0 0 !important;
+    min-height: 40px !important;
+    margin: 6px 0 0 !important;
     padding-inline: 16px !important;
     border: none !important;
-    border-radius: 10px !important;
-    background-color: var(--hilal-popup-hover) !important;
-    color: var(--hilal-on-popup) !important;
+    border-radius: 9999px !important;
+    background-color: var(--hilal-tonal) !important;
+    color: var(--hilal-on-tonal) !important;
     font-weight: 500 !important;
   }
 

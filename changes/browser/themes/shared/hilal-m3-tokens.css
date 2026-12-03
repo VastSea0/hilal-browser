@@ -189,14 +189,22 @@
     0 2px 8px -2px oklch(0.25 0.03 var(--hilal-hue) / 0.1);
   --hilal-field: oklch(1 0 0 / 0.5);
 
-  /* Menus and panels the shell opens over the page */
-  --hilal-popup: oklch(0.995 calc(0.004 * var(--hilal-tint)) var(--hilal-hue));
+  /* Material 3 Expressive: the selected tab is a tonal pill in the
+     workspace's color, and shapes morph when pressed. */
+  --hilal-tonal: oklch(0.86 calc(0.075 * var(--hilal-tint)) var(--hilal-hue));
+  --hilal-on-tonal: oklch(0.2 calc(0.05 * var(--hilal-tint)) var(--hilal-hue));
+  --hilal-pill: 9999px;
+
+  /* Menus and panels the shell opens over the page: an M3 container with
+     its rows as segments, brighter than the container, in groups. */
+  --hilal-popup: oklch(0.955 calc(0.014 * var(--hilal-tint)) var(--hilal-hue));
+  --hilal-segment: oklch(0.995 calc(0.004 * var(--hilal-tint)) var(--hilal-hue));
   --hilal-on-popup: oklch(0.22 calc(0.02 * var(--hilal-tint)) var(--hilal-hue));
   --hilal-on-popup-variant: oklch(0.45 calc(0.025 * var(--hilal-tint)) var(--hilal-hue));
   --hilal-popup-hover: oklch(0.3 calc(0.04 * var(--hilal-tint)) var(--hilal-hue) / 0.07);
   --hilal-popup-press: oklch(0.3 calc(0.04 * var(--hilal-tint)) var(--hilal-hue) / 0.12);
   --hilal-popup-line: oklch(0.3 calc(0.04 * var(--hilal-tint)) var(--hilal-hue) / 0.1);
-  --hilal-popup-radius: 14px;
+  --hilal-popup-radius: 24px;
   --hilal-popup-shadow:
     0 0 0 0.5px oklch(0.25 0.03 var(--hilal-hue) / 0.12),
     0 4px 10px -4px oklch(0.25 0.03 var(--hilal-hue) / 0.14),
@@ -204,7 +212,7 @@
 
   /* The page */
   --hilal-gap: 8px;
-  --hilal-page-radius: 10px;
+  --hilal-page-radius: 14px;
   --hilal-page-shadow:
     0 0 0 1px oklch(0.25 0.04 var(--hilal-hue) / 0.07),
     0 1px 3px oklch(0.25 0.04 var(--hilal-hue) / 0.08),
@@ -234,7 +242,11 @@
     0 2px 4px oklch(0 0 0 / 0.25),
     0 10px 30px -8px oklch(0 0 0 / 0.5);
 
-  --hilal-popup: oklch(0.26 calc(0.022 * var(--hilal-tint)) var(--hilal-hue));
+  --hilal-tonal: oklch(0.36 calc(0.06 * var(--hilal-tint)) var(--hilal-hue));
+  --hilal-on-tonal: oklch(0.94 calc(0.025 * var(--hilal-tint)) var(--hilal-hue));
+
+  --hilal-popup: oklch(0.235 calc(0.02 * var(--hilal-tint)) var(--hilal-hue));
+  --hilal-segment: oklch(0.29 calc(0.022 * var(--hilal-tint)) var(--hilal-hue));
   --hilal-on-popup: oklch(0.95 calc(0.01 * var(--hilal-tint)) var(--hilal-hue));
   --hilal-on-popup-variant: oklch(0.78 calc(0.02 * var(--hilal-tint)) var(--hilal-hue));
   --hilal-popup-hover: oklch(1 0 0 / 0.07);

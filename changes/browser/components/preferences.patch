@@ -11,7 +11,7 @@ index de83282c2c8a..5e67f723b792 100644
     content/browser/preferences/home.js
     content/browser/preferences/search.js
 diff --git a/browser/components/preferences/main.js b/browser/components/preferences/main.js
-index b3ffca79af8f..36c90b266d7e 100644
+index b3ffca79af8f..783136b6d604 100644
 --- a/browser/components/preferences/main.js
 +++ b/browser/components/preferences/main.js
 @@ -13,7 +13,7 @@
@@ -68,7 +68,7 @@ index b3ffca79af8f..36c90b266d7e 100644
    };
  
    const items = includeIsDefaultPane
-@@ -1824,6 +1840,1521 @@ gMainPane.initialized = new Promise(res => {
+@@ -1824,6 +1840,1543 @@ gMainPane.initialized = new Promise(res => {
    gMainPane.setInitialized = res;
  });
  
@@ -529,21 +529,18 @@ index b3ffca79af8f..36c90b266d7e 100644
 +    setEventListener("hilalAboutVersionBtn", "click", () => {
 +      window.browsingContext.topChromeWindow.openAboutDialog();
 +    });
-+    setEventListener("hilalWorkspacesReset", "click", function () {
-+      if (
-+        Services.prompt.confirm(
-+          window,
-+          "Reset Workspaces",
-+          "This will delete all workspace data and cannot be undone. Continue?"
-+        )
-+      ) {
++    setEventListener("hilalWorkspacesReset", "click", async function () {
++      const [title, message] = await document.l10n.formatValues([
++        "hilal-workspaces-reset-confirm-title",
++        "hilal-workspaces-reset-confirm-message",
++      ]);
++      if (Services.prompt.confirm(window, title, message)) {
 +        resetHilalWorkspaceContainers();
 +        Services.prefs.setStringPref("hilal.workspaces.data", "[]");
 +        Services.prefs.setStringPref("hilal.workspaces.active", "default");
 +        Services.prefs.setBoolPref("hilal.workspaces.enabled", true);
 +        Services.prefs.setBoolPref("hilal.workspaces.pinned.public", true);
 +        Services.prefs.setBoolPref("hilal.workspaces.groups.public", false);
-+        Services.prefs.setStringPref("hilal.privacy.level", "standard");
 +        if (hilalWsCheckbox) {
 +          hilalWsCheckbox.checked = true;
 +        }
@@ -911,24 +908,25 @@ index b3ffca79af8f..36c90b266d7e 100644
 +
 +      const addRow = (trigger, search, home, isCustom) => {
 +        const item = document.createXULElement("richlistitem");
-+        item.setAttribute("style", "padding: 6px; border-bottom: 1px solid var(--in-content-border-color); align-items: center; display: flex; flex-direction: row;");
++        item.className = "hilal-bang-row";
 +        item.setAttribute("trigger", trigger);
 +        item.setAttribute("isCustom", isCustom ? "true" : "false");
 +
 +        const triggerLabel = document.createXULElement("label");
++        triggerLabel.className = "hilal-bang-trigger";
 +        triggerLabel.setAttribute("value", "!" + trigger);
-+        triggerLabel.setAttribute("style", "font-weight: bold; width: 80px; min-width: 80px; margin-right: 10px;");
 +        item.appendChild(triggerLabel);
 +
 +        const typeLabel = document.createXULElement("label");
++        typeLabel.className = "hilal-bang-type";
 +        document.l10n.setAttributes(
 +          typeLabel,
 +          isCustom ? "hilal-bangs-custom-label" : "hilal-bangs-default-label"
 +        );
-+        typeLabel.setAttribute("style", "color: gray; width: 80px; min-width: 80px; margin-right: 10px;");
 +        item.appendChild(typeLabel);
 +
 +        const urlLabel = document.createXULElement("label");
++        urlLabel.className = "hilal-bang-url";
 +        urlLabel.setAttribute("value", search);
 +        urlLabel.setAttribute("flex", "1");
 +        urlLabel.setAttribute("crop", "end");
@@ -1058,13 +1056,12 @@ index b3ffca79af8f..36c90b266d7e 100644
 +        const trigger = selected.getAttribute("trigger");
 +        const isCustom = selected.getAttribute("isCustom") === "true";
 +
++        // A bang is quick to add again, so it goes without a question.
 +        if (isCustom && trigger) {
-+          if (Services.prompt.confirm(window, "Remove Bang", "Are you sure you want to remove the custom bang '!" + trigger + "'?")) {
-+            const customs = HilalBangs.getCustomBangs() || [];
-+            const filtered = customs.filter(c => c.trigger !== trigger);
-+            HilalBangs.setCustomBangs(filtered);
-+            refreshBangsList();
-+          }
++          const customs = HilalBangs.getCustomBangs() || [];
++          const filtered = customs.filter(c => c.trigger !== trigger);
++          HilalBangs.setCustomBangs(filtered);
++          refreshBangsList();
 +        }
 +      });
 +    }
@@ -1192,6 +1189,47 @@ index b3ffca79af8f..36c90b266d7e 100644
 +    } catch (e) {
 +      console.error("Hilal shortcuts settings init error:", e);
 +    }
++
++    this.placeHostedGroups();
++    document.addEventListener("paneshown", () => this.placeHostedGroups());
++  },
++
++  // Hilal's groups that belong on Firefox's own pages: the protection
++  // level at the top of Privacy, bangs at the end of Search. Firefox draws
++  // those pages itself, so the groups are moved in once a page exists, and
++  // again if it is drawn anew.
++  HOSTED_GROUPS: {
++    hilalPrivacyGroup: { pane: "panePrivacy", at: "top" },
++    hilalBangsGroup: { pane: "paneSearch", at: "end" },
++  },
++
++  async placeHostedGroups() {
++    this._hostedGroups ??= new Map(
++      Object.keys(this.HOSTED_GROUPS).map(id => [id, document.getElementById(id)])
++    );
++    for (let [id, { pane: paneName, at }] of Object.entries(this.HOSTED_GROUPS)) {
++      let group = this._hostedGroups.get(id);
++      let pane = document.querySelector(
++        `setting-pane[data-category="${paneName}"]`
++      );
++      // A page Firefox has not drawn yet has no header to go under, and its
++      // updateComplete throws until it has one.
++      if (!group || !pane?.initialized || pane.contains(group)) {
++        continue;
++      }
++      await pane.updateComplete;
++      let section = pane.querySelector(":scope > section");
++      let header = section?.querySelector(":scope > moz-page-header");
++      if (!header || pane.contains(group)) {
++        continue;
++      }
++      if (at == "top") {
++        header.after(group);
++      } else {
++        section.append(group);
++      }
++      group.hidden = false;
++    }
 +  },
 +};
 +
@@ -1205,8 +1243,12 @@ index b3ffca79af8f..36c90b266d7e 100644
 +    this.refresh();
 +
 +    if (this._defaultsBtn) {
-+      const onRestore = () => {
-+        if (Services.prompt.confirm(window, "Restore Defaults", "Are you sure you want to restore all keyboard shortcuts to their default settings?")) {
++      const onRestore = async () => {
++        const [title, message] = await document.l10n.formatValues([
++          "hilal-shortcuts-reset-confirm-title",
++          "hilal-shortcuts-reset-confirm-message",
++        ]);
++        if (Services.prompt.confirm(window, title, message)) {
 +          Services.prefs.clearUserPref("hilal.keyboard.shortcuts.data");
 +          this.refresh();
 +        }
@@ -1250,54 +1292,48 @@ index b3ffca79af8f..36c90b266d7e 100644
 +    return defaults[id] || { key: "", modifiers: "" };
 +  },
 +
++  // Each shortcut: its key id, and the Fluent ids of its name and
++  // description (hilal-shortcut-<l10n> and hilal-shortcut-<l10n>-desc).
++  CATEGORIES: [
++    {
++      l10n: "workspaces",
++      items: [
++        { id: "key_hilalNewWorkspace", l10n: "new-workspace" },
++        { id: "key_hilalToggleWorkspaces", l10n: "toggle-workspaces" },
++        { id: "key_hilalNextWorkspace", l10n: "next-workspace" },
++        { id: "key_hilalPrevWorkspace", l10n: "prev-workspace" },
++      ],
++    },
++    {
++      l10n: "sidebar",
++      items: [
++        { id: "key_hilalToggleCompactMode", l10n: "compact-sidebar" },
++        { id: "key_toggleCompactHideToolbar", l10n: "compact-topbar" },
++        { id: "key_toggleSidebar", l10n: "sidebar-panel" },
++        { id: "key_viewBookmarksSidebar", l10n: "bookmarks" },
++        { id: "key_gotoHistory", l10n: "history" },
++      ],
++    },
++    {
++      l10n: "tabs",
++      items: [
++        { id: "key_newNavigatorTab", l10n: "new-tab" },
++        { id: "key_close", l10n: "close-tab" },
++        { id: "key_undoCloseTab", l10n: "reopen-tab" },
++        { id: "key_newNavigator", l10n: "new-window" },
++        { id: "key_closeWindow", l10n: "close-window" },
++      ],
++    },
++    {
++      l10n: "navigation",
++      items: [{ id: "key_focusUrlbar", l10n: "address-bar" }],
++    },
++  ],
++
 +  refresh() {
 +    this._container.textContent = "";
-+
-+    const categories = [
-+      {
-+        id: "workspaces",
-+        title: "Workspaces",
-+        items: [
-+          { id: "key_hilalNewWorkspace", name: "New Workspace", desc: "Create a new workspace to organize your tabs" },
-+          { id: "key_hilalToggleWorkspaces", name: "Toggle Workspaces Panel", desc: "Show or hide the workspace list sidebar" },
-+          { id: "key_hilalNextWorkspace", name: "Next Workspace", desc: "Switch to the next active workspace" },
-+          { id: "key_hilalPrevWorkspace", name: "Previous Workspace", desc: "Switch to the previous active workspace" }
-+        ]
-+      },
-+      {
-+        id: "sidebar",
-+        title: "Sidebar & Compact Mode",
-+        items: [
-+          { id: "key_toggleSidebar", name: "Toggle Primary Sidebar", desc: "Show or hide the primary vertical sidebar" },
-+          { id: "key_hilalToggleCompactMode", name: "Toggle Compact Mode", desc: "Enable or disable compact mode spacing" },
-+          { id: "key_toggleCompactHideToolbar", name: "Toggle Top Toolbar", desc: "Show or hide the top toolbar in compact mode" },
-+          { id: "key_viewBookmarksSidebar", name: "Bookmarks Sidebar", desc: "Toggle bookmarks sidebar panel" },
-+          { id: "key_gotoHistory", name: "History Sidebar", desc: "Toggle history sidebar panel" }
-+        ]
-+      },
-+      {
-+        id: "tabs",
-+        title: "Tabs & Windows",
-+        items: [
-+          { id: "key_newNavigatorTab", name: "New Tab", desc: "Open a new tab in the active window" },
-+          { id: "key_close", name: "Close Active Tab", desc: "Close the currently selected tab" },
-+          { id: "key_undoCloseTab", name: "Reopen Closed Tab", desc: "Restore the last tab you closed" },
-+          { id: "key_newNavigator", name: "New Window", desc: "Open a new browser window" },
-+          { id: "key_closeWindow", name: "Close Window", desc: "Close the current browser window" }
-+        ]
-+      },
-+      {
-+        id: "navigation",
-+        title: "Navigation",
-+        items: [
-+          { id: "key_focusUrlbar", name: "Focus Address Bar", desc: "Highlight address bar for search or web address entry" }
-+        ]
-+      }
-+    ];
-+
-+    for (let cat of categories) {
-+      let card = this._createCategoryCard(cat);
-+      this._container.appendChild(card);
++    for (let cat of this.CATEGORIES) {
++      this._container.appendChild(this._createCategoryCard(cat));
 +    }
 +  },
 +
@@ -1307,7 +1343,7 @@ index b3ffca79af8f..36c90b266d7e 100644
 +
 +    let title = document.createElement("div");
 +    title.setAttribute("class", "shortcuts-category-title");
-+    title.textContent = cat.title;
++    document.l10n.setAttributes(title, `hilal-shortcuts-cat-${cat.l10n}`);
 +    card.appendChild(title);
 +
 +    for (let item of cat.items) {
@@ -1323,11 +1359,11 @@ index b3ffca79af8f..36c90b266d7e 100644
 +
 +      let label = document.createElement("span");
 +      label.setAttribute("class", "shortcut-label");
-+      label.textContent = item.name;
++      document.l10n.setAttributes(label, `hilal-shortcut-${item.l10n}`);
 +
 +      let desc = document.createElement("span");
 +      desc.setAttribute("class", "shortcut-desc");
-+      desc.textContent = item.desc;
++      document.l10n.setAttributes(desc, `hilal-shortcut-${item.l10n}-desc`);
 +
 +      info.appendChild(label);
 +      info.appendChild(desc);
@@ -1345,7 +1381,7 @@ index b3ffca79af8f..36c90b266d7e 100644
 +
 +      let btnEdit = document.createElement("button");
 +      btnEdit.setAttribute("class", "shortcut-action-btn");
-+      btnEdit.textContent = "Edit";
++      document.l10n.setAttributes(btnEdit, "hilal-shortcut-edit");
 +      btnEdit.addEventListener("click", () => {
 +        this._startCapture(item.id, btnEdit, kbdContainer, rowContainer);
 +      });
@@ -1354,7 +1390,7 @@ index b3ffca79af8f..36c90b266d7e 100644
 +      let btnClear = document.createElement("button");
 +      btnClear.setAttribute("class", "shortcut-clear-btn");
 +      btnClear.textContent = "×";
-+      btnClear.setAttribute("title", "Clear shortcut");
++      document.l10n.setAttributes(btnClear, "hilal-shortcut-clear");
 +      btnClear.addEventListener("click", () => {
 +        this._save(item.id, "", "");
 +      });
@@ -1372,23 +1408,25 @@ index b3ffca79af8f..36c90b266d7e 100644
 +    container.textContent = "";
 +    if (!key && !modifiers) {
 +      let span = document.createElement("span");
-+      span.style.opacity = "0.5";
-+      span.textContent = "Disabled";
++      span.setAttribute("class", "shortcut-off");
++      document.l10n.setAttributes(span, "hilal-shortcut-off");
 +      container.appendChild(span);
 +      return;
 +    }
 +
++    const mac = AppConstants.platform === "macosx";
++    let mods = (modifiers || "").split(",");
 +    let parts = [];
-+    if (modifiers) {
-+      if (modifiers.includes("accel") || modifiers.includes("control")) {
-+        parts.push(AppConstants.platform === "macosx" ? "Cmd" : "Ctrl");
-+      }
-+      if (modifiers.includes("alt")) {
-+        parts.push(AppConstants.platform === "macosx" ? "Option" : "Alt");
-+      }
-+      if (modifiers.includes("shift")) {
-+        parts.push("Shift");
-+      }
++    if (mac) {
++      // macOS order: Control, Option, Shift, Command.
++      if (mods.includes("control")) parts.push("\u2303");
++      if (mods.includes("alt")) parts.push("\u2325");
++      if (mods.includes("shift")) parts.push("\u21E7");
++      if (mods.includes("accel")) parts.push("\u2318");
++    } else {
++      if (mods.includes("accel") || mods.includes("control")) parts.push("Ctrl");
++      if (mods.includes("alt")) parts.push("Alt");
++      if (mods.includes("shift")) parts.push("Shift");
 +    }
 +    if (key) {
 +      parts.push(key);
@@ -1404,7 +1442,7 @@ index b3ffca79af8f..36c90b266d7e 100644
 +
 +  _startCapture(id, btn, kbdContainer, rowContainer) {
 +    btn.setAttribute("class", "shortcut-action-btn recording-active");
-+    btn.textContent = "Recording...";
++    document.l10n.setAttributes(btn, "hilal-shortcut-recording");
 +    btn.focus();
 +
 +    // Clear conflict banners if any
@@ -1473,7 +1511,7 @@ index b3ffca79af8f..36c90b266d7e 100644
 +      btn.removeEventListener("keyup", keyupHandler, true);
 +      btn.removeEventListener("blur", blurHandler, true);
 +      btn.setAttribute("class", "shortcut-action-btn");
-+      btn.textContent = "Edit";
++      document.l10n.setAttributes(btn, "hilal-shortcut-edit");
 +    };
 +
 +    btn.addEventListener("keydown", handler, true);
@@ -1493,27 +1531,7 @@ index b3ffca79af8f..36c90b266d7e 100644
 +  _detectConflict(id, key, modifiers) {
 +    if (!key && !modifiers) return null;
 +
-+    const categories = [
-+      {
-+        items: [
-+          { id: "key_hilalNewWorkspace", name: "New Workspace" },
-+          { id: "key_hilalToggleWorkspaces", name: "Toggle Workspaces Panel" },
-+          { id: "key_hilalNextWorkspace", name: "Next Workspace" },
-+          { id: "key_hilalPrevWorkspace", name: "Previous Workspace" },
-+          { id: "key_toggleSidebar", name: "Toggle Primary Sidebar" },
-+          { id: "key_hilalToggleCompactMode", name: "Toggle Compact Mode" },
-+          { id: "key_toggleCompactHideToolbar", name: "Toggle Top Toolbar" },
-+          { id: "key_viewBookmarksSidebar", name: "Bookmarks Sidebar" },
-+          { id: "key_gotoHistory", name: "History Sidebar" },
-+          { id: "key_newNavigatorTab", name: "New Tab" },
-+          { id: "key_close", name: "Close Active Tab" },
-+          { id: "key_undoCloseTab", name: "Reopen Closed Tab" },
-+          { id: "key_newNavigator", name: "New Window" },
-+          { id: "key_closeWindow", name: "Close Window" },
-+          { id: "key_focusUrlbar", name: "Focus Address Bar" }
-+        ]
-+      }
-+    ];
++    const categories = this.CATEGORIES;
 +
 +    for (let cat of categories) {
 +      for (let item of cat.items) {
@@ -1536,7 +1554,11 @@ index b3ffca79af8f..36c90b266d7e 100644
 +
 +    let text = document.createElement("span");
 +    text.setAttribute("class", "shortcut-conflict-text");
-+    text.textContent = `Conflicts with "${conflict.name}"`;
++    document.l10n
++      .formatValue(`hilal-shortcut-${conflict.l10n}`)
++      .then(action =>
++        document.l10n.setAttributes(text, "hilal-shortcut-conflict", { action })
++      );
 +    banner.appendChild(text);
 +
 +    let actions = document.createElement("div");
@@ -1544,7 +1566,7 @@ index b3ffca79af8f..36c90b266d7e 100644
 +
 +    let btnOverwrite = document.createElement("button");
 +    btnOverwrite.setAttribute("class", "conflict-action-link");
-+    btnOverwrite.textContent = "Overwrite";
++    document.l10n.setAttributes(btnOverwrite, "hilal-shortcut-overwrite");
 +    btnOverwrite.addEventListener("click", () => {
 +      this._overwrite(id, key, modifiers, conflict.id);
 +    });
@@ -1552,7 +1574,7 @@ index b3ffca79af8f..36c90b266d7e 100644
 +
 +    let btnCancel = document.createElement("button");
 +    btnCancel.setAttribute("class", "conflict-action-link");
-+    btnCancel.textContent = "Cancel";
++    document.l10n.setAttributes(btnCancel, "hilal-shortcut-cancel");
 +    btnCancel.addEventListener("click", () => {
 +      this.refresh();
 +    });
@@ -1591,7 +1613,7 @@ index b3ffca79af8f..36c90b266d7e 100644
    InternalHandlerInfoWrapper,
    getFileDisplayName,
 diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
-index c76a0647e14b..1f76a41d521b 100644
+index c76a0647e14b..5e5a4e7fbf5c 100644
 --- a/browser/components/preferences/preferences.js
 +++ b/browser/components/preferences/preferences.js
 @@ -483,7 +483,7 @@ function register_module(categoryName, categoryObject) {
@@ -1614,15 +1636,25 @@ index c76a0647e14b..1f76a41d521b 100644
        ChromeUtils.addProfilerMarker(
          "Preferences",
          { startTime },
-@@ -524,6 +526,7 @@ function init_all() {
+@@ -524,6 +526,17 @@ function init_all() {
      document.getElementById("category-general").hidden = false;
      document.getElementById("nav-separator").hidden = true;
    }
 +  register_module("paneHilal", gHilalPane);
++  // Hilal's other pages share paneHilal's template and code. The template
++  // goes in right away: some of its groups sit on Firefox's own pages.
++  for (let pane of [
++    "paneHilalTabs",
++    "paneHilalWorkspaces",
++    "paneHilalShortcuts",
++  ]) {
++    register_module(pane, {});
++  }
++  gCategoryInits.get("paneHilal").init();
    register_module("paneHome", gHomePane);
    register_module("paneSearch", gSearchPane);
    register_module("panePrivacy", gPrivacyPane);
-@@ -655,10 +658,8 @@ async function gotoPref(
+@@ -655,10 +668,8 @@ async function gotoPref(
  ) {
    let redesignEnabled = srdSectionPrefs.all;
    let categories = document.getElementById("categories");
@@ -1636,7 +1668,7 @@ index c76a0647e14b..1f76a41d521b 100644
    let category = aCategory || hash.substring(1) || kDefaultCategoryInternalName;
  
 diff --git a/browser/components/preferences/preferences.xhtml b/browser/components/preferences/preferences.xhtml
-index 1b8c38159314..bb328e29b9ff 100644
+index 1b8c38159314..19298cb478dc 100644
 --- a/browser/components/preferences/preferences.xhtml
 +++ b/browser/components/preferences/preferences.xhtml
 @@ -20,10 +20,6 @@
@@ -1673,19 +1705,34 @@ index 1b8c38159314..bb328e29b9ff 100644
  </head>
  
  <html:body xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
-@@ -124,6 +129,11 @@
+@@ -124,6 +129,26 @@
          iconsrc="chrome://browser/skin/preferences/category-sync.svg"
          data-l10n-id="pane-sync-title3">
        </html:moz-page-nav-button>
 +      <html:moz-page-nav-button id="category-hilal"
 +        view="paneHilal"
-+        iconsrc="chrome://global/skin/icons/settings.svg"
-+        data-l10n-id="hilal-settings-header">
++        iconsrc="chrome://browser/content/hilal/icons/settings-look.svg"
++        data-l10n-id="hilal-settings-nav-look">
++      </html:moz-page-nav-button>
++      <html:moz-page-nav-button id="category-hilal-tabs"
++        view="paneHilalTabs"
++        iconsrc="chrome://browser/content/hilal/icons/settings-tabs.svg"
++        data-l10n-id="hilal-settings-nav-tabs">
++      </html:moz-page-nav-button>
++      <html:moz-page-nav-button id="category-hilal-workspaces"
++        view="paneHilalWorkspaces"
++        iconsrc="chrome://browser/content/hilal/icons/settings-workspaces.svg"
++        data-l10n-id="hilal-settings-nav-workspaces">
++      </html:moz-page-nav-button>
++      <html:moz-page-nav-button id="category-hilal-shortcuts"
++        view="paneHilalShortcuts"
++        iconsrc="chrome://browser/content/hilal/icons/settings-shortcuts.svg"
++        data-l10n-id="hilal-settings-nav-shortcuts">
 +      </html:moz-page-nav-button>
        <html:moz-page-nav-button id="category-home"
          view="paneHome"
          iconsrc="chrome://browser/skin/home.svg"
-@@ -243,6 +253,7 @@
+@@ -243,6 +268,7 @@
          <vbox id="mainPrefPane">
  #include searchResults.inc.xhtml
  #include main.inc.xhtml

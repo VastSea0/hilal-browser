@@ -417,9 +417,6 @@
   const HilalShell = {
     initialized: false,
     tabMode: "vertical", // "vertical" | "dual" | "horizontal"
-    _draggedTab: null,
-    _draggedPill: null,
-    _draggedHTab: null,
     _searchDebounceTimer: null,
     _searchAbortController: null,
     _defaultEngineIcon: null,
@@ -1070,6 +1067,7 @@
       hTabList.id = "hilal-horizontal-tab-list";
       hTabList.className = "row tiny-space max";
       this.setupTabList(hTabList, "horizontal");
+      this.wireListEndDrop(hTabList);
       hTabs.appendChild(hTabList);
 
       // New Tab Button
@@ -1125,7 +1123,20 @@
       newTabBtn.title = "New Tab";
       newTabBtn.innerHTML = '<i aria-hidden="true">add</i>';
       newTabBtn.addEventListener("click", () => this.openNewTab());
-      tabsHeader.appendChild(newTabBtn);
+
+      const newGroupBtn = document.createElement("button");
+      newGroupBtn.className = "circle transparent small hilal-btn";
+      newGroupBtn.id = "hilal-newgroup-btn";
+      newGroupBtn.innerHTML = '<i aria-hidden="true">create_new_folder</i>';
+      const groupLabel = window.gBrowser?.tabLocalization?.formatValueSync("tab-group-editor-title-create") || "Create tab group";
+      newGroupBtn.title = groupLabel;
+      newGroupBtn.setAttribute("aria-label", groupLabel);
+      newGroupBtn.addEventListener("click", () => this.newTabGroup());
+
+      const headerActions = document.createElement("div");
+      headerActions.className = "hilal-tabs-header-actions";
+      headerActions.append(newGroupBtn, newTabBtn);
+      tabsHeader.appendChild(headerActions);
 
       sidebar.appendChild(tabsHeader);
 
@@ -1133,6 +1144,8 @@
       const tabList = document.createElement("div");
       tabList.id = "hilal-tab-list";
       this.setupTabList(tabList, "vertical");
+      this.wireListEndDrop(tabList);
+      this.setupPointerSort(tabList);
       sidebar.appendChild(tabList);
 
       // Footer: bookmarks, history, downloads, passwords, privacy and
@@ -1224,6 +1237,7 @@
         );
 
       this.setupSidebarResizer(sidebar);
+      this.setupWorkspaceSwipe(sidebar);
 
       // Insert sidebar as first child of #browser
       const browserEl = document.getElementById("browser");
@@ -1232,6 +1246,93 @@
       }
       // Looks the buttons up in the document, so only once it is there.
       this.updateFooterButtons();
+    },
+
+    // Arc's gesture: a two-finger swipe across the sidebar moves to the next
+    // or previous workspace. Trackpads send it as horizontal wheel events;
+    // the tab list follows the fingers, switches once the swipe is long
+    // enough and springs back otherwise. After a switch the gesture is
+    // spent until the events stop, so the trackpad's momentum cannot switch
+    // a second time.
+    SWIPE_DISTANCE: 90,
+
+    setupWorkspaceSwipe(sidebar) {
+      if (PrivateBrowsingUtils.isWindowPrivate(window)) {
+        return;
+      }
+      const moving = () =>
+        ["hilal-tab-list", "hilal-tabs-label"].map(id => document.getElementById(id)).filter(Boolean);
+      const gesture = { dx: 0, axis: null, spent: false, idle: 0 };
+      const show = offset => {
+        for (const el of moving()) {
+          el.style.transform = offset ? `translateX(${offset}px)` : "";
+          el.style.opacity = offset ? String(1 - Math.min(Math.abs(offset) / 160, 0.4)) : "";
+        }
+      };
+      const springBack = () => {
+        for (const el of moving()) {
+          const from = el.style.transform;
+          show(0);
+          if (from && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            el.animate([{ transform: from }, { transform: "none" }], {
+              duration: 320,
+              easing: "cubic-bezier(0.38, 1.21, 0.22, 1)",
+            });
+          }
+        }
+      };
+      const end = () => {
+        if (!gesture.spent) {
+          springBack();
+        }
+        gesture.dx = 0;
+        gesture.axis = null;
+        gesture.spent = false;
+      };
+      sidebar.addEventListener(
+        "wheel",
+        event => {
+          const manager = window.gHilalWorkspaces;
+          const workspaces = manager?._workspaces || [];
+          if (!this.workspacesEnabled() || workspaces.length < 2) {
+            return;
+          }
+          const scale = event.deltaMode == WheelEvent.DOM_DELTA_LINE ? 16 : 1;
+          const dx = event.deltaX * scale;
+          const dy = event.deltaY * scale;
+          clearTimeout(gesture.idle);
+          gesture.idle = setTimeout(end, gesture.spent ? 300 : 140);
+          // The first clear movement decides: a vertical gesture scrolls the
+          // list and is left alone until it ends.
+          if (!gesture.axis && Math.abs(dx) + Math.abs(dy) > 2) {
+            gesture.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+          }
+          if (gesture.axis != "x") {
+            return;
+          }
+          event.preventDefault();
+          if (gesture.spent) {
+            return;
+          }
+          gesture.dx += dx;
+          const rtl = document.dir == "rtl" ? -1 : 1;
+          const step = Math.sign(gesture.dx) * rtl;
+          const index = workspaces.findIndex(w => w.id == manager._activeId);
+          const target = workspaces[index + step];
+          if (target && Math.abs(gesture.dx) >= this.SWIPE_DISTANCE) {
+            gesture.spent = true;
+            show(0);
+            manager.switchTo(target.id);
+            return;
+          }
+          // The list follows the fingers, with resistance, and much more of
+          // it when there is no workspace that way. In a right-to-left
+          // window only the order of the workspaces flips, not the fingers.
+          const pull = target ? 0.4 : 0.12;
+          show(-Math.max(-56, Math.min(56, gesture.dx * pull)));
+        },
+        { passive: false }
+      );
     },
 
     SIDEBAR_WIDTH_PREF: "hilal.sidebar.width",
@@ -1749,10 +1850,14 @@
         const matchingTabs = this.getMatchingOpenTabs(trimmed);
         matchingTabs.forEach(t => items.push(t));
 
-        // 4. Places History from SQLite database
+        // 4. Places History from SQLite database, minus the pages already
+        // offered as open tabs above.
         try {
+          const openUrls = new Set(matchingTabs.map(t => t.sub));
           const placesHistory = await this.queryPlacesHistory(trimmed);
-          placesHistory.forEach(h => items.push(h));
+          placesHistory
+            .filter(h => !openUrls.has(h.url))
+            .forEach(h => items.push(h));
         } catch (e) {}
 
         // 5. Live Search Suggestions (Google/Firefox suggestions API)
@@ -2582,42 +2687,69 @@
 
       const menu = document.createElement("div");
       menu.id = "hilal-boosts-menu";
-      menu.className =
-        "beer menu vertical round medium-elevate active surface-container-high";
+      menu.setAttribute("role", "dialog");
 
-      const title = document.createElement("label");
-      title.className = "bold uppercase small-text opacity padding";
+      // The site the boosts are for, under a bolt on a cookie.
+      const header = document.createElement("div");
+      header.className = "hbm-header";
+      const badge = document.createElement("span");
+      badge.className = "hbm-badge";
+      badge.innerHTML = '<i aria-hidden="true">bolt</i>';
+      const heading = document.createElement("div");
+      heading.className = "hbm-heading";
+      const title = document.createElement("span");
+      title.className = "hbm-title";
       title.setAttribute("data-l10n-id", "hilal-site-data-boosts");
-      menu.appendChild(title);
+      title.textContent = "Boosts";
+      const site = document.createElement("span");
+      site.className = "hbm-site";
+      site.textContent = domain.replace(/^www\./, "");
+      heading.append(title, site);
+      header.append(badge, heading);
+      menu.appendChild(header);
 
+      // Each boost a segment: its color, its name, a switch and an editor.
+      const list = document.createElement("div");
+      list.className = "hbm-list";
       const activeId = manager.getActiveBoostId(domain);
       for (const boost of boosts) {
+        const data = boost.boostEntry.boostData;
+        const on = boost.id == activeId;
         const row = document.createElement("div");
         row.className = "hilal-boosts-menu-row";
+        row.toggleAttribute("active", on);
         const toggle = document.createElement("button");
-        toggle.className = "row wave round tiny-space transparent";
-        toggle.toggleAttribute("aria-pressed", boost.id == activeId);
-        const icon = document.createElement("i");
-        icon.setAttribute("aria-hidden", "true");
-        icon.textContent = boost.id == activeId ? "toggle_on" : "toggle_off";
+        toggle.className = "hbm-toggle";
+        toggle.setAttribute("role", "switch");
+        toggle.setAttribute("aria-checked", on);
+        toggle.toggleAttribute("aria-pressed", on);
+        const dot = document.createElement("span");
+        dot.className = "hbm-dot";
+        if (data.enableColorBoost) {
+          dot.style.setProperty("--hbm-dot", `hsl(${Math.round(data.dotAngleDeg || 0)}deg 75% 58%)`);
+        }
         const name = document.createElement("span");
-        name.className = "max";
-        name.textContent = boost.boostEntry.boostData.boostName || domain;
-        toggle.append(icon, name);
-        if (boost.boostEntry.boostData.nightOnly) {
+        name.className = "hbm-name";
+        name.textContent = data.boostName || domain;
+        toggle.append(dot, name);
+        if (data.nightOnly) {
           const night = document.createElement("i");
           night.className = "hilal-boosts-night-badge";
           night.setAttribute("data-l10n-id", "hilal-boosts-night-only-badge");
           night.textContent = "dark_mode";
           toggle.append(night);
         }
+        const knob = document.createElement("span");
+        knob.className = "hbm-switch";
+        knob.setAttribute("aria-hidden", "true");
+        toggle.append(knob);
         toggle.addEventListener("click", () => {
           manager.toggleBoostActiveForDomain(domain, boost.id);
           menu.remove();
           this.updateBoostButton();
         });
         const edit = document.createElement("button");
-        edit.className = "circle transparent small";
+        edit.className = "hbm-edit";
         edit.setAttribute("data-l10n-id", "hilal-boosts-edit");
         edit.innerHTML = '<i aria-hidden="true">edit</i>';
         edit.addEventListener("click", () => {
@@ -2625,12 +2757,13 @@
           openEditor(manager.loadBoostFromStore(domain, boost.id));
         });
         row.append(toggle, edit);
-        menu.appendChild(row);
+        list.appendChild(row);
       }
+      menu.appendChild(list);
 
       const create = document.createElement("button");
-      create.className = "row wave round tiny-space transparent";
-      create.innerHTML = '<i aria-hidden="true">add</i><span class="max" data-l10n-id="hilal-boosts-new"></span>';
+      create.className = "hbm-create";
+      create.innerHTML = '<i aria-hidden="true">add</i><span data-l10n-id="hilal-boosts-new">New Boost</span>';
       create.addEventListener("click", () => {
         menu.remove();
         openEditor(manager.createNewBoost(domain));
@@ -3566,6 +3699,10 @@
       state.overlay.remove();
       document.documentElement.removeAttribute("hilal-command-bar");
       document.getElementById("hilal-url-input")?.blur();
+      // openCommandBar set this itself; with no blur event (the window was
+      // not active) nothing else would clear it and the field would keep
+      // showing the full address.
+      container?.removeAttribute("editing");
       this.syncUrl();
     },
 
@@ -3684,68 +3821,7 @@
         this.handleTabContextMenu(tab, htab, e);
       });
 
-      // Drag and drop horizontal reordering
-      htab.addEventListener("dragstart", e => {
-        this._draggedTab = tab;
-        this._draggedHTab = htab;
-        htab.classList.add("dragging");
-        e.dataTransfer.effectAllowed = "move";
-        e.dataTransfer.setData(
-          "text/plain",
-          tab.getAttribute("data-tab-id") || "hilal-htab"
-        );
-      });
-
-      htab.addEventListener("dragover", e => {
-        e.preventDefault();
-        e.dataTransfer.dropEffect = "move";
-        if (!this._draggedTab || this._draggedTab === tab) return;
-
-        const rect = htab.getBoundingClientRect();
-        const mid = rect.left + rect.width / 2;
-        if (e.clientX < mid) {
-          htab.classList.add("drop-before");
-          htab.classList.remove("drop-after");
-        } else {
-          htab.classList.add("drop-after");
-          htab.classList.remove("drop-before");
-        }
-      });
-
-      htab.addEventListener("dragleave", () => {
-        htab.classList.remove("drop-before", "drop-after");
-      });
-
-      htab.addEventListener("drop", e => {
-        e.preventDefault();
-        const dropAfter = htab.classList.contains("drop-after");
-        htab.classList.remove("drop-before", "drop-after");
-
-        if (!this._draggedTab || this._draggedTab === tab) return;
-
-        const allTabs = Array.from(window.gBrowser.tabs);
-        const targetIdx = allTabs.indexOf(tab);
-        const draggedIdx = allTabs.indexOf(this._draggedTab);
-
-        if (targetIdx !== -1 && draggedIdx !== -1) {
-          let finalIndex = targetIdx;
-          if (dropAfter && draggedIdx > targetIdx) {
-            finalIndex = targetIdx + 1;
-          } else if (!dropAfter && draggedIdx < targetIdx) {
-            finalIndex = targetIdx - 1;
-          }
-          window.gBrowser.moveTabTo(this._draggedTab, {
-            tabIndex: Math.max(0, finalIndex),
-          });
-          this.renderTabs();
-        }
-      });
-
-      htab.addEventListener("dragend", () => {
-        htab.classList.remove("dragging", "drop-before", "drop-after");
-        this._draggedTab = null;
-        this._draggedHTab = null;
-      });
+      this.wireRowDrag(htab, true);
 
       return htab;
     },
@@ -3827,7 +3903,9 @@
       pill.className = `hilal-tab-pill${isSelected ? " active" : ""}`;
       pill._tab = tab;
       pill.tab = tab;
-      pill.setAttribute("draggable", "true");
+      // Pinned tiles drag with HTML drag and drop; the other rows of the
+      // sidebar sort with the pointer (setupPointerSort).
+      pill.setAttribute("draggable", tab.pinned ? "true" : "false");
       this.makeTabRow(pill, isSelected);
 
       // Favicon container
@@ -3894,68 +3972,7 @@
         this.handleTabContextMenu(tab, pill, e);
       });
 
-      // Drag and Drop Vertical Reordering
-      pill.addEventListener("dragstart", e => {
-        this._draggedTab = tab;
-        this._draggedPill = pill;
-        pill.classList.add("dragging");
-        e.dataTransfer.effectAllowed = "move";
-        e.dataTransfer.setData(
-          "text/plain",
-          tab.getAttribute("data-tab-id") || "hilal-tab"
-        );
-      });
-
-      pill.addEventListener("dragover", e => {
-        e.preventDefault();
-        e.dataTransfer.dropEffect = "move";
-        if (!this._draggedTab || this._draggedTab === tab) return;
-
-        const rect = pill.getBoundingClientRect();
-        const mid = rect.top + rect.height / 2;
-        if (e.clientY < mid) {
-          pill.classList.add("drop-before");
-          pill.classList.remove("drop-after");
-        } else {
-          pill.classList.add("drop-after");
-          pill.classList.remove("drop-before");
-        }
-      });
-
-      pill.addEventListener("dragleave", () => {
-        pill.classList.remove("drop-before", "drop-after");
-      });
-
-      pill.addEventListener("drop", e => {
-        e.preventDefault();
-        const dropAfter = pill.classList.contains("drop-after");
-        pill.classList.remove("drop-before", "drop-after");
-
-        if (!this._draggedTab || this._draggedTab === tab) return;
-
-        const allTabs = Array.from(window.gBrowser.tabs);
-        const targetIdx = allTabs.indexOf(tab);
-        const draggedIdx = allTabs.indexOf(this._draggedTab);
-
-        if (targetIdx !== -1 && draggedIdx !== -1) {
-          let finalIndex = targetIdx;
-          if (dropAfter && draggedIdx > targetIdx) {
-            finalIndex = targetIdx + 1;
-          } else if (!dropAfter && draggedIdx < targetIdx) {
-            finalIndex = targetIdx - 1;
-          }
-          window.gBrowser.moveTabTo(this._draggedTab, {
-            tabIndex: Math.max(0, finalIndex),
-          });
-          this.renderTabs();
-        }
-      });
-
-      pill.addEventListener("dragend", () => {
-        pill.classList.remove("dragging", "drop-before", "drop-after");
-        this._draggedTab = null;
-        this._draggedPill = null;
-      });
+      this.wireRowDrag(pill, false);
 
       return pill;
     },
@@ -3974,6 +3991,8 @@
           iconImg.src = targetSrc;
         }
       }
+
+      pill.setAttribute("draggable", tab.pinned ? "true" : "false");
 
       const titleSpan = pill.querySelector(".hilal-tab-title");
       if (titleSpan) {
@@ -4098,7 +4117,26 @@
     // The tab lists follow the ARIA tabs pattern: one row is in the Tab
     // order, arrow keys, Home and End move between rows, Enter and Space
     // select and Delete closes.
+    // The sidebar's tab list has no scrollbar, as in Arc. It fades out at
+    // an edge with more tabs beyond it, so the list still reads as longer
+    // than the sidebar.
+    updateScrollEdges(list) {
+      const before = list.scrollTop > 1;
+      const after = list.scrollTop + list.clientHeight < list.scrollHeight - 1;
+      if (list.hasAttribute("overflow-before") != before) {
+        list.toggleAttribute("overflow-before", before);
+      }
+      if (list.hasAttribute("overflow-after") != after) {
+        list.toggleAttribute("overflow-after", after);
+      }
+    },
+
     setupTabList(list, orientation) {
+      if (orientation == "vertical") {
+        const edges = () => this.updateScrollEdges(list);
+        list.addEventListener("scroll", edges, { passive: true });
+        new ResizeObserver(edges).observe(list);
+      }
       list.setAttribute("role", "tablist");
       list.setAttribute("aria-orientation", orientation);
       list.setAttribute("aria-multiselectable", "true");
@@ -4326,6 +4364,487 @@
         : `var(--tab-group-color-${color})`;
     },
 
+    // ---- Sorting the sidebar's tabs with the pointer ----
+    // As in Arc: the row lifts and follows the pointer, the other rows slide
+    // aside on a spring to make room, and letting go puts it there. A
+    // folder's header moves the whole folder. Where a tab lands decides its
+    // folder: between two tabs of a folder it joins it; at a folder's end
+    // the pointer decides, indented to stay inside, flush to leave. HTML
+    // drag and drop, with its ghost image and drop lines, stays for the
+    // pinned tiles and the top bar.
+
+    SORT_THRESHOLD: 5,
+    SORT_INDENT: 28,
+
+    setupPointerSort(list) {
+      list.addEventListener("pointerdown", e => this.onSortPointerDown(e, list));
+      // The click that ends a sort must not select the tab or toggle the
+      // folder it started on.
+      window.addEventListener(
+        "click",
+        e => {
+          if (this._sortJustEnded) {
+            e.stopPropagation();
+            e.preventDefault();
+          }
+        },
+        true
+      );
+    },
+
+    sortRows(list) {
+      return [...this.liveTabElements(list)].filter(
+        r => (r._tab && !r._tab.pinned) || (r._group && !r._tab)
+      );
+    },
+
+    onSortPointerDown(e, list) {
+      if (e.button != 0 || e.ctrlKey || e.metaKey || e.shiftKey || this._sort) {
+        return;
+      }
+      const row = e.target.closest(".hilal-tab-pill, .hilal-tab-group-header");
+      if (
+        !row ||
+        row.parentNode != list ||
+        row._tab?.pinned ||
+        e.target.closest("button, input, .hilal-tab-close-btn, .hilal-tab-sound-btn")
+      ) {
+        return;
+      }
+      const start = { x: e.clientX, y: e.clientY };
+      const move = ev => {
+        if (!this._sort) {
+          if (Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < this.SORT_THRESHOLD) {
+            return;
+          }
+          this.beginSort(list, row, start);
+        }
+        ev.preventDefault();
+        this.updateSort(ev.clientX, ev.clientY);
+      };
+      const cleanup = () => {
+        window.removeEventListener("pointermove", move, true);
+        window.removeEventListener("pointerup", up, true);
+        window.removeEventListener("pointercancel", up, true);
+        window.removeEventListener("keydown", key, true);
+      };
+      const up = ev => {
+        cleanup();
+        if (this._sort) {
+          this.endSort(ev.type == "pointerup");
+        }
+      };
+      const key = ev => {
+        if (ev.key == "Escape" && this._sort) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          cleanup();
+          this.endSort(false);
+        }
+      };
+      window.addEventListener("pointermove", move, true);
+      window.addEventListener("pointerup", up, true);
+      window.addEventListener("pointercancel", up, true);
+      window.addEventListener("keydown", key, true);
+    },
+
+    beginSort(list, row, start) {
+      const rows = this.sortRows(list);
+      const group = row._tab ? null : row._group;
+      // What moves: a tab's row, or a folder's header with its rows.
+      const block = group
+        ? rows.filter(r => r === row || r._tab?.group === group)
+        : [row];
+      const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
+      const box = list.getBoundingClientRect();
+      const pos = r => {
+        const b = r.getBoundingClientRect();
+        return { top: b.top - box.top + list.scrollTop, height: b.height };
+      };
+      const first = pos(block[0]);
+      const last = pos(block.at(-1));
+      const blockTop = first.top;
+      const blockH = last.top + last.height - blockTop + gap;
+      // Every other row, with its middle where it stands now.
+      const others = rows
+        .filter(r => !block.includes(r))
+        .map(r => {
+          const p = pos(r);
+          return { row: r, below: p.top > blockTop, mid: p.top + p.height / 2 };
+        });
+      this._sort = {
+        list, row, block, group, others, blockTop, blockH, gap,
+        startY: start.y,
+        startScroll: list.scrollTop,
+        left: box.left,
+        index: others.filter(o => !o.below).length,
+        join: row._tab?.group || null,
+        x: start.x,
+        y: start.y,
+      };
+      list.setAttribute("sorting", "true");
+      for (const r of block) {
+        r.classList.add("sort-lifted");
+      }
+      for (const o of others) {
+        o.row.classList.add("sort-shifting");
+      }
+    },
+
+    // Where the block would go, given the pointer.
+    sortTarget(s, x, y) {
+      const dy = y - s.startY + (s.list.scrollTop - s.startScroll);
+      // A row trades places once the block's edge passes its middle: the
+      // bottom edge for rows below, the top edge for rows above.
+      const top = s.blockTop + dy;
+      const bottom = top + s.blockH - s.gap;
+      let index = s.others.filter(o => (o.below ? bottom > o.mid : top >= o.mid)).length;
+      const rowAt = i => s.others[i]?.row;
+      if (s.group) {
+        // A folder only goes between other folders and loose tabs.
+        while (index > 0 && rowAt(index)?._tab?.group && rowAt(index)._tab.group !== s.group) {
+          index++;
+          if (index >= s.others.length) {
+            break;
+          }
+        }
+        return { dy, index, join: null };
+      }
+      const prev = rowAt(index - 1);
+      const next = rowAt(index);
+      const folderOf = r => (r ? r._tab?.group || (r._tab ? null : r._group) : null);
+      let join = null;
+      if (next?._tab?.group && folderOf(prev) == next._tab.group) {
+        // Between a folder's header or tab and its next tab: inside it.
+        join = next._tab.group;
+      } else if (folderOf(prev)) {
+        // At a folder's end: indented stays inside, flush leaves.
+        if (x - s.left > this.SORT_INDENT) {
+          join = folderOf(prev);
+        }
+      }
+      return { dy, index, join };
+    },
+
+    updateSort(x, y) {
+      const s = this._sort;
+      s.x = x;
+      s.y = y;
+      const { dy, index, join } = this.sortTarget(s, x, y);
+      for (const r of s.block) {
+        r.style.transform = `translateY(${dy}px)`;
+      }
+      s.index = index;
+      s.join = join;
+      for (const [i, o] of s.others.entries()) {
+        let shift = 0;
+        if (o.below && i < index) {
+          shift = -s.blockH;
+        } else if (!o.below && i >= index) {
+          shift = s.blockH;
+        }
+        o.row.style.transform = shift ? `translateY(${shift}px)` : "";
+      }
+      if (!s.group) {
+        s.row.toggleAttribute("sort-in-folder", !!join);
+        if (join) {
+          s.row.style.setProperty("--hilal-group-color", this.groupColor(join));
+        }
+      }
+      this.autoScrollSort();
+    },
+
+    // Near the list's top or bottom edge, the list scrolls by itself.
+    autoScrollSort() {
+      const s = this._sort;
+      if (!s || s.scrolling) {
+        return;
+      }
+      const box = s.list.getBoundingClientRect();
+      const speed =
+        s.y < box.top + 32 ? -8 : s.y > box.bottom - 32 ? 8 : 0;
+      if (!speed) {
+        return;
+      }
+      s.scrolling = true;
+      requestAnimationFrame(() => {
+        if (this._sort !== s) {
+          return;
+        }
+        s.scrolling = false;
+        const before = s.list.scrollTop;
+        s.list.scrollTop += speed;
+        if (s.list.scrollTop != before) {
+          this.updateSort(s.x, s.y);
+        }
+      });
+    },
+
+    endSort(commit) {
+      const s = this._sort;
+      this._sort = null;
+      this._sortJustEnded = true;
+      setTimeout(() => (this._sortJustEnded = false), 0);
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      // Where the lifted rows stand now, to glide them from there.
+      const lifted = s.block.map(r => ({ row: r, top: r.getBoundingClientRect().top }));
+      if (commit) {
+        // The other rows already stand where the move leaves them: their
+        // offsets go at once, with the move.
+        for (const o of s.others) {
+          o.row.classList.remove("sort-shifting");
+          o.row.style.transform = "";
+        }
+        this.commitSort(s);
+        this.renderTabs();
+      } else {
+        // Cancelled: the others slide back.
+        for (const o of s.others) {
+          o.row.style.transform = "";
+        }
+        setTimeout(() => {
+          for (const o of s.others) {
+            o.row.classList.remove("sort-shifting");
+          }
+        }, 260);
+      }
+      for (const { row, top } of lifted) {
+        row.style.transform = "";
+        row.classList.remove("sort-lifted");
+        row.removeAttribute("sort-in-folder");
+        if (!row.isConnected || still) {
+          continue;
+        }
+        const delta = top - row.getBoundingClientRect().top;
+        if (delta) {
+          row.animate(
+            [{ transform: `translateY(${delta}px)` }, { transform: "none" }],
+            { duration: 320, easing: "cubic-bezier(0.38, 1.21, 0.22, 1)" }
+          );
+        }
+      }
+      s.list.removeAttribute("sorting");
+    },
+
+    commitSort(s) {
+      const gBrowser = window.gBrowser;
+      const prev = s.others[s.index - 1]?.row;
+      const next = s.others[s.index]?.row;
+      const itemOf = r => (r ? r._tab?.group || r._tab || r._group : null);
+      if (s.group) {
+        const after = itemOf(prev);
+        const before = itemOf(next);
+        if (before && before !== s.group) {
+          gBrowser.moveTabBefore(s.group, before);
+        } else if (after && after !== s.group) {
+          gBrowser.moveTabAfter(s.group, after);
+        }
+        return;
+      }
+      const tab = s.row._tab;
+      if (s.join) {
+        if (next?._tab?.group === s.join) {
+          gBrowser.moveTabBefore(tab, next._tab);
+        } else if (prev?._tab?.group === s.join && prev._tab !== tab) {
+          gBrowser.moveTabAfter(tab, prev._tab);
+        } else if (tab.group !== s.join) {
+          gBrowser.moveTabToExistingGroup(tab, s.join);
+        }
+        return;
+      }
+      // Loose: next to the loose tab or folder it landed by.
+      if (next) {
+        gBrowser.moveTabBefore(tab, next._tab && !next._tab.group ? next._tab : itemOf(next));
+      } else if (prev) {
+        gBrowser.moveTabAfter(tab, itemOf(prev));
+      }
+    },
+
+    // ---- Drag and drop in the tab lists ----
+    // Tabs and folders move the way Firefox's own tab strip moves them: a
+    // tab placed next to a tab in a folder joins that folder, one placed
+    // next to a loose tab or a whole folder leaves it. A tab dropped on a
+    // folder's header goes into the folder (on its leading edge, before
+    // it), and the header drags the whole folder. Moves go through
+    // moveTabBefore/moveTabAfter, which know about folders and pinned tabs;
+    // a plain index cannot say on which side of a folder's edge a tab lands.
+
+    _draggedTab: null,
+    _draggedGroup: null,
+
+    // The tab or folder a row stands for.
+    rowItem(row) {
+      return row._tab || row._group || null;
+    },
+
+    // "before", "after" or "into", from where the pointer is over the row.
+    dropZone(row, event, horizontal) {
+      const rect = row.getBoundingClientRect();
+      // Pinned tiles sit in a grid, so they read left to right too.
+      const across = horizontal || row._tab?.pinned;
+      let along = across
+        ? (event.clientX - rect.left) / rect.width
+        : (event.clientY - rect.top) / rect.height;
+      if (across && document.dir == "rtl") {
+        along = 1 - along;
+      }
+      if (row._group && this._draggedTab) {
+        return along < 0.3 ? "before" : "into";
+      }
+      return along < 0.5 ? "before" : "after";
+    },
+
+    canDropOn(row) {
+      const tab = this._draggedTab;
+      const group = this._draggedGroup;
+      const target = row._tab;
+      if (target) {
+        if (target === tab || (group && target.group === group)) {
+          return false;
+        }
+        // Pinned tabs stay among pinned tabs, the rest among the rest.
+        return !!target.pinned == !!tab?.pinned;
+      }
+      if (row._group) {
+        return row._group !== group && !tab?.pinned;
+      }
+      return false;
+    },
+
+    showDropZone(row, zone) {
+      row.classList.toggle("drop-before", zone == "before");
+      row.classList.toggle("drop-after", zone == "after");
+      row.classList.toggle("drop-into", zone == "into");
+    },
+
+    clearDropZone(row) {
+      row.classList.remove("drop-before", "drop-after", "drop-into");
+    },
+
+    dropOn(row, zone) {
+      const gBrowser = window.gBrowser;
+      const tab = this._draggedTab;
+      const group = this._draggedGroup;
+      if (group) {
+        // A folder lands next to a tab, or next to the folder that tab is in.
+        const target = row._tab ? row._tab.group || row._tab : row._group;
+        if (zone == "before") {
+          gBrowser.moveTabBefore(group, target);
+        } else {
+          gBrowser.moveTabAfter(group, target);
+        }
+      } else if (tab && row._tab) {
+        if (zone == "before") {
+          gBrowser.moveTabBefore(tab, row._tab);
+        } else {
+          gBrowser.moveTabAfter(tab, row._tab);
+        }
+      } else if (tab && row._group) {
+        if (zone == "before") {
+          gBrowser.moveTabBefore(tab, row._group);
+        } else {
+          if (tab.group !== row._group) {
+            gBrowser.moveTabToExistingGroup(tab, row._group);
+          }
+          const first = row._group.tabs[0];
+          if (first && first !== tab) {
+            gBrowser.moveTabBefore(tab, first);
+          }
+        }
+      }
+      this.renderTabs();
+    },
+
+    endDrag() {
+      for (const row of document.querySelectorAll(
+        ":is(#hilal-tab-list, #hilal-horizontal-tab-list) :is(.dragging, .drop-before, .drop-after, .drop-into)"
+      )) {
+        row.classList.remove("dragging");
+        this.clearDropZone(row);
+      }
+      this._draggedTab = null;
+      this._draggedGroup = null;
+    },
+
+    wireRowDrag(row, horizontal) {
+      row.addEventListener("dragstart", e => {
+        const item = this.rowItem(row);
+        if (!item) {
+          return;
+        }
+        if (row._tab) {
+          this._draggedTab = row._tab;
+        } else {
+          this._draggedGroup = row._group;
+        }
+        row.classList.add("dragging");
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", row._tab?.label || row._group?.label || "hilal");
+      });
+      row.addEventListener("dragover", e => {
+        if (!this.canDropOn(row)) {
+          return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        e.dataTransfer.dropEffect = "move";
+        this.showDropZone(row, this.dropZone(row, e, horizontal));
+      });
+      row.addEventListener("dragleave", () => this.clearDropZone(row));
+      row.addEventListener("drop", e => {
+        if (!this.canDropOn(row)) {
+          return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        const zone = this.dropZone(row, e, horizontal);
+        this.clearDropZone(row);
+        this.dropOn(row, zone);
+      });
+      row.addEventListener("dragend", () => this.endDrag());
+    },
+
+    // The space after the last row takes a tab or folder to the end of the
+    // list, outside any folder: the only way out of a folder that is last.
+    wireListEndDrop(list) {
+      if (!list || list._hilalEndDrop) {
+        return;
+      }
+      list._hilalEndDrop = true;
+      const last = () => {
+        const rows = [...this.liveTabElements(list)].filter(r => !r._tab?.pinned);
+        const item = this.rowItem(rows.at(-1) || {});
+        return item?.group || item;
+      };
+      const overRow = e =>
+        e.target.closest?.(".hilal-tab-pill, .hilal-htab, .hilal-tab-group-header");
+      list.addEventListener("dragover", e => {
+        if (overRow(e)) {
+          return;
+        }
+        const target = last();
+        if ((this._draggedTab && !this._draggedTab.pinned) || this._draggedGroup) {
+          if (target && target !== this._draggedGroup) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = "move";
+          }
+        }
+      });
+      list.addEventListener("drop", e => {
+        if (overRow(e)) {
+          return;
+        }
+        const target = last();
+        const item = this._draggedGroup || this._draggedTab;
+        if (!item || !target || target === item || item.pinned) {
+          return;
+        }
+        e.preventDefault();
+        window.gBrowser.moveTabAfter(item, target);
+        this.renderTabs();
+      });
+    },
+
     // A group header shows the group's name and color, collapses or expands
     // the group on click, and opens Firefox's group editor (rename, color,
     // ungroup, delete) from its menu button or context menu.
@@ -4338,8 +4857,9 @@
       header.setAttribute("role", "button");
       header.tabIndex = 0;
 
+      // A folder, like Arc's: closed or open with the group, in its color.
       const chevron = document.createElement("i");
-      chevron.className = "tiny hilal-tab-group-chevron";
+      chevron.className = "tiny hilal-tab-group-chevron hilal-tab-group-icon";
       chevron.setAttribute("aria-hidden", "true");
       const label = document.createElement("span");
       label.className = "hilal-tab-group-label";
@@ -4357,6 +4877,9 @@
         more.setAttribute("aria-label", editLabel);
       }
       header.append(chevron, label, count, more);
+      // In the sidebar the pointer sorts folders (setupPointerSort).
+      header.draggable = horizontal;
+      this.wireRowDrag(header, horizontal);
 
       const toggle = () => {
         if (header._group) {
@@ -4402,7 +4925,7 @@
       header.toggleAttribute("collapsed", group.collapsed);
       header.setAttribute("aria-expanded", !group.collapsed);
       header.querySelector(".hilal-tab-group-chevron").textContent =
-        group.collapsed ? "chevron_right" : "expand_more";
+        group.collapsed ? "folder" : "folder_open";
       header.querySelector(".hilal-tab-group-count").textContent =
         group.collapsed ? String(group.tabs.length) : "";
     },
@@ -4433,7 +4956,7 @@
 
     // The editor anchors to the group's label in the native tab strip,
     // which the shell hides, so open it against the shell's header.
-    openGroupEditor(group, anchor) {
+    openGroupEditor(group, anchor, { create = false } = {}) {
       const menu = window.gBrowser?.tabGroupMenu;
       const panel = menu?.querySelector("panel");
       if (!panel) {
@@ -4443,9 +4966,64 @@
       panel.openPopup = (_anchor, options) =>
         openPopup.call(panel, anchor, options);
       try {
-        menu.openEditModal(group);
+        if (create) {
+          menu.openCreateModal(group);
+        } else {
+          menu.openEditModal(group);
+        }
       } finally {
         delete panel.openPopup;
+      }
+    },
+
+    // Arc's "New folder": a tab group holding a fresh tab, named right away
+    // in Firefox's group editor next to its folder.
+    newTabGroup() {
+      const gBrowser = window.gBrowser;
+      const manager = window.gHilalWorkspaces;
+      // The tab starts in the workspace's container. A tab opened outside it
+      // would be replaced by a copy in the container, and the group would
+      // close with the original.
+      let tab =
+        manager?._activeId && this.workspacesEnabled()
+          ? manager._createWorkspaceTab(manager._activeId, { select: true })
+          : null;
+      if (!tab) {
+        tab = gBrowser.addTrustedTab("about:newtab", { inBackground: false });
+        if (manager?._activeId) {
+          manager._setTabWorkspace(tab, manager._activeId);
+        }
+      }
+      gBrowser.selectedTab = tab;
+      // A user-made group fires TabGroupCreateByUser, which opens the editor
+      // next to its folder (see onTabGroupCreateByUser).
+      return gBrowser.addTabGroup([tab], {
+        insertBefore: tab,
+        isUserTriggered: true,
+        telemetryUserCreateSource: "unknown",
+      });
+    },
+
+    // The visible folder header of a group, in whichever tab list shows it.
+    groupHeaderFor(group) {
+      return [
+        ...document.querySelectorAll(
+          "#hilal-tab-list .hilal-tab-group-header, #hilal-horizontal-tab-list .hilal-tab-group-header"
+        ),
+      ].find(el => el._group == group && el.checkVisibility());
+    },
+
+    // Firefox opens its editor for a new group next to the group's label in
+    // the native tab strip, which Hilal hides. There the panel closes at
+    // once, Firefox reads that as Cancel and removes the group again. This
+    // covers the new folder button, "Add tab to new group" and the rest.
+    onTabGroupCreateByUser(event) {
+      const group = event.target;
+      event.stopImmediatePropagation();
+      this.renderTabs();
+      const header = this.groupHeaderFor(group);
+      if (header) {
+        this.openGroupEditor(group, header, { create: true });
       }
     },
 
@@ -4516,6 +5094,7 @@
           container.insertBefore(pill, currentChild || null);
         }
       });
+      this.updateScrollEdges(container);
       this.syncTabListFocus(container, hadFocus);
     },
 
@@ -4821,6 +5400,8 @@
       }
 
       window.addEventListener("TabMultiSelect", () => this.scheduleRenderTabs());
+      // Capturing, so tabbrowser's own handler on the window never sees it.
+      window.addEventListener("TabGroupCreateByUser", e => this.onTabGroupCreateByUser(e), true);
       for (const type of [
         "TabMove",
         "TabGrouped",

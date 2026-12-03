@@ -56,7 +56,7 @@
   margin: 0 !important;
   padding: 0 !important;
   border: none !important;
-  border-radius: 10px !important;
+  border-radius: var(--hilal-pill) !important;
   background: transparent !important;
   box-shadow: none !important;
   color: var(--hilal-on-frame-variant) !important;
@@ -64,7 +64,7 @@
   -moz-context-properties: fill, fill-opacity;
   transition:
     background-color 150ms linear,
-    transform 200ms var(--md-sys-motion-easing-emphasized) !important;
+    border-radius 350ms var(--md-sys-motion-spring-spatial, cubic-bezier(0.38, 1.21, 0.22, 1)) !important;
 }
 
 :is(#hilal-header-shell, #hilal-sidebar-footer) :is(#hilal-nav-group, #hilal-top-right-group) > button.hilal-btn:hover:not([disabled]),
@@ -75,11 +75,11 @@
   fill: var(--hilal-on-frame) !important;
 }
 
-/* Pressed: the button gives a little under the pointer */
+/* Pressed: the circle squares off, as M3 Expressive buttons do */
 :is(#hilal-header-shell, #hilal-sidebar-footer) :is(#hilal-nav-group, #hilal-top-right-group) > button.hilal-btn:active:not([disabled]),
 :is(#hilal-header-shell, #hilal-sidebar-footer) :is(:is(#hilal-native-slot, #hilal-downloads-slot), #hilal-extensions-slot) toolbarbutton:active:not([disabled]) {
   background: var(--hilal-frame-press) !important;
-  transform: scale(0.92);
+  border-radius: 10px !important;
 }
 
 :is(#hilal-header-shell, #hilal-sidebar-footer) :is(#hilal-nav-group, #hilal-top-right-group) > button.hilal-btn[disabled] {
@@ -142,9 +142,9 @@
   min-height: 38px !important;
   max-height: 38px !important;
   max-width: 680px !important;
-  padding: 0 4px 0 10px !important;
+  padding: 0 4px 0 12px !important;
   border: none !important;
-  border-radius: 12px !important;
+  border-radius: var(--hilal-pill) !important;
   background: var(--hilal-field) !important;
   box-shadow: none !important;
   transition:
@@ -201,13 +201,13 @@
   margin: 0 !important;
   padding: 0 !important;
   border: none !important;
-  border-radius: 8px !important;
+  border-radius: var(--hilal-pill) !important;
   background: transparent !important;
   color: var(--hilal-on-frame-variant) !important;
   transition:
     background-color 150ms linear,
     opacity 150ms linear,
-    transform 200ms var(--md-sys-motion-easing-emphasized) !important;
+    border-radius 350ms var(--md-sys-motion-spring-spatial, cubic-bezier(0.38, 1.21, 0.22, 1)) !important;
 }
 
 :is(#hilal-header-shell, #hilal-command-bar) :is(#hilal-url-container, #hilal-url-actions) > button.hilal-btn > i {
@@ -221,7 +221,7 @@
 
 :is(#hilal-header-shell, #hilal-command-bar) :is(#hilal-url-container, #hilal-url-actions) > button.hilal-btn:active {
   background: color-mix(in srgb, var(--hilal-on-frame) 12%, transparent) !important;
-  transform: scale(0.9);
+  border-radius: 8px !important;
 }
 
 /* Firefox's page actions (bookmark star, reader view) in the same size */
@@ -230,7 +230,7 @@
   height: 30px !important;
   padding: 0 !important;
   margin: 0 !important;
-  border-radius: 8px !important;
+  border-radius: var(--hilal-pill) !important;
   align-items: center !important;
   justify-content: center !important;
 }
@@ -288,10 +288,10 @@
   display: flex !important;
   align-items: center !important;
   gap: 10px !important;
-  min-height: 44px !important;
+  min-height: 46px !important;
   margin: 0 !important;
-  padding: 4px 8px !important;
-  border-radius: 10px !important;
+  padding: 4px 10px 4px 6px !important;
+  border-radius: var(--hilal-pill) !important;
   background: transparent !important;
   color: var(--hilal-on-popup) !important;
   cursor: pointer;
@@ -303,8 +303,8 @@
 }
 
 :is(#hilal-header-shell, #hilal-command-bar) .hilal-search-item.selected {
-  background: color-mix(in srgb, var(--primary) 14%, transparent) !important;
-  color: var(--hilal-on-popup) !important;
+  background: var(--hilal-tonal) !important;
+  color: var(--hilal-on-tonal) !important;
 }
 
 :is(#hilal-header-shell, #hilal-command-bar) .hilal-search-icon-slot {
@@ -312,18 +312,22 @@
   align-items: center !important;
   justify-content: center !important;
   flex-shrink: 0;
-  width: 32px !important;
-  height: 32px !important;
-  min-width: 32px !important;
-  max-width: 32px !important;
-  border-radius: 8px !important;
-  background: var(--hilal-popup-hover) !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  max-width: 36px !important;
+  border-radius: var(--hilal-pill) !important;
+  background: var(--hilal-segment) !important;
   color: var(--hilal-on-popup-variant) !important;
 }
 
 :is(#hilal-header-shell, #hilal-command-bar) .hilal-search-item.selected .hilal-search-icon-slot {
-  background: color-mix(in srgb, var(--primary) 18%, transparent) !important;
-  color: var(--primary) !important;
+  background: var(--hilal-segment) !important;
+  color: var(--hilal-on-tonal) !important;
+}
+
+:is(#hilal-header-shell, #hilal-command-bar) .hilal-search-item.selected .hilal-search-item-sub {
+  color: color-mix(in srgb, var(--hilal-on-tonal) 75%, transparent) !important;
 }
 
 :is(#hilal-header-shell, #hilal-command-bar) .hilal-search-icon-slot > i,
@@ -372,17 +376,17 @@
 
 :is(#hilal-header-shell, #hilal-command-bar) .hilal-search-chip {
   flex-shrink: 0;
-  padding: 3px 10px;
-  border-radius: 8px;
-  background: var(--hilal-popup-hover);
+  padding: 4px 12px;
+  border-radius: var(--hilal-pill);
+  background: var(--hilal-segment);
   color: var(--hilal-on-popup-variant);
   font-size: 12px;
   font-weight: 500;
 }
 
 :is(#hilal-header-shell, #hilal-command-bar) .hilal-search-item.selected .hilal-search-chip {
-  background: color-mix(in srgb, var(--primary) 18%, transparent);
-  color: var(--primary);
+  background: var(--hilal-segment);
+  color: var(--hilal-on-tonal);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -444,15 +448,19 @@
 #hilal-header-shell #hilal-horizontal-tab-list .hilal-htab {
   height: 32px !important;
   gap: 8px !important;
-  padding: 0 3px 0 10px !important;
-  border-radius: 10px !important;
+  padding: 0 3px 0 12px !important;
+  border-radius: var(--hilal-pill) !important;
   background: transparent !important;
   color: var(--hilal-on-frame-variant) !important;
   box-shadow: none !important;
   font-weight: 400;
   transition:
-    background-color 120ms linear,
-    box-shadow 200ms var(--md-sys-motion-easing-emphasized) !important;
+    background-color 150ms linear,
+    border-radius 350ms var(--md-sys-motion-spring-spatial, cubic-bezier(0.38, 1.21, 0.22, 1)) !important;
+}
+
+#hilal-header-shell #hilal-horizontal-tab-list .hilal-htab:active:not(.dragging) {
+  border-radius: 10px !important;
 }
 
 #hilal-header-shell #hilal-horizontal-tab-list .hilal-htab:not(.active):hover {
@@ -461,9 +469,8 @@
 }
 
 #hilal-header-shell #hilal-horizontal-tab-list .hilal-htab.active {
-  background: var(--hilal-raised) !important;
-  box-shadow: var(--hilal-raised-shadow) !important;
-  color: var(--hilal-on-frame) !important;
+  background: var(--hilal-tonal) !important;
+  color: var(--hilal-on-tonal) !important;
   font-weight: 500;
 }
 
@@ -479,8 +486,8 @@
 }
 
 #hilal-header-shell #hilal-horizontal-tab-list .hilal-htab.split-tab.split-active {
-  background: var(--hilal-raised) !important;
-  box-shadow: var(--hilal-raised-shadow) !important;
+  background: var(--hilal-tonal) !important;
+  color: var(--hilal-on-tonal) !important;
 }
 
 #hilal-header-shell #hilal-horizontal-tab-list .hilal-htab-title {
@@ -488,7 +495,7 @@
 }
 
 #hilal-header-shell #hilal-horizontal-tab-list :is(.hilal-htab-close-btn, .hilal-htab-sound-btn) {
-  border-radius: 8px !important;
+  border-radius: var(--hilal-pill) !important;
   background: transparent !important;
   color: var(--hilal-on-frame-variant) !important;
 }
@@ -507,7 +514,7 @@
   height: 32px !important;
   min-width: 32px !important;
   min-height: 32px !important;
-  border-radius: 10px !important;
+  border-radius: var(--hilal-pill) !important;
   background: transparent !important;
   color: var(--hilal-on-frame-variant) !important;
 }
@@ -521,9 +528,9 @@
 #hilal-header-shell #hilal-ws-dropdown-pill {
   height: 32px !important;
   gap: 6px !important;
-  padding: 0 6px 0 10px !important;
+  padding: 0 6px 0 12px !important;
   border: none !important;
-  border-radius: 10px !important;
+  border-radius: var(--hilal-pill) !important;
   background: var(--hilal-field) !important;
   color: var(--hilal-on-frame) !important;
   font-weight: 500 !important;
@@ -605,13 +612,13 @@
 }
 
 #hilal-command-bar #hilal-url-container {
-  height: 54px !important;
-  min-height: 54px !important;
-  max-height: 54px !important;
+  height: 56px !important;
+  min-height: 56px !important;
+  max-height: 56px !important;
   max-width: none !important;
   margin: 0 !important;
-  padding: 0 10px 0 16px !important;
-  border-radius: 16px !important;
+  padding: 0 10px 0 18px !important;
+  border-radius: var(--hilal-pill) !important;
   background: var(--hilal-popup) !important;
   box-shadow: var(--hilal-popup-shadow) !important;
 }
@@ -665,3 +672,17 @@
   font-size: 17px;
   line-height: 1;
 }
+
+/* A group along the top is a folder chip */
+#hilal-header-shell .hilal-htab-group .hilal-tab-group-icon {
+  font-size: 17px !important;
+  color: var(--hilal-group-color);
+  font-variation-settings: "FILL" 1;
+}
+
+#hilal-header-shell .hilal-htab-group {
+  gap: 6px !important;
+  padding-inline: 10px 4px !important;
+  border-radius: var(--hilal-pill) !important;
+}
+

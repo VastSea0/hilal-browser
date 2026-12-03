@@ -154,7 +154,31 @@ checked on the UI smoke screenshots of all three before it is merged.
 
 - [x] New tab page sits just above the frame in dark mode (it was darker
       than the frame).
-- [ ] `www/src/home/BrowserReplica.tsx` redrawn from the new chrome.
+- [x] `www/src/home/BrowserReplica.tsx` redrawn from the new chrome, with
+      folders and a tonal active tab (#71).
+- [x] New stills of the new look, in light and dark, in the website's
+      gallery, the README, `media/features` and the social card (#71).
+
+### 8. Material 3 Expressive, folders and Settings
+
+Feedback on the first phases: the Material 3 Expressive character had
+gone missing. It comes back without giving up the frame (#73).
+
+- [x] Rows, buttons and the address field are pills again; the selected
+      tab is a tonal pill (`--hilal-tonal`). Menus and Firefox's panels use
+      segmented rows: bright segments, 4px inner and 18px outer corners.
+- [x] Tab groups show as folders: a folder icon in the group color, a
+      count when closed, the tabs indented along a rail. A new folder
+      button next to + opens a tab in a new group and its editor.
+- [x] The Boosts menu is a card: the site, one row per Boost with a switch
+      and an edit button, and a pill for a new one.
+- [x] The welcome animates: steps slide, content rises, choices pop, and
+      the choices are tonal tiles that turn rounder when picked.
+- [x] Settings: every pane opens on a hero with its own turning shape, the
+      navigation is tall pills, cards are tinted with bright segments and
+      rise into place, Hilal's groups carry shaped badges.
+- [x] The search bar no longer lists an open tab twice, and a pointer
+      resting over its results no longer changes the chosen one.
 
 ## How changes are tried
 

@@ -77,12 +77,12 @@
   margin: 0 !important;
   padding: 0 !important;
   border: none !important;
-  border-radius: 10px !important;
+  border-radius: var(--hilal-pill) !important;
   background: transparent !important;
   color: var(--hilal-on-frame-variant) !important;
   transition:
     background-color 150ms linear,
-    transform 200ms var(--md-sys-motion-easing-emphasized) !important;
+    border-radius 350ms var(--md-sys-motion-spring-spatial, cubic-bezier(0.38, 1.21, 0.22, 1)) !important;
 }
 
 #hilal-sidebar button.hilal-btn[hidden] {
@@ -102,14 +102,13 @@
 
 #hilal-sidebar button.hilal-btn:active {
   background: var(--hilal-frame-press) !important;
-  transform: scale(0.94);
+  border-radius: 10px !important;
 }
 
 /* A footer button whose panel is open */
 #hilal-sidebar button.hilal-btn[checked] {
-  background: var(--hilal-raised) !important;
-  box-shadow: var(--hilal-raised-shadow) !important;
-  color: var(--hilal-on-frame) !important;
+  background: var(--hilal-tonal) !important;
+  color: var(--hilal-on-tonal) !important;
 }
 
 #hilal-sidebar #hilal-sidebar-footer {
@@ -131,7 +130,8 @@
   padding: 0 !important;
 }
 
-/* Rows sit on the frame; the selected tab is lifted off it like the page. */
+/* Rows are pills on the frame; the selected tab is a tonal pill in the
+   workspace's color, and a pressed row squares off (M3 Expressive). */
 #hilal-sidebar .hilal-tab-pill {
   display: flex !important;
   align-items: center !important;
@@ -139,15 +139,16 @@
   height: 36px !important;
   min-height: 36px !important;
   margin: 0 !important;
-  padding: 0 3px 0 10px !important;
+  padding: 0 3px 0 12px !important;
   border: none !important;
-  border-radius: 10px !important;
+  border-radius: var(--hilal-pill) !important;
   background: transparent !important;
   color: var(--hilal-on-frame) !important;
   box-shadow: none !important;
   transition:
-    background-color 120ms linear,
-    box-shadow 200ms var(--md-sys-motion-easing-emphasized),
+    background-color 150ms linear,
+    color 150ms linear,
+    border-radius 350ms var(--md-sys-motion-spring-spatial, cubic-bezier(0.38, 1.21, 0.22, 1)),
     transform 200ms var(--md-sys-motion-easing-emphasized) !important;
 }
 
@@ -156,12 +157,12 @@
 }
 
 #hilal-sidebar .hilal-tab-pill.active {
-  background: var(--hilal-raised) !important;
-  box-shadow: var(--hilal-raised-shadow) !important;
+  background: var(--hilal-tonal) !important;
+  color: var(--hilal-on-tonal) !important;
 }
 
 #hilal-sidebar .hilal-tab-pill:active:not(.dragging) {
-  transform: scale(0.985);
+  border-radius: 12px !important;
 }
 
 #hilal-sidebar .hilal-tab-pill.multiselected {
@@ -212,7 +213,7 @@
   margin: 0 !important;
   padding: 0 !important;
   border: none !important;
-  border-radius: 8px !important;
+  border-radius: 14px !important;
   background: transparent !important;
   color: var(--hilal-on-frame-variant) !important;
 }
@@ -253,14 +254,13 @@
 }
 
 #hilal-sidebar .hilal-tab-pill.split-tab.split-active {
-  background: var(--hilal-raised) !important;
-  box-shadow: var(--hilal-raised-shadow) !important;
+  background: var(--hilal-tonal) !important;
+  color: var(--hilal-on-tonal) !important;
 }
 
-/* The other page of the selected split: part of the same card, not lifted */
+/* The other page of the selected split: the same pill, lighter */
 #hilal-sidebar .hilal-tab-pill.split-tab.split-active.split-partner {
-  background: color-mix(in srgb, var(--hilal-raised) 55%, transparent) !important;
-  box-shadow: none !important;
+  background: color-mix(in srgb, var(--hilal-tonal) 50%, transparent) !important;
 }
 
 #hilal-sidebar .hilal-tab-pill.split-tab.split-partner {
@@ -269,12 +269,12 @@
 
 #hilal-sidebar .hilal-tab-pill.split-first {
   margin-bottom: 0 !important;
-  border-radius: 10px 10px 4px 4px !important;
+  border-radius: 18px 18px 6px 6px !important;
 }
 
 #hilal-sidebar .hilal-tab-pill.split-last {
   margin-top: 0 !important;
-  border-radius: 4px 4px 10px 10px !important;
+  border-radius: 6px 6px 18px 18px !important;
 }
 
 /* ---------------------------------------------------------------------------
@@ -342,7 +342,7 @@
   min-height: 34px !important;
   max-height: 34px !important;
   border: none !important;
-  border-radius: 10px !important;
+  border-radius: var(--hilal-pill) !important;
   background: transparent !important;
   color: var(--hilal-on-frame-variant) !important;
   font-size: 17px !important;
@@ -410,7 +410,6 @@
   min-height: 32px !important;
   gap: 8px !important;
   padding-inline-start: 10px !important;
-  border-radius: 16px !important;
 }
 
 :root[hilal-sidebar-density="compact"] #hilal-sidebar .hilal-tab-title {
@@ -462,13 +461,15 @@
   grid-column: 1 / -1;
 }
 
+/* Tiles are rounded squares; the selected one morphs into a pill in the
+   workspace's tonal color. */
 #hilal-sidebar .hilal-tab-pill[pinned] {
   justify-content: center !important;
   height: 44px !important;
   min-height: 44px !important;
   margin-block-end: 4px !important;
   padding: 0 !important;
-  border-radius: 12px !important;
+  border-radius: 14px !important;
   background: var(--hilal-field) !important;
 }
 
@@ -477,7 +478,12 @@
 }
 
 #hilal-sidebar .hilal-tab-pill[pinned].active {
-  background: var(--hilal-raised) !important;
+  border-radius: var(--hilal-pill) !important;
+  background: var(--hilal-tonal) !important;
+}
+
+#hilal-sidebar .hilal-tab-pill[pinned]:active:not(.dragging) {
+  border-radius: 10px !important;
 }
 
 #hilal-sidebar .hilal-tab-pill[pinned] :is(.hilal-tab-title, .hilal-tab-pin-badge, .hilal-split-badge, .hilal-tab-close-btn) {
@@ -521,7 +527,6 @@
 :root[hilal-sidebar-density="compact"] #hilal-sidebar .hilal-tab-pill[pinned] {
   height: 36px !important;
   min-height: 36px !important;
-  border-radius: 10px !important;
 }
 
 /* ---------------------------------------------------------------------------
@@ -619,22 +624,41 @@
   z-index: 3000;
 }
 
-/* Bottom row: the sidebar buttons, then the toolbar's end area */
+/* Bottom row: the sidebar buttons, then the toolbar's end area, always on
+   one row. In a narrow sidebar the buttons shrink to 24px; if pinned
+   extensions still do not fit, their slot scrolls sideways. */
 :root[hilal-sidebar-toolbar] #hilal-sidebar #hilal-sidebar-footer {
-  flex-wrap: wrap !important;
-  row-gap: 2px !important;
+  flex-wrap: nowrap !important;
+  gap: 0 !important;
+  min-width: 0;
   padding-bottom: 0 !important;
 }
 
 :root[hilal-sidebar-toolbar] #hilal-sidebar-footer #hilal-top-right-group {
+  flex: 0 1 auto !important;
+  min-width: 0;
   margin-inline-start: auto !important;
+  gap: 0 !important;
+}
+
+:root[hilal-sidebar-toolbar] #hilal-sidebar-footer :is(#hilal-native-slot, #hilal-downloads-slot) {
+  gap: 0 !important;
+}
+
+:root[hilal-sidebar-toolbar] #hilal-sidebar-footer #hilal-extensions-slot {
+  flex: 0 1 auto !important;
+  min-width: 0;
+  gap: 0 !important;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 /* Two IDs, to outrank the top bar's button size in HilalToolbar.css */
 :root[hilal-sidebar-toolbar] #hilal-sidebar #hilal-sidebar-footer :is(button.hilal-btn, toolbarbutton) {
+  flex: 0 1 30px !important;
   width: 30px !important;
   height: 30px !important;
-  min-width: 30px !important;
+  min-width: 24px !important;
   min-height: 30px !important;
 }
 
@@ -807,5 +831,105 @@
 @media (prefers-reduced-motion: reduce) {
   #hilal-sidebar .hilal-tab-pill:is(.hilal-tab-entering, .hilal-tab-leaving) {
     animation: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Tab groups as folders, like Arc's: a row with the folder in the group's
+ * color (open while the group is), its tabs indented under it on a rail.
+ * ------------------------------------------------------------------------- */
+
+#hilal-sidebar .hilal-tab-group-header {
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 3px 0 12px;
+  border-radius: var(--hilal-pill);
+  color: var(--hilal-on-frame);
+  font-size: 13.5px;
+  font-weight: 500;
+  transition:
+    background-color 150ms linear,
+    border-radius 350ms var(--md-sys-motion-spring-spatial, cubic-bezier(0.38, 1.21, 0.22, 1));
+}
+
+#hilal-sidebar .hilal-tab-group-header:active {
+  border-radius: 12px;
+}
+
+#hilal-sidebar .hilal-tab-group-icon {
+  width: 18px;
+  font-size: 19px !important;
+  color: var(--hilal-group-color);
+  font-variation-settings: "FILL" 1;
+}
+
+#hilal-sidebar .hilal-tab-group-count {
+  padding: 1px 8px;
+  border-radius: var(--hilal-pill);
+  background-color: color-mix(in srgb, var(--hilal-group-color) 20%, transparent);
+  color: var(--hilal-on-frame-variant);
+  font-size: 12px;
+}
+
+/* New folder and new tab, next to the list's heading */
+#hilal-sidebar .hilal-tabs-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+#hilal-sidebar .hilal-tabs-header-actions button.hilal-btn {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+}
+
+#hilal-sidebar .hilal-tabs-header-actions button.hilal-btn > i {
+  font-size: 19px !important;
+}
+
+
+/* ---------------------------------------------------------------------------
+ * Sorting with the pointer (setupPointerSort): the row lifts and follows
+ * the pointer, the others slide aside on a spring to make room.
+ * ------------------------------------------------------------------------- */
+
+#hilal-sidebar #hilal-tab-list,
+#hilal-sidebar #hilal-tab-list > * {
+  -moz-window-dragging: no-drag;
+}
+
+#hilal-sidebar #hilal-tab-list[sorting] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+#hilal-sidebar #hilal-tab-list .sort-shifting {
+  transition: transform 260ms cubic-bezier(0.2, 0, 0, 1) !important;
+}
+
+#hilal-sidebar #hilal-tab-list .sort-lifted {
+  position: relative;
+  z-index: 5;
+  transition: none !important;
+  background: var(--hilal-raised) !important;
+  box-shadow:
+    0 10px 28px -10px rgb(0 0 0 / 0.35),
+    0 0 0 1px color-mix(in srgb, var(--hilal-on-frame, currentColor) 10%, transparent) !important;
+  cursor: grabbing;
+}
+
+/* A tab about to land in a folder carries the folder's color */
+#hilal-sidebar #hilal-tab-list .sort-lifted[sort-in-folder] {
+  box-shadow:
+    0 10px 28px -10px rgb(0 0 0 / 0.35),
+    inset 3px 0 0 var(--hilal-group-color, var(--primary)),
+    0 0 0 1px color-mix(in srgb, var(--hilal-group-color, var(--primary)) 40%, transparent) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hilal-sidebar #hilal-tab-list .sort-shifting {
+    transition: none !important;
   }
 }

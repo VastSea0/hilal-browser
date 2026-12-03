@@ -327,10 +327,17 @@
       // The sheet sits right under the top bar and pushes the page down, so
       // items have a short way to travel and nothing is covered. It stays
       // out of #hilal-header-shell, whose Beer CSS restyles every button.
+      // In the sidebar layout the top bar lives in the sidebar, so the sheet
+      // floats over the page beside it.
       const sheet = this.buildSheet();
       this.editor.sheet = sheet;
       this.editor.tab = "items";
-      document.getElementById("hilal-header-shell").after(sheet);
+      if (root.hasAttribute("hilal-sidebar-toolbar")) {
+        sheet.setAttribute("floating", "true");
+        root.append(sheet);
+      } else {
+        document.getElementById("hilal-header-shell").after(sheet);
+      }
 
       this.editor.onKey = e => {
         if (e.key == "Escape" && !e.defaultPrevented) {

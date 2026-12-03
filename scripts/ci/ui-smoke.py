@@ -562,7 +562,9 @@ const resolve = arguments[arguments.length - 1];
     // Grouped rows hang off the group's rail, so their favicons sit further in.
     indented: rows.find(el => el._tab == a)?.querySelector(".hilal-tab-icon").getBoundingClientRect().left
       > rows.find(el => el._tab == outside)?.querySelector(".hilal-tab-icon").getBoundingClientRect().left,
-    colored: !!header && getComputedStyle(header).color != getComputedStyle(list).color,
+    // A folder in the group's color, open while the group is.
+    colored: !!header && getComputedStyle(header.querySelector(".hilal-tab-group-icon")).color != getComputedStyle(list).color,
+    folder: header?.querySelector(".hilal-tab-group-icon")?.textContent,
   };
 })().then(resolve, e => resolve({ error: String(e), stack: e.stack }));
 """
@@ -1058,6 +1060,67 @@ def main():
               and resized.get("reset") == resized.get("before") and resized.get("prefAfterReset") == 0, resized)
         m.script("Services.prefs.clearUserPref('hilal.sidebar.density'); Services.prefs.setStringPref('hilal.tabs.layoutMode', 'vertical')")
 
+        # Arc's gesture: a two-finger swipe across the sidebar (horizontal
+        # wheel events) switches workspaces, once per swipe.
+        swipe = m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          (async () => {
+            const sleep = ms => new Promise(x => setTimeout(x, ms));
+            const m = gHilalWorkspaces, side = document.getElementById('hilal-sidebar');
+            const list = document.getElementById('hilal-tab-list');
+            const wheel = (dx, dy = 0) => side.querySelector('#hilal-tab-list').dispatchEvent(new WheelEvent('wheel', { deltaX: dx, deltaY: dy, deltaMode: 0, bubbles: true, cancelable: true }));
+            const ids = m._workspaces.map(w => w.id);
+            if (m._activeId != ids[0]) { m.switchTo(ids[0]); await sleep(500); }
+            const out = { start: ids.indexOf(m._activeId), count: ids.length };
+            // A short swipe follows the fingers, then springs back.
+            for (let i = 0; i < 3; i++) { wheel(15); await sleep(16); }
+            out.followed = list.style.transform;
+            await sleep(500);
+            out.short = { index: ids.indexOf(m._activeId), transform: list.style.transform };
+            // A long swipe switches once, even with momentum after it.
+            for (let i = 0; i < 12; i++) { wheel(25); await sleep(16); }
+            await sleep(600);
+            out.long = ids.indexOf(m._activeId);
+            // Vertical scrolling never switches.
+            for (let i = 0; i < 12; i++) { wheel(3, 40); await sleep(16); }
+            await sleep(400);
+            out.vertical = ids.indexOf(m._activeId);
+            // Swiping the other way goes back.
+            for (let i = 0; i < 8; i++) { wheel(-25); await sleep(16); }
+            await sleep(600);
+            out.back = ids.indexOf(m._activeId);
+            return out;
+          })().then(resolve, e => resolve({ error: String(e) }));
+        """, asynchronous=True) or {}
+        report["workspace_swipe"] = swipe
+        check("a swipe across the sidebar follows the fingers and switches workspaces once; vertical scrolling does not",
+              swipe.get("count", 0) >= 2 and swipe.get("followed") and swipe.get("short") == {"index": 0, "transform": ""}
+              and swipe.get("long") == 1 and swipe.get("vertical") == 1 and swipe.get("back") == 0, swipe)
+
+        # No scrollbar beside the tabs, even with classic scrollbars; a list
+        # longer than the sidebar fades at its edge instead.
+        scroll = m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          (async () => {
+            const m = gHilalWorkspaces;
+            const extra = [];
+            for (let i = 0; i < 30; i++) extra.push(m._createWorkspaceTab(m._activeId, { select: false }));
+            await new Promise(r => setTimeout(r, 600));
+            gHilalShell.renderTabs();
+            const list = document.getElementById('hilal-tab-list');
+            const result = {
+              gutter: list.offsetWidth - list.clientWidth,
+              scrollbar: getComputedStyle(list).scrollbarWidth,
+              longer: list.scrollHeight > list.clientHeight,
+              fadeAfter: list.hasAttribute('overflow-after'),
+            };
+            for (const t of extra) gBrowser.removeTab(t, { animate: false });
+            return result;
+          })().then(resolve, e => resolve({ error: String(e) }));
+        """, asynchronous=True) or {}
+        check("the tab list shows no scrollbar and fades at an edge with more tabs",
+              scroll.get("gutter") == 0 and scroll.get("scrollbar") == "none" and scroll.get("longer") and scroll.get("fadeAfter"), scroll)
+
         # Load a page in the content process.
         page = "data:text/html;charset=utf-8,<title>Hilal smoke</title><h1 style='font:48px sans-serif'>Hilal smoke page</h1>"
         m.script("gBrowser.selectedBrowser.loadURI(Services.io.newURI(arguments[0]), {triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal()})", [page])
@@ -1148,6 +1211,48 @@ def main():
               and bar.get("url") == "about:robots" and bar.get("closed") and bar.get("fieldBack"), bar)
         check("Escape closes the search bar without opening a tab", bar.get("escapeCloses"), bar)
         check("the search bar finds browser actions by name", bool(bar.get("action")), bar)
+
+        # A page open in a tab is offered once, as that tab, not again from
+        # history.
+        dupes = m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          (async () => {
+            const url = 'http://127.0.0.1:9/hilal-smoke-dupe';
+            await PlacesUtils.history.insert({ url, title: 'Hilal smoke dupe', visits: [{ date: new Date() }] });
+            const tab = gBrowser.addTrustedTab(url, { inBackground: true });
+            for (let i = 0; i < 50 && tab.linkedBrowser.currentURI.spec != url; i++) {
+              await new Promise(r => setTimeout(r, 100));
+            }
+            BrowserCommands.openTab({});
+            await new Promise(r => setTimeout(r, 500));
+            const input = document.getElementById('hilal-url-input');
+            input.value = 'hilal-smoke-dupe';
+            input.dispatchEvent(new Event('input'));
+            for (let i = 0; i < 40 && !gHilalShell._suggestions.some(s => s.type == 'history' || s.type == 'tab'); i++) {
+              await new Promise(r => setTimeout(r, 200));
+            }
+            await new Promise(r => setTimeout(r, 800));
+            const rows = gHilalShell._suggestions.filter(s => (s.url || s.sub) == url).map(s => s.type);
+            // A pointer resting over the results does not pick a row; one
+            // that moves does.
+            const row = document.querySelectorAll('#hilal-search-dropdown .hilal-search-item')[1];
+            const move = (x, y) => row?.dispatchEvent(new MouseEvent('mousemove', { screenX: x, screenY: y, bubbles: true }));
+            const before = gHilalShell._selectedSuggestionIndex;
+            move(400, 300);
+            move(400, 300);
+            const resting = gHilalShell._selectedSuggestionIndex;
+            move(420, 310);
+            const moved = gHilalShell._selectedSuggestionIndex;
+            input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+            gBrowser.removeTab(tab);
+            await PlacesUtils.history.remove(url);
+            return { rows, hover: { row: !!row, before, resting, moved } };
+          })().then(resolve, e => resolve({ error: String(e) }));
+        """, asynchronous=True) or {}
+        check("a page open in a tab is offered once in the search bar", dupes.get("rows") == ["tab"], dupes)
+        hover = dupes.get("hover") or {}
+        check("a resting pointer leaves the chosen result alone; moving it picks the row under it",
+              hover.get("row") and hover.get("resting") == hover.get("before") and hover.get("moved") == 1, dupes)
 
         # The new tab page, for those who keep it.
         m.script("Services.prefs.setStringPref('hilal.newtab.mode', 'page')")
@@ -1319,6 +1424,16 @@ def main():
               untranslated: [...(sheet?.querySelectorAll("[data-l10n-id]") || [])]
                 .filter(e => !e.textContent.trim() && !e.getAttribute("aria-label") && !e.title)
                 .map(e => e.getAttribute("data-l10n-id")),
+              // In the sidebar layout the sheet floats beside the sidebar,
+              // and the bottom row's real buttons give way to the chips.
+              sidebarLayout: document.documentElement.hasAttribute("hilal-sidebar-toolbar"),
+              sheetBeside: (() => {
+                const box = sheet?.getBoundingClientRect();
+                const side = document.getElementById("hilal-sidebar")?.getBoundingClientRect();
+                return !!box && !!side && box.left >= side.right && box.width >= 400 && box.right <= window.innerWidth;
+              })(),
+              footerButtonsShown: [...document.querySelectorAll("#hilal-sidebar-footer #hilal-top-right-group > [data-hilal-item]")]
+                .filter(e => e.checkVisibility()).length,
             });
           }, 1000);
         """, asynchronous=True)
@@ -1326,6 +1441,9 @@ def main():
               customize["editor"] and not customize["firefoxMode"] and customize["tabsAdded"] == 0
               and customize["zones"] == ["start", "url", "end"] and customize["tiles"] > 0
               and customize["presets"] == 4 and not customize["untranslated"], customize)
+        if customize.get("sidebarLayout"):
+            check("in the sidebar layout the toolbar editor floats beside the sidebar and only chips show in its bottom row",
+                  customize.get("sheetBeside") and customize.get("footerButtonsShown") == 0, customize)
         m.screenshot(out / "11-customize-editor.png")
 
         # Edits in the editor reach every window only when saved.
@@ -1409,14 +1527,182 @@ def main():
         m.screenshot(out / "02-tab-groups.png")
         groups.update(m.script(TAB_GROUPS_JS, asynchronous=True) or {})
         report["tab_groups"] = groups
-        check("a tab group shows a colored header with its name above its tabs",
+        check("a tab group shows as a folder in its color, open, with its name above its tabs",
               groups.get("header") and groups.get("label") == "Smoke group"
               and groups.get("order") == [True, True] and groups.get("inGroup") == 2 and groups.get("indented")
-              and groups.get("colored"), groups)
+              and groups.get("colored") and groups.get("folder") == "folder_open", groups)
         check("clicking a group header collapses and expands the group",
               groups.get("collapsed") and groups.get("expanded"), groups)
         check("the group header opens Firefox's group editor next to it", groups.get("editor"), groups)
         check("ungrouping removes the header and keeps the tabs", groups.get("ungrouped"), groups)
+
+        # New groups made by hand: the new folder button and Firefox's "Add
+        # tab to new group". Firefox would open its editor next to the hidden
+        # native tab strip, where it closes at once and cancels the group.
+        made = m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          (async () => {
+            const sleep = ms => new Promise(r => setTimeout(r, ms));
+            const panel = gBrowser.tabGroupMenu.querySelector('panel');
+            const result = {};
+            document.getElementById('hilal-newgroup-btn').click();
+            await sleep(1200);
+            const folder = gBrowser.selectedTab.group;
+            result.button = { grouped: !!folder, editor: panel.state, header: !!(folder && gHilalShell.groupHeaderFor(folder)) };
+            // Closing the editor without Cancel keeps the group.
+            gBrowser.tabGroupMenu.close();
+            await sleep(600);
+            result.button.kept = !!folder?.isConnected;
+            const tab = gBrowser.addTrustedTab('about:blank', { inBackground: true });
+            await sleep(300);
+            TabContextMenu.contextTab = tab;
+            TabContextMenu.contextTabs = [tab];
+            TabContextMenu.moveTabsToNewGroup();
+            await sleep(1200);
+            result.menu = { grouped: !!tab.group, editor: panel.state };
+            gBrowser.tabGroupMenu.close();
+            await sleep(600);
+            result.menu.kept = !!tab.group?.isConnected;
+            for (const group of [folder, tab.group]) {
+              if (group?.isConnected) {
+                gBrowser.removeTabGroup(group, { animate: false, isUserTriggered: false });
+              }
+            }
+            await sleep(300);
+            return result;
+          })().then(resolve, e => resolve({ error: String(e) }));
+        """, asynchronous=True) or {}
+        report["new_groups"] = made
+        button, menu = made.get("button") or {}, made.get("menu") or {}
+        check("the new folder button makes a group and opens its editor next to the folder",
+              button.get("grouped") and button.get("editor") in ("open", "showing") and button.get("header") and button.get("kept"), made)
+        check("Add tab to new group keeps the group and opens its editor",
+              menu.get("grouped") and menu.get("editor") in ("open", "showing") and menu.get("kept"), made)
+
+        # Tabs and folders rearrange by dragging: inside a folder, into one
+        # (at its end or on its header), out of one, before a folder, whole
+        # folders, and to the end of the list.
+        moves = m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          (async () => {
+            const sleep = ms => new Promise(x => setTimeout(x, ms));
+            const m = gHilalWorkspaces;
+            const mk = n => { const t = m._createWorkspaceTab(m._activeId, { select: false }); t.setAttribute('hxname', n); return t; };
+            const L1 = mk('L1'), A = mk('A'), B = mk('B'), C = mk('C'), L2 = mk('L2'), D = mk('D'), E = mk('E');
+            await sleep(300);
+            const G = gBrowser.addTabGroup([A, B, C], { label: 'G', insertBefore: A });
+            const H = gBrowser.addTabGroup([D, E], { label: 'H', insertBefore: D });
+            gHilalShell.renderTabs();
+            await sleep(500);
+            const tabs = [L1, A, B, C, L2, D, E];
+            const order = () => tabs.slice().sort((x, y) => x._tPos - y._tPos)
+              .map(t => t.getAttribute('hxname') + (t.group ? '' + (t.group === G ? 'g' : 'h') : '')).join(' ');
+            const list = document.getElementById('hilal-tab-list');
+            const row = item => [...list.children].find(p => p._tab === item || (!p._tab && p._group === item));
+            const fire = (el, type, x, y, dt) => el.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, dataTransfer: dt }));
+            const drag = async (fromItem, toEl, where) => {
+              gHilalShell.renderTabs(); for (const a of document.getAnimations()) { try { a.finish(); } catch (e) {} } await sleep(150);
+              const src = row(fromItem), dst = typeof toEl == 'string' ? list : row(toEl);
+              if (!src || !dst) return 'missing row';
+              const dt = new DataTransfer();
+              fire(src, 'dragstart', 0, 0, dt);
+              const rect = dst === list ? { left: 0, top: 0, width: 0, height: 0 } : dst.getBoundingClientRect();
+              const y = where == 'before' ? rect.top + 2 : where == 'into' ? rect.top + rect.height * 0.7 : rect.top + rect.height - 2;
+              const x = rect.left + 30;
+              fire(dst, 'dragover', x, y, dt);
+              fire(dst, 'drop', x, y, dt);
+              fire(src, 'dragend', 0, 0, dt);
+              await sleep(250);
+              return order();
+            };
+            const out = { start: order() };
+            out['1 C before A (inside folder)'] = await drag(C, A, 'before');
+            out['2 L2 after B, the folder end, joins it'] = await drag(L2, B, 'after');
+            out['3 L1 into folder H via header'] = await drag(L1, H, 'into');
+            out['4 A before folder H (leading edge)'] = await drag(A, H, 'before');
+            out['5 D (in H) before A (loose) leaves H'] = await drag(D, A, 'before');
+            out['6 folder H before C'] = await drag(H, C, 'before');
+            out['7 folder G before L1 (inside H)'] = await drag(G, L1, 'before');
+            out['8 B to list end'] = await drag(B, 'list', 'after');
+            out['9 E onto itself'] = await drag(E, E, 'before');
+            for (const t of tabs) gBrowser.removeTab(t, { animate: false });
+            return out;
+          })().then(resolve, e => resolve({ error: String(e) }));
+        """, asynchronous=True) or {}
+        report["tab_drag"] = moves
+        expected = {
+            "1 C before A (inside folder)": "L1 Cg Ag Bg L2 Dh Eh",
+            "2 L2 after B, the folder end, joins it": "L1 Cg Ag Bg L2g Dh Eh",
+            "3 L1 into folder H via header": "Cg Ag Bg L2g L1h Dh Eh",
+            "4 A before folder H (leading edge)": "Cg Bg L2g A L1h Dh Eh",
+            "5 D (in H) before A (loose) leaves H": "Cg Bg L2g D A L1h Eh",
+            "6 folder H before C": "L1h Eh Cg Bg L2g D A",
+            "7 folder G before L1 (inside H)": "Cg Bg L2g L1h Eh D A",
+            "8 B to list end": "Cg L2g L1h Eh D A B",
+            "9 E onto itself": "Cg L2g L1h Eh D A B",
+        }
+        check("dragging moves tabs within, into and out of folders, and whole folders",
+              all(moves.get(k) == v for k, v in expected.items()), moves)
+
+        # In the sidebar the pointer sorts rows directly (the rows slide aside
+        # as one is dragged): inside a folder, at a folder's end indented or
+        # flush, to the top, a whole folder, and Escape to cancel. The click
+        # that ends a drag does not select the tab.
+        sorting = m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          (async () => {
+            const sleep = ms => new Promise(x => setTimeout(x, ms));
+            const m = gHilalWorkspaces;
+            const mk = n => { const t = m._createWorkspaceTab(m._activeId, { select: false }); t.setAttribute('hxname', n); return t; };
+            const L1 = mk('L1'), A = mk('A'), B = mk('B'), C = mk('C'), L2 = mk('L2'), D = mk('D');
+            await sleep(300);
+            const G = gBrowser.addTabGroup([A, B, C], { label: 'G', insertBefore: A });
+            const tabs = [L1, A, B, C, L2, D];
+            const order = () => tabs.slice().sort((x, y) => x._tPos - y._tPos).map(t => t.getAttribute('hxname') + (t.group ? 'g' : '')).join(' ');
+            const list = document.getElementById('hilal-tab-list');
+            const settle = async () => { gHilalShell.renderTabs(); for (const a of document.getAnimations()) { try { a.finish(); } catch (e) {} } await sleep(200); };
+            const rowOf = item => [...list.children].find(p => p._tab === item || (!p._tab && p._group === item));
+            const pe = (target, type, x, y) => target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0, buttons: type == 'pointerup' ? 0 : 1, pointerId: 1, isPrimary: true }));
+            const sortTo = async (item, toY, toX = null, cancel = false) => {
+              await settle();
+              const row = rowOf(item);
+              const b = row.getBoundingClientRect();
+              const x0 = b.left + 60, y0 = b.top + b.height / 2;
+              const x1 = toX ?? x0;
+              pe(row, 'pointerdown', x0, y0);
+              for (let i = 1; i <= 8; i++) { pe(window, 'pointermove', x0 + (x1 - x0) * i / 8, y0 + (toY - y0) * i / 8); await sleep(16); }
+              const lifted = list.querySelectorAll('.sort-lifted').length;
+              if (cancel) { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); }
+              else pe(window, 'pointerup', x1, toY);
+              await sleep(350);
+              return order();
+            };
+            const y = (item, f) => { const b = rowOf(item).getBoundingClientRect(); return b.top + b.height * f; };
+            const out = { start: order() };
+            await settle();
+            out.c_above_a = await sortTo(C, y(A, 0.2));
+            out.l2_into_g_end_indented = await sortTo(L2, y(L2, 0.5) - 8, list.getBoundingClientRect().left + 60);
+            out.l2_out_flush = await sortTo(L2, y(L2, 0.5) - 8, list.getBoundingClientRect().left + 10);
+            out.a_to_top = await sortTo(A, y(L1, 0.1));
+            out.folder_below_d = await sortTo(G, y(D, 0.95));
+            const sel = gBrowser.selectedTab;
+            out.cancel = await sortTo(L1, y(D, 0.9), null, true);
+            out.selectionKept = gBrowser.selectedTab === sel;
+            for (const t of tabs) gBrowser.removeTab(t, { animate: false });
+            return out;
+          })().then(resolve, e => resolve({ error: String(e) }));
+        """, asynchronous=True) or {}
+        report["tab_sort"] = sorting
+        sort_expected = {
+            "c_above_a": "L1 Cg Ag Bg L2 D",
+            "l2_into_g_end_indented": "L1 Cg Ag Bg L2g D",
+            "l2_out_flush": "L1 Cg Ag Bg L2 D",
+            "a_to_top": "A L1 Cg Bg L2 D",
+            "folder_below_d": "A L1 L2 D Cg Bg",
+            "cancel": "A L1 L2 D Cg Bg",
+        }
+        check("dragging a tab or folder in the sidebar slides the others aside and drops it where it was let go",
+              all(sorting.get(k) == v for k, v in sort_expected.items()) and sorting.get("selectionKept"), sorting)
         toggle = m.script(WORKSPACES_TOGGLE_JS, asynchronous=True) or {}
         report["workspaces_toggle"] = toggle
         check("turning workspaces off hides the bar, lists every tab and ignores workspace shortcuts",
@@ -2098,20 +2384,59 @@ def main():
 
         server.shutdown()
 
-        # Hilal's settings page, top to bottom, for review.
+        # Hilal's settings: four pages of its own, each opening on its header
+        # with only its groups, and groups placed on Firefox's own pages.
         m.script("openPreferences()")
         settings = wait_for(m, """
           const doc = gBrowser.selectedBrowser.contentDocument;
-          const group = doc?.getElementById('hilalWorkspacesGroup');
+          const group = doc?.getElementById('hilalThemeColorsGroup');
           return doc?.readyState == 'complete' && group && !group.hidden && group.getBoundingClientRect().height > 0;
         """, 15)
         check("Hilal settings page opens", settings)
         if settings:
             time.sleep(1)
-            for i, group in enumerate(("hilalWorkspacesGroup", "hilalThemeColorsGroup", "hilalBangsGroup", "hilalAboutGroup")):
-                m.script("gBrowser.selectedBrowser.contentDocument.getElementById(arguments[0])?.scrollIntoView({block: 'start'})", [group])
+            pages = {
+              "paneHilal": ("hilalLookHeader", ["hilalThemeColorsGroup", "hilalAutoColorsGroup"]),
+              "paneHilalTabs": ("hilalTabsHeader", ["hilalSidebarGroup", "hilalCompactGroup"]),
+              "paneHilalWorkspaces": ("hilalWorkspacesHeader", ["hilalWorkspacesGroup"]),
+              "paneHilalShortcuts": ("hilalShortcutsHeader", ["hilalShortcutsGroup"]),
+            }
+            seen = {}
+            for i, (pane, (header, groups)) in enumerate(pages.items()):
+                m.script("gBrowser.selectedBrowser.contentWindow.gotoPref(arguments[0])", [pane])
+                wait_for(m, "return gBrowser.selectedBrowser.contentDocument.getElementById(arguments[0])?.getBoundingClientRect().height > 0".replace("arguments[0]", repr(header)), 10)
                 time.sleep(0.5)
+                seen[pane] = m.script("""
+                  const doc = gBrowser.selectedBrowser.contentDocument;
+                  const shown = id => doc.getElementById(id)?.getBoundingClientRect().height > 0;
+                  const all = [...doc.querySelectorAll('#mainPrefPane > [id^="hilal"]')].filter(e => e.getBoundingClientRect().height > 0).map(e => e.id);
+                  return { header: shown(arguments[0]), shown: all, nav: doc.querySelector('moz-page-nav')?.currentView };
+                """, [header])
                 m.screenshot(out / f"10-settings-{i}.png")
+            report["settings_pages"] = seen
+            check("Hilal's settings pages each show their header, their own groups and their nav button",
+                  all(seen[p]["header"] and sorted(seen[p]["shown"]) == sorted([pages[p][0]] + pages[p][1]) and seen[p]["nav"] == p
+                      for p in pages), seen)
+            # The protection level sits under Privacy's header, bangs at the
+            # end of Search.
+            m.script("gBrowser.selectedBrowser.contentWindow.gotoPref('panePrivacy')")
+            hosted_js = """
+              const doc = gBrowser.selectedBrowser.contentDocument;
+              const group = doc.getElementById('hilalPrivacyGroup');
+              const header = doc.querySelector('setting-pane[data-category="panePrivacy"] > section > moz-page-header');
+              return !!group && !!header && group.previousElementSibling == header && group.getBoundingClientRect().height > 0;
+            """
+            privacy_placed = wait_for(m, hosted_js, 10)
+            m.screenshot(out / "10-settings-privacy.png")
+            check("the protection level shows under the Privacy page's header", privacy_placed)
+            m.script("gBrowser.selectedBrowser.contentWindow.gotoPref('paneSearch')")
+            bangs_placed = wait_for(m, """
+              const doc = gBrowser.selectedBrowser.contentDocument;
+              const group = doc.getElementById('hilalBangsGroup');
+              const section = doc.querySelector('setting-pane[data-category="paneSearch"] > section');
+              return !!group && !!section && section.lastElementChild == group && group.getBoundingClientRect().height > 0;
+            """, 10)
+            check("bangs show at the end of the Search page", bangs_placed)
             # A custom bang without {query} is refused with a message under
             # the form, not a modal alert.
             m.script("""
@@ -2141,6 +2466,22 @@ def main():
                 bang_ok = bang_ok and "(default)" not in bang_form["types"]
             check("bang form explains a missing {query} in place and lists translated bang types", bang_ok, bang_form)
             m.script("gBrowser.selectedBrowser.contentDocument.getElementById('hilalBangsCancel').click()")
+            # The shortcuts list is laid out and translated: keycaps, and
+            # names from Fluent rather than empty or raw text.
+            m.script("gBrowser.selectedBrowser.contentWindow.gotoPref('paneHilalShortcuts')")
+            wait_for(m, "return gBrowser.selectedBrowser.contentDocument.querySelectorAll('.shortcut-keycap').length > 0", 10)
+            time.sleep(0.5)
+            shortcuts = m.script("""
+              const doc = gBrowser.selectedBrowser.contentDocument;
+              const rows = [...doc.querySelectorAll('.shortcut-row')];
+              return {
+                rows: rows.length,
+                named: rows.filter(r => r.querySelector('.shortcut-label')?.textContent.trim() && r.querySelector('.shortcut-desc')?.textContent.trim()).length,
+                flex: rows[0] && getComputedStyle(rows[0]).display,
+              };
+            """)
+            check("the keyboard shortcuts list is laid out and every shortcut is named",
+                  shortcuts.get("rows", 0) >= 15 and shortcuts.get("named") == shortcuts.get("rows") and shortcuts.get("flex") == "flex", shortcuts)
         m.script("gBrowser.removeTab(gBrowser.selectedTab, {animate: false})")
 
         # Errors from the first run; the restarted process has its own console.

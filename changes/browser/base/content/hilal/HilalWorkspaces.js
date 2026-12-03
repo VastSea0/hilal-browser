@@ -1287,6 +1287,21 @@
       }
 
       this._setTabWorkspace(newTab, workspaceId);
+      // A tab that only changes container stays in its group; otherwise a
+      // group holding just this tab would close with it.
+      const group = tab.group;
+      if (
+        !copy &&
+        group?.isConnected &&
+        workspaceId === this._activeId &&
+        newTab.group !== group
+      ) {
+        try {
+          gBrowser.moveTabToExistingGroup(newTab, group);
+        } catch (e) {
+          this._warn("failed to keep a moved tab in its group", e);
+        }
+      }
       if (select || sourceWasSelected) {
         gBrowser.selectedTab = newTab;
       }
