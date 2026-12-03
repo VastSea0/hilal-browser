@@ -1,6 +1,7 @@
 import { useI18n } from "../i18n";
 import { useEsrStatus } from "../lib/live";
 import { REPO_URL } from "../lib/releases";
+import { Link } from "../lib/router";
 import { Icon } from "../ui/Icon";
 import { Shape } from "../ui/Shape";
 import { BrowserReplica, useActiveWorkspace } from "./BrowserReplica";
@@ -73,6 +74,12 @@ export function Hero() {
           <div className="space-y-6">
             <p className="text-lead text-on-surface-variant">{t.hero.lead}</p>
             <EsrStatusLine />
+            <div>
+              <Link to="/switch" className="link inline-flex min-h-11 items-center gap-1.5 font-semibold">
+                {t.migration.link}
+                <Icon name="arrow_forward" size={18} className="rtl:-scale-x-100" />
+              </Link>
+            </div>
           </div>
           <DownloadCta />
         </div>

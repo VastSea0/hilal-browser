@@ -115,6 +115,14 @@ export default defineConfig(() => {
     plugins: [react(), tailwindcss(), liveContributorsPlugin()],
     server: { proxy: liveApi },
     preview: { proxy: liveApi },
+    build: {
+      rollupOptions: {
+        input: {
+          home: path.resolve(__dirname, "index.html"),
+          switch: path.resolve(__dirname, "switch.html"),
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

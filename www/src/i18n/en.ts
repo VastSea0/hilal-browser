@@ -6,6 +6,8 @@ export const en = {
     homeDescription:
       "Hilal is an open source browser for desktop and Android, built on Firefox ESR. Workspaces with their own color and logins, Boosts that restyle any site, uBlock Origin built in, and no telemetry on desktop.",
     downloadTitle: "Download Hilal Browser",
+    switchTitle: "Switch from Arc, Zen or Helium to Hilal Browser",
+    switchDescription: "Bring Arc Spaces, pinned tabs and Favorites to Hilal on macOS or Windows, or move your bookmarks from Zen or Helium.",
     changelogTitle: "Changelog · Hilal Browser",
     docsTitle: "Docs · Hilal Browser",
     privacyTitle: "Privacy policy · Hilal Browser",
@@ -59,6 +61,44 @@ export const en = {
     },
     tryIt: "Switch workspaces. Hilal recolors itself for each one, and so does this page.",
     workspaceLabel: "Workspace",
+  },
+
+  migration: {
+    link: "Switching from Arc, Zen or Helium?",
+    title: "Bring your browsing setup to Hilal.",
+    lead: "Move your Arc Spaces or bring your bookmarks from Zen and Helium. Hilal is an open source desktop browser with isolated workspaces, flexible tab layouts, shareable Boosts and uBlock Origin built in.",
+    download: "Download Hilal",
+    jump: "Choose your current browser",
+    arc: {
+      intro: "On macOS (Apple silicon) and Windows, Hilal can read a local Arc profile. Spaces become workspaces, pinned tabs and Favorites become pinned tabs, and pinned folders are saved in bookmarks.",
+      steps: [
+        "Install Hilal 0.4.0-alpha.4 or later on the computer with your Arc profile.",
+        "In Hilal, open Settings, search for Import Browser Data, and choose Import Data. Select Arc and the profile you want, if prompted.",
+        "Select Bookmarks to bring over your Spaces, pinned tabs and Favorites. Select history or saved passwords too if the wizard offers them and you want to move them.",
+        "Check your workspaces, pinned tabs and the Arc folder in your bookmarks before removing your old profile.",
+      ],
+      backup: "Arc lists December 22, 2026 as its shutdown date. For a separate backup of your links, use Arc’s Export Data option before then. You can open the resulting Markdown file in a text editor and bookmark individual links in Hilal.",
+      source: "Arc’s export instructions",
+    },
+    zen: {
+      intro: "Move your bookmarks as an HTML file. To save links from open or pinned tabs, bookmark those tabs in Zen before exporting.",
+      steps: [
+        "In Zen, open Bookmarks → Manage Bookmarks.",
+        "In the Library, choose Import and Backup → Export Bookmarks to HTML and save the file.",
+      ],
+    },
+    helium: {
+      intro: "Move your bookmarks as an HTML file. Install the Firefox versions of any extensions you want to keep where available.",
+      steps: [
+        "In Helium, open the Bookmark Manager by entering chrome://bookmarks in the address bar.",
+        "Open the Bookmark Manager’s three-dot menu and choose Export bookmarks.",
+      ],
+    },
+    htmlStep: "In Hilal, open Settings, search for Import Browser Data, and choose Import Data. Choose Bookmarks from HTML file and open the exported file.",
+    htmlScope: "The HTML file carries bookmarks and folders. Recreate workspaces and pin the tabs you want in Hilal.",
+    feedbackTitle: "How did the switch go?",
+    feedbackBody: "Hilal is in alpha. If an import fails, share your operating system, Hilal version, source browser and which items were missing. Keep profile files and private links out of the report.",
+    feedback: "Report an import issue",
   },
 
   workspaces: {
