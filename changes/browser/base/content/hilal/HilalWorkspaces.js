@@ -90,6 +90,39 @@
     "pink",
   ];
 
+  // Material 3 Expressive shapes (shapes/*.svg) a workspace's emoji sits on.
+  const SHAPES = [
+    "cookie9",
+    "cookie12",
+    "cookie6",
+    "cookie4",
+    "clover4",
+    "clover8",
+    "flower",
+    "sunny",
+    "soft-burst",
+    "very-sunny",
+    "puffy",
+    "gem",
+    "pentagon",
+    "arch",
+    "heart",
+    "circle",
+  ];
+
+  // Shapes for workspaces that have not chosen one, in the order new
+  // workspaces get them.
+  const DEFAULT_SHAPES = [
+    "cookie9",
+    "clover4",
+    "sunny",
+    "cookie6",
+    "puffy",
+    "clover8",
+    "soft-burst",
+    "gem",
+  ];
+
   const COLOR_VALUES = {
     blue: "#37adff",
     turquoise: "#00c79a",
@@ -339,7 +372,41 @@
           colorFallback
         ),
         containerId,
+        // Optional; without it the workspace has a default shape (shapeOf).
+        ...(SHAPES.includes(raw.shape) && { shape: raw.shape }),
       };
+    }
+
+    /**
+     * A workspace's shape: the one it was given, or else one that follows
+     * from its id, so it stays the same when workspaces move.
+     */
+    shapeOf(workspace) {
+      if (SHAPES.includes(workspace?.shape)) {
+        return workspace.shape;
+      }
+      const id = String(workspace?.id || "");
+      if (id === DEFAULT_WORKSPACE_ID) {
+        return DEFAULT_SHAPES[0];
+      }
+      let hash = 0;
+      for (const char of id) {
+        hash = (hash * 31 + char.codePointAt(0)) >>> 0;
+      }
+      return DEFAULT_SHAPES[hash % DEFAULT_SHAPES.length];
+    }
+
+    shapeURL(shape) {
+      return `url("chrome://browser/content/hilal/shapes/${shape}.svg")`;
+    }
+
+    // The first default shape no workspace has yet, for a new workspace.
+    _unusedShape() {
+      const used = new Set(this._workspaces.map(w => this.shapeOf(w)));
+      return (
+        DEFAULT_SHAPES.find(shape => !used.has(shape)) ||
+        DEFAULT_SHAPES[this._workspaces.length % DEFAULT_SHAPES.length]
+      );
     }
 
     _defaultWorkspace() {
@@ -1427,7 +1494,7 @@
       this._apply();
     }
 
-    create(name, emoji, color) {
+    create(name, emoji, color, shape) {
       const index = this._workspaces.length;
       const workspace = {
         id: this._uuid(),
@@ -1439,6 +1506,7 @@
           this._defaultColor(index)
         ),
         containerId: 0,
+        shape: this._normalizeChoice(shape, SHAPES, this._unusedShape()),
       };
       this._workspaces.push(workspace);
       this._ensureWorkspaceContainers();
@@ -1571,7 +1639,7 @@
       this._apply();
     }
 
-    rename(id, name, emoji, color) {
+    rename(id, name, emoji, color, shape) {
       const workspace = this._getWorkspaceById(id);
       if (!workspace) {
         return;
@@ -1583,6 +1651,13 @@
         WORKSPACE_COLORS,
         workspace.color
       );
+      if (shape !== undefined) {
+        workspace.shape = this._normalizeChoice(
+          shape,
+          SHAPES,
+          this.shapeOf(workspace)
+        );
+      }
       this._ensureWorkspaceContainers();
       this._saveData();
       this._updateUI();
@@ -1893,6 +1968,7 @@
 
       let selectedEmoji = initialWorkspace.emoji;
       let selectedColor = initialWorkspace.color;
+      let selectedShape = this.shapeOf(initialWorkspace);
 
       // The headline sits next to the workspace as it will look: its emoji
       // on its color, and the name typed so far.
@@ -1991,6 +2067,38 @@
           },
         })
       );
+
+      addSection(
+        "hilal-ws-shape-label",
+        "hilal-ws-dialog-shape",
+        this._buildChoiceGroup({
+          id: "hilal-ws-shape-grid",
+          labelId: "hilal-ws-shape-label",
+          values: SHAPES,
+          selected: selectedShape,
+          render: (choice, shape) => {
+            choice.classList.add("hilal-ws-shape-choice");
+            choice.dataset.shape = shape;
+            choice.style.setProperty(
+              "--hilal-ws-tile-shape",
+              this.shapeURL(shape)
+            );
+            document.l10n.setAttributes(
+              choice,
+              "hilal-ws-dialog-shape-choice",
+              { number: SHAPES.indexOf(shape) + 1 }
+            );
+          },
+          onSelect: shape => {
+            if (shape !== selectedShape) {
+              // The new shape turns into place.
+              previewTurn += 90;
+            }
+            selectedShape = shape;
+            updatePreview();
+          },
+        })
+      );
       box.appendChild(choices);
 
       const actions = document.createElement("div");
@@ -2013,9 +2121,11 @@
       const getName = () => nameInput.value.trim();
       const getEmoji = () => selectedEmoji;
       const getColor = () => selectedColor;
+      const getShape = () => selectedShape;
 
       // The dialog takes the chosen color's hue, turning the short way round.
       let previewHue;
+      let previewTurn = 20;
       const updatePreview = () => {
         const theme = window.MaterialYouTheme;
         const rgb = theme?.hexToRgb(this._colorValue(selectedColor));
@@ -2027,6 +2137,8 @@
           previewHue = hue;
           box.style.setProperty("--ws-hue", hue.toFixed(1));
         }
+        box.style.setProperty("--ws-shape", this.shapeURL(selectedShape));
+        box.style.setProperty("--ws-shape-turn", `${previewTurn}deg`);
         previewChip.textContent = selectedEmoji;
         previewName.textContent = getName() || nameInput.placeholder || "";
       };
@@ -2051,7 +2163,15 @@
       nameInput.focus();
       nameInput.select();
 
-      return { actions, nameInput, close, getName, getEmoji, getColor };
+      return {
+        actions,
+        nameInput,
+        close,
+        getName,
+        getEmoji,
+        getColor,
+        getShape,
+      };
     }
 
     _showCreateDialog() {
@@ -2060,8 +2180,10 @@
         name: "Workspace",
         emoji: this._defaultEmoji(index),
         color: this._defaultColor(index),
+        shape: this._unusedShape(),
       });
-      const { actions, nameInput, close, getName, getEmoji, getColor } = dialog;
+      const { actions, nameInput, close, getName, getEmoji, getColor, getShape } =
+        dialog;
       document.l10n.formatValue("hilal-ws-dialog-default-name").then(name => {
         if (name && nameInput.value == "Workspace") {
           nameInput.value = name;
@@ -2079,7 +2201,7 @@
       cancelBtn.addEventListener("click", close);
       createBtn.addEventListener("click", () => {
         if (getName()) {
-          this.create(getName(), getEmoji(), getColor());
+          this.create(getName(), getEmoji(), getColor(), getShape());
           close();
         }
       });
@@ -2097,7 +2219,8 @@
 
     _showRenameDialog(workspace) {
       const dialog = this._buildDialog("hilal-ws-dialog-edit-title", workspace);
-      const { actions, nameInput, close, getName, getEmoji, getColor } = dialog;
+      const { actions, nameInput, close, getName, getEmoji, getColor, getShape } =
+        dialog;
 
       const deleteBtn = this._makeMozBtn("hilal-ws-dialog-delete", "ghost");
       deleteBtn.id = "hilal-ws-dialog-delete";
@@ -2124,7 +2247,13 @@
       cancelBtn.addEventListener("click", close);
       saveBtn.addEventListener("click", () => {
         if (getName()) {
-          this.rename(workspace.id, getName(), getEmoji(), getColor());
+          this.rename(
+            workspace.id,
+            getName(),
+            getEmoji(),
+            getColor(),
+            getShape()
+          );
           close();
         }
       });

@@ -10,7 +10,7 @@ index 759a6d2638c3..26421e0c4eff 100644
  fullscreen-exit-button = Exit Full Screen (Esc)
  # "esc" is lowercase on mac keyboards, but uppercase elsewhere.
  fullscreen-exit-mac-button = Exit Full Screen (esc)
-@@ -1676,3 +1675,284 @@ reduced-protection-infobar-reload-button = Reload
+@@ -1676,3 +1675,289 @@ reduced-protection-infobar-reload-button = Reload
    .accesskey = R
  reduced-protection-infobar-never-show-button = Don’t show again
    .accesskey = D
@@ -207,6 +207,11 @@ index 759a6d2638c3..26421e0c4eff 100644
 +hilal-ws-dialog-edit-title = Edit workspace
 +hilal-ws-dialog-emoji = Emoji
 +hilal-ws-dialog-color = Color
++hilal-ws-dialog-shape = Shape
++# Variables:
++#   $number (Number) - the shape's place in the list of shapes
++hilal-ws-dialog-shape-choice =
++    .aria-label = Shape { $number }
 +hilal-ws-dialog-name = Name
 +hilal-ws-dialog-name-input =
 +    .placeholder = Workspace name

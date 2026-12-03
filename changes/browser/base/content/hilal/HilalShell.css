@@ -1867,10 +1867,14 @@
   gap: 6px;
 }
 
-#hilal-ws-emoji-grid {
+#hilal-ws-emoji-grid,
+#hilal-ws-shape-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
   gap: 6px;
+}
+
+#hilal-ws-emoji-grid {
   /* Three rows and half of the next, which shows that it scrolls */
   max-height: 154px;
   /* Room for the chosen tile's ring at the edges of the scrolling area */
@@ -1928,6 +1932,47 @@
   border-radius: 12px;
   background: var(--ws-container);
   box-shadow: 0 0 0 2px var(--ws-segment), 0 0 0 4px var(--ws-accent);
+}
+
+/* Shapes: tonal tiles with the shape on them; the chosen one turns in the
+   color's accent */
+.hilal-ws-shape-choice {
+  width: 100%;
+  min-width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  background: var(--ws-tile);
+}
+
+.hilal-ws-shape-choice::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  background: var(--ws-on-variant);
+  mask-image: var(--hilal-ws-tile-shape);
+  mask-size: 100% 100%;
+  transition:
+    transform 600ms var(--ws-spring),
+    background-color 150ms linear;
+}
+
+.hilal-ws-shape-choice:hover {
+  background: color-mix(in srgb, var(--ws-on) 8%, var(--ws-tile));
+}
+
+.hilal-ws-shape-choice:hover::before {
+  transform: rotate(45deg);
+}
+
+.hilal-ws-shape-choice.hilal-ws-choice-selected {
+  border-radius: 12px;
+  background: var(--ws-container);
+  box-shadow: 0 0 0 2px var(--ws-segment), 0 0 0 4px var(--ws-accent);
+}
+
+.hilal-ws-shape-choice.hilal-ws-choice-selected::before {
+  background: var(--ws-accent);
+  transform: rotate(20deg) scale(1.1);
 }
 
 /* Colors: round swatches; the chosen one becomes a rounded square with a
@@ -2008,12 +2053,15 @@
     transition: none;
   }
 
-  #hilal-ws-dialog :is(.hilal-ws-choice, #hilal-ws-name-input, #hilal-ws-preview-chip::before),
+  #hilal-ws-dialog :is(.hilal-ws-choice, #hilal-ws-name-input),
+  #hilal-ws-dialog .hilal-ws-shape-choice::before,
+  #hilal-ws-preview-chip::before,
   #hilal-ws-dialog-actions moz-button::part(button) {
     transition: none;
   }
 
-  .hilal-ws-choice:is(:hover, :active) {
+  .hilal-ws-choice:is(:hover, :active),
+  .hilal-ws-shape-choice:hover::before {
     transform: none;
   }
 }

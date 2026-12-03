@@ -2450,6 +2450,11 @@
         chip.setAttribute("aria-label", ws.name || ws.id);
         chip.setAttribute("aria-pressed", isAct);
         chip.dataset.workspaceId = ws.id;
+        // Its emoji sits on its shape, tinted with its color.
+        if (manager?.shapeOf) {
+          chip.style.setProperty("--hilal-ws-shape", manager.shapeURL(manager.shapeOf(ws)));
+          chip.style.setProperty("--hilal-ws-color", manager._colorValue(ws.color));
+        }
 
         chip.addEventListener("click", () => {
           if (ws.color) {
