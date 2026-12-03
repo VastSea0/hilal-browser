@@ -15,7 +15,7 @@ diff --git a/browser/components/DesktopActorRegistry.sys.mjs b/browser/component
 index 0c863af65622..aaf1e1be8466 100644
 --- a/browser/components/DesktopActorRegistry.sys.mjs
 +++ b/browser/components/DesktopActorRegistry.sys.mjs
-@@ -554,6 +554,23 @@ let JSWINDOWACTORS = {
+@@ -554,6 +554,27 @@ let JSWINDOWACTORS = {
      },
    },
  
@@ -27,9 +27,13 @@ index 0c863af65622..aaf1e1be8466 100644
 +      esModuleURI: "resource:///actors/HilalNewTabChild.sys.mjs",
 +      events: {
 +        // The page dispatches these itself, so they are untrusted.
++        "HilalNewTab:GetSettings": { wantUntrusted: true },
 +        "HilalNewTab:GetSiteIcons": { wantUntrusted: true },
 +        "HilalNewTab:GetTheme": { wantUntrusted: true },
 +        "HilalNewTab:Navigate": { wantUntrusted: true },
++        "HilalNewTab:PickImage": { wantUntrusted: true },
++        "HilalNewTab:ResetSettings": { wantUntrusted: true },
++        "HilalNewTab:SetSetting": { wantUntrusted: true },
 +      },
 +    },
 +    matches: ["about:home*", "about:newtab*"],

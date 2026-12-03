@@ -279,3 +279,36 @@ hilal-welcome-arc-sub = Alanlarınızı, sabitlenmiş sekmelerinizi ve Favoriler
 hilal-welcome-arc-import = Arc'tan içe aktar
 hilal-welcome-arc-done = İçe aktarılıyor. Alanlarınız kenar çubuğunda çalışma alanı olarak görünecek.
 hilal-shell-recent-tabs = Son sekmeler
+
+## Hilal New Tab customization
+
+hilal-newtab-customize-button =
+    .title = Bu sayfayı özelleştir
+    .aria-label = Bu sayfayı özelleştir
+hilal-newtab-sheet-title = Özelleştir
+hilal-newtab-sheet-close =
+    .title = Kapat
+    .aria-label = Kapat
+hilal-newtab-sheet-background = Arka plan
+hilal-newtab-bg-none = Çalışma alanı
+hilal-newtab-bg-tint = Renk tonu
+hilal-newtab-bg-sage = Adaçayı
+hilal-newtab-bg-sky = Gökyüzü
+hilal-newtab-bg-lavender = Lavanta
+hilal-newtab-bg-rose = Gül
+hilal-newtab-bg-sand = Kum
+hilal-newtab-bg-slate = Kurşuni
+hilal-newtab-bg-image = Kendi görselin
+hilal-newtab-bg-choose-image = Görsel seç…
+hilal-newtab-bg-change-image = Görseli değiştir…
+hilal-newtab-sheet-clock = Saat
+hilal-newtab-clock-shapes = Şekiller
+hilal-newtab-clock-12 = 12 saat
+hilal-newtab-clock-24 = 24 saat
+hilal-newtab-date = Tarih
+hilal-newtab-sheet-shortcuts = Kısayollar
+hilal-newtab-shortcuts = Kısayolları göster
+hilal-newtab-rows-one = Tek satır
+hilal-newtab-rows-two = İki satır
+hilal-newtab-chips = Yer imleri, geçmiş ve diğerleri
+hilal-newtab-sheet-reset = Sıfırla

@@ -1320,6 +1320,60 @@ def main():
                 and bool(clock["period"]) and clock["inClock"] and clock["period"] not in clock["chip"]
         check("new tab clock keeps AM/PM with the time, not on the date", clock_ok, clock)
 
+        # The page follows its hilal.newtab.* prefs while open (they change
+        # from its Customize sheet or from Settings), and the sheet opens on
+        # it, translated.
+        m.script("""
+          Services.prefs.setBoolPref('hilal.newtab.date', false);
+          Services.prefs.setStringPref('hilal.newtab.background.color', 'rose');
+          Services.prefs.setStringPref('hilal.newtab.background', 'color');
+        """)
+        time.sleep(1)
+        custom = None
+        m.context("content")
+        for handle in reversed(handles):
+            m.send("WebDriver:SwitchToWindow", {"handle": handle})
+            if m.script("return !!document.getElementById('customize-button')"):
+                custom = m.script("""
+                  const resolve = arguments[arguments.length - 1];
+                  (async () => {
+                    const root = document.documentElement;
+                    const result = {
+                      background: root.dataset.background,
+                      color: root.dataset.color,
+                      dateHidden: document.querySelector('.clock-date').getBoundingClientRect().height == 0,
+                    };
+                    document.getElementById('customize-button').click();
+                    await new Promise(r => setTimeout(r, 800));
+                    const sheet = document.getElementById('customize-sheet');
+                    result.open = sheet.open;
+                    result.title = document.getElementById('sheet-title').textContent;
+                    result.swatches = sheet.querySelectorAll('.swatch').length;
+                    result.checked = sheet.querySelector('input[name=background]:checked')?.value;
+                    result.dateSwitch = sheet.querySelector('input[name=date]').checked;
+                    result.labels = [...sheet.querySelectorAll('.swatch-label, .segment-row > span, .segmented span')]
+                      .filter(l => !l.textContent.trim()).length;
+                    return result;
+                  })().then(resolve, e => resolve({ error: String(e) }));
+                """, asynchronous=True)
+                break
+        m.context("chrome")
+        m.send("WebDriver:SwitchToWindow", {"handle": chrome_handle})
+        time.sleep(0.5)
+        m.screenshot(out / "04-new-tab-customize.png")
+        m.script("""
+          for (const name of ['date', 'background', 'background.color']) {
+            Services.prefs.clearUserPref('hilal.newtab.' + name);
+          }
+        """)
+        report["newtab_customize"] = custom
+        title = {"tr": "Özelleştir"}.get(args.locale, "Customize")
+        check("a new tab customization pref changes the open page, and the Customize sheet opens",
+              bool(custom) and custom.get("background") == "color" and custom.get("color") == "rose"
+              and custom.get("dateHidden") and custom.get("open") and custom.get("title") == title
+              and custom.get("swatches") == 9 and custom.get("checked") == "rose"
+              and custom.get("dateSwitch") is False and custom.get("labels") == 0, custom)
+
         m.script("gBrowser.removeTab(gBrowser.selectedTab)")
         check("tab closes", wait_for(m, f"return gBrowser.tabs.length == {before}", 10))
         probe_workspace('tab closed')

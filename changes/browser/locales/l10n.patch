@@ -10,7 +10,7 @@ index 759a6d2638c3..26421e0c4eff 100644
  fullscreen-exit-button = Exit Full Screen (Esc)
  # "esc" is lowercase on mac keyboards, but uppercase elsewhere.
  fullscreen-exit-mac-button = Exit Full Screen (esc)
-@@ -1676,3 +1675,284 @@ reduced-protection-infobar-reload-button = Reload
+@@ -1676,3 +1675,317 @@ reduced-protection-infobar-reload-button = Reload
    .accesskey = R
  reduced-protection-infobar-never-show-button = Don’t show again
    .accesskey = D
@@ -295,6 +295,39 @@ index 759a6d2638c3..26421e0c4eff 100644
 +hilal-tbitem-sidebar-toggle = Sidebar
 +hilal-tbitem-menu = Menu
 +hilal-tbitem-spacer = Flexible space
++
++## Hilal New Tab customization
++
++hilal-newtab-customize-button =
++    .title = Customize this page
++    .aria-label = Customize this page
++hilal-newtab-sheet-title = Customize
++hilal-newtab-sheet-close =
++    .title = Close
++    .aria-label = Close
++hilal-newtab-sheet-background = Background
++hilal-newtab-bg-none = Workspace
++hilal-newtab-bg-tint = Tint
++hilal-newtab-bg-sage = Sage
++hilal-newtab-bg-sky = Sky
++hilal-newtab-bg-lavender = Lavender
++hilal-newtab-bg-rose = Rose
++hilal-newtab-bg-sand = Sand
++hilal-newtab-bg-slate = Slate
++hilal-newtab-bg-image = Your image
++hilal-newtab-bg-choose-image = Choose an image…
++hilal-newtab-bg-change-image = Change image…
++hilal-newtab-sheet-clock = Clock
++hilal-newtab-clock-shapes = Shapes
++hilal-newtab-clock-12 = 12 hour
++hilal-newtab-clock-24 = 24 hour
++hilal-newtab-date = Date
++hilal-newtab-sheet-shortcuts = Shortcuts
++hilal-newtab-shortcuts = Show shortcuts
++hilal-newtab-rows-one = One row
++hilal-newtab-rows-two = Two rows
++hilal-newtab-chips = Bookmarks, history and more
++hilal-newtab-sheet-reset = Reset
 diff --git a/browser/locales/en-US/browser/preferences/preferences.ftl b/browser/locales/en-US/browser/preferences/preferences.ftl
 index a890aeb558f8..dc488319d4d8 100644
 --- a/browser/locales/en-US/browser/preferences/preferences.ftl

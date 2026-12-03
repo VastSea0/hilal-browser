@@ -42,10 +42,40 @@
      like the browser's menus, instead of on its darkest surface. */
   --hilal-hue: 255;
   --hilal-tint: 1;
-  --page: light-dark(
+  --page-default: light-dark(
     oklch(0.99 calc(0.006 * var(--hilal-tint)) var(--hilal-hue)),
     oklch(0.235 calc(0.022 * var(--hilal-tint)) var(--hilal-hue))
   );
+  --page: var(--page-default);
+  --page-tint: light-dark(
+    oklch(0.93 calc(0.05 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.3 calc(0.06 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --sheet-width: min(380px, 100vw - 24px);
+}
+
+/* Backgrounds from the Customize sheet. The curated colors keep the page's
+   text readable: light in a light theme, deep in a dark one. */
+[data-color="sage"] { --bg-hue: 150; --bg-chroma: 0.045; }
+[data-color="sky"] { --bg-hue: 235; --bg-chroma: 0.05; }
+[data-color="lavender"] { --bg-hue: 300; --bg-chroma: 0.05; }
+[data-color="rose"] { --bg-hue: 12; --bg-chroma: 0.05; }
+[data-color="sand"] { --bg-hue: 80; --bg-chroma: 0.045; }
+[data-color="slate"] { --bg-hue: 255; --bg-chroma: 0.018; }
+
+:root[data-background="tint"] {
+  --page: var(--page-tint);
+}
+
+:root[data-background="color"] {
+  --page: light-dark(
+    oklch(0.92 var(--bg-chroma) var(--bg-hue)),
+    oklch(0.3 var(--bg-chroma) var(--bg-hue))
+  );
+}
+
+:root[data-background="image"] body {
+  background: var(--bg-image) center / cover no-repeat fixed, var(--page);
 }
 
 * {
@@ -63,6 +93,7 @@ body {
   align-items: center;
   justify-content: center;
   background: var(--page);
+  transition: background-color 300ms linear;
   color: var(--on-surface);
   font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -83,6 +114,12 @@ i {
   align-items: center;
   width: min(720px, 100% - 48px);
   padding-block: 32px 64px;
+  transition: translate 500ms var(--emphasized);
+}
+
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
 }
 
 /* ---------------------------------------------------------------------------
@@ -184,6 +221,68 @@ i {
 
 .clock-period:empty {
   display: none;
+}
+
+.clock-colon {
+  display: none;
+}
+
+/* Without shapes the time is plain large digits. */
+.no-shapes .clock-shape {
+  display: none;
+}
+
+.no-shapes .clock {
+  align-items: baseline;
+  gap: 0;
+  padding: 4px 28px;
+  border-radius: 28px;
+}
+
+.no-shapes .clock-unit {
+  display: flex;
+  align-items: baseline;
+  width: auto;
+  height: auto;
+}
+
+.no-shapes :is(.clock-digits, .clock-colon) {
+  color: var(--on-surface);
+  font-size: 112px;
+  font-weight: 500;
+  letter-spacing: -4px;
+  line-height: 1.1;
+}
+
+.no-shapes .clock-colon {
+  display: block;
+  padding-inline: 4px;
+  color: var(--primary);
+}
+
+.no-shapes .clock-period {
+  position: static;
+  margin-inline-start: 10px;
+  font-size: 24px;
+  color: var(--on-surface-variant);
+}
+
+.no-date .clock-date,
+.no-shortcuts .shortcuts,
+.no-chips .chips {
+  display: none;
+}
+
+/* On a photo, what has no surface of its own gets a frosted one. */
+:root[data-background="image"] .shortcuts,
+:root[data-background="image"].no-shapes .clock {
+  background: color-mix(in srgb, var(--surface-container-low) 78%, transparent);
+  backdrop-filter: blur(24px) saturate(1.3);
+}
+
+:root[data-background="image"] .shortcuts {
+  padding: 8px;
+  border-radius: 28px;
 }
 
 /* ---------------------------------------------------------------------------
@@ -505,6 +604,9 @@ i {
 
 .text-button,
 .filled-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   height: 40px;
   padding: 0 20px;
   border: none;
@@ -541,13 +643,417 @@ i {
   border-radius: 12px;
 }
 
+
+/* ---------------------------------------------------------------------------
+ * Customize button and sheet
+ * ------------------------------------------------------------------------- */
+
+.customize-button {
+  position: fixed;
+  inset-inline-end: 24px;
+  bottom: 24px;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: none;
+  border-radius: 28px;
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  transition:
+    border-radius 400ms cubic-bezier(0.38, 1.21, 0.22, 1),
+    background-color 150ms linear;
+}
+
+.customize-button > i {
+  font-size: 24px;
+}
+
+.customize-button:hover {
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--on-secondary-container) 8%, var(--secondary-container));
+}
+
+.customize-button:active {
+  border-radius: 14px;
+}
+
+/* The page makes room for the sheet when it can, so changes show beside it. */
+@media (min-width: 1000px) {
+  .sheet-open .home {
+    translate: calc(var(--sheet-width) / -2) 0;
+  }
+
+  .sheet-open:dir(rtl) .home {
+    translate: calc(var(--sheet-width) / 2) 0;
+  }
+}
+
+.sheet {
+  position: fixed;
+  inset: 12px;
+  inset-inline-start: auto;
+  width: var(--sheet-width);
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 28px;
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.sheet[open] {
+  display: flex;
+  flex-direction: column;
+  animation: sheet-in 450ms var(--emphasized);
+}
+
+.sheet:dir(rtl)[open] {
+  animation-name: sheet-in-rtl;
+}
+
+@keyframes sheet-in {
+  from { transform: translateX(calc(100% + 24px)); }
+}
+
+@keyframes sheet-in-rtl {
+  from { transform: translateX(calc(-100% - 24px)); }
+}
+
+/* Clear, so the page behind shows each change. */
+.sheet::backdrop {
+  background: transparent;
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 12px 4px 24px;
+}
+
+.sheet-header h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.sheet-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 16px 8px;
+}
+
+.sheet-section h3 {
+  margin: 20px 8px 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.sheet-footer {
+  padding: 8px 16px 16px;
+}
+
+/* Background swatches: radios drawn as Material shapes. The chosen one
+   turns from a circle into a rounded square. */
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px 4px;
+}
+
+.swatch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.swatch > input,
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.swatch-fill {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 28px;
+  background: var(--page-default);
+  box-shadow: inset 0 0 0 1px var(--outline-variant);
+  transition:
+    border-radius 450ms cubic-bezier(0.38, 1.21, 0.22, 1),
+    box-shadow 150ms linear;
+}
+
+.swatch:hover .swatch-fill {
+  border-radius: 22px;
+}
+
+.swatch[data-background="tint"] .swatch-fill {
+  background: var(--page-tint);
+}
+
+.swatch[data-color] .swatch-fill {
+  background: light-dark(
+    oklch(0.92 var(--bg-chroma) var(--bg-hue)),
+    oklch(0.3 var(--bg-chroma) var(--bg-hue))
+  );
+}
+
+.swatch[data-background="image"] .swatch-fill {
+  background: var(--bg-image) center / cover no-repeat, var(--surface-container-highest);
+}
+
+.swatch-fill > i {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  font-size: 18px;
+  color: var(--on-primary);
+  background: var(--primary);
+  scale: 0;
+  transition: scale 350ms cubic-bezier(0.38, 1.21, 0.22, 1);
+}
+
+.swatch-fill > .swatch-add {
+  grid-area: 1 / 1;
+  width: auto;
+  height: auto;
+  font-size: 24px;
+  color: var(--on-surface-variant);
+  background: none;
+  scale: 1;
+}
+
+.swatch-fill > i:first-child {
+  grid-area: 1 / 1;
+}
+
+.has-image .swatch-add,
+.swatch > input:checked + .swatch-fill > .swatch-add {
+  display: none;
+}
+
+.swatch > input:checked + .swatch-fill {
+  border-radius: 18px;
+  box-shadow:
+    inset 0 0 0 1px var(--outline-variant),
+    0 0 0 3px var(--surface-container-low),
+    0 0 0 5px var(--primary);
+}
+
+.swatch > input:checked + .swatch-fill > i:first-child {
+  scale: 1;
+}
+
+.swatch > input:focus-visible + .swatch-fill {
+  outline: 3px solid var(--primary);
+  outline-offset: 6px;
+}
+
+.swatch-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--on-surface-variant);
+}
+
+.tonal-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  margin: 16px 0 0;
+  padding: 0 20px 0 16px;
+  border: none;
+  border-radius: 20px;
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-radius 300ms var(--emphasized), background-color 150ms linear;
+}
+
+.tonal-button:hover {
+  background: color-mix(in srgb, var(--on-secondary-container) 8%, var(--secondary-container));
+}
+
+.tonal-button:active {
+  border-radius: 12px;
+}
+
+/* Rows as one segmented list: bright segments, small inner corners. */
+.segments {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.segment-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  padding: 8px 16px;
+  border-radius: 4px;
+  background: light-dark(var(--surface-container-lowest, #fff), var(--surface-container-high));
+  font-size: 15px;
+}
+
+label.segment-row {
+  cursor: pointer;
+}
+
+.segment-row:first-child {
+  border-start-start-radius: 20px;
+  border-start-end-radius: 20px;
+}
+
+.segment-row:last-child {
+  border-end-start-radius: 20px;
+  border-end-end-radius: 20px;
+}
+
+/* Material 3 switch */
+.switch {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 52px;
+  height: 32px;
+  margin: 0;
+  border: 2px solid var(--outline, var(--on-surface-variant));
+  border-radius: 16px;
+  background: var(--surface-container-highest);
+  cursor: pointer;
+  transition: background-color 150ms linear, border-color 150ms linear;
+}
+
+.switch::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--outline, var(--on-surface-variant));
+  translate: 0 -50%;
+  transition:
+    inset-inline-start 300ms cubic-bezier(0.38, 1.21, 0.22, 1),
+    width 300ms cubic-bezier(0.38, 1.21, 0.22, 1),
+    height 300ms cubic-bezier(0.38, 1.21, 0.22, 1),
+    background-color 150ms linear;
+}
+
+.switch:checked {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.switch:checked::before {
+  inset-inline-start: 22px;
+  width: 24px;
+  height: 24px;
+  background: var(--on-primary);
+}
+
+.switch:active::before {
+  width: 28px;
+  height: 28px;
+}
+
+.switch:checked:active::before {
+  inset-inline-start: 18px;
+}
+
+/* Connected buttons: the chosen one fills and rounds out. */
+.segmented {
+  display: flex;
+  gap: 2px;
+  width: 100%;
+}
+
+.segmented label {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  height: 40px;
+  padding-inline: 12px;
+  border-radius: 8px;
+  background: var(--surface-container-highest);
+  color: var(--on-surface);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-radius 400ms cubic-bezier(0.38, 1.21, 0.22, 1),
+    background-color 150ms linear;
+}
+
+.segmented label:first-child {
+  border-start-start-radius: 20px;
+  border-end-start-radius: 20px;
+}
+
+.segmented label:last-child {
+  border-start-end-radius: 20px;
+  border-end-end-radius: 20px;
+}
+
+.segmented label:has(input:checked) {
+  border-radius: 20px;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.segmented label:has(input:focus-visible) {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.segmented label:has(input:disabled) {
+  opacity: 0.38;
+  cursor: default;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .clock-shape {
     animation: none;
   }
 
   .tile-shape,
-  .dialog[open] {
+  .dialog[open],
+  .sheet[open],
+  .home,
+  .customize-button,
+  .swatch-fill,
+  .swatch-fill > i,
+  .switch,
+  .switch::before,
+  .segmented label {
     transition: none;
     animation: none;
   }
