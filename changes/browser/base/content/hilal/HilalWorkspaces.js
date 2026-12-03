@@ -946,7 +946,6 @@
       this._closeOpenSurfaces();
       this._container?.remove();
       this._shadowRoot?.getElementById("hilal-workspaces-style")?.remove();
-      document.getElementById("hilal-ws-dialog-style")?.remove();
     }
 
     _getTabWorkspace(tab) {
@@ -1751,7 +1750,12 @@
     }
 
     _closeOpenSurfaces() {
-      document.getElementById("hilal-ws-dialog-overlay")?.remove();
+      // A dialog that is still fading out goes at once as well.
+      for (const overlay of document.querySelectorAll(
+        "#hilal-ws-dialog-overlay"
+      )) {
+        overlay.remove();
+      }
       document.getElementById("hilal-ws-menu")?.remove();
       document.getElementById("hilal-ws-context-menu")?.hidePopup();
       document.getElementById("hilal-ws-context-menu")?.remove();
@@ -1759,7 +1763,10 @@
 
     _focusableElements(root) {
       return [...root.querySelectorAll("button, input, moz-button")].filter(
-        element => !element.disabled && !element.hidden
+        element =>
+          !element.disabled &&
+          !element.hidden &&
+          element.getAttribute("tabindex") !== "-1"
       );
     }
 
@@ -1782,15 +1789,97 @@
       }
     }
 
+    // A workspace's color as CSS: a named color, or a color value stored as
+    // it is (such as a hex seed).
+    _colorValue(color) {
+      if (COLOR_VALUES[color]) {
+        return COLOR_VALUES[color];
+      }
+      return typeof color === "string" && /^#[0-9a-f]{3,8}$/i.test(color)
+        ? color
+        : COLOR_VALUES[DEFAULT_COLOR];
+    }
+
+    /**
+     * A row or grid of choices that works as one radio group: Tab reaches
+     * the chosen one, the arrow keys move and choose, as in any radio group.
+     */
+    _buildChoiceGroup({ id, labelId, values, selected, render, onSelect }) {
+      const group = document.createElement("div");
+      group.id = id;
+      group.className = "hilal-ws-choice-group";
+      group.setAttribute("role", "radiogroup");
+      group.setAttribute("aria-labelledby", labelId);
+
+      const choices = [];
+      const select = (value, { focus = false } = {}) => {
+        for (const choice of choices) {
+          const on = choice.dataset.value === value;
+          choice.classList.toggle("hilal-ws-choice-selected", on);
+          choice.setAttribute("aria-checked", on ? "true" : "false");
+          choice.tabIndex = on ? 0 : -1;
+          if (on && focus) {
+            choice.focus();
+            choice.scrollIntoView({ block: "nearest" });
+          }
+        }
+        onSelect(value);
+      };
+
+      for (const value of values) {
+        const choice = document.createElement("button");
+        choice.type = "button";
+        choice.className = "hilal-ws-choice";
+        choice.setAttribute("role", "radio");
+        choice.dataset.value = value;
+        render(choice, value);
+        choice.addEventListener("click", () => select(value));
+        choices.push(choice);
+        group.appendChild(choice);
+      }
+
+      group.addEventListener("keydown", event => {
+        const index = choices.indexOf(event.target);
+        if (index === -1) {
+          return;
+        }
+        // Columns of the grid as laid out: the choices on the first row.
+        const columns =
+          choices.filter(c => c.offsetTop === choices[0].offsetTop).length ||
+          1;
+        const rtl = getComputedStyle(group).direction === "rtl";
+        const step = {
+          ArrowRight: rtl ? -1 : 1,
+          ArrowLeft: rtl ? 1 : -1,
+          ArrowDown: columns,
+          ArrowUp: -columns,
+          Home: -index,
+          End: choices.length - 1 - index,
+        }[event.key];
+        if (step === undefined) {
+          return;
+        }
+        event.preventDefault();
+        const next = Math.min(Math.max(index + step, 0), choices.length - 1);
+        select(choices[next].dataset.value, { focus: true });
+      });
+
+      // Without a match (a value not offered here), Tab still reaches the
+      // group through its first choice.
+      for (const choice of choices) {
+        const on = choice.dataset.value === selected;
+        choice.classList.toggle("hilal-ws-choice-selected", on);
+        choice.setAttribute("aria-checked", on ? "true" : "false");
+        choice.tabIndex = on ? 0 : -1;
+      }
+      if (choices.length && !choices.some(c => c.tabIndex === 0)) {
+        choices[0].tabIndex = 0;
+      }
+      return group;
+    }
+
     _buildDialog(titleText, initialWorkspace) {
       this._closeOpenSurfaces();
-
-      if (!document.getElementById("hilal-ws-dialog-style")) {
-        const dialogStyle = document.createElement("style");
-        dialogStyle.id = "hilal-ws-dialog-style";
-        dialogStyle.textContent = this._getDialogCSS();
-        (document.head || document.documentElement).appendChild(dialogStyle);
-      }
 
       const previousFocus = document.activeElement;
       const overlay = document.createElement("div");
@@ -1802,110 +1891,107 @@
       box.setAttribute("aria-modal", "true");
       box.setAttribute("aria-labelledby", "hilal-ws-dialog-title");
 
-      // A strip in the workspace's own frame color, with its emoji and
-      // name, follows the choices below as they change.
-      const preview = document.createElement("div");
-      preview.id = "hilal-ws-preview";
-      preview.setAttribute("aria-hidden", "true");
+      let selectedEmoji = initialWorkspace.emoji;
+      let selectedColor = initialWorkspace.color;
+
+      // The headline sits next to the workspace as it will look: its emoji
+      // on its color, and the name typed so far.
+      const header = document.createElement("div");
+      header.id = "hilal-ws-dialog-header";
       const previewChip = document.createElement("span");
       previewChip.id = "hilal-ws-preview-chip";
-      const previewName = document.createElement("span");
-      previewName.id = "hilal-ws-preview-name";
-      preview.append(previewChip, previewName);
-      box.appendChild(preview);
-
+      previewChip.setAttribute("aria-hidden", "true");
+      const headings = document.createElement("div");
+      headings.id = "hilal-ws-dialog-headings";
       const title = document.createElement("h3");
       title.id = "hilal-ws-dialog-title";
       document.l10n.setAttributes(title, titleText);
-      box.appendChild(title);
+      const previewName = document.createElement("span");
+      previewName.id = "hilal-ws-preview-name";
+      previewName.setAttribute("aria-hidden", "true");
+      headings.append(title, previewName);
+      header.append(previewChip, headings);
+      box.appendChild(header);
 
-      const emojiLabel = document.createElement("label");
-      document.l10n.setAttributes(emojiLabel, "hilal-ws-dialog-emoji");
-      emojiLabel.id = "hilal-ws-emoji-label";
-      box.appendChild(emojiLabel);
-
-      const emojiGrid = document.createElement("div");
-      emojiGrid.id = "hilal-ws-emoji-grid";
-      emojiGrid.setAttribute("role", "radiogroup");
-      emojiGrid.setAttribute("aria-labelledby", emojiLabel.id);
-      let selectedEmoji = initialWorkspace.emoji;
-      for (const emoji of EMOJIS) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "hilal-ws-choice hilal-ws-emoji-choice";
-        button.textContent = emoji;
-        button.setAttribute("aria-label", emoji);
-        button.setAttribute("role", "radio");
-        button.setAttribute(
-          "aria-checked",
-          emoji === selectedEmoji ? "true" : "false"
-        );
-        button.dataset.emoji = emoji;
-        if (emoji === selectedEmoji) {
-          button.classList.add("hilal-ws-choice-selected");
-        }
-        button.addEventListener("click", () => {
-          selectedEmoji = emoji;
-          for (const choice of emojiGrid.querySelectorAll(".hilal-ws-choice")) {
-            const selected = choice.dataset.emoji === emoji;
-            choice.classList.toggle("hilal-ws-choice-selected", selected);
-            choice.setAttribute("aria-checked", selected ? "true" : "false");
-          }
-          updatePreview();
-        });
-        emojiGrid.appendChild(button);
-      }
-      box.appendChild(emojiGrid);
-
-      const colorLabel = document.createElement("label");
-      document.l10n.setAttributes(colorLabel, "hilal-ws-dialog-color");
-      colorLabel.id = "hilal-ws-color-label";
-      box.appendChild(colorLabel);
-
-      const colorGrid = document.createElement("div");
-      colorGrid.id = "hilal-ws-color-grid";
-      colorGrid.setAttribute("role", "radiogroup");
-      colorGrid.setAttribute("aria-labelledby", colorLabel.id);
-      let selectedColor = initialWorkspace.color;
-      for (const color of WORKSPACE_COLORS) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = `hilal-ws-choice hilal-ws-color-choice hilal-ws-color-${color}`;
-        button.setAttribute("aria-label", color);
-        button.setAttribute("role", "radio");
-        button.setAttribute(
-          "aria-checked",
-          color === selectedColor ? "true" : "false"
-        );
-        button.dataset.color = color;
-        if (color === selectedColor) {
-          button.classList.add("hilal-ws-choice-selected");
-        }
-        button.addEventListener("click", () => {
-          selectedColor = color;
-          for (const choice of colorGrid.querySelectorAll(".hilal-ws-choice")) {
-            const selected = choice.dataset.color === color;
-            choice.classList.toggle("hilal-ws-choice-selected", selected);
-            choice.setAttribute("aria-checked", selected ? "true" : "false");
-          }
-          updatePreview();
-        });
-        colorGrid.appendChild(button);
-      }
-      box.appendChild(colorGrid);
-
+      const nameField = document.createElement("div");
+      nameField.id = "hilal-ws-name-field";
       const nameLabel = document.createElement("label");
       document.l10n.setAttributes(nameLabel, "hilal-ws-dialog-name");
       nameLabel.htmlFor = "hilal-ws-name-input";
-      box.appendChild(nameLabel);
-
       const nameInput = document.createElement("input");
       nameInput.id = "hilal-ws-name-input";
       nameInput.type = "text";
       nameInput.maxLength = MAX_NAME_LENGTH;
       document.l10n.setAttributes(nameInput, "hilal-ws-dialog-name-input");
       nameInput.value = initialWorkspace.name;
-      box.appendChild(nameInput);
+      nameField.append(nameLabel, nameInput);
+      box.appendChild(nameField);
+
+      // The choices, as one group of segments.
+      const choices = document.createElement("div");
+      choices.id = "hilal-ws-choices";
+      const addSection = (labelId, l10nId, group) => {
+        const section = document.createElement("div");
+        section.className = "hilal-ws-section";
+        const label = document.createElement("span");
+        label.id = labelId;
+        label.className = "hilal-ws-section-label";
+        document.l10n.setAttributes(label, l10nId);
+        section.append(label, group);
+        choices.appendChild(section);
+      };
+
+      addSection(
+        "hilal-ws-emoji-label",
+        "hilal-ws-dialog-emoji",
+        this._buildChoiceGroup({
+          id: "hilal-ws-emoji-grid",
+          labelId: "hilal-ws-emoji-label",
+          values: EMOJIS,
+          selected: selectedEmoji,
+          render: (choice, emoji) => {
+            choice.classList.add("hilal-ws-emoji-choice");
+            choice.dataset.emoji = emoji;
+            choice.textContent = emoji;
+            choice.setAttribute("aria-label", emoji);
+          },
+          onSelect: emoji => {
+            selectedEmoji = emoji;
+            updatePreview();
+          },
+        })
+      );
+
+      // A color the list does not offer (one made elsewhere) stays
+      // choosable, at the end.
+      const colors = WORKSPACE_COLORS.includes(selectedColor)
+        ? WORKSPACE_COLORS
+        : [...WORKSPACE_COLORS, selectedColor];
+      addSection(
+        "hilal-ws-color-label",
+        "hilal-ws-dialog-color",
+        this._buildChoiceGroup({
+          id: "hilal-ws-color-grid",
+          labelId: "hilal-ws-color-label",
+          values: colors,
+          selected: selectedColor,
+          render: (choice, color) => {
+            choice.classList.add("hilal-ws-color-choice");
+            choice.dataset.color = color;
+            choice.style.setProperty(
+              "--hilal-ws-swatch",
+              this._colorValue(color)
+            );
+            choice.setAttribute("aria-label", color);
+            choice.title = color;
+          },
+          onSelect: color => {
+            selectedColor = color;
+            updatePreview();
+          },
+        })
+      );
+      box.appendChild(choices);
 
       const actions = document.createElement("div");
       actions.id = "hilal-ws-dialog-actions";
@@ -1913,8 +1999,16 @@
       overlay.appendChild(box);
 
       const close = () => {
-        overlay.remove();
+        if (overlay.hasAttribute("closing")) {
+          return;
+        }
+        overlay.setAttribute("closing", "true");
         previousFocus?.focus?.();
+        // The exit motion plays out first unless motion is reduced.
+        const reduced = window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches;
+        setTimeout(() => overlay.remove(), reduced ? 0 : 200);
       };
       const getName = () => nameInput.value.trim();
       const getEmoji = () => selectedEmoji;
@@ -1924,7 +2018,7 @@
       let previewHue;
       const updatePreview = () => {
         const theme = window.MaterialYouTheme;
-        const rgb = theme?.hexToRgb(COLOR_VALUES[selectedColor]);
+        const rgb = theme?.hexToRgb(this._colorValue(selectedColor));
         if (rgb) {
           let hue = theme.srgbToOklch(...rgb).H;
           if (previewHue !== undefined) {
@@ -1947,6 +2041,7 @@
       overlay.addEventListener("keydown", event => {
         if (event.key === "Escape") {
           event.preventDefault();
+          event.stopPropagation();
           close();
         }
         this._trapFocus(event, box);
@@ -1974,7 +2069,7 @@
         }
       });
 
-      const cancelBtn = this._makeMozBtn("hilal-ws-dialog-cancel");
+      const cancelBtn = this._makeMozBtn("hilal-ws-dialog-cancel", "ghost");
       const createBtn = this._makeMozBtn("hilal-ws-dialog-create", "primary");
       const updateCreateState = () => {
         createBtn.disabled = !getName();
@@ -2004,10 +2099,10 @@
       const dialog = this._buildDialog("hilal-ws-dialog-edit-title", workspace);
       const { actions, nameInput, close, getName, getEmoji, getColor } = dialog;
 
-      const deleteBtn = this._makeMozBtn("hilal-ws-dialog-delete", "destructive");
+      const deleteBtn = this._makeMozBtn("hilal-ws-dialog-delete", "ghost");
       deleteBtn.id = "hilal-ws-dialog-delete";
       deleteBtn.disabled = this._workspaces.length <= 1;
-      const cancelBtn = this._makeMozBtn("hilal-ws-dialog-cancel");
+      const cancelBtn = this._makeMozBtn("hilal-ws-dialog-cancel", "ghost");
       const saveBtn = this._makeMozBtn("hilal-ws-dialog-save", "primary");
       const updateSaveState = () => {
         saveBtn.disabled = !getName();
@@ -2247,12 +2342,6 @@
       `;
     }
 
-    // The dialog itself is styled in HilalShell.css; only the per-color
-    // rules are generated.
-    _getDialogCSS() {
-      return this._getColorCSS();
-    }
-
     _buildUI() {
       const sidebarEl = document.querySelector("sidebar-main");
       if (!sidebarEl?.shadowRoot) {
@@ -2269,11 +2358,6 @@
       style.id = "hilal-workspaces-style";
       style.textContent = this._getCSS();
       this._shadowRoot.appendChild(style);
-
-      const dialogStyle = document.createElement("style");
-      dialogStyle.id = "hilal-ws-dialog-style";
-      dialogStyle.textContent = this._getDialogCSS();
-      (document.head || document.documentElement).appendChild(dialogStyle);
 
       this._container = document.createElement("div");
       this._container.id = "hilal-workspace-strip";

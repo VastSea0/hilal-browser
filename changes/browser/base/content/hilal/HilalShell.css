@@ -1602,8 +1602,10 @@
   border: none !important;
 }
 
-/* 8. Workspace dialog: the popup surface, with a strip at the top in the
-   chosen workspace's own frame color that follows the choices. */
+/* 8. Workspace dialog: a Material 3 Expressive dialog on the popup surface.
+   Its tones take the hue of the color being chosen, so the dialog previews
+   the frame the workspace will get. The choices are one group of bright
+   segments, as in the shell's menus. */
 @property --ws-hue {
   syntax: "<number>";
   inherits: true;
@@ -1611,78 +1613,127 @@
 }
 
 #hilal-ws-dialog-overlay {
-  position: fixed !important;
-  inset: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  z-index: 999999 !important;
-  background: oklch(0.2 0.03 var(--hilal-hue) / 0.3) !important;
-  backdrop-filter: blur(6px) !important;
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+  background: oklch(0.2 0.03 var(--hilal-hue) / 0.32);
+  font-family: var(--font-sans);
+  animation: hilal-ws-scrim-in 200ms linear;
 }
 
 :root[data-theme-mode="dark"] #hilal-ws-dialog-overlay {
-  background: oklch(0 0 0 / 0.5) !important;
+  background: oklch(0 0 0 / 0.5);
+}
+
+#hilal-ws-dialog-overlay[closing] {
+  pointer-events: none;
+  animation: hilal-ws-scrim-out 200ms linear forwards;
 }
 
 #hilal-ws-dialog {
   --ws-hue: var(--hilal-hue);
+  --ws-surface: oklch(0.955 0.016 var(--ws-hue));
+  --ws-segment: oklch(0.995 0.005 var(--ws-hue));
+  --ws-tile: oklch(0.945 0.02 var(--ws-hue));
+  --ws-field: oklch(0.91 0.035 var(--ws-hue));
+  --ws-on: oklch(0.22 0.02 var(--ws-hue));
+  --ws-on-variant: oklch(0.45 0.03 var(--ws-hue));
   --ws-container: oklch(0.88 0.09 var(--ws-hue));
+  --ws-on-container: oklch(0.26 0.07 var(--ws-hue));
   --ws-accent: oklch(0.47 0.15 var(--ws-hue));
   --ws-on-accent: oklch(0.98 0.01 var(--ws-hue));
-  /* Firefox's buttons: Create in the chosen color, Cancel quiet. The
-     window's values are resolved at the root, so they are set again here. */
+  --ws-state: oklch(0.3 0.04 var(--ws-hue) / 0.08);
+  --ws-spring: var(--md-sys-motion-spring-spatial, cubic-bezier(0.38, 1.21, 0.22, 1));
+
+  /* Firefox's buttons: Create filled in the chosen color, Cancel as text.
+     The window's values are resolved at the root, so they are set here. */
+  --focus-outline-color: var(--ws-accent);
+  --button-min-height: 40px;
+  --button-padding: 0 24px;
+  --button-font-size: 14px;
+  --button-font-weight: 500;
+  --button-border-radius: 20px;
   --button-background-color-primary: var(--ws-accent);
   --button-background-color-primary-hover: color-mix(in srgb, var(--ws-on-accent) 8%, var(--ws-accent));
   --button-background-color-primary-active: color-mix(in srgb, var(--ws-on-accent) 12%, var(--ws-accent));
+  --button-background-color-primary-disabled: color-mix(in srgb, var(--ws-on) 12%, transparent);
   --button-text-color-primary: var(--ws-on-accent);
   --button-text-color-primary-hover: var(--ws-on-accent);
   --button-text-color-primary-active: var(--ws-on-accent);
-  --button-background-color: var(--hilal-popup-hover);
-  --button-background-color-hover: var(--hilal-popup-press);
-  --button-background-color-active: var(--hilal-popup-press);
-  --button-text-color: var(--hilal-on-popup);
-  --button-text-color-hover: var(--hilal-on-popup);
-  --button-text-color-active: var(--hilal-on-popup);
-  background: var(--hilal-popup) !important;
-  color: var(--hilal-on-popup) !important;
-  border: none !important;
-  border-radius: 28px !important;
-  box-shadow: var(--hilal-popup-shadow) !important;
-  padding: 0 22px 20px !important;
-  width: 420px !important;
-  max-width: 90vw !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 10px !important;
-  box-sizing: border-box !important;
-  overflow: hidden !important;
-  transition: --ws-hue 400ms cubic-bezier(0.2, 0, 0, 1);
-  animation: hcp-in 250ms var(--md-sys-motion-easing-emphasized);
+  --button-text-color-primary-disabled: color-mix(in srgb, var(--ws-on) 38%, transparent);
+  --button-background-color-ghost: transparent;
+  --button-background-color-ghost-hover: color-mix(in srgb, var(--ws-accent) 8%, transparent);
+  --button-background-color-ghost-active: color-mix(in srgb, var(--ws-accent) 12%, transparent);
+  --button-text-color-ghost: var(--ws-accent);
+  --button-text-color-ghost-hover: var(--ws-accent);
+  --button-text-color-ghost-active: var(--ws-accent);
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 448px;
+  max-width: 100%;
+  max-height: 100%;
+  box-sizing: border-box;
+  padding: 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border-radius: 28px;
+  background: var(--ws-surface);
+  color: var(--ws-on);
+  box-shadow: var(--hilal-popup-shadow);
+  transform-origin: center;
+  transition: --ws-hue 400ms var(--md-sys-motion-easing-emphasized);
+  animation: hilal-ws-dialog-in 400ms var(--md-sys-motion-easing-decelerate, cubic-bezier(0.05, 0.7, 0.1, 1));
 }
 
 :root[data-theme-mode="dark"] #hilal-ws-dialog {
-  --ws-container: oklch(0.36 0.09 var(--ws-hue));
-  --ws-accent: oklch(0.82 0.13 var(--ws-hue));
-  --ws-on-accent: oklch(0.2 0.05 var(--ws-hue));
+  --ws-surface: oklch(0.255 0.022 var(--ws-hue));
+  --ws-segment: oklch(0.31 0.025 var(--ws-hue));
+  --ws-tile: oklch(0.36 0.03 var(--ws-hue));
+  --ws-field: oklch(0.36 0.04 var(--ws-hue));
+  --ws-on: oklch(0.95 0.01 var(--ws-hue));
+  --ws-on-variant: oklch(0.8 0.025 var(--ws-hue));
+  --ws-container: oklch(0.42 0.1 var(--ws-hue));
+  --ws-on-container: oklch(0.94 0.03 var(--ws-hue));
+  --ws-accent: oklch(0.82 0.12 var(--ws-hue));
+  --ws-on-accent: oklch(0.22 0.05 var(--ws-hue));
+  --ws-state: oklch(1 0 0 / 0.08);
 }
 
-#hilal-ws-preview {
+#hilal-ws-dialog-overlay[closing] #hilal-ws-dialog {
+  animation: hilal-ws-dialog-out 200ms cubic-bezier(0.3, 0, 0.8, 0.15) forwards;
+}
+
+@keyframes hilal-ws-scrim-in {
+  from { opacity: 0; }
+}
+
+@keyframes hilal-ws-scrim-out {
+  to { opacity: 0; }
+}
+
+@keyframes hilal-ws-dialog-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.9); }
+  40% { opacity: 1; }
+}
+
+@keyframes hilal-ws-dialog-out {
+  to { opacity: 0; transform: translateY(12px) scale(0.95); }
+}
+
+/* Headline, with the workspace as it will look */
+#hilal-ws-dialog-header {
   display: flex;
   align-items: center;
-  gap: 14px;
-  height: 92px;
-  margin: 0 -22px 6px;
-  padding: 0 22px;
-  background: linear-gradient(160deg, oklch(0.935 0.03 var(--ws-hue)), oklch(0.91 0.045 calc(var(--ws-hue) + 20)));
-  color: oklch(0.22 0.02 var(--ws-hue));
-}
-
-:root[data-theme-mode="dark"] #hilal-ws-preview {
-  background: linear-gradient(160deg, oklch(0.215 0.025 var(--ws-hue)), oklch(0.18 0.035 calc(var(--ws-hue) + 20)));
-  color: oklch(0.95 0.01 var(--ws-hue));
+  gap: 16px;
+  min-width: 0;
 }
 
 #hilal-ws-preview-chip {
@@ -1691,9 +1742,10 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 50px;
-  height: 50px;
-  font-size: 24px;
+  width: 56px;
+  height: 56px;
+  font-size: 28px;
+  line-height: 1;
 }
 
 #hilal-ws-preview-chip::before {
@@ -1702,164 +1754,267 @@
   inset: 0;
   z-index: -1;
   background: var(--ws-container);
-  mask-image: url("chrome://browser/content/hilal/shapes/cookie9.svg");
+  mask-image: var(--ws-shape, url("chrome://browser/content/hilal/shapes/cookie9.svg"));
   mask-size: 100% 100%;
-  transform: rotate(20deg);
+  transform: rotate(var(--ws-shape-turn, 20deg));
+  transition: transform 500ms var(--ws-spring);
+}
+
+#hilal-ws-dialog-headings {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+#hilal-ws-dialog-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 28px;
+  color: var(--ws-on);
 }
 
 #hilal-ws-preview-name {
-  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 20px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ws-on-variant);
 }
 
-#hilal-ws-dialog h3 {
-  margin: 0 !important;
-  font-size: 15px !important;
-  font-weight: 600 !important;
-  color: var(--hilal-on-popup) !important;
+/* Name: a filled tonal field */
+#hilal-ws-name-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
-#hilal-ws-dialog label {
-  margin-top: 2px;
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.2px !important;
-  color: var(--hilal-on-popup-variant) !important;
+#hilal-ws-name-field > label,
+.hilal-ws-section-label {
+  padding-inline: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--ws-on-variant);
 }
 
 #hilal-ws-name-input {
-  appearance: none !important;
-  background: var(--hilal-popup-hover) !important;
-  color: var(--hilal-on-popup) !important;
-  border: 1px solid transparent !important;
-  border-radius: 10px !important;
-  padding: 9px 12px !important;
-  font-size: 14px !important;
-  outline: none !important;
-  width: 100% !important;
-  box-sizing: border-box !important;
-  transition: border-color 140ms ease !important;
+  appearance: none;
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  padding: 0 16px;
+  box-sizing: border-box;
+  border: none;
+  border-radius: 16px;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  background: var(--ws-field);
+  color: var(--ws-on);
+  font: inherit;
+  font-size: 15px;
+  transition:
+    outline-color 150ms linear,
+    border-radius 300ms var(--md-sys-motion-easing-emphasized),
+    background-color 150ms linear;
+}
+
+#hilal-ws-name-input::placeholder {
+  color: var(--ws-on-variant);
+  opacity: 1;
 }
 
 #hilal-ws-name-input:focus {
-  border-color: var(--ws-accent) !important;
-  box-shadow: inset 0 0 0 1px var(--ws-accent) !important;
+  border-radius: 12px;
+  outline-color: var(--ws-accent);
 }
 
 #hilal-ws-name-input[aria-invalid] {
-  border-color: var(--md-sys-color-error, #ef4444) !important;
+  outline-color: var(--error);
+}
+
+/* The choices: bright segments, round at the group's ends */
+#hilal-ws-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hilal-ws-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 4px;
+  background: var(--ws-segment);
+}
+
+.hilal-ws-section:first-child {
+  border-start-start-radius: 20px;
+  border-start-end-radius: 20px;
+}
+
+.hilal-ws-section:last-child {
+  border-end-start-radius: 20px;
+  border-end-end-radius: 20px;
+}
+
+.hilal-ws-choice-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 #hilal-ws-emoji-grid {
-  display: grid !important;
-  grid-template-columns: repeat(8, 1fr) !important;
-  gap: 4px !important;
-  max-height: 124px !important;
-  overflow-y: auto !important;
-  padding: 6px !important;
-  background: var(--hilal-popup-hover) !important;
-  border-radius: 12px !important;
-  border: none !important;
-  scrollbar-width: thin !important;
-}
-
-#hilal-ws-color-grid {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  gap: 8px !important;
-  padding: 2px 0 !important;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  gap: 6px;
+  /* Three rows and half of the next, which shows that it scrolls */
+  max-height: 154px;
+  /* Room for the chosen tile's ring at the edges of the scrolling area */
+  margin: -4px;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .hilal-ws-choice {
-  appearance: none !important;
-  border: 1px solid transparent !important;
-  background: transparent !important;
-  border-radius: 10px !important;
-  cursor: pointer !important;
-  width: 36px !important;
-  height: 36px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
+  appearance: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: none;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
   transition:
-    background-color 120ms linear,
-    border-radius 300ms var(--md-sys-motion-easing-emphasized),
-    transform 200ms var(--md-sys-motion-easing-emphasized) !important;
-}
-
-.hilal-ws-emoji-choice {
-  font-size: 20px !important;
-}
-
-.hilal-ws-emoji-choice:hover {
-  background: var(--hilal-popup-hover) !important;
-}
-
-.hilal-ws-emoji-choice.hilal-ws-choice-selected {
-  background: var(--ws-container) !important;
-  border-color: transparent !important;
-  border-radius: 14px !important;
-}
-
-.hilal-ws-color-choice {
-  width: 32px !important;
-  height: 32px !important;
-  border-radius: 50% !important;
-  border: none !important;
-  padding: 0 !important;
-}
-
-.hilal-ws-color-choice::before {
-  content: "" !important;
-  width: 24px !important;
-  height: 24px !important;
-  border-radius: 50% !important;
-  background: var(--hilal-ws-accent) !important;
-}
-
-.hilal-ws-color-choice:hover {
-  transform: scale(1.1) !important;
-}
-
-.hilal-ws-color-choice.hilal-ws-choice-selected {
-  background: transparent !important;
-  box-shadow: 0 0 0 2px var(--hilal-on-popup) !important;
+    border-radius 350ms var(--ws-spring),
+    background-color 150ms linear,
+    box-shadow 150ms linear,
+    transform 250ms var(--ws-spring);
 }
 
 .hilal-ws-choice:focus-visible {
-  outline: 2px solid var(--ws-accent) !important;
-  outline-offset: 1px !important;
+  outline-color: var(--ws-accent);
 }
 
+.hilal-ws-choice:active {
+  transform: scale(0.9);
+}
+
+/* Emoji: tonal tiles; the chosen one becomes a rounded square in the
+   color's container with a ring */
+.hilal-ws-emoji-choice {
+  width: 100%;
+  min-width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  background: var(--ws-tile);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.hilal-ws-emoji-choice:hover {
+  background: color-mix(in srgb, var(--ws-on) 8%, var(--ws-tile));
+}
+
+.hilal-ws-emoji-choice.hilal-ws-choice-selected {
+  border-radius: 12px;
+  background: var(--ws-container);
+  box-shadow: 0 0 0 2px var(--ws-segment), 0 0 0 4px var(--ws-accent);
+}
+
+/* Colors: round swatches; the chosen one becomes a rounded square with a
+   ring, as in Settings */
+.hilal-ws-color-choice {
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  background: var(--hilal-ws-swatch);
+}
+
+.hilal-ws-color-choice:hover {
+  transform: scale(1.1);
+}
+
+.hilal-ws-color-choice.hilal-ws-choice-selected {
+  border-radius: 10px;
+  box-shadow: 0 0 0 2px var(--ws-segment), 0 0 0 4px var(--ws-on);
+}
+
+.hilal-ws-color-choice:focus-visible {
+  outline-offset: 5px;
+}
+
+/* Actions: text buttons and a filled pill, the pill squares up when
+   pressed */
 #hilal-ws-dialog-actions {
-  display: flex !important;
-  gap: 8px !important;
-  justify-content: flex-end !important;
-  align-items: center !important;
-  margin-top: 8px !important;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
 }
 
-#hilal-ws-dialog-actions moz-button,
-#hilal-ws-dialog-actions button {
-  border-radius: 9999px !important;
-  font-size: 13px !important;
-  font-weight: 600 !important;
-  cursor: pointer !important;
+#hilal-ws-dialog-actions moz-button::part(button) {
+  transition:
+    border-radius 300ms var(--ws-spring),
+    background-color 150ms linear;
+}
+
+#hilal-ws-dialog-actions moz-button:not([disabled]):active::part(button) {
+  border-radius: 12px;
+}
+
+#hilal-ws-dialog-actions moz-button[type="ghost"] {
+  --button-padding: 0 16px;
 }
 
 #hilal-ws-dialog-delete {
-  margin-inline-end: auto !important;
+  --button-text-color-ghost: var(--error);
+  --button-text-color-ghost-hover: var(--error);
+  --button-text-color-ghost-active: var(--error);
+  --button-background-color-ghost-hover: color-mix(in srgb, var(--error) 8%, transparent);
+  --button-background-color-ghost-active: color-mix(in srgb, var(--error) 12%, transparent);
+  margin-inline-end: auto;
+}
+
+/* Narrow windows: the dialog fills the width and the emoji grid shrinks */
+@media (max-width: 480px) {
+  #hilal-ws-dialog {
+    padding: 20px 16px;
+  }
+}
+
+@media (max-height: 600px) {
+  #hilal-ws-emoji-grid {
+    max-height: 92px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #hilal-ws-dialog {
-    transition: none;
+  #hilal-ws-dialog-overlay,
+  #hilal-ws-dialog,
+  #hilal-ws-dialog-overlay[closing],
+  #hilal-ws-dialog-overlay[closing] #hilal-ws-dialog {
     animation: none;
+    transition: none;
+  }
+
+  #hilal-ws-dialog :is(.hilal-ws-choice, #hilal-ws-name-input, #hilal-ws-preview-chip::before),
+  #hilal-ws-dialog-actions moz-button::part(button) {
+    transition: none;
+  }
+
+  .hilal-ws-choice:is(:hover, :active) {
+    transform: none;
   }
 }
 
