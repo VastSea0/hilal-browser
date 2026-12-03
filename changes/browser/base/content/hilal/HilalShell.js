@@ -4112,7 +4112,26 @@
     // The tab lists follow the ARIA tabs pattern: one row is in the Tab
     // order, arrow keys, Home and End move between rows, Enter and Space
     // select and Delete closes.
+    // The sidebar's tab list has no scrollbar, as in Arc. It fades out at
+    // an edge with more tabs beyond it, so the list still reads as longer
+    // than the sidebar.
+    updateScrollEdges(list) {
+      const before = list.scrollTop > 1;
+      const after = list.scrollTop + list.clientHeight < list.scrollHeight - 1;
+      if (list.hasAttribute("overflow-before") != before) {
+        list.toggleAttribute("overflow-before", before);
+      }
+      if (list.hasAttribute("overflow-after") != after) {
+        list.toggleAttribute("overflow-after", after);
+      }
+    },
+
     setupTabList(list, orientation) {
+      if (orientation == "vertical") {
+        const edges = () => this.updateScrollEdges(list);
+        list.addEventListener("scroll", edges, { passive: true });
+        new ResizeObserver(edges).observe(list);
+      }
       list.setAttribute("role", "tablist");
       list.setAttribute("aria-orientation", orientation);
       list.setAttribute("aria-multiselectable", "true");
@@ -4773,6 +4792,7 @@
           container.insertBefore(pill, currentChild || null);
         }
       });
+      this.updateScrollEdges(container);
       this.syncTabListFocus(container, hadFocus);
     },
 

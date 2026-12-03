@@ -1253,14 +1253,22 @@
   overflow-y: auto;
   overflow-x: hidden;
   padding: 2px 2px 2px 0;
+  /* No scrollbar beside the tabs, as in Arc; the list scrolls with the
+     wheel, the trackpad and the keyboard. */
+  scrollbar-width: none;
 }
 
-#hilal-tab-list::-webkit-scrollbar {
-  width: 4px;
+/* An edge with more tabs beyond it fades out (updateScrollEdges). */
+#hilal-tab-list[overflow-after] {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
 }
-#hilal-tab-list::-webkit-scrollbar-thumb {
-  background: var(--outline-variant, var(--md-sys-color-outline-variant, #31363e));
-  border-radius: 4px;
+
+#hilal-tab-list[overflow-before] {
+  mask-image: linear-gradient(to top, #000 calc(100% - 32px), transparent);
+}
+
+#hilal-tab-list[overflow-before][overflow-after] {
+  mask-image: linear-gradient(to bottom, transparent, #000 32px, #000 calc(100% - 32px), transparent);
 }
 
 .hilal-tab-pill {
@@ -2983,4 +2991,16 @@
 
 .hilal-tab-group-header.hilal-tab-leaving {
   display: none;
+}
+
+/* With classic scrollbars (a mouse plugged in, or "Show scroll bars:
+   Always"), the shell shows no bar beside the sidebar and a thin, quiet
+   one in its scrolling panels instead of the system's grey one. */
+#hilal-sidebar {
+  scrollbar-width: none;
+}
+
+:is(#hilal-search-dropdown, #hilal-color-panel, #hilal-app-menu, #hilal-customize-sheet, .hcz-panel, #hilal-ws-emoji-grid, #hilal-welcome-overlay .hw-main) {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, currentColor 28%, transparent) transparent;
 }
