@@ -2482,6 +2482,44 @@ def main():
             """)
             check("the keyboard shortcuts list is laid out and every shortcut is named",
                   shortcuts.get("rows", 0) >= 15 and shortcuts.get("named") == shortcuts.get("rows") and shortcuts.get("flex") == "flex", shortcuts)
+            # Settings search covers every page, in the browser's language:
+            # one page failing to set up (Home, whose newtab groups never
+            # register in Hilal) used to stop all the pages after it.
+            found = m.script(r"""
+              const resolve = arguments[arguments.length - 1];
+              (async () => {
+                const sleep = ms => new Promise(r => setTimeout(r, ms));
+                const win = gBrowser.selectedBrowser.contentWindow, doc = win.document;
+                const shown = el => !!el && el.getBoundingClientRect().height > 0 && !el.closest('.visually-hidden, [hidden]');
+                const input = doc.getElementById('searchInput');
+                const search = async q => {
+                  input.value = q;
+                  input.dispatchEvent(new win.Event('input', { bubbles: true }));
+                  await sleep(2500);
+                  return [...doc.querySelectorAll('#mainPrefPane setting-group, #mainPrefPane groupbox')]
+                    .filter(shown).map(g => g.id || g.getAttribute('groupid'));
+                };
+                const [label] = await doc.l10n.formatMessages([{ id: 'preferences-data-migration-group' }]);
+                const importLabel = label?.attributes?.find(a => a.name == 'label')?.value;
+                const result = {
+                  importLabel,
+                  importData: await search(importLabel),
+                  bangs: await search('bang'),
+                };
+                input.value = '';
+                input.dispatchEvent(new win.Event('input', { bubbles: true }));
+                await sleep(1200);
+                result.afterClear = doc.querySelector('moz-page-nav')?.currentView;
+                win.gotoPref('paneSearch');
+                await sleep(1500);
+                result.bangsOnSearchPage = shown(doc.getElementById('hilalBangsGroup'));
+                return result;
+              })().then(resolve, e => resolve({ error: String(e) }));
+            """, asynchronous=True) or {}
+            report["settings_search"] = found
+            check("Settings search finds Import browser data and Hilal's bangs, and clearing it returns to Look and feel",
+                  "importBrowserData" in (found.get("importData") or []) and "hilalBangsGroup" in (found.get("bangs") or [])
+                  and found.get("afterClear") == "paneHilal" and found.get("bangsOnSearchPage"), found)
         m.script("gBrowser.removeTab(gBrowser.selectedTab, {animate: false})")
 
         # Errors from the first run; the restarted process has its own console.
