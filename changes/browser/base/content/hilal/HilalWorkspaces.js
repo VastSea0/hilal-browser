@@ -1627,6 +1627,7 @@
 
       this._updateUI();
       this._apply();
+      return spaces.length;
     }
 
     rename(id, name, emoji, color, shape) {

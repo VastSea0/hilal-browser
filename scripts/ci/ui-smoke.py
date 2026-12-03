@@ -477,10 +477,14 @@ const resolve = arguments[arguments.length - 1];
     { global: {} },
     { spaces: ["s1", { id: "s1", title: "Arc smoke", profile: { default: true },
         newContainerIDs: [{ unpinned: {} }, "un", { pinned: {} }, "pin"],
-        customInfo: { iconType: { emoji_v2: "\u{1F680}" } } }],
+        customInfo: { iconType: { emoji_v2: "\u{1F680}" } } },
+        "s2", { id: "s2", title: "Other Arc profile", profile: { custom: { _0: { directoryBasename: "Profile 1" } } },
+          newContainerIDs: [{ pinned: {} }, "other"] }],
       topAppsContainerIDs: [{ default: true }, "fav"],
       items: [
         "pin", { id: "pin", childrenIds: ["t1", "f1"], data: { itemContainer: {} } },
+        "other", { id: "other", childrenIds: ["other-tab"], data: { itemContainer: {} } },
+        ...tab("other-tab", "https://example.com/other-profile", "Other profile"),
         "un", { id: "un", childrenIds: [], data: { itemContainer: {} } },
         ...tab("t1", "https://example.com/arc-one", "Arc one"),
         "f1", { id: "f1", title: "Arc folder", childrenIds: ["t2", "t3"], data: { list: {} } },
@@ -495,6 +499,7 @@ const resolve = arguments[arguments.length - 1];
   const tabsBefore = new Set(gBrowser.tabs);
   const result = { registered: MigrationUtils.migratorExists("arc") };
   const resource = await HilalArcSidebar.getArcSidebarResource(userData, "Default");
+  result.secondProfileAvailable = !!(await HilalArcSidebar.getArcSidebarResource(userData, "Profile 1"));
   result.resource = !!resource;
   if (resource) {
     result.migrated = await new Promise(done => resource.migrate(done));
@@ -502,6 +507,8 @@ const resolve = arguments[arguments.length - 1];
   const ws = mgr._workspaces.find(w => w.name == "Arc smoke");
   const added = gBrowser.tabs.filter(t => !tabsBefore.has(t));
   const urls = t => t.linkedBrowser.currentURI.spec;
+  result.onlySelectedProfile = !mgr._workspaces.some(w => w.name == "Other Arc profile")
+    && !added.some(t => urls(t).includes("other-profile"));
   result.workspace = ws ? { emoji: ws.emoji, container: ws.containerId } : null;
   result.activeKept = mgr._activeId == activeBefore;
   result.spaceTabs = ws ? added.filter(t => mgr._getTabWorkspace(t) == ws.id).map(urls).sort() : [];
@@ -521,6 +528,8 @@ const resolve = arguments[arguments.length - 1];
     const count = gBrowser.tabs.length;
     await new Promise(done => again.migrate(done));
     result.reimportAddsNoTabs = gBrowser.tabs.length == count;
+    const retried = await PlacesUtils.promiseBookmarksTree(PlacesUtils.bookmarks.toolbarGuid);
+    result.reimportKeepsBookmarks = JSON.stringify(toolbar.children) == JSON.stringify(retried.children);
   }
   window.hilalArcSmoke = { ws, tabsBefore, activeBefore, root };
   if (ws) {
@@ -1098,17 +1107,22 @@ def main():
           (async () => {
             const calls = [];
             const show = MigrationUtils.showMigrationWizard;
-            MigrationUtils.showMigrationWizard = (win, options) => calls.push(options);
+            MigrationUtils.showMigrationWizard = (win, options) => {
+              calls.push(options);
+              if (calls.length == 2) Services.obs.notifyObservers(null, "hilal-arc-spaces-imported", "1");
+            };
             try {
               const w = new HilalWelcome(gHilalWorkspaces);
-              w._arcMigrator = async () => ({ getSourceProfiles: async () => [{ id: "Default" }] });
+              w._arcMigrator = async () => ({ getSourceProfiles: async () => [{ id: "Default" }, { id: "Profile 1" }] });
               await w.start();
               await w._arcReady;
               await w._go(0);
               const shown = !!w._overlay.querySelector(".hw-arc-import");
               await w._importArc();
+              const cancelled = w._createWorkspaces && !!w._overlay.querySelector(".hw-arc-import");
+              await w._importArc();
               const result = {
-                steps: [...w._steps], shown,
+                cancelled, steps: [...w._steps], shown,
                 key: calls[0]?.migratorKey, auto: calls[0]?.skipSourceSelection,
                 profile: calls[0]?.profileId, starterWorkspaces: w._createWorkspaces,
                 done: !!w._overlay.querySelector(".hw-arc-done"),
@@ -1124,10 +1138,10 @@ def main():
           })().then(resolve, e => resolve({ error: String(e) }));
         """, asynchronous=True) or {}
         report["welcome_arc"] = arc_step
-        check("welcome offers Arc import first when Arc is installed and imports it in one click",
+        check("welcome offers Arc import first when Arc is installed and leaves profile and category selection to the wizard",
               arc_step.get("steps") == ["arc", "look", "privacy", "ready"] and arc_step.get("shown")
-              and arc_step.get("key") == "arc" and arc_step.get("auto") and arc_step.get("profile") == "Default"
-              and arc_step.get("starterWorkspaces") is False and arc_step.get("done"), arc_step)
+              and arc_step.get("key") == "arc" and not arc_step.get("auto") and not arc_step.get("profile")
+              and arc_step.get("starterWorkspaces") is False and arc_step.get("cancelled"), arc_step)
 
         time.sleep(2)
         state = m.script(STATE_JS)
@@ -1932,6 +1946,8 @@ def main():
               arc.get("pinned") == ["https://example.com/arc-fav"] and arc.get("lazy")
               and arc.get("group") is None, arc)
         check("importing from Arc twice does not open its tabs twice", arc.get("reimportAddsNoTabs"), arc)
+        check("Arc imports only the selected profile", arc.get("secondProfileAvailable") and arc.get("onlySelectedProfile"), arc)
+        check("retrying Arc import preserves the bookmark tree", arc.get("reimportKeepsBookmarks"), arc)
         check("Arc import test cleaned up after itself", arc.get("cleanedUp"), arc)
         groups = m.script(TAB_GROUPS_SETUP_JS, asynchronous=True) or {}
         m.screenshot(out / "02-tab-groups.png")

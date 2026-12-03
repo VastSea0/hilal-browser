@@ -109,7 +109,7 @@
       this._makeDefault = false;
       // "arc" goes first when Arc is installed (see start()).
       this._steps = ["look", "privacy", "ready"];
-      this._arcImported = false;
+      this._arcWizardOpen = false;
     }
 
     async start() {
@@ -302,43 +302,37 @@
           h("span", { class: "hw-arc-arrow" }, "arrow_forward"),
           h("img", { class: "hw-arc-logo", src: BRAND_LOGO_URL, alt: "" })
         ),
-        this._arcImported
-          ? h(
-              "p",
-              { class: "hw-arc-done", role: "status", "data-l10n-id": "hilal-welcome-arc-done" },
-              "Importing. Your Spaces show up as workspaces in the sidebar."
-            )
-          : h(
-              "button",
-              { type: "button", class: "hw-arc-import", "data-l10n-id": "hilal-welcome-arc-import", onclick: () => this._importArc() },
-              "Import from Arc"
-            )
+        h("button", {
+          type: "button", class: "hw-arc-import", "data-l10n-id": "hilal-welcome-arc-import",
+          onclick: () => this._importArc(),
+        }, "Import from Arc")
       );
     }
 
     async _importArc() {
-      const migrator = await this._arcMigrator();
-      if (!migrator) {
+      if (this._arcWizardOpen) {
         return;
       }
+      this._arcWizardOpen = true;
+      const imported = (_subject, _topic, count) => {
+        if (Number(count) > 0) {
+          this._createWorkspaces = false;
+        }
+      };
+      Services.obs.addObserver(imported, "hilal-arc-spaces-imported");
       try {
-        const profiles = await migrator.getSourceProfiles();
-        // A refresh-style import: everything Arc has, without the source
-        // and profile pages; the window closes itself when done.
-        MigrationUtils.showMigrationWizard(window, {
+        // The standalone modal owns profile and resource selection, progress
+        // and errors. It returns control to Welcome when dismissed.
+        await MigrationUtils.showMigrationWizard(window, {
           entrypoint: MigrationUtils.MIGRATION_ENTRYPOINTS.FIRSTRUN,
           isStartupMigration: true,
-          skipSourceSelection: true,
           migratorKey: "arc",
-          migrator,
-          profileId: profiles?.[0]?.id,
         });
-        this._arcImported = true;
-        // The Spaces become the workspaces; no starter ones on top.
-        this._createWorkspaces = false;
-        this._render();
       } catch (e) {
         console.error("HilalWelcome: could not import from Arc", e);
+      } finally {
+        Services.obs.removeObserver(imported, "hilal-arc-spaces-imported");
+        this._arcWizardOpen = false;
       }
     }
 

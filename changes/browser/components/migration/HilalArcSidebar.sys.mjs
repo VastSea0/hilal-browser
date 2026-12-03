@@ -226,10 +226,35 @@ function openInHilal(spaces, favorites) {
     return;
   }
   const win = lazy.BrowserWindowTracker.getTopWindow({ private: false });
-  try {
-    win?.gHilalWorkspaces?.importArcSpaces({ spaces, favorites });
-  } catch (e) {
-    console.error("Could not open Arc spaces as workspaces", e);
+  const count = win?.gHilalWorkspaces?.importArcSpaces({ spaces, favorites });
+  if (count) {
+    Services.obs.notifyObservers(null, "hilal-arc-spaces-imported", String(count));
+  }
+}
+
+// Keep a user's existing bookmarks and add only the unmatched siblings.
+// Consume matches so repeated titles and URLs retain their original multiplicity.
+async function mergeBookmarks(parent, nodes) {
+  const siblings = new Map();
+  const key = (title, url) => JSON.stringify([title, url]);
+  for (const entry of parent.children || []) {
+    const id = key(entry.title, entry.uri || null);
+    if (!siblings.has(id)) {
+      siblings.set(id, []);
+    }
+    siblings.get(id).push(entry);
+  }
+  const missing = [];
+  for (const node of nodes) {
+    const match = siblings.get(key(node.title, node.url || null))?.pop();
+    if (!match) {
+      missing.push(node);
+    } else if (node.children) {
+      await mergeBookmarks(match, node.children);
+    }
+  }
+  if (missing.length) {
+    await lazy.MigrationUtils.insertManyBookmarksWrapper(toBookmarks(missing), parent.guid);
   }
 }
 
@@ -275,10 +300,18 @@ export async function getArcSidebarResource(userDataPath, profileId) {
             children: space.nodes,
           });
         });
-        await lazy.MigrationUtils.insertManyBookmarksWrapper(
-          toBookmarks([{ title: "Arc", children }]),
-          lazy.PlacesUtils.bookmarks.toolbarGuid
-        );
+        const bookmarks = lazy.PlacesUtils.bookmarks;
+        const title = profile === "Default" ? "Arc" : `Arc (${profile})`;
+        const matches = await bookmarks.search({ title });
+        const folder = matches.find(item => item.type === bookmarks.TYPE_FOLDER &&
+          item.parentGuid === bookmarks.toolbarGuid && item.title === title);
+        if (folder) {
+          await mergeBookmarks(await lazy.PlacesUtils.promiseBookmarksTree(folder.guid), children);
+        } else {
+          await lazy.MigrationUtils.insertManyBookmarksWrapper(
+            toBookmarks([{ title, children }]), bookmarks.toolbarGuid
+          );
+        }
         openInHilal(spaces, favorites);
       })().then(
         () => aCallback(true),
