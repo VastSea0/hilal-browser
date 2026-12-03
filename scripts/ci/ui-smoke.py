@@ -2677,6 +2677,27 @@ def main():
               container.get("exists") and container.get("now") != container.get("old")
               and container.get("saved") == container.get("now"), container)
 
+        isolated = m.script("""
+          const manager = gHilalWorkspaces;
+          const ensure = manager._ensureWorkspaceContainers;
+          const active = manager._activeId, before = gBrowser.tabs.length;
+          const workspace = {id: "smoke-unavailable", containerId: 0};
+          manager._workspaces.push(workspace);
+          try {
+            manager._ensureWorkspaceContainers = () => false;
+            let refused = 0;
+            for (const action of [() => manager.switchTo(workspace.id),
+                                  () => manager._createWorkspaceTab(workspace.id)]) {
+              try { action(); } catch (e) { if (e.message.includes("container unavailable")) refused++; }
+            }
+            return refused == 2 && manager._activeId == active && gBrowser.tabs.length == before;
+          } finally {
+            manager._ensureWorkspaceContainers = ensure;
+            manager._workspaces.splice(manager._workspaces.indexOf(workspace), 1);
+          }
+        """)
+        check("an unavailable container preserves the current workspace and opens no tab", isolated)
+
         # Extra windows: the shell has to start in a second and in a private
         # window, their tabs must settle (no endless container reopening),
         # and closing them must not keep them alive.

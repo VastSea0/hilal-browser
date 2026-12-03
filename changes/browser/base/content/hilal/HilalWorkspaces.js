@@ -277,7 +277,17 @@
         return 0;
       }
       const workspace = this._getWorkspaceById(this._activeId);
-      return workspace ? workspace.containerId || 0 : 0;
+      return this._requireContainer(workspace);
+    }
+
+    _requireContainer(workspace) {
+      if (!this._getIdentity(workspace?.containerId)) {
+        if (this._ensureWorkspaceContainers()) this._saveData();
+        if (!this._getIdentity(workspace?.containerId)) {
+          throw new Error("Workspace container unavailable");
+        }
+      }
+      return workspace.containerId;
     }
 
     _normalizeName(name, fallback) {
@@ -541,7 +551,6 @@
             workspace.containerId = identity.userContextId;
             changed = true;
           } catch (e) {
-            workspace.containerId = 0;
             this._warn(`failed to create container for ${workspace.name}`, e);
             continue;
           }
@@ -1060,7 +1069,7 @@
     }
 
     _setTabWorkspace(tab, workspaceId) {
-      if (!tab || !this._getWorkspaceById(workspaceId)) {
+      if (!tab || !this._getWorkspaceById(workspaceId)?.containerId) {
         return;
       }
       tab.setAttribute("hilal-workspace", workspaceId);
@@ -1134,7 +1143,7 @@
       const tab = gBrowser.addTrustedTab("about:newtab", {
         allowInheritPrincipal: true,
         inBackground: !select,
-        userContextId: workspace.containerId || 0,
+        userContextId: this._requireContainer(workspace),
       });
       if (tab) {
         this._setTabWorkspace(tab, workspaceId);
@@ -1243,7 +1252,7 @@
         this._warn("failed to flush tab state before move", e);
       }
 
-      const targetUserContextId = workspace.containerId || 0;
+      const targetUserContextId = this._requireContainer(workspace);
       const sourceWasSelected = tab === gBrowser.selectedTab;
       const sourceWasPinned =
         tab.pinned ||
@@ -1421,6 +1430,7 @@
         this._saveData();
       }
 
+      if (!this._getIdentity(this._getWorkspaceById(this._activeId)?.containerId)) return;
       const selected = gBrowser.selectedTab;
       const selectedWorkspace = this._getTabWorkspace(selected);
       const activeTabs = [];
@@ -1505,9 +1515,9 @@
       if (id === this._activeId) {
         return;
       }
-      if (!this._getWorkspaceById(id)) {
-        return;
-      }
+      const workspace = this._getWorkspaceById(id);
+      if (!workspace) return;
+      this._requireContainer(workspace);
       this._activeId = id;
       this._saveActive();
       this._updateUI();
@@ -1525,7 +1535,12 @@
         shape: this._normalizeChoice(shape, SHAPES, this._unusedShape()),
       };
       this._workspaces.push(workspace);
-      this._ensureWorkspaceContainers();
+      try {
+        this._requireContainer(workspace);
+      } catch (error) {
+        this._workspaces.splice(this._workspaces.indexOf(workspace), 1);
+        throw error;
+      }
       this._saveData();
       this._updateUI();
       this.switchTo(workspace.id);
@@ -1584,7 +1599,12 @@
         containerId: 0,
       };
       this._workspaces.push(workspace);
-      this._ensureWorkspaceContainers();
+      try {
+        this._requireContainer(workspace);
+      } catch (error) {
+        this._workspaces.splice(this._workspaces.indexOf(workspace), 1);
+        throw error;
+      }
       this._saveData();
       return workspace;
     }
@@ -1629,7 +1649,7 @@
             lazyTabTitle: node.title,
             inBackground: true,
             skipAnimation: true,
-            userContextId: workspace.containerId || 0,
+            userContextId: this._requireContainer(workspace),
           });
           this._setTabWorkspace(tab, workspace.id);
           tabs.push(tab);
