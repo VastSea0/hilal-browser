@@ -159,7 +159,7 @@ export function Details() {
             <TileText title={f.addons.title} body={f.addons.body} />
           </Tile>
 
-          <Tile className="md:col-span-2">
+          <Tile className="md:col-span-2 lg:col-span-3">
             <TileText title={f.shortcuts.title} body={f.shortcuts.body} />
             <ul className="seglist seglist-low">
               {f.shortcuts.rows.map(([action, combo]) => (
@@ -169,15 +169,6 @@ export function Details() {
                 </li>
               ))}
             </ul>
-          </Tile>
-
-          <Tile>
-            <div className="flex items-baseline gap-3" aria-hidden="true">
-              <span className="expressive text-display-sm font-semibold text-primary">Aa</span>
-              <span className="expressive text-display-sm font-semibold text-on-surface-variant">Ğğ</span>
-              <span className="expressive text-display-sm font-semibold text-tertiary">İı</span>
-            </div>
-            <TileText title={f.languages.title} body={f.languages.body} />
           </Tile>
         </div>
       </div>

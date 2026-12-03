@@ -392,10 +392,6 @@ export const tr: Messages = {
         ["Kenar çubuğunu gizle", "Ctrl Alt M"],
       ] as [string, string][],
     },
-    languages: {
-      title: "Türkçe ve İngilizce",
-      body: "Tarayıcının dilini Ayarlar'dan seçin. Başka diller de planlanıyor.",
-    },
   },
 
   android: {

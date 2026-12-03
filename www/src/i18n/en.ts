@@ -391,10 +391,6 @@ export const en = {
         ["Hide the sidebar", "Ctrl Alt M"],
       ] as [string, string][],
     },
-    languages: {
-      title: "English and Turkish",
-      body: "Pick the browser's language in Settings. More languages are planned.",
-    },
   },
 
   android: {
