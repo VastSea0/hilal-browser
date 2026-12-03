@@ -1643,6 +1643,66 @@ def main():
         }
         check("dragging moves tabs within, into and out of folders, and whole folders",
               all(moves.get(k) == v for k, v in expected.items()), moves)
+
+        # In the sidebar the pointer sorts rows directly (the rows slide aside
+        # as one is dragged): inside a folder, at a folder's end indented or
+        # flush, to the top, a whole folder, and Escape to cancel. The click
+        # that ends a drag does not select the tab.
+        sorting = m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          (async () => {
+            const sleep = ms => new Promise(x => setTimeout(x, ms));
+            const m = gHilalWorkspaces;
+            const mk = n => { const t = m._createWorkspaceTab(m._activeId, { select: false }); t.setAttribute('hxname', n); return t; };
+            const L1 = mk('L1'), A = mk('A'), B = mk('B'), C = mk('C'), L2 = mk('L2'), D = mk('D');
+            await sleep(300);
+            const G = gBrowser.addTabGroup([A, B, C], { label: 'G', insertBefore: A });
+            const tabs = [L1, A, B, C, L2, D];
+            const order = () => tabs.slice().sort((x, y) => x._tPos - y._tPos).map(t => t.getAttribute('hxname') + (t.group ? 'g' : '')).join(' ');
+            const list = document.getElementById('hilal-tab-list');
+            const settle = async () => { gHilalShell.renderTabs(); for (const a of document.getAnimations()) { try { a.finish(); } catch (e) {} } await sleep(200); };
+            const rowOf = item => [...list.children].find(p => p._tab === item || (!p._tab && p._group === item));
+            const pe = (target, type, x, y) => target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0, buttons: type == 'pointerup' ? 0 : 1, pointerId: 1, isPrimary: true }));
+            const sortTo = async (item, toY, toX = null, cancel = false) => {
+              await settle();
+              const row = rowOf(item);
+              const b = row.getBoundingClientRect();
+              const x0 = b.left + 60, y0 = b.top + b.height / 2;
+              const x1 = toX ?? x0;
+              pe(row, 'pointerdown', x0, y0);
+              for (let i = 1; i <= 8; i++) { pe(window, 'pointermove', x0 + (x1 - x0) * i / 8, y0 + (toY - y0) * i / 8); await sleep(16); }
+              const lifted = list.querySelectorAll('.sort-lifted').length;
+              if (cancel) { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); }
+              else pe(window, 'pointerup', x1, toY);
+              await sleep(350);
+              return order();
+            };
+            const y = (item, f) => { const b = rowOf(item).getBoundingClientRect(); return b.top + b.height * f; };
+            const out = { start: order() };
+            await settle();
+            out.c_above_a = await sortTo(C, y(A, 0.2));
+            out.l2_into_g_end_indented = await sortTo(L2, y(L2, 0.5) - 8, list.getBoundingClientRect().left + 60);
+            out.l2_out_flush = await sortTo(L2, y(L2, 0.5) - 8, list.getBoundingClientRect().left + 10);
+            out.a_to_top = await sortTo(A, y(L1, 0.1));
+            out.folder_below_d = await sortTo(G, y(D, 0.95));
+            const sel = gBrowser.selectedTab;
+            out.cancel = await sortTo(L1, y(D, 0.9), null, true);
+            out.selectionKept = gBrowser.selectedTab === sel;
+            for (const t of tabs) gBrowser.removeTab(t, { animate: false });
+            return out;
+          })().then(resolve, e => resolve({ error: String(e) }));
+        """, asynchronous=True) or {}
+        report["tab_sort"] = sorting
+        sort_expected = {
+            "c_above_a": "L1 Cg Ag Bg L2 D",
+            "l2_into_g_end_indented": "L1 Cg Ag Bg L2g D",
+            "l2_out_flush": "L1 Cg Ag Bg L2 D",
+            "a_to_top": "A L1 Cg Bg L2 D",
+            "folder_below_d": "A L1 L2 D Cg Bg",
+            "cancel": "A L1 L2 D Cg Bg",
+        }
+        check("dragging a tab or folder in the sidebar slides the others aside and drops it where it was let go",
+              all(sorting.get(k) == v for k, v in sort_expected.items()) and sorting.get("selectionKept"), sorting)
         toggle = m.script(WORKSPACES_TOGGLE_JS, asynchronous=True) or {}
         report["workspaces_toggle"] = toggle
         check("turning workspaces off hides the bar, lists every tab and ignores workspace shortcuts",
