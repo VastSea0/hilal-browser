@@ -809,10 +809,10 @@ const [phase] = arguments;
 """
 
 
-def wait_for(m, js, timeout=60, interval=0.5):
+def wait_for(m, js, timeout=60, interval=0.5, *, asynchronous=False):
     deadline = time.time() + timeout
     while time.time() < deadline:
-        if m.script(js):
+        if m.script(js, asynchronous=asynchronous):
             return True
         time.sleep(interval)
     return False
@@ -872,6 +872,48 @@ def free_port():
         return s.getsockname()[1]
 
 
+def check_extension_filter(m, site, install=False):
+    """Exercise the bundled extension using a rule in the disposable profile."""
+    tab = m.script("""
+      const tab = gBrowser.addTrustedTab("about:blank");
+      gBrowser.selectedTab = tab;
+      window._hilalFilterProbeTab = tab;
+      return WebExtensionPolicy.getByID("uBlock0@raymondhill.net")?.getURL("1p-filters.html");
+    """)
+    try:
+        if not tab:
+            return False
+        m.context("content")
+        if install:
+            m.send("WebDriver:Navigate", {"url": tab})
+            if not wait_for(m, "return !!document.querySelector('.CodeMirror')?.wrappedJSObject?.CodeMirror", 15):
+                return False
+            m.script(r"""
+              const editor = document.querySelector(".CodeMirror").wrappedJSObject.CodeMirror;
+              editor.setValue(editor.getValue() + "\n/hilal-smoke-blocked$xmlhttprequest\n");
+              const enable = document.querySelector("#enableMyFilters input");
+              if (!enable.checked) enable.click();
+            """)
+            if not wait_for(m, "return !document.getElementById('userFiltersApply').disabled", 5):
+                return False
+            m.script("document.getElementById('userFiltersApply').click()")
+            if not wait_for(m, "return document.getElementById('userFiltersApply').disabled", 10):
+                return False
+        m.send("WebDriver:Navigate", {"url": site})
+        return wait_for(m, """
+          const resolve = arguments[arguments.length - 1];
+          const probe = path => fetch(path, {cache:"no-store"}).then(r => r.ok, () => false);
+          Promise.all([probe("/hilal-smoke-allowed"), probe("/hilal-smoke-blocked")])
+            .then(([allowed, blocked]) => resolve(allowed && !blocked));
+        """, 10, asynchronous=True)
+    finally:
+        m.context("chrome")
+        m.script("""
+          if (window._hilalFilterProbeTab?.isConnected) gBrowser.removeTab(window._hilalFilterProbeTab);
+          delete window._hilalFilterProbeTab;
+        """)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--binary", required=True)
@@ -914,6 +956,8 @@ def main():
     def check(name, ok, detail=None, known_issue=None):
         """known_issue: a tracked bug; the check is reported but does not fail the run."""
         status = "PASS" if ok else ("WARN" if known_issue else "FAIL")
+        if not log.closed:
+            print(f"Hilal smoke completed {name}", file=log, flush=True)
         checks.append({"name": name, "ok": bool(ok), "status": status, "detail": detail,
                        "known_issue": known_issue})
         print(f"{status} {name}" + (f": {known_issue or detail}" if detail and not ok else ""), flush=True)
@@ -2147,6 +2191,11 @@ def main():
                 super().__init__(*a, directory=str(page_dir), **kw)
 
             def do_GET(self):
+                if self.path in ("/hilal-smoke-allowed", "/hilal-smoke-blocked"):
+                    self.send_response(200)
+                    self.end_headers()
+                    self.wfile.write(b"ok")
+                    return
                 # /slow keeps loading for a while, to see the loading state.
                 if self.path != "/slow":
                     return super().do_GET()
@@ -2169,6 +2218,7 @@ def main():
           Services.prefs.setStringPref('hilal.boosts.auto.mode', 'all');
           Services.prefs.setBoolPref('hilal.theme.followSite', true);
         """)
+        check("uBlock Origin filters a local request", check_extension_filter(m, site, install=True))
         # Tabs that close while their automatic boost is still being looked
         # up must not write to their discarded context (#49); a stray error
         # shows in the actor check at the end.
@@ -2867,7 +2917,6 @@ def main():
             check(f"{kind} window: freed after closing", freed,
                   "closed window is still alive")
 
-        server.shutdown()
 
         # Hilal's settings: four pages of its own, each opening on its header
         # with only its groups, and groups placed on Firefox's own pages.
@@ -3104,6 +3153,7 @@ def main():
             m.screenshot(out / "05-after-restart.png")
             check("no welcome screen after restart", not state["welcome"])
             check_shell("after restart", state)
+            check("uBlock Origin still filters after restart", check_extension_filter(m, site))
             restored = m.script("""
               const tab = gBrowser.tabs.find(t => {
                 try {
@@ -3146,12 +3196,23 @@ def main():
         except subprocess.TimeoutExpired:
             proc.kill()
             proc.wait()
+        if "server" in locals():
+            server.shutdown()
+            server.server_close()
         log.close()
         shutil.rmtree(profile, ignore_errors=True)
 
     # Uncaught errors from content processes, such as a query of one of
     # Hilal's actors left unanswered when its page went away, only show up
     # in the log.
+    extension_errors = []
+    phase = "startup"
+    for line in (out / "browser.log").read_text(errors="replace").splitlines():
+        if line.startswith("Hilal smoke completed "):
+            phase = line.removeprefix("Hilal smoke completed ")
+        if "ExtensionContent.sys.mjs" in line and "NS_ERROR_OUT_OF_MEMORY" in line:
+            extension_errors.append({"after": phase, "message": line})
+    check("extension content scripts initialize without out-of-memory errors", not extension_errors, extension_errors)
     actor_errors = [line.strip() for line in (out / "browser.log").read_text(errors="replace").splitlines()
                     if "Actor 'Hilal" in line
                     or ("actors/Hilal" in line and "Error" in line)]
