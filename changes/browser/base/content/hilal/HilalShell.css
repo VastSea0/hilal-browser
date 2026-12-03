@@ -16,8 +16,8 @@
 
 /* 2. Window Root & Dynamic Variables */
 :root[windowtype="navigator:browser"] {
-  background-color: var(--md-sys-color-surface, #101319) !important;
-  color: var(--md-sys-color-on-surface, #e1e2e9) !important;
+  background: var(--hilal-frame-bg) !important;
+  color: var(--hilal-on-frame) !important;
   font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif) !important;
   overflow: hidden !important;
   height: 100vh !important;
@@ -42,17 +42,21 @@
   --md-sys-motion-duration-long: 400ms;
 }
 
+/* Firefox paints its toolbox color on the body, over the frame. */
+:root[windowtype="navigator:browser"] > body {
+  background: transparent !important;
+}
+
 /* 3. Header Shell (Topbar + Horizontal Tab Bar) */
 #hilal-header-shell {
   display: flex;
   flex-direction: column;
   width: 100%;
-  background-color: var(--md-sys-color-surface, #101319);
+  background: transparent;
   flex-shrink: 0;
   z-index: 1000;
   -moz-window-dragging: drag;
   box-sizing: border-box;
-  transition: background-color 300ms ease;
 }
 
 /* In horizontal Chrome mode, tab strip is placed on top, navigation bar below */
@@ -156,13 +160,9 @@
     align-items: stretch;
   }
 
-  #hilal-topbar-traffic-slot {
-    margin-block: -7px;
-    margin-inline-end: -16px;
-  }
-
+  #hilal-topbar-traffic-slot,
   #hilal-htabs-traffic-slot {
-    margin-inline-end: -12px;
+    margin-inline-end: calc(-1 * var(--hilal-bar-inset, 10px));
   }
 }
 
@@ -1105,17 +1105,16 @@
 
 /* 4. Main Body: Flex layout containing sidebar + canvas */
 #browser {
-  background-color: var(--md-sys-color-surface, #101319) !important;
+  background: transparent !important;
   display: flex !important;
   flex-direction: row !important;
   flex: 1 !important;
   height: auto !important;
   min-height: 0 !important;
   width: 100vw !important;
-  padding: 0 10px 10px 10px !important;
+  padding: 0 var(--hilal-gap) var(--hilal-gap) !important;
   box-sizing: border-box !important;
-  gap: 8px !important;
-  transition: background-color 300ms ease;
+  gap: var(--hilal-gap) !important;
 }
 
 /* 5. Material 3 Vertical Sidebar */
@@ -1125,12 +1124,6 @@
   max-width: 240px;
   display: flex;
   flex-direction: column;
-  background-color: var(--surface-container, var(--md-sys-color-surface-container, #1e2025)) !important;
-  color: var(--on-surface, var(--md-sys-color-on-surface, #e1e2e9)) !important;
-  border-radius: 16px !important;
-  border: 1px solid var(--outline-variant, var(--md-sys-color-outline-variant, rgba(255, 255, 255, 0.08))) !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
-  padding: 10px 8px;
   box-sizing: border-box;
   overflow-x: hidden;
   overflow-y: auto;
@@ -1462,64 +1455,55 @@
 
 
 
-/* 6. Single Floating Webview Canvas (Zero-border, Rounded Card) */
-#tabbrowser-tabbox {
-  flex: 1 !important;
-  border-radius: var(--md-sys-shape-corner-large, 16px) !important;
-  border: 0 !important;
-  border-width: 0 !important;
-  border-style: none !important;
-  border-color: transparent !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  background-color: var(--md-sys-color-surface, #101319) !important;
-  box-shadow: none !important;
-  outline: none !important;
-  outline-width: 0 !important;
-  overflow: hidden !important;
-  clip-path: inset(0 round var(--md-sys-shape-corner-large, 16px)) !important;
-  transition:
-    flex 380ms var(--md-sys-motion-spring-spatial),
-    background-color 300ms ease;
-}
-
+/* 6. The page floats on the frame. Each .browserContainer is the card, so
+   split view gets one card per page; nothing above it clips, or the shadow
+   would be cut off. */
+#tabbrowser-tabbox,
 #tabbrowser-tabpanels {
-  height: 100% !important;
-  width: 100% !important;
   flex: 1 !important;
   padding: 0 !important;
   margin: 0 !important;
-  border: 0 !important;
-  border-width: 0 !important;
-  border-style: none !important;
-  border-color: transparent !important;
-  border-radius: var(--md-sys-shape-corner-large, 16px) !important;
+  border: none !important;
+  border-radius: 0 !important;
   background: transparent !important;
-  overflow: hidden !important;
-}
-
-#tabbrowser-tabpanels > :not(.split-view-panel) .browserContainer,
-#tabbrowser-tabpanels .browserContainer,
-.browserSidebarContainer,
-.browserContainer,
-.browserStack,
-browser[type="content"],
-.split-view-panel {
-  height: 100% !important;
-  width: 100% !important;
-  flex: 1 !important;
-  border: 0 !important;
-  border-width: 0 !important;
-  border-style: none !important;
-  border-color: transparent !important;
-  border-radius: var(--md-sys-shape-corner-large, 16px) !important;
-  padding: 0 !important;
-  margin: 0 !important;
   box-shadow: none !important;
   outline: none !important;
-  outline-width: 0 !important;
+  overflow: visible !important;
+  clip-path: none !important;
+}
+
+#tabbrowser-tabpanels .browserContainer {
+  border: none !important;
+  border-radius: var(--hilal-page-radius) !important;
+  overflow: clip !important;
+  outline: none;
+  box-shadow: var(--hilal-page-shadow) !important;
+  background: var(--md-sys-color-surface-container-lowest, #fff);
+}
+
+#tabbrowser-tabpanels .browserStack,
+#tabbrowser-tabpanels browser[type="content"] {
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
   background: transparent !important;
-  overflow: hidden !important;
+}
+
+/* Split view: a gap of frame between the pages; the focused one is marked
+   with the accent instead of Firefox's focus outline. */
+#tabbrowser-tabpanels[splitview] .split-view-panel.split-view-panel-active {
+  margin: 0 !important;
+}
+
+#tabbrowser-tabpanels[splitview] .split-view-splitter {
+  width: var(--hilal-gap) !important;
+  margin: 0 !important;
+  border-radius: 4px !important;
+}
+
+#tabbrowser-tabpanels[splitview] .split-view-panel.deck-selected > .browserContainer {
+  outline: 2px solid color-mix(in srgb, var(--primary) 70%, transparent) !important;
+  outline-offset: -1px;
 }
 
 /* 7. Material 3 Expressive Context Menu */
@@ -1739,6 +1723,8 @@ browser[type="content"],
 
 :root[inDOMFullscreen] :is(#tabbrowser-tabbox, #tabbrowser-tabpanels, #tabbrowser-tabpanels > *, .browserContainer, .browserStack, browser) {
   border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
   clip-path: none !important;
 }
 
@@ -1769,12 +1755,16 @@ browser[type="content"],
   position: relative !important;
 }
 
+/* Over the page the sidebar needs the frame's own surface. */
 :root[hilal-compact-sidebar]:not([data-tab-mode="horizontal"]) #hilal-sidebar {
   position: absolute !important;
-  inset-block: 0 10px;
-  inset-inline-start: 10px;
+  inset-block: 0 var(--hilal-gap);
+  inset-inline-start: var(--hilal-gap);
   z-index: 2000;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3) !important;
+  padding: 8px 6px !important;
+  border-radius: 14px !important;
+  background: var(--hilal-frame-bg) !important;
+  box-shadow: var(--hilal-page-shadow), 0 16px 40px rgba(0, 0, 0, 0.2) !important;
   transform: translateX(calc(-100% - 24px));
   opacity: 0;
   pointer-events: none;
@@ -1791,6 +1781,7 @@ browser[type="content"],
   inset-inline: 0;
   top: 0;
   z-index: 2500;
+  background: var(--hilal-frame-bg);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
   transform: translateY(calc(-100% - 8px));
   transition:
@@ -1803,7 +1794,7 @@ browser[type="content"],
 }
 
 :root[hilal-compact-topbar] #browser {
-  padding-top: 10px !important;
+  padding-top: var(--hilal-gap) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2519,7 +2510,7 @@ browser[type="content"],
 }
 
 .hilal-tab-group-header:hover {
-  background-color: var(--surface-container-high, rgba(255, 255, 255, 0.06));
+  background-color: var(--hilal-frame-hover);
 }
 
 .hilal-tab-group-header:focus-visible {
@@ -2564,10 +2555,33 @@ browser[type="content"],
   transform: scaleX(-1);
 }
 
-/* The ID outranks HilalSidebar.css, which zeroes pill margins and shadows. */
-#hilal-sidebar .hilal-tab-pill.in-group:not(.multiselected) {
-  margin-inline-start: 10px !important;
-  box-shadow: inset 3px 0 0 var(--hilal-group-color) !important;
+/* Grouped tabs hang off a rail in the group's color, under the header's
+   chevron. The rail runs through the gaps between rows, so it is one line. */
+#hilal-sidebar .hilal-tab-pill.in-group {
+  overflow: visible !important;
+  padding-inline-start: 26px !important;
+}
+
+#hilal-sidebar .hilal-tab-pill.in-group::before {
+  content: "";
+  position: absolute;
+  inset-block: -1px;
+  inset-inline-start: 13px;
+  width: 2px;
+  background: var(--hilal-group-color);
+  pointer-events: none;
+}
+
+#hilal-sidebar .hilal-tab-group-header + .hilal-tab-pill.in-group::before {
+  inset-block-start: 4px;
+  border-start-start-radius: 1px;
+  border-start-end-radius: 1px;
+}
+
+#hilal-sidebar .hilal-tab-pill.in-group:not(:has(+ .hilal-tab-pill.in-group))::before {
+  inset-block-end: 4px;
+  border-end-start-radius: 1px;
+  border-end-end-radius: 1px;
 }
 
 .hilal-htab-group {
@@ -2578,8 +2592,19 @@ browser[type="content"],
   background-color: color-mix(in srgb, var(--hilal-group-color) 20%, transparent);
 }
 
-.hilal-htab.in-group:not(.multiselected) {
-  box-shadow: inset 0 -2px 0 var(--hilal-group-color) !important;
+.hilal-htab.in-group {
+  position: relative;
+}
+
+.hilal-htab.in-group::after {
+  content: "";
+  position: absolute;
+  inset-inline: 10px;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--hilal-group-color);
+  pointer-events: none;
 }
 
 .hilal-tab-group-header.hilal-tab-leaving {

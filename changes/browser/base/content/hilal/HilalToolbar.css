@@ -14,12 +14,19 @@
  * Bar
  * ------------------------------------------------------------------------- */
 
+/* The bars' side inset. The Windows caption buttons pull themselves into
+   the window corner by the same amount (HilalShell.css). */
+#hilal-header-shell {
+  --hilal-bar-inset: 10px;
+}
+
 #hilal-header-shell #hilal-topbar {
   display: flex !important;
   align-items: center !important;
   gap: 8px !important;
-  min-height: 56px !important;
+  min-height: 52px !important;
   padding-block: 0 !important;
+  padding-inline: var(--hilal-bar-inset) !important;
 }
 
 #hilal-header-shell :is(#hilal-nav-group, #hilal-top-right-group, #hilal-extensions-slot, :is(#hilal-native-slot, #hilal-downloads-slot)) {
@@ -42,38 +49,37 @@
   appearance: none !important;
   align-items: center !important;
   justify-content: center !important;
-  width: 40px !important;
-  height: 40px !important;
-  min-width: 40px !important;
-  min-height: 40px !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
   margin: 0 !important;
   padding: 0 !important;
   border: none !important;
-  border-radius: 20px !important;
+  border-radius: 10px !important;
   background: transparent !important;
   box-shadow: none !important;
-  color: var(--on-surface-variant) !important;
-  fill: var(--on-surface-variant) !important;
+  color: var(--hilal-on-frame-variant) !important;
+  fill: var(--hilal-on-frame-variant) !important;
   -moz-context-properties: fill, fill-opacity;
   transition:
     background-color 150ms linear,
-    border-radius 300ms var(--md-sys-motion-easing-emphasized),
-    transform 150ms var(--md-sys-motion-easing-emphasized) !important;
+    transform 200ms var(--md-sys-motion-easing-emphasized) !important;
 }
 
 #hilal-header-shell :is(#hilal-nav-group, #hilal-top-right-group) > button.hilal-btn:hover:not([disabled]),
 #hilal-header-shell :is(:is(#hilal-native-slot, #hilal-downloads-slot), #hilal-extensions-slot) toolbarbutton:hover:not([disabled]),
 #hilal-header-shell :is(:is(#hilal-native-slot, #hilal-downloads-slot), #hilal-extensions-slot) toolbarbutton[open] {
-  background: color-mix(in srgb, var(--on-surface) 8%, transparent) !important;
-  color: var(--on-surface) !important;
-  fill: var(--on-surface) !important;
+  background: var(--hilal-frame-hover) !important;
+  color: var(--hilal-on-frame) !important;
+  fill: var(--hilal-on-frame) !important;
 }
 
-/* Pressed: the circle squares off a little, as M3 Expressive buttons do */
+/* Pressed: the button gives a little under the pointer */
 #hilal-header-shell :is(#hilal-nav-group, #hilal-top-right-group) > button.hilal-btn:active:not([disabled]),
 #hilal-header-shell :is(:is(#hilal-native-slot, #hilal-downloads-slot), #hilal-extensions-slot) toolbarbutton:active:not([disabled]) {
-  background: color-mix(in srgb, var(--on-surface) 12%, transparent) !important;
-  border-radius: 12px !important;
+  background: var(--hilal-frame-press) !important;
+  transform: scale(0.92);
 }
 
 #hilal-header-shell :is(#hilal-nav-group, #hilal-top-right-group) > button.hilal-btn[disabled] {
@@ -85,7 +91,7 @@
   font-family: "Material Symbols Outlined" !important;
   font-style: normal !important;
   font-weight: 400 !important;
-  font-size: 22px !important;
+  font-size: 20px !important;
   line-height: 1 !important;
   width: auto !important;
   height: auto !important;
@@ -131,15 +137,15 @@
 #hilal-header-shell #hilal-url-container {
   display: flex !important;
   align-items: center !important;
-  gap: 4px !important;
-  height: 44px !important;
-  min-height: 44px !important;
-  max-height: 44px !important;
+  gap: 2px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
   max-width: 680px !important;
-  padding: 0 4px 0 14px !important;
+  padding: 0 4px 0 10px !important;
   border: none !important;
-  border-radius: 22px !important;
-  background: var(--surface-container-high) !important;
+  border-radius: 12px !important;
+  background: var(--hilal-field) !important;
   box-shadow: none !important;
   transition:
     background-color 200ms linear,
@@ -147,36 +153,36 @@
 }
 
 #hilal-header-shell #hilal-url-container:hover {
-  background: color-mix(in srgb, var(--on-surface) 4%, var(--surface-container-high)) !important;
+  background: var(--hilal-frame-hover) !important;
 }
 
-/* Focused: the bar lifts and brightens instead of drawing a thick ring */
+/* Focused: the field lifts off the frame like the selected tab */
 #hilal-header-shell #hilal-url-container:focus-within {
-  background: var(--surface-container-highest) !important;
-  box-shadow: var(--md-sys-elevation-2) !important;
+  background: var(--hilal-raised) !important;
+  box-shadow: var(--hilal-raised-shadow) !important;
 }
 
 #hilal-header-shell #hilal-url-security-icon {
   width: 24px !important;
   height: 24px !important;
-  margin-inline-end: 6px !important;
+  margin-inline-end: 4px !important;
   font-family: "Material Symbols Outlined" !important;
-  font-size: 20px !important;
+  font-size: 18px !important;
   line-height: 24px !important;
-  color: var(--on-surface-variant) !important;
+  color: var(--hilal-on-frame-variant) !important;
   border-radius: 12px;
   cursor: pointer !important;
 }
 
 #hilal-header-shell #hilal-url-input {
   height: 100% !important;
-  color: var(--on-surface) !important;
-  font-size: 14px !important;
+  color: var(--hilal-on-frame) !important;
+  font-size: 13.5px !important;
   font-weight: 400 !important;
 }
 
 #hilal-header-shell #hilal-url-input::placeholder {
-  color: var(--on-surface-variant) !important;
+  color: var(--hilal-on-frame-faint) !important;
   opacity: 1 !important;
 }
 
@@ -186,56 +192,57 @@
   display: flex;
   align-items: center !important;
   justify-content: center !important;
-  width: 36px !important;
-  height: 36px !important;
-  min-width: 36px !important;
-  min-height: 36px !important;
-  max-width: 36px !important;
-  max-height: 36px !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  max-width: 30px !important;
+  max-height: 30px !important;
   margin: 0 !important;
   padding: 0 !important;
   border: none !important;
-  border-radius: 18px !important;
+  border-radius: 8px !important;
   background: transparent !important;
-  color: var(--on-surface-variant) !important;
+  color: var(--hilal-on-frame-variant) !important;
   transition:
     background-color 150ms linear,
-    border-radius 300ms var(--md-sys-motion-easing-emphasized) !important;
+    opacity 150ms linear,
+    transform 200ms var(--md-sys-motion-easing-emphasized) !important;
 }
 
 #hilal-header-shell :is(#hilal-url-container, #hilal-url-actions) > button.hilal-btn > i {
-  font-size: 20px !important;
+  font-size: 18px !important;
 }
 
 #hilal-header-shell :is(#hilal-url-container, #hilal-url-actions) > button.hilal-btn:hover {
-  background: color-mix(in srgb, var(--on-surface) 8%, transparent) !important;
-  color: var(--on-surface) !important;
+  background: color-mix(in srgb, var(--hilal-on-frame) 8%, transparent) !important;
+  color: var(--hilal-on-frame) !important;
 }
 
 #hilal-header-shell :is(#hilal-url-container, #hilal-url-actions) > button.hilal-btn:active {
-  background: color-mix(in srgb, var(--on-surface) 12%, transparent) !important;
-  border-radius: 10px !important;
+  background: color-mix(in srgb, var(--hilal-on-frame) 12%, transparent) !important;
+  transform: scale(0.9);
 }
 
 /* Firefox's page actions (bookmark star, reader view) in the same size */
 #hilal-header-shell #hilal-page-actions-slot :is(.urlbar-page-action, #star-button-box):not([hidden]) {
-  width: 36px !important;
-  height: 36px !important;
+  width: 30px !important;
+  height: 30px !important;
   padding: 0 !important;
   margin: 0 !important;
-  border-radius: 18px !important;
+  border-radius: 8px !important;
   align-items: center !important;
   justify-content: center !important;
 }
 
 #hilal-header-shell #hilal-page-actions-slot :is(.urlbar-page-action, #star-button-box):hover {
-  background: color-mix(in srgb, var(--on-surface) 8%, transparent) !important;
+  background: color-mix(in srgb, var(--hilal-on-frame) 8%, transparent) !important;
 }
 
 #hilal-header-shell #hilal-page-actions-slot .urlbar-icon {
-  width: 18px !important;
-  height: 18px !important;
-  fill: var(--on-surface-variant) !important;
+  width: 16px !important;
+  height: 16px !important;
+  fill: var(--hilal-on-frame-variant) !important;
 }
 
 /* ---------------------------------------------------------------------------
@@ -423,3 +430,118 @@
     flex-wrap: wrap;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Tabs along the top (horizontal and dual layouts): rows on the frame, the
+ * selected tab lifted like in the sidebar.
+ * ------------------------------------------------------------------------- */
+
+#hilal-header-shell #hilal-horizontal-tabs {
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding: 0 var(--hilal-bar-inset) !important;
+}
+
+#hilal-header-shell #hilal-horizontal-tab-list {
+  gap: 2px !important;
+  padding-block: 4px;
+}
+
+#hilal-header-shell #hilal-horizontal-tab-list .hilal-htab {
+  height: 32px !important;
+  gap: 8px !important;
+  padding: 0 3px 0 10px !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: var(--hilal-on-frame-variant) !important;
+  box-shadow: none !important;
+  font-weight: 400;
+  transition:
+    background-color 120ms linear,
+    box-shadow 200ms var(--md-sys-motion-easing-emphasized) !important;
+}
+
+#hilal-header-shell #hilal-horizontal-tab-list .hilal-htab:not(.active):hover {
+  background: var(--hilal-frame-hover) !important;
+  color: var(--hilal-on-frame) !important;
+}
+
+#hilal-header-shell #hilal-horizontal-tab-list .hilal-htab.active {
+  background: var(--hilal-raised) !important;
+  box-shadow: var(--hilal-raised-shadow) !important;
+  color: var(--hilal-on-frame) !important;
+  font-weight: 500;
+}
+
+#hilal-header-shell #hilal-horizontal-tab-list .hilal-htab.multiselected {
+  background: color-mix(in srgb, var(--primary) 16%, var(--hilal-frame-hover)) !important;
+  box-shadow: none !important;
+}
+
+#hilal-header-shell #hilal-horizontal-tab-list .hilal-htab.split-tab {
+  border: none !important;
+  background: var(--hilal-frame-hover) !important;
+  box-shadow: none !important;
+}
+
+#hilal-header-shell #hilal-horizontal-tab-list .hilal-htab.split-tab.split-active {
+  background: var(--hilal-raised) !important;
+  box-shadow: var(--hilal-raised-shadow) !important;
+}
+
+#hilal-header-shell #hilal-horizontal-tab-list .hilal-htab-title {
+  font-size: 13px !important;
+}
+
+#hilal-header-shell #hilal-horizontal-tab-list :is(.hilal-htab-close-btn, .hilal-htab-sound-btn) {
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--hilal-on-frame-variant) !important;
+}
+
+#hilal-header-shell #hilal-horizontal-tab-list :is(.hilal-htab-close-btn, .hilal-htab-sound-btn):hover {
+  background: color-mix(in srgb, var(--hilal-on-frame) 10%, transparent) !important;
+  color: var(--hilal-on-frame) !important;
+}
+
+#hilal-header-shell #hilal-horizontal-tab-list .hilal-htab:not(.active, :hover, :focus-within) .hilal-htab-close-btn {
+  opacity: 0 !important;
+}
+
+#hilal-header-shell #hilal-htab-newtab-btn {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: var(--hilal-on-frame-variant) !important;
+}
+
+#hilal-header-shell #hilal-htab-newtab-btn:hover {
+  background: var(--hilal-frame-hover) !important;
+  color: var(--hilal-on-frame) !important;
+}
+
+/* The workspace switcher of the horizontal layout */
+#hilal-header-shell #hilal-ws-dropdown-pill {
+  height: 32px !important;
+  gap: 6px !important;
+  padding: 0 6px 0 10px !important;
+  border: none !important;
+  border-radius: 10px !important;
+  background: var(--hilal-field) !important;
+  color: var(--hilal-on-frame) !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+}
+
+#hilal-header-shell #hilal-ws-dropdown-pill:hover {
+  background: var(--hilal-frame-hover) !important;
+}
+
+#hilal-header-shell #hilal-ws-dropdown-pill > i {
+  color: var(--hilal-on-frame-variant) !important;
+}
+

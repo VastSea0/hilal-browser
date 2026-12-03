@@ -304,23 +304,7 @@
     color: var(--on-surface) !important;
   }
 
-  /* ------------------------------------------------------------------
-   * 5. Web view frame — floating canvas
-   * ---------------------------------------------------------------- */
-  :root[windowtype="navigator:browser"]:not([customizing], [sizemode="fullscreen"], [inDOMFullscreen]) #browser {
-    background-color: var(--surface) !important;
-    padding: 0 8px 8px 8px !important;
-    gap: 8px !important;
-  }
-
-  :root[windowtype="navigator:browser"]:not([customizing], [sizemode="fullscreen"], [inDOMFullscreen]) #tabbrowser-tabbox,
-  :root[windowtype="navigator:browser"]:not([customizing], [sizemode="fullscreen"], [inDOMFullscreen]) .browserSidebarContainer {
-    border-radius: var(--md-sys-shape-corner-large) !important;
-    border: 1px solid var(--outline-variant) !important;
-    overflow: hidden !important;
-    background-color: var(--surface-container-lowest) !important;
-    box-shadow: var(--md-sys-elevation-1) !important;
-  }
+  /* 5. The window frame and the page card are drawn by HilalShell.css. */
 
   /* ------------------------------------------------------------------
    * 6. Sidebar / Navigation drawer
