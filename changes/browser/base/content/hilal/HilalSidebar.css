@@ -889,3 +889,47 @@
   font-size: 19px !important;
 }
 
+
+/* ---------------------------------------------------------------------------
+ * Sorting with the pointer (setupPointerSort): the row lifts and follows
+ * the pointer, the others slide aside on a spring to make room.
+ * ------------------------------------------------------------------------- */
+
+#hilal-sidebar #hilal-tab-list,
+#hilal-sidebar #hilal-tab-list > * {
+  -moz-window-dragging: no-drag;
+}
+
+#hilal-sidebar #hilal-tab-list[sorting] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+#hilal-sidebar #hilal-tab-list .sort-shifting {
+  transition: transform 260ms cubic-bezier(0.2, 0, 0, 1) !important;
+}
+
+#hilal-sidebar #hilal-tab-list .sort-lifted {
+  position: relative;
+  z-index: 5;
+  transition: none !important;
+  background: var(--hilal-raised) !important;
+  box-shadow:
+    0 10px 28px -10px rgb(0 0 0 / 0.35),
+    0 0 0 1px color-mix(in srgb, var(--hilal-on-frame, currentColor) 10%, transparent) !important;
+  cursor: grabbing;
+}
+
+/* A tab about to land in a folder carries the folder's color */
+#hilal-sidebar #hilal-tab-list .sort-lifted[sort-in-folder] {
+  box-shadow:
+    0 10px 28px -10px rgb(0 0 0 / 0.35),
+    inset 3px 0 0 var(--hilal-group-color, var(--primary)),
+    0 0 0 1px color-mix(in srgb, var(--hilal-group-color, var(--primary)) 40%, transparent) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hilal-sidebar #hilal-tab-list .sort-shifting {
+    transition: none !important;
+  }
+}

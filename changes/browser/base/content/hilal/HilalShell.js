@@ -1145,6 +1145,7 @@
       tabList.id = "hilal-tab-list";
       this.setupTabList(tabList, "vertical");
       this.wireListEndDrop(tabList);
+      this.setupPointerSort(tabList);
       sidebar.appendChild(tabList);
 
       // Footer: bookmarks, history, downloads, passwords, privacy and
@@ -3902,7 +3903,9 @@
       pill.className = `hilal-tab-pill${isSelected ? " active" : ""}`;
       pill._tab = tab;
       pill.tab = tab;
-      pill.setAttribute("draggable", "true");
+      // Pinned tiles drag with HTML drag and drop; the other rows of the
+      // sidebar sort with the pointer (setupPointerSort).
+      pill.setAttribute("draggable", tab.pinned ? "true" : "false");
       this.makeTabRow(pill, isSelected);
 
       // Favicon container
@@ -3988,6 +3991,8 @@
           iconImg.src = targetSrc;
         }
       }
+
+      pill.setAttribute("draggable", tab.pinned ? "true" : "false");
 
       const titleSpan = pill.querySelector(".hilal-tab-title");
       if (titleSpan) {
@@ -4359,6 +4364,302 @@
         : `var(--tab-group-color-${color})`;
     },
 
+    // ---- Sorting the sidebar's tabs with the pointer ----
+    // As in Arc: the row lifts and follows the pointer, the other rows slide
+    // aside on a spring to make room, and letting go puts it there. A
+    // folder's header moves the whole folder. Where a tab lands decides its
+    // folder: between two tabs of a folder it joins it; at a folder's end
+    // the pointer decides, indented to stay inside, flush to leave. HTML
+    // drag and drop, with its ghost image and drop lines, stays for the
+    // pinned tiles and the top bar.
+
+    SORT_THRESHOLD: 5,
+    SORT_INDENT: 28,
+
+    setupPointerSort(list) {
+      list.addEventListener("pointerdown", e => this.onSortPointerDown(e, list));
+      // The click that ends a sort must not select the tab or toggle the
+      // folder it started on.
+      window.addEventListener(
+        "click",
+        e => {
+          if (this._sortJustEnded) {
+            e.stopPropagation();
+            e.preventDefault();
+          }
+        },
+        true
+      );
+    },
+
+    sortRows(list) {
+      return [...this.liveTabElements(list)].filter(
+        r => (r._tab && !r._tab.pinned) || (r._group && !r._tab)
+      );
+    },
+
+    onSortPointerDown(e, list) {
+      if (e.button != 0 || e.ctrlKey || e.metaKey || e.shiftKey || this._sort) {
+        return;
+      }
+      const row = e.target.closest(".hilal-tab-pill, .hilal-tab-group-header");
+      if (
+        !row ||
+        row.parentNode != list ||
+        row._tab?.pinned ||
+        e.target.closest("button, input, .hilal-tab-close-btn, .hilal-tab-sound-btn")
+      ) {
+        return;
+      }
+      const start = { x: e.clientX, y: e.clientY };
+      const move = ev => {
+        if (!this._sort) {
+          if (Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < this.SORT_THRESHOLD) {
+            return;
+          }
+          this.beginSort(list, row, start);
+        }
+        ev.preventDefault();
+        this.updateSort(ev.clientX, ev.clientY);
+      };
+      const cleanup = () => {
+        window.removeEventListener("pointermove", move, true);
+        window.removeEventListener("pointerup", up, true);
+        window.removeEventListener("pointercancel", up, true);
+        window.removeEventListener("keydown", key, true);
+      };
+      const up = ev => {
+        cleanup();
+        if (this._sort) {
+          this.endSort(ev.type == "pointerup");
+        }
+      };
+      const key = ev => {
+        if (ev.key == "Escape" && this._sort) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          cleanup();
+          this.endSort(false);
+        }
+      };
+      window.addEventListener("pointermove", move, true);
+      window.addEventListener("pointerup", up, true);
+      window.addEventListener("pointercancel", up, true);
+      window.addEventListener("keydown", key, true);
+    },
+
+    beginSort(list, row, start) {
+      const rows = this.sortRows(list);
+      const group = row._tab ? null : row._group;
+      // What moves: a tab's row, or a folder's header with its rows.
+      const block = group
+        ? rows.filter(r => r === row || r._tab?.group === group)
+        : [row];
+      const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
+      const box = list.getBoundingClientRect();
+      const pos = r => {
+        const b = r.getBoundingClientRect();
+        return { top: b.top - box.top + list.scrollTop, height: b.height };
+      };
+      const first = pos(block[0]);
+      const last = pos(block.at(-1));
+      const blockTop = first.top;
+      const blockH = last.top + last.height - blockTop + gap;
+      // Every other row, with its middle where it stands now.
+      const others = rows
+        .filter(r => !block.includes(r))
+        .map(r => {
+          const p = pos(r);
+          return { row: r, below: p.top > blockTop, mid: p.top + p.height / 2 };
+        });
+      this._sort = {
+        list, row, block, group, others, blockTop, blockH, gap,
+        startY: start.y,
+        startScroll: list.scrollTop,
+        left: box.left,
+        index: others.filter(o => !o.below).length,
+        join: row._tab?.group || null,
+        x: start.x,
+        y: start.y,
+      };
+      list.setAttribute("sorting", "true");
+      for (const r of block) {
+        r.classList.add("sort-lifted");
+      }
+      for (const o of others) {
+        o.row.classList.add("sort-shifting");
+      }
+    },
+
+    // Where the block would go, given the pointer.
+    sortTarget(s, x, y) {
+      const dy = y - s.startY + (s.list.scrollTop - s.startScroll);
+      // A row trades places once the block's edge passes its middle: the
+      // bottom edge for rows below, the top edge for rows above.
+      const top = s.blockTop + dy;
+      const bottom = top + s.blockH - s.gap;
+      let index = s.others.filter(o => (o.below ? bottom > o.mid : top >= o.mid)).length;
+      const rowAt = i => s.others[i]?.row;
+      if (s.group) {
+        // A folder only goes between other folders and loose tabs.
+        while (index > 0 && rowAt(index)?._tab?.group && rowAt(index)._tab.group !== s.group) {
+          index++;
+          if (index >= s.others.length) {
+            break;
+          }
+        }
+        return { dy, index, join: null };
+      }
+      const prev = rowAt(index - 1);
+      const next = rowAt(index);
+      const folderOf = r => (r ? r._tab?.group || (r._tab ? null : r._group) : null);
+      let join = null;
+      if (next?._tab?.group && folderOf(prev) == next._tab.group) {
+        // Between a folder's header or tab and its next tab: inside it.
+        join = next._tab.group;
+      } else if (folderOf(prev)) {
+        // At a folder's end: indented stays inside, flush leaves.
+        if (x - s.left > this.SORT_INDENT) {
+          join = folderOf(prev);
+        }
+      }
+      return { dy, index, join };
+    },
+
+    updateSort(x, y) {
+      const s = this._sort;
+      s.x = x;
+      s.y = y;
+      const { dy, index, join } = this.sortTarget(s, x, y);
+      for (const r of s.block) {
+        r.style.transform = `translateY(${dy}px)`;
+      }
+      s.index = index;
+      s.join = join;
+      for (const [i, o] of s.others.entries()) {
+        let shift = 0;
+        if (o.below && i < index) {
+          shift = -s.blockH;
+        } else if (!o.below && i >= index) {
+          shift = s.blockH;
+        }
+        o.row.style.transform = shift ? `translateY(${shift}px)` : "";
+      }
+      if (!s.group) {
+        s.row.toggleAttribute("sort-in-folder", !!join);
+        if (join) {
+          s.row.style.setProperty("--hilal-group-color", this.groupColor(join));
+        }
+      }
+      this.autoScrollSort();
+    },
+
+    // Near the list's top or bottom edge, the list scrolls by itself.
+    autoScrollSort() {
+      const s = this._sort;
+      if (!s || s.scrolling) {
+        return;
+      }
+      const box = s.list.getBoundingClientRect();
+      const speed =
+        s.y < box.top + 32 ? -8 : s.y > box.bottom - 32 ? 8 : 0;
+      if (!speed) {
+        return;
+      }
+      s.scrolling = true;
+      requestAnimationFrame(() => {
+        if (this._sort !== s) {
+          return;
+        }
+        s.scrolling = false;
+        const before = s.list.scrollTop;
+        s.list.scrollTop += speed;
+        if (s.list.scrollTop != before) {
+          this.updateSort(s.x, s.y);
+        }
+      });
+    },
+
+    endSort(commit) {
+      const s = this._sort;
+      this._sort = null;
+      this._sortJustEnded = true;
+      setTimeout(() => (this._sortJustEnded = false), 0);
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      // Where the lifted rows stand now, to glide them from there.
+      const lifted = s.block.map(r => ({ row: r, top: r.getBoundingClientRect().top }));
+      if (commit) {
+        // The other rows already stand where the move leaves them: their
+        // offsets go at once, with the move.
+        for (const o of s.others) {
+          o.row.classList.remove("sort-shifting");
+          o.row.style.transform = "";
+        }
+        this.commitSort(s);
+        this.renderTabs();
+      } else {
+        // Cancelled: the others slide back.
+        for (const o of s.others) {
+          o.row.style.transform = "";
+        }
+        setTimeout(() => {
+          for (const o of s.others) {
+            o.row.classList.remove("sort-shifting");
+          }
+        }, 260);
+      }
+      for (const { row, top } of lifted) {
+        row.style.transform = "";
+        row.classList.remove("sort-lifted");
+        row.removeAttribute("sort-in-folder");
+        if (!row.isConnected || still) {
+          continue;
+        }
+        const delta = top - row.getBoundingClientRect().top;
+        if (delta) {
+          row.animate(
+            [{ transform: `translateY(${delta}px)` }, { transform: "none" }],
+            { duration: 320, easing: "cubic-bezier(0.38, 1.21, 0.22, 1)" }
+          );
+        }
+      }
+      s.list.removeAttribute("sorting");
+    },
+
+    commitSort(s) {
+      const gBrowser = window.gBrowser;
+      const prev = s.others[s.index - 1]?.row;
+      const next = s.others[s.index]?.row;
+      const itemOf = r => (r ? r._tab?.group || r._tab || r._group : null);
+      if (s.group) {
+        const after = itemOf(prev);
+        const before = itemOf(next);
+        if (before && before !== s.group) {
+          gBrowser.moveTabBefore(s.group, before);
+        } else if (after && after !== s.group) {
+          gBrowser.moveTabAfter(s.group, after);
+        }
+        return;
+      }
+      const tab = s.row._tab;
+      if (s.join) {
+        if (next?._tab?.group === s.join) {
+          gBrowser.moveTabBefore(tab, next._tab);
+        } else if (prev?._tab?.group === s.join && prev._tab !== tab) {
+          gBrowser.moveTabAfter(tab, prev._tab);
+        } else if (tab.group !== s.join) {
+          gBrowser.moveTabToExistingGroup(tab, s.join);
+        }
+        return;
+      }
+      // Loose: next to the loose tab or folder it landed by.
+      if (next) {
+        gBrowser.moveTabBefore(tab, next._tab && !next._tab.group ? next._tab : itemOf(next));
+      } else if (prev) {
+        gBrowser.moveTabAfter(tab, itemOf(prev));
+      }
+    },
+
     // ---- Drag and drop in the tab lists ----
     // Tabs and folders move the way Firefox's own tab strip moves them: a
     // tab placed next to a tab in a folder joins that folder, one placed
@@ -4576,7 +4877,8 @@
         more.setAttribute("aria-label", editLabel);
       }
       header.append(chevron, label, count, more);
-      header.draggable = true;
+      // In the sidebar the pointer sorts folders (setupPointerSort).
+      header.draggable = horizontal;
       this.wireRowDrag(header, horizontal);
 
       const toggle = () => {

@@ -3004,3 +3004,9 @@
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, currentColor 28%, transparent) transparent;
 }
+
+/* Folder chips in the top bar take the pointer, like the tabs beside them;
+   the bar around them moves the window. */
+#hilal-horizontal-tab-list .hilal-tab-group-header {
+  -moz-window-dragging: no-drag;
+}
