@@ -1,0 +1,10 @@
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- The two ellipse arcs trace the original about-logo.svg cutout. -->
+  <path fill="#B1D9F2" transform="translate(184 136) scale(1.36)"
+        d="M357.865344 21.139611
+           A256 256.00128 0 1 0 497.440041 170.896762
+           A210.006574 209.993446 135.014396 1 1 357.865344 21.139611Z"/>
+</svg>

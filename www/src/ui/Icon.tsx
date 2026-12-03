@@ -1,4 +1,4 @@
-import { useId, type SVGProps } from "react";
+import type { SVGProps } from "react";
 import { ICONS, type IconName } from "./icons";
 
 interface IconProps extends Omit<SVGProps<SVGSVGElement>, "name"> {
@@ -39,17 +39,6 @@ export function GithubMark({ size = 20, className }: { size?: number; className?
   );
 }
 
-// Hilal's crescent: the circles of the app icon (branding/hilal/content/
-// about-logo.svg), a disc with a slightly larger bite taken out of it.
 export function CrescentMark({ size = 24, className }: { size?: number; className?: string }) {
-  const id = useId();
-  return (
-    <svg viewBox="0 0 512 512" width={size} height={size} className={className} aria-hidden="true" focusable="false">
-      <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
-        <rect width="512" height="512" fill="#fff" />
-        <circle cx="293.5" cy="221" r="210" fill="#000" />
-      </mask>
-      <circle cx="256" cy="256" r="256" fill="currentColor" mask={`url(#${id})`} />
-    </svg>
-  );
+  return <img src="/default128.png" width={size} height={size} className={className} alt="" />;
 }

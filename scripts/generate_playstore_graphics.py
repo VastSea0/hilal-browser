@@ -119,62 +119,7 @@ for info in FILES_INFO:
     mockup.save(cutout_path)
     cutouts[info['key']] = mockup
 
-print("--- STEP 2: Official Play Store App Icon (512x512) ---")
-# Build 512x512 App Icon according to Google Play Specification (full bleed square, Google Play applies corner radius)
-icon_bg = np.zeros((512, 512, 4), dtype=np.uint8)
-center = 256
-for y in range(512):
-    for x in range(512):
-        dist = np.sqrt((x - center)**2 + (y - center)**2)
-        factor = min(1.0, dist / 340.0)
-        # Gradient from #1E293B (slate-800) to #0A0F1D (dark navy)
-        r = int(30 * (1 - factor) + 10 * factor)
-        g = int(41 * (1 - factor) + 15 * factor)
-        b = int(59 * (1 - factor) + 29 * factor)
-        icon_bg[y, x] = [r, g, b, 255]
-
-icon_canvas = Image.fromarray(icon_bg, 'RGBA')
-
-# Subtle ambient circular glow
-icon_glow = Image.new('RGBA', (512, 512), (0, 0, 0, 0))
-glow_draw = ImageDraw.Draw(icon_glow)
-glow_draw.ellipse([center - 150, center - 150, center + 150, center + 150], fill=(56, 189, 248, 45))
-icon_glow = icon_glow.filter(ImageFilter.GaussianBlur(50))
-icon_canvas = Image.alpha_composite(icon_canvas, icon_glow)
-
-# Crescent Logo in center
-logo_src = Image.open('android/app/src/main/res/drawable/ic_hilal_logo.png').convert('RGBA')
-logo_size = 320
-logo_resized = logo_src.resize((logo_size, logo_size), Image.Resampling.LANCZOS)
-
-# Subtle shadow underneath crescent
-logo_shadow = Image.new('RGBA', (512, 512), (0, 0, 0, 0))
-lx = (512 - logo_size) // 2
-ly = (512 - logo_size) // 2
-logo_shadow.paste(logo_resized, (lx, ly + 8), logo_resized)
-# convert to black silhouette for shadow
-shadow_arr = np.array(logo_shadow)
-shadow_arr[:, :, :3] = 0
-shadow_arr[:, :, 3] = (shadow_arr[:, :, 3].astype(np.float32) * 0.45).astype(np.uint8)
-logo_shadow = Image.fromarray(shadow_arr, 'RGBA').filter(ImageFilter.GaussianBlur(14))
-
-icon_canvas = Image.alpha_composite(icon_canvas, logo_shadow)
-icon_canvas.paste(logo_resized, (lx, ly), logo_resized)
-
-# Save full bleed standard for Play Store Console
-icon_console_path = os.path.join(OUT_DIR, 'app_icon', 'icon_512x512.png')
-icon_canvas.convert('RGB').save(icon_console_path)
-
-# Also generate squircle preview
-icon_preview = icon_canvas.copy()
-mask = Image.new('L', (512, 512), 0)
-m_draw = ImageDraw.Draw(mask)
-m_draw.rounded_rectangle([0, 0, 512, 512], radius=115, fill=255)
-icon_preview.putalpha(mask)
-icon_preview.save(os.path.join(OUT_DIR, 'app_icon', 'icon_512x512_squircle_preview.png'))
-print("Play Store App Icon (512x512) generated successfully!")
-
-print("--- STEP 3: Store Showcase Screenshots (1080x2400) ---")
+print("--- STEP 2: Store Showcase Screenshots (1080x2400) ---")
 
 def render_store_screenshot(info, lang='tr'):
     W, H = 1080, 2400
@@ -271,7 +216,7 @@ for info in FILES_INFO:
     render_store_screenshot(info, lang='tr')
     render_store_screenshot(info, lang='en')
 
-print("--- STEP 4: Feature Graphic (1024x500) Refined ---")
+print("--- STEP 3: Feature Graphic (1024x500) Refined ---")
 
 def render_feature_graphic(lang='tr'):
     W, H = 1024, 500

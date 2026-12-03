@@ -696,25 +696,16 @@ private fun NoticeCard(notice: Notice, onOpen: () -> Unit, onDismiss: () -> Unit
 
 @Composable
 private fun LogoHeader(greeting: String) {
-    val shape = MaterialShapes.Cookie9Sided.toShape()
     val displayText = if (greeting.isNotBlank()) greeting else stringResource(R.string.start_greeting)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 16.dp),
     ) {
-        Surface(
-            shape = shape,
-            color = MaterialTheme.colorScheme.primaryContainer,
-            modifier = Modifier.size(80.dp).liquidGlassRim(shape),
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Image(
-                    painterResource(R.drawable.ic_hilal_logo),
-                    contentDescription = null,
-                    modifier = Modifier.size(50.dp),
-                )
-            }
-        }
+        Image(
+            painterResource(R.drawable.ic_hilal_logo),
+            contentDescription = null,
+            modifier = Modifier.size(80.dp),
+        )
         Spacer(Modifier.height(16.dp))
         Text(
             displayText,

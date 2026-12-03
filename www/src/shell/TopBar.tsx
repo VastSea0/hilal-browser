@@ -4,15 +4,9 @@ import { useAppearance } from "../lib/appearance";
 import { REPO_URL } from "../lib/releases";
 import { Link, useRoute } from "../lib/router";
 import { CrescentMark, GithubMark, Icon } from "../ui/Icon";
-import { Shape } from "../ui/Shape";
 
 export function Logo({ size = 40 }: { size?: number }) {
-  return (
-    <span className="relative inline-grid shrink-0 place-items-center" style={{ width: size, height: size }}>
-      <Shape name="cookie9" className="absolute inset-0 h-full w-full text-primary-container" />
-      <CrescentMark size={size * 0.5} className="relative text-on-primary-container" />
-    </span>
-  );
+  return <CrescentMark size={size} className="shrink-0" />;
 }
 
 function LanguageMenu() {

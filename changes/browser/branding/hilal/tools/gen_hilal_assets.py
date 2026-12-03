@@ -1,103 +1,30 @@
 #!/usr/bin/env python3
-"""Generate all Hilal Browser raster branding assets from PNGs already
-rendered from SVGs by an alpha-preserving renderer such as Inkscape.
-
-Inputs (in branding/hilal/_raster/ or browser/branding/hilal/_raster/):
-    logo-{16,22,24,32,48,64,70,128,150,256,512,1024}.png
-
-Outputs (in the selected Hilal branding directory and its content/ folder):
-    default{16,22,24,32,48,64,128,256}.png
-    VisualElements_{70,150}.png, PrivateBrowsing_{70,150}.png
-    background.png (DMG background)
-    firefox.icns, document.icns, disk.icns
-    firefox.ico, firefox64.ico, document.ico, document_pdf.ico,
-    newtab.ico, newwindow.ico, pbmode.ico
-    wizHeader.bmp, wizHeaderRTL.bmp, wizWatermark.bmp
-    content/about-logo.png, content/about-logo@2x.png,
-    content/about-logo-private.png, content/about-logo-private@2x.png,
-    content/about.png
-"""
+"""Export the selected Hilal Icon Composer document to the checked-in packages."""
 from __future__ import annotations
-import os, shutil, subprocess, sys, tempfile
+
+import argparse
+import base64
+import io
+import json
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+import re
+import shutil
+import struct
+import subprocess
+import tempfile
+from xml.etree import ElementTree
 
-def find_brand_dir() -> Path:
-    for candidate in (Path("branding/hilal"), Path("browser/branding/hilal")):
-        if candidate.exists():
-            return candidate
-    return Path("browser/branding/hilal")
+from PIL import Image, ImageChops, ImageCms, ImageDraw, ImageFilter, ImageFont, ImageOps
 
-
-BRAND_DIR = find_brand_dir()
-RASTER = BRAND_DIR / "_raster"
-CONTENT = BRAND_DIR / "content"
-
-MIDNIGHT = (18, 24, 38, 255)     # #121826 - installer bg
-GOLD = (247, 201, 72, 255)       # #F7C948 - crescent
-CYAN = (95, 212, 230, 255)       # #5FD4E6 - secondary accent
+BRAND_DIR = Path(__file__).resolve().parents[1]
+SOURCE = BRAND_DIR / "tools/AppIcon.icon"
+ROOT = BRAND_DIR.parents[3]
+RES = ROOT / "android/app/src/main/res"
+WEB = ROOT / "www/public"
+STORE = ROOT / "playstore/graphics/app_icon"
+MIDNIGHT = (18, 24, 38, 255)
+CYAN = (95, 212, 230, 255)
 WHITE = (255, 255, 255, 255)
-PURPLE = (120, 71, 209)          # #7847D1 – private browsing accent
-
-
-def open_logo(size: int) -> Image.Image:
-    """Load the pre-rendered logo for `size`, falling back to the next
-    larger source and downsampling with high quality."""
-    candidates = [size, 256, 512, 1024, 150, 128, 64]
-    for c in candidates:
-        p = RASTER / f"logo-{c}.png"
-        if p.exists():
-            img = Image.open(p).convert("RGBA")
-            if img.size != (size, size):
-                img = img.resize((size, size), Image.LANCZOS)
-            return img
-    raise FileNotFoundError(f"No source PNG for size {size}")
-
-
-def tint_private(img: Image.Image) -> Image.Image:
-    """Recolor the crescent for private browsing."""
-    r, g, b, a = img.split()
-    # Simple hue shift via grayscale luminance, then multiply by purple ramp.
-    luma = ImageOps.grayscale(img)
-    # Compose purple-tinted layer.
-    base = Image.new("RGBA", img.size, (35, 18, 70, 255))  # deep purple bg
-    overlay = Image.new("RGBA", img.size, PURPLE + (0,))
-    # Use luminance as alpha mask, accenting brighter areas in purple.
-    overlay.putalpha(luma)
-    out = Image.alpha_composite(base, overlay)
-    # Preserve the original alpha so the crescent remains transparent.
-    out.putalpha(a)
-    return out
-
-
-def make_bg(width: int, height: int, color=MIDNIGHT) -> Image.Image:
-    img = Image.new("RGBA", (width, height), color)
-    # Subtle radial vignette using diagonal gradient.
-    overlay = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    d = ImageDraw.Draw(overlay)
-    for i in range(20):
-        a = int(255 * (i / 20) * 0.05)
-        d.rectangle([i, i, width - i, height - i], outline=(255, 255, 255, a))
-    return Image.alpha_composite(img, overlay)
-
-
-def composite_on(bg: Image.Image, fg: Image.Image, scale=0.8, dy=0) -> Image.Image:
-    w, h = bg.size
-    s = int(min(w, h) * scale)
-    fg2 = fg.resize((s, s), Image.LANCZOS)
-    x = (w - s) // 2
-    y = (h - s) // 2 + dy
-    out = bg.copy()
-    out.alpha_composite(fg2, (x, y))
-    return out
-
-
-def save_ico(path: Path, sizes: list[int]):
-    sizes_desc = sorted(sizes, reverse=True)
-    base = open_logo(sizes_desc[0])
-    layers = [base.resize((s, s), Image.LANCZOS) for s in sizes_desc]
-    layers[0].save(path, format="ICO", sizes=[(s, s) for s in sizes_desc],
-                   append_images=layers[1:])
 
 
 def save_doc_ico(path: Path, label: str, sizes: list[int]):
@@ -163,59 +90,7 @@ def save_icns_macos(path: Path, source_png_for_size):
                         "-o", str(path)], check=True)
 
 
-def make_wiz_banner(path: Path, width: int, height: int, with_logo=True,
-                    rtl=False):
-    bg = make_bg(width, height)
-    if with_logo:
-        logo = open_logo(min(height, 256)).resize(
-            (height - 8, height - 8), Image.LANCZOS)
-        x = 8 if not rtl else width - logo.width - 8
-        bg.alpha_composite(logo, (x, 4))
-    bg.convert("RGB").save(path, format="BMP")
-
-
-def main():
-    assert BRAND_DIR.exists(), f"Run from repo root; missing {BRAND_DIR}"
-    CONTENT.mkdir(exist_ok=True)
-
-    # --- Default toolkit icons (Linux + chrome jar) ---
-    for size in (16, 22, 24, 32, 48, 64, 128, 256):
-        open_logo(size).save(BRAND_DIR / f"default{size}.png")
-
-    # --- Windows VisualElements tiles ---
-    for size, name in [(70, "VisualElements_70.png"),
-                       (150, "VisualElements_150.png")]:
-        tile = make_bg(size, size)
-        logo = open_logo(int(size * 0.7))
-        x = (size - logo.width) // 2
-        y = (size - logo.height) // 2
-        tile.alpha_composite(logo, (x, y))
-        tile.save(BRAND_DIR / name)
-
-    # Private browsing tiles: purple tint
-    for size, name in [(70, "PrivateBrowsing_70.png"),
-                       (150, "PrivateBrowsing_150.png")]:
-        tile = make_bg(size, size, color=(45, 20, 80, 255))
-        logo = tint_private(open_logo(int(size * 0.7)))
-        x = (size - logo.width) // 2
-        y = (size - logo.height) // 2
-        tile.alpha_composite(logo, (x, y))
-        tile.save(BRAND_DIR / name)
-
-    # --- DMG background ---
-    bg = make_bg(660, 400)
-    bg.convert("RGB").save(BRAND_DIR / "background.png")
-
-    # --- about-logo PNGs (content/) ---
-    open_logo(128).save(CONTENT / "about-logo.png")
-    open_logo(256).save(CONTENT / "about-logo@2x.png")
-    open_logo(512).save(CONTENT / "about.png")
-    tint_private(open_logo(128)).save(CONTENT / "about-logo-private.png")
-    tint_private(open_logo(256)).save(CONTENT / "about-logo-private@2x.png")
-
-    # --- ICNS files (macOS) ---
-    save_icns_macos(BRAND_DIR / "firefox.icns", open_logo)
-
+def save_document_icons():
     def doc_icon_for_size(size, label="DOC"):
         img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
@@ -251,36 +126,194 @@ def main():
     save_icns_macos(BRAND_DIR / "document.icns",
                     lambda s: doc_icon_for_size(s, "DOC"))
 
-    # Disk icon (DMG volume): crescent on transparent bg, identical to firefox.icns
-    save_icns_macos(BRAND_DIR / "disk.icns", open_logo)
-
-    # --- ICO files (Windows) ---
-    save_ico(BRAND_DIR / "firefox.ico", [16, 24, 32, 48, 64, 128, 256])
-    save_ico(BRAND_DIR / "firefox64.ico", [16, 24, 32, 48, 64])
-    save_ico(BRAND_DIR / "newtab.ico", [16, 24, 32, 48])
-    save_ico(BRAND_DIR / "newwindow.ico", [16, 24, 32, 48])
-
-    # Private mode ico: tinted
-    pb_sizes = (16, 24, 32, 48)
-    pb_sizes_desc = sorted(pb_sizes, reverse=True)
-    pb_layers = [tint_private(open_logo(s)) for s in pb_sizes_desc]
-    pb_layers[0].save(BRAND_DIR / "pbmode.ico", format="ICO",
-                      sizes=[(s, s) for s in pb_sizes_desc],
-                      append_images=pb_layers[1:])
-
     save_doc_ico(BRAND_DIR / "document.ico", "DOC", [16, 24, 32, 48, 64])
     save_doc_ico(BRAND_DIR / "document_pdf.ico", "PDF", [16, 24, 32, 48, 64])
 
-    # --- NSIS installer BMPs ---
-    make_wiz_banner(BRAND_DIR / "wizHeader.bmp", 150, 57)
-    make_wiz_banner(BRAND_DIR / "wizHeaderRTL.bmp", 150, 57, rtl=True)
-    # Watermark is a tall side image
-    wm = make_bg(164, 314)
-    logo = open_logo(120)
-    wm.alpha_composite(logo, ((164 - 120) // 2, 40))
-    wm.convert("RGB").save(BRAND_DIR / "wizWatermark.bmp", format="BMP")
 
-    print("OK — Hilal assets generated.")
+def render(document, destination):
+    developer = Path(subprocess.check_output(["xcode-select", "-p"], text=True).strip())
+    ictool = developer.parent / "Applications/Icon Composer.app/Contents/Executables/ictool"
+    subprocess.run([ictool, document, "--export-image", "--platform", "macOS",
+                    "--rendition", "Default", "--design-generation", "27",
+                    "--width", "1024", "--height", "1024", "--scale", "1",
+                    "--output-file", destination], check=True)
+    with Image.open(destination) as image:
+        profile = ImageCms.ImageCmsProfile(io.BytesIO(image.info["icc_profile"]))
+        srgb = ImageCms.profileToProfile(image, profile, ImageCms.createProfile("sRGB"))
+        srgb.info.clear()
+        return srgb
+
+
+def scaled(image, size):
+    return image.resize((size, size), Image.Resampling.LANCZOS)
+
+
+def inset(image, side, size):
+    result = Image.new("RGBA", (size, size))
+    offset = (size - side) // 2
+    result.alpha_composite(scaled(image, side), (offset, offset))
+    return result
+
+
+def private(image):
+    result = ImageOps.colorize(ImageOps.grayscale(image), "#19122c", "#eadbff").convert("RGBA")
+    result.putalpha(image.getchannel("A"))
+    return result
+
+
+def save_ico(path, sizes, image):
+    # Shell and NSIS readers use the AND mask in the small DIB frames.
+    directory = bytearray(struct.pack("<HHH", 0, 1, len(sizes)))
+    frames = bytearray()
+    for size in sizes:
+        layer = scaled(image, size)
+        if size >= 128:
+            buffer = io.BytesIO()
+            layer.save(buffer, format="PNG")
+            frame = buffer.getvalue()
+        else:
+            bottom_up = layer.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+            pixels = bottom_up.tobytes("raw", "BGRA")
+            alpha = bottom_up.getchannel("A").point(lambda a: 255 if a == 0 else 0, "1")
+            mask = alpha.tobytes()
+            stride = (size + 7) // 8
+            padded = ((size + 31) // 32) * 4
+            rows = [mask[i:i + stride].ljust(padded, bytes(1)) for i in range(0, len(mask), stride)]
+            header = struct.pack("<IiiHHIIiiII", 40, size, size * 2, 1, 32, 0, len(pixels), 0, 0, 0, 0)
+            frame = header + pixels + b"".join(rows)
+        offset = 6 + 16 * len(sizes) + len(frames)
+        directory.extend(struct.pack("<BBBBHHII", size % 256, size % 256, 0, 0, 1, 32, len(frame), offset))
+        frames.extend(frame)
+    path.write_bytes(directory + frames)
+
+
+def desktop(master, temp):
+    subprocess.run(["xcrun", "actool", "--compile", temp, "--platform", "macosx",
+                    "--target-device", "mac", "--minimum-deployment-target", "10.15",
+                    "--app-icon", "AppIcon", "--output-partial-info-plist", temp / "info.plist",
+                    SOURCE], check=True)
+    shutil.copyfile(temp / "Assets.car", BRAND_DIR / "Assets.car")
+    save_icns_macos(BRAND_DIR / "firefox.icns", lambda s: inset(master, round(s * 824 / 1024), s))
+    shutil.copyfile(BRAND_DIR / "firefox.icns", BRAND_DIR / "disk.icns")
+
+    for size in (16, 22, 24, 32, 48, 64, 128, 256):
+        inset(master, round(size * 0.9), size).save(BRAND_DIR / f"default{size}.png")
+    sizes = (16, 20, 24, 32, 40, 48, 64, 128, 256)
+    purple = private(master)
+    for name, frames, image in (("firefox", sizes, master), ("firefox64", sizes[:7], master),
+                                ("newtab", sizes[:6], master), ("newwindow", sizes[:6], master),
+                                ("pbmode", sizes[:6], purple)):
+        save_ico(BRAND_DIR / f"{name}.ico", frames, image)
+    for name, image in (("VisualElements", master), ("PrivateBrowsing", purple)):
+        for size in (70, 150):
+            inset(image, round(size * 0.86), size).save(BRAND_DIR / f"{name}_{size}.png")
+    content = BRAND_DIR / "content"
+    for size, suffix in ((128, ""), (256, "@2x")):
+        scaled(master, size).save(content / f"about-logo{suffix}.png")
+        scaled(purple, size).save(content / f"about-logo-private{suffix}.png")
+    scaled(master, 512).save(content / "about.png")
+    for name, size, xy, side in (("wizHeader.bmp", (150, 57), (8, 4), 49),
+                                 ("wizHeaderRTL.bmp", (150, 57), (93, 4), 49),
+                                 ("wizWatermark.bmp", (164, 314), (22, 40), 120),
+                                 ("stubinstaller/bgstub.jpg", (1344, 822), (64, 560), 180)):
+        banner = Image.new("RGBA", size, MIDNIGHT)
+        banner.alpha_composite(scaled(master, side), xy)
+        banner.convert("RGB").save(BRAND_DIR / name)
+
+
+def adaptive_layers(master, temp):
+    # Render an empty copy to isolate the glass including its shadow and rim light.
+    background_doc = temp / "Background.icon"
+    background_doc.mkdir()
+    document = json.loads((SOURCE / "icon.json").read_text())
+    document["groups"] = []
+    (background_doc / "icon.json").write_text(json.dumps(document))
+    background = render(background_doc, temp / "background.png")
+    w, h = master.size
+    blurred = [im.convert("RGB").filter(ImageFilter.BoxBlur(1)) for im in (master, background)]
+    differences = ImageChops.difference(*blurred).split()
+    changed = ImageChops.lighter(ImageChops.lighter(*differences[:2]), differences[2])
+    alpha = changed.point(lambda delta: max(0, min(255, (delta - 2) * 36)))
+    # Dithering and specular pixels at the system tile edge do not belong to the glyph.
+    interior = Image.new("L", master.size)
+    pad = w // 20
+    ImageDraw.Draw(interior).rounded_rectangle((pad, pad, w - pad, h - pad), radius=w // 4, fill=255)
+    foreground = master.copy()
+    foreground.putalpha(ImageChops.multiply(alpha, interior))
+    # Extend the vertical backdrop beyond the launcher's mask.
+    margin = round(h * 0.025)
+    stripe = background.crop((w // 2, margin, w // 2 + 1, h - margin))
+    full = Image.new("RGBA", master.size, stripe.getpixel((0, 0)))
+    full.paste(stripe.resize((w, h - 2 * margin)), (0, margin))
+    full.paste(stripe.getpixel((0, stripe.height - 1)), (0, h - margin, w, h))
+    return foreground, full
+
+
+def mobile(master, temp):
+    foreground, background = adaptive_layers(master, temp)
+    square = Image.alpha_composite(background, foreground)
+    nodpi = RES / "drawable-nodpi"
+    nodpi.mkdir(exist_ok=True)
+    # At rest an adaptive icon exposes the middle 72 dp of its 108 dp canvas.
+    inset(foreground, 288, 432).save(nodpi / "ic_launcher_glass.png")
+    stripe = background.resize((1, 288), Image.Resampling.LANCZOS)
+    backdrop = Image.new("RGBA", (1, 432), stripe.getpixel((0, 0)))
+    backdrop.paste(stripe, (0, 72))
+    backdrop.paste(stripe.getpixel((0, 287)), (0, 360, 1, 432))
+    backdrop.save(nodpi / "ic_launcher_gradient.png")
+    layer = ElementTree.parse(SOURCE / "Assets/Crescent.svg").find("{http://www.w3.org/2000/svg}path")
+    match = re.fullmatch(r"translate\(([\d.]+) ([\d.]+)\) scale\(([\d.]+)\)", layer.attrib["transform"])
+    x, y, scale = map(float, match.groups())
+    ratio = 72 / master.width
+    path = " ".join(layer.attrib["d"].split())
+    (RES / "drawable/ic_launcher_monochrome.xml").write_text(f'''<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="{18 + x * ratio:g}" android:translateY="{18 + y * ratio:g}"
+        android:scaleX="{scale * ratio:g}" android:scaleY="{scale * ratio:g}">
+        <path android:fillColor="#FFFFFFFF" android:pathData="{path}" />
+    </group>
+</vector>
+''')
+    circle = Image.new("L", square.size)
+    ImageDraw.Draw(circle).ellipse((0, 0, square.width - 1, square.height - 1), fill=255)
+    round_icon = square.copy()
+    round_icon.putalpha(circle)
+    for density, size in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)):
+        folder = RES / f"mipmap-{density}"
+        scaled(master, size).save(folder / "ic_launcher.png")
+        scaled(round_icon, size).save(folder / "ic_launcher_round.png")
+    scaled(master, 256).save(RES / "drawable/ic_hilal_logo.png")
+    for name in ("icon_512x512.png", "icon_512x512_playstore.png"):
+        scaled(square, 512).save(STORE / name)
+    scaled(master, 512).save(STORE / "icon_512x512_squircle_preview.png")
+    scaled(square, 180).convert("RGB").save(WEB / "apple-touch-icon.png")
+
+
+def web(master):
+    scaled(master, 128).save(WEB / "default128.png")
+    buffer = io.BytesIO()
+    scaled(master, 48).save(buffer, format="PNG")
+    data = base64.b64encode(buffer.getvalue()).decode("ascii")
+    (WEB / "favicon.svg").write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 48 48">\n'
+        f'  <image width="48" height="48" xlink:href="data:image/png;base64,{data}"/>\n</svg>\n'
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--include-documents", action="store_true", help="also regenerate file-type icons")
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory() as directory:
+        temp = Path(directory)
+        master = render(SOURCE, temp / "icon.png")
+        desktop(master, temp)
+        mobile(master, temp)
+        web(master)
+    if args.include_documents:
+        save_document_icons()
 
 
 if __name__ == "__main__":
