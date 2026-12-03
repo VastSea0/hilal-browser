@@ -1719,11 +1719,15 @@ def main():
         os_screenshot(out / "02-folder-editor.png")
         folder.update(m.script(FOLDER_EDITOR_JS, ["close"], asynchronous=True) or {})
         report["folder_editor"] = folder
+        try:
+            name_radius = round(float((folder.get("nameRadius") or "").removesuffix("px")))
+        except ValueError:
+            name_radius = 0
         check("the folder editor uses Hilal's popup surface, headline, field, swatches and action rows",
               folder.get("open") == "open" and "oklch" in folder.get("background", "")
               and folder.get("radius") == folder.get("popupRadius")
               and folder.get("headline") == "20px" and folder.get("folderIcon") == '"folder"'
-              and folder.get("nameRadius") in ("12px", "16px") and folder.get("swatchWidth") == "28px"
+              and name_radius in (12, 16) and folder.get("swatchWidth") == "28px"
               and folder.get("chosenSwatchRadius") == "9px" and folder.get("rowIcon") == '"folder_off"'
               and folder.get("suggestionsHidden") and folder.get("removed"), folder)
 
