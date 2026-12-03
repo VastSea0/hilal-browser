@@ -4,10 +4,11 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-/* The Boost editor, drawn as a Material 3 Expressive side sheet. The color
-   tokens (--primary, --surface-container, ...) and --font are copied from the
-   browser window by gHilalBoostsManager.applyShellTheme(); the fallbacks only
-   show before that runs. */
+/* The Boost editor, a small Material 3 Expressive tool palette: its sections
+   are one segmented column of tonal cards. The color tokens (--primary,
+   --surface-container, ...) and --font are copied from the browser window by
+   gHilalBoostsManager.applyShellTheme(); the fallbacks only show before that
+   runs. The window is sized to its content by HilalBoostsEditor.mjs. */
 
 @font-face {
   font-family: "Hilal Symbols";
@@ -23,35 +24,43 @@
   --hb-secondary-container: var(--secondary-container, #e8def8);
   --hb-on-secondary-container: var(--on-secondary-container, #1d192b);
   --hb-surface: var(--surface, light-dark(#fef7ff, #141218));
+  --hb-surface-lowest: var(--surface-container-lowest, light-dark(#fff, #0f0d13));
   --hb-surface-low: var(--surface-container-low, light-dark(#f7f2fa, #1d1b20));
   --hb-surface-container: var(--surface-container, light-dark(#f3edf7, #211f26));
   --hb-surface-high: var(--surface-container-high, light-dark(#ece6f0, #2b2930));
   --hb-surface-highest: var(--surface-container-highest, light-dark(#e6e0e9, #36343b));
   --hb-on-surface: var(--on-surface, light-dark(#1d1b20, #e6e0e9));
-  --hb-on-surface-variant: var(--on-surface-variant, light-dark(#49454f, #cac4d0));
+  --hb-on-surface-variant: var(--hilal-on-popup-variant, var(--on-surface-variant, light-dark(#49454f, #cac4d0)));
   --hb-outline: var(--outline, #79747e);
   --hb-outline-variant: var(--outline-variant, light-dark(#cac4d0, #49454f));
 
+  /* Like Hilal's other popups: bright segments on a tinted surface, round
+     outer corners and tight inner ones. Controls in a segment take the
+     window's tint again. */
+  --hb-background: var(--hilal-popup, var(--hb-surface-container));
+  --hb-card: var(--hilal-segment, var(--hb-surface-lowest));
+  --hb-control: var(--hb-background);
+  --hb-outer-radius: 20px;
+  --hb-inner-radius: 6px;
+
   /* M3 Expressive motion: a fast spatial spring for shapes, a plain ease for
      colors. */
-  --hb-spring: cubic-bezier(0.42, 1.67, 0.21, 0.9);
+  --hb-spring: cubic-bezier(0.38, 1.21, 0.22, 1);
   --hb-spring-duration: 350ms;
   --hb-effect: cubic-bezier(0.31, 0.94, 0.34, 1);
 
   appearance: none;
   border: none;
-  min-height: 760px;
-  max-height: 760px;
 }
 
 #hilalBoostWindow[editor="boost"] {
-  min-width: 340px;
-  max-width: 340px;
+  min-width: 280px;
+  max-width: 280px;
 }
 
 #hilalBoostWindow[editor="code"] {
-  min-width: 520px;
-  max-width: 520px;
+  min-width: 460px;
+  max-width: 460px;
 }
 
 body {
@@ -60,11 +69,17 @@ body {
   height: 100vh;
   margin: 0;
   overflow: clip;
-  background: var(--hb-surface);
-  color: var(--hb-on-surface);
+  background: var(--hb-background);
+  color: var(--hilal-on-popup, var(--hb-on-surface));
   font-family: var(--font, system-ui);
-  font-size: 14px;
+  font-size: 13px;
   -moz-osx-font-smoothing: grayscale;
+
+  /* browser.css greys an inactive window's body; the editor is inactive
+     whenever the page is being zapped or picked from. */
+  &:-moz-window-inactive {
+    background: var(--hb-background);
+  }
 }
 
 .hb-view {
@@ -81,7 +96,7 @@ body {
 
 .hb-icon {
   font-family: "Hilal Symbols";
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 400;
   font-style: normal;
   line-height: 1;
@@ -94,6 +109,7 @@ body {
 button {
   appearance: none;
   margin: 0;
+  padding: 0;
   border: none;
   font: inherit;
   color: inherit;
@@ -110,30 +126,58 @@ button {
   }
 }
 
-/* Top app bar */
+/* Top bar. There is no title bar, so it moves the window. */
 
 .hb-top-bar {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   flex-shrink: 0;
-  height: 56px;
-  padding: 0 8px;
+  height: 44px;
+  padding: 0 6px;
+  -moz-window-dragging: drag;
+
+  & > button {
+    -moz-window-dragging: no-drag;
+  }
+}
+
+.hb-title-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
 }
 
 .hb-top-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.hb-site {
+  overflow: hidden;
+  color: var(--hb-on-surface-variant);
+  font-size: 11px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:empty {
+    display: none;
+  }
+}
+
+#hilal-boost-code-top-bar .hb-title-text {
   flex: 1;
-  padding-inline: 8px;
-  font-size: 18px;
-  font-weight: 500;
+  padding-inline: 6px;
 }
 
 .hb-icon-button {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 20px;
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
   color: var(--hb-on-surface-variant);
   transition:
     border-radius var(--hb-spring-duration) var(--hb-spring),
@@ -144,7 +188,7 @@ button {
   }
 
   &:hover:active {
-    border-radius: 12px;
+    border-radius: 10px;
     background-color: color-mix(in srgb, var(--hb-on-surface) 12%, transparent);
   }
 }
@@ -156,37 +200,49 @@ button {
   justify-content: center;
   gap: 2px;
   min-width: 0;
-  height: 40px;
-  padding: 0 8px 0 14px;
-  border-radius: 20px;
-  font-size: 16px;
-  font-weight: 600;
+  height: 36px;
+  padding: 0 4px 0 10px;
+  border-radius: 18px;
+  text-align: center;
   transition: background-color 150ms var(--hb-effect);
 
+  & .hb-title-text {
+    align-items: center;
+  }
+
   & #hilal-boost-name-text {
+    max-width: 100%;
     overflow: hidden;
+    font-size: 13px;
+    font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  & .hb-icon {
+  & > .hb-icon {
     color: var(--hb-on-surface-variant);
   }
 
   &:hover {
     background-color: color-mix(in srgb, var(--hb-on-surface) 8%, transparent);
   }
+
+  &[open] {
+    background-color: var(--hb-secondary-container);
+    color: var(--hb-on-secondary-container);
+  }
 }
 
-/* Content */
+/* Content: one segmented column of sections */
 
 .hb-content {
   display: flex;
-  flex: 1;
+  /* Its own height, so the editor can measure it and fit the window. */
+  flex: 0 1 auto;
   flex-direction: column;
-  gap: 12px;
+  gap: 3px;
   min-height: 0;
-  padding: 4px 12px;
+  padding: 0 8px 4px;
   overflow-y: auto;
   scrollbar-width: thin;
 }
@@ -194,47 +250,63 @@ button {
 .hb-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 14px 16px 16px;
-  border-radius: 28px;
-  background: var(--hb-surface-low);
+  flex-shrink: 0;
+  gap: 8px;
+  padding: 10px;
+  border-radius: var(--hb-inner-radius);
+  background: var(--hb-card);
+
+  &:first-child {
+    border-start-start-radius: var(--hb-outer-radius);
+    border-start-end-radius: var(--hb-outer-radius);
+  }
 }
 
 .hb-card-header {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 32px;
+  gap: 8px;
+  min-height: 24px;
+  padding-inline-start: 2px;
 }
 
 .hb-card-icon {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 12px;
-  font-size: 18px;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  font-size: 16px;
   background: var(--hb-primary-container);
   color: var(--hb-on-primary-container);
 }
 
 .hb-card-title {
   flex: 1;
-  font-size: 16px;
+  font-size: 13px;
   font-weight: 600;
 }
 
-/* Switch */
+.hb-card-meta {
+  max-width: 50%;
+  overflow: hidden;
+  color: var(--hb-on-surface-variant);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Switch, an M3 switch scaled down to the palette */
 
 .hb-switch {
   appearance: none;
   position: relative;
   flex-shrink: 0;
-  width: 52px;
-  height: 32px;
+  width: 40px;
+  height: 24px;
   margin: 0;
   border: 2px solid var(--hb-outline);
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--hb-surface-highest);
   transition:
     background-color 200ms var(--hb-effect),
@@ -244,9 +316,9 @@ button {
     content: "";
     position: absolute;
     top: 50%;
-    left: 6px;
-    width: 16px;
-    height: 16px;
+    left: 4px;
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
     background: var(--hb-outline);
     translate: 0 -50%;
@@ -262,21 +334,21 @@ button {
     background: var(--hb-primary);
 
     &::before {
-      left: 22px;
-      width: 24px;
-      height: 24px;
+      left: 17px;
+      width: 16px;
+      height: 16px;
       background: var(--hb-on-primary);
     }
   }
 
-  &:active::before {
-    width: 28px;
-    height: 28px;
+  &:active:not(:disabled)::before {
     left: 2px;
+    width: 18px;
+    height: 18px;
   }
 
-  &:checked:active::before {
-    left: 18px;
+  &:checked:active:not(:disabled)::before {
+    left: 16px;
   }
 
   &:focus-visible {
@@ -292,7 +364,7 @@ button {
 .hilal-boost-color-picker-gradient {
   position: relative;
   align-self: center;
-  width: 192px;
+  width: 152px;
   aspect-ratio: 1;
   border-radius: 50%;
   transition: filter 300ms var(--hb-effect), opacity 300ms var(--hb-effect);
@@ -300,10 +372,10 @@ button {
   &::before {
     content: "";
     position: absolute;
-    inset: 19px;
+    inset: 12px;
     border-radius: 50%;
     background:
-      radial-gradient(closest-side, var(--hb-surface-low) 0%, transparent 100%),
+      radial-gradient(closest-side, var(--hb-card) 0%, transparent 100%),
       conic-gradient(
         from 10deg,
         hsl(0 85% 58%),
@@ -318,7 +390,7 @@ button {
         hsl(324 80% 58%),
         hsl(360 85% 58%)
       );
-    box-shadow: 0 0 0 6px var(--hb-surface-high);
+    box-shadow: 0 0 0 5px var(--hb-control);
     pointer-events: none;
   }
 
@@ -364,9 +436,9 @@ button {
     /* Off screen until the editor places it. */
     left: -100px;
     top: -100px;
-    width: 22px;
-    height: 22px;
-    border: 3px solid var(--hb-surface);
+    width: 18px;
+    height: 18px;
+    border: 3px solid var(--hb-card);
     border-radius: 50%;
     background: var(--hilal-boost-dot-color);
     box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
@@ -375,9 +447,8 @@ button {
 
     &:first-of-type {
       z-index: 5;
-      width: 34px;
-      height: 34px;
-      border-width: 4px;
+      width: 28px;
+      height: 28px;
       box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
     }
 
@@ -401,42 +472,44 @@ button {
 
 .hb-toggle {
   display: flex;
-  flex: 1;
+  flex: 1 1 auto;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  height: 44px;
+  gap: 4px;
+  min-width: 0;
+  height: 32px;
   padding: 0 8px;
-  border-radius: 8px;
-  background: var(--hb-surface-highest);
+  border-radius: var(--hb-inner-radius);
+  background: var(--hb-control);
   color: var(--hb-on-surface-variant);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
+  white-space: nowrap;
   transition:
     border-radius var(--hb-spring-duration) var(--hb-spring),
     background-color 200ms var(--hb-effect),
     color 200ms var(--hb-effect);
 
   & .hb-icon {
-    font-size: 18px;
+    font-size: 16px;
   }
 
   &:first-child {
-    border-start-start-radius: 22px;
-    border-end-start-radius: 22px;
+    border-start-start-radius: 16px;
+    border-end-start-radius: 16px;
   }
 
   &:last-child {
-    border-start-end-radius: 22px;
-    border-end-end-radius: 22px;
+    border-start-end-radius: 16px;
+    border-end-end-radius: 16px;
   }
 
   &:hover {
-    background: color-mix(in srgb, var(--hb-on-surface) 8%, var(--hb-surface-highest));
+    background: color-mix(in srgb, var(--hb-on-surface) 8%, var(--hb-control));
   }
 
   &[aria-pressed="true"] {
-    border-radius: 22px;
+    border-radius: 16px;
     background: var(--hb-primary);
     color: var(--hb-on-primary);
 
@@ -446,58 +519,59 @@ button {
   }
 
   &:hover:active {
-    border-radius: 14px;
+    border-radius: 10px;
   }
 }
 
-/* Sliders (M3 Expressive: a thick rounded track and a tall, thin handle) */
+/* Sliders (M3 Expressive: a rounded track and a tall, thin handle) */
 
 .hb-sliders {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 4px 4px 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-items: center;
+  gap: 2px 10px;
+  padding: 2px 4px 0;
 
   &[hidden] {
     display: none;
   }
 }
 
+/* Each row's label and slider are cells of the shared grid, so the sliders
+   line up whatever the labels' lengths. */
 .hb-slider-row {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: contents;
   color: var(--hb-on-surface-variant);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
 }
 
 .hb-slider {
   appearance: none;
   width: 100%;
-  height: 32px;
+  height: 22px;
   margin: 0;
   background: transparent;
 
   &::-moz-range-track {
-    height: 16px;
-    border-radius: 8px;
-    background: var(--hb-secondary-container);
+    height: 8px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--hb-primary) 28%, var(--hb-control));
   }
 
   &::-moz-range-progress {
-    height: 16px;
-    border-radius: 8px 2px 2px 8px;
+    height: 8px;
+    border-radius: 4px 1px 1px 4px;
     background: var(--hb-primary);
   }
 
   &::-moz-range-thumb {
     width: 4px;
-    height: 32px;
+    height: 20px;
     border: none;
     border-radius: 2px;
     background: var(--hb-primary);
-    box-shadow: 0 0 0 4px var(--hb-surface-low);
+    box-shadow: 0 0 0 3px var(--hb-card);
     transition: width 200ms var(--hb-spring);
   }
 
@@ -515,41 +589,89 @@ button {
   }
 }
 
-/* Fonts: a scrolling row of chips, each label set in its own font */
+/* "Color the browser": one line, its explanation in the tooltip */
 
-.hb-chips {
+.hb-switch-row {
   display: flex;
+  align-items: center;
   gap: 8px;
-  margin: 0 -16px;
-  padding: 0 16px 2px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  mask-image: linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent);
+  height: 36px;
+  padding: 0 6px 0 10px;
+  border-radius: 18px;
+  background: var(--hb-control);
+  color: var(--hb-on-surface);
+  cursor: pointer;
+
+  & > .hb-icon {
+    color: var(--hb-on-surface-variant);
+  }
+
+  &:has(.hb-switch:disabled) {
+    opacity: 0.5;
+    cursor: default;
+  }
 }
 
-.hb-chip {
-  flex-shrink: 0;
-  height: 36px;
-  padding: 0 14px;
-  border: 1px solid var(--hb-outline-variant);
-  border-radius: 10px;
-  color: var(--hb-on-surface-variant);
+.hb-switch-row-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Fonts: every font at once, as a grid of "Aa" set in each font */
+
+.hb-font-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+}
+
+.hb-font {
+  height: 28px;
+  overflow: hidden;
+  border-radius: var(--hb-inner-radius);
+  background: var(--hb-control);
+  color: var(--hb-on-surface);
   font-size: 15px;
+  line-height: 1;
   white-space: nowrap;
   transition:
     border-radius var(--hb-spring-duration) var(--hb-spring),
     background-color 200ms var(--hb-effect),
-    border-color 200ms var(--hb-effect);
+    color 200ms var(--hb-effect);
+
+  &:nth-child(1) {
+    border-start-start-radius: 14px;
+  }
+
+  &:nth-child(5) {
+    border-start-end-radius: 14px;
+  }
+
+  &:nth-last-child(5) {
+    border-end-start-radius: 14px;
+  }
+
+  &:last-child {
+    border-end-end-radius: 14px;
+  }
 
   &:hover {
-    background: color-mix(in srgb, var(--hb-on-surface) 8%, transparent);
+    background: color-mix(in srgb, var(--hb-on-surface) 8%, var(--hb-control));
+  }
+
+  &:hover:active {
+    border-radius: 10px;
   }
 
   &.hilal-boost-font-button-active {
-    border-color: transparent;
-    border-radius: 18px;
-    background: var(--hb-secondary-container);
-    color: var(--hb-on-secondary-container);
+    border-radius: 14px;
+    background: var(--hb-primary);
+    color: var(--hb-on-primary);
   }
 }
 
@@ -559,12 +681,12 @@ button {
 
 .hb-select {
   width: 100%;
-  height: 40px;
-  margin-top: 8px;
-  padding: 0 12px;
+  height: 32px;
+  margin-top: 6px;
+  padding: 0 10px;
   border: 1px solid var(--hb-outline-variant);
-  border-radius: 12px;
-  background: var(--hb-surface-low);
+  border-radius: 16px;
+  background: var(--hb-card);
   color: var(--hb-on-surface);
   font: inherit;
 
@@ -575,41 +697,29 @@ button {
   }
 }
 
-/* Size and case sit side by side, each under a small caption */
+/* Size stepper and case buttons share a row */
 
 .hb-row {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 8px;
-}
-
-.hb-field {
-  display: flex;
-  flex-direction: column;
   gap: 6px;
-}
-
-.hb-field-label {
-  padding-inline-start: 4px;
-  color: var(--hb-on-surface-variant);
-  font-size: 12px;
-  font-weight: 500;
 }
 
 .hb-stepper {
   display: flex;
   align-items: center;
   gap: 2px;
-  height: 40px;
+  height: 32px;
 
   & #hilal-boost-size-value {
     display: grid;
     place-items: center;
-    min-width: 48px;
-    height: 40px;
-    border-radius: 6px;
-    background: var(--hb-surface-highest);
+    min-width: 42px;
+    height: 32px;
+    border-radius: var(--hb-inner-radius);
+    background: var(--hb-control);
+    font-size: 12px;
     font-variant-numeric: tabular-nums;
     font-weight: 600;
     transition: background-color 200ms var(--hb-effect), color 200ms var(--hb-effect);
@@ -624,48 +734,48 @@ button {
 .hb-stepper-button {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 40px;
-  border-radius: 6px;
-  background: var(--hb-surface-highest);
+  width: 30px;
+  height: 32px;
+  border-radius: var(--hb-inner-radius);
+  background: var(--hb-control);
   transition:
     border-radius var(--hb-spring-duration) var(--hb-spring),
     background-color 150ms var(--hb-effect);
 
   &:first-child {
-    border-radius: 20px 6px 6px 20px;
+    border-radius: 16px var(--hb-inner-radius) var(--hb-inner-radius) 16px;
   }
 
   &:last-child {
-    border-radius: 6px 20px 20px 6px;
+    border-radius: var(--hb-inner-radius) 16px 16px var(--hb-inner-radius);
   }
 
   &:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--hb-on-surface) 8%, var(--hb-surface-highest));
+    background: color-mix(in srgb, var(--hb-on-surface) 8%, var(--hb-control));
   }
 
   &:hover:active:not(:disabled) {
-    border-radius: 20px;
+    border-radius: 16px;
   }
 }
 
 .hb-segmented {
   box-sizing: border-box;
   display: flex;
-  height: 40px;
+  height: 32px;
   padding: 2px;
-  border-radius: 20px;
-  background: var(--hb-surface-highest);
+  border-radius: 16px;
+  background: var(--hb-control);
 
   & button {
     display: grid;
     place-items: center;
-    min-width: 34px;
-    height: 36px;
-    padding: 0 6px;
-    border-radius: 18px;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 4px;
+    border-radius: 14px;
     color: var(--hb-on-surface-variant);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
     transition:
       background-color 250ms var(--hb-effect),
@@ -673,7 +783,7 @@ button {
       scale var(--hb-spring-duration) var(--hb-spring);
 
     & .hb-icon {
-      font-size: 18px;
+      font-size: 16px;
     }
 
     &:hover {
@@ -691,12 +801,13 @@ button {
   }
 }
 
-/* Page tools: three connected tiles. Like the button group, the outer
-   corners are round and a pressed tile rounds fully. */
+/* Page tools: the last segment of the column, three connected tiles. A
+   pressed tile rounds fully. */
 
 .hb-tiles {
   display: flex;
-  gap: 2px;
+  flex-shrink: 0;
+  gap: 3px;
 }
 
 .hb-tile {
@@ -706,11 +817,13 @@ button {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  height: 76px;
-  border-radius: 8px;
-  background: var(--hb-surface-low);
-  font-size: 13px;
+  gap: 3px;
+  min-width: 0;
+  height: 52px;
+  padding: 0 4px;
+  border-radius: var(--hb-inner-radius);
+  background: var(--hb-card);
+  font-size: 12px;
   font-weight: 600;
   transition:
     border-radius var(--hb-spring-duration) var(--hb-spring),
@@ -718,26 +831,31 @@ button {
     color 200ms var(--hb-effect);
 
   & .hb-icon {
-    font-size: 24px;
+    font-size: 20px;
     color: var(--hb-on-surface-variant);
   }
 
+  & .hb-tile-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   &:first-child {
-    border-start-start-radius: 28px;
-    border-end-start-radius: 28px;
+    border-end-start-radius: var(--hb-outer-radius);
   }
 
   &:last-child {
-    border-start-end-radius: 28px;
-    border-end-end-radius: 28px;
+    border-end-end-radius: var(--hb-outer-radius);
   }
 
   &:hover {
-    background: color-mix(in srgb, var(--hb-on-surface) 6%, var(--hb-surface-low));
+    background: color-mix(in srgb, var(--hb-on-surface) 6%, var(--hb-card));
   }
 
   &:hover:active {
-    border-radius: 28px;
+    border-radius: 16px;
   }
 
   &[enabled="true"] {
@@ -752,21 +870,22 @@ button {
 
   & .hb-badge {
     position: absolute;
-    top: 8px;
-    inset-inline-end: 10px;
+    top: 5px;
+    inset-inline-end: 6px;
   }
 }
 
 .hb-badge {
   display: grid;
   place-items: center;
-  min-width: 24px;
-  height: 24px;
-  padding: 0 6px;
-  border-radius: 12px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: 9px;
   background: var(--hb-primary);
   color: var(--hb-on-primary);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
 
   &:empty {
@@ -778,39 +897,34 @@ button {
 
 .hb-footer {
   flex-shrink: 0;
-  padding: 12px 16px 16px;
-  border-top: 1px solid color-mix(in srgb, var(--hb-outline-variant) 50%, transparent);
+  margin-top: auto;
+  padding: 6px 8px 8px;
 }
 
 .hb-share-button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
-  height: 56px;
-  border-radius: 28px;
+  height: 40px;
+  border-radius: 20px;
   background: var(--hb-primary);
   color: var(--hb-on-primary);
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
   transition:
     border-radius var(--hb-spring-duration) var(--hb-spring),
     box-shadow 200ms var(--hb-effect),
     filter 150ms var(--hb-effect);
 
-  & .hb-icon {
-    font-size: 22px;
-  }
-
   &:hover {
-    box-shadow: 0 3px 8px rgb(0 0 0 / 0.25);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
     filter: brightness(1.06);
   }
 
   &:hover:active {
-    border-radius: 16px;
+    border-radius: 12px;
   }
 }
 
@@ -819,10 +933,10 @@ button {
 #hilal-boost-code-editor {
   flex: 1;
   min-height: 0;
-  margin: 0 12px;
+  margin: 0 8px;
   overflow: hidden;
-  border-radius: 20px;
-  background: var(--hb-surface-low);
+  border-radius: var(--hb-outer-radius) var(--hb-outer-radius) var(--hb-inner-radius) var(--hb-inner-radius);
+  background: var(--hb-surface-lowest);
 }
 
 .source-editor-frame {
@@ -833,32 +947,42 @@ button {
 
 .hb-code-toolbar {
   display: flex;
-  gap: 8px;
+  gap: 3px;
   flex-shrink: 0;
-  padding: 12px;
+  margin: 3px 8px 8px;
+
+  & > button {
+    flex: 1;
+    justify-content: center;
+    border-radius: var(--hb-inner-radius);
+  }
+
+  & > button:first-child {
+    border-end-start-radius: var(--hb-outer-radius);
+  }
+
+  & > button:last-child {
+    border-end-end-radius: var(--hb-outer-radius);
+  }
 }
 
 .hb-tonal-button {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   height: 40px;
-  padding: 0 16px 0 12px;
+  padding: 0 14px 0 12px;
   border-radius: 20px;
-  background: var(--hb-secondary-container);
-  color: var(--hb-on-secondary-container);
+  background: var(--hb-card);
+  color: inherit;
   font-weight: 500;
   transition:
     border-radius var(--hb-spring-duration) var(--hb-spring),
     background-color 200ms var(--hb-effect),
     color 200ms var(--hb-effect);
 
-  & .hb-icon {
-    font-size: 18px;
-  }
-
   &:hover {
-    filter: brightness(0.97);
+    background: color-mix(in srgb, var(--hb-on-surface) 8%, var(--hb-card));
   }
 
   &:hover:active {
@@ -866,6 +990,7 @@ button {
   }
 
   &[enabled="true"] {
+    border-radius: 20px;
     background: var(--hb-primary);
     color: var(--hb-on-primary);
   }
@@ -875,6 +1000,10 @@ button {
   #hilalBoostWindow {
     --hb-spring: ease;
     --hb-spring-duration: 0ms;
+  }
+
+  .hilal-boost-color-picker-gradient [animated="true"] {
+    transition: none !important;
   }
 }
 
@@ -928,38 +1057,4 @@ button {
       linear-gradient(#fff 0 0);
     mask-composite: exclude;
   }
-}
-
-/* "Color the browser" row in the Colors card */
-
-.hb-switch-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 12px;
-  padding: 12px 16px;
-  border-radius: 20px;
-  background: var(--hb-surface-high);
-  color: var(--hb-on-surface);
-  cursor: pointer;
-}
-
-.hb-switch-row:has(.hb-switch:disabled) {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.hb-switch-row-text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.hb-switch-row-desc {
-  color: var(--hb-on-surface-variant);
-  font-size: 12px;
-  font-weight: 400;
 }

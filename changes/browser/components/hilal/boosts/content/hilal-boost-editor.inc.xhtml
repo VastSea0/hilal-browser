@@ -35,8 +35,11 @@
       <html:button id="hilal-boost-close" class="hb-icon-button" data-l10n-id="hilal-boost-close-button">
         <html:span class="hb-icon">close</html:span>
       </html:button>
-      <html:button id="hilal-boost-name-container" class="hb-title-button">
-        <html:span id="hilal-boost-name-text"></html:span>
+      <html:button id="hilal-boost-name-container" class="hb-title-button" aria-haspopup="menu">
+        <html:span class="hb-title-text">
+          <html:span id="hilal-boost-name-text"></html:span>
+          <html:span id="hilal-boost-site" class="hb-site"></html:span>
+        </html:span>
         <html:span class="hb-icon">expand_more</html:span>
       </html:button>
       <html:button id="hilal-boost-shuffle" class="hb-icon-button" data-l10n-id="hilal-boost-shuffle-button">
@@ -45,10 +48,10 @@
     </html:header>
 
     <html:main id="hilal-boost-filter-wrapper" class="hb-content">
-      <html:section class="hb-card">
+      <html:section class="hb-card" aria-labelledby="hilal-boost-colors-title">
         <html:div class="hb-card-header">
           <html:span class="hb-icon hb-card-icon">palette</html:span>
-          <html:span class="hb-card-title" data-l10n-id="hilal-boost-colors-title"></html:span>
+          <html:span id="hilal-boost-colors-title" class="hb-card-title" data-l10n-id="hilal-boost-colors-title"></html:span>
           <html:input type="checkbox" role="switch" id="hilal-boost-disable" class="hb-switch" data-l10n-id="hilal-boost-colors-switch"/>
         </html:div>
 
@@ -59,28 +62,19 @@
         </html:div>
 
         <html:div id="hilal-boost-toolbar-wrapper-colors" class="hb-button-group">
-          <html:button id="hilal-boost-invert" class="hb-toggle" aria-pressed="false">
+          <html:button id="hilal-boost-invert" class="hb-toggle" aria-pressed="false" data-l10n-id="hilal-boost-invert-button">
             <html:span class="hb-icon">invert_colors</html:span>
             <html:span data-l10n-id="hilal-boost-invert-label"></html:span>
           </html:button>
-          <html:button id="hilal-boost-magic-theme" class="hb-toggle" aria-pressed="false">
+          <html:button id="hilal-boost-magic-theme" class="hb-toggle" aria-pressed="false" data-l10n-id="hilal-boost-theme-button">
             <html:span class="hb-icon">auto_awesome</html:span>
             <html:span data-l10n-id="hilal-boost-theme-label"></html:span>
           </html:button>
-          <html:button id="hilal-boost-controls" class="hb-toggle" aria-pressed="false" aria-controls="hilal-boost-advanced-color-options-panel">
+          <html:button id="hilal-boost-controls" class="hb-toggle" aria-pressed="false" aria-controls="hilal-boost-advanced-color-options-panel" data-l10n-id="hilal-boost-adjust-button">
             <html:span class="hb-icon">tune</html:span>
             <html:span data-l10n-id="hilal-boost-adjust-label"></html:span>
           </html:button>
         </html:div>
-
-        <html:label class="hb-switch-row">
-          <html:span class="hb-icon">format_paint</html:span>
-          <html:span class="hb-switch-row-text">
-            <html:span data-l10n-id="hilal-boost-tint-browser-label"></html:span>
-            <html:span class="hb-switch-row-desc" data-l10n-id="hilal-boost-tint-browser-desc"></html:span>
-          </html:span>
-          <html:input type="checkbox" role="switch" id="hilal-boost-tint-browser" class="hb-switch"/>
-        </html:label>
 
         <html:div id="hilal-boost-advanced-color-options-panel" class="hb-sliders" hidden="hidden">
           <html:label class="hb-slider-row">
@@ -96,44 +90,46 @@
             <html:input id="hilal-boost-color-saturation" class="hb-slider" type="range" min="0" max="1" value="0.5" step="0.01"/>
           </html:label>
         </html:div>
+
+        <html:label class="hb-switch-row" data-l10n-id="hilal-boost-tint-browser-row">
+          <html:span class="hb-icon">format_paint</html:span>
+          <html:span class="hb-switch-row-text" data-l10n-id="hilal-boost-tint-browser-label"></html:span>
+          <html:input type="checkbox" role="switch" id="hilal-boost-tint-browser" class="hb-switch" aria-describedby="hilal-boost-tint-browser-desc"/>
+          <html:span id="hilal-boost-tint-browser-desc" hidden="hidden" data-l10n-id="hilal-boost-tint-browser-desc"></html:span>
+        </html:label>
       </html:section>
 
-      <html:section class="hb-card">
+      <html:section class="hb-card" aria-labelledby="hilal-boost-text-title">
         <html:div class="hb-card-header">
           <html:span class="hb-icon hb-card-icon">text_fields</html:span>
-          <html:span class="hb-card-title" data-l10n-id="hilal-boost-text-title"></html:span>
+          <html:span id="hilal-boost-text-title" class="hb-card-title" data-l10n-id="hilal-boost-text-title"></html:span>
+          <html:span id="hilal-boost-font-name" class="hb-card-meta"></html:span>
         </html:div>
 
         <html:div id="hilal-boost-font-wrapper">
-          <html:div id="hilal-boost-font-grid" class="hb-chips"></html:div>
+          <html:div id="hilal-boost-font-grid" class="hb-font-grid" role="group" aria-labelledby="hilal-boost-text-title"></html:div>
           <html:div id="hilal-boost-font-toolbar">
             <html:select name="font" id="hilal-boost-font-select" class="hb-select"></html:select>
           </html:div>
         </html:div>
 
         <html:div class="hb-row">
-          <html:div class="hb-field">
-            <html:span class="hb-field-label" data-l10n-id="hilal-boost-size"></html:span>
-            <html:div id="hilal-boost-size" class="hb-stepper">
-              <html:button id="hilal-boost-size-down" class="hb-stepper-button" data-l10n-id="hilal-boost-size-down">
-                <html:span class="hb-icon">remove</html:span>
-              </html:button>
-              <html:span id="hilal-boost-size-value"></html:span>
-              <html:button id="hilal-boost-size-up" class="hb-stepper-button" data-l10n-id="hilal-boost-size-up">
-                <html:span class="hb-icon">add</html:span>
-              </html:button>
-            </html:div>
+          <html:div id="hilal-boost-size" class="hb-stepper" role="group" data-l10n-id="hilal-boost-size-group">
+            <html:button id="hilal-boost-size-down" class="hb-stepper-button" data-l10n-id="hilal-boost-size-down">
+              <html:span class="hb-icon">text_decrease</html:span>
+            </html:button>
+            <html:span id="hilal-boost-size-value"></html:span>
+            <html:button id="hilal-boost-size-up" class="hb-stepper-button" data-l10n-id="hilal-boost-size-up">
+              <html:span class="hb-icon">text_increase</html:span>
+            </html:button>
           </html:div>
-          <html:div class="hb-field">
-            <html:span class="hb-field-label" data-l10n-id="hilal-boost-case"></html:span>
-            <html:div id="hilal-boost-case" class="hb-segmented" role="radiogroup">
-              <html:button role="radio" data-case="none" data-l10n-id="hilal-boost-case-none">
-                <html:span class="hb-icon">format_clear</html:span>
-              </html:button>
-              <html:button role="radio" data-case="capitalize" data-l10n-id="hilal-boost-case-capitalize">Aa</html:button>
-              <html:button role="radio" data-case="uppercase" data-l10n-id="hilal-boost-case-uppercase">AA</html:button>
-              <html:button role="radio" data-case="lowercase" data-l10n-id="hilal-boost-case-lowercase">aa</html:button>
-            </html:div>
+          <html:div id="hilal-boost-case" class="hb-segmented" role="radiogroup" data-l10n-id="hilal-boost-case-group">
+            <html:button role="radio" data-case="none" data-l10n-id="hilal-boost-case-none">
+              <html:span class="hb-icon">format_clear</html:span>
+            </html:button>
+            <html:button role="radio" data-case="capitalize" data-l10n-id="hilal-boost-case-capitalize">Aa</html:button>
+            <html:button role="radio" data-case="uppercase" data-l10n-id="hilal-boost-case-uppercase">AA</html:button>
+            <html:button role="radio" data-case="lowercase" data-l10n-id="hilal-boost-case-lowercase">aa</html:button>
           </html:div>
         </html:div>
       </html:section>
@@ -141,17 +137,17 @@
       <html:section class="hb-tiles">
         <html:button id="hilal-boost-zap" class="hb-tile" data-l10n-id="hilal-boost-zap-tile">
           <html:span class="hb-icon">bolt</html:span>
-          <html:span data-l10n-id="hilal-boost-zap"></html:span>
+          <html:span class="hb-tile-label" data-l10n-id="hilal-boost-zap"></html:span>
           <html:span id="hilal-boost-zap-value" class="hb-badge"></html:span>
         </html:button>
         <html:button id="hilal-boost-focus" class="hb-tile" data-l10n-id="hilal-boost-focus-tile">
           <html:span class="hb-icon">center_focus_strong</html:span>
-          <html:span data-l10n-id="hilal-boost-focus"></html:span>
+          <html:span class="hb-tile-label" data-l10n-id="hilal-boost-focus"></html:span>
           <html:span id="hilal-boost-focus-value" class="hb-badge"></html:span>
         </html:button>
         <html:button id="hilal-boost-code" class="hb-tile" data-l10n-id="hilal-boost-code-tile">
           <html:span class="hb-icon">code</html:span>
-          <html:span data-l10n-id="hilal-boost-code-label"></html:span>
+          <html:span class="hb-tile-label" data-l10n-id="hilal-boost-code-label"></html:span>
         </html:button>
       </html:section>
     </html:main>
@@ -169,7 +165,10 @@
       <html:button id="hilal-boost-back" class="hb-icon-button" data-l10n-id="hilal-boost-back-button">
         <html:span class="hb-icon">arrow_back</html:span>
       </html:button>
-      <html:span class="hb-top-title" data-l10n-id="hilal-boost-code-label"></html:span>
+      <html:span class="hb-title-text">
+        <html:span class="hb-top-title" data-l10n-id="hilal-boost-code-label"></html:span>
+        <html:span id="hilal-boost-code-site" class="hb-site"></html:span>
+      </html:span>
     </html:header>
 
     <html:div id="hilal-boost-code-editor"></html:div>

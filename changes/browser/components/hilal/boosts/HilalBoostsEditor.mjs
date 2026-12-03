@@ -34,8 +34,8 @@ export class nsHilalBoostEditor {
     this.editorWindow = editorWindow;
     this.openerWindow = openerWindow;
 
-    this._codeEditorWidth = 520;
-    this._boostEditorWidth = 340;
+    this._codeEditorWidth = 460;
+    this._boostEditorWidth = 280;
     this._pickerCallback = null;
 
     this.isMouseDown = false;
@@ -57,6 +57,7 @@ export class nsHilalBoostEditor {
     this.initFonts();
     this.loadBoost(domain);
     this.updateColorScheme();
+    this.fitWindowToContent();
   }
 
   get isDarkMode() {
@@ -456,9 +457,11 @@ export class nsHilalBoostEditor {
       const fontButton = this.doc.createElement("button");
       fontButton.setAttribute("font-data", `${font}`);
       fontButton.setAttribute("aria-pressed", "false");
-      fontButton.classList.add("hb-chip");
+      fontButton.classList.add("hb-font");
       fontButton.style.fontFamily = font in genericLabels ? font : `'${font}'`;
-      fontButton.textContent = genericLabels[font] ?? font;
+      fontButton.textContent = "Aa";
+      fontButton.title = this.fontLabel(font);
+      fontButton.setAttribute("aria-label", fontButton.title);
       fontButton.addEventListener("click", this.onFontButtonClick.bind(this));
 
       fontButtonGroup.appendChild(fontButton);
@@ -489,6 +492,53 @@ export class nsHilalBoostEditor {
   }
 
   /**
+   * @param {string} font - A font family or generic family.
+   * @returns {string} The name to show for it.
+   */
+  fontLabel(font) {
+    return nsHilalBoostEditor.GENERIC_FONT_LABELS[font] ?? font;
+  }
+
+  /**
+   * Sizes the window to its content, as tall as the screen allows, and keeps
+   * it on the screen. Past that height the sections scroll.
+   */
+  fitWindowToContent() {
+    const win = this.editorWindow;
+    if (
+      win.closed ||
+      this.doc.getElementById("hilalBoostWindow").getAttribute("editor") !=
+        "boost"
+    ) {
+      return;
+    }
+    const root = this.doc.getElementById("hilal-boost-editor-root");
+    let wanted = 0;
+    for (const part of root.children) {
+      // The scrolling sections report their full height.
+      wanted += Math.max(part.scrollHeight, part.offsetHeight);
+    }
+    const { availTop, availHeight } = win.screen;
+    const margin = 16;
+    const frame = win.outerHeight - win.innerHeight;
+    const height = Math.min(
+      Math.ceil(wanted) + frame,
+      availHeight - margin * 2
+    );
+    const width = this._boostEditorWidth + win.outerWidth - win.innerWidth;
+    if (height != win.outerHeight || width != win.outerWidth) {
+      win.resizeTo(width, height);
+    }
+    const bottom = availTop + availHeight - margin;
+    if (win.screenY + height > bottom || win.screenY < availTop) {
+      win.moveTo(
+        win.screenX,
+        Math.max(availTop + margin, Math.min(win.screenY, bottom - height))
+      );
+    }
+  }
+
+  /**
    * Fetches a list of all available system fonts.
    *
    * @returns {Array<AString>} An array with names of available fonts.
@@ -515,6 +565,7 @@ export class nsHilalBoostEditor {
       return;
     }
     windowElem.setAttribute("editor", "code");
+    this._boostViewScreenX = this.editorWindow.screenX;
 
     this.editorWindow.requestAnimationFrame(() => {
       this.editorWindow.resizeTo(
@@ -582,6 +633,8 @@ export class nsHilalBoostEditor {
           this.editorWindow.screenY
         );
       }
+      this._boostViewScreenX = null;
+      this.fitWindowToContent();
     });
 
     // Disable picker mode
@@ -832,6 +885,7 @@ ${cssSelector} {
     this.doc
       .getElementById("hilal-boost-controls")
       .setAttribute("aria-pressed", !panel.hidden);
+    this.fitWindowToContent();
   }
 
   /**
@@ -1387,13 +1441,6 @@ ${cssSelector} {
       ) {
         fontButton.classList.add("hilal-boost-font-button-active");
         fontButton.setAttribute("aria-pressed", "true");
-        // Bring the chosen chip into the scrolling chip row.
-        fontButtonGroup.scrollTo({
-          left:
-            fontButton.offsetLeft -
-            (fontButtonGroup.clientWidth - fontButton.offsetWidth) / 2,
-          behavior: "smooth",
-        });
         foundActive = true;
       } else {
         fontButton.classList.remove("hilal-boost-font-button-active");
@@ -1414,6 +1461,10 @@ ${cssSelector} {
     } else {
       fontSelect.removeAttribute("has-selection");
     }
+    const { fontFamily } = this.currentBoostData;
+    this.doc.getElementById("hilal-boost-font-name").textContent = fontFamily
+      ? this.fontLabel(fontFamily)
+      : "";
   }
 
   /**
@@ -1454,6 +1505,13 @@ ${cssSelector} {
     const resetBoost = this.doc.getElementById("hilal-boost-edit-reset");
 
     const popup = this.doc.getElementById("hilalBoostContextMenu");
+    const nameButton = this.doc.getElementById("hilal-boost-name-container");
+    nameButton.setAttribute("open", "");
+    popup.addEventListener(
+      "popuphidden",
+      () => nameButton.removeAttribute("open"),
+      { once: true }
+    );
     this.doc
       .getElementById("hilal-boost-night-only")
       .setAttribute("checked", !!this.currentBoostData.nightOnly);
@@ -1475,7 +1533,7 @@ ${cssSelector} {
       { once: true }
     );
     popup.openPopup(
-      event.target,
+      nameButton,
       "bottomcenter topcenter",
       0,
       0,
@@ -1628,12 +1686,13 @@ ${cssSelector} {
    * Shuffles the boost data and updates the presentation
    */
   shuffleBoost() {
-    const availFonts = this.fetchFontList();
-    const commonFonts = this.commonFonts;
-    let font = commonFonts[Math.floor(Math.random() * commonFonts.length)];
-    if (availFonts.includes(font)) {
-      this.currentBoostData.fontFamily = font;
-    }
+    const fontButtons = this.doc.getElementById(
+      "hilal-boost-font-grid"
+    ).children;
+    const fontButton =
+      fontButtons[Math.floor(Math.random() * fontButtons.length)];
+    this.currentBoostData.fontFamily =
+      fontButton?.getAttribute("font-data") ?? "";
 
     this.currentBoostData.smartInvert = Math.random() > 0.5;
     this.currentBoostData.autoTheme = false;
@@ -1672,6 +1731,10 @@ ${cssSelector} {
    */
   handleClose() {
     this.uninit();
+    gHilalBoostsManager.rememberEditorPosition(
+      this._boostViewScreenX ?? this.editorWindow.screenX,
+      this.editorWindow.screenY
+    );
     if (this.currentBoostData != null && this.currentBoostData.changeWasMade) {
       this.saveBoost();
     } else if (
@@ -1702,9 +1765,14 @@ ${cssSelector} {
     // Initial save to register the boost
     gHilalBoostsManager.saveBoostToStore(boost);
 
+    const site = domain.replace(/^www\./, "");
+    this.doc.getElementById("hilal-boost-site").textContent = site;
+    this.doc.getElementById("hilal-boost-code-site").textContent = site;
+
     // The code editor needs time to initialize
     await this.initCodeEditor();
     this.updateAllVisuals();
+    this.fitWindowToContent();
   }
 
   updateAllVisuals() {

@@ -35,9 +35,13 @@ paint paths recolor page colors without touching images.
 ## Differences from Zen
 
 - The editor is Hilal's own Material 3 Expressive design, not Zen's layout: a
-  color wheel instead of Zen's square picker, a connected button group for
-  invert, theme and adjust, inline sliders, font chips, a size stepper, a case
-  segmented button and connected tiles for Zap, Focus and Custom CSS.
+  small palette window (280px wide, sized to its content and never taller than
+  the screen) whose sections are one segmented column. It has a color wheel
+  instead of Zen's square picker, a connected button group for invert, theme
+  and adjust, inline sliders, a grid of font samples, a size stepper, a case
+  segmented button and connected tiles for Zap, Focus and Custom CSS. The top
+  bar names the site, moves the window, and the editor reopens where it was
+  last closed during a session.
 - The editor, Zap bar and dialogs take their colors and font from the shell's
   Material tokens (`gHilalBoostsManager.applyShellTheme()`), so they follow the
   workspace color and dark mode.
