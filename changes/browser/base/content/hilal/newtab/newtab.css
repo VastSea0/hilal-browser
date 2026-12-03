@@ -37,6 +37,15 @@
 
   --emphasized: cubic-bezier(0.2, 0, 0, 1);
   --spring: cubic-bezier(0.42, 1.67, 0.21, 0.9);
+
+  /* The browser sends its frame hue; the page sits just above the frame,
+     like the browser's menus, instead of on its darkest surface. */
+  --hilal-hue: 255;
+  --hilal-tint: 1;
+  --page: light-dark(
+    oklch(0.99 calc(0.006 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.235 calc(0.022 * var(--hilal-tint)) var(--hilal-hue))
+  );
 }
 
 * {
@@ -53,7 +62,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--surface);
+  background: var(--page);
   color: var(--on-surface);
   font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }

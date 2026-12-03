@@ -15,6 +15,20 @@
 }
 
 /* 2. Window Root & Dynamic Variables */
+
+/* Registered so the frame glides to a new workspace color */
+@property --hilal-hue {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 255;
+}
+
+@property --hilal-tint {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
 :root[windowtype="navigator:browser"] {
   background: var(--hilal-frame-bg) !important;
   color: var(--hilal-on-frame) !important;
@@ -24,6 +38,8 @@
   display: flex !important;
   flex-direction: column !important;
   transition:
+    --hilal-hue 450ms cubic-bezier(0.2, 0, 0, 1),
+    --hilal-tint 450ms cubic-bezier(0.2, 0, 0, 1),
     background-color 300ms ease,
     color 300ms ease;
 
@@ -1039,10 +1055,10 @@
 #hilal-workspaces-dropdown-menu,
 #hilal-theme-menu {
   z-index: 100002;
-  border: 1px solid var(--outline-variant, var(--md-sys-color-outline-variant, #31363e)) !important;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-  padding: 6px;
-  gap: 2px;
+  border: none !important;
+  box-shadow: var(--hilal-popup-shadow) !important;
+  padding: 5px;
+  gap: 0;
   /* The menus are shown with an inline display: flex, which would lay the
      items out in a row. */
   flex-direction: column !important;
@@ -1052,9 +1068,9 @@
 #hilal-mode-context-menu,
 #hilal-workspaces-dropdown-menu,
 #hilal-theme-menu {
-  background-color: var(--md-sys-color-surface-container-high) !important;
-  color: var(--md-sys-color-on-surface) !important;
-  border-radius: 16px !important;
+  background-color: var(--hilal-popup) !important;
+  color: var(--hilal-on-popup) !important;
+  border-radius: var(--hilal-popup-radius) !important;
 }
 
 #hilal-mode-context-menu > button,
@@ -1063,12 +1079,16 @@
   display: flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
-  gap: 12px !important;
+  gap: 10px !important;
   width: 100% !important;
-  min-height: 40px !important;
+  min-height: 32px !important;
   height: auto !important;
-  padding: 8px 12px !important;
-  border-radius: 12px !important;
+  padding: 4px 10px !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--hilal-on-popup) !important;
+  font-size: 13.5px !important;
+  font-weight: 400 !important;
   text-align: start !important;
   white-space: nowrap !important;
 }
@@ -1076,23 +1096,24 @@
 #hilal-mode-context-menu > button:hover,
 #hilal-workspaces-dropdown-menu > button:hover,
 #hilal-theme-menu > button:hover {
-  background-color: var(--md-sys-color-surface-container-highest) !important;
+  background-color: var(--hilal-popup-hover) !important;
 }
 
 #hilal-workspaces-dropdown-menu > label {
-  padding: 8px 12px 4px !important;
-  font-size: 11px !important;
-  letter-spacing: 0.06em !important;
-  color: var(--md-sys-color-on-surface-variant) !important;
+  padding: 6px 10px 4px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.2px !important;
+  color: var(--hilal-on-popup-variant) !important;
 }
 
 #hilal-workspaces-dropdown-menu > hr {
   align-self: stretch !important;
   width: auto !important;
   height: 1px !important;
-  margin: 4px 8px !important;
+  margin: 4px 0 !important;
   border: none !important;
-  background-color: var(--md-sys-color-outline-variant) !important;
+  background-color: var(--hilal-popup-line) !important;
 }
 
 #hilal-mode-context-menu button i,
@@ -1776,7 +1797,7 @@
   pointer-events: auto;
 }
 
-:root[hilal-compact-topbar] #hilal-header-shell {
+:root[hilal-compact-topbar]:not([hilal-sidebar-toolbar]) #hilal-header-shell {
   position: fixed;
   inset-inline: 0;
   top: 0;
@@ -1789,15 +1810,19 @@
     background-color 300ms ease;
 }
 
-:root[hilal-compact-topbar]:is([hilal-compact-show-topbar], :has(#hilal-header-shell:focus-within)) #hilal-header-shell {
+:root[hilal-compact-topbar]:not([hilal-sidebar-toolbar]):is([hilal-compact-show-topbar], :has(#hilal-header-shell:focus-within)) #hilal-header-shell {
   transform: none;
 }
 
-:root[hilal-compact-topbar] #browser {
+:root[hilal-compact-topbar]:not([hilal-sidebar-toolbar]) #browser {
   padding-top: var(--hilal-gap) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  :root[windowtype="navigator:browser"] {
+    transition: none !important;
+  }
+
   :root[hilal-compact-sidebar] #hilal-sidebar,
   :root[hilal-compact-topbar] #hilal-header-shell {
     transition: none !important;
@@ -1943,39 +1968,44 @@
   z-index: 100002;
   flex-direction: column !important;
   min-width: 240px;
-  padding: 6px;
-  gap: 2px;
-  border-radius: 16px !important;
-  border: 1px solid var(--md-sys-color-outline-variant) !important;
-  background-color: var(--md-sys-color-surface-container-high) !important;
-  color: var(--md-sys-color-on-surface) !important;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+  padding: 5px;
+  gap: 0;
+  border-radius: var(--hilal-popup-radius) !important;
+  border: none !important;
+  background-color: var(--hilal-popup) !important;
+  color: var(--hilal-on-popup) !important;
+  box-shadow: var(--hilal-popup-shadow) !important;
   transform-origin: top right;
   animation: hilal-menu-open 260ms var(--md-sys-motion-spring-spatial);
 }
 
 #hilal-boosts-menu > label {
-  padding: 8px 12px 4px !important;
-  font-size: 11px !important;
-  letter-spacing: 0.06em !important;
-  color: var(--md-sys-color-on-surface-variant) !important;
+  padding: 6px 10px 4px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.2px !important;
+  color: var(--hilal-on-popup-variant) !important;
 }
 
 #hilal-boosts-menu button.row {
   display: flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
-  gap: 12px !important;
+  gap: 10px !important;
   width: 100% !important;
-  min-height: 40px !important;
-  padding: 8px 12px !important;
-  border-radius: 12px !important;
+  min-height: 32px !important;
+  padding: 4px 10px !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--hilal-on-popup) !important;
+  font-size: 13.5px !important;
+  font-weight: 400 !important;
   text-align: start !important;
   white-space: nowrap !important;
 }
 
 #hilal-boosts-menu button.row:hover {
-  background-color: var(--md-sys-color-surface-container-highest) !important;
+  background-color: var(--hilal-popup-hover) !important;
 }
 
 #hilal-boosts-menu button[aria-pressed] i {
@@ -2027,12 +2057,12 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 6px;
-  border-radius: 24px;
-  background: var(--surface-container);
-  color: var(--on-surface);
-  box-shadow: var(--md-sys-elevation-3);
+  gap: 0;
+  padding: 4px;
+  border-radius: var(--hilal-popup-radius);
+  background: var(--hilal-popup);
+  color: var(--hilal-on-popup);
+  box-shadow: var(--hilal-popup-shadow);
   font-family: var(--font-sans);
   animation: hcp-in 250ms var(--md-sys-motion-easing-emphasized);
 }
@@ -2052,19 +2082,12 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px 14px;
-  border-radius: 6px;
-  background: var(--surface-container-high);
+  padding: 12px;
+  background: transparent;
 }
 
-#hilal-color-panel .hcp-card:first-child {
-  border-start-start-radius: 18px;
-  border-start-end-radius: 18px;
-}
-
-#hilal-color-panel .hcp-card:last-child {
-  border-end-start-radius: 18px;
-  border-end-end-radius: 18px;
+#hilal-color-panel .hcp-card + .hcp-card {
+  border-top: 1px solid var(--hilal-popup-line);
 }
 
 #hilal-color-panel .hcp-title {
@@ -2270,22 +2293,22 @@
   display: inline;
 }
 
-/* Hilal's main menu: the same grouped cards as the color panel */
+/* Hilal's main menu: plain rows in sections split by hairlines */
 #hilal-app-menu {
   position: fixed;
   z-index: 100003;
   /* As wide as the longest label, so translations are not cut off */
   width: max-content;
-  min-width: 300px;
+  min-width: 260px;
   max-width: min(420px, calc(100vw - 16px));
-  max-height: calc(100vh - 96px);
+  max-height: calc(100vh - 32px);
   overflow-y: auto;
   box-sizing: border-box;
-  padding: 6px;
-  border-radius: 24px;
-  background: var(--surface-container);
-  color: var(--on-surface);
-  box-shadow: var(--md-sys-elevation-3);
+  padding: 5px;
+  border-radius: var(--hilal-popup-radius);
+  background: var(--hilal-popup);
+  color: var(--hilal-on-popup);
+  box-shadow: var(--hilal-popup-shadow);
   font-family: var(--font-sans);
   animation: hcp-in 250ms var(--md-sys-motion-easing-emphasized);
 }
@@ -2293,14 +2316,20 @@
 #hilal-app-menu i {
   font-family: "Material Symbols Outlined";
   font-style: normal;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 1;
 }
 
 #hilal-app-menu .ham-page {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 0;
+}
+
+#hilal-app-menu .ham-group + .ham-group {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--hilal-popup-line);
 }
 
 #hilal-app-menu .ham-enter {
@@ -2322,44 +2351,34 @@
 #hilal-app-menu .ham-group {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 0;
 }
 
 #hilal-app-menu .ham-row {
   appearance: none;
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 40px;
+  gap: 10px;
+  min-height: 32px;
   margin: 0;
-  padding: 0 12px;
+  padding: 0 10px;
   border: none;
-  border-radius: 6px;
-  background: var(--surface-container-high);
-  color: var(--on-surface);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--hilal-on-popup);
   font: inherit;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 13.5px;
+  font-weight: 400;
   text-align: start;
   cursor: pointer;
   transition:
-    background-color 150ms linear,
+    background-color 120ms linear,
     border-radius 300ms var(--md-sys-motion-easing-emphasized);
-}
-
-#hilal-app-menu .ham-group > .ham-row:first-child {
-  border-start-start-radius: 18px;
-  border-start-end-radius: 18px;
-}
-
-#hilal-app-menu .ham-group > .ham-row:last-child {
-  border-end-start-radius: 18px;
-  border-end-end-radius: 18px;
 }
 
 #hilal-app-menu button.ham-row:hover:not([disabled]),
 #hilal-app-menu button.ham-row:focus-visible {
-  background: color-mix(in srgb, var(--on-surface) 8%, var(--surface-container-high));
+  background: var(--hilal-popup-hover);
   outline: none;
 }
 
@@ -2370,9 +2389,9 @@
 
 /* M3 Expressive: a pressed row rounds into a pill */
 #hilal-app-menu button.ham-row:active:not([disabled]) {
-  background: color-mix(in srgb, var(--on-surface) 12%, var(--surface-container-high));
-  border-radius: 20px;
-  transition-duration: 150ms, 150ms;
+  background: var(--hilal-popup-press);
+  border-radius: 16px;
+  transition-duration: 120ms, 150ms;
 }
 
 #hilal-app-menu .ham-row[disabled] {
@@ -2382,7 +2401,7 @@
 
 #hilal-app-menu .ham-icon,
 #hilal-app-menu .ham-chevron {
-  color: var(--on-surface-variant);
+  color: var(--hilal-on-popup-variant);
 }
 
 #hilal-app-menu .ham-label {
@@ -2398,9 +2417,10 @@
 }
 
 #hilal-app-menu .ham-key {
-  color: var(--on-surface-variant);
+  color: var(--hilal-on-popup-variant);
   font-size: 12px;
   font-weight: 400;
+  opacity: 0.8;
 }
 
 #hilal-app-menu .ham-zoom {
@@ -2421,27 +2441,27 @@
   height: 32px;
   padding: 0;
   border: none;
-  border-radius: 50%;
+  border-radius: 8px;
   background: transparent;
-  color: var(--on-surface);
+  color: var(--hilal-on-popup);
   cursor: pointer;
 }
 
 #hilal-app-menu .ham-icon-button:hover {
-  background: color-mix(in srgb, var(--on-surface) 10%, transparent);
+  background: var(--hilal-popup-hover);
 }
 
 #hilal-app-menu .ham-zoom-value {
   appearance: none;
-  min-width: 56px;
-  height: 32px;
-  padding: 0 10px;
+  min-width: 52px;
+  height: 26px;
+  padding: 0 8px;
   border: none;
-  border-radius: 16px;
-  background: var(--secondary-container);
-  color: var(--on-secondary-container);
+  border-radius: 13px;
+  background: var(--hilal-popup-hover);
+  color: var(--hilal-on-popup);
   font: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -2460,7 +2480,7 @@
 }
 
 #PanelUI-menu-button[open] {
-  background-color: color-mix(in srgb, var(--on-surface) 12%, transparent) !important;
+  background-color: var(--hilal-frame-press) !important;
 }
 
 /* Exit animations for Hilal's panels */

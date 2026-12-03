@@ -383,6 +383,9 @@
   mask-image: url("chrome://browser/content/hilal/shapes/cookie9.svg");
   mask-size: 100% 100%;
   transform: rotate(20deg);
+}
+
+#hilal-workspaces-bar .hilal-ws-chip.active.hilal-ws-arrived::before {
   animation: hilal-ws-cookie-in 500ms var(--md-sys-motion-spring-spatial, cubic-bezier(0.38, 1.21, 0.22, 1));
 }
 
@@ -440,3 +443,265 @@
   max-height: 30px !important;
 }
 
+
+/* ---------------------------------------------------------------------------
+ * Pinned tabs: a grid of favicon tiles above the list. Firefox keeps pinned
+ * tabs first, so the list itself becomes a grid in which every other row
+ * spans the full width, and keyboard and drag order stay as they are.
+ * ------------------------------------------------------------------------- */
+
+#hilal-sidebar #hilal-tab-list {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: min-content;
+  align-content: start;
+  column-gap: 6px;
+}
+
+#hilal-sidebar #hilal-tab-list > :not(.hilal-tab-pill[pinned]) {
+  grid-column: 1 / -1;
+}
+
+#hilal-sidebar .hilal-tab-pill[pinned] {
+  justify-content: center !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  margin-block-end: 4px !important;
+  padding: 0 !important;
+  border-radius: 12px !important;
+  background: var(--hilal-field) !important;
+}
+
+#hilal-sidebar .hilal-tab-pill[pinned]:not(.active):hover {
+  background: var(--hilal-frame-hover) !important;
+}
+
+#hilal-sidebar .hilal-tab-pill[pinned].active {
+  background: var(--hilal-raised) !important;
+}
+
+#hilal-sidebar .hilal-tab-pill[pinned] :is(.hilal-tab-title, .hilal-tab-pin-badge, .hilal-split-badge, .hilal-tab-close-btn) {
+  display: none !important;
+}
+
+#hilal-sidebar .hilal-tab-pill[pinned] .hilal-tab-icon {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+#hilal-sidebar .hilal-tab-pill[pinned] :is(.hilal-tab-favicon, .hilal-tab-icon img) {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+/* A playing or muted pinned tab keeps its sound button in the corner */
+#hilal-sidebar .hilal-tab-pill[pinned] .hilal-tab-sound-btn {
+  position: absolute;
+  inset-block-start: 1px;
+  inset-inline-end: 1px;
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  border-radius: 6px !important;
+}
+
+#hilal-sidebar .hilal-tab-pill[pinned] .hilal-tab-sound-btn > i {
+  font-size: 13px !important;
+}
+
+#hilal-sidebar .hilal-tab-pill[pinned] {
+  overflow: visible !important;
+}
+
+/* Space between the tiles and the list */
+#hilal-sidebar #hilal-tab-list > .hilal-tab-pill[pinned] + :not(.hilal-tab-pill[pinned]) {
+  margin-block-start: 6px !important;
+}
+
+:root[hilal-sidebar-density="compact"] #hilal-sidebar .hilal-tab-pill[pinned] {
+  height: 36px !important;
+  min-height: 36px !important;
+  border-radius: 10px !important;
+}
+
+/* ---------------------------------------------------------------------------
+ * Sidebar layout (hilal.toolbar.position "sidebar"): the window buttons, Back, Forward
+ * and Reload on the first row of the sidebar, the address field under them,
+ * the page at full window height. The toolbar's end area and the workspace
+ * switcher sit at the bottom. HilalShell.placeToolbar() moves the parts.
+ * ------------------------------------------------------------------------- */
+
+:root[hilal-sidebar-toolbar] #browser {
+  padding-top: var(--hilal-gap) !important;
+}
+
+:root[hilal-sidebar-toolbar] #hilal-sidebar {
+  margin-top: calc(-1 * var(--hilal-gap));
+  /* The address suggestions open over the page */
+  overflow: visible !important;
+}
+
+:root[hilal-sidebar-toolbar] #hilal-sidebar #hilal-header-shell {
+  width: auto;
+  margin-bottom: 4px;
+  background: transparent;
+}
+
+:root[hilal-sidebar-toolbar] #hilal-header-shell #hilal-horizontal-tabs {
+  display: none !important;
+}
+
+:root[hilal-sidebar-toolbar] #hilal-header-shell #hilal-topbar {
+  flex-wrap: wrap !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 0 !important;
+  row-gap: 2px !important;
+  column-gap: 0 !important;
+}
+
+:root[hilal-sidebar-toolbar] #hilal-topbar :is(#hilal-topbar-traffic-slot, #hilal-nav-group) {
+  height: 44px;
+}
+
+:root[hilal-sidebar-toolbar] #hilal-topbar #hilal-topbar-workspaces-slot {
+  display: none;
+}
+
+:root[hilal-sidebar-toolbar] #hilal-header-shell #hilal-nav-group > button.hilal-btn {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+}
+
+:root[hilal-sidebar-toolbar] #hilal-header-shell #hilal-url-container {
+  order: 10;
+  flex: 1 0 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+
+/* macOS: traffic lights first, navigation pushed to the end of the row */
+@media (-moz-platform: macos) {
+  :root[hilal-sidebar-toolbar] #hilal-topbar #hilal-nav-group {
+    margin-inline-start: auto !important;
+  }
+}
+
+/* Windows and Linux: navigation first, caption buttons at the end of the
+   row (or first when GTK puts them on the left). */
+@media not (-moz-platform: macos) {
+  :root[hilal-sidebar-toolbar] #hilal-topbar #hilal-topbar-traffic-slot {
+    order: 5;
+    margin: 0 !important;
+    margin-inline-start: auto !important;
+    align-self: center;
+  }
+}
+
+@media (-moz-gtk-csd-reversed-placement) {
+  :root[hilal-sidebar-toolbar] #hilal-topbar #hilal-topbar-traffic-slot {
+    order: -1;
+    margin-inline-start: 0 !important;
+  }
+
+  :root[hilal-sidebar-toolbar] #hilal-topbar #hilal-nav-group {
+    margin-inline-start: auto !important;
+  }
+}
+
+/* The address suggestions are wider than the sidebar and open over the page */
+:root[hilal-sidebar-toolbar] #hilal-header-shell #hilal-search-dropdown {
+  inset-inline-end: auto !important;
+  width: min(640px, calc(100vw - 2 * var(--hilal-gap) - 16px)) !important;
+  z-index: 3000;
+}
+
+/* Bottom row: the sidebar buttons, then the toolbar's end area */
+:root[hilal-sidebar-toolbar] #hilal-sidebar #hilal-sidebar-footer {
+  flex-wrap: wrap !important;
+  row-gap: 2px !important;
+  padding-bottom: 0 !important;
+}
+
+:root[hilal-sidebar-toolbar] #hilal-sidebar-footer #hilal-top-right-group {
+  margin-inline-start: auto !important;
+}
+
+/* Two IDs, to outrank the top bar's button size in HilalToolbar.css */
+:root[hilal-sidebar-toolbar] #hilal-sidebar #hilal-sidebar-footer :is(button.hilal-btn, toolbarbutton) {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+}
+
+:root[hilal-sidebar-toolbar] #hilal-sidebar-footer button.hilal-btn > i {
+  font-size: 19px !important;
+}
+
+/* The downloads button of the end area shows progress; the footer copy and
+   the layout switch (it lives in Settings) would only crowd the row. */
+:root[hilal-sidebar-toolbar] #hilal-sidebar-footer:has(#hilal-downloads-slot:not(:empty)) #hilal-footer-downloads,
+:root[hilal-sidebar-toolbar] #hilal-sidebar-footer #hilal-layout-mode-btn {
+  display: none !important;
+}
+
+/* The workspace switcher sits above the bottom row */
+:root[hilal-sidebar-toolbar] #hilal-sidebar #hilal-workspaces-bar {
+  justify-content: center;
+  margin-top: 4px !important;
+  padding: 4px 2px 2px !important;
+}
+
+/* Compact mode keeps the sidebar a window edge away; the top bar is in it */
+:root[hilal-sidebar-toolbar][hilal-compact-sidebar] #hilal-sidebar {
+  margin-top: 0;
+}
+
+:root[hilal-sidebar-toolbar] #hilal-sidebar {
+  width: 260px !important;
+  min-width: 260px !important;
+  max-width: 260px !important;
+}
+
+/* The address field shows the host and keeps its buttons for the pointer */
+#hilal-url-host {
+  display: none;
+}
+
+:root[hilal-sidebar-toolbar]:not([hilal-command-bar]) #hilal-url-container:not(:focus-within, [editing]) #hilal-url-host:not(:empty) {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--hilal-on-frame);
+  font-size: 13.5px;
+  cursor: text;
+}
+
+/* Hidden, but still in place for the keyboard and screen readers */
+:root[hilal-sidebar-toolbar]:not([hilal-command-bar]) #hilal-url-container:not(:focus-within, [editing]):has(#hilal-url-host:not(:empty)) #hilal-url-input {
+  position: absolute !important;
+  inset-inline: 36px 8px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+:root[hilal-sidebar-toolbar] #hilal-header-shell #hilal-url-input {
+  min-width: 0 !important;
+}
+
+/* Its buttons show on hover; while typing only the clear button stays, so
+   the field never grows past the sidebar. */
+:root[hilal-sidebar-toolbar] #hilal-url-container:is(:not(:hover), [editing]) :is(#hilal-url-actions, #hilal-page-actions-slot) {
+  display: none !important;
+}
+
+:root[hilal-sidebar-toolbar] #hilal-header-shell #hilal-url-container {
+  min-width: 0 !important;
+}

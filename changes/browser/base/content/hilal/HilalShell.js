@@ -215,8 +215,15 @@
         isDark ? "dark" : "light"
       );
       // The frame tokens in hilal-m3-tokens.css. A gray site color has no
-      // real hue, so it leaves the frame untinted.
-      rootStyle.setProperty("--hilal-hue", h);
+      // real hue, so it leaves the frame untinted. The hue is kept within
+      // half a turn of the last one, so the frame's color transition takes
+      // the short way around the color wheel.
+      let frameHue = hue;
+      if (this._frameHue !== undefined) {
+        frameHue += Math.round((this._frameHue - hue) / 360) * 360;
+      }
+      this._frameHue = frameHue;
+      rootStyle.setProperty("--hilal-hue", frameHue.toFixed(1));
       rootStyle.setProperty("--hilal-tint", Math.min(1, rawChroma / 0.1).toFixed(2));
 
       const setToken = (name, val) => {
@@ -474,6 +481,18 @@
       if (window.gURLBar) {
         window.gURLBar.focus = () => this.focusUrlInput(false);
         window.gURLBar.select = () => this.focusUrlInput(true);
+      }
+      // A plain new tab (Ctrl/Cmd+T, the menu) may open the command bar;
+      // middle clicks and tabs for an address keep Firefox's handling.
+      if (window.BrowserCommands?.openTab) {
+        const openTab = window.BrowserCommands.openTab.bind(window.BrowserCommands);
+        window.BrowserCommands.openTab = (options = {}) => {
+          if (!options.url && options.event?.button !== 1 && this.commandBarEnabled()) {
+            this.openCommandBar();
+            return;
+          }
+          openTab(options);
+        };
       }
       // The initial focus happens at DOMContentLoaded, before the shell
       // exists, so repeat Firefox's own decision once.
@@ -823,6 +842,22 @@
       urlInput.setAttribute("aria-expanded", "false");
       urlContainer.appendChild(urlInput);
 
+      // The sidebar layout shows only the site's host until the field is
+      // focused; the input keeps the full address.
+      const hostLabel = document.createElement("span");
+      hostLabel.id = "hilal-url-host";
+      hostLabel.setAttribute("aria-hidden", "true");
+      hostLabel.addEventListener("mousedown", e => {
+        e.preventDefault();
+        this.focusUrlInput(true);
+      });
+      urlContainer.appendChild(hostLabel);
+      // Editing shows the input itself, whether or not the window has focus.
+      const setEditing = on => urlContainer.toggleAttribute("editing", on);
+      urlInput.addEventListener("focus", () => setEditing(true));
+      urlInput.addEventListener("input", () => setEditing(true));
+      urlInput.addEventListener("blur", () => setEditing(false));
+
       // Clear button
       const clearBtn = document.createElement("button");
       clearBtn.id = "hilal-url-clear-btn";
@@ -990,6 +1025,12 @@
       sidebarToggle.title = "Toggle Sidebar";
       sidebarToggle.innerHTML = '<i aria-hidden="true">dock_to_left</i>';
       sidebarToggle.addEventListener("click", () => {
+        // In the sidebar layout the sidebar also holds the toolbar, so it
+        // is never collapsed away: it waits at the window edge instead.
+        if (document.documentElement.hasAttribute("hilal-sidebar-toolbar")) {
+          HilalCompactMode.toggle();
+          return;
+        }
         const sb = document.getElementById("hilal-sidebar");
         if (sb) {
           const isCollapsed = sb.getAttribute("collapsed") === "true";
@@ -1164,11 +1205,14 @@
       };
       Services.prefs.addObserver("hilal.sidebar.density", onLayoutPref);
       Services.prefs.addObserver("hilal.tabs.layoutMode", onLayoutPref);
+      const onToolbarPref = () => this.placeToolbar();
+      Services.prefs.addObserver(this.TOOLBAR_POSITION_PREF, onToolbarPref);
       window.addEventListener(
         "unload",
         () => {
           Services.prefs.removeObserver("hilal.sidebar.density", onLayoutPref);
           Services.prefs.removeObserver("hilal.tabs.layoutMode", onLayoutPref);
+          Services.prefs.removeObserver(this.TOOLBAR_POSITION_PREF, onToolbarPref);
         },
         { once: true }
       );
@@ -1288,9 +1332,55 @@
         }
       }
 
+      this.placeToolbar();
       this.updateModeButton();
       this.renderWorkspaces();
       this.renderTabs();
+    },
+
+    TOOLBAR_POSITION_PREF: "hilal.toolbar.position",
+
+    // The sidebar layout (vertical tabs, hilal.toolbar.position "sidebar"): the top
+    // bar moves into the top of the sidebar and the page gets the whole
+    // window height. The toolbar's end area and the workspace switcher move
+    // to the bottom of the sidebar. Containers move, not items, so
+    // HilalToolbarLayout keeps placing items in them.
+    placeToolbar() {
+      const header = document.getElementById("hilal-header-shell");
+      const sidebar = document.getElementById("hilal-sidebar");
+      const browserEl = document.getElementById("browser");
+      const topbar = document.getElementById("hilal-topbar");
+      const endGroup = document.getElementById("hilal-top-right-group");
+      const footer = document.getElementById("hilal-sidebar-footer");
+      const wsBar = document.getElementById("hilal-workspaces-bar");
+      if (!header || !sidebar || !browserEl || !topbar || !endGroup || !footer) {
+        return;
+      }
+      const inSidebar =
+        this.tabMode == "vertical" &&
+        Services.prefs.getStringPref(this.TOOLBAR_POSITION_PREF, "top") == "sidebar";
+      document.documentElement.toggleAttribute("hilal-sidebar-toolbar", inSidebar);
+      if (inSidebar) {
+        if (header.parentNode != sidebar) {
+          sidebar.prepend(header);
+        }
+        if (endGroup.parentNode != footer) {
+          footer.append(endGroup);
+        }
+        if (wsBar && wsBar.parentNode == sidebar && wsBar.nextElementSibling != footer) {
+          sidebar.insertBefore(wsBar, footer);
+        }
+      } else {
+        if (header.parentNode != browserEl.parentNode) {
+          browserEl.parentNode.insertBefore(header, browserEl);
+        }
+        if (endGroup.parentNode != topbar) {
+          topbar.append(endGroup);
+        }
+        if (this.tabMode == "vertical" && wsBar && wsBar.parentNode == sidebar) {
+          sidebar.insertBefore(wsBar, sidebar.querySelector("#hilal-tabs-bar-header"));
+        }
+      }
     },
 
     cycleTabMode() {
@@ -1372,11 +1462,8 @@
         });
       }
 
-      const rect = anchor.getBoundingClientRect();
-      menu.style.position = "fixed";
-      menu.style.top = `${rect.bottom + 6}px`;
-      menu.style.right = `${window.innerWidth - rect.right}px`;
       menu.style.display = "flex";
+      this.placePanel(menu, anchor);
 
       menu.querySelectorAll("button[data-mode]").forEach(el => {
         const isAct = el.dataset.mode === this.tabMode;
@@ -1435,6 +1522,11 @@
       });
 
       input.addEventListener("keydown", e => {
+        if (e.key === "Escape" && this._commandBar) {
+          e.preventDefault();
+          this.closeCommandBar();
+          return;
+        }
         if (dropdown.style.display === "flex" && this._suggestions.length > 0) {
           if (e.key === "ArrowDown") {
             e.preventDefault();
@@ -1504,6 +1596,7 @@
 
       const items = [];
       const trimmed = (query || "").trim();
+      let headerId = "hilal-shell-results";
 
       if (trimmed) {
         // Bang query detection & shortcut hints
@@ -1595,6 +1688,21 @@
           );
           webSuggestions.forEach(s => items.push(s));
         } catch (e) {}
+      } else if (this._commandBar) {
+        // An empty search bar offers the tabs used last in this workspace.
+        headerId = "hilal-shell-recent-tabs";
+        const recent = window.gBrowser.visibleTabs
+          .filter(tab => !tab.selected && !tab.closing)
+          .sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0))
+          .slice(0, 5);
+        for (const tab of recent) {
+          items.push({
+            type: "tab",
+            label: tab.label,
+            sub: tab.linkedBrowser?.currentURI?.spec || "",
+            tab,
+          });
+        }
       }
 
       this._suggestions = items;
@@ -1605,10 +1713,10 @@
         return;
       }
 
-      this.renderSuggestionsDropdown(items);
+      this.renderSuggestionsDropdown(items, headerId);
     },
 
-    renderSuggestionsDropdown(items) {
+    renderSuggestionsDropdown(items, headerId = "hilal-shell-results") {
       const dropdown = document.getElementById("hilal-search-dropdown");
       if (!dropdown) return;
       dropdown.replaceChildren();
@@ -1616,7 +1724,7 @@
       const header = document.createElement("div");
       header.className = "hilal-search-header";
       header.setAttribute("aria-hidden", "true");
-      header.setAttribute("data-l10n-id", "hilal-shell-results");
+      header.setAttribute("data-l10n-id", headerId);
       header.textContent = "Results";
       dropdown.appendChild(header);
 
@@ -1775,6 +1883,7 @@
     executeSuggestion(item) {
       if (!item) return;
       if (item.type === "tab" && item.tab) {
+        this.closeCommandBar();
         window.gBrowser.selectedTab = item.tab;
       } else if (
         item.type === "url" ||
@@ -1994,6 +2103,24 @@
 
     PRIVATE_ACCENT: "#8000d7",
 
+    // Switching workspaces slides the tab list in from the side of the
+    // workspace it came from (direction 1: from the next one).
+    slideTabList(direction) {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return;
+      }
+      const offset = 28 * direction * (document.dir == "rtl" ? -1 : 1);
+      for (const id of ["hilal-tab-list", "hilal-tabs-label", "hilal-horizontal-tab-list"]) {
+        document.getElementById(id)?.animate(
+          [
+            { transform: `translateX(${offset}px)`, opacity: 0 },
+            { transform: "none", opacity: 1 },
+          ],
+          { duration: 360, easing: "cubic-bezier(0.38, 1.21, 0.22, 1)" }
+        );
+      }
+    },
+
     // The sidebar's list heading: the active workspace's name, or "Tabs"
     // when there are no workspaces.
     updateTabsHeading(workspace) {
@@ -2072,6 +2199,12 @@
         MaterialYouTheme.applyTheme(activeWs.color);
       }
       this.updateTabsHeading(activeWs);
+      const shownIndex = workspaces.indexOf(activeWs);
+      const switched = !!this._shownWorkspace && this._shownWorkspace.id != activeWs.id;
+      if (switched) {
+        this.slideTabList(shownIndex > this._shownWorkspace.index ? 1 : -1);
+      }
+      this._shownWorkspace = { id: activeWs.id, index: shownIndex };
 
       // In horizontal Chrome mode, render a compact active workspace pill to prevent topbar overflow
       if (this.tabMode === "horizontal") {
@@ -2107,6 +2240,8 @@
         const isAct = ws.id === activeId;
         const chip = document.createElement("button");
         chip.className = `circle small ${isAct ? "primary active" : "secondary-container"} hilal-ws-chip`;
+        // Its cookie turns into place only when the workspace was just picked.
+        chip.classList.toggle("hilal-ws-arrived", isAct && switched);
         chip.textContent = ws.emoji || "\u{1F5C2}";
         document.l10n.setAttributes(chip, "hilal-ws-chip", { name: ws.name || ws.id });
         chip.setAttribute("aria-label", ws.name || ws.id);
@@ -2293,11 +2428,8 @@
       });
       menu.appendChild(addBtn);
 
-      const rect = anchor.getBoundingClientRect();
-      menu.style.position = "fixed";
-      menu.style.top = `${rect.bottom + 6}px`;
-      menu.style.left = `${rect.left}px`;
       menu.style.display = "flex";
+      this.placePanel(menu, anchor, { align: "start" });
     },
 
     get boostsManager() {
@@ -2407,12 +2539,9 @@
       });
       menu.appendChild(create);
 
-      const rect = anchor.getBoundingClientRect();
-      menu.style.position = "fixed";
-      menu.style.top = `${rect.bottom + 6}px`;
-      menu.style.right = `${window.innerWidth - rect.right}px`;
       menu.style.display = "flex";
       document.body.appendChild(menu);
+      this.placePanel(menu, anchor);
 
       const onDocClick = e => {
         if (!menu.contains(e.target) && !anchor.contains(e.target)) {
@@ -2669,10 +2798,8 @@
         siteCard,
         boostCard
       );
-      const rect = anchor.getBoundingClientRect();
-      panel.style.top = `${rect.bottom + 8}px`;
-      panel.style.left = `${Math.max(8, Math.min(rect.left - 160, window.innerWidth - 320))}px`;
       document.documentElement.appendChild(panel);
+      this.placePanel(panel, anchor, { gap: 8, align: "center" });
 
       const close = e => {
         if (e.type == "keydown" ? e.key == "Escape" : !panel.contains(e.target) && !anchor.contains(e.target)) {
@@ -2872,10 +2999,8 @@
       };
       menu.append(mainPage());
 
-      const rect = anchor.getBoundingClientRect();
-      menu.style.top = `${rect.bottom + 8}px`;
-      menu.style.right = `${Math.max(8, window.innerWidth - rect.right)}px`;
       document.documentElement.appendChild(menu);
+      this.placePanel(menu, anchor, { gap: 8 });
       anchor.setAttribute("open", "true");
       menu.querySelector("button:not([disabled])")?.focus({ focusVisible: false });
 
@@ -2916,6 +3041,38 @@
         document.addEventListener("mousedown", onOutside, true);
         document.addEventListener("keydown", onKey, true);
       }, 0);
+    },
+
+    // Puts a panel that is already in the window next to its anchor: below
+    // it when it fits, above it otherwise (in the sidebar layout the menu
+    // button is at the bottom of the window), aligned to the anchor's end,
+    // start or center and kept inside the window.
+    placePanel(panel, anchor, { gap = 6, align = "end" } = {}) {
+      const margin = 8;
+      const rect = anchor.getBoundingClientRect();
+      panel.style.position = "fixed";
+      for (const side of ["top", "bottom", "left", "right"]) {
+        panel.style.removeProperty(side);
+      }
+      const { width, height } = panel.getBoundingClientRect();
+      const below = window.innerHeight - rect.bottom - gap - margin;
+      const above = rect.top - gap - margin;
+      const down = height <= below || below >= above;
+      if (down) {
+        panel.style.top = `${rect.bottom + gap}px`;
+      } else {
+        panel.style.bottom = `${window.innerHeight - rect.top + gap}px`;
+      }
+      // The panel grows out of the corner nearest its anchor.
+      const vertical = down ? "top" : "bottom";
+      if (align == "end" && rect.right - width >= margin) {
+        panel.style.right = `${Math.max(margin, window.innerWidth - rect.right)}px`;
+        panel.style.transformOrigin = `${vertical} right`;
+        return;
+      }
+      const start = align == "center" ? rect.left + rect.width / 2 - width / 2 : rect.left;
+      panel.style.left = `${Math.max(margin, Math.min(start, window.innerWidth - width - margin))}px`;
+      panel.style.transformOrigin = `${vertical} ${align == "center" ? "center" : "left"}`;
     },
 
     // Plays the panel's exit animation, then removes it.
@@ -3107,6 +3264,8 @@
     },
 
     navigate(rawUrl) {
+      const fromCommandBar = !!this._commandBar;
+      this.closeCommandBar();
       // Firefox has no pages at these addresses; open the matching panels.
       const panels = {
         "about:bookmarks": "viewBookmarksSidebar",
@@ -3157,6 +3316,10 @@
         return;
       }
 
+      if (fromCommandBar) {
+        this.openNewTab(uri.spec, { focus: false });
+        return;
+      }
       // openTrustedLinkIn is the address bar's own loading path.
       window.openTrustedLinkIn(uri.spec, "current");
     },
@@ -3171,8 +3334,95 @@
       }
     },
 
-    openNewTab(url = "about:newtab") {
+    NEWTAB_MODE_PREF: "hilal.newtab.mode",
+
+    commandBarEnabled() {
+      return Services.prefs.getStringPref(this.NEWTAB_MODE_PREF, "page") == "commandbar";
+    },
+
+    // The command bar is the address field lifted into a panel over the
+    // page, with the same suggestions; what is chosen there opens in a new
+    // tab. A placeholder keeps the field's place in the toolbar meanwhile.
+    openCommandBar() {
+      const container = document.getElementById("hilal-url-container");
+      const input = document.getElementById("hilal-url-input");
+      if (this._commandBar) {
+        input?.focus();
+        return;
+      }
+      if (!container || !input) {
+        this.openNewTab("about:newtab");
+        return;
+      }
+      const rect = container.getBoundingClientRect();
+      const placeholder = document.createElement("div");
+      placeholder.id = "hilal-url-placeholder";
+      placeholder.style.width = `${rect.width}px`;
+      placeholder.style.height = `${rect.height}px`;
+      container.replaceWith(placeholder);
+
+      const overlay = document.createElement("div");
+      overlay.id = "hilal-command-bar";
+      overlay.className = "beer";
+      const panel = document.createElement("div");
+      panel.id = "hilal-command-panel";
+      panel.setAttribute("role", "dialog");
+      document.l10n.setAttributes(panel, "hilal-command-bar");
+      panel.append(container);
+      overlay.append(panel);
+      overlay.addEventListener("mousedown", e => {
+        if (e.target == overlay) {
+          e.preventDefault();
+          this.closeCommandBar();
+        }
+      });
+      document.documentElement.append(overlay);
+      this._commandBar = { overlay, placeholder };
+      document.documentElement.setAttribute("hilal-command-bar", "true");
+
+      this.hideSuggestions();
+      input.value = "";
+      const hostLabel = document.getElementById("hilal-url-host");
+      if (hostLabel) {
+        hostLabel.textContent = "";
+      }
+      container.setAttribute("editing", "");
+      this.fetchAndRenderSuggestions("");
+      const clearBtn = document.getElementById("hilal-url-clear-btn");
+      if (clearBtn) {
+        clearBtn.style.display = "none";
+      }
+      input.focus();
+    },
+
+    closeCommandBar() {
+      const state = this._commandBar;
+      if (!state) {
+        return;
+      }
+      this._commandBar = null;
+      this.hideSuggestions();
+      const container = document.getElementById("hilal-url-container");
+      if (container) {
+        state.placeholder.replaceWith(container);
+      }
+      state.overlay.remove();
+      document.documentElement.removeAttribute("hilal-command-bar");
+      document.getElementById("hilal-url-input")?.blur();
+      this.syncUrl();
+    },
+
+    // Without an address this is the user asking for a new tab: the command
+    // bar when hilal.newtab.mode is "commandbar", else the new tab page.
+    openNewTab(url, { focus = true } = {}) {
       if (!window.gBrowser) return;
+      if (!url) {
+        if (this.commandBarEnabled()) {
+          this.openCommandBar();
+          return;
+        }
+        url = "about:newtab";
+      }
       try {
         const principal = Services.scriptSecurityManager.getSystemPrincipal();
         const tab = window.gBrowser.addTab(url, {
@@ -3190,7 +3440,9 @@
         this.syncUrl();
         MaterialYouTheme.broadcastTheme({ force: true });
         setTimeout(() => {
-          this.focusUrlInput(false);
+          if (focus) {
+            this.focusUrlInput(false);
+          }
           MaterialYouTheme.broadcastTheme({ force: true });
         }, 30);
       } catch (e) {
@@ -4182,6 +4434,10 @@
     },
 
     syncUrl() {
+      if (this._commandBar) {
+        this.updateNavButtons();
+        return;
+      }
       const input = document.getElementById("hilal-url-input");
       const clearBtn = document.getElementById("hilal-url-clear-btn");
       const copyBtn = document.getElementById("hilal-url-copy-btn");
@@ -4239,6 +4495,21 @@
         } else if (currentUri.startsWith("about:")) {
           starBtn.setAttribute("hidden", "true");
         }
+      }
+
+      const hostLabel = document.getElementById("hilal-url-host");
+      if (hostLabel) {
+        let host = "";
+        if (!isUserTyping && input.value) {
+          try {
+            host = isRealWebPage
+              ? window.gBrowser.currentURI.displayHost.replace(/^www\./, "")
+              : input.value;
+          } catch (e) {
+            host = input.value;
+          }
+        }
+        hostLabel.textContent = host;
       }
 
       this.updateSecurityIcon();

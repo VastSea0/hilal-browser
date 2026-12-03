@@ -19,6 +19,8 @@
   const PREF_SEEN = "hilal.welcome-screen.seen";
   const PREF_THEME = "layout.css.prefers-color-scheme.content-override";
   const PREF_TAB_LAYOUT = "hilal.tabs.layoutMode";
+  const PREF_TOOLBAR_POSITION = "hilal.toolbar.position";
+  const PREF_NEWTAB_MODE = "hilal.newtab.mode";
   const PREF_PRIVACY_LEVEL = "hilal.privacy.level";
   const PREF_WORKSPACES_ENABLED = "hilal.workspaces.enabled";
 
@@ -30,6 +32,7 @@
   ];
 
   const TAB_LAYOUTS = [
+    { value: "sidebar", label: "Sidebar", desc: "Everything in the sidebar, pages at full height and a search bar for new tabs" },
     { value: "vertical", label: "Vertical", desc: "Tabs in a sidebar on the left" },
     { value: "horizontal", label: "Horizontal", desc: "Tabs along the top of the window" },
   ];
@@ -58,7 +61,6 @@
     { key: "social", label: "Social", emoji: "\u{1F3A8}", color: "pink" },
   ];
 
-  const STEP_COUNT = 3;
 
   // Small DOM builder: h("div", { class: "x", "data-l10n-id": "y" }, child, "text").
   function h(tag, attrs = {}, ...children) {
@@ -92,15 +94,22 @@
 
       const prefs = Services.prefs;
       this._theme = prefs.getIntPref(PREF_THEME, 2);
-      this._tabLayout =
-        prefs.getStringPref(PREF_TAB_LAYOUT, "vertical") === "horizontal"
-          ? "horizontal"
-          : "vertical";
+      // A new profile starts with the sidebar layout preselected.
+      if (prefs.getStringPref(PREF_TAB_LAYOUT, "vertical") === "horizontal") {
+        this._tabLayout = "horizontal";
+      } else if (prefs.getStringPref(PREF_TOOLBAR_POSITION, "") === "top") {
+        this._tabLayout = "vertical";
+      } else {
+        this._tabLayout = "sidebar";
+      }
       const level = prefs.getStringPref(PREF_PRIVACY_LEVEL, "standard");
       this._privacy = PRIVACY_LEVELS.some(l => l.value === level) ? level : "standard";
       this._engine = null;
       this._createWorkspaces = true;
       this._makeDefault = false;
+      // "arc" goes first when Arc is installed (see start()).
+      this._steps = ["look", "privacy", "ready"];
+      this._arcImported = false;
     }
 
     async start() {
@@ -118,7 +127,25 @@
 
       this._applyTheme();
       this._enginesReady = this._loadEngines();
+      this._arcReady = this._arcMigrator().then(migrator => {
+        if (migrator) {
+          this._steps.unshift("arc");
+        }
+      });
       this._render({ focus: true });
+    }
+
+    // Arc's migrator, when Arc is installed on this computer (macOS and
+    // Windows only).
+    async _arcMigrator() {
+      try {
+        if (!MigrationUtils.availableMigratorKeys.includes("arc")) {
+          return null;
+        }
+        return await MigrationUtils.getMigrator("arc");
+      } catch (e) {
+        return null;
+      }
     }
 
     // Rendering
@@ -136,7 +163,7 @@
       const progress = h(
         "div",
         { class: "hw-progress", "aria-hidden": "true" },
-        Array.from({ length: STEP_COUNT }, (_, i) =>
+        Array.from({ length: this._steps.length }, (_, i) =>
           h("span", { class: i <= this._step ? "hw-progress-bar is-done" : "hw-progress-bar" })
         )
       );
@@ -158,7 +185,7 @@
       if (this._step < 0) {
         return null;
       }
-      const last = this._step === STEP_COUNT - 1;
+      const last = this._step === this._steps.length - 1;
       return h(
         "div",
         { class: "hw-footer" },
@@ -180,9 +207,9 @@
             {
               class: "hw-step-count",
               "data-l10n-id": "hilal-welcome-step",
-              "data-l10n-args": JSON.stringify({ current: this._step + 1, total: STEP_COUNT }),
+              "data-l10n-args": JSON.stringify({ current: this._step + 1, total: this._steps.length }),
             },
-            `Step ${this._step + 1} of ${STEP_COUNT}`
+            `Step ${this._step + 1} of ${this._steps.length}`
           ),
           h(
             "button",
@@ -199,12 +226,14 @@
     }
 
     _stepContent() {
-      switch (this._step) {
-        case 0:
+      switch (this._steps[this._step]) {
+        case "arc":
+          return this._arcStep();
+        case "look":
           return this._lookStep();
-        case 1:
+        case "privacy":
           return this._privacyStep();
-        case 2:
+        case "ready":
           return this._readyStep();
         default:
           return this._introStep();
@@ -231,10 +260,78 @@
         ),
         h(
           "button",
-          { type: "button", class: "hw-primary", "data-l10n-id": "hilal-welcome-start", onclick: () => this._go(0) },
+          {
+            type: "button",
+            class: "hw-primary",
+            "data-l10n-id": "hilal-welcome-start",
+            onclick: async () => {
+              await this._arcReady;
+              this._go(0);
+            },
+          },
           "Get started"
         )
       );
+    }
+
+    // People leaving Arc bring their Spaces in one click; each becomes a
+    // workspace (HilalArcSidebar.sys.mjs).
+    _arcStep() {
+      const space = (color, i) => h("span", { class: "hw-arc-space", style: `--hw-space: ${color}; --i: ${i}` });
+      return h(
+        "div",
+        { class: "hw-column hw-arc" },
+        this._title(
+          "hilal-welcome-arc-title",
+          "Coming from Arc?",
+          "hilal-welcome-arc-sub",
+          "Bring your Spaces, pinned tabs and Favorites. Each Space becomes a workspace with its own color and logins."
+        ),
+        h(
+          "div",
+          { class: "hw-arc-art", "aria-hidden": "true" },
+          h("div", { class: "hw-arc-spaces" }, ["#ff8a65", "#7986cb", "#4db6ac"].map(space)),
+          h("span", { class: "hw-arc-arrow" }, "arrow_forward"),
+          h("img", { class: "hw-arc-logo", src: BRAND_LOGO_URL, alt: "" })
+        ),
+        this._arcImported
+          ? h(
+              "p",
+              { class: "hw-arc-done", role: "status", "data-l10n-id": "hilal-welcome-arc-done" },
+              "Importing. Your Spaces show up as workspaces in the sidebar."
+            )
+          : h(
+              "button",
+              { type: "button", class: "hw-arc-import", "data-l10n-id": "hilal-welcome-arc-import", onclick: () => this._importArc() },
+              "Import from Arc"
+            )
+      );
+    }
+
+    async _importArc() {
+      const migrator = await this._arcMigrator();
+      if (!migrator) {
+        return;
+      }
+      try {
+        const profiles = await migrator.getSourceProfiles();
+        // A refresh-style import: everything Arc has, without the source
+        // and profile pages; the window closes itself when done.
+        MigrationUtils.showMigrationWizard(window, {
+          entrypoint: MigrationUtils.MIGRATION_ENTRYPOINTS.FIRSTRUN,
+          isStartupMigration: true,
+          skipSourceSelection: true,
+          migratorKey: "arc",
+          migrator,
+          profileId: profiles?.[0]?.id,
+        });
+        this._arcImported = true;
+        // The Spaces become the workspaces; no starter ones on top.
+        this._createWorkspaces = false;
+        this._render();
+      } catch (e) {
+        console.error("HilalWelcome: could not import from Arc", e);
+      }
     }
 
     _lookStep() {
@@ -273,7 +370,7 @@
           "Tabs",
           h(
             "div",
-            { class: "hw-tiles hw-tiles-2", role: "radiogroup" },
+            { class: "hw-tiles hw-tiles-3", role: "radiogroup" },
             TAB_LAYOUTS.map(layout =>
               this._tile({
                 selected: this._tabLayout === layout.value,
@@ -465,10 +562,11 @@
       if (step < 0) {
         step = -1;
       }
-      if (step === 1) {
+      // The privacy step lists the search engines.
+      if (this._steps[step] === "privacy") {
         await this._enginesReady;
       }
-      this._step = Math.min(step, STEP_COUNT - 1);
+      this._step = Math.min(step, this._steps.length - 1);
       this._render({ focus: true });
     }
 
@@ -545,10 +643,15 @@
         prefs.setIntPref(PREF_THEME, this._theme);
         // The shell reads its layout pref; native sidebar.* prefs stay as the
         // branding sets them so Firefox's own sidebar never comes back.
+        // The sidebar layout is vertical tabs with the toolbar in the sidebar,
+        prefs.setStringPref(PREF_TOOLBAR_POSITION, this._tabLayout === "sidebar" ? "sidebar" : "top");
+        // and new tabs as a search bar over the page.
+        prefs.setStringPref(PREF_NEWTAB_MODE, this._tabLayout === "sidebar" ? "commandbar" : "page");
+        const mode = this._tabLayout === "horizontal" ? "horizontal" : "vertical";
         if (window.gHilalShell?.setTabMode) {
-          window.gHilalShell.setTabMode(this._tabLayout);
+          window.gHilalShell.setTabMode(mode);
         } else {
-          prefs.setStringPref(PREF_TAB_LAYOUT, this._tabLayout);
+          prefs.setStringPref(PREF_TAB_LAYOUT, mode);
         }
         prefs.setStringPref(PREF_PRIVACY_LEVEL, this._privacy);
       } catch (e) {

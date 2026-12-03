@@ -323,6 +323,53 @@ You can obtain one at http://mozilla.org/MPL/2.0/. */
   background: var(--hw-accent);
 }
 
+/* Vertical keeps a toolbar across the top; the sidebar layout puts the
+   address field in the sidebar and lets the page reach the top. */
+#hilal-welcome-overlay .hw-preview-vertical {
+  position: relative;
+  padding-top: 16px;
+}
+
+#hilal-welcome-overlay .hw-preview-vertical::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  inset-inline: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--hw-border);
+}
+
+#hilal-welcome-overlay .hw-preview-sidebar {
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  background: var(--hw-bg);
+}
+
+#hilal-welcome-overlay .hw-preview-sidebar > span {
+  border-radius: 4px;
+}
+
+#hilal-welcome-overlay .hw-preview-sidebar > span:first-child {
+  width: 26%;
+  background:
+    linear-gradient(var(--hw-surface) 0 0) 4px 4px / calc(100% - 8px) 6px no-repeat,
+    var(--hw-border);
+}
+
+#hilal-welcome-overlay .hw-tile.is-selected .hw-preview-sidebar > span:first-child {
+  background:
+    linear-gradient(var(--hw-surface) 0 0) 4px 4px / calc(100% - 8px) 6px no-repeat,
+    var(--hw-accent);
+}
+
+#hilal-welcome-overlay .hw-preview-sidebar > span:last-child {
+  flex: 1;
+  background: var(--hw-surface);
+  border: 1px solid var(--hw-border);
+}
+
 /* Rows (privacy, search, switches) */
 
 #hilal-welcome-overlay .hw-list {
@@ -506,5 +553,101 @@ You can obtain one at http://mozilla.org/MPL/2.0/. */
 #hilal-welcome-overlay .hw-switch,
 #hilal-welcome-overlay .hw-switch::after {
     transition: none;
+  }
+}
+
+/* Coming from Arc? */
+
+#hilal-welcome-overlay .hw-arc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-top: 8vh;
+}
+
+#hilal-welcome-overlay .hw-arc .hw-subtitle {
+  max-width: 440px;
+}
+
+#hilal-welcome-overlay .hw-arc-art {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin: 36px 0 32px;
+}
+
+#hilal-welcome-overlay .hw-arc-spaces {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#hilal-welcome-overlay .hw-arc-space {
+  display: block;
+  width: 96px;
+  height: 22px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--hw-space), color-mix(in srgb, var(--hw-space) 55%, white));
+  animation: hw-arc-space-in 600ms cubic-bezier(0.38, 1.21, 0.22, 1) both;
+  animation-delay: calc(var(--i) * 90ms);
+}
+
+@keyframes hw-arc-space-in {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+
+#hilal-welcome-overlay .hw-arc-arrow {
+  display: block;
+  font-family: "Material Symbols Outlined";
+  font-size: 28px;
+  line-height: 1;
+  color: var(--hw-muted);
+}
+
+#hilal-welcome-overlay .hw-arc-logo {
+  display: block;
+  width: 72px;
+  height: 72px;
+}
+
+#hilal-welcome-overlay .hw-arc-import {
+  padding: 13px 30px;
+  border-radius: 999px;
+  background: var(--hw-accent);
+  color: var(--hw-on-accent) !important;
+  font-size: 15px;
+  font-weight: 600;
+  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1), border-radius 300ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+#hilal-welcome-overlay .hw-arc-import:hover {
+  transform: scale(1.03);
+}
+
+#hilal-welcome-overlay .hw-arc-import:active {
+  border-radius: 14px;
+  transform: scale(0.98);
+}
+
+#hilal-welcome-overlay .hw-arc-import:focus-visible {
+  outline: 2px solid var(--hw-accent);
+  outline-offset: 3px;
+}
+
+#hilal-welcome-overlay .hw-arc-done {
+  max-width: 420px;
+  padding: 12px 18px;
+  border-radius: var(--hw-radius);
+  background: var(--hw-accent-soft);
+  color: var(--hw-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hilal-welcome-overlay .hw-arc-space {
+    animation: none;
   }
 }

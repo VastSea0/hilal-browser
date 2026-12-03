@@ -177,3 +177,11 @@ hilal-bangs-error-query = Arama URL'sinde, arama sözcüklerinin geleceği yere 
 #   $trigger (String) - the trigger the user typed, without the !
 hilal-bangs-error-reserved = !{ $trigger } yerleşik bir bang. Başka bir tetikleyici seçin.
 hilal-sidebar-custom-error-required = Bir ad ve URL girin.
+hilal-toolbar-position-title = Araç çubuğu
+hilal-toolbar-position-desc = Sekmeler kenar çubuğundayken Geri, İleri ve adres çubuğu onun içine taşınabilir; sayfalar pencerenin tüm yüksekliğini kullanır
+hilal-toolbar-position-top = Üstte
+hilal-toolbar-position-sidebar = Kenar çubuğunda
+hilal-newtab-mode-title = Yeni sekme
+hilal-newtab-mode-desc = Yeni sekme, yeni sekme sayfasını ya da bulunduğunuz sayfanın üstünde bir arama çubuğunu açar
+hilal-newtab-mode-page = Sayfa
+hilal-newtab-mode-commandbar = Arama çubuğu

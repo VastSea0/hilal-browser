@@ -824,6 +824,45 @@ def main():
         check("welcome step count is centered", all(w["countOffset"] <= 2 for w in welcome_steps), welcome_steps)
         check("welcome offers no site search (Wikipedia) as the default engine",
               not any(w["siteSearch"] for w in welcome_steps), welcome_steps)
+        # People with Arc installed get a first step that brings their Spaces
+        # over in one click. The runners have no Arc, so a stand-in migrator
+        # shows the step and the wizard call is recorded, not opened.
+        arc_step = m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          (async () => {
+            const calls = [];
+            const show = MigrationUtils.showMigrationWizard;
+            MigrationUtils.showMigrationWizard = (win, options) => calls.push(options);
+            try {
+              const w = new HilalWelcome(gHilalWorkspaces);
+              w._arcMigrator = async () => ({ getSourceProfiles: async () => [{ id: "Default" }] });
+              await w.start();
+              await w._arcReady;
+              await w._go(0);
+              const shown = !!w._overlay.querySelector(".hw-arc-import");
+              await w._importArc();
+              const result = {
+                steps: [...w._steps], shown,
+                key: calls[0]?.migratorKey, auto: calls[0]?.skipSourceSelection,
+                profile: calls[0]?.profileId, starterWorkspaces: w._createWorkspaces,
+                done: !!w._overlay.querySelector(".hw-arc-done"),
+              };
+              w._restoreTrafficLights();
+              w._overlay.remove();
+              w._style.remove();
+              document.documentElement.removeAttribute("hilal-welcome-stage");
+              return result;
+            } finally {
+              MigrationUtils.showMigrationWizard = show;
+            }
+          })().then(resolve, e => resolve({ error: String(e) }));
+        """, asynchronous=True) or {}
+        report["welcome_arc"] = arc_step
+        check("welcome offers Arc import first when Arc is installed and imports it in one click",
+              arc_step.get("steps") == ["arc", "look", "privacy", "ready"] and arc_step.get("shown")
+              and arc_step.get("key") == "arc" and arc_step.get("auto") and arc_step.get("profile") == "Default"
+              and arc_step.get("starterWorkspaces") is False and arc_step.get("done"), arc_step)
+
         time.sleep(2)
         state = m.script(STATE_JS)
         report["after_welcome"] = state
@@ -909,15 +948,38 @@ def main():
         """)
         check("toolbar buttons are named by their label, not the icon text", not unnamed, unnamed)
 
-        for mode in ("vertical", "dual", "horizontal"):
-            m.script("gHilalShell.setTabMode(arguments[0], false)", [mode])
+        sidebar_layout = m.script(r"""
+          const rect = el => el?.getBoundingClientRect();
+          const page = rect(gBrowser.selectedBrowser.closest('.browserContainer'));
+          const field = rect(document.getElementById('hilal-url-container'));
+          const sidebar = rect(document.getElementById('hilal-sidebar'));
+          return {
+            pref: Services.prefs.getStringPref('hilal.toolbar.position', ''),
+            attr: document.documentElement.hasAttribute('hilal-sidebar-toolbar'),
+            inSidebar: document.getElementById('hilal-header-shell').parentNode.id == 'hilal-sidebar',
+            endAtBottom: document.getElementById('hilal-top-right-group').parentNode.id == 'hilal-sidebar-footer',
+            pageTop: page && Math.round(page.top),
+            fieldInSidebar: !!field && !!sidebar && field.width > 150 && field.left >= sidebar.left && field.right <= sidebar.right + 1,
+          };
+        """)
+        report["sidebar_layout"] = sidebar_layout
+        check("welcome sets up the sidebar layout: toolbar in the sidebar, page at full height",
+              sidebar_layout["pref"] == "sidebar" and sidebar_layout["attr"] and sidebar_layout["inSidebar"]
+              and sidebar_layout["endAtBottom"] and sidebar_layout["fieldInSidebar"]
+              and sidebar_layout["pageTop"] is not None and sidebar_layout["pageTop"] < 24, sidebar_layout)
+
+        for mode, position in (("sidebar", "sidebar"), ("vertical", "top"), ("dual", "top"), ("horizontal", "top")):
+            m.script("Services.prefs.setStringPref('hilal.toolbar.position', arguments[1]); gHilalShell.setTabMode(arguments[0], false)",
+                     ["vertical" if mode == "sidebar" else mode, position])
             time.sleep(1)
             s = m.script(STATE_JS)
             report[f"mode_{mode}"] = s
             m.screenshot(out / f"02-mode-{mode}.png")
+            if mode == "sidebar":
+                os_screenshot(out / "02-mode-sidebar-window.png")
             check(f"{mode} tabs: top bar laid out", s["topbar"] and s["topbar"]["w"] > 200 and s["topbar"]["h"] > 0, s["topbar"])
             check_window_buttons(f"{mode} tabs", s)
-            if mode != "vertical":
+            if mode in ("dual", "horizontal"):
                 line = m.script("const b = document.querySelector('#hilal-topbar-workspaces-slot #hilal-workspaces-bar'); return b ? getComputedStyle(b).borderBottomWidth : null")
                 check(f"{mode} tabs: no divider line under the workspace switcher", line == "0px", line)
             if mode == "horizontal":
@@ -926,7 +988,8 @@ def main():
                 if args.locale == "tr":
                     pill_ok = pill_ok and "Click" not in pill
                 check("horizontal tabs: workspace switcher has a translated tooltip", pill_ok, pill)
-        m.script("gHilalShell.setTabMode(arguments[0], false)", ["vertical"])
+        # Back to the layout the welcome set up.
+        m.script("Services.prefs.setStringPref('hilal.toolbar.position', 'sidebar'); gHilalShell.setTabMode('vertical', false)")
 
         # Both tab lists work from the keyboard and keep focus through renders.
         for mode, list_id in (("vertical", "hilal-tab-list"), ("horizontal", "hilal-horizontal-tab-list")):
@@ -998,6 +1061,49 @@ def main():
         check("Escape closes suggestions, then restores the page address",
               typed["afterFirst"] == {"expanded": "false", "value": "hilal smoke typed"} and typed["afterSecond"] == typed["url"], typed)
 
+        # The welcome's sidebar layout turns a new tab into a search bar over
+        # the page: what is entered there opens in a new tab, Escape opens none.
+        bar = m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          (async () => {
+            const earlier = gBrowser.addTrustedTab('about:blank#recent', { inBackground: true });
+            await new Promise(r => setTimeout(r, 300));
+            const before = gBrowser.tabs.length;
+            BrowserCommands.openTab({});
+            await new Promise(r => setTimeout(r, 500));
+            const result = {
+              mode: Services.prefs.getStringPref('hilal.newtab.mode', ''),
+              opened: !!document.getElementById('hilal-command-bar'),
+              noTabYet: gBrowser.tabs.length == before,
+              // Empty, it lists the tabs used last.
+              recent: gHilalShell._suggestions.some(item => item.type == 'tab' && item.tab == earlier),
+            };
+            const input = document.getElementById('hilal-url-input');
+            input.value = 'about:robots';
+            input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+            await new Promise(r => setTimeout(r, 1500));
+            Object.assign(result, {
+              newTab: gBrowser.tabs.length == before + 1,
+              url: gBrowser.currentURI.spec,
+              closed: !document.getElementById('hilal-command-bar'),
+              fieldBack: document.getElementById('hilal-url-container')?.parentNode?.id == 'hilal-topbar',
+            });
+            BrowserCommands.openTab({});
+            input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+            result.escapeCloses = !document.getElementById('hilal-command-bar') && gBrowser.tabs.length == before + 1;
+            gBrowser.removeTab(gBrowser.selectedTab);
+            gBrowser.removeTab(earlier);
+            return result;
+          })().then(resolve, e => resolve({ error: String(e) }));
+        """, asynchronous=True) or {}
+        report["command_bar"] = bar
+        check("new tab opens a search bar over the page and its result in a new tab",
+              bar.get("mode") == "commandbar" and bar.get("opened") and bar.get("noTabYet") and bar.get("recent") and bar.get("newTab")
+              and bar.get("url") == "about:robots" and bar.get("closed") and bar.get("fieldBack"), bar)
+        check("Escape closes the search bar without opening a tab", bar.get("escapeCloses"), bar)
+
+        # The new tab page, for those who keep it.
+        m.script("Services.prefs.setStringPref('hilal.newtab.mode', 'page')")
         before = m.script("return gBrowser.tabs.length")
         m.script("gHilalShell.openNewTab()")
         check("new tab opens", wait_for(m, f"return gBrowser.tabs.length == {before + 1}", 10))
@@ -1066,8 +1172,8 @@ def main():
         check("tab closes", wait_for(m, f"return gBrowser.tabs.length == {before}", 10))
         probe_workspace('tab closed')
 
-        # Both tab lists show a mute button for muted or noisy tabs and mark
-        # pinned tabs, which lose their close button (#47).
+        # Both tab lists show a mute button for muted or noisy tabs and draw
+        # pinned tabs as favicon tiles without a close button (#47).
         tab_state = m.script(r"""
           const resolve = arguments[arguments.length - 1];
           const tab = gBrowser.addTrustedTab("about:blank");
@@ -1083,7 +1189,9 @@ def main():
               const sound = row?.querySelector(".hilal-tab-sound-btn, .hilal-htab-sound-btn");
               done({
                 pinned: row?.hasAttribute("pinned"),
-                pin: shown(row?.querySelector(".hilal-tab-pin-badge")),
+                tile: shown(row?.querySelector(".hilal-tab-favicon, .hilal-htab-favicon"))
+                  && !shown(row?.querySelector(".hilal-tab-title, .hilal-htab-title"))
+                  && row.getBoundingClientRect().width < 64,
                 close: shown(row?.querySelector(".hilal-tab-close-btn, .hilal-htab-close-btn")),
                 sound: shown(sound) && sound.textContent.trim(),
               });
@@ -1102,8 +1210,8 @@ def main():
             resolve({ vertical, horizontal, unmuted });
           })();
         """, asynchronous=True)
-        want = {"pinned": True, "pin": True, "close": False, "sound": "volume_off"}
-        check("pinned and muted tabs show a pin and a mute button in both tab lists",
+        want = {"pinned": True, "tile": True, "close": False, "sound": "volume_off"}
+        check("pinned and muted tabs are favicon tiles with a mute button in both tab lists",
               tab_state["vertical"] == want and tab_state["horizontal"] == want and tab_state["unmuted"],
               tab_state)
 

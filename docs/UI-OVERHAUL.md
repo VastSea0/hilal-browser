@@ -82,43 +82,66 @@ checked on the UI smoke screenshots of all three before it is merged.
 
 ### 2. Sidebar layout
 
-- [ ] A "Sidebar" layout: Back, Forward, Reload and the address field move
-      into the top of the sidebar and the page takes the full window height.
-      Default for new profiles; existing profiles keep their layout.
-- [ ] Pinned tabs as a grid of large favicons at the top of the sidebar
-      (Arc's Favorites import into it).
-- [ ] Workspace switcher at the bottom of the sidebar; switching slides the
-      tab list sideways.
-- [ ] Window controls fit the sidebar layout on macOS, Windows and Linux.
+- [x] A "Sidebar" layout (`hilal.toolbar.position` = `sidebar`, vertical
+      tabs): Back, Forward, Reload and the address field move into the top
+      of the sidebar and the page takes the full window height. The welcome
+      preselects it for new profiles; existing profiles keep their layout,
+      and Settings has a "Toolbar: Top / Sidebar" choice.
+- [x] The address field shows only the site's host until it is focused.
+- [x] The toolbar's end area (extensions, downloads, menu) joins the sidebar
+      buttons in the bottom row; panels open above their button when there
+      is no room below (`placePanel`).
+- [x] Hiding the sidebar in this layout turns on compact mode, so it slides
+      back in from the window edge.
+- [x] Pinned tabs as a grid of favicon tiles at the top of the list (Arc's
+      Favorites import into it), and favicon-only along the top.
+- [x] Workspace switcher at the bottom of the sidebar in this layout.
+- [ ] Switching workspaces slides the tab list sideways.
+- [ ] Window controls checked in the sidebar layout on macOS, Windows and
+      Linux (CI screenshots).
 
 ### 3. Command bar
 
-- [ ] Ctrl/Cmd+T and Ctrl/Cmd+L open a command bar over the page: search,
-      open tabs, history, bookmarks, !bangs and browser actions.
-- [ ] Setting to keep opening the new tab page instead.
+- [x] Ctrl/Cmd+T (and the shell's new tab buttons) open a command bar over
+      the page: the address field lifted into a panel, with its suggestions
+      (search, open tabs, history, !bangs). What is chosen opens in a new
+      tab; Escape or a click outside opens none.
+- [x] `hilal.newtab.mode`: "commandbar" or "page", in Settings ("New tab").
+      The welcome's sidebar layout turns the command bar on; other layouts
+      and existing profiles keep the new tab page.
+- [x] While the bar is empty it lists the workspace's most recently used
+      tabs.
+- [ ] Browser actions in the bar (new workspace, toggle dark mode, ...).
 
 ### 4. Surfaces
 
-- [ ] App menu, color panel, Boosts menu: plain rows in grouped sections,
-      no filled card per row.
-- [ ] Address suggestions, context menus, find bar, downloads, extensions
-      panel, workspace dialog and toasts share the same panel style.
+- [x] App menu, color panel, Boosts menu, address suggestions and the small
+      menus: one popup surface (`--hilal-popup*`), plain rows, hairline
+      sections, no filled card per row.
+- [ ] Firefox's own panels (context menus, downloads, extensions, find
+      bar), the workspace dialog and toasts in the same style.
 
 ### 5. Welcome
 
-- [ ] "Coming from Arc?" step with one-click import of Spaces, pinned tabs
-      and Favorites.
+- [x] "Coming from Arc?" as the first step when Arc is installed: one
+      click imports everything through Firefox's automatic import; each
+      Space becomes a workspace and the starter workspaces are left out.
+- [x] The layout step offers the sidebar layout first.
 - [ ] Pick a color and a layout on a live preview of the window.
 
 ### 6. Motion and detail
 
-- [ ] Tab open and close, workspace switch, sidebar collapse and compact
-      mode peek on the shared springs; all off with reduced motion.
+- [x] Workspace switch: the frame color glides (registered `--hilal-hue`,
+      shortest way round), the tab list slides in from the side, the new
+      workspace's cookie turns. Off with reduced motion.
+- [ ] Tab open and close, sidebar collapse and compact mode peek on the
+      same springs.
 - [ ] Focus rings, tooltips and hover states checked in both themes.
 
 ### 7. New tab page and website
 
-- [ ] New tab page matches the new frame.
+- [x] New tab page sits just above the frame in dark mode (it was darker
+      than the frame).
 - [ ] `www/src/home/BrowserReplica.tsx` redrawn from the new chrome.
 
 ## How changes are tried
