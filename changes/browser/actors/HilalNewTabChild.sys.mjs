@@ -36,12 +36,14 @@ export class HilalNewTabChild extends JSWindowActorChild {
   };
   #settingsQueued = false;
   #watchingPrefs = false;
+  #settingsGeneration = 0;
 
   actorCreated() {
     Services.cpmm.sharedData.addEventListener("change", this.#onSharedDataChange);
   }
 
   didDestroy() {
+    this.#settingsGeneration++;
     Services.cpmm.sharedData.removeEventListener(
       "change",
       this.#onSharedDataChange
@@ -94,12 +96,15 @@ export class HilalNewTabChild extends JSWindowActorChild {
   }
 
   async #sendSettings() {
+    const generation = ++this.#settingsGeneration;
     const settings = await this.sendQuery("GetSettings");
     const win = this.contentWindow;
-    if (!settings || !win) {
+    if (!settings || !win || generation !== this.#settingsGeneration) {
       return;
     }
-    settings.imageURL = await this.#imageURL(settings.image);
+    const name = settings.background === "image" ? settings.image : "";
+    settings.imageURL = await this.#imageURL(name, generation);
+    if (generation !== this.#settingsGeneration) return;
     win.dispatchEvent(
       new win.CustomEvent("HilalNewTab:Settings", {
         detail: Cu.cloneInto(settings, win),
@@ -109,7 +114,7 @@ export class HilalNewTabChild extends JSWindowActorChild {
 
   // The page may only load chrome: images, so the picked image, a file in
   // the profile, reaches it as a blob made in the page.
-  async #imageURL(name) {
+  async #imageURL(name, generation) {
     if (name == this.#image.name) {
       return this.#image.url;
     }
@@ -117,6 +122,7 @@ export class HilalNewTabChild extends JSWindowActorChild {
     const bytes = name
       ? await this.sendQuery("GetBackgroundImage", { name })
       : null;
+    if (generation !== this.#settingsGeneration) return null;
     if (this.#image.url) {
       win?.URL.revokeObjectURL(this.#image.url);
     }

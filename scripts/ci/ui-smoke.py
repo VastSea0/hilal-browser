@@ -1638,6 +1638,29 @@ def main():
               and custom.get("swatches") == 9 and custom.get("checked") == "rose"
               and custom.get("dateSwitch") is False and custom.get("labels") == 0, custom)
 
+        image_recovery = m.script("""
+          const resolve = arguments[arguments.length - 1];
+          (async () => {
+            const {importBackgroundImage, resetSettings} =
+              ChromeUtils.importESModule("resource:///actors/HilalNewTabParent.sys.mjs");
+            const dir = PathUtils.join(PathUtils.profileDir, "hilal-newtab");
+            const old = "background-101.jpg";
+            await IOUtils.makeDirectory(dir, {ignoreExisting: true});
+            await IOUtils.write(PathUtils.join(dir, old), new Uint8Array([1]));
+            Services.prefs.setStringPref("hilal.newtab.background.image", old);
+            try {
+              await importBackgroundImage(window, PathUtils.join(dir, "absent"));
+              return false;
+            } catch {
+              const kept = Services.prefs.getStringPref("hilal.newtab.background.image") === old &&
+                await IOUtils.exists(PathUtils.join(dir, old));
+              await resetSettings();
+              return kept && !(await IOUtils.exists(dir));
+            }
+          })().then(resolve, e => resolve(String(e)));
+        """, asynchronous=True)
+        check("failed wallpaper import preserves the selected file and reset clears it", image_recovery is True, image_recovery)
+
         # Material You from the background image: seeds come from its vivid
         # colors (grays only from a gray image), and a custom seed stays the
         # workspace's color when the workspaces are read back.

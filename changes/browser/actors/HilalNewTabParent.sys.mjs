@@ -47,6 +47,16 @@ const SEEDS_PREF = "hilal.newtab.background.seeds";
 const IMAGE_FOLDER = "hilal-newtab";
 // Large enough for a 5K screen's width, small enough to send to every page.
 const IMAGE_MAX_SIZE = 2560;
+const MAX_INPUT_BYTES = 32 * 1024 * 1024;
+const MAX_INPUT_PIXELS = 64 * 1024 * 1024;
+let imageOperation = Promise.resolve();
+let cachedImage = null;
+
+function queueImageOperation(task) {
+  const operation = imageOperation.then(task);
+  imageOperation = operation.catch(() => {});
+  return operation;
+}
 
 function getSetting({ pref, type, values }) {
   if (type == "bool") {
@@ -82,7 +92,7 @@ function imageFolder() {
 // The picked image's file name, only as Hilal writes it.
 function imageName() {
   const name = Services.prefs.getStringPref(IMAGE_PREF, "");
-  return /^background-\d+\.jpg$/.test(name) ? name : "";
+  return /^background-(?:\d+|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})\.jpg$/i.test(name) ? name : "";
 }
 
 function seedColors() {
@@ -175,13 +185,28 @@ export function extractSeedColors({ data }) {
  * @param {Window} win A browser window, which decodes and scales the image.
  * @param {string} path The image file.
  */
-export async function importBackgroundImage(win, path) {
-  const bytes = await IOUtils.read(path);
+export function importBackgroundImage(win, path) {
+  return queueImageOperation(() => saveBackgroundImage(win, path));
+}
+
+async function saveBackgroundImage(win, path) {
+  if ((await IOUtils.stat(path)).size > MAX_INPUT_BYTES) throw new Error("Image file too large");
+  const bytes = await IOUtils.read(path, { maxBytes: MAX_INPUT_BYTES + 1 });
+  if (bytes.length > MAX_INPUT_BYTES) throw new Error("Image file too large");
   const url = win.URL.createObjectURL(new win.Blob([bytes]));
   let data, seeds;
   try {
     const img = new win.Image();
-    img.src = url;
+    img.decoding = "async";
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = () => reject(new Error("Could not load image"));
+      img.src = url;
+    });
+    if (!img.naturalWidth || !img.naturalHeight ||
+        img.naturalWidth * img.naturalHeight > MAX_INPUT_PIXELS) {
+      throw new Error("Image dimensions too large");
+    }
     await img.decode();
     const scale = Math.min(
       1,
@@ -221,15 +246,22 @@ export async function importBackgroundImage(win, path) {
 
   const folder = imageFolder();
   await IOUtils.makeDirectory(folder, { ignoreExisting: true });
-  for (const old of await IOUtils.getChildren(folder)) {
-    await IOUtils.remove(old, { ignoreAbsent: true });
+  const oldName = imageName();
+  const leaf = `background-${Services.uuid.generateUUID().toString().slice(1, -1)}.jpg`;
+  const name = PathUtils.join(folder, leaf);
+  try {
+    await IOUtils.write(name, data, { tmpPath: name + ".tmp" });
+    Services.prefs.setStringPref(SEEDS_PREF, seeds.join(","));
+    Services.prefs.setStringPref(IMAGE_PREF, leaf);
+    Services.prefs.setStringPref(SETTINGS.background.pref, "image");
+    cachedImage = { name: leaf, bytes: Promise.resolve(data) };
+  } catch (error) {
+    await IOUtils.remove(name, { ignoreAbsent: true });
+    throw error;
   }
-  // A new name each time, so pages that hold the old image notice.
-  const name = `background-${Date.now()}.jpg`;
-  await IOUtils.write(PathUtils.join(folder, name), data);
-  Services.prefs.setStringPref(SEEDS_PREF, seeds.join(","));
-  Services.prefs.setStringPref(IMAGE_PREF, name);
-  Services.prefs.setStringPref(SETTINGS.background.pref, "image");
+  if (oldName && oldName !== leaf) {
+    await IOUtils.remove(PathUtils.join(folder, oldName), { ignoreAbsent: true }).catch(console.error);
+  }
 }
 
 // The image's color becomes the active workspace's, as when it is picked
@@ -268,15 +300,16 @@ async function pickBackgroundImage(win) {
   }
 }
 
-function resetSettings() {
-  for (const { pref } of Object.values(SETTINGS)) {
-    Services.prefs.clearUserPref(pref);
-  }
-  Services.prefs.clearUserPref(IMAGE_PREF);
-  Services.prefs.clearUserPref(SEEDS_PREF);
-  IOUtils.remove(imageFolder(), { recursive: true, ignoreAbsent: true }).catch(
-    console.error
-  );
+export function resetSettings() {
+  return queueImageOperation(async () => {
+    cachedImage = null;
+    for (const { pref } of Object.values(SETTINGS)) {
+      Services.prefs.clearUserPref(pref);
+    }
+    Services.prefs.clearUserPref(IMAGE_PREF);
+    Services.prefs.clearUserPref(SEEDS_PREF);
+    await IOUtils.remove(imageFolder(), { recursive: true, ignoreAbsent: true });
+  });
 }
 
 export class HilalNewTabParent extends JSWindowActorParent {
@@ -301,8 +334,13 @@ export class HilalNewTabParent extends JSWindowActorParent {
           return null;
         }
         try {
-          return await IOUtils.read(PathUtils.join(imageFolder(), name));
+          if (getSetting(SETTINGS.background) !== "image") return null;
+          if (cachedImage?.name !== name) {
+            cachedImage = { name, bytes: IOUtils.read(PathUtils.join(imageFolder(), name)) };
+          }
+          return await cachedImage.bytes;
         } catch (e) {
+          if (cachedImage?.name === name) cachedImage = null;
           return null;
         }
       }
@@ -310,8 +348,7 @@ export class HilalNewTabParent extends JSWindowActorParent {
         setSetting(message.data.name, message.data.value);
         return null;
       case "ResetSettings":
-        resetSettings();
-        return null;
+        return resetSettings();
     }
 
     const browser = this.browsingContext.top.embedderElement;
