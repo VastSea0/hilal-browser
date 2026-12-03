@@ -50,9 +50,14 @@
     applyTheme(JSON.parse(localStorage.getItem("hilal_newtab_theme")));
   } catch (e) {}
 
-  window.addEventListener("HilalNewTab:Theme", event =>
-    applyTheme(event.detail)
-  );
+  // The browser's accent, to tell whether one of the image's colors is in use.
+  let themeColor = null;
+  let onThemeColor = null;
+  window.addEventListener("HilalNewTab:Theme", event => {
+    applyTheme(event.detail);
+    themeColor = event.detail?.color ?? null;
+    onThemeColor?.();
+  });
   window.dispatchEvent(
     new CustomEvent("HilalNewTab:GetTheme", { bubbles: true })
   );
@@ -65,23 +70,90 @@
     );
   }
 
+  // Customization, kept in the hilal.newtab.* prefs. HilalNewTabChild sends
+  // them when asked and again whenever they change, here or elsewhere.
+
+  const root = document.documentElement;
+  const DEFAULT_SETTINGS = {
+    background: "none",
+    color: "sage",
+    image: "",
+    imageURL: null,
+    clockShapes: true,
+    clockFormat: "auto",
+    date: true,
+    shortcuts: true,
+    rows: 2,
+    chips: true,
+    seeds: [],
+  };
+  const BACKGROUND_COLORS = ["sage", "sky", "lavender", "rose", "sand", "slate"];
+  let settings = { ...DEFAULT_SETTINGS };
+
+  function applySettings(next) {
+    const previous = settings;
+    settings = { ...DEFAULT_SETTINGS, ...next };
+    root.dataset.background =
+      settings.background == "image" && !settings.imageURL
+        ? "none"
+        : settings.background;
+    root.dataset.color = settings.color;
+    root.style.setProperty(
+      "--bg-image",
+      settings.imageURL ? `url("${settings.imageURL}")` : "none"
+    );
+    root.classList.toggle("no-shapes", !settings.clockShapes);
+    root.classList.toggle("no-date", !settings.date);
+    root.classList.toggle("no-shortcuts", !settings.shortcuts);
+    root.classList.toggle("no-chips", !settings.chips);
+    if (previous.clockFormat != settings.clockFormat) {
+      setTimeFormat();
+      renderClock();
+    }
+    if (previous.rows != settings.rows) {
+      renderShortcuts();
+    }
+    syncSheet();
+    try {
+      // Without the page's own blob: URL, which only lives as long as it.
+      const { imageURL, ...cached } = settings;
+      localStorage.setItem("hilal_newtab_settings", JSON.stringify(cached));
+    } catch (e) {}
+  }
+
   // Clock
 
   const hoursEl = document.getElementById("clock-hours");
   const minutesEl = document.getElementById("clock-minutes");
   const dateEl = document.getElementById("clock-date");
   const periodEl = document.getElementById("clock-period");
-  const timeFormat = new Intl.DateTimeFormat(undefined, {
-    hour: "numeric",
-    minute: "2-digit",
-  });
+  let timeFormat;
   const dateFormat = new Intl.DateTimeFormat(undefined, {
     weekday: "long",
     day: "numeric",
     month: "long",
   });
 
-  function updateClock() {
+  function setTimeFormat() {
+    const hourCycle = { 12: "h12", 24: "h23" }[settings.clockFormat];
+    timeFormat = new Intl.DateTimeFormat(undefined, {
+      hour: "numeric",
+      minute: "2-digit",
+      ...(hourCycle && { hourCycle }),
+    });
+  }
+
+  function uses24Hour() {
+    if (settings.clockFormat != "auto") {
+      return settings.clockFormat == "24";
+    }
+    const { hourCycle } = new Intl.DateTimeFormat(undefined, {
+      hour: "numeric",
+    }).resolvedOptions();
+    return hourCycle == "h23" || hourCycle == "h24";
+  }
+
+  function renderClock() {
     const now = new Date();
     const parts = timeFormat.formatToParts(now);
     const hour = parts.find(p => p.type == "hour")?.value ?? "";
@@ -91,9 +163,23 @@
     minutesEl.textContent = minute;
     periodEl.textContent = period ?? "";
     dateEl.textContent = dateFormat.format(now);
-    setTimeout(updateClock, 60000 - (now.getSeconds() * 1000 + now.getMilliseconds()));
+    return now;
   }
-  updateClock();
+
+  function tick() {
+    const now = renderClock();
+    setTimeout(tick, 60000 - (now.getSeconds() * 1000 + now.getMilliseconds()));
+  }
+
+  // The last settings, so a customized page does not flash the default one.
+  try {
+    const cached = JSON.parse(localStorage.getItem("hilal_newtab_settings"));
+    if (cached && typeof cached == "object") {
+      settings = { ...DEFAULT_SETTINGS, ...cached, imageURL: null };
+    }
+  } catch (e) {}
+  setTimeFormat();
+  tick();
 
   // Search
 
@@ -207,11 +293,20 @@
     return box;
   }
 
+  // As many tiles as fit in one or two rows; the grid's columns are 96px
+  // with a 4px gap. The width comes from a ResizeObserver, so drawing the
+  // tiles never forces a layout; until then it is the page's own (.home).
+  let shortcutsWidth = Math.min(720, window.innerWidth - 48);
+  function shortcutColumns() {
+    return Math.max(1, Math.floor((shortcutsWidth + 4) / 100));
+  }
+
   function renderShortcuts() {
     const container = document.getElementById("shortcuts");
     container.replaceChildren();
+    const capacity = shortcutColumns() * settings.rows;
 
-    shortcuts.forEach((shortcut, index) => {
+    shortcuts.slice(0, capacity).forEach((shortcut, index) => {
       const tile = document.createElement("a");
       tile.className = "tile";
       tile.href = shortcut.url;
@@ -235,7 +330,7 @@
       container.append(tile);
     });
 
-    if (shortcuts.length < MAX_SHORTCUTS) {
+    if (shortcuts.length < Math.min(MAX_SHORTCUTS, capacity)) {
       const add = document.createElement("button");
       add.className = "tile tile-add";
       const icon = document.createElement("span");
@@ -296,6 +391,221 @@
   document
     .getElementById("dialog-cancel")
     .addEventListener("click", () => dialog.close());
+
+  let columns = shortcutColumns();
+  new ResizeObserver(([entry]) => {
+    shortcutsWidth = entry.contentRect.width;
+    if (columns != shortcutColumns()) {
+      columns = shortcutColumns();
+      renderShortcuts();
+    }
+  }).observe(document.getElementById("shortcuts"));
+
+  // Customize sheet
+
+  const sheet = document.getElementById("customize-sheet");
+  const customizeButton = document.getElementById("customize-button");
+  const pickImageLabel = document.getElementById("pick-image-label");
+
+  function setSetting(name, value) {
+    window.dispatchEvent(
+      new CustomEvent("HilalNewTab:SetSetting", {
+        bubbles: true,
+        detail: { name, value },
+      })
+    );
+  }
+
+  // The page changes at once; the prefs follow and come back the same.
+  function update(changes) {
+    applySettings({ ...settings, ...changes });
+    for (const [name, value] of Object.entries(changes)) {
+      setSetting(name, value);
+    }
+  }
+
+  function pickImage() {
+    window.dispatchEvent(
+      new CustomEvent("HilalNewTab:PickImage", { bubbles: true })
+    );
+  }
+
+  function backgroundChoice() {
+    if (settings.background == "color") {
+      return settings.color;
+    }
+    return settings.background == "image" && !settings.imageURL
+      ? "none"
+      : settings.background;
+  }
+
+  function syncSheet() {
+    const choice = backgroundChoice();
+    for (const input of sheet.querySelectorAll("input")) {
+      switch (input.name) {
+        case "background":
+          input.checked = input.value == choice;
+          break;
+        case "clockFormat":
+          input.checked = input.value == (uses24Hour() ? "24" : "12");
+          break;
+        case "rows":
+          input.checked = Number(input.value) == settings.rows;
+          input.disabled = !settings.shortcuts;
+          break;
+        default:
+          input.checked = !!settings[input.name];
+      }
+    }
+    sheet.classList.toggle("has-image", !!settings.imageURL);
+    document.l10n.setAttributes(
+      pickImageLabel,
+      settings.imageURL
+        ? "hilal-newtab-bg-change-image"
+        : "hilal-newtab-bg-choose-image"
+    );
+    renderSeeds();
+  }
+
+  // Material You from the picked image: HilalNewTabParent takes up to four
+  // seed colors from it, and the chosen one becomes the workspace's color.
+  const seedsBox = document.getElementById("seeds");
+  const seedSwatches = document.getElementById("seed-swatches");
+  const useSeedButton = document.getElementById("use-seed");
+  const useSeedLabel = document.getElementById("use-seed-label");
+  let chosenSeed = null;
+
+  function renderSeeds() {
+    const seeds = settings.imageURL ? settings.seeds : [];
+    seedsBox.hidden = !seeds.length;
+    if (!seeds.includes(chosenSeed)) {
+      chosenSeed = seeds.includes(themeColor) ? themeColor : (seeds[0] ?? null);
+    }
+    if (seedSwatches.dataset.seeds != seeds.join()) {
+      seedSwatches.dataset.seeds = seeds.join();
+      seedSwatches.replaceChildren(
+        ...seeds.map((color, index) => {
+          const label = document.createElement("label");
+          label.className = "seed";
+          const input = document.createElement("input");
+          input.type = "radio";
+          input.name = "seed";
+          input.value = color;
+          document.l10n.setAttributes(input, "hilal-newtab-seed", {
+            number: index + 1,
+          });
+          const fill = document.createElement("span");
+          fill.className = "hilal-shape seed-fill";
+          fill.style.setProperty("--seed", color);
+          const check = document.createElement("i");
+          check.setAttribute("aria-hidden", "true");
+          check.textContent = "check";
+          fill.append(check);
+          label.append(input, fill);
+          return label;
+        })
+      );
+    }
+    for (const input of seedSwatches.querySelectorAll("input")) {
+      input.checked = input.value == chosenSeed;
+    }
+    const inUse = !!chosenSeed && chosenSeed == themeColor;
+    useSeedButton.disabled = inUse;
+    document.l10n.setAttributes(
+      useSeedLabel,
+      inUse ? "hilal-newtab-seeds-in-use" : "hilal-newtab-seeds-apply"
+    );
+  }
+  onThemeColor = renderSeeds;
+
+  useSeedButton.addEventListener("click", () => {
+    if (chosenSeed) {
+      window.dispatchEvent(
+        new CustomEvent("HilalNewTab:UseSeedColor", {
+          bubbles: true,
+          detail: chosenSeed,
+        })
+      );
+    }
+  });
+
+  sheet.addEventListener("change", event => {
+    const input = event.target;
+    switch (input.name) {
+      case "background":
+        if (BACKGROUND_COLORS.includes(input.value)) {
+          update({ background: "color", color: input.value });
+        } else if (input.value == "image" && !settings.imageURL) {
+          syncSheet();
+          pickImage();
+        } else {
+          update({ background: input.value });
+        }
+        break;
+      case "clockFormat":
+        update({ clockFormat: input.value });
+        break;
+      case "seed":
+        chosenSeed = input.value;
+        renderSeeds();
+        break;
+      case "rows":
+        update({ rows: Number(input.value) });
+        break;
+      default:
+        update({ [input.name]: input.checked });
+    }
+  });
+
+  // Without an image yet, its swatch picks one, also when clicked while
+  // its radio is already selected by the keyboard.
+  document.getElementById("swatch-image").addEventListener("click", event => {
+    if (!settings.imageURL) {
+      event.preventDefault();
+      pickImage();
+    }
+  });
+  document.getElementById("pick-image").addEventListener("click", pickImage);
+  document.getElementById("sheet-reset").addEventListener("click", () => {
+    applySettings({ ...DEFAULT_SETTINGS });
+    window.dispatchEvent(
+      new CustomEvent("HilalNewTab:ResetSettings", { bubbles: true })
+    );
+  });
+
+  customizeButton.addEventListener("click", () => {
+    syncSheet();
+    sheet.showModal();
+    root.classList.add("sheet-open");
+  });
+  document
+    .getElementById("sheet-close")
+    .addEventListener("click", () => sheet.close());
+  sheet.addEventListener("close", () => root.classList.remove("sheet-open"));
+  // The backdrop is clear so the page shows what changes; a click on it
+  // closes the sheet.
+  sheet.addEventListener("click", event => {
+    if (event.target != sheet) {
+      return;
+    }
+    const rect = sheet.getBoundingClientRect();
+    if (
+      event.clientX < rect.left ||
+      event.clientX > rect.right ||
+      event.clientY < rect.top ||
+      event.clientY > rect.bottom
+    ) {
+      sheet.close();
+    }
+  });
+
+  window.addEventListener("HilalNewTab:Settings", event =>
+    applySettings(event.detail)
+  );
+  applySettings(settings);
+  window.dispatchEvent(
+    new CustomEvent("HilalNewTab:GetSettings", { bubbles: true })
+  );
 
   renderShortcuts();
   requestSiteIcons();

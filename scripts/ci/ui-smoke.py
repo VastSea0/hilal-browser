@@ -1525,6 +1525,91 @@ def main():
                 and bool(clock["period"]) and clock["inClock"] and clock["period"] not in clock["chip"]
         check("new tab clock keeps AM/PM with the time, not on the date", clock_ok, clock)
 
+        # The page follows its hilal.newtab.* prefs while open (they change
+        # from its Customize sheet or from Settings), and the sheet opens on
+        # it, translated.
+        m.script("""
+          Services.prefs.setBoolPref('hilal.newtab.date', false);
+          Services.prefs.setStringPref('hilal.newtab.background.color', 'rose');
+          Services.prefs.setStringPref('hilal.newtab.background', 'color');
+        """)
+        time.sleep(1)
+        custom = None
+        m.context("content")
+        for handle in reversed(handles):
+            m.send("WebDriver:SwitchToWindow", {"handle": handle})
+            if m.script("return !!document.getElementById('customize-button')"):
+                custom = m.script("""
+                  const resolve = arguments[arguments.length - 1];
+                  (async () => {
+                    const root = document.documentElement;
+                    const result = {
+                      background: root.dataset.background,
+                      color: root.dataset.color,
+                      dateHidden: document.querySelector('.clock-date').getBoundingClientRect().height == 0,
+                    };
+                    document.getElementById('customize-button').click();
+                    await new Promise(r => setTimeout(r, 800));
+                    const sheet = document.getElementById('customize-sheet');
+                    result.open = sheet.open;
+                    result.title = document.getElementById('sheet-title').textContent;
+                    result.swatches = sheet.querySelectorAll('.swatch').length;
+                    result.checked = sheet.querySelector('input[name=background]:checked')?.value;
+                    result.dateSwitch = sheet.querySelector('input[name=date]').checked;
+                    result.labels = [...sheet.querySelectorAll('.swatch-label, .segment-row > span, .segmented span')]
+                      .filter(l => !l.textContent.trim()).length;
+                    return result;
+                  })().then(resolve, e => resolve({ error: String(e) }));
+                """, asynchronous=True)
+                break
+        m.context("chrome")
+        m.send("WebDriver:SwitchToWindow", {"handle": chrome_handle})
+        time.sleep(0.5)
+        m.screenshot(out / "04-new-tab-customize.png")
+        m.script("""
+          for (const name of ['date', 'background', 'background.color']) {
+            Services.prefs.clearUserPref('hilal.newtab.' + name);
+          }
+        """)
+        report["newtab_customize"] = custom
+        title = {"tr": "Özelleştir"}.get(args.locale, "Customize")
+        check("a new tab customization pref changes the open page, and the Customize sheet opens",
+              bool(custom) and custom.get("background") == "color" and custom.get("color") == "rose"
+              and custom.get("dateHidden") and custom.get("open") and custom.get("title") == title
+              and custom.get("swatches") == 9 and custom.get("checked") == "rose"
+              and custom.get("dateSwitch") is False and custom.get("labels") == 0, custom)
+
+        # Material You from the background image: seeds come from its vivid
+        # colors (grays only from a gray image), and a custom seed stays the
+        # workspace's color when the workspaces are read back.
+        seeds = m.script("""
+          const { extractSeedColors } = ChromeUtils.importESModule("resource:///actors/HilalNewTabParent.sys.mjs");
+          const image = (...colors) => {
+            const data = new Uint8ClampedArray(64 * 4 * colors.length);
+            colors.forEach(([r, g, b], c) => {
+              for (let i = 0; i < 64; i++) data.set([r, g, b, 255], (c * 64 + i) * 4);
+            });
+            return { data };
+          };
+          const hue = hex => {
+            const n = parseInt(hex.slice(1), 16);
+            return MaterialYouTheme.srgbToOklch(n >> 16, (n >> 8) & 255, n & 255).H;
+          };
+          const mixed = extractSeedColors(image([200, 40, 40], [128, 128, 128], [40, 80, 200], [128, 128, 128]));
+          const gray = extractSeedColors(image([120, 120, 120], [130, 130, 130]));
+          const mgr = gHilalWorkspaces;
+          const before = mgr._getWorkspaceById(mgr._activeId).color;
+          gHilalShell.setWorkspaceAccent("#336699");
+          mgr._loadData();
+          const kept = mgr._getWorkspaceById(mgr._activeId).color;
+          gHilalShell.setWorkspaceAccent(before);
+          return { mixed, mixedHues: mixed.map(hue).map(Math.round), gray, kept, theme: kept && MaterialYouTheme.hexToRgb(kept) };
+        """)
+        report["newtab_seeds"] = seeds
+        check("background image seeds prefer vivid colors and a custom seed stays the workspace color",
+              len(seeds.get("mixed") or []) == 2 and len(seeds.get("gray") or []) == 1
+              and seeds.get("kept") == "#336699", seeds)
+
         m.script("gBrowser.removeTab(gBrowser.selectedTab)")
         check("tab closes", wait_for(m, f"return gBrowser.tabs.length == {before}", 10))
         probe_workspace('tab closed')
@@ -2804,6 +2889,7 @@ def main():
                   importLabel,
                   importData: await search(importLabel),
                   bangs: await search('bang'),
+                  homePage: await search(arguments[0]),
                 };
                 input.value = '';
                 input.dispatchEvent(new win.Event('input', { bubbles: true }));
@@ -2814,11 +2900,45 @@ def main():
                 result.bangsOnSearchPage = shown(doc.getElementById('hilalBangsGroup'));
                 return result;
               })().then(resolve, e => resolve({ error: String(e) }));
-            """, asynchronous=True) or {}
+            """, ["ana sayfa" if args.locale == "tr" else "home page"], asynchronous=True) or {}
             report["settings_search"] = found
-            check("Settings search finds Import browser data and Hilal's bangs, and clearing it returns to Look and feel",
+            check("Settings search finds Import browser data, Hilal's bangs and the home page, and clearing it returns to Look and feel",
                   "importBrowserData" in (found.get("importData") or []) and "hilalBangsGroup" in (found.get("bangs") or [])
+                  and "homepage" in (found.get("homePage") or [])
                   and found.get("afterClear") == "paneHilal" and found.get("bangsOnSearchPage"), found)
+            # Hilal serves its own new tab page, so it registers the Home
+            # page's groups itself; Firefox's newtab feed would otherwise.
+            home = m.script(r"""
+              const resolve = arguments[arguments.length - 1];
+              (async () => {
+                const sleep = ms => new Promise(r => setTimeout(r, ms));
+                const win = gBrowser.selectedBrowser.contentWindow, doc = win.document;
+                win.gotoPref('paneHome');
+                await sleep(1500);
+                const pane = doc.querySelector('setting-pane[data-category="paneHome"]');
+                const groups = [...pane.querySelectorAll('setting-group')]
+                  .filter(g => g.getBoundingClientRect().height > 0).map(g => g.getAttribute('groupid'));
+                const select = id => doc.getElementById('setting-control-' + id)?.controlEl;
+                doc.querySelector('setting-group[groupid=homepage]')?.scrollIntoView({ block: 'start' });
+                return {
+                  groups,
+                  newWindows: select('homepageNewWindows')?.value,
+                  newTabs: select('homepageNewTabs')?.value,
+                  options: [...(select('homepageNewWindows')?.querySelectorAll('moz-option') ?? [])].map(o => o.label),
+                  newTabRows: pane.querySelectorAll('setting-group[groupid=home] moz-checkbox').length,
+                  missing: Services.console.getMessageArray().map(e => e.message || String(e))
+                    .filter(t => /Setting group "[^"]*" not found/.test(t)),
+                };
+              })().then(resolve, e => resolve({ error: String(e) }));
+            """, asynchronous=True) or {}
+            report["settings_home"] = home
+            time.sleep(0.5)
+            m.screenshot(out / "10-settings-home.png")
+            check("Settings > Home and startup shows the home page, new tab and new tab page groups",
+                  all(g in (home.get("groups") or []) for g in ("homepage", "home"))
+                  and home.get("newWindows") == "home" and home.get("newTabs") == "home"
+                  and len(home.get("options") or []) == 3 and all(home.get("options"))
+                  and home.get("newTabRows", 0) >= 5 and not home.get("missing"), home)
         m.script("gBrowser.removeTab(gBrowser.selectedTab, {animate: false})")
 
         # Errors from the first run; the restarted process has its own console.

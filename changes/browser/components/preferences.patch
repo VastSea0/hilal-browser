@@ -42,7 +42,7 @@ index de83282c2c8a..5e67f723b792 100644
     content/browser/preferences/home.js
     content/browser/preferences/search.js
 diff --git a/browser/components/preferences/main.js b/browser/components/preferences/main.js
-index b3ffca79af8f..783136b6d604 100644
+index b3ffca79af8f..33f1e381cf64 100644
 --- a/browser/components/preferences/main.js
 +++ b/browser/components/preferences/main.js
 @@ -13,7 +13,7 @@
@@ -99,7 +99,7 @@ index b3ffca79af8f..783136b6d604 100644
    };
  
    const items = includeIsDefaultPane
-@@ -1824,6 +1840,1543 @@ gMainPane.initialized = new Promise(res => {
+@@ -1824,6 +1840,2123 @@ gMainPane.initialized = new Promise(res => {
    gMainPane.setInitialized = res;
  });
  
@@ -1264,6 +1264,586 @@ index b3ffca79af8f..783136b6d604 100644
 +  },
 +};
 +
++// Hilal serves its own new tab page, so Firefox's newtab feed never runs the
++// code that registers the Home page's "homepage", "customHomepage" and "home"
++// groups when that page loads (AboutPreferences.sys.mjs in the newtab
++// add-on). These groups take their place, unless Firefox's were registered.
++var gHilalHomeSettings = {
++  TOPICS: ["home-pane-loaded", "customHomepage-pane-loaded"],
++  HOME_URL: "about:home",
++  BLANK_URL: "chrome://browser/content/blanktab.html",
++
++  // The new tab page's options, shared with its Customize sheet.
++  NEWTAB_PREFS: [
++    { id: "hilal.newtab.background", type: "string" },
++    { id: "hilal.newtab.background.color", type: "string" },
++    { id: "hilal.newtab.background.image", type: "string" },
++    { id: "hilal.newtab.background.seeds", type: "string" },
++    { id: "hilal.newtab.clock.shapes", type: "bool" },
++    { id: "hilal.newtab.clock.format", type: "string" },
++    { id: "hilal.newtab.date", type: "bool" },
++    { id: "hilal.newtab.shortcuts", type: "bool" },
++    { id: "hilal.newtab.shortcuts.rows", type: "int" },
++    { id: "hilal.newtab.chips", type: "bool" },
++  ],
++  BACKGROUND_COLORS: ["sage", "sky", "lavender", "rose", "sand", "slate"],
++
++  init() {
++    for (let topic of this.TOPICS) {
++      Services.obs.addObserver(this, topic);
++    }
++    window.addEventListener(
++      "unload",
++      () => {
++        for (let topic of this.TOPICS) {
++          Services.obs.removeObserver(this, topic);
++        }
++      },
++      { once: true }
++    );
++  },
++
++  observe(subject) {
++    if (subject != window) {
++      return;
++    }
++    try {
++      SettingGroupManager.get("homepage");
++      return;
++    } catch (e) {
++      // Not registered yet; that is what happens here.
++    }
++    window.MozXULElement.insertFTLIfNeeded("browser/newtab/newtab.ftl");
++    Preferences.addAll(this.NEWTAB_PREFS);
++    this.addHomepageSettings();
++    this.addCustomHomepageSettings();
++    this.addNewTabSettings();
++    SettingGroupManager.registerGroups({
++      homepage: this.homepageGroup(),
++      customHomepage: this.customHomepageGroup(),
++      home: this.newTabGroup(),
++    });
++  },
++
++  get HomePage() {
++    return ChromeUtils.importESModule("resource:///modules/HomePage.sys.mjs")
++      .HomePage;
++  },
++
++  isBuiltInHomepage(value) {
++    return [this.HOME_URL, this.BLANK_URL, "about:blank"].includes(
++      value.trim()
++    );
++  },
++
++  addHomepageSettings() {
++    const HOME_URL = this.HOME_URL;
++    const BLANK_URL = this.BLANK_URL;
++
++    Preferences.addSetting({
++      id: "homepageNewWindows",
++      pref: "browser.startup.homepage",
++      useCustomHomepage: false,
++      get(prefVal) {
++        if (this.useCustomHomepage) {
++          return "custom";
++        }
++        switch (prefVal) {
++          case HOME_URL:
++            return "home";
++          case BLANK_URL:
++          case "about:blank":
++            return "blank";
++          default:
++            return "custom";
++        }
++      },
++      set(value, _, setting) {
++        let wasCustom = this.useCustomHomepage;
++        this.useCustomHomepage = value === "custom";
++        if (wasCustom !== this.useCustomHomepage) {
++          setting.onChange();
++        }
++        switch (value) {
++          case "home":
++            return HOME_URL;
++          case "blank":
++            return BLANK_URL;
++          default:
++            // The addresses themselves are picked on the Custom URLs page.
++            return setting.pref.value;
++        }
++      },
++    });
++
++    Preferences.addSetting({
++      id: "homepageDisplayPref",
++      pref: "browser.startup.homepage",
++    });
++    Preferences.addSetting({
++      id: "disableCurrentPagesButton",
++      pref: "pref.browser.homepage.disable_button.current_page",
++    });
++    Preferences.addSetting({
++      id: "disableBookmarkButton",
++      pref: "pref.browser.homepage.disable_button.bookmark_page",
++    });
++
++    Preferences.addSetting({
++      id: "homepageGoToCustomHomepageUrlPanel",
++      deps: ["homepageNewWindows", "homepageDisplayPref"],
++      visible: ({ homepageNewWindows }) => homepageNewWindows.value === "custom",
++      onUserClick: () => window.gotoPref("customHomepage"),
++      getControlConfig: (config, { homepageDisplayPref }) => {
++        let value = homepageDisplayPref.value;
++        let description = this.isBuiltInHomepage(value)
++          ? null
++          : this.HomePage.parseCustomHomepageURLs(value)
++              .map(url => BrowserUtils.formatURIStringForDisplay(url))
++              .filter(Boolean)
++              .join(", ");
++        return {
++          ...config,
++          controlAttrs: { ...config.controlAttrs, ".description": description },
++        };
++      },
++    });
++
++    Preferences.addSetting({
++      id: "homepageNewTabs",
++      pref: "browser.newtabpage.enabled",
++      get: prefVal => (prefVal ? "home" : "blank"),
++      set: value => value === "home",
++    });
++
++    Preferences.addSetting({
++      id: "homepageRestoreDefaults",
++      pref: "pref.browser.homepage.disable_button.restore_default",
++      deps: ["homepageNewWindows", "homepageNewTabs"],
++      disabled: ({ homepageNewWindows, homepageNewTabs }) =>
++        homepageNewWindows.value === "home" && homepageNewTabs.value === "home",
++      onUserClick: (e, { homepageNewWindows, homepageNewTabs }) => {
++        e.preventDefault();
++        homepageNewWindows.value = "home";
++        homepageNewTabs.value = "home";
++      },
++    });
++  },
++
++  homepageGroup() {
++    return {
++      headingLevel: 2,
++      iconSrc: "chrome://browser/skin/window.svg",
++      l10nId: "hilal-home-homepage-group",
++      subcategory: "homepage",
++      items: [
++        {
++          id: "homepageNewWindows",
++          subcategory: "homeOverride",
++          control: "moz-select",
++          l10nId: "hilal-home-new-windows",
++          options: [
++            { value: "home", l10nId: "hilal-home-choice-newtab" },
++            { value: "blank", l10nId: "home-mode-choice-blank-srd" },
++            { value: "custom", l10nId: "home-mode-choice-custom-srd" },
++          ],
++        },
++        {
++          id: "homepageGoToCustomHomepageUrlPanel",
++          control: "moz-box-button",
++          l10nId: "home-homepage-custom-homepage-button",
++          loadPane: "customHomepage",
++        },
++        {
++          id: "homepageNewTabs",
++          subcategory: "newtabOverride",
++          control: "moz-select",
++          l10nId: "home-homepage-new-tabs",
++          options: [
++            { value: "home", l10nId: "hilal-home-choice-newtab" },
++            { value: "blank", l10nId: "home-mode-choice-blank-srd" },
++          ],
++        },
++        {
++          id: "homepageRestoreDefaults",
++          control: "moz-button",
++          iconSrc: "chrome://global/skin/icons/arrow-counterclockwise-16.svg",
++          l10nId: "home-restore-defaults-srd",
++          controlAttrs: { id: "restoreDefaultHomePageBtn" },
++        },
++      ],
++    };
++  },
++
++  // Firefox's Custom URLs page: add an address, reorder or remove them, or
++  // take the open tabs or bookmarks.
++  addCustomHomepageSettings() {
++    const { HomePage } = this;
++    const isBuiltIn = value => this.isBuiltInHomepage(value);
++
++    Preferences.addSetting({
++      id: "customHomepageAddUrlInput",
++      deps: ["homepageDisplayPref"],
++      _inputValue: "",
++      get() {
++        return this._inputValue;
++      },
++      set(value, _, setting) {
++        this._inputValue = value.trim();
++        setting.onChange();
++      },
++      disabled: ({ homepageDisplayPref }) => homepageDisplayPref.locked,
++    });
++
++    Preferences.addSetting({
++      id: "customHomepageAddAddressButton",
++      deps: ["homepageDisplayPref", "customHomepageAddUrlInput"],
++      onUserClick(e, { homepageDisplayPref, customHomepageAddUrlInput }) {
++        // The fieldset takes focus; focusing the button commits the input.
++        e.target.focus();
++        let url = customHomepageAddUrlInput.value;
++        if (!url) {
++          return;
++        }
++        let current = homepageDisplayPref.value.trim();
++        if (isBuiltIn(current) || current.startsWith("moz-extension://")) {
++          homepageDisplayPref.value = url;
++        } else {
++          let urls = HomePage.parseCustomHomepageURLs(current);
++          urls.push(url);
++          homepageDisplayPref.value = urls.join("|");
++        }
++        customHomepageAddUrlInput.value = "";
++      },
++      disabled: ({ homepageDisplayPref }) => homepageDisplayPref.locked,
++    });
++
++    Preferences.addSetting({
++      id: "customHomepageReplaceWithCurrentPagesButton",
++      deps: ["homepageDisplayPref", "disableCurrentPagesButton"],
++      setup(emitChange) {
++        let win = Services.wm.getMostRecentWindow("navigator:browser");
++        if (!win) {
++          return () => {};
++        }
++        let { tabContainer } = win.gBrowser;
++        let events = ["TabOpen", "TabClose", "TabPinned", "TabUnpinned"];
++        for (let type of events) {
++          tabContainer.addEventListener(type, emitChange);
++        }
++        return () => {
++          for (let type of events) {
++            tabContainer.removeEventListener(type, emitChange);
++          }
++        };
++      },
++      onUserClick(e, { homepageDisplayPref }) {
++        let tabs = HomePage.getTabsForCustomHomepage();
++        if (tabs.length) {
++          homepageDisplayPref.value = tabs
++            .map(t => t.linkedBrowser.currentURI.spec)
++            .join("|");
++        }
++      },
++      disabled: ({ disableCurrentPagesButton, homepageDisplayPref }) =>
++        HomePage.getTabsForCustomHomepage().length < 1 ||
++        disableCurrentPagesButton?.value === true ||
++        homepageDisplayPref.locked,
++    });
++
++    Preferences.addSetting({
++      id: "customHomepageReplaceWithBookmarksButton",
++      deps: ["homepageDisplayPref", "disableBookmarkButton"],
++      onUserClick(e, { homepageDisplayPref }) {
++        let rv = { urls: null, names: null };
++        window.gSubDialog.open(
++          "chrome://browser/content/preferences/dialogs/selectBookmark.xhtml",
++          {
++            features: "resizable=yes, modal=yes",
++            closingCallback: event => {
++              if (event.detail.button == "accept" && rv.urls) {
++                homepageDisplayPref.value = rv.urls.join("|");
++              }
++            },
++          },
++          rv
++        );
++      },
++      disabled: ({ disableBookmarkButton, homepageDisplayPref }) =>
++        disableBookmarkButton?.value === true || homepageDisplayPref.locked,
++    });
++
++    Preferences.addSetting({
++      id: "customHomepageBoxGroup",
++      deps: ["homepageDisplayPref"],
++      getControlConfig(config, { homepageDisplayPref }) {
++        let value = homepageDisplayPref.value;
++        let locked = homepageDisplayPref.locked;
++        let listItems;
++        if (isBuiltIn(value)) {
++          listItems = [
++            {
++              control: "moz-box-item",
++              l10nId: "home-custom-homepage-no-results",
++              controlAttrs: { class: "description-deemphasized" },
++            },
++          ];
++        } else {
++          listItems = HomePage.parseCustomHomepageURLs(value).map(
++            (url, index) => ({
++              id: `customHomepageUrl-${index}`,
++              key: `url-${index}-${url}`,
++              control: "moz-box-item",
++              controlAttrs: {
++                label: BrowserUtils.formatURIStringForDisplay(url),
++                "data-url": url,
++              },
++              options: locked
++                ? []
++                : [
++                    {
++                      control: "moz-button",
++                      iconSrc: "chrome://global/skin/icons/delete.svg",
++                      l10nId: "home-custom-homepage-delete-address-button",
++                      slot: "actions-start",
++                      controlAttrs: {
++                        "data-action": "delete",
++                        "data-index": index,
++                      },
++                    },
++                  ],
++            })
++          );
++        }
++        return {
++          ...config,
++          controlAttrs: {
++            ...config.controlAttrs,
++            type: isBuiltIn(value) || locked ? "list" : "reorderable-list",
++          },
++          options: [
++            {
++              id: "customHomepageBoxForm",
++              control: "moz-box-item",
++              slot: "header",
++              items: [
++                {
++                  id: "customHomepageAddUrlInput",
++                  l10nId: "home-custom-homepage-address",
++                  control: "moz-input-text",
++                },
++                {
++                  id: "customHomepageAddAddressButton",
++                  l10nId: "home-custom-homepage-address-button",
++                  control: "moz-button",
++                  slot: "actions",
++                },
++              ],
++            },
++            ...listItems,
++            {
++              id: "customHomepageBoxActions",
++              control: "moz-box-item",
++              l10nId: "home-custom-homepage-replace-with-prompt",
++              slot: "footer",
++              items: [
++                {
++                  id: "customHomepageReplaceWithCurrentPagesButton",
++                  l10nId: "home-custom-homepage-current-pages-button",
++                  control: "moz-button",
++                  slot: "actions",
++                },
++                {
++                  id: "customHomepageReplaceWithBookmarksButton",
++                  l10nId: "home-custom-homepage-bookmarks-button",
++                  control: "moz-button",
++                  slot: "actions",
++                },
++              ],
++            },
++          ],
++        };
++      },
++      onUserReorder(e, { homepageDisplayPref }) {
++        let urls = HomePage.parseCustomHomepageURLs(homepageDisplayPref.value);
++        homepageDisplayPref.value = e.target
++          .reorderArrayFromEvent(urls, e)
++          .join("|");
++      },
++      onUserClick(e, { homepageDisplayPref }) {
++        if (
++          e.target.localName != "moz-button" ||
++          e.target.getAttribute("data-action") != "delete"
++        ) {
++          return;
++        }
++        let urls = HomePage.parseCustomHomepageURLs(homepageDisplayPref.value);
++        let index = Number(e.target.dataset.index);
++        if (Number.isInteger(index) && index >= 0 && index < urls.length) {
++          urls.splice(index, 1);
++          homepageDisplayPref.value = urls.join("|");
++        }
++      },
++    });
++  },
++
++  customHomepageGroup() {
++    return {
++      headingLevel: 2,
++      l10nId: "home-custom-homepage-card-header",
++      iconSrc: "chrome://global/skin/icons/link.svg",
++      items: [
++        {
++          id: "customHomepageBoxGroup",
++          control: "moz-box-group",
++          controlAttrs: { type: "list" },
++        },
++      ],
++    };
++  },
++
++  // Uses the locale's own hour cycle until a format is picked.
++  localeUses24Hour() {
++    let { hourCycle } = new Intl.DateTimeFormat(undefined, {
++      hour: "numeric",
++    }).resolvedOptions();
++    return hourCycle == "h23" || hourCycle == "h24";
++  },
++
++  addNewTabSettings() {
++    const COLORS = this.BACKGROUND_COLORS;
++    const COLOR_PREF = "hilal.newtab.background.color";
++    const IMAGE_PREF = "hilal.newtab.background.image";
++
++    Preferences.addSetting({
++      id: "hilalNewTabBackground",
++      pref: "hilal.newtab.background",
++      // One list for the kind of background and, for a color, which one.
++      get(prefVal) {
++        if (prefVal == "color") {
++          let color = Services.prefs.getStringPref(COLOR_PREF, "");
++          return COLORS.includes(color) ? color : COLORS[0];
++        }
++        return ["tint", "image"].includes(prefVal) ? prefVal : "none";
++      },
++      set(value) {
++        if (COLORS.includes(value)) {
++          Services.prefs.setStringPref(COLOR_PREF, value);
++          return "color";
++        }
++        return value;
++      },
++      setup(emitChange) {
++        Services.prefs.addObserver(COLOR_PREF, emitChange);
++        Services.prefs.addObserver(IMAGE_PREF, emitChange);
++        return () => {
++          Services.prefs.removeObserver(COLOR_PREF, emitChange);
++          Services.prefs.removeObserver(IMAGE_PREF, emitChange);
++        };
++      },
++      // Your own image is picked on the new tab page itself.
++      getControlConfig(config) {
++        let hasImage = !!Services.prefs.getStringPref(IMAGE_PREF, "");
++        return {
++          ...config,
++          options: config.options.filter(o => o.value != "image" || hasImage),
++        };
++      },
++    });
++
++    Preferences.addSetting({
++      id: "hilalNewTabClockShapes",
++      pref: "hilal.newtab.clock.shapes",
++    });
++    Preferences.addSetting({
++      id: "hilalNewTabClock24",
++      pref: "hilal.newtab.clock.format",
++      get: prefVal =>
++        prefVal == "24" || (prefVal != "12" && this.localeUses24Hour()),
++      set: checked => (checked ? "24" : "12"),
++    });
++    Preferences.addSetting({
++      id: "hilalNewTabDate",
++      pref: "hilal.newtab.date",
++    });
++    Preferences.addSetting({
++      id: "hilalNewTabShortcuts",
++      pref: "hilal.newtab.shortcuts",
++    });
++    Preferences.addSetting({
++      id: "hilalNewTabShortcutRows",
++      pref: "hilal.newtab.shortcuts.rows",
++      deps: ["hilalNewTabShortcuts"],
++      get: prefVal => prefVal != 1,
++      set: checked => (checked ? 2 : 1),
++      disabled: ({ hilalNewTabShortcuts }) => !hilalNewTabShortcuts.value,
++    });
++    Preferences.addSetting({
++      id: "hilalNewTabChips",
++      pref: "hilal.newtab.chips",
++    });
++    Preferences.addSetting({
++      id: "hilalNewTabReset",
++      onUserClick: e => {
++        e.preventDefault();
++        for (let { id } of this.NEWTAB_PREFS) {
++          Services.prefs.clearUserPref(id);
++        }
++        // The picked image is a copy in the profile, made by the page.
++        IOUtils.remove(PathUtils.join(PathUtils.profileDir, "hilal-newtab"), {
++          recursive: true,
++          ignoreAbsent: true,
++        }).catch(console.error);
++      },
++    });
++  },
++
++  newTabGroup() {
++    return {
++      headingLevel: 2,
++      iconSrc: "chrome://browser/skin/customize.svg",
++      l10nId: "hilal-home-newtab-group",
++      subcategory: "contents",
++      items: [
++        {
++          id: "hilalNewTabBackground",
++          control: "moz-select",
++          l10nId: "hilal-home-newtab-background",
++          options: [
++            { value: "none", l10nId: "hilal-home-newtab-bg-none" },
++            { value: "tint", l10nId: "hilal-home-newtab-bg-tint" },
++            ...this.BACKGROUND_COLORS.map(color => ({
++              value: color,
++              l10nId: `hilal-home-newtab-bg-${color}`,
++            })),
++            { value: "image", l10nId: "hilal-home-newtab-bg-image" },
++          ],
++        },
++        { id: "hilalNewTabClockShapes", l10nId: "hilal-home-newtab-clock-shapes" },
++        { id: "hilalNewTabClock24", l10nId: "hilal-home-newtab-clock-24" },
++        { id: "hilalNewTabDate", l10nId: "hilal-home-newtab-date" },
++        {
++          id: "hilalNewTabShortcuts",
++          l10nId: "hilal-home-newtab-shortcuts",
++          items: [
++            {
++              id: "hilalNewTabShortcutRows",
++              l10nId: "hilal-home-newtab-two-rows",
++            },
++          ],
++        },
++        { id: "hilalNewTabChips", l10nId: "hilal-home-newtab-chips" },
++        {
++          id: "hilalNewTabReset",
++          control: "moz-button",
++          iconSrc: "chrome://global/skin/icons/arrow-counterclockwise-16.svg",
++          l10nId: "hilal-home-newtab-reset",
++        },
++      ],
++    };
++  },
++};
++
 +var gHilalShortcutsSettings = {
 +  init() {
 +    this._container = document.getElementById("hilalShortcutsContainer");
@@ -1644,7 +2224,7 @@ index b3ffca79af8f..783136b6d604 100644
    InternalHandlerInfoWrapper,
    getFileDisplayName,
 diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
-index c76a0647e14b..91aeb1bc0269 100644
+index c76a0647e14b..1360fde1e922 100644
 --- a/browser/components/preferences/preferences.js
 +++ b/browser/components/preferences/preferences.js
 @@ -483,7 +483,7 @@ function register_module(categoryName, categoryObject) {
@@ -1656,15 +2236,13 @@ index c76a0647e14b..91aeb1bc0269 100644
          // Replace the template element with the nodes inside of it.
          template.replaceWith(template.content);
  
-@@ -494,7 +494,15 @@ function register_module(categoryName, categoryObject) {
+@@ -494,7 +494,13 @@ function register_module(categoryName, categoryObject) {
          Preferences.queueUpdateOfAllElements();
        }
  
 -      categoryObject.init();
 +      // One pane failing to set up must not stop the others: Settings search
-+      // sets up every pane in one loop and stops at the first error. Hilal
-+      // replaces Firefox's new tab page, so the newtab feed that registers
-+      // the Home pane's "homepage" and "home" groups never runs.
++      // sets up every pane in one loop and stops at the first error.
 +      try {
 +        categoryObject?.init?.();
 +      } catch (e) {
@@ -1673,7 +2251,7 @@ index c76a0647e14b..91aeb1bc0269 100644
        ChromeUtils.addProfilerMarker(
          "Preferences",
          { startTime },
-@@ -524,6 +532,17 @@ function init_all() {
+@@ -524,6 +530,18 @@ function init_all() {
      document.getElementById("category-general").hidden = false;
      document.getElementById("nav-separator").hidden = true;
    }
@@ -1688,10 +2266,11 @@ index c76a0647e14b..91aeb1bc0269 100644
 +    register_module(pane, {});
 +  }
 +  gCategoryInits.get("paneHilal").init();
++  gHilalHomeSettings.init();
    register_module("paneHome", gHomePane);
    register_module("paneSearch", gSearchPane);
    register_module("panePrivacy", gPrivacyPane);
-@@ -655,10 +674,8 @@ async function gotoPref(
+@@ -655,10 +673,8 @@ async function gotoPref(
  ) {
    let redesignEnabled = srdSectionPrefs.all;
    let categories = document.getElementById("categories");
@@ -1704,7 +2283,7 @@ index c76a0647e14b..91aeb1bc0269 100644
    let hash = document.location.hash;
    let category = aCategory || hash.substring(1) || kDefaultCategoryInternalName;
  
-@@ -912,7 +929,9 @@ function search(aQuery, aAttribute) {
+@@ -912,7 +928,9 @@ function search(aQuery, aAttribute) {
      // when we leave the search-results pane.
      if (element.localName === "setting-pane") {
        /** @type {SettingPane} */ (element).onSearchPane = false;

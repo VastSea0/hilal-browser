@@ -9,14 +9,33 @@ function reportError(error) {
   }
 }
 
+const SETTINGS_BRANCH = "hilal.newtab.";
+
 // Connects Hilal's new tab page to the browser window that shows it: the
-// page gets that window's theme and sends typed input back to its shell.
+// page gets that window's theme and its own settings, and sends typed input
+// and changed settings back.
 export class HilalNewTabChild extends JSWindowActorChild {
+  // The background image as a blob: URL for this page, by file name.
+  #image = { name: "", url: null };
+
   #onSharedDataChange = event => {
     if (event.changedKeys.includes("hilal:activeTheme")) {
       this.#sendTheme().catch(reportError);
     }
   };
+
+  // Settings changed here, in another tab or in Settings.
+  #onPrefChange = () => {
+    if (!this.#settingsQueued) {
+      this.#settingsQueued = true;
+      Promise.resolve().then(() => {
+        this.#settingsQueued = false;
+        this.#sendSettings().catch(reportError);
+      });
+    }
+  };
+  #settingsQueued = false;
+  #watchingPrefs = false;
 
   actorCreated() {
     Services.cpmm.sharedData.addEventListener("change", this.#onSharedDataChange);
@@ -27,12 +46,41 @@ export class HilalNewTabChild extends JSWindowActorChild {
       "change",
       this.#onSharedDataChange
     );
+    if (this.#watchingPrefs) {
+      Services.prefs.removeObserver(SETTINGS_BRANCH, this.#onPrefChange);
+    }
   }
 
   handleEvent(event) {
     switch (event.type) {
       case "HilalNewTab:GetTheme":
         this.#sendTheme().catch(reportError);
+        break;
+      case "HilalNewTab:GetSettings":
+        if (!this.#watchingPrefs) {
+          this.#watchingPrefs = true;
+          Services.prefs.addObserver(SETTINGS_BRANCH, this.#onPrefChange);
+        }
+        this.#sendSettings().catch(reportError);
+        break;
+      case "HilalNewTab:SetSetting":
+        if (typeof event.detail?.name == "string") {
+          this.sendAsyncMessage("SetSetting", {
+            name: event.detail.name,
+            value: event.detail.value,
+          });
+        }
+        break;
+      case "HilalNewTab:ResetSettings":
+        this.sendAsyncMessage("ResetSettings");
+        break;
+      case "HilalNewTab:PickImage":
+        this.sendQuery("PickImage").catch(reportError);
+        break;
+      case "HilalNewTab:UseSeedColor":
+        if (typeof event.detail == "string") {
+          this.sendAsyncMessage("UseSeedColor", { color: event.detail });
+        }
         break;
       case "HilalNewTab:GetSiteIcons":
         this.#sendSiteIcons(event.detail).catch(reportError);
@@ -43,6 +91,43 @@ export class HilalNewTabChild extends JSWindowActorChild {
         }
         break;
     }
+  }
+
+  async #sendSettings() {
+    const settings = await this.sendQuery("GetSettings");
+    const win = this.contentWindow;
+    if (!settings || !win) {
+      return;
+    }
+    settings.imageURL = await this.#imageURL(settings.image);
+    win.dispatchEvent(
+      new win.CustomEvent("HilalNewTab:Settings", {
+        detail: Cu.cloneInto(settings, win),
+      })
+    );
+  }
+
+  // The page may only load chrome: images, so the picked image, a file in
+  // the profile, reaches it as a blob made in the page.
+  async #imageURL(name) {
+    if (name == this.#image.name) {
+      return this.#image.url;
+    }
+    const win = this.contentWindow;
+    const bytes = name
+      ? await this.sendQuery("GetBackgroundImage", { name })
+      : null;
+    if (this.#image.url) {
+      win?.URL.revokeObjectURL(this.#image.url);
+    }
+    const url =
+      bytes && win
+        ? win.URL.createObjectURL(
+            new win.Blob([Cu.cloneInto(bytes, win)], { type: "image/jpeg" })
+          )
+        : null;
+    this.#image = { name, url };
+    return url;
   }
 
   async #sendSiteIcons(urls) {
