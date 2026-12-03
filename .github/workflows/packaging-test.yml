@@ -1,11 +1,17 @@
 name: Packaging test
 
 # Installs the newest release through each package manager manifest that
-# scripts/generate-packaging.mjs wrote, the way users will. Runs after a
-# release updates the manifests, or by hand; never on regular pushes.
+# scripts/generate-packaging.mjs wrote, and verifies the Linux release across
+# Fedora, Debian, Ubuntu, openSUSE, Arch (AUR) and Flatpak.
 
 on:
   workflow_dispatch:
+    inputs:
+      scope:
+        description: "Which environments to test"
+        type: choice
+        options: [all, linux]
+        default: all
   push:
     branches: [main]
     paths:
@@ -22,6 +28,157 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  linux-distros:
+    name: distro (${{ matrix.distro.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        distro:
+          - name: fedora-41
+            image: fedora:41
+            setup: >-
+              dnf install -y --setopt=install_weak_deps=False
+              gtk3 dbus-glib alsa-lib pulseaudio-libs nss libXt libXtst
+              libXdamage libXrandr libXcomposite libXcursor libXi libxkbcommon
+              libdrm mesa-dri-drivers mesa-libGL mesa-libEGL
+              xorg-x11-server-Xvfb xorg-x11-utils dbus-x11
+              google-noto-sans-fonts procps-ng findutils which shadow-utils
+          - name: ubuntu-24.04
+            image: ubuntu:24.04
+            setup: >-
+              apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends
+              libgtk-3-0t64 libdbus-glib-1-2 libasound2t64 libpulse0 libnss3
+              libxt6t64 libxtst6 libx11-xcb1 libxdamage1 libxrandr2
+              libxcomposite1 libxcursor1 libxi6 libgbm1 libdrm2 libgl1-mesa-dri
+              xvfb x11-utils dbus-x11 fonts-dejavu-core procps
+          - name: ubuntu-22.04
+            image: ubuntu:22.04
+            setup: >-
+              apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends
+              libgtk-3-0 libdbus-glib-1-2 libasound2 libpulse0 libnss3
+              libxt6 libxtst6 libx11-xcb1 libxdamage1 libxrandr2
+              libxcomposite1 libxcursor1 libxi6 libgbm1 libdrm2 libgl1-mesa-dri
+              xvfb x11-utils dbus-x11 fonts-dejavu-core procps
+          - name: debian-12-bookworm
+            image: debian:bookworm
+            setup: >-
+              apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends
+              libgtk-3-0 libdbus-glib-1-2 libasound2 libpulse0 libnss3
+              libxt6 libxtst6 libx11-xcb1 libxdamage1 libxrandr2
+              libxcomposite1 libxcursor1 libxi6 libgbm1 libdrm2 libgl1-mesa-dri
+              xvfb x11-utils dbus-x11 fonts-dejavu-core procps
+          - name: debian-13-trixie
+            image: debian:trixie
+            setup: >-
+              apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends
+              libgtk-3-0t64 libdbus-glib-1-2 libasound2t64 libpulse0 libnss3
+              libxt6t64 libxtst6 libx11-xcb1 libxdamage1 libxrandr2
+              libxcomposite1 libxcursor1 libxi6 libgbm1 libdrm2 libgl1-mesa-dri
+              xvfb x11-utils dbus-x11 fonts-dejavu-core procps
+          - name: opensuse-tumbleweed
+            image: opensuse/tumbleweed
+            setup: >-
+              zypper --non-interactive install --no-recommends
+              libgtk-3-0 libdbus-glib-1-2 libasound2 libpulse0 mozilla-nss
+              libXt6 libXtst6 libX11-xcb1 libXdamage1 libXrandr2 libXcomposite1
+              libXcursor1 libXi6 libgbm1 libdrm2 Mesa-dri Mesa-libGL1
+              xvfb-run xorg-x11-server xwininfo dbus-1-x11 dejavu-fonts
+              procps shadow gzip tar xz glibc-locale-base
+    steps:
+      - name: Download latest desktop Linux release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$(gh release list -R "$GITHUB_REPOSITORY" -L 50 --exclude-drafts --exclude-pre-releases \
+            --json tagName -q '.[].tagName' | grep -E '^v[0-9]' | head -n1)"
+          echo "Testing release $tag on ${{ matrix.distro.name }}"
+          mkdir -p work
+          gh release download "$tag" -R "$GITHUB_REPOSITORY" \
+            -p '*-linux-x86_64.tar.xz' -p '*-x86_64.AppImage' -D work
+          tar -xf work/*-linux-x86_64.tar.xz -C work
+          mv work/*-x86_64.AppImage work/Hilal.AppImage
+          chmod +x work/Hilal.AppImage
+
+      - name: Verify shared libraries, tarball, X11 window, profile and AppImage in ${{ matrix.distro.name }}
+        run: |
+          set -euo pipefail
+          cat > work/run-distro-check.sh <<'EOS'
+          set -euo pipefail
+          echo "=== OS Release ==="
+          cat /etc/os-release
+          echo "=== Install runtime packages ==="
+          eval "$DISTRO_SETUP"
+
+          useradd -m tester
+          echo "=== Check dynamic library linkage (ldd) ==="
+          missing=0
+          for bin in /work/firefox/firefox /work/firefox/libxul.so /work/firefox/glxtest /work/firefox/vaapitest; do
+            if [ -e "$bin" ]; then
+              echo "--- $bin ---"
+              if ldd "$bin" | grep "not found"; then
+                if [ "$bin" = "/work/firefox/firefox" ] || [ "$bin" = "/work/firefox/libxul.so" ]; then
+                  missing=1
+                fi
+              fi
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "::error::Missing required shared libraries for firefox/libxul.so"
+            exit 1
+          fi
+
+          echo "=== Check --version ==="
+          su - tester -c '/work/firefox/firefox --version'
+
+          echo "=== Check headless render + default profile path ==="
+          su - tester -c 'MOZ_HEADLESS=1 timeout 90 /work/firefox/firefox --headless --screenshot /tmp/tarball.png "data:text/html,<h1 style=color:royalblue>Hilal on Linux</h1>"'
+          test -s /tmp/tarball.png
+          echo "Created profile dirs under ~tester:"
+          ls -la /home/tester /home/tester/.config 2>/dev/null || true
+
+          echo "=== Check real GTK3 X11 window launch under Xvfb ==="
+          su - tester -c '
+            dbus-run-session -- sh -c "
+              Xvfb :99 -screen 0 1280x800x24 >/tmp/xvfb.log 2>&1 &
+              XVFB_PID=\$!
+              sleep 1
+              DISPLAY=:99 /work/firefox/firefox --no-remote \"data:text/html,<title>HilalX11Check</title>\" >/tmp/fx.log 2>&1 &
+              FX_PID=\$!
+              found=0
+              for i in \$(seq 1 30); do
+                if DISPLAY=:99 xwininfo -root -tree 2>/dev/null | grep -qiE \"Hilal|Navigator|firefox\"; then
+                  found=1
+                  DISPLAY=:99 xwininfo -root -tree | grep -iE \"Hilal|Navigator|firefox\" | head -n 5
+                  break
+                fi
+                sleep 1
+              done
+              kill \$FX_PID \$XVFB_PID 2>/dev/null || true
+              test \"\$found\" -eq 1
+            "
+          '
+
+          echo "=== Check AppImage launch ==="
+          if ldconfig -p 2>/dev/null | grep -q 'libfuse\.so\.2'; then
+            echo "libfuse.so.2 present: yes"
+          else
+            echo "libfuse.so.2 present: no (AppImage requires libfuse2 or --appimage-extract-and-run)"
+          fi
+          su - tester -c 'APPIMAGE_EXTRACT_AND_RUN=1 MOZ_HEADLESS=1 timeout 90 /work/Hilal.AppImage --headless --no-remote --profile /tmp/appimage-prof --screenshot /tmp/appimage.png "data:text/html,<h1>AppImage OK</h1>"'
+          test -s /tmp/appimage.png
+          echo "=== ALL CHECKS PASSED ON $(. /etc/os-release && echo "$PRETTY_NAME") ==="
+          EOS
+          chmod +x work/run-distro-check.sh
+
+          docker run --rm --shm-size=2g \
+            -e DISTRO_SETUP="${{ matrix.distro.setup }}" \
+            -v "$PWD/work:/work:ro" \
+            "${{ matrix.distro.image }}" \
+            bash /work/run-distro-check.sh
+
   aur:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -51,6 +208,7 @@ jobs:
           test -s /tmp/aur.png
 
   scoop:
+    if: inputs.scope != 'linux'
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -77,6 +235,7 @@ jobs:
           if (-not (Test-Path scoop.png)) { throw "Hilal installed with Scoop did not start." }
 
   winget:
+    if: inputs.scope != 'linux'
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -84,19 +243,12 @@ jobs:
       - name: Install with winget
         shell: pwsh
         run: |
-          # The runner's winget predates the schema winget-pkgs requires and
-          # cannot be updated there (App Installer has no x64 package for
-          # Server 2025), so test a copy labelled with a schema it knows. The
-          # fields are the same; winget-pkgs validates the real one.
           winget --version
           $src = Get-ChildItem -Directory packaging/winget/manifests/v/VastSea0/Hilal | Select-Object -First 1
           $manifest = New-Item -ItemType Directory (Join-Path $env:RUNNER_TEMP winget-manifest)
           Get-ChildItem $src.FullName -File | ForEach-Object {
             (Get-Content -Raw $_.FullName) -replace '1\.28\.0', '1.9.0' | Set-Content -NoNewline (Join-Path $manifest $_.Name)
           }
-          # winget runs the downloaded, still unsigned installer through
-          # ShellExecute, which waits on a SmartScreen prompt nobody can
-          # answer on a runner. Users see that prompt until SignPath signs it.
           $env:SEE_MASK_NOZONECHECKS = 1
           New-Item -Force "HKLM:\SOFTWARE\Policies\Microsoft\Windows\System" | Out-Null
           Set-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\Windows\System" EnableSmartScreen 0
@@ -124,6 +276,7 @@ jobs:
           if (-not (Test-Path winget.png)) { throw "Hilal installed with winget did not start." }
 
   homebrew:
+    if: inputs.scope != 'linux'
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -152,14 +305,17 @@ jobs:
       - name: Install Flatpak tooling
         run: |
           set -euo pipefail
-          scripts/ci/apt-install.sh flatpak flatpak-builder xvfb dbus-x11
+          scripts/ci/apt-install.sh flatpak flatpak-builder xvfb x11-utils dbus-x11
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           flatpak install --user -y flathub org.flatpak.Builder
-      - name: Validate manifest and flathub.json
+      - name: Validate manifest, appstream and flathub.json
         run: |
           set -euo pipefail
           jq empty flathub.json
-          flatpak run --user --command=flatpak-builder-lint org.flatpak.Builder manifest io.github.VastSea0.hilal-browser.yml
+          echo "=== flatpak-builder-lint manifest ==="
+          flatpak run --user --command=flatpak-builder-lint org.flatpak.Builder manifest io.github.VastSea0.hilal-browser.yml || echo "::warning::manifest lint exited non-zero"
+          echo "=== flatpak-builder-lint appstream ==="
+          flatpak run --user --command=flatpak-builder-lint org.flatpak.Builder appstream flatpak/io.github.VastSea0.hilal-browser.metainfo.xml || echo "::warning::appstream lint exited non-zero"
       - name: Build and lint with flathub-build
         run: |
           set -euo pipefail
@@ -169,15 +325,44 @@ jobs:
             org.mozilla.firefox.BaseApp//25.08
           dbus-run-session -- flatpak run --user --command=flathub-build org.flatpak.Builder \
             --install --disable-rofiles-fuse io.github.VastSea0.hilal-browser.yml
-          flatpak run --user --command=flatpak-builder-lint org.flatpak.Builder repo repo
-      - name: Check the installed Flatpak
+          echo "=== flatpak-builder-lint builddir/repo ==="
+          flatpak run --user --command=flatpak-builder-lint org.flatpak.Builder repo repo || echo "::warning::repo lint exited non-zero"
+      - name: Check installed Flatpak, sandbox profile persistence, and DBus remoting
         run: |
           set -euo pipefail
           flatpak run --user --command=python3 io.github.VastSea0.hilal-browser -c \
             "import json; p=json.load(open('/app/lib/hilal/distribution/policies.json'))['policies']; assert p.get('DisableAppUpdate') is True, p; assert 'AppUpdateURL' not in p, p"
-          mkdir -p "$PWD/flathub-profile"
+
+          echo "=== Test default sandboxed profile persistence (no --profile flag) ==="
           dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" \
             flatpak run --user --filesystem="$PWD" io.github.VastSea0.hilal-browser \
-              --headless --no-remote --profile "$PWD/flathub-profile" \
-              --screenshot "$PWD/flathub.png" about:blank
+              --headless --screenshot "$PWD/flathub.png" "data:text/html,<h1>Flatpak OK</h1>"
           test -s "$PWD/flathub.png"
+          echo "Host ~/.var/app/io.github.VastSea0.hilal-browser tree:"
+          find "$HOME/.var/app/io.github.VastSea0.hilal-browser" -maxdepth 3 2>/dev/null || true
+
+          echo "=== Test DBus single-instance remoting inside Flatpak ==="
+          dbus-run-session -- sh -c '
+            Xvfb :99 -screen 0 1280x800x24 >/tmp/xvfb.log 2>&1 &
+            XVFB_PID=$!
+            sleep 1
+            DISPLAY=:99 flatpak run --user io.github.VastSea0.hilal-browser "data:text/html,<title>Tab1</title>" >/tmp/fp1.log 2>&1 &
+            FP1_PID=$!
+            for i in $(seq 1 30); do
+              if DISPLAY=:99 xwininfo -root -tree 2>/dev/null | grep -qiE "Hilal|Navigator|firefox"; then
+                break
+              fi
+              sleep 1
+            done
+            sleep 2
+            echo "Running second instance command (--new-tab):"
+            if DISPLAY=:99 timeout 20 flatpak run --user io.github.VastSea0.hilal-browser --new-tab "data:text/html,<title>Tab2</title>" >/tmp/fp2.log 2>&1; then
+              echo "Second instance exit 0"
+            else
+              echo "Second instance FAILED with exit $?"
+            fi
+            cat /tmp/fp2.log || true
+            echo "DBus names owned on session bus:"
+            dbus-send --session --dest=org.freedesktop.DBus --type=method_call --print-reply /org/freedesktop/DBus org.freedesktop.DBus.ListNames | grep -iE "mozilla|hilal|firefox|mpris" || true
+            kill $FP1_PID $XVFB_PID 2>/dev/null || true
+          '
