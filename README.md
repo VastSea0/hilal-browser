@@ -58,7 +58,6 @@ The project is in alpha and was previously developed as Huma Browser.
 - Balanced, Strict, and Maximum local privacy profiles
 - uBlock Origin included by default
 - Telemetry disabled by default
-- In-browser language selection and Turkish localization
 
 Privacy profiles are hardening presets, not anonymity modes; they do not hide your public IP address.
 
