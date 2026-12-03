@@ -43,7 +43,7 @@ jobs:
               gtk3 dbus-glib alsa-lib pulseaudio-libs nss libXt libXtst
               libXdamage libXrandr libXcomposite libXcursor libXi libxkbcommon
               libdrm mesa-dri-drivers mesa-libGL mesa-libEGL
-              xorg-x11-server-Xvfb xorg-x11-utils dbus-x11
+              xorg-x11-server-Xvfb xwininfo dbus-x11
               google-noto-sans-fonts procps-ng findutils which shadow-utils
           - name: ubuntu-24.04
             image: ubuntu:24.04
@@ -84,7 +84,7 @@ jobs:
               libgtk-3-0 libdbus-glib-1-2 libasound2 libpulse0 mozilla-nss
               libXt6 libXtst6 libX11-xcb1 libXdamage1 libXrandr2 libXcomposite1
               libXcursor1 libXi6 libgbm1 libdrm2 Mesa-dri Mesa-libGL1
-              xvfb-run xorg-x11-server xwininfo dbus-1-x11 dejavu-fonts
+              xvfb-run xorg-x11-server xwininfo dbus-1 dejavu-fonts
               procps shadow gzip tar xz glibc-locale-base
     steps:
       - name: Download latest desktop Linux release assets
@@ -114,11 +114,14 @@ jobs:
 
           useradd -m tester
           echo "=== Check dynamic library linkage (ldd) ==="
+          # Firefox loads its bundled NSS and moz* libraries from its own
+          # directory, so resolve them there as the launcher does.
+          export LD_LIBRARY_PATH=/work/firefox
           missing=0
           for bin in /work/firefox/firefox /work/firefox/libxul.so /work/firefox/glxtest /work/firefox/vaapitest; do
             if [ -e "$bin" ]; then
               echo "--- $bin ---"
-              if ldd "$bin" | grep "not found"; then
+              if ldd "$bin" 2>&1 | grep -E "not found"; then
                 if [ "$bin" = "/work/firefox/firefox" ] || [ "$bin" = "/work/firefox/libxul.so" ]; then
                   missing=1
                 fi
@@ -129,6 +132,7 @@ jobs:
             echo "::error::Missing required shared libraries for firefox/libxul.so"
             exit 1
           fi
+          unset LD_LIBRARY_PATH
 
           echo "=== Check --version ==="
           su - tester -c '/work/firefox/firefox --version'
