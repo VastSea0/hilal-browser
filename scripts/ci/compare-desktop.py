@@ -57,6 +57,27 @@ const done = arguments[arguments.length - 1];
 """
 
 
+def time_sidebar_membership(m):
+    # Keep element creation outside the measured section. Both packages run
+    # their shipped reconciliation method on the same unchanged row lists.
+    return m.script("""
+      const samples = {};
+      for (const size of [50, 200, 500]) {
+        const rows = Array.from({length: size}, () => document.createElement("button"));
+        const existing = new Map(rows.map(row => [row, row]));
+        const calls = 250;
+        samples[size] = [];
+        for (let batch = 0; batch < 8; batch++) {
+          const start = performance.now();
+          for (let i = 0; i < calls; i++) gHilalShell.retireTabElements(null, existing, rows);
+          if (batch) samples[size].push((performance.now() - start) * 1000 / calls);
+        }
+        if (existing.size !== size) throw new Error("Unchanged sidebar rows were removed");
+      }
+      return samples;
+    """)
+
+
 def percentile(samples, p):
     return sorted(samples)[math.ceil(len(samples) * p) - 1]
 
@@ -93,6 +114,9 @@ def session(binary, profile, condition, site, log, filter_install=None):
           return Object.fromEntries(["firstPaint", "firstPaint2", "sessionRestored"]
             .filter(key => t[key] && t.process).map(key => [key, t[key] - t.process]));
         """)
+        if condition == "restore":
+            record["sidebar_us"] = {key: statistics.median(times)
+                                    for key, times in time_sidebar_membership(m).items()}
         if filter_install is not None:
             record["filter"] = smoke.check_extension_filter(m, site, install=filter_install)
         if condition == "fresh":
@@ -200,6 +224,13 @@ def main():
         a, b = medians
         delta = f"{100 * (b / a - 1):+.1f}%" if a else "n/a"
         summary.append(f"| {condition} {field} | {a:.2f} | {b:.2f} | {delta} |")
+    for size in ("50", "200", "500"):
+        medians = [statistics.median(r["sidebar_us"][size] for r in records
+                                     if r["version"] == version and "sidebar_us" in r)
+                   for version in ("alpha4", "candidate")]
+        a, b = medians
+        delta = f"{100 * (b / a - 1):+.1f}%" if a else "n/a"
+        summary.append(f"| {size} unchanged rows (microseconds) | {a:.2f} | {b:.2f} | {delta} |")
     filters = [r for r in records if "filter" in r]
     for r in filters:
         summary.append(f"\n{r['version']} {r['condition']} filtering: {r['filter']}")
