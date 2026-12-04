@@ -1810,6 +1810,7 @@ def main():
                       background: root.dataset.background,
                       color: root.dataset.color,
                       dateHidden: document.querySelector('.clock-date').getBoundingClientRect().height == 0,
+                      controlsDeferred: document.getElementById('sheet-title') === null,
                     };
                     document.getElementById('customize-button').click();
                     await new Promise(r => setTimeout(r, 800));
@@ -1838,7 +1839,8 @@ def main():
         title = {"tr": "Özelleştir"}.get(args.locale, "Customize")
         check("a new tab customization pref changes the open page, and the Customize sheet opens",
               bool(custom) and custom.get("background") == "color" and custom.get("color") == "rose"
-              and custom.get("dateHidden") and custom.get("open") and custom.get("title") == title
+              and custom.get("dateHidden") and custom.get("controlsDeferred")
+              and custom.get("open") and custom.get("title") == title
               and custom.get("swatches") == 9 and custom.get("checked") == "rose"
               and custom.get("dateSwitch") is False and custom.get("labels") == 0, custom)
 

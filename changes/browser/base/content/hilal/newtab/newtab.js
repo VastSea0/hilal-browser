@@ -113,7 +113,9 @@
     if (previous.rows != settings.rows) {
       renderShortcuts();
     }
-    syncSheet();
+    if (sheet.open) {
+      syncSheet();
+    }
     try {
       // Without the page's own blob: URL, which only lives as long as it.
       const { imageURL, ...cached } = settings;
@@ -144,12 +146,7 @@
   }
 
   function uses24Hour() {
-    if (settings.clockFormat != "auto") {
-      return settings.clockFormat == "24";
-    }
-    const { hourCycle } = new Intl.DateTimeFormat(undefined, {
-      hour: "numeric",
-    }).resolvedOptions();
+    const { hourCycle } = timeFormat.resolvedOptions();
     return hourCycle == "h23" || hourCycle == "h24";
   }
 
@@ -404,8 +401,10 @@
   // Customize sheet
 
   const sheet = document.getElementById("customize-sheet");
+  const sheetTemplate = document.getElementById("customize-sheet-template");
+  const sheetContent = sheetTemplate.content;
   const customizeButton = document.getElementById("customize-button");
-  const pickImageLabel = document.getElementById("pick-image-label");
+  const pickImageLabel = sheetContent.getElementById("pick-image-label");
 
   function setSetting(name, value) {
     window.dispatchEvent(
@@ -441,13 +440,14 @@
 
   function syncSheet() {
     const choice = backgroundChoice();
+    const hourCycle = uses24Hour() ? "24" : "12";
     for (const input of sheet.querySelectorAll("input")) {
       switch (input.name) {
         case "background":
           input.checked = input.value == choice;
           break;
         case "clockFormat":
-          input.checked = input.value == (uses24Hour() ? "24" : "12");
+          input.checked = input.value == hourCycle;
           break;
         case "rows":
           input.checked = Number(input.value) == settings.rows;
@@ -469,10 +469,10 @@
 
   // Material You from the picked image: HilalNewTabParent takes up to four
   // seed colors from it, and the chosen one becomes the workspace's color.
-  const seedsBox = document.getElementById("seeds");
-  const seedSwatches = document.getElementById("seed-swatches");
-  const useSeedButton = document.getElementById("use-seed");
-  const useSeedLabel = document.getElementById("use-seed-label");
+  const seedsBox = sheetContent.getElementById("seeds");
+  const seedSwatches = sheetContent.getElementById("seed-swatches");
+  const useSeedButton = sheetContent.getElementById("use-seed");
+  const useSeedLabel = sheetContent.getElementById("use-seed-label");
   let chosenSeed = null;
 
   function renderSeeds() {
@@ -516,7 +516,11 @@
       inUse ? "hilal-newtab-seeds-in-use" : "hilal-newtab-seeds-apply"
     );
   }
-  onThemeColor = renderSeeds;
+  onThemeColor = () => {
+    if (sheet.open) {
+      renderSeeds();
+    }
+  };
 
   useSeedButton.addEventListener("click", () => {
     if (chosenSeed) {
@@ -559,28 +563,32 @@
 
   // Without an image yet, its swatch picks one, also when clicked while
   // its radio is already selected by the keyboard.
-  document.getElementById("swatch-image").addEventListener("click", event => {
+  sheetContent.getElementById("swatch-image").addEventListener("click", event => {
     if (!settings.imageURL) {
       event.preventDefault();
       pickImage();
     }
   });
-  document.getElementById("pick-image").addEventListener("click", pickImage);
-  document.getElementById("sheet-reset").addEventListener("click", () => {
+  sheetContent.getElementById("pick-image").addEventListener("click", pickImage);
+  sheetContent.getElementById("sheet-reset").addEventListener("click", () => {
     applySettings({ ...DEFAULT_SETTINGS });
     window.dispatchEvent(
       new CustomEvent("HilalNewTab:ResetSettings", { bubbles: true })
     );
   });
 
+  sheetContent
+    .getElementById("sheet-close")
+    .addEventListener("click", () => sheet.close());
   customizeButton.addEventListener("click", () => {
+    // Keep the closed sheet out of the page's initial localization pass.
+    if (sheetTemplate.isConnected) {
+      sheetTemplate.replaceWith(sheetContent);
+    }
     syncSheet();
     sheet.showModal();
     root.classList.add("sheet-open");
   });
-  document
-    .getElementById("sheet-close")
-    .addEventListener("click", () => sheet.close());
   sheet.addEventListener("close", () => root.classList.remove("sheet-open"));
   // The backdrop is clear so the page shows what changes; a click on it
   // closes the sheet.

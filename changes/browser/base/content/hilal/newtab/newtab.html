@@ -127,141 +127,143 @@
          is kept in the hilal.newtab.* prefs, which Settings > Home and
          startup shows too. -->
     <dialog class="sheet" id="customize-sheet" aria-labelledby="sheet-title">
-      <header class="sheet-header">
-        <h2 id="sheet-title" data-l10n-id="hilal-newtab-sheet-title"></h2>
-        <button
-          type="button"
-          class="icon-button"
-          id="sheet-close"
-          data-l10n-id="hilal-newtab-sheet-close"
-        >
-          <i aria-hidden="true">close</i>
-        </button>
-      </header>
-      <div class="sheet-body">
-        <section class="sheet-section" aria-labelledby="sheet-background">
-          <h3 id="sheet-background" data-l10n-id="hilal-newtab-sheet-background"></h3>
-          <div class="swatches" role="radiogroup" aria-labelledby="sheet-background">
-            <label class="swatch" data-background="none">
-              <input type="radio" name="background" value="none" />
-              <span class="swatch-fill" aria-hidden="true"><i>check</i></span>
-              <span class="swatch-label" data-l10n-id="hilal-newtab-bg-none"></span>
-            </label>
-            <label class="swatch" data-background="tint">
-              <input type="radio" name="background" value="tint" />
-              <span class="swatch-fill" aria-hidden="true"><i>check</i></span>
-              <span class="swatch-label" data-l10n-id="hilal-newtab-bg-tint"></span>
-            </label>
-            <label class="swatch" data-background="color" data-color="sage">
-              <input type="radio" name="background" value="sage" />
-              <span class="swatch-fill" aria-hidden="true"><i>check</i></span>
-              <span class="swatch-label" data-l10n-id="hilal-newtab-bg-sage"></span>
-            </label>
-            <label class="swatch" data-background="color" data-color="sky">
-              <input type="radio" name="background" value="sky" />
-              <span class="swatch-fill" aria-hidden="true"><i>check</i></span>
-              <span class="swatch-label" data-l10n-id="hilal-newtab-bg-sky"></span>
-            </label>
-            <label class="swatch" data-background="color" data-color="lavender">
-              <input type="radio" name="background" value="lavender" />
-              <span class="swatch-fill" aria-hidden="true"><i>check</i></span>
-              <span class="swatch-label" data-l10n-id="hilal-newtab-bg-lavender"></span>
-            </label>
-            <label class="swatch" data-background="color" data-color="rose">
-              <input type="radio" name="background" value="rose" />
-              <span class="swatch-fill" aria-hidden="true"><i>check</i></span>
-              <span class="swatch-label" data-l10n-id="hilal-newtab-bg-rose"></span>
-            </label>
-            <label class="swatch" data-background="color" data-color="sand">
-              <input type="radio" name="background" value="sand" />
-              <span class="swatch-fill" aria-hidden="true"><i>check</i></span>
-              <span class="swatch-label" data-l10n-id="hilal-newtab-bg-sand"></span>
-            </label>
-            <label class="swatch" data-background="color" data-color="slate">
-              <input type="radio" name="background" value="slate" />
-              <span class="swatch-fill" aria-hidden="true"><i>check</i></span>
-              <span class="swatch-label" data-l10n-id="hilal-newtab-bg-slate"></span>
-            </label>
-            <label class="swatch" data-background="image" id="swatch-image">
-              <input type="radio" name="background" value="image" />
-              <span class="swatch-fill" aria-hidden="true"><i>check</i><i class="swatch-add">add_photo_alternate</i></span>
-              <span class="swatch-label" data-l10n-id="hilal-newtab-bg-image"></span>
-            </label>
-          </div>
-          <button type="button" class="tonal-button" id="pick-image">
-            <i aria-hidden="true">add_photo_alternate</i>
-            <span id="pick-image-label" data-l10n-id="hilal-newtab-bg-choose-image"></span>
+      <template id="customize-sheet-template">
+        <header class="sheet-header">
+          <h2 id="sheet-title" data-l10n-id="hilal-newtab-sheet-title"></h2>
+          <button
+            type="button"
+            class="icon-button"
+            id="sheet-close"
+            data-l10n-id="hilal-newtab-sheet-close"
+          >
+            <i aria-hidden="true">close</i>
           </button>
-          <!-- Material You from the picked image: its colors, offered as the
-               workspace's color. -->
-          <div class="seeds" id="seeds" hidden>
-            <h4 id="seeds-title" data-l10n-id="hilal-newtab-seeds-title"></h4>
-            <div class="seed-swatches" id="seed-swatches" role="radiogroup" aria-labelledby="seeds-title"></div>
-            <button type="button" class="filled-button" id="use-seed">
-              <i aria-hidden="true">format_paint</i>
-              <span id="use-seed-label" data-l10n-id="hilal-newtab-seeds-apply"></span>
+        </header>
+        <div class="sheet-body">
+          <section class="sheet-section" aria-labelledby="sheet-background">
+            <h3 id="sheet-background" data-l10n-id="hilal-newtab-sheet-background"></h3>
+            <div class="swatches" role="radiogroup" aria-labelledby="sheet-background">
+              <label class="swatch" data-background="none">
+                <input type="radio" name="background" value="none" />
+                <span class="swatch-fill" aria-hidden="true"><i>check</i></span>
+                <span class="swatch-label" data-l10n-id="hilal-newtab-bg-none"></span>
+              </label>
+              <label class="swatch" data-background="tint">
+                <input type="radio" name="background" value="tint" />
+                <span class="swatch-fill" aria-hidden="true"><i>check</i></span>
+                <span class="swatch-label" data-l10n-id="hilal-newtab-bg-tint"></span>
+              </label>
+              <label class="swatch" data-background="color" data-color="sage">
+                <input type="radio" name="background" value="sage" />
+                <span class="swatch-fill" aria-hidden="true"><i>check</i></span>
+                <span class="swatch-label" data-l10n-id="hilal-newtab-bg-sage"></span>
+              </label>
+              <label class="swatch" data-background="color" data-color="sky">
+                <input type="radio" name="background" value="sky" />
+                <span class="swatch-fill" aria-hidden="true"><i>check</i></span>
+                <span class="swatch-label" data-l10n-id="hilal-newtab-bg-sky"></span>
+              </label>
+              <label class="swatch" data-background="color" data-color="lavender">
+                <input type="radio" name="background" value="lavender" />
+                <span class="swatch-fill" aria-hidden="true"><i>check</i></span>
+                <span class="swatch-label" data-l10n-id="hilal-newtab-bg-lavender"></span>
+              </label>
+              <label class="swatch" data-background="color" data-color="rose">
+                <input type="radio" name="background" value="rose" />
+                <span class="swatch-fill" aria-hidden="true"><i>check</i></span>
+                <span class="swatch-label" data-l10n-id="hilal-newtab-bg-rose"></span>
+              </label>
+              <label class="swatch" data-background="color" data-color="sand">
+                <input type="radio" name="background" value="sand" />
+                <span class="swatch-fill" aria-hidden="true"><i>check</i></span>
+                <span class="swatch-label" data-l10n-id="hilal-newtab-bg-sand"></span>
+              </label>
+              <label class="swatch" data-background="color" data-color="slate">
+                <input type="radio" name="background" value="slate" />
+                <span class="swatch-fill" aria-hidden="true"><i>check</i></span>
+                <span class="swatch-label" data-l10n-id="hilal-newtab-bg-slate"></span>
+              </label>
+              <label class="swatch" data-background="image" id="swatch-image">
+                <input type="radio" name="background" value="image" />
+                <span class="swatch-fill" aria-hidden="true"><i>check</i><i class="swatch-add">add_photo_alternate</i></span>
+                <span class="swatch-label" data-l10n-id="hilal-newtab-bg-image"></span>
+              </label>
+            </div>
+            <button type="button" class="tonal-button" id="pick-image">
+              <i aria-hidden="true">add_photo_alternate</i>
+              <span id="pick-image-label" data-l10n-id="hilal-newtab-bg-choose-image"></span>
             </button>
-          </div>
-        </section>
-
-        <section class="sheet-section" aria-labelledby="sheet-clock">
-          <h3 id="sheet-clock" data-l10n-id="hilal-newtab-sheet-clock"></h3>
-          <div class="segments">
-            <label class="segment-row">
-              <span data-l10n-id="hilal-newtab-clock-shapes"></span>
-              <input type="checkbox" class="switch" role="switch" name="clockShapes" />
-            </label>
-            <div class="segment-row" role="radiogroup" aria-labelledby="sheet-clock">
-              <div class="segmented">
-                <label>
-                  <input type="radio" name="clockFormat" value="12" />
-                  <span data-l10n-id="hilal-newtab-clock-12"></span>
-                </label>
-                <label>
-                  <input type="radio" name="clockFormat" value="24" />
-                  <span data-l10n-id="hilal-newtab-clock-24"></span>
-                </label>
-              </div>
+            <!-- Material You from the picked image: its colors, offered as the
+                 workspace's color. -->
+            <div class="seeds" id="seeds" hidden>
+              <h4 id="seeds-title" data-l10n-id="hilal-newtab-seeds-title"></h4>
+              <div class="seed-swatches" id="seed-swatches" role="radiogroup" aria-labelledby="seeds-title"></div>
+              <button type="button" class="filled-button" id="use-seed">
+                <i aria-hidden="true">format_paint</i>
+                <span id="use-seed-label" data-l10n-id="hilal-newtab-seeds-apply"></span>
+              </button>
             </div>
-            <label class="segment-row">
-              <span data-l10n-id="hilal-newtab-date"></span>
-              <input type="checkbox" class="switch" role="switch" name="date" />
-            </label>
-          </div>
-        </section>
+          </section>
 
-        <section class="sheet-section" aria-labelledby="sheet-shortcuts">
-          <h3 id="sheet-shortcuts" data-l10n-id="hilal-newtab-sheet-shortcuts"></h3>
-          <div class="segments">
-            <label class="segment-row">
-              <span data-l10n-id="hilal-newtab-shortcuts"></span>
-              <input type="checkbox" class="switch" role="switch" name="shortcuts" />
-            </label>
-            <div class="segment-row" role="radiogroup" aria-labelledby="sheet-shortcuts">
-              <div class="segmented">
-                <label>
-                  <input type="radio" name="rows" value="1" />
-                  <span data-l10n-id="hilal-newtab-rows-one"></span>
-                </label>
-                <label>
-                  <input type="radio" name="rows" value="2" />
-                  <span data-l10n-id="hilal-newtab-rows-two"></span>
-                </label>
+          <section class="sheet-section" aria-labelledby="sheet-clock">
+            <h3 id="sheet-clock" data-l10n-id="hilal-newtab-sheet-clock"></h3>
+            <div class="segments">
+              <label class="segment-row">
+                <span data-l10n-id="hilal-newtab-clock-shapes"></span>
+                <input type="checkbox" class="switch" role="switch" name="clockShapes" />
+              </label>
+              <div class="segment-row" role="radiogroup" aria-labelledby="sheet-clock">
+                <div class="segmented">
+                  <label>
+                    <input type="radio" name="clockFormat" value="12" />
+                    <span data-l10n-id="hilal-newtab-clock-12"></span>
+                  </label>
+                  <label>
+                    <input type="radio" name="clockFormat" value="24" />
+                    <span data-l10n-id="hilal-newtab-clock-24"></span>
+                  </label>
+                </div>
               </div>
+              <label class="segment-row">
+                <span data-l10n-id="hilal-newtab-date"></span>
+                <input type="checkbox" class="switch" role="switch" name="date" />
+              </label>
             </div>
-            <label class="segment-row">
-              <span data-l10n-id="hilal-newtab-chips"></span>
-              <input type="checkbox" class="switch" role="switch" name="chips" />
-            </label>
-          </div>
-        </section>
-      </div>
-      <footer class="sheet-footer">
-        <button type="button" class="text-button" id="sheet-reset">
-          <i aria-hidden="true">restart_alt</i>
-          <span data-l10n-id="hilal-newtab-sheet-reset"></span>
-        </button>
-      </footer>
+          </section>
+
+          <section class="sheet-section" aria-labelledby="sheet-shortcuts">
+            <h3 id="sheet-shortcuts" data-l10n-id="hilal-newtab-sheet-shortcuts"></h3>
+            <div class="segments">
+              <label class="segment-row">
+                <span data-l10n-id="hilal-newtab-shortcuts"></span>
+                <input type="checkbox" class="switch" role="switch" name="shortcuts" />
+              </label>
+              <div class="segment-row" role="radiogroup" aria-labelledby="sheet-shortcuts">
+                <div class="segmented">
+                  <label>
+                    <input type="radio" name="rows" value="1" />
+                    <span data-l10n-id="hilal-newtab-rows-one"></span>
+                  </label>
+                  <label>
+                    <input type="radio" name="rows" value="2" />
+                    <span data-l10n-id="hilal-newtab-rows-two"></span>
+                  </label>
+                </div>
+              </div>
+              <label class="segment-row">
+                <span data-l10n-id="hilal-newtab-chips"></span>
+                <input type="checkbox" class="switch" role="switch" name="chips" />
+              </label>
+            </div>
+          </section>
+        </div>
+        <footer class="sheet-footer">
+          <button type="button" class="text-button" id="sheet-reset">
+            <i aria-hidden="true">restart_alt</i>
+            <span data-l10n-id="hilal-newtab-sheet-reset"></span>
+          </button>
+        </footer>
+      </template>
     </dialog>
 
     <dialog class="dialog" id="shortcut-dialog">
