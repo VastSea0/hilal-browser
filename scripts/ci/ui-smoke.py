@@ -15,6 +15,7 @@ import base64
 import json
 import os
 import platform
+import re
 import shutil
 import socket
 import subprocess
@@ -897,12 +898,67 @@ def extension_snapshot(m):
             const extension = uri.scheme == "moz-extension" ? WebExtensionPolicy.getByURI(uri)?.id : null;
             const global = e.innerWindowID && WindowGlobalParent.getByInnerWindowId(e.innerWindowID);
             errors.push({file: uri.filePath, extension, inner: e.innerWindowID,
-              current: !!global?.isCurrentGlobal, message: e.errorMessage});
+              current: e.innerWindowID ? !!global?.isCurrentGlobal : null, message: e.errorMessage});
           } catch (_) {}
         }
         done({processes, errors});
       }, error => done({error: String(error)}));
     """, asynchronous=True)
+
+
+def classify_extension_errors(lines, report):
+    """Keep unexplained errors fatal, including ones without native process logs."""
+    module = "resource://gre/modules/ExtensionContent.sys.mjs"
+    closed = {tab["childID"]: tab["pid"] for tab in report.get("closing_tabs", [])
+              if tab.get("childID")}
+    normal_exit = set(report.get("normal_child_exits", []))
+    filters_healthy = any(c["name"] == "uBlock Origin filters after closing tabs" and c["ok"]
+                          for c in report["checks"])
+    shutting_down = set()
+    interrupted = set()
+    plain = []
+    native = {}
+    phase = "startup"
+    for index, line in enumerate(lines):
+        if line.startswith("Hilal smoke "):
+            phase = line.removeprefix("Hilal smoke ")
+        if phase == "starting short-lived tabs":
+            shutdown = re.search(r"D/Process MaybeBeginShutDown\((\d+)\) shutdown starting", line)
+            if shutdown:
+                child = int(shutdown[1])
+                if child in closed and child in normal_exit:
+                    shutting_down.add(closed[child])
+        process = re.search(r"\[Child (\d+): Main Thread\]: ([WE])/PageMessages ", line)
+        pid = int(process[1]) if process else None
+        if process and process[2] == "W" and pid in shutting_down and "Script terminated by timeout" in line:
+            # Gecko prints the source of a multiline script warning after its stack.
+            stack = lines[index + 1] if index + 1 < len(lines) else ""
+            if module in line or stack.startswith("@" + module + ":"):
+                interrupted.add(pid)
+        if "NS_ERROR_OUT_OF_MEMORY" not in line or "ExtensionContent.sys.mjs" not in line:
+            continue
+        detail = {"phase": phase, "message": line}
+        if process and process[2] == "E":
+            detail["pid"] = pid
+            cancelled = (filters_healthy and phase == "starting short-lived tabs" and
+                         pid in interrupted and module in line and "nsIXPCComponents_Utils.evalInSandbox" in line)
+            native[index] = (detail, cancelled)
+            interrupted.discard(pid)
+        else:
+            plain.append((index, detail))
+
+    # Gecko writes both an unprefixed console line and its PID-tagged log
+    # entry. A console-only error must still fail the test.
+    matched = set()
+    unexplained = [d for d, cancelled in native.values() if not cancelled]
+    for index, detail in plain:
+        nearby = [i for i in native if i not in matched and abs(i - index) <= 8 and
+                  detail["phase"] == native[i][0]["phase"]]
+        if len(nearby) == 1:
+            matched.add(nearby[0])
+        else:
+            unexplained.append(detail)
+    return unexplained, [d for d, cancelled in native.values() if cancelled]
 
 
 def write_filter_fixture(directory):
@@ -2369,6 +2425,12 @@ def main():
           const resolve = arguments[arguments.length - 1];
           let left = 12;
           const closed = [];
+          window._hilalNormalExits = [];
+          window._hilalExitObserver = (subject, _topic, id) => {
+            const bag = subject.QueryInterface(Ci.nsIPropertyBag2);
+            if (!bag.hasKey("abnormal")) window._hilalNormalExits.push(Number(id));
+          };
+          Services.obs.addObserver(window._hilalExitObserver, "ipc:content-shutdown");
           const next = () => {
             if (!left--) { resolve(closed); return; }
             const tab = gBrowser.addTab(arguments[0] + "?race=" + left,
@@ -2386,6 +2448,13 @@ def main():
         print("Hilal smoke finished short-lived tabs", file=log, flush=True)
         filter_result = check_extension_filter(m, site)
         check("uBlock Origin filters after closing tabs", filter_result["ok"], filter_result)
+        report["normal_child_exits"] = m.script("""
+          Services.obs.removeObserver(window._hilalExitObserver, "ipc:content-shutdown");
+          const exited = window._hilalNormalExits;
+          delete window._hilalNormalExits;
+          delete window._hilalExitObserver;
+          return exited;
+        """)
         m.script("gBrowser.selectedBrowser.loadURI(Services.io.newURI(arguments[0]), {triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal()})", [site])
         check("local page loads", wait_for(m, "return gBrowser.selectedBrowser.contentTitle == 'Hilal colors'", 30))
         check("automatic boost recolors an unboosted site",
@@ -3359,18 +3428,11 @@ def main():
     # Uncaught errors from content processes, such as a query of one of
     # Hilal's actors left unanswered when its page went away, only show up
     # in the log.
-    extension_errors = []
-    phase = "startup"
-    for line in (out / "browser.log").read_text(errors="replace").splitlines():
-        if line.startswith("Hilal smoke completed "):
-            phase = line.removeprefix("Hilal smoke completed ")
-        elif line.startswith("Hilal smoke starting ") or line.startswith("Hilal smoke finished "):
-            phase = line.removeprefix("Hilal smoke ")
-        if "ExtensionContent.sys.mjs" in line and "NS_ERROR_OUT_OF_MEMORY" in line:
-            extension_errors.append({"after": phase, "message": line})
-    check("extension content scripts initialize without out-of-memory errors", not extension_errors, extension_errors)
-    actor_errors = [line.strip() for line in (out / "browser.log").read_text(errors="replace").splitlines()
-                    if "Actor 'Hilal" in line
+    lines = (out / "browser.log").read_text(errors="replace").splitlines()
+    extension_errors, cancellations = classify_extension_errors(lines, report)
+    report["extension_shutdown_interruptions"] = cancellations
+    check("no unexplained extension content out-of-memory errors", not extension_errors, extension_errors)
+    actor_errors = [line.strip() for line in lines if "Actor 'Hilal" in line
                     or ("actors/Hilal" in line and "Error" in line)]
     check("no uncaught errors from Hilal's actors", not actor_errors, actor_errors[:10])
 
