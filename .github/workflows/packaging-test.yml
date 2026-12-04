@@ -20,6 +20,11 @@ on:
         description: "Collect separate Firefox Profiler traces for warm Linux startup"
         type: boolean
         default: false
+      speed_target:
+        description: "Platform to benchmark"
+        type: choice
+        options: [all, linux, macos, windows]
+        default: all
   push:
     branches: [main]
     paths:
@@ -32,22 +37,19 @@ permissions:
   contents: read
 
 concurrency:
-  group: packaging-test-${{ github.ref }}-${{ inputs.suite }}
+  group: packaging-test-${{ github.ref }}-${{ inputs.suite }}-${{ inputs.speed_target }}
   cancel-in-progress: true
 
 jobs:
   compare-speed:
     if: inputs.candidate_run != '' && inputs.suite != 'distributions'
     name: speed (${{ matrix.target }})
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ fromJSON('{"linux":"ubuntu-24.04","macos":"macos-latest","windows":"windows-latest"}')[matrix.target] }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {target: linux, runner: ubuntu-24.04, asset: '*-linux-x86_64.tar.xz'}
-          - {target: macos, runner: macos-latest, asset: '*.dmg'}
-          - {target: windows, runner: windows-latest, asset: '*-win64.zip'}
+        target: ${{ fromJSON(inputs.speed_target && inputs.speed_target != 'all' && format('["{0}"]', inputs.speed_target) || '["linux","macos","windows"]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -60,7 +62,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          ASSET: ${{ matrix.asset }}
+          ASSET: ${{ fromJSON('{"linux":"*-linux-x86_64.tar.xz","macos":"*.dmg","windows":"*-win64.zip"}')[matrix.target] }}
         run: gh release download v0.4.0-alpha.4 -R "$GITHUB_REPOSITORY" -p "$ASSET" -D alpha4-download
       - name: Install Linux runtime and compare
         if: runner.os == 'Linux'

@@ -30,6 +30,7 @@ ChromeUtils.requestProcInfo().then(parent => {
 
 INTERACTIONS = """
 const done = arguments[arguments.length - 1];
+const diagnoseFrames = arguments[0];
 (async () => {
   const frame = () => new Promise(r => window.requestAnimationFrame(r));
   const tabs = [gBrowser.selectedTab];
@@ -49,7 +50,30 @@ const done = arguments[arguments.length - 1];
       await frame(); await frame();
       switched.push(performance.now() - t);
     }
-    return {opened, switched};
+    const frameTimings = {};
+    if (diagnoseFrames) {
+      // Exclude the tab-strip enter animations and the about:blank loads
+      // from the settled control and switch measurements.
+      await new Promise(resolve => window.setTimeout(resolve, 600));
+      for (const mode of ["idle", "switch"]) {
+        const samples = [];
+        for (let i = 0; i < 40; i++) {
+          const start = performance.now();
+          if (mode === "switch") {
+            gBrowser.selectedTab = tabs[(i * 5) % tabs.length];
+          }
+          const selected = performance.now();
+          await frame();
+          const nextFrame = performance.now();
+          await frame();
+          const end = performance.now();
+          samples.push({select_ms: selected - start, next_frame_ms: nextFrame - selected,
+                        frame_interval_ms: end - nextFrame, elapsed_ms: end - start});
+        }
+        frameTimings[mode] = samples;
+      }
+    }
+    return {opened, switched, frameTimings};
   } finally {
     gBrowser.selectedTab = tabs[0];
     for (const tab of tabs.slice(1)) gBrowser.removeTab(tab, {animate: false});
@@ -153,7 +177,7 @@ def session(binary, profile, condition, site, log, filter_install=None, startup_
             record["page_ms"] = timings
             m.context("chrome")
             before = m.script(PROCESS_INFO, asynchronous=True)
-            interactions = m.script(INTERACTIONS, asynchronous=True)
+            interactions = m.script(INTERACTIONS, [platform.system() == "Darwin"], asynchronous=True)
             record.update(open_ms=interactions["opened"], switch_ms=interactions["switched"])
             time.sleep(2)
             after = m.script(PROCESS_INFO, asynchronous=True)
@@ -163,6 +187,8 @@ def session(binary, profile, condition, site, log, filter_install=None, startup_
             cpu_ns = sum(idle["cpu"][pid] - after["cpu"][pid] for pid in common)
             record.update(memory_before_mib=before["memory"] / 2**20, memory_settled_mib=idle["memory"] / 2**20,
                           idle_cpu_ms=cpu_ns / 1e6)
+            if interactions["frameTimings"]:
+                record["frame_timings"] = interactions["frameTimings"]
             count = m.script("""
               while (gBrowser.tabs.length < 100) {
                 gBrowser.addTrustedTab(arguments[0] + "page.html?restore=" + gBrowser.tabs.length,
@@ -240,7 +266,9 @@ def main():
         finally:
             server.shutdown()
             server.server_close()
-    metrics = [("fresh", "startup_ms"), ("warm", "startup_ms"), ("restore", "restore_ready_ms"), ("restore", "restore_page_ms"),
+    metrics = [("fresh", "startup_ms"), ("warm", "startup_ms"),
+               ("warm", "marionette_connect_ms"), ("warm", "marionette_session_ms"),
+               ("restore", "restore_ready_ms"), ("restore", "restore_page_ms"),
                ("warm", "page_ms"), ("warm", "open_ms"), ("warm", "switch_ms"),
                ("warm", "memory_settled_mib"), ("warm", "idle_cpu_ms")]
     summary = ["| Workload | alpha.4 | Candidate | Change |", "|---|---:|---:|---:|"]
@@ -259,6 +287,16 @@ def main():
         a, b = medians
         delta = f"{100 * (b / a - 1):+.1f}%" if a else "n/a"
         summary.append(f"| {size} unchanged rows (microseconds) | {a:.2f} | {b:.2f} | {delta} |")
+    frame_samples = [r for r in records if "frame_timings" in r]
+    if frame_samples:
+        for mode in ("idle", "switch"):
+            for field in ("elapsed_ms", "select_ms", "next_frame_ms", "frame_interval_ms"):
+                medians = [statistics.median(percentile([s[field] for s in r["frame_timings"][mode]], .95)
+                                             for r in frame_samples if r["version"] == label)
+                           for label in ("alpha4", "candidate")]
+                a, b = medians
+                delta = f"{100 * (b / a - 1):+.1f}%" if a else "n/a"
+                summary.append(f"| macOS settled {mode} {field} p95 | {a:.2f} | {b:.2f} | {delta} |")
     filters = [r for r in records if "filter" in r]
     for r in filters:
         summary.append(f"\n{r['version']} {r['condition']} filtering: {r['filter']}")
