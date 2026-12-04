@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 const options = parseArgs(process.argv.slice(2));
@@ -25,6 +26,27 @@ if (!options.releaseJson) {
     errors.push("Desktop release channel packages must be visible to the updater.");
   }
 
+  if (options.checksums) {
+    requireAsset(names, "BUILD_INFO");
+    const sums = readFileSync(options.checksums);
+    const expected = new Map();
+    for (const line of sums.toString("utf8").trimEnd().split("\n")) {
+      const match = /^([0-9a-f]{64}) [ *]([^/]+)$/.exec(line);
+      if (!match || expected.has(match[2])) {
+        errors.push("Invalid or duplicate checksum entry.");
+        continue;
+      }
+      expected.set(match[2], "sha256:" + match[1]);
+    }
+    expected.set("SHA256SUMS", "sha256:" + createHash("sha256").update(sums).digest("hex"));
+    for (const item of release.assets || []) {
+      if (!expected.has(item.name) || expected.get(item.name) !== item.digest || item.state !== "uploaded") {
+        errors.push(`Uploaded asset failed verification: ${item.name}`);
+      }
+      expected.delete(item.name);
+    }
+    for (const name of expected.keys()) requireAsset(names, name);
+  }
   requireAsset(names, "hilal-update-manifest.json");
   requireAsset(names, "SHA256SUMS");
   requireAsset(names, "hilal-browser-sbom.spdx.json");
@@ -61,6 +83,9 @@ function parseArgs(args) {
       usage(0);
     } else if (arg === "--release-json") {
       parsed.releaseJson = requireValue(arg, next);
+      i += 1;
+    } else if (arg === "--checksums") {
+      parsed.checksums = requireValue(arg, next);
       i += 1;
     } else if (arg === "--tag") {
       parsed.tag = requireValue(arg, next);

@@ -159,9 +159,14 @@ jobs:
               --notes-file .github/release-notes-header.md --generate-notes \
               ${prev:+--notes-start-tag "$prev"}
           fi
+          id="$(gh release view "$TAG" --json databaseId --jq .databaseId)"
+          if [ "$(gh api "repos/$GH_REPO/releases/$id" --jq .draft)" != true ]; then
+            echo "::error::This tag already has a public release."
+            exit 1
+          fi
           gh release upload "$TAG" dist/* --clobber
-          gh release view "$TAG" --json tagName,isPrerelease,assets > release.json
-          node scripts/check-release-assets.mjs --release-json release.json --tag "$TAG" \
+          gh api "repos/$GH_REPO/releases/$id" > release.json
+          node scripts/check-release-assets.mjs --release-json release.json --checksums dist/SHA256SUMS --tag "$TAG" \
             --platform linux-x86_64 --platform macos-arm64 --platform windows-x86_64
           gh release edit "$TAG" --draft=false
 
