@@ -881,6 +881,30 @@ def free_port():
         return s.getsockname()[1]
 
 
+def extension_snapshot(m):
+    return m.script(r"""
+      const done = arguments[arguments.length - 1];
+      ChromeUtils.requestProcInfo().then(parent => {
+        const processes = [parent, ...parent.children].map(p => ({
+          pid: p.pid, type: p.type, memoryBytes: p.memory,
+        }));
+        const errors = [];
+        for (const msg of Services.console.getMessageArray() || []) {
+          try {
+            const e = msg.QueryInterface(Ci.nsIScriptError);
+            if (!/NS_ERROR_OUT_OF_MEMORY|terminated by timeout/.test(e.errorMessage)) continue;
+            const uri = Services.io.newURI(e.sourceName);
+            const extension = uri.scheme == "moz-extension" ? WebExtensionPolicy.getByURI(uri)?.id : null;
+            const global = e.innerWindowID && WindowGlobalParent.getByInnerWindowId(e.innerWindowID);
+            errors.push({file: uri.filePath, extension, inner: e.innerWindowID,
+              current: !!global?.isCurrentGlobal, message: e.errorMessage});
+          } catch (_) {}
+        }
+        done({processes, errors});
+      }, error => done({error: String(error)}));
+    """, asynchronous=True)
+
+
 def write_filter_fixture(directory):
     for name in ("hilal-smoke-allowed", "hilal-smoke-blocked"):
         (directory / name).write_text("ok")
@@ -2332,20 +2356,32 @@ def main():
         """)
         filter_result = check_extension_filter(m, site, install=True)
         check("uBlock Origin filters a local request", filter_result["ok"], filter_result)
+        report["extension_before_tab_close"] = extension_snapshot(m)
+        print("Hilal smoke starting short-lived tabs", file=log, flush=True)
         # Tabs that close while their automatic boost is still being looked
         # up must not write to their discarded context (#49); a stray error
         # shows in the actor check at the end.
-        m.script(r"""
+        report["closing_tabs"] = m.script(r"""
           const resolve = arguments[arguments.length - 1];
           let left = 12;
+          const closed = [];
           const next = () => {
-            if (!left--) { resolve(); return; }
+            if (!left--) { resolve(closed); return; }
             const tab = gBrowser.addTab(arguments[0] + "?race=" + left,
               { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
-            setTimeout(() => { gBrowser.removeTab(tab); next(); }, 15 + (left % 4) * 20);
+            setTimeout(() => {
+              const global = tab.linkedBrowser?.browsingContext?.currentWindowGlobal;
+              if (global) closed.push({inner: global.innerWindowId, pid: global.osPid});
+              gBrowser.removeTab(tab);
+              next();
+            }, 15 + (left % 4) * 20);
           };
           next();
         """, [site], asynchronous=True)
+        report["extension_after_tab_close"] = extension_snapshot(m)
+        print("Hilal smoke finished short-lived tabs", file=log, flush=True)
+        filter_result = check_extension_filter(m, site)
+        check("uBlock Origin filters after closing tabs", filter_result["ok"], filter_result)
         m.script("gBrowser.selectedBrowser.loadURI(Services.io.newURI(arguments[0]), {triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal()})", [site])
         check("local page loads", wait_for(m, "return gBrowser.selectedBrowser.contentTitle == 'Hilal colors'", 30))
         check("automatic boost recolors an unboosted site",
@@ -3324,6 +3360,8 @@ def main():
     for line in (out / "browser.log").read_text(errors="replace").splitlines():
         if line.startswith("Hilal smoke completed "):
             phase = line.removeprefix("Hilal smoke completed ")
+        elif line.startswith("Hilal smoke starting ") or line.startswith("Hilal smoke finished "):
+            phase = line.removeprefix("Hilal smoke ")
         if "ExtensionContent.sys.mjs" in line and "NS_ERROR_OUT_OF_MEMORY" in line:
             extension_errors.append({"after": phase, "message": line})
     check("extension content scripts initialize without out-of-memory errors", not extension_errors, extension_errors)
