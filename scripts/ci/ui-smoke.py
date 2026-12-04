@@ -976,6 +976,33 @@ def write_filter_fixture(directory):
       </script>""")
 
 
+def workspace_account(m, workspace_id, site, assign=""):
+    return m.script("""
+      const [workspace, url, assignment, done] = arguments;
+      const manager = gHilalWorkspaces;
+      const initial = manager._activeId;
+      let tab;
+      (async () => {
+        try {
+          manager.switchTo(workspace);
+          tab = manager._createWorkspaceTab(workspace);
+          tab.linkedBrowser.loadURI(Services.io.newURI(url + "account.html#" + assignment),
+            {triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal()});
+          const deadline = Date.now() + 10000;
+          while (!tab.linkedBrowser.contentTitle?.startsWith("account:")) {
+            if (Date.now() > deadline) throw new Error("Workspace account page did not load");
+            await new Promise(resolve => setTimeout(resolve, 50));
+          }
+          return {account: tab.linkedBrowser.contentTitle, container: tab.userContextId,
+                  workspace: manager._getTabWorkspace(tab)};
+        } finally {
+          if (tab?.isConnected) gBrowser.removeTab(tab, {animate: false});
+          manager.switchTo(initial);
+        }
+      })().then(done, error => done({error: String(error)}));
+    """, [workspace_id, site, assign], asynchronous=True)
+
+
 def check_extension_filter(m, site, install=False):
     """Exercise the bundled extension using a rule in the disposable profile."""
     dashboard = m.script('return WebExtensionPolicy.getByID("uBlock0@raymondhill.net")?.getURL("1p-filters.html")')
@@ -2389,6 +2416,15 @@ def main():
             "<title>Hilal colors</title><body style='background:#fff'><h1>Colors</h1>"
         )
         write_filter_fixture(page_dir)
+        (page_dir / "account.html").write_text("""<!doctype html><title>Loading</title><script>
+          const account = () => /(?:^|; )hilal_account=(alice|bob)(?:;|$)/.exec(document.cookie)?.[1] || "empty";
+          const before = account();
+          const user = location.hash.slice(1);
+          if (user === "alice" || user === "bob") {
+            document.cookie = "hilal_account=" + user + "; Path=/; SameSite=Lax; Max-Age=3600";
+          }
+          document.title = "account:" + before + ":" + account();
+        </script>""")
 
         class SiteHandler(http.server.SimpleHTTPRequestHandler):
             def __init__(self, *a, **kw):
@@ -3334,7 +3370,7 @@ def main():
               window._keepTab = tab;
               window._keepFirst = first;
               const stored = SessionStore.getCustomTabValue(tab, "hilalWorkspace");
-              return { keep, stored };
+              return { first, keep, stored };
             """)
             # The session only keeps the page once it has loaded.
             wait_for(m, "return window._keepTab.linkedBrowser.currentURI.spec == 'about:robots'", 15)
@@ -3344,6 +3380,13 @@ def main():
               Services.prefs.setIntPref("browser.startup.page", 3);
             """)
             check("tab is stored with its workspace", keep["stored"] == keep["keep"], keep)
+            first_account = workspace_account(m, keep["first"], site, "alice")
+            second_account = workspace_account(m, keep["keep"], site, "bob")
+            check("two workspace tabs keep distinct accounts for the same site",
+                  first_account.get("account") == "account:empty:alice" and first_account.get("workspace") == keep["first"]
+                  and second_account.get("account") == "account:empty:bob" and second_account.get("workspace") == keep["keep"]
+                  and first_account.get("container", 0) > 0 and second_account.get("container", 0) > 0
+                  and first_account["container"] != second_account["container"], [first_account, second_account])
             # Quit and launch again, as a user does. Firefox's in-place restart
             # is covered by the update test and was flaky inside the Flatpak.
             try:
@@ -3404,6 +3447,13 @@ def main():
             check("restored tab stays in its workspace",
                   bool(restored) and restored.get("workspace") == restored.get("stored") == keep["keep"] and restored.get("hidden") is True,
                   restored)
+            restored_first = workspace_account(m, keep["first"], site)
+            restored_second = workspace_account(m, keep["keep"], site)
+            check("same-site workspace accounts remain separate after restart",
+                  restored_first.get("account") == "account:alice:alice"
+                  and restored_first.get("container") == first_account.get("container")
+                  and restored_second.get("account") == "account:bob:bob"
+                  and restored_second.get("container") == second_account.get("container"), [restored_first, restored_second])
             errors += m.script(ERRORS_JS)
 
         report["chrome_errors"] = errors
