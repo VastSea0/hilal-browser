@@ -886,7 +886,7 @@ def extension_snapshot(m):
       const done = arguments[arguments.length - 1];
       ChromeUtils.requestProcInfo().then(parent => {
         const processes = [parent, ...parent.children].map(p => ({
-          pid: p.pid, type: p.type, memoryBytes: p.memory,
+          pid: p.pid, childID: p.childID, type: p.type, memoryBytes: p.memory,
         }));
         const errors = [];
         for (const msg of Services.console.getMessageArray() || []) {
@@ -2375,7 +2375,7 @@ def main():
               { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
             setTimeout(() => {
               const global = tab.linkedBrowser?.browsingContext?.currentWindowGlobal;
-              if (global) closed.push({inner: global.innerWindowId, pid: global.osPid});
+              if (global) closed.push({inner: global.innerWindowId, pid: global.osPid, childID: global.domProcess?.childID});
               gBrowser.removeTab(tab);
               next();
             }, 15 + (left % 4) * 20);
