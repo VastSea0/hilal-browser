@@ -1014,8 +1014,12 @@ def main():
         "".join(f"user_pref({json.dumps(k)}, {json.dumps(v)});\n" for k, v in prefs.items())
     )
 
+    (out / "browser.log").write_bytes(b"")
     log = open(out / "browser.log", "a")
     env = dict(os.environ, MOZ_CRASHREPORTER_DISABLE="1", MOZ_DISABLE_AUTO_SAFE_MODE="1")
+    # Match extension errors from the content process to Firefox's own process
+    # shutdown notifications without changing script or shutdown timeouts.
+    env["MOZ_LOG"] = ",".join(x for x in [env.get("MOZ_LOG"), "timestamp,Process:4,PageMessages:2"] if x)
     cmd = [args.binary, "-no-remote", "-marionette", "-remote-allow-system-access",
            "-purgecaches", "-profile", str(profile)]
     print("Launching:", " ".join(cmd), flush=True)
