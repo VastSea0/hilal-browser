@@ -1,0 +1,189 @@
+"""Run the two packaged browsers on the same runner with disposable profiles."""
+import argparse
+import functools
+import http.server
+import importlib.util
+import json
+import math
+import os
+from pathlib import Path
+import platform
+import statistics
+import subprocess
+import tempfile
+import threading
+import time
+
+spec = importlib.util.spec_from_file_location("smoke", Path(__file__).with_name("ui-smoke.py"))
+smoke = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(smoke)
+
+PROCESS_INFO = """
+const done = arguments[arguments.length - 1];
+ChromeUtils.requestProcInfo().then(parent => {
+  const procs = [parent, ...parent.children];
+  done({memory: procs.reduce((sum, p) => sum + p.memory, 0),
+        cpu: Object.fromEntries(procs.map(p => [p.pid, p.cpuTime]))});
+}, e => done({error: String(e)}));
+"""
+
+INTERACTIONS = """
+const done = arguments[arguments.length - 1];
+(async () => {
+  const frame = () => new Promise(r => window.requestAnimationFrame(r));
+  const tabs = [gBrowser.selectedTab];
+  const opened = [], switched = [];
+  try {
+    for (let i = 0; i < 20; i++) {
+      let t = performance.now();
+      const tab = gBrowser.addTrustedTab("about:blank", {skipAnimation: true, userContextId: tabs[0].userContextId});
+      tabs.push(tab);
+      gBrowser.selectedTab = tab;
+      await frame(); await frame();
+      opened.push(performance.now() - t);
+    }
+    for (let i = 0; i < 40; i++) {
+      const t = performance.now();
+      gBrowser.selectedTab = tabs[(i * 5) % tabs.length];
+      await frame(); await frame();
+      switched.push(performance.now() - t);
+    }
+    return {opened, switched};
+  } finally {
+    gBrowser.selectedTab = tabs[0];
+    for (const tab of tabs.slice(1)) gBrowser.removeTab(tab, {animate: false});
+  }
+})().then(done, e => done({error: String(e)}));
+"""
+
+
+def percentile(samples, p):
+    return sorted(samples)[math.ceil(len(samples) * p) - 1]
+
+
+def session(binary, profile, condition, site, log):
+    port = smoke.free_port()
+    prefs = {**smoke.USER_PREFS, "marionette.port": port, "hilal.welcome-screen.seen": True,
+             "browser.startup.page": 3, "browser.sessionstore.restore_on_demand": True}
+    (profile / "user.js").write_text("".join(
+        f"user_pref({json.dumps(k)}, {json.dumps(v)});\n" for k, v in prefs.items()))
+    start = time.perf_counter()
+    proc = subprocess.Popen([str(binary), "-no-remote", "-marionette", "-remote-allow-system-access",
+                             "-profile", str(profile)], stdout=log, stderr=subprocess.STDOUT)
+    m = None
+    try:
+        m = smoke.Marionette(port)
+        m.send("WebDriver:NewSession", {"capabilities": {"alwaysMatch": {}}})
+        m.send("WebDriver:SetTimeouts", {"script": 120000})
+        m.context("chrome")
+        if not smoke.wait_for(m, "return !!window.gBrowser?.selectedBrowser && !!document.getElementById('hilal-header-shell')", 60, 0.05):
+            raise ValueError("Browser chrome did not become usable")
+        tabs = m.script("return gBrowser.tabs.length")
+        record = {"startup_ms": (time.perf_counter() - start) * 1000,
+                  "build": m.script("return Services.appinfo.appBuildID"), "tabs": tabs}
+        if condition == "restore" and not smoke.wait_for(m, "return gBrowser.tabs.length >= 100", 30, 0.05):
+            raise ValueError(f"Failed to restore fixture ({tabs} tabs)")
+        record["restore_ready_ms"] = (time.perf_counter() - start) * 1000
+        if condition == "fresh":
+            # A normal shutdown creates the returning profile for the next launch.
+            return record
+        if condition == "warm":
+            m.context("content")
+            timings = []
+            for index in range(12):
+                t = time.perf_counter()
+                m.send("WebDriver:Navigate", {"url": f"{site}page.html?sample={index}"})
+                if m.script("return document.title") != "Hilal benchmark":
+                    raise ValueError("Local page did not render")
+                timings.append((time.perf_counter() - t) * 1000)
+            record["page_ms"] = timings
+            m.context("chrome")
+            before = m.script(PROCESS_INFO, asynchronous=True)
+            interactions = m.script(INTERACTIONS, asynchronous=True)
+            record.update(open_ms=interactions["opened"], switch_ms=interactions["switched"])
+            time.sleep(2)
+            after = m.script(PROCESS_INFO, asynchronous=True)
+            time.sleep(2)
+            idle = m.script(PROCESS_INFO, asynchronous=True)
+            common = after["cpu"].keys() & idle["cpu"].keys()
+            cpu_ns = sum(idle["cpu"][pid] - after["cpu"][pid] for pid in common)
+            record.update(memory_before_mib=before["memory"] / 2**20, memory_settled_mib=idle["memory"] / 2**20,
+                          idle_cpu_ms=cpu_ns / 1e6)
+            count = m.script("""
+              while (gBrowser.tabs.length < 100) {
+                gBrowser.addTrustedTab(arguments[0] + "page.html?restore=" + gBrowser.tabs.length,
+                  {createLazyBrowser: true, inBackground: true, skipAnimation: true,
+                   userContextId: gBrowser.selectedTab.userContextId});
+              }
+              return gBrowser.tabs.length;
+            """, [site])
+            if count != 100:
+                raise ValueError(f"Invalid restore fixture ({count} tabs)")
+        return record
+    finally:
+        try:
+            if m:
+                try:
+                    m.send("Marionette:Quit", {"flags": ["eAttemptQuit"]})
+                except (OSError, smoke.MarionetteError):
+                    pass
+            proc.wait(timeout=20)
+        finally:
+            if m:
+                m.sock.close()
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--alpha4", type=Path, required=True)
+    parser.add_argument("--candidate", type=Path, required=True)
+    parser.add_argument("--out", type=Path, default=Path("comparison"))
+    parser.add_argument("--pairs", type=int, default=5)
+    args = parser.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+    records = []
+    report = {"system": platform.platform(), "runner": os.environ.get("ImageVersion"), "samples": records}
+    with tempfile.TemporaryDirectory() as scratch:
+        root = Path(scratch)
+        pages = root / "pages"
+        pages.mkdir()
+        (pages / "page.html").write_text("<title>Hilal benchmark</title><h1>Local page</h1>" + "<p>Content</p>" * 250)
+        handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=pages)
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        site = f"http://127.0.0.1:{server.server_port}/"
+        try:
+            for pair in range(args.pairs):
+                builds = ["alpha4", "candidate"] if pair % 2 == 0 else ["candidate", "alpha4"]
+                for label in builds:
+                    profile = root / f"{pair}-{label}"
+                    profile.mkdir()
+                    with (args.out / f"{pair}-{label}.log").open("ab") as log:
+                        for condition in ["fresh", "warm", "restore"]:
+                            sample = session(getattr(args, label).resolve(), profile, condition, site, log)
+                            records.append(dict(pair=pair, version=label, condition=condition, **sample))
+                            (args.out / "samples.json").write_text(json.dumps(report, indent=2))
+                            print(pair, label, condition, round(sample["startup_ms"]), flush=True)
+        finally:
+            server.shutdown()
+            server.server_close()
+    metrics = [("fresh", "startup_ms"), ("warm", "startup_ms"), ("restore", "restore_ready_ms"),
+               ("warm", "page_ms"), ("warm", "open_ms"), ("warm", "switch_ms"),
+               ("warm", "memory_settled_mib"), ("warm", "idle_cpu_ms")]
+    summary = ["| Workload | alpha.4 | Candidate | Change |", "|---|---:|---:|---:|"]
+    for condition, field in metrics:
+        medians = []
+        for label in ["alpha4", "candidate"]:
+            samples = [r[field] for r in records if r["condition"] == condition and r["version"] == label]
+            medians.append(statistics.median(percentile(s, .95) if isinstance(s, list) else s for s in samples))
+        a, b = medians
+        delta = f"{100 * (b / a - 1):+.1f}%" if a else "n/a"
+        summary.append(f"| {condition} {field} | {a:.2f} | {b:.2f} | {delta} |")
+    (args.out / "summary.md").write_text("\n".join(summary) + "\n")
+
+
+if __name__ == "__main__":
+    main()

@@ -11,6 +11,11 @@ on:
         description: "Compare Linux packages from this branch CI run to desktop alpha.4"
         required: false
         default: ""
+      suite:
+        description: "Candidate checks"
+        type: choice
+        options: [all, speed, distributions]
+        default: all
   push:
     branches: [main]
     paths:
@@ -23,12 +28,76 @@ permissions:
   contents: read
 
 concurrency:
-  group: packaging-test-${{ github.ref }}
+  group: packaging-test-${{ github.ref }}-${{ inputs.suite }}
   cancel-in-progress: true
 
 jobs:
+  compare-speed:
+    if: inputs.candidate_run != '' && inputs.suite != 'distributions'
+    name: speed (${{ matrix.target }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {target: linux, runner: ubuntu-24.04, asset: '*-linux-x86_64.tar.xz'}
+          - {target: macos, runner: macos-latest, asset: '*.dmg'}
+          - {target: windows, runner: windows-latest, asset: '*-win64.zip'}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: package-${{ matrix.target }}
+          path: candidate-download
+          run-id: ${{ inputs.candidate_run }}
+          github-token: ${{ github.token }}
+      - name: Download published alpha.4
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSET: ${{ matrix.asset }}
+        run: gh release download v0.4.0-alpha.4 -R "$GITHUB_REPOSITORY" -p "$ASSET" -D alpha4-download
+      - name: Install Linux runtime and compare
+        if: runner.os == 'Linux'
+        run: |
+          scripts/ci/apt-install.sh libgtk-3-0t64 libdbus-glib-1-2 libasound2t64 libx11-xcb1 libxtst6 xvfb dbus-x11 fonts-dejavu-core libgl1-mesa-dri
+          for build in alpha4 candidate; do
+            mkdir "$build"
+            tar -xf "$build-download"/*.tar.xz -C "$build"
+          done
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1600x1000x24" python3 scripts/ci/compare-desktop.py --alpha4 alpha4/firefox/firefox --candidate candidate/firefox/firefox
+      - name: Mount macOS packages and compare
+        if: runner.os == 'macOS'
+        run: |
+          for build in alpha4 candidate; do
+            mount=$(mktemp -d)
+            hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$build-download"/*.dmg
+            ditto "$mount"/*.app "$build.app"
+            hdiutil detach "$mount"
+          done
+          codesign --sign - --force --deep --entitlements scripts/macos-entitlements.plist candidate.app
+          python3 scripts/ci/compare-desktop.py --alpha4 alpha4.app/Contents/MacOS/firefox --candidate candidate.app/Contents/MacOS/firefox
+      - name: Unpack Windows packages and compare
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          foreach ($build in 'alpha4', 'candidate') {
+            Expand-Archive -Path (Get-ChildItem "$build-download/*.zip").FullName -DestinationPath $build
+          }
+          python scripts/ci/compare-desktop.py --alpha4 alpha4/firefox/firefox.exe --candidate candidate/firefox/firefox.exe
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: speed-${{ matrix.target }}
+          path: comparison/
+      - name: Record paired measurements
+        if: success()
+        shell: bash
+        run: cat comparison/summary.md >> "$GITHUB_STEP_SUMMARY"
+
   linux-distros:
-    if: inputs.candidate_run != ''
+    if: inputs.candidate_run != '' && inputs.suite != 'speed'
     name: distro (${{ matrix.distro.name }})
     runs-on: ubuntu-24.04
     timeout-minutes: 25
