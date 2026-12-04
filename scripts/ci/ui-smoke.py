@@ -29,7 +29,7 @@ class MarionetteError(Exception):
 
 
 class Marionette:
-    def __init__(self, port, timeout=90):
+    def __init__(self, port, timeout=90, poll_interval=0.5):
         deadline = time.time() + timeout
         last_error = None
         while time.time() < deadline:
@@ -38,7 +38,7 @@ class Marionette:
                 break
             except OSError as e:
                 last_error = e
-                time.sleep(0.5)
+                time.sleep(poll_interval)
         else:
             raise MarionetteError(f"could not connect to Marionette: {last_error}")
         self.sock.settimeout(120)

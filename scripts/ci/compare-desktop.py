@@ -72,7 +72,7 @@ def session(binary, profile, condition, site, log, filter_install=None):
                              "-profile", str(profile)], stdout=log, stderr=subprocess.STDOUT)
     m = None
     try:
-        m = smoke.Marionette(port)
+        m = smoke.Marionette(port, poll_interval=0.05)
         m.send("WebDriver:NewSession", {"capabilities": {"alwaysMatch": {}}})
         m.send("WebDriver:SetTimeouts", {"script": 120000})
         m.context("chrome")
@@ -84,6 +84,15 @@ def session(binary, profile, condition, site, log, filter_install=None):
         if condition == "restore" and not smoke.wait_for(m, "return gBrowser.tabs.length >= 100", 30, 0.05):
             raise ValueError(f"Failed to restore fixture ({tabs} tabs)")
         record["restore_ready_ms"] = (time.perf_counter() - start) * 1000
+        if condition == "restore":
+            if not smoke.wait_for(m, "return gBrowser.selectedBrowser.contentTitle === 'Hilal benchmark'", 30, 0.05):
+                raise ValueError("Selected page did not recover in the restored session")
+            record["restore_page_ms"] = (time.perf_counter() - start) * 1000
+        record["startup_timeline"] = m.script("""
+          const t = Services.startup.getStartupInfo();
+          return Object.fromEntries(["firstPaint", "firstPaint2", "sessionRestored"]
+            .filter(key => t[key] && t.process).map(key => [key, t[key] - t.process]));
+        """)
         if filter_install is not None:
             record["filter"] = smoke.check_extension_filter(m, site, install=filter_install)
         if condition == "fresh":
@@ -179,7 +188,7 @@ def main():
         finally:
             server.shutdown()
             server.server_close()
-    metrics = [("fresh", "startup_ms"), ("warm", "startup_ms"), ("restore", "restore_ready_ms"),
+    metrics = [("fresh", "startup_ms"), ("warm", "startup_ms"), ("restore", "restore_ready_ms"), ("restore", "restore_page_ms"),
                ("warm", "page_ms"), ("warm", "open_ms"), ("warm", "switch_ms"),
                ("warm", "memory_settled_mib"), ("warm", "idle_cpu_ms")]
     summary = ["| Workload | alpha.4 | Candidate | Change |", "|---|---:|---:|---:|"]
