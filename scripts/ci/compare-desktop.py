@@ -8,6 +8,7 @@ import math
 import os
 from pathlib import Path
 import platform
+import shutil
 import statistics
 import subprocess
 import tempfile
@@ -82,26 +83,44 @@ def percentile(samples, p):
     return sorted(samples)[math.ceil(len(samples) * p) - 1]
 
 
-def session(binary, profile, condition, site, log, filter_install=None):
+def session(binary, profile, condition, site, log, filter_install=None, startup_profile=None):
     port = smoke.free_port()
     prefs = {**smoke.USER_PREFS, "marionette.port": port, "hilal.welcome-screen.seen": True,
              "browser.startup.page": 3, "browser.sessionstore.restore_on_demand": True}
     (profile / "user.js").write_text("".join(
         f"user_pref({json.dumps(k)}, {json.dumps(v)});\n" for k, v in prefs.items()))
+    environment = os.environ.copy()
+    if startup_profile:
+        environment.update(MOZ_PROFILER_STARTUP="1", MOZ_PROFILER_STARTUP_INTERVAL="1",
+                           MOZ_PROFILER_STARTUP_FILTERS="GeckoMain,Compositor,Renderer")
     start = time.perf_counter()
     proc = subprocess.Popen([str(binary), "-no-remote", "-marionette", "-remote-allow-system-access",
-                             "-profile", str(profile)], stdout=log, stderr=subprocess.STDOUT)
+                             "-profile", str(profile)], stdout=log, stderr=subprocess.STDOUT,
+                            env=environment)
     m = None
     try:
         m = smoke.Marionette(port, poll_interval=0.05)
+        connected = time.perf_counter()
         m.send("WebDriver:NewSession", {"capabilities": {"alwaysMatch": {}}})
+        session_ready = time.perf_counter()
         m.send("WebDriver:SetTimeouts", {"script": 120000})
         m.context("chrome")
         if not smoke.wait_for(m, "return !!window.gBrowser?.selectedBrowser && !!document.getElementById('hilal-header-shell')", 60, 0.05):
             raise ValueError("Browser chrome did not become usable")
         tabs = m.script("return gBrowser.tabs.length")
         record = {"startup_ms": (time.perf_counter() - start) * 1000,
+                  "marionette_connect_ms": (connected - start) * 1000,
+                  "marionette_session_ms": (session_ready - start) * 1000,
                   "build": m.script("return Services.appinfo.appBuildID"), "tabs": tabs}
+        if startup_profile:
+            error = m.script("""
+              const [path, done] = arguments;
+              Services.profiler.dumpProfileToFileAsync(path, 0).then(
+                () => done(null), error => done(String(error)));
+            """, [str(startup_profile.resolve())], asynchronous=True)
+            if error or not startup_profile.is_file():
+                raise RuntimeError(f"Could not save startup profile: {error}")
+            return record
         if condition == "restore" and not smoke.wait_for(m, "return gBrowser.tabs.length >= 100", 30, 0.05):
             raise ValueError(f"Failed to restore fixture ({tabs} tabs)")
         record["restore_ready_ms"] = (time.perf_counter() - start) * 1000
@@ -111,7 +130,7 @@ def session(binary, profile, condition, site, log, filter_install=None):
             record["restore_page_ms"] = (time.perf_counter() - start) * 1000
         record["startup_timeline"] = m.script("""
           const t = Services.startup.getStartupInfo();
-          return Object.fromEntries(["firstPaint", "firstPaint2", "sessionRestored"]
+          return Object.fromEntries(["main", "firstPaint", "firstPaint2", "sessionRestored"]
             .filter(key => t[key] && t.process).map(key => [key, t[key] - t.process]));
         """)
         if condition == "restore":
@@ -177,6 +196,7 @@ def main():
     parser.add_argument("--candidate", type=Path, required=True)
     parser.add_argument("--out", type=Path, default=Path("comparison"))
     parser.add_argument("--pairs", type=int, default=5)
+    parser.add_argument("--profile-startup", action="store_true")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     records = []
@@ -209,6 +229,13 @@ def main():
                             records.append(dict(pair=pair, version=label, condition=condition, **sample))
                             (args.out / "samples.json").write_text(json.dumps(report, indent=2))
                             print(pair, label, condition, round(sample["startup_ms"]), flush=True)
+                            if args.profile_startup and pair == 0 and condition == "fresh":
+                                shutil.copytree(profile, root / f"profile-{label}")
+            if args.profile_startup:
+                for label in ("alpha4", "candidate"):
+                    with (args.out / f"profile-{label}.log").open("wb") as log:
+                        session(getattr(args, label).resolve(), root / f"profile-{label}",
+                                "warm", site, log, startup_profile=args.out / f"startup-{label}.json")
         finally:
             server.shutdown()
             server.server_close()

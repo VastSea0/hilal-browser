@@ -16,6 +16,10 @@ on:
         type: choice
         options: [all, speed, distributions]
         default: all
+      profile_linux_startup:
+        description: "Collect separate Firefox Profiler traces for warm Linux startup"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -60,13 +64,19 @@ jobs:
         run: gh release download v0.4.0-alpha.4 -R "$GITHUB_REPOSITORY" -p "$ASSET" -D alpha4-download
       - name: Install Linux runtime and compare
         if: runner.os == 'Linux'
+        env:
+          PROFILE_STARTUP: ${{ inputs.profile_linux_startup }}
         run: |
           scripts/ci/apt-install.sh libgtk-3-0t64 libdbus-glib-1-2 libasound2t64 libx11-xcb1 libxtst6 xvfb dbus-x11 fonts-dejavu-core libgl1-mesa-dri
           for build in alpha4 candidate; do
             mkdir "$build"
             tar -xf "$build-download"/*.tar.xz -C "$build"
           done
-          dbus-run-session -- xvfb-run -a -s "-screen 0 1600x1000x24" python3 scripts/ci/compare-desktop.py --alpha4 alpha4/firefox/firefox --candidate candidate/firefox/firefox
+          profile_args=()
+          if [ "$PROFILE_STARTUP" = true ]; then
+            profile_args+=(--profile-startup)
+          fi
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1600x1000x24" python3 scripts/ci/compare-desktop.py --alpha4 alpha4/firefox/firefox --candidate candidate/firefox/firefox "${profile_args[@]}"
       - name: Mount macOS packages and compare
         if: runner.os == 'macOS'
         run: |
