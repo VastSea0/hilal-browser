@@ -140,6 +140,7 @@ jobs:
         with:
           format: spdx-json
           output-file: dist/hilal-browser-sbom.spdx.json
+          upload-release-assets: false
 
       - name: Create checksums
         run: |
