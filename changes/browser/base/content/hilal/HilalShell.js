@@ -466,7 +466,7 @@
         () => this.routeCustomizeMode(),
         () => this.bindBrowserEvents(),
         () => this.hookWorkspaces(),
-        () => this.setTabMode(this.tabMode, false),
+        () => this.placeTabMode(this.tabMode),
         () => this.renderWorkspaces(),
         () => this.renderTabs(),
         () => this.syncUrl(),
@@ -1464,14 +1464,19 @@
     },
 
     setTabMode(mode, persist = true) {
-      this.tabMode = mode;
-      document.documentElement.setAttribute("data-tab-mode", mode);
+      this.placeTabMode(mode);
       if (persist && typeof Services !== "undefined") {
         try {
           Services.prefs.setStringPref("hilal.tabs.layoutMode", mode);
         } catch (e) {}
       }
+      this.renderWorkspaces();
+      this.renderTabs();
+    },
 
+    placeTabMode(mode) {
+      this.tabMode = mode;
+      document.documentElement.setAttribute("data-tab-mode", mode);
       const wsBar = document.getElementById("hilal-workspaces-bar");
       const sidebar = document.getElementById("hilal-sidebar");
       const topWsSlot = document.getElementById("hilal-topbar-workspaces-slot");
@@ -1511,8 +1516,6 @@
 
       this.placeToolbar();
       this.updateModeButton();
-      this.renderWorkspaces();
-      this.renderTabs();
     },
 
     TOOLBAR_POSITION_PREF: "hilal.toolbar.position",
@@ -2255,10 +2258,6 @@
 
           const origSwitchTo = manager.switchTo.bind(manager);
           manager.switchTo = id => {
-            const ws = manager._workspaces?.find(w => w.id === id);
-            if (ws?.color) {
-              MaterialYouTheme.applyTheme(ws.color);
-            }
             origSwitchTo(id);
             this.renderWorkspaces();
             this.renderTabs();
@@ -2302,8 +2301,6 @@
           };
         }
 
-        this.renderWorkspaces();
-        this.renderTabs();
       };
 
       if (window.gHilalWorkspaces) {
@@ -2315,6 +2312,8 @@
           if (window.gHilalWorkspaces) {
             clearInterval(interval);
             sync();
+            this.renderWorkspaces();
+            this.renderTabs();
           } else if (attempts > 30) {
             clearInterval(interval);
           }
@@ -4294,11 +4293,11 @@
       const manager = window.gHilalWorkspaces;
       const activeWsId = manager?._activeId;
 
-      // Filter tabs by active workspace
+      const filterByWorkspace = activeWsId && this.workspacesEnabled();
       const visibleTabs = allTabs.filter(tab => {
         if (tab.hidden || tab.closing || !tab.isConnected) return false;
         if (tab.isOpen !== undefined && !tab.isOpen) return false;
-        if (manager && activeWsId && this.workspacesEnabled()) {
+        if (filterByWorkspace) {
           const tabWs =
             typeof manager._getTabWorkspace === "function"
               ? manager._getTabWorkspace(tab)
