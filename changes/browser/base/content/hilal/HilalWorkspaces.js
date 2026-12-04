@@ -1190,19 +1190,17 @@
       }
 
       this._retargetingTabs.add(tab);
-      setTimeout(() => {
-        this._retargetingTabs.delete(tab);
-        if (
-          tab.isConnected &&
-          !tab.closing &&
-          this._getTabWorkspace(tab) === workspaceId &&
-          this._needsContainerRetarget(tab, workspaceId, locationURI)
-        ) {
-          this._moveTabSafely(tab, workspaceId, {
-            copy: false,
-            select: tab.selected,
-            locationURI,
-          });
+      setTimeout(async () => {
+        try {
+          if (tab.isConnected && !tab.closing &&
+              this._getTabWorkspace(tab) === workspaceId &&
+              this._needsContainerRetarget(tab, workspaceId, locationURI)) {
+            await this._moveTabSafely(tab, workspaceId, {
+              copy: false, select: tab.selected, locationURI,
+            });
+          }
+        } finally {
+          this._retargetingTabs.delete(tab);
         }
       }, 0);
     }
@@ -1233,9 +1231,11 @@
       }
 
       const { TabStateFlusher } = ChromeUtils.importESModule(
-          "resource:///modules/sessionstore/TabStateFlusher.sys.mjs"
-        );
-      await TabStateFlusher.flush(tab.linkedBrowser);
+        "resource:///modules/sessionstore/TabStateFlusher.sys.mjs"
+      );
+      if (await TabStateFlusher.flush(tab.linkedBrowser) === false) {
+        throw new Error("Workspace tab state could not be flushed");
+      }
       if (!tab.isConnected || tab.closing || this._getWorkspaceById(workspaceId) !== workspace) {
         return null;
       }
@@ -1284,9 +1284,6 @@
             delete state.splitViewId;
           }
           if (isActuallyLoadingRealURL) {
-            if (!state.entries) {
-              state.entries = [];
-            }
             const activeIndex =
               (state.index || state.entries.length || 1) - 1;
             const activeEntry = state.entries[activeIndex];
