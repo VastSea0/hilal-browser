@@ -61,7 +61,7 @@ def percentile(samples, p):
     return sorted(samples)[math.ceil(len(samples) * p) - 1]
 
 
-def session(binary, profile, condition, site, log):
+def session(binary, profile, condition, site, log, filter_install=None):
     port = smoke.free_port()
     prefs = {**smoke.USER_PREFS, "marionette.port": port, "hilal.welcome-screen.seen": True,
              "browser.startup.page": 3, "browser.sessionstore.restore_on_demand": True}
@@ -84,6 +84,8 @@ def session(binary, profile, condition, site, log):
         if condition == "restore" and not smoke.wait_for(m, "return gBrowser.tabs.length >= 100", 30, 0.05):
             raise ValueError(f"Failed to restore fixture ({tabs} tabs)")
         record["restore_ready_ms"] = (time.perf_counter() - start) * 1000
+        if filter_install is not None:
+            record["filter"] = smoke.check_extension_filter(m, site, install=filter_install)
         if condition == "fresh":
             # A normal shutdown creates the returning profile for the next launch.
             return record
@@ -151,6 +153,7 @@ def main():
         pages = root / "pages"
         pages.mkdir()
         (pages / "page.html").write_text("<title>Hilal benchmark</title><h1>Local page</h1>" + "<p>Content</p>" * 250)
+        smoke.write_filter_fixture(pages)
         handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=pages)
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -162,8 +165,14 @@ def main():
                     profile = root / f"{pair}-{label}"
                     profile.mkdir()
                     with (args.out / f"{pair}-{label}.log").open("ab") as log:
-                        for condition in ["fresh", "warm", "restore"]:
-                            sample = session(getattr(args, label).resolve(), profile, condition, site, log)
+                        conditions = ["fresh", "warm", "restore"]
+                        if pair == 0:
+                            conditions.append("filter-restart")
+                        for condition in conditions:
+                            install = None
+                            if pair == 0 and condition in ("restore", "filter-restart"):
+                                install = condition == "restore"
+                            sample = session(getattr(args, label).resolve(), profile, condition, site, log, install)
                             records.append(dict(pair=pair, version=label, condition=condition, **sample))
                             (args.out / "samples.json").write_text(json.dumps(report, indent=2))
                             print(pair, label, condition, round(sample["startup_ms"]), flush=True)
@@ -182,7 +191,12 @@ def main():
         a, b = medians
         delta = f"{100 * (b / a - 1):+.1f}%" if a else "n/a"
         summary.append(f"| {condition} {field} | {a:.2f} | {b:.2f} | {delta} |")
+    filters = [r for r in records if "filter" in r]
+    for r in filters:
+        summary.append(f"\n{r['version']} {r['condition']} filtering: {r['filter']}")
     (args.out / "summary.md").write_text("\n".join(summary) + "\n")
+    if any(not r["filter"]["ok"] for r in filters):
+        raise SystemExit("Filtering failed; see summary.md and samples.json")
 
 
 if __name__ == "__main__":

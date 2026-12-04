@@ -881,11 +881,26 @@ def free_port():
         return s.getsockname()[1]
 
 
+def write_filter_fixture(directory):
+    for name in ("hilal-smoke-allowed", "hilal-smoke-blocked"):
+        (directory / name).write_text("ok")
+    (directory / "filter-probe.html").write_text("""<!doctype html><title>Filter probe</title>
+      <script>
+      async function probe() {
+        const get = path => fetch(path, {cache: "no-store"}).then(r => r.ok, () => false);
+        const [allowed, blocked] = await Promise.all([get("hilal-smoke-allowed"), get("hilal-smoke-blocked")]);
+        document.documentElement.dataset.result = JSON.stringify({allowed, blocked});
+        if (!allowed || blocked) setTimeout(probe, 400);
+      }
+      probe();
+      </script>""")
+
+
 def check_extension_filter(m, site, install=False):
     """Exercise the bundled extension using a rule in the disposable profile."""
     dashboard = m.script('return WebExtensionPolicy.getByID("uBlock0@raymondhill.net")?.getURL("1p-filters.html")')
     if not dashboard:
-        return False
+        return {"ok": False, "stage": "extension unavailable"}
     chrome = m.send("WebDriver:GetWindowHandle")
     chrome = chrome["value"] if isinstance(chrome, dict) else chrome
 
@@ -912,26 +927,29 @@ def check_extension_filter(m, site, install=False):
         m.send("WebDriver:SwitchToWindow", {"handle": fresh.pop()})
         if install:
             m.send("WebDriver:Navigate", {"url": dashboard})
-            if not wait_for(m, "return !!document.querySelector('.CodeMirror')?.wrappedJSObject?.CodeMirror", 15):
-                return False
+            if not wait_for(m, "return !!document.querySelector('#userFilters .CodeMirror')", 15):
+                return {"ok": False, "stage": "open filter editor",
+                        "document": m.script("return [document.location.protocol, document.location.pathname, document.title]")}
             m.script(r"""
-              const editor = document.querySelector(".CodeMirror").wrappedJSObject.CodeMirror;
-              editor.setValue(editor.getValue() + "\n/hilal-smoke-blocked$xmlhttprequest\n");
+              const input = document.getElementById("importFilePicker");
+              const data = new DataTransfer();
+              data.items.add(new File(["/hilal-smoke-blocked$xmlhttprequest\n"], "rule.txt", {type:"text/plain"}));
+              input.files = data.files;
+              input.dispatchEvent(new Event("change", {bubbles:true}));
               const enable = document.querySelector("#enableMyFilters input");
               if (!enable.checked) enable.click();
             """)
             if not wait_for(m, "return !document.getElementById('userFiltersApply').disabled", 5):
-                return False
+                return {"ok": False, "stage": "import personal rule"}
             m.script("document.getElementById('userFiltersApply').click()")
             if not wait_for(m, "return document.getElementById('userFiltersApply').disabled", 10):
-                return False
-        m.send("WebDriver:Navigate", {"url": site})
-        return wait_for(m, """
-          const resolve = arguments[arguments.length - 1];
-          const probe = path => fetch(path, {cache:"no-store"}).then(r => r.ok, () => false);
-          Promise.all([probe("/hilal-smoke-allowed"), probe("/hilal-smoke-blocked")])
-            .then(([allowed, blocked]) => resolve(allowed && !blocked));
-        """, 10, asynchronous=True)
+                return {"ok": False, "stage": "save personal rule"}
+        m.send("WebDriver:Navigate", {"url": site + "filter-probe.html"})
+        ok = wait_for(m, """
+          const result = JSON.parse(document.documentElement.dataset.result || "{}");
+          return result.allowed === true && result.blocked === false;
+        """, 10)
+        return {"ok": ok, "stage": "page requests", "result": m.script("return document.documentElement.dataset.result")}
     finally:
         m.context("chrome")
         m.send("WebDriver:SwitchToWindow", {"handle": chrome})
@@ -2283,16 +2301,13 @@ def main():
             "<!doctype html><meta name='theme-color' content='#e8590c'>"
             "<title>Hilal colors</title><body style='background:#fff'><h1>Colors</h1>"
         )
+        write_filter_fixture(page_dir)
+
         class SiteHandler(http.server.SimpleHTTPRequestHandler):
             def __init__(self, *a, **kw):
                 super().__init__(*a, directory=str(page_dir), **kw)
 
             def do_GET(self):
-                if self.path in ("/hilal-smoke-allowed", "/hilal-smoke-blocked"):
-                    self.send_response(200)
-                    self.end_headers()
-                    self.wfile.write(b"ok")
-                    return
                 # /slow keeps loading for a while, to see the loading state.
                 if self.path != "/slow":
                     return super().do_GET()
@@ -2315,7 +2330,8 @@ def main():
           Services.prefs.setStringPref('hilal.boosts.auto.mode', 'all');
           Services.prefs.setBoolPref('hilal.theme.followSite', true);
         """)
-        check("uBlock Origin filters a local request", check_extension_filter(m, site, install=True))
+        filter_result = check_extension_filter(m, site, install=True)
+        check("uBlock Origin filters a local request", filter_result["ok"], filter_result)
         # Tabs that close while their automatic boost is still being looked
         # up must not write to their discarded context (#49); a stray error
         # shows in the actor check at the end.
@@ -3250,7 +3266,8 @@ def main():
             m.screenshot(out / "05-after-restart.png")
             check("no welcome screen after restart", not state["welcome"])
             check_shell("after restart", state)
-            check("uBlock Origin still filters after restart", check_extension_filter(m, site))
+            filter_result = check_extension_filter(m, site)
+            check("uBlock Origin still filters after restart", filter_result["ok"], filter_result)
             restored = m.script("""
               const tab = gBrowser.tabs.find(t => {
                 try {
