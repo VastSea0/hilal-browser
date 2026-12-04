@@ -1538,18 +1538,26 @@ def main():
             await new Promise(r => setTimeout(r, 600));
             gHilalShell.renderTabs();
             const list = document.getElementById('hilal-tab-list');
+            await window.promiseDocumentFlushed(() => {});
             const result = {
               gutter: list.offsetWidth - list.clientWidth,
               scrollbar: getComputedStyle(list).scrollbarWidth,
               longer: list.scrollHeight > list.clientHeight,
               fadeAfter: list.hasAttribute('overflow-after'),
             };
+            list.scrollTop = list.scrollHeight;
+            for (let i = 0; i < 10 && !list.hasAttribute('overflow-before'); i++) {
+              await new Promise(r => window.requestAnimationFrame(r));
+            }
+            result.fadeAtBottom = list.hasAttribute('overflow-before') && !list.hasAttribute('overflow-after');
+            list.scrollTop = 0;
             for (const t of extra) gBrowser.removeTab(t, { animate: false });
             return result;
           })().then(resolve, e => resolve({ error: String(e) }));
         """, asynchronous=True) or {}
         check("the tab list shows no scrollbar and fades at an edge with more tabs",
-              scroll.get("gutter") == 0 and scroll.get("scrollbar") == "none" and scroll.get("longer") and scroll.get("fadeAfter"), scroll)
+              scroll.get("gutter") == 0 and scroll.get("scrollbar") == "none" and scroll.get("longer")
+              and scroll.get("fadeAfter") and scroll.get("fadeAtBottom"), scroll)
 
         membership = m.script("""
           const rows = Array.from({length: 500}, () => ({}));

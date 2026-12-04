@@ -4151,14 +4151,31 @@
     // The sidebar's tab list has no scrollbar, as in Arc. It fades out at
     // an edge with more tabs beyond it, so the list still reads as longer
     // than the sidebar.
-    updateScrollEdges(list) {
-      const before = list.scrollTop > 1;
-      const after = list.scrollTop + list.clientHeight < list.scrollHeight - 1;
-      if (list.hasAttribute("overflow-before") != before) {
-        list.toggleAttribute("overflow-before", before);
+    async updateScrollEdges(list) {
+      if (this._scrollEdgesPending) {
+        return;
       }
-      if (list.hasAttribute("overflow-after") != after) {
-        list.toggleAttribute("overflow-after", after);
+      this._scrollEdgesPending = true;
+      try {
+        // Rendering changes the rows just before this call. Read their
+        // geometry after layout so a tab update doesn't force a reflow.
+        const { before, after } = await window.promiseDocumentFlushed(() => {
+          const top = list.scrollTop;
+          return {
+            before: top > 1,
+            after: top + list.clientHeight < list.scrollHeight - 1,
+          };
+        });
+        if (list.isConnected) {
+          list.toggleAttribute("overflow-before", before);
+          list.toggleAttribute("overflow-after", after);
+        }
+      } catch (error) {
+        if (!window.closed) {
+          Cu.reportError(error);
+        }
+      } finally {
+        this._scrollEdgesPending = false;
       }
     },
 
