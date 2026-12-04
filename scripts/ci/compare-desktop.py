@@ -230,7 +230,8 @@ def main():
                             (args.out / "samples.json").write_text(json.dumps(report, indent=2))
                             print(pair, label, condition, round(sample["startup_ms"]), flush=True)
                             if args.profile_startup and pair == 0 and condition == "fresh":
-                                shutil.copytree(profile, root / f"profile-{label}")
+                                shutil.copytree(profile, root / f"profile-{label}",
+                                                ignore=shutil.ignore_patterns("lock", ".parentlock", "parent.lock"))
             if args.profile_startup:
                 for label in ("alpha4", "candidate"):
                     with (args.out / f"profile-{label}.log").open("wb") as log:
