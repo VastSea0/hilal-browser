@@ -53,7 +53,9 @@ on:
 concurrency:
   # github.workflow is the caller's name when called, so a release run does
   # not cancel the main branch CI or the other way around.
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  # An explicit retest reads immutable artifacts and cannot publish. It can
+  # run while a different revision builds on the same branch.
+  group: ci-${{ github.workflow }}-${{ github.ref }}${{ inputs.reuse_build_run && format('-retest-{0}', inputs.reuse_build_run) || '' }}
   # A build takes hours; cancelling it on every push meant none finished.
   # Let the running build finish and queue only the newest push after it.
   cancel-in-progress: false
