@@ -1007,8 +1007,11 @@ def check_extension_filter(m, site, install=False):
         m.send("WebDriver:SwitchToWindow", {"handle": fresh.pop()})
         if install:
             m.send("WebDriver:Navigate", {"url": dashboard})
-            if not wait_for(m, "return !!document.querySelector('#userFilters .CodeMirror')", 15):
-                return {"ok": False, "stage": "open filter editor",
+            # uBlock creates an empty one-line editor before its asynchronous
+            # read completes. It renders the saved filters with two trailing
+            # newlines, including on a fresh profile with no personal filters.
+            if not wait_for(m, "return document.querySelectorAll('#userFilters .CodeMirror-line').length >= 3", 15):
+                return {"ok": False, "stage": "load saved personal filters",
                         "document": m.script("return [document.location.protocol, document.location.pathname, document.title]")}
             m.script(r"""
               const input = document.getElementById("importFilePicker");
