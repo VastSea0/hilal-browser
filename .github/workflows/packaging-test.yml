@@ -153,7 +153,7 @@ jobs:
               libgtk-3-0 libdbus-glib-1-2 libasound2 libpulse0 mozilla-nss
               libXt6 libXtst6 libX11-xcb1 libXdamage1 libXrandr2 libXcomposite1
               libXcursor1 libXi6 libgbm1 libdrm2 Mesa-dri Mesa-libGL1
-              xvfb-run xorg-x11-server xwininfo dbus-1 /usr/bin/dbus-run-session dejavu-fonts
+              xvfb-run xorg-x11-server xwininfo dbus-1 dbus-1-daemon dejavu-fonts
               procps shadow gzip tar xz glibc-locale-base
     steps:
       - uses: actions/checkout@v7
