@@ -886,13 +886,30 @@ def check_extension_filter(m, site, install=False):
     dashboard = m.script('return WebExtensionPolicy.getByID("uBlock0@raymondhill.net")?.getURL("1p-filters.html")')
     if not dashboard:
         return False
-    m.context("content")
-    original = m.send("WebDriver:GetWindowHandle")
-    original = original["value"] if isinstance(original, dict) else original
-    created = m.send("WebDriver:NewWindow", {"type": "tab"})
-    tab = created.get("value", created)["handle"]
+    chrome = m.send("WebDriver:GetWindowHandle")
+    chrome = chrome["value"] if isinstance(chrome, dict) else chrome
+
+    def handles():
+        m.context("content")
+        result = m.send("WebDriver:GetWindowHandles")
+        return set(result["value"] if isinstance(result, dict) else result)
+
+    prior = handles()
+    m.context("chrome")
+    m.send("WebDriver:SwitchToWindow", {"handle": chrome})
+    m.script("""
+      window._hilalFilterOriginal = gBrowser.selectedTab;
+      const tab = gBrowser.addTrustedTab("about:blank", {
+        userContextId: gBrowser.selectedTab.userContextId,
+      });
+      window._hilalFilterProbe = tab;
+      gBrowser.selectedTab = tab;
+    """)
     try:
-        m.send("WebDriver:SwitchToWindow", {"handle": tab})
+        fresh = handles() - prior
+        if len(fresh) != 1:
+            raise MarionetteError(f"Expected one new filter test tab, found {len(fresh)}")
+        m.send("WebDriver:SwitchToWindow", {"handle": fresh.pop()})
         if install:
             m.send("WebDriver:Navigate", {"url": dashboard})
             if not wait_for(m, "return !!document.querySelector('.CodeMirror')?.wrappedJSObject?.CodeMirror", 15):
@@ -916,11 +933,14 @@ def check_extension_filter(m, site, install=False):
             .then(([allowed, blocked]) => resolve(allowed && !blocked));
         """, 10, asynchronous=True)
     finally:
-        try:
-            m.send("WebDriver:CloseWindow")
-            m.send("WebDriver:SwitchToWindow", {"handle": original})
-        finally:
-            m.context("chrome")
+        m.context("chrome")
+        m.send("WebDriver:SwitchToWindow", {"handle": chrome})
+        m.script("""
+          if (window._hilalFilterOriginal?.isConnected) gBrowser.selectedTab = window._hilalFilterOriginal;
+          if (window._hilalFilterProbe?.isConnected) gBrowser.removeTab(window._hilalFilterProbe);
+          delete window._hilalFilterOriginal;
+          delete window._hilalFilterProbe;
+        """)
 
 
 def main():
