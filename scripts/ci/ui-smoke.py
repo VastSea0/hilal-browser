@@ -1004,35 +1004,74 @@ def workspace_account(m, workspace_id, site, assign=""):
 
 
 def check_safebrowsing_warning(m, port):
-    m.script("Services.prefs.setStringPref('network.dns.localDomains', 'itisatrap.org')")
-    m.context("content")
-    original = m.send("WebDriver:GetWindowHandle")
-    original = original["value"] if isinstance(original, dict) else original
-    tab = None
+    chrome = m.send("WebDriver:GetWindowHandle")
+    chrome = chrome["value"] if isinstance(chrome, dict) else chrome
+
+    def handles():
+        m.context("content")
+        result = m.send("WebDriver:GetWindowHandles")
+        return set(result["value"] if isinstance(result, dict) else result)
+
+    base = f"http://itisatrap.org:{port}"
+    prior = handles()
+    m.context("chrome")
+    m.send("WebDriver:SwitchToWindow", {"handle": chrome})
+    m.script("""
+      Services.prefs.setStringPref("network.dns.localDomains", "itisatrap.org");
+      const oldTab = gBrowser.selectedTab;
+      const tab = gBrowser.addTrustedTab("about:blank", {userContextId: oldTab.userContextId});
+      window._hilalSafeBrowsingProbe = {oldTab, tab};
+      gBrowser.selectedTab = tab;
+    """)
     try:
-        tab = m.send("WebDriver:NewWindow", {"type": "tab"})["handle"]
-        m.send("WebDriver:SwitchToWindow", {"handle": tab})
-        base = f"http://itisatrap.org:{port}"
-        m.send("WebDriver:Navigate", {"url": base + "/index.html"})
+        fresh = handles() - prior
+        if len(fresh) != 1:
+            return {"error": f"Expected one fixture tab, found {len(fresh)}"}
+        handle = fresh.pop()
+        m.send("WebDriver:SwitchToWindow", {"handle": handle})
+
+        def navigate(path):
+            try:
+                m.send("WebDriver:Navigate", {"url": base + path})
+            except MarionetteError:
+                # WebDriver can report a failed navigation for an error page.
+                pass
+
+        navigate("/index.html")
+        https_only = wait_for(m, 'return document.documentURI.startsWith("about:httpsonlyerror?")', 10)
+        m.context("chrome")
+        m.send("WebDriver:SwitchToWindow", {"handle": chrome})
+        m.script("""
+          const probe = window._hilalSafeBrowsingProbe;
+          probe.principal = Services.scriptSecurityManager.createContentPrincipal(
+            Services.io.newURI(arguments[0]), probe.tab.linkedBrowser.contentPrincipal.originAttributes);
+          Services.perms.addFromPrincipal(probe.principal, "https-only-load-insecure",
+            Ci.nsIHttpsOnlyModePermission.LOAD_INSECURE_ALLOW_SESSION, Ci.nsIPermissionManager.EXPIRE_SESSION);
+        """, [base])
+        m.context("content")
+        m.send("WebDriver:SwitchToWindow", {"handle": handle})
+        navigate("/index.html")
         clean = m.script("return document.title") == "Hilal colors"
-        try:
-            m.send("WebDriver:Navigate", {"url": base + "/firefox/its-an-attack.html"})
-        except MarionetteError:
-            # WebDriver can report a failed navigation when displaying an error page.
-            pass
+        navigate("/firefox/its-an-attack.html")
         warning = wait_for(m, """
           return document.documentURI.startsWith("about:blocked?")
             && new URL(document.documentURI).searchParams.get("e") == "malwareBlocked"
         """, 10)
-        return {"clean": clean, "warning": bool(warning)}
+        return {"https_only": https_only, "clean": clean, "warning": bool(warning),
+                "page": m.script("return document.documentURI")}
     except (OSError, MarionetteError) as error:
         return {"error": str(error)}
     finally:
-        if tab:
-            m.send("WebDriver:CloseWindow")
-        m.send("WebDriver:SwitchToWindow", {"handle": original})
         m.context("chrome")
-        m.script("Services.prefs.clearUserPref('network.dns.localDomains')")
+        m.send("WebDriver:SwitchToWindow", {"handle": chrome})
+        m.script("""
+          const {oldTab, tab, principal} = window._hilalSafeBrowsingProbe;
+          if (principal) Services.perms.removeFromPrincipal(principal, "https-only-load-insecure");
+          Services.prefs.clearUserPref("network.dns.localDomains");
+          gBrowser.selectedTab = oldTab;
+          gBrowser.removeTab(tab);
+          delete window._hilalSafeBrowsingProbe;
+        """)
 
 
 def prepare_crash_recovery(m, workspace_ids, site):
@@ -1621,10 +1660,10 @@ def main():
             const extra = [];
             for (let i = 0; i < 30; i++) extra.push(m._createWorkspaceTab(m._activeId, { select: false }));
             await new Promise(r => setTimeout(r, 600));
-            gHilalShell.renderTabs();
             const list = document.getElementById('hilal-tab-list');
             await window.promiseDocumentFlushed(() => {});
             const result = {
+              burstRendered: extra.every(tab => Array.from(list.children).some(row => row._tab === tab)),
               gutter: list.offsetWidth - list.clientWidth,
               scrollbar: getComputedStyle(list).scrollbarWidth,
               longer: list.scrollHeight > list.clientHeight,
@@ -1642,7 +1681,7 @@ def main():
         """, asynchronous=True) or {}
         check("the tab list shows no scrollbar and fades at an edge with more tabs",
               scroll.get("gutter") == 0 and scroll.get("scrollbar") == "none" and scroll.get("longer")
-              and scroll.get("fadeAfter") and scroll.get("fadeAtBottom"), scroll)
+              and scroll.get("burstRendered") and scroll.get("fadeAfter") and scroll.get("fadeAtBottom"), scroll)
 
         membership = m.script("""
           const rows = Array.from({length: 500}, () => ({}));
@@ -1918,9 +1957,17 @@ def main():
                     return result;
                   })().then(resolve, e => resolve({ error: String(e) }));
                 """, asynchronous=True)
+                if custom.get("open"):
+                    element = m.send("WebDriver:FindElement", {
+                        "using": "css selector", "value": "#customize-sheet input[name=date]"
+                    })
+                    m.send("WebDriver:ElementClick", {"id": element["element-6066-11e4-a52e-4f735466cecf"]})
                 break
         m.context("chrome")
         m.send("WebDriver:SwitchToWindow", {"handle": chrome_handle})
+        check("a trusted Customize click updates the new-tab date preference",
+              bool(custom and custom.get("open")) and
+              wait_for(m, 'return Services.prefs.getBoolPref("hilal.newtab.date")', 10))
         time.sleep(0.5)
         m.screenshot(out / "04-new-tab-customize.png")
         m.script("""
@@ -2547,6 +2594,8 @@ def main():
         threading.Thread(target=server.serve_forever, daemon=True).start()
         site = f"http://127.0.0.1:{server.server_address[1]}/"
         safe_browsing = check_safebrowsing_warning(m, server.server_port)
+        check("HTTPS-Only rejects the fixture's plain HTTP connection",
+              safe_browsing.get("https_only"), safe_browsing)
         check("Safe Browsing shows a malware warning and allows the clean page",
               safe_browsing.get("clean") and safe_browsing.get("warning"), safe_browsing)
         m.script("""
