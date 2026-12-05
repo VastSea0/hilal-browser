@@ -1961,6 +1961,7 @@ def main():
                     element = m.send("WebDriver:FindElement", {
                         "using": "css selector", "value": "#customize-sheet input[name=date]"
                     })
+                    element = element.get("value", element)
                     m.send("WebDriver:ElementClick", {"id": element["element-6066-11e4-a52e-4f735466cecf"]})
                 break
         m.context("chrome")
