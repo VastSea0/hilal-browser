@@ -18,6 +18,7 @@ import http.server
 import importlib.util
 import json
 import os
+import struct
 import subprocess
 import sys
 import tempfile
@@ -75,6 +76,33 @@ def session(port, timeout=120):
     return m
 
 
+def invalid_signature_copy(data):
+    # The MAR header has a signature count at offset 16, followed by the
+    # first algorithm ID, signature length and signature bytes.
+    if data[:4] != b"MAR1" or len(data) < 29:
+        raise ValueError("Invalid MAR header")
+    count, _, size = struct.unpack_from(">III", data, 16)
+    if count != 1 or not 0 < size <= len(data) - 28:
+        raise ValueError("Expected a MAR with one signature")
+    return data[:28] + bytes([data[28] ^ 1]) + data[29:]
+
+
+def check_update(m, old_dir, out, report):
+    result = m.script(CHECK_JS, asynchronous=True)
+    print("Update check:", result, flush=True)
+    staging_log = old_dir / "updates" / "last-update.log"
+    if sys.platform.startswith("linux") and result["status"] == "DOWNLOAD_FAILED" and staging_log.is_file():
+        detail = staging_log.read_text(errors="replace")
+        if ("ensure_copy_recursive: path doesn't exist" in detail
+                and "/active-update.xml.tmp, rv: -1, err: 2" in detail and "failed: 6" in detail):
+            report.setdefault("staging_retries", []).append(result)
+            with (out / "staging-retry.log").open("a") as retry_log:
+                retry_log.write(detail)
+            result = m.script(CHECK_JS, asynchronous=True)
+            print("Update check after transient staging error:", result, flush=True)
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--old-dir", required=True, help="install directory of the previous release")
@@ -83,6 +111,7 @@ def main():
     parser.add_argument("--binary-name", default="firefox")
     parser.add_argument("--distribution-dir", default="distribution")
     parser.add_argument("--macos-entitlements", type=Path)
+    parser.add_argument("--verify-signature-rejection", action="store_true")
     parser.add_argument("--out", default="update-test")
     args = parser.parse_args()
 
@@ -99,17 +128,24 @@ def main():
     mar = Path(args.mar).resolve()
     data = mar.read_bytes()
     serve_dir = Path(tempfile.mkdtemp(prefix="hilal-updates-"))
-    (serve_dir / "update.mar").write_bytes(data)
     port = free_port()
     base = f"http://127.0.0.1:{port}"
-    (serve_dir / "update.xml").write_text(
-        '<?xml version="1.0"?>\n<updates>\n'
-        f'  <update type="minor" displayVersion="test" appVersion="{new_version}" '
-        f'platformVersion="{new_version}" buildID="{new_build}" actions="showURL">\n'
-        f'    <patch type="complete" URL="{base}/update.mar" hashFunction="sha512" '
-        f'hashValue="{hashlib.sha512(data).hexdigest()}" size="{len(data)}"/>\n'
-        "  </update>\n</updates>\n"
-    )
+
+    def offer_update(name, archive):
+        (serve_dir / name).write_bytes(archive)
+        (serve_dir / "update.xml").write_text(
+            '<?xml version="1.0"?>\n<updates>\n'
+            f'  <update type="minor" displayVersion="test" appVersion="{new_version}" '
+            f'platformVersion="{new_version}" buildID="{new_build}" actions="showURL">\n'
+            f'    <patch type="complete" URL="{base}/{name}" hashFunction="sha512" '
+            f'hashValue="{hashlib.sha512(archive).hexdigest()}" size="{len(archive)}"/>\n'
+            "  </update>\n</updates>\n"
+        )
+
+    if args.verify_signature_rejection:
+        offer_update("invalid-signature.mar", invalid_signature_copy(data))
+    else:
+        offer_update("update.mar", data)
 
     class Handler(http.server.SimpleHTTPRequestHandler):
         def __init__(self, *a, **kw):
@@ -168,20 +204,18 @@ def main():
           Services.prefs.savePrefFile(null);
         """)
 
-        result = m.script(CHECK_JS, asynchronous=True)
+        if args.verify_signature_rejection:
+            rejected = check_update(m, old_dir, out, report)
+            report["invalid_signature"] = rejected
+            detail = (old_dir / "updates" / "last-update.log").read_text(errors="replace")
+            (out / "invalid-signature.log").write_text(detail)
+            if rejected["status"] != "DOWNLOAD_FAILED" or "failed: 19" not in detail:
+                raise MarionetteError("The updater did not report a certificate verification failure")
+            print("PASS updater rejected the invalid MAR signature", flush=True)
+            offer_update("update.mar", data)
+
+        result = check_update(m, old_dir, out, report)
         report["check"] = result
-        print("Update check:", result, flush=True)
-        if sys.platform.startswith("linux") and result["status"] == "DOWNLOAD_FAILED":
-            staging_log = old_dir / "updates" / "last-update.log"
-            if staging_log.is_file():
-                detail = staging_log.read_text(errors="replace")
-                if ("ensure_copy_recursive: path doesn't exist" in detail
-                        and "/active-update.xml.tmp, rv: -1, err: 2" in detail and "failed: 6" in detail):
-                    report["staging_retry"] = result
-                    (out / "staging-retry.log").write_text(detail)
-                    result = m.script(CHECK_JS, asynchronous=True)
-                    report["check"] = result
-                    print("Update check after transient staging error:", result, flush=True)
         if result["status"] != "READY_FOR_RESTART":
             raise MarionetteError(f"update did not get ready: {result}")
 

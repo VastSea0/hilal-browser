@@ -317,7 +317,8 @@ jobs:
         run: |
           dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" \
             python3 scripts/ci/update-test.py --old-dir old/firefox \
-              --mar package/*.complete.mar --new-ini new/firefox/application.ini --out update-test
+              --mar package/*.complete.mar --new-ini new/firefox/application.ini \
+              --verify-signature-rejection --out update-test
 
       - uses: actions/upload-artifact@v7
         if: always()
