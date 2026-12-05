@@ -6,6 +6,23 @@
 
 ---
 
+## [0.4.0-alpha.5] - 2026-12-05
+
+### Added
+
+- Customize the new-tab background, clock, shortcuts and quick links.
+- Choose which Arc profile and data to import on macOS and Windows.
+
+### Fixed
+
+- The address bar honors private search and suggestion settings.
+- Workspace tabs require a valid container. A failed tab move preserves the original tab and its history.
+- Late suggestions no longer reopen dismissed search results.
+- A failed wallpaper import preserves the previous image.
+- The sidebar does less work when opening or updating many tabs.
+
+---
+
 ## [0.4.0-alpha.4] - 2026-11-29
 
 ### Security

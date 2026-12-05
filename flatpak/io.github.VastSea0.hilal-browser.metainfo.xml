@@ -27,6 +27,12 @@
   </description>
 
   <releases>
+    <release version="0.4.0-alpha.5" date="2026-12-05" type="development">
+      <url type="details">https://github.com/VastSea0/hilal-browser/releases/tag/v0.4.0-alpha.5</url>
+      <description>
+        <p>New-tab customization, workspace and private-search fixes, improved Arc import, and faster sidebar updates with large tab lists.</p>
+      </description>
+    </release>
     <release version="0.4.0-alpha.4" date="2026-11-29" type="development">
       <url type="details">https://github.com/VastSea0/hilal-browser/releases/tag/v0.4.0-alpha.4</url>
       <description>
@@ -83,11 +89,11 @@
 
   <screenshots>
     <screenshot type="default">
-      <image type="source">https://raw.githubusercontent.com/VastSea0/hilal-browser/v0.4.0-alpha.4/flatpak/screenshots/desktop-dark-newtab.png</image>
+      <image type="source">https://raw.githubusercontent.com/VastSea0/hilal-browser/v0.4.0-alpha.5/flatpak/screenshots/desktop-dark-newtab.png</image>
       <caption>Hilal Browser new tab page with vertical tabs and workspaces</caption>
     </screenshot>
     <screenshot>
-      <image type="source">https://raw.githubusercontent.com/VastSea0/hilal-browser/v0.4.0-alpha.4/flatpak/screenshots/desktop-light-page.png</image>
+      <image type="source">https://raw.githubusercontent.com/VastSea0/hilal-browser/v0.4.0-alpha.5/flatpak/screenshots/desktop-light-page.png</image>
       <caption>Browsing a page in the light theme</caption>
     </screenshot>
   </screenshots>

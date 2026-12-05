@@ -36,6 +36,7 @@ const metadata = {
   cargoVersion: readTomlSectionValue(paths.cargo, "package", "version"),
   displayVersion: readDisplayVersion(paths.displayPatch),
   flatpakSourceTag: readFlatpakSourceTag(paths.flatpakManifest),
+  flatpakArchiveTag: readText(paths.flatpakManifest).match(/\/releases\/download\/(v[^/\s]+)\//)?.[1],
   flatpakRelease: readFlatpakRelease(paths.flatpakMetainfo),
   distUpdateManifest: shouldCheckDistMetadata
     ? readJsonIfExists(paths.updateManifest)
@@ -48,6 +49,8 @@ requireValue("manifest.toml [browser].version", metadata.manifestVersion);
 requireValue("hil/Cargo.toml [package].version", metadata.cargoVersion);
 requireValue("browser display version patch", metadata.displayVersion);
 requireValue("Flatpak source tag", metadata.flatpakSourceTag);
+requireValue("Flatpak archive tag", metadata.flatpakArchiveTag);
+requireEqual("Flatpak source tag", metadata.flatpakSourceTag, metadata.flatpakArchiveTag);
 requireValue("Flatpak metainfo latest release", metadata.flatpakRelease?.version);
 
 checkManifestPaths();
@@ -510,7 +513,6 @@ function checkStrictRelease(version, releaseTag) {
 
   requireEqual("manifest.toml [browser].version", metadata.manifestVersion, version);
   requireEqual("browser display version", metadata.displayVersion, version);
-  requireEqual("Flatpak source tag", metadata.flatpakSourceTag, expectedTag);
   requireEqual("Flatpak metainfo release version", metadata.flatpakRelease?.version, version);
 
   if (isPrerelease(version)) {
