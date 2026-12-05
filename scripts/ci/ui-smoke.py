@@ -1003,6 +1003,38 @@ def workspace_account(m, workspace_id, site, assign=""):
     """, [workspace_id, site, assign], asynchronous=True)
 
 
+def check_safebrowsing_warning(m, port):
+    m.script("Services.prefs.setStringPref('network.dns.localDomains', 'itisatrap.org')")
+    m.context("content")
+    original = m.send("WebDriver:GetWindowHandle")
+    original = original["value"] if isinstance(original, dict) else original
+    tab = None
+    try:
+        tab = m.send("WebDriver:NewWindow", {"type": "tab"})["handle"]
+        m.send("WebDriver:SwitchToWindow", {"handle": tab})
+        base = f"http://itisatrap.org:{port}"
+        m.send("WebDriver:Navigate", {"url": base + "/index.html"})
+        clean = m.script("return document.title") == "Hilal colors"
+        try:
+            m.send("WebDriver:Navigate", {"url": base + "/firefox/its-an-attack.html"})
+        except MarionetteError:
+            # WebDriver can report a failed navigation when displaying an error page.
+            pass
+        warning = wait_for(m, """
+          return document.documentURI.startsWith("about:blocked?")
+            && new URL(document.documentURI).searchParams.get("e") == "malwareBlocked"
+        """, 10)
+        return {"clean": clean, "warning": bool(warning)}
+    except (OSError, MarionetteError) as error:
+        return {"error": str(error)}
+    finally:
+        if tab:
+            m.send("WebDriver:CloseWindow")
+        m.send("WebDriver:SwitchToWindow", {"handle": original})
+        m.context("chrome")
+        m.script("Services.prefs.clearUserPref('network.dns.localDomains')")
+
+
 def check_extension_filter(m, site, install=False):
     """Exercise the bundled extension using a rule in the disposable profile."""
     dashboard = m.script('return WebExtensionPolicy.getByID("uBlock0@raymondhill.net")?.getURL("1p-filters.html")')
@@ -2426,6 +2458,8 @@ def main():
             "<title>Hilal colors</title><body style='background:#fff'><h1>Colors</h1>"
         )
         write_filter_fixture(page_dir)
+        (page_dir / "firefox").mkdir()
+        (page_dir / "firefox" / "its-an-attack.html").write_text("<title>Benign Safe Browsing fixture</title>")
         (page_dir / "account.html").write_text("""<!doctype html><title>Loading</title><script>
           const account = () => /(?:^|; )hilal_account=(alice|bob)(?:;|$)/.exec(document.cookie)?.[1] || "empty";
           const before = account();
@@ -2459,6 +2493,9 @@ def main():
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         site = f"http://127.0.0.1:{server.server_address[1]}/"
+        safe_browsing = check_safebrowsing_warning(m, server.server_port)
+        check("Safe Browsing shows a malware warning and allows the clean page",
+              safe_browsing.get("clean") and safe_browsing.get("warning"), safe_browsing)
         m.script("""
           Services.prefs.setStringPref('hilal.boosts.auto.mode', 'all');
           Services.prefs.setBoolPref('hilal.theme.followSite', true);
