@@ -4183,6 +4183,12 @@
       if (orientation == "vertical") {
         const edges = () => this.updateScrollEdges(list);
         list.addEventListener("scroll", edges, { passive: true });
+        list.addEventListener("animationend", event => {
+          if (event.animationName === "hilal-row-in" ||
+              event.animationName === "hilal-row-out") {
+            edges();
+          }
+        });
         new ResizeObserver(edges).observe(list);
       }
       list.setAttribute("role", "tablist");
