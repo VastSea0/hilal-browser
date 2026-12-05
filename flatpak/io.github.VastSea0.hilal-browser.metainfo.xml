@@ -89,11 +89,11 @@
 
   <screenshots>
     <screenshot type="default">
-      <image type="source">https://raw.githubusercontent.com/VastSea0/hilal-browser/v0.4.0-alpha.5/flatpak/screenshots/desktop-dark-newtab.png</image>
+      <image type="source">https://raw.githubusercontent.com/VastSea0/hilal-browser/cf5f0006013d3e1b78db2075c17333f5915fbbd9/flatpak/screenshots/desktop-dark-newtab.png</image>
       <caption>Hilal Browser new tab page with vertical tabs and workspaces</caption>
     </screenshot>
     <screenshot>
-      <image type="source">https://raw.githubusercontent.com/VastSea0/hilal-browser/v0.4.0-alpha.5/flatpak/screenshots/desktop-light-page.png</image>
+      <image type="source">https://raw.githubusercontent.com/VastSea0/hilal-browser/cf5f0006013d3e1b78db2075c17333f5915fbbd9/flatpak/screenshots/desktop-light-page.png</image>
       <caption>Browsing a page in the light theme</caption>
     </screenshot>
   </screenshots>

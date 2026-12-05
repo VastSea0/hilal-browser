@@ -417,11 +417,11 @@ function checkFlatpakScreenshotTags() {
 
   const expectedTag = `v${metadata.flatpakRelease.version}`;
   for (const match of readText(paths.flatpakMetainfo).matchAll(
-    /raw\.githubusercontent\.com\/VastSea0\/hilal-browser\/(v[^/]+)\//g
+    /raw\.githubusercontent\.com\/VastSea0\/hilal-browser\/([^/]+)\//g
   )) {
-    if (match[1] !== expectedTag) {
+    if (match[1] !== expectedTag && !/^[0-9a-f]{40}$/.test(match[1])) {
       errors.push(
-        `Flatpak screenshot URL uses ${match[1]}, expected ${expectedTag}.`
+        `Flatpak screenshot URL uses ${match[1]}, expected ${expectedTag} or a pinned commit.`
       );
     }
   }
