@@ -75,7 +75,9 @@ function setSetting(name, value) {
     return;
   }
   if (setting.type == "bool") {
-    Services.prefs.setBoolPref(setting.pref, !!value);
+    if (typeof value == "boolean") {
+      Services.prefs.setBoolPref(setting.pref, value);
+    }
   } else if (!setting.values.includes(value)) {
     // Anything else did not come from the sheet.
   } else if (setting.type == "int") {
@@ -278,17 +280,20 @@ function useSeedColor(win, color) {
   }
 }
 
-async function pickBackgroundImage(win) {
+async function pickBackgroundImage(win, isActive) {
   const picker = Cc["@mozilla.org/filepicker;1"].createInstance(
     Ci.nsIFilePicker
   );
   const title = await win.document.l10n.formatValue(
     "hilal-newtab-bg-choose-image"
   );
+  if (!isActive()) {
+    return false;
+  }
   picker.init(win.browsingContext, title, Ci.nsIFilePicker.modeOpen);
   picker.appendFilters(Ci.nsIFilePicker.filterImages);
   const result = await new Promise(resolve => picker.open(resolve));
-  if (result != Ci.nsIFilePicker.returnOK || !picker.file) {
+  if (result != Ci.nsIFilePicker.returnOK || !picker.file || !isActive()) {
     return false;
   }
   try {
@@ -314,7 +319,13 @@ export function resetSettings() {
 
 export class HilalNewTabParent extends JSWindowActorParent {
   async receiveMessage(message) {
-    // These do not depend on the window showing the page.
+    const context = this.browsingContext;
+    const global = this.manager;
+    if (!context || context.parent || !global?.isCurrentGlobal ||
+        !["about:home", "about:newtab"].includes(global.documentURI?.spec.split(/[?#]/, 1)[0])) {
+      return null;
+    }
+
     switch (message.name) {
       case "GetSettings": {
         const settings = {};
@@ -330,7 +341,7 @@ export class HilalNewTabParent extends JSWindowActorParent {
       }
       case "GetBackgroundImage": {
         const name = imageName();
-        if (!name || name != message.data.name) {
+        if (!name || name != message.data?.name) {
           return null;
         }
         try {
@@ -344,19 +355,16 @@ export class HilalNewTabParent extends JSWindowActorParent {
           return null;
         }
       }
-      case "SetSetting":
-        setSetting(message.data.name, message.data.value);
-        return null;
-      case "ResetSettings":
-        return resetSettings();
     }
 
-    const browser = this.browsingContext.top.embedderElement;
+    const browser = context.embedderElement;
     const win = browser?.ownerDocument.defaultView;
     if (!win) {
       return null;
     }
 
+    const isActive = () =>
+      global.isCurrentGlobal && browser === win.gBrowser?.selectedBrowser;
     switch (message.name) {
       case "GetTheme": {
         // The page uses the same Material tokens as the browser chrome.
@@ -371,9 +379,15 @@ export class HilalNewTabParent extends JSWindowActorParent {
         return { ...theme, tokens };
       }
       case "GetSiteIcons": {
+        if (!Array.isArray(message.data?.urls)) {
+          return null;
+        }
         const icons = await getTippyTopIcons();
-        const result = {};
+        const result = Object.create(null);
         for (const url of message.data.urls) {
+          if (typeof url != "string") {
+            continue;
+          }
           const host = URL.parse(url)?.hostname.replace(/^www\./, "");
           if (icons.has(host)) {
             result[url] = icons.get(host);
@@ -381,13 +395,28 @@ export class HilalNewTabParent extends JSWindowActorParent {
         }
         return result;
       }
+    }
+    if (!isActive()) {
+      return null;
+    }
+    switch (message.name) {
+      case "SetSetting":
+        if (typeof message.data?.name == "string") {
+          setSetting(message.data.name, message.data.value);
+        }
+        return null;
+      case "ResetSettings":
+        return resetSettings();
       case "PickImage":
-        return pickBackgroundImage(win);
+        return pickBackgroundImage(win, isActive);
       case "UseSeedColor":
-        useSeedColor(win, message.data.color);
+        useSeedColor(win, message.data?.color);
         return null;
       case "Navigate": {
-        const input = message.data.input;
+        const input = message.data?.input;
+        if (typeof input != "string" || !input.trim()) {
+          return null;
+        }
         // The page's chips open the browser's own panels and windows.
         const actions = {
           "hilal:bookmarks": () => win.SidebarController.show("viewBookmarksSidebar"),
@@ -396,15 +425,11 @@ export class HilalNewTabParent extends JSWindowActorParent {
           "hilal:settings": () => win.openPreferences(),
           "hilal:settings-home": () => win.openPreferences("paneHome"),
         };
-        if (actions[input]) {
+        if (Object.hasOwn(actions, input)) {
           actions[input]();
           return null;
         }
-        // The shell loads into the selected tab, which is the one the user
-        // typed in unless the tab was switched in the meantime.
-        if (win.gBrowser.selectedBrowser == browser) {
-          win.gHilalShell?.navigate(input);
-        }
+        win.gHilalShell?.navigate(input);
         return null;
       }
     }

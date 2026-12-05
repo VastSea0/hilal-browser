@@ -10,6 +10,13 @@ function reportError(error) {
 }
 
 const SETTINGS_BRANCH = "hilal.newtab.";
+const USER_ACTION_EVENTS = new Set([
+  "HilalNewTab:SetSetting",
+  "HilalNewTab:ResetSettings",
+  "HilalNewTab:PickImage",
+  "HilalNewTab:UseSeedColor",
+  "HilalNewTab:Navigate",
+]);
 
 // Connects Hilal's new tab page to the browser window that shows it: the
 // page gets that window's theme and its own settings, and sends typed input
@@ -54,6 +61,10 @@ export class HilalNewTabChild extends JSWindowActorChild {
   }
 
   handleEvent(event) {
+    if (USER_ACTION_EVENTS.has(event.type) &&
+        !this.contentWindow?.document.hasValidTransientUserGestureActivation) {
+      return;
+    }
     switch (event.type) {
       case "HilalNewTab:GetTheme":
         this.#sendTheme().catch(reportError);
