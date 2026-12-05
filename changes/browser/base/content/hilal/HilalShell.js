@@ -5425,9 +5425,9 @@
       }
     },
 
-    // The downloads panel anchors to the button's badge stack, which the
-    // shell hides while no download is running (it draws its own icon).
-    // A popup cannot open on an element without a box, so use the button.
+    // The downloads panel anchors to the button's badge stack. If a layout
+    // ever leaves that without a box, open on the button: a popup cannot
+    // open on an element without one.
     installDownloadsAnchor() {
       const button = window.DownloadsButton;
       if (!button?.getAnchor || button._hilalAnchor) {

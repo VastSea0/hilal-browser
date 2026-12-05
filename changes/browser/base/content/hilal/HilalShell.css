@@ -410,7 +410,8 @@
 #hilal-extensions-slot .toolbarbutton-icon,
 #hilal-extensions-slot .toolbarbutton-badge-stack {
   padding: 0 !important;
-  background: none !important;
+  /* Only the color: extensions draw their attention dot as a background image */
+  background-color: transparent !important;
   border-radius: 0 !important;
   outline: none !important;
   box-shadow: none !important;
