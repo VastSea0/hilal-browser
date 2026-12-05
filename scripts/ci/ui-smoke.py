@@ -1112,7 +1112,7 @@ def prepare_crash_recovery(m, workspace_ids, site):
         Services.prefs.clearUserPref("browser.sessionstore.resume_from_crash");
         Services.prefs.clearUserPref("browser.startup.page");
         Services.prefs.clearUserPref("toolkit.startup.max_resumed_crashes");
-        Services.prefs.savePrefFile(null);
+        Services.prefs.savePrefFile(Services.dirsvc.get("PrefF", Ci.nsIFile));
         const written = new Promise(resolve => {
           const observer = () => {
             Services.obs.removeObserver(observer, "sessionstore-state-write-complete");
@@ -1122,6 +1122,15 @@ def prepare_crash_recovery(m, workspace_ids, site):
         });
         await SessionSaver.run();
         await written;
+        const { SessionFile } = ChromeUtils.importESModule(
+          "resource:///modules/sessionstore/SessionFile.sys.mjs");
+        const recovery = await IOUtils.readJSON(SessionFile.Paths.recovery, {decompress: true});
+        const saved = recovery.windows.flatMap(win =>
+          win.tabs.flatMap(tab => tab.entries.map(entry => entry.url)));
+        if (![0, 1, 2].every(i => saved.includes(site + "index.html?recovery=" + i)) ||
+            saved.includes(site + "index.html?recovery=private")) {
+          throw new Error("The on-disk recovery file did not contain the expected public tabs");
+        }
         return {pid: Services.appinfo.processID, ids, group: group.id,
                 containers: tabs.map(tab => tab.userContextId)};
       })().then(done, error => done({error: String(error)}));
@@ -3634,16 +3643,37 @@ def main():
                 proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, env=env)
                 m = Marionette(port, timeout=args.timeout)
                 m.send("WebDriver:NewSession", {"capabilities": {}})
+                m.send("WebDriver:SetTimeouts", {"script": 60000})
                 m.context("chrome")
+                recovery_start = m.script("""
+                  const done = arguments[0];
+                  const { SessionStartup } = ChromeUtils.importESModule(
+                    "resource:///modules/sessionstore/SessionStartup.sys.mjs");
+                  SessionStore.promiseAllWindowsRestored.then(() => done({
+                    type: SessionStartup.sessionType,
+                    recovering: SessionStartup.willRestoreAsCrashed(),
+                    resume: Services.prefs.getBoolPref("browser.sessionstore.resume_from_crash"),
+                    page: gBrowser.currentURI.spec,
+                    tabs: gBrowser.tabs.map(tab => tab.linkedBrowser.currentURI.spec),
+                  }), error => done({error: String(error)}));
+                """, asynchronous=True)
+                if recovery_start.get("page") == "about:sessionrestore":
+                    m.context("content")
+                    if wait_for(m, 'return !!document.getElementById("errorTryAgain")', 15):
+                        m.script('document.getElementById("errorTryAgain").click()')
+                    m.context("chrome")
+                    wait_for(m, 'return gBrowser.currentURI.spec != "about:sessionrestore"', 30)
                 recovered = m.script("""
                   const values = {};
-                  for (const tab of gBrowser.tabs) {
-                    const state = JSON.parse(SessionStore.getTabState(tab));
-                    for (const entry of state.entries ?? []) {
-                      const result = entry.url.match(/[?]recovery=(0|1|2|private)$/);
-                      if (result) {
-                        values[result[1]] = {workspace: gHilalWorkspaces._getTabWorkspace(tab),
-                          container: tab.userContextId, group: tab.group?.id ?? null};
+                  for (const win of Services.wm.getEnumerator("navigator:browser")) {
+                    for (const tab of win.gBrowser.tabs) {
+                      const state = JSON.parse(SessionStore.getTabState(tab));
+                      for (const entry of state.entries ?? []) {
+                        const result = entry.url.match(/[?]recovery=(0|1|2|private)$/);
+                        if (result) {
+                          values[result[1]] = {workspace: win.gHilalWorkspaces?._getTabWorkspace(tab),
+                            container: tab.userContextId, group: tab.group?.id ?? null};
+                        }
                       }
                     }
                   }
@@ -3655,7 +3685,8 @@ def main():
                     for i in range(3)
                 }
                 check("crash recovery restores the group and workspace containers without private tabs",
-                      recovered == expected, {"recovered": recovered, "expected": expected})
+                      recovered == expected and recovery_start.get("recovering"),
+                      {"startup": recovery_start, "recovered": recovered, "expected": expected})
 
         report["chrome_errors"] = errors
         hilal_errors = [e for e in errors if "hilal" in e["source"].lower()]
