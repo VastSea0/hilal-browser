@@ -98,8 +98,39 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-:is(#hilal-header-shell, #hilal-sidebar-footer) :is(:is(#hilal-native-slot, #hilal-downloads-slot), #hilal-extensions-slot) toolbarbutton:is(#downloads-button, #PanelUI-menu-button, #unified-extensions-button) :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
-  display: none !important;
+/* Firefox's own layer (menu badges, the download progress ring, animations
+   and warning badge, the extensions attention dot) lies over the Material
+   glyph; only Firefox's icon image is hidden. Hiding the whole layer hid all
+   of those states and left the download animation waiting for an
+   animationend that never came. */
+:is(#hilal-header-shell, #hilal-sidebar-footer) :is(#hilal-native-slot, #hilal-downloads-slot, #hilal-extensions-slot) toolbarbutton:is(#downloads-button, #PanelUI-menu-button, #unified-extensions-button) {
+  position: relative !important;
+}
+
+:is(#hilal-header-shell, #hilal-sidebar-footer) :is(#hilal-native-slot, #hilal-downloads-slot, #hilal-extensions-slot) toolbarbutton:is(#downloads-button, #PanelUI-menu-button, #unified-extensions-button) > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: inherit !important;
+}
+
+:is(#hilal-header-shell, #hilal-sidebar-footer) :is(#hilal-native-slot, #hilal-downloads-slot, #hilal-extensions-slot) :is(#PanelUI-menu-button > .toolbarbutton-badge-stack > .toolbarbutton-icon, #downloads-indicator-icon) {
+  visibility: hidden !important;
+}
+
+/* Firefox places badges for a 16px icon; pull them to the glyph's corner so
+   they stay inside the 36px button */
+:is(#hilal-header-shell, #hilal-sidebar-footer) :is(#hilal-native-slot, #hilal-downloads-slot) toolbarbutton:is(#downloads-button, #PanelUI-menu-button) > .toolbarbutton-badge-stack > .toolbarbutton-badge {
+  margin: 4px 0 0 !important;
+  margin-inline-end: 4px !important;
+}
+
+/* The attention dot is the icon's background, so keep the element */
+:is(#hilal-header-shell, #hilal-sidebar-footer) #hilal-extensions-slot #unified-extensions-button > .toolbarbutton-icon {
+  list-style-image: none !important;
 }
 
 :is(#hilal-header-shell, #hilal-sidebar-footer) #downloads-button::before {
@@ -114,13 +145,14 @@
   content: "extension";
 }
 
-/* A download in progress or finished keeps Firefox's indicator */
-:is(#hilal-header-shell, #hilal-sidebar-footer) #downloads-button:is([progress], [attention])::before {
-  display: none;
+/* As Firefox does with its own icon: the progress ring and the start and
+   finish animations take the glyph's place, a finished download tints it. */
+:is(#hilal-header-shell, #hilal-sidebar-footer) #downloads-button:is([progress], [animate][notification])::before {
+  visibility: hidden;
 }
 
-:is(#hilal-header-shell, #hilal-sidebar-footer) #downloads-button:is([progress], [attention]) .toolbarbutton-badge-stack {
-  display: flex !important;
+:is(#hilal-header-shell, #hilal-sidebar-footer) #downloads-button[attention="success"]::before {
+  color: var(--toolbarbutton-icon-fill-attention);
 }
 
 /* Extension buttons keep their own icon at the Material size */

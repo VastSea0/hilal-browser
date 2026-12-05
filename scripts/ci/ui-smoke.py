@@ -809,6 +809,76 @@ const [phase] = arguments;
 """
 
 
+# The shell draws Material glyphs on Firefox's downloads, menu and extensions
+# buttons. Firefox's own layer (download progress ring and animations, menu
+# badges, the extensions attention dot) has to stay visible over them; hiding
+# it left an empty downloads button after every download.
+TOOLBAR_INDICATORS_JS = r"""
+const resolve = arguments[arguments.length - 1];
+const dl = document.getElementById('downloads-button');
+const menu = document.getElementById('PanelUI-menu-button');
+const ext = document.getElementById('unified-extensions-button');
+const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+const shows = el => {
+  if (!el) return false;
+  const r = el.getBoundingClientRect();
+  return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility == 'visible';
+};
+const inside = (el, box) => {
+  const a = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+  return a.left >= b.left - 1 && a.right <= b.right + 1 && a.top >= b.top - 1 && a.bottom <= b.bottom + 1;
+};
+const glyph = () => {
+  const cs = getComputedStyle(dl, '::before');
+  return cs.display == 'none' ? 'none' : cs.visibility;
+};
+const saved = [[dl, 'progress'], [dl, 'attention'], [menu, 'badge-status'], [ext, 'attention']]
+  .map(([el, a]) => [el, a, el?.getAttribute(a)]);
+(async () => {
+  const out = {};
+  if (!dl || !menu || !ext) {
+    return { missing: { dl: !!dl, menu: !!menu, ext: !!ext } };
+  }
+  dl.hidden = false;
+  out.idle = glyph() == 'visible';
+  dl.setAttribute('progress', 'true');
+  await frame();
+  out.progress = glyph() == 'hidden' && shows(document.getElementById('downloads-indicator-progress-outer'));
+  dl.removeAttribute('progress');
+  dl.setAttribute('attention', 'success');
+  await frame();
+  out.finished = glyph() == 'visible' && !document.getElementById('downloads-indicator-icon').checkVisibility({ visibilityProperty: true });
+  dl.setAttribute('attention', 'severe');
+  menu.setAttribute('badge-status', 'update-available');
+  ext.setAttribute('attention', 'true');
+  await frame();
+  const dlBadge = dl.querySelector('.toolbarbutton-badge');
+  const menuBadge = menu.querySelector('.toolbarbutton-badge');
+  out.downloadWarning = shows(dlBadge) && inside(dlBadge, dl);
+  out.menuBadge = shows(menuBadge) && inside(menuBadge, menu);
+  out.extensionDot = getComputedStyle(ext.querySelector('.toolbarbutton-icon')).backgroundImage.includes('gradient');
+  // Firefox waits for the start animation to end before it shows the next one.
+  dl.removeAttribute('attention');
+  DownloadsIndicatorView.showEventNotification('start');
+  const deadline = Date.now() + 5000;
+  while (dl.hasAttribute('notification') && Date.now() < deadline) {
+    await new Promise(r => setTimeout(r, 100));
+  }
+  out.animationEnds = !dl.hasAttribute('notification');
+  return out;
+})().then(resolve, e => resolve({ error: String(e) })).finally(() => {
+  for (const [el, a, v] of saved) {
+    if (!el) continue;
+    if (v == null) el.removeAttribute(a); else el.setAttribute(a, v);
+  }
+});
+"""
+
+
+def check_toolbar_indicators(m):
+    return m.script(TOOLBAR_INDICATORS_JS, asynchronous=True)
+
+
 def wait_for(m, js, timeout=60, interval=0.5):
     deadline = time.time() + timeout
     while time.time() < deadline:
@@ -1710,6 +1780,10 @@ def main():
         pins = m.script(pin_js, asynchronous=True)
         check("an extension pinned, unpinned and pinned again shows in the top bar each time it is pinned",
               pins == ["shell", "firefox", "shell"], pins)
+
+        indicators = check_toolbar_indicators(m)
+        check("downloads, menu and extensions buttons show Firefox's progress, badges and attention dot over their icons",
+              isinstance(indicators, dict) and len(indicators) == 7 and all(v is True for v in indicators.values()), indicators)
 
         # Firefox's customize mode edits the toolbar the shell hides; every
         # way into it opens the shell's own editor instead.
