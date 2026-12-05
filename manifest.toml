@@ -91,6 +91,10 @@ path   = "toolkit/mozapps/update/secure-update-signatures.patch"
 reason = "Signature validation for update files"
 
 [[patches]]
+path   = "toolkit/mozapps/update/skip-transient-update-metadata.patch"
+reason = "Keep transient Linux update metadata out of staged installations"
+
+[[patches]]
 path   = "toolkit/mozapps/update/updater"
 reason = "Hilal update signing certificates"
 

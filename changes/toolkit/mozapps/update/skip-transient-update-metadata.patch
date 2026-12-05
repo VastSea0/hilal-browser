@@ -1,0 +1,23 @@
+diff --git a/toolkit/mozapps/update/updater/updater.cpp b/toolkit/mozapps/update/updater/updater.cpp
+--- a/toolkit/mozapps/update/updater/updater.cpp
++++ b/toolkit/mozapps/update/updater/updater.cpp
+@@ -3068,7 +3068,7 @@
+ #elif XP_MACOSX
+ #  define SKIPLIST_COUNT 0
+ #else
+-#  define SKIPLIST_COUNT 2
++#  define SKIPLIST_COUNT 4
+ #endif
+   copy_recursive_skiplist<SKIPLIST_COUNT> skiplist;
+ #ifndef XP_MACOSX
+@@ -3076,6 +3076,10 @@
+   skiplist.append(1, gInstallDirPath, NS_T("updates/0"));
+ #  ifdef XP_WIN
+   skiplist.append(2, gInstallDirPath, NS_T("updated.update_in_progress.lock"));
++#  else
++  // The browser can rename these files while the updater stages the copy.
++  skiplist.append(2, gInstallDirPath, NS_T("active-update.xml.tmp"));
++  skiplist.append(3, gInstallDirPath, NS_T("updates.xml.tmp"));
+ #  endif
+ #endif
+ 

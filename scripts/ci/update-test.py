@@ -171,6 +171,17 @@ def main():
         result = m.script(CHECK_JS, asynchronous=True)
         report["check"] = result
         print("Update check:", result, flush=True)
+        if sys.platform.startswith("linux") and result["status"] == "DOWNLOAD_FAILED":
+            staging_log = old_dir / "updates" / "last-update.log"
+            if staging_log.is_file():
+                detail = staging_log.read_text(errors="replace")
+                if ("ensure_copy_recursive: path doesn't exist" in detail
+                        and "/active-update.xml.tmp, rv: -1, err: 2" in detail and "failed: 6" in detail):
+                    report["staging_retry"] = result
+                    (out / "staging-retry.log").write_text(detail)
+                    result = m.script(CHECK_JS, asynchronous=True)
+                    report["check"] = result
+                    print("Update check after transient staging error:", result, flush=True)
         if result["status"] != "READY_FOR_RESTART":
             raise MarionetteError(f"update did not get ready: {result}")
 
