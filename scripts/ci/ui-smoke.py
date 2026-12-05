@@ -1017,6 +1017,8 @@ def check_safebrowsing_warning(m, port):
     m.context("chrome")
     m.send("WebDriver:SwitchToWindow", {"handle": chrome})
     m.script("""
+      // Marionette disables malware checks for general web automation.
+      Services.prefs.clearUserPref("browser.safebrowsing.malware.enabled");
       Services.prefs.setStringPref("network.dns.localDomains", "itisatrap.org");
       const oldTab = gBrowser.selectedTab;
       const tab = gBrowser.addTrustedTab("about:blank", {userContextId: oldTab.userContextId});
@@ -1109,6 +1111,7 @@ def prepare_crash_recovery(m, workspace_ids, site):
         }
         Services.prefs.clearUserPref("browser.sessionstore.resume_from_crash");
         Services.prefs.clearUserPref("browser.startup.page");
+        Services.prefs.clearUserPref("toolkit.startup.max_resumed_crashes");
         Services.prefs.savePrefFile(null);
         const written = new Promise(resolve => {
           const observer = () => {
@@ -1661,6 +1664,10 @@ def main():
             for (let i = 0; i < 30; i++) extra.push(m._createWorkspaceTab(m._activeId, { select: false }));
             await new Promise(r => setTimeout(r, 600));
             const list = document.getElementById('hilal-tab-list');
+            list.scrollTop = 0;
+            for (let i = 0; i < 10 && !list.hasAttribute('overflow-after'); i++) {
+              await new Promise(r => window.requestAnimationFrame(r));
+            }
             await window.promiseDocumentFlushed(() => {});
             const result = {
               burstRendered: extra.every(tab => Array.from(list.children).some(row => row._tab === tab)),
@@ -3611,7 +3618,8 @@ def main():
                     raise MarionetteError(f"Failed to prepare crash recovery: {fixture}")
                 # Restart with the shipping crash and startup defaults.
                 overrides = {k: v for k, v in prefs.items()
-                             if k not in ("browser.sessionstore.resume_from_crash", "browser.startup.page")}
+                             if k not in ("browser.sessionstore.resume_from_crash", "browser.startup.page",
+                                          "toolkit.startup.max_resumed_crashes")}
                 (profile / "user.js").write_text(
                     "".join(f"user_pref({json.dumps(k)}, {json.dumps(v)});\n" for k, v in overrides.items()))
                 m.sock.close()
