@@ -5483,7 +5483,7 @@
       const tc = window.gBrowser.tabContainer;
       if (tc) {
         tc.addEventListener("TabOpen", event => {
-          this.renderTabs();
+          this.scheduleRenderTabs();
           const tab = event.target;
           if (tab === window.gBrowser.selectedTab) {
             this.syncUrl();
