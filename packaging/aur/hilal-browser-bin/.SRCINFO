@@ -1,6 +1,6 @@
 pkgbase = hilal-browser-bin
 	pkgdesc = Privacy-first web browser built on Firefox ESR
-	pkgver = 0.4.0_alpha.4
+	pkgver = 0.4.0_alpha.5
 	pkgrel = 1
 	url = https://hilal-browser.vercel.app
 	arch = x86_64
@@ -21,11 +21,11 @@ pkgbase = hilal-browser-bin
 	conflicts = hilal-browser
 	options = !strip
 	options = !debug
-	source = Hilal-0.4.0-alpha.4-linux-x86_64.tar.xz::https://github.com/VastSea0/hilal-browser/releases/download/v0.4.0-alpha.4/Hilal-0.4.0-alpha.4-linux-x86_64.tar.xz
-	source = io.github.VastSea0.hilal-browser.desktop::https://raw.githubusercontent.com/VastSea0/hilal-browser/v0.4.0-alpha.4/flatpak/io.github.VastSea0.hilal-browser.desktop
-	source = io.github.VastSea0.hilal-browser.metainfo.xml::https://raw.githubusercontent.com/VastSea0/hilal-browser/v0.4.0-alpha.4/flatpak/io.github.VastSea0.hilal-browser.metainfo.xml
-	sha256sums = f36cd2666ade53600277d2db2fd6a1f048e46241a91d1907fb7c944e641b75a2
+	source = Hilal-0.4.0-alpha.5-linux-x86_64.tar.xz::https://github.com/VastSea0/hilal-browser/releases/download/v0.4.0-alpha.5/Hilal-0.4.0-alpha.5-linux-x86_64.tar.xz
+	source = io.github.VastSea0.hilal-browser.desktop::https://raw.githubusercontent.com/VastSea0/hilal-browser/v0.4.0-alpha.5/flatpak/io.github.VastSea0.hilal-browser.desktop
+	source = io.github.VastSea0.hilal-browser.metainfo.xml::https://raw.githubusercontent.com/VastSea0/hilal-browser/v0.4.0-alpha.5/flatpak/io.github.VastSea0.hilal-browser.metainfo.xml
+	sha256sums = ea47e335dbab76717e1c074f7406fff351927787e18c3ac6a4980a80598f7e1d
 	sha256sums = e6d17765730b8627015081dac8d71a8f2cd61d758fbe17d43aa4b22e6d879ea6
-	sha256sums = d5b721e9a758253d296dc4b2af6429add98c52f038322881e79493eb8f5dace3
+	sha256sums = 7994eca2c3ade39c3775da9a5bf2e4a93796a50c7eb916a1e23601fea12e27d7
 
 pkgname = hilal-browser-bin
