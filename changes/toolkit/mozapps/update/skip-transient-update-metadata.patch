@@ -10,7 +10,7 @@ diff --git a/toolkit/mozapps/update/updater/updater.cpp b/toolkit/mozapps/update
  #endif
    copy_recursive_skiplist<SKIPLIST_COUNT> skiplist;
  #ifndef XP_MACOSX
-@@ -3076,6 +3076,10 @@
+@@ -3076,5 +3076,9 @@
    skiplist.append(1, gInstallDirPath, NS_T("updates/0"));
  #  ifdef XP_WIN
    skiplist.append(2, gInstallDirPath, NS_T("updated.update_in_progress.lock"));
@@ -20,4 +20,3 @@ diff --git a/toolkit/mozapps/update/updater/updater.cpp b/toolkit/mozapps/update
 +  skiplist.append(3, gInstallDirPath, NS_T("updates.xml.tmp"));
  #  endif
  #endif
- 
