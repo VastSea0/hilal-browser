@@ -81,7 +81,13 @@
   color: var(--on-surface);
   box-shadow: var(--md-sys-elevation-3);
   font-family: var(--font-sans);
+  transform-origin: top left;
   animation: hcz-pop 200ms var(--md-sys-motion-easing-emphasized);
+}
+
+#hilal-toolbar-menu[closing] {
+  animation: hcz-pop-out 150ms cubic-bezier(0.3, 0, 0.8, 0.15) forwards;
+  pointer-events: none;
 }
 
 #hilal-toolbar-menu > button {
@@ -842,12 +848,12 @@
  * Motion
  * ------------------------------------------------------------------------- */
 
-@keyframes hcz-fade {
-  from { opacity: 0; }
-}
-
 @keyframes hcz-pop {
   from { opacity: 0; transform: scale(0.85); }
+}
+
+@keyframes hcz-pop-out {
+  to { opacity: 0; transform: scale(0.9); }
 }
 
 @keyframes hcz-sheet-in {
@@ -862,6 +868,7 @@
   #hilal-customize-sheet,
   #hilal-customize-sheet[closing],
   #hilal-toolbar-menu,
+  #hilal-toolbar-menu[closing],
   .hilal-tb-chip {
     animation: none;
   }

@@ -301,6 +301,15 @@
   from { opacity: 0; transform: translateY(-6px); }
 }
 
+:is(#hilal-header-shell, #hilal-command-bar) #hilal-search-dropdown[closing] {
+  animation: hilal-search-out 160ms cubic-bezier(0.3, 0, 0.8, 0.15) forwards;
+  pointer-events: none;
+}
+
+@keyframes hilal-search-out {
+  to { opacity: 0; transform: translateY(-6px); }
+}
+
 :is(#hilal-header-shell, #hilal-command-bar) .hilal-search-header {
   padding: 8px 10px 4px !important;
   font-size: 12px !important;
@@ -480,7 +489,6 @@
 #hilal-header-shell #hilal-horizontal-tab-list .hilal-htab {
   height: 32px !important;
   gap: 8px !important;
-  padding: 0 3px 0 12px !important;
   border-radius: var(--hilal-pill) !important;
   background: transparent !important;
   color: var(--hilal-on-frame-variant) !important;
@@ -489,6 +497,10 @@
   transition:
     background-color 150ms linear,
     border-radius 350ms var(--md-sys-motion-spring-spatial, cubic-bezier(0.38, 1.21, 0.22, 1)) !important;
+}
+
+#hilal-header-shell #hilal-horizontal-tab-list .hilal-htab:not(.hilal-tab-entering, .hilal-tab-leaving) {
+  padding: 0 3px 0 12px !important;
 }
 
 #hilal-header-shell #hilal-horizontal-tab-list .hilal-htab:active:not(.dragging) {
@@ -580,11 +592,14 @@
 
 /* Pinned tabs along the top are favicon-only */
 #hilal-header-shell #hilal-horizontal-tab-list .hilal-htab[pinned] {
+  justify-content: center !important;
+  padding: 0 !important;
+}
+
+#hilal-header-shell #hilal-horizontal-tab-list .hilal-htab[pinned]:not(.hilal-tab-entering, .hilal-tab-leaving) {
   flex: 0 0 40px !important;
   min-width: 40px !important;
   max-width: 40px !important;
-  justify-content: center !important;
-  padding: 0 !important;
 }
 
 #hilal-header-shell #hilal-horizontal-tab-list .hilal-htab[pinned] :is(.hilal-htab-title, .hilal-tab-pin-badge, .hilal-split-badge, .hilal-htab-close-btn) {
@@ -643,6 +658,26 @@
   }
 }
 
+#hilal-command-bar[closing] {
+  animation: hilal-scrim-out 180ms cubic-bezier(0.3, 0, 0.8, 0.15) forwards;
+  pointer-events: none;
+}
+
+#hilal-command-bar[closing] #hilal-command-panel {
+  animation: hilal-command-out 180ms cubic-bezier(0.3, 0, 0.8, 0.15) forwards;
+}
+
+@keyframes hilal-scrim-out {
+  to { opacity: 0; }
+}
+
+@keyframes hilal-command-out {
+  to {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+}
+
 #hilal-command-bar #hilal-url-container {
   height: 56px !important;
   min-height: 56px !important;
@@ -693,7 +728,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   #hilal-command-bar,
-  #hilal-command-panel {
+  #hilal-command-bar[closing],
+  #hilal-command-panel,
+  #hilal-command-bar[closing] #hilal-command-panel {
     animation: none;
   }
 }

@@ -652,6 +652,8 @@ TAB_GROUPS_JS = r"""
 const resolve = arguments[arguments.length - 1];
 (async () => {
   const wait = () => new Promise(r => setTimeout(r, 800));
+  const raf = () => new Promise(r => requestAnimationFrame(r));
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const { a, b, group } = window._hilalSmokeGroup;
   const list = document.getElementById("hilal-tab-list");
   const rows = () => Array.from(list.children).filter(el => !el.classList.contains("hilal-tab-leaving"));
@@ -659,6 +661,9 @@ const resolve = arguments[arguments.length - 1];
   const listed = tab => rows().some(el => el._tab == tab);
   const result = {};
   header().click();
+  await raf();
+  await raf();
+  result.collapseAnimated = reduced || list.querySelectorAll(".hilal-tab-leaving").length >= 2;
   await wait();
   result.collapsed = group.collapsed && !listed(a) && !listed(b)
     && header()?.querySelector(".hilal-tab-group-count")?.textContent == "2";
@@ -673,6 +678,9 @@ const resolve = arguments[arguments.length - 1];
   panel.hidePopup();
   await wait();
   group.ungroupTabs();
+  await raf();
+  await raf();
+  result.ungroupHeaderAnimated = reduced || list.querySelectorAll(".hilal-tab-group-header.hilal-tab-leaving").length >= 1;
   await wait();
   result.ungrouped = !header() && listed(a) && listed(b)
     && !rows().some(el => el.classList.contains("in-group"));
@@ -2344,8 +2352,12 @@ def main():
               and groups.get("colored") and groups.get("folder") == "folder_open", groups)
         check("clicking a group header collapses and expands the group",
               groups.get("collapsed") and groups.get("expanded"), groups)
+        check("collapsing a multi-tab group animates its tabs out",
+              groups.get("collapseAnimated"), groups)
         check("the group header opens Firefox's group editor next to it", groups.get("editor"), groups)
         check("ungrouping removes the header and keeps the tabs", groups.get("ungrouped"), groups)
+        check("ungrouping animates the group header out",
+              groups.get("ungroupHeaderAnimated"), groups)
 
         # New groups made by hand: the new folder button and Firefox's "Add
         # tab to new group". Firefox would open its editor next to the hidden

@@ -819,6 +819,7 @@ You can obtain one at http://mozilla.org/MPL/2.0/. */
 }
 
 @media (prefers-reduced-motion: reduce) {
+  #hilal-welcome-overlay .hw-main[data-enter],
   #hilal-welcome-overlay .hw-main[data-enter] > *,
   #hilal-welcome-overlay .hw-main[data-enter] :is(.hw-tile, .hw-row, .hw-arc-art, .hw-arc-import),
   #hilal-welcome-overlay .hw-tile.is-selected,
