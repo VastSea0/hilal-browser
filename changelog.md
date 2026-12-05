@@ -12,6 +12,7 @@
 
 - Customize the new-tab background, clock, shortcuts and quick links.
 - Choose which Arc profile and data to import on macOS and Windows.
+- Translation scaffolding and coverage reports for contributors.
 
 ### Fixed
 
@@ -20,6 +21,8 @@
 - Late suggestions no longer reopen dismissed search results.
 - A failed wallpaper import preserves the previous image.
 - The sidebar does less work when opening or updating many tabs.
+- Download progress and browser toolbar warnings stay visible.
+- Tab groups, menus, and dialogs animate when closing and respect reduced motion.
 
 ---
 

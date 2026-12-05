@@ -1893,6 +1893,10 @@ def main():
             const first = gHilalShell._suggestions[0];
             result.action = first?.type == 'action' && gHilalShell._selectedSuggestionIndex == 0 ? first.label : null;
             input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+            const closeDeadline = Date.now() + 1000;
+            while (document.getElementById('hilal-command-bar') && Date.now() < closeDeadline) {
+              await new Promise(r => setTimeout(r, 25));
+            }
             result.escapeCloses = !document.getElementById('hilal-command-bar') && gBrowser.tabs.length == before + 1;
             gBrowser.removeTab(gBrowser.selectedTab);
             gBrowser.removeTab(earlier);
@@ -2065,6 +2069,18 @@ def main():
               wait_for(m, 'return Services.prefs.getBoolPref("hilal.newtab.date")', 10))
         time.sleep(0.5)
         m.screenshot(out / "04-new-tab-customize.png")
+        if custom and custom.get("open"):
+            m.context("content")
+            m.send("WebDriver:SwitchToWindow", {"handle": handle})
+            m.script("document.getElementById('sheet-close').click()")
+            settled = wait_for(m, """
+              const sheet = document.getElementById("customize-sheet");
+              return !sheet.open && !sheet.hasAttribute("closing") &&
+                !document.documentElement.classList.contains("sheet-open");
+            """, 5)
+            check("closing the Customize sheet clears its animated state", settled)
+            m.context("chrome")
+            m.send("WebDriver:SwitchToWindow", {"handle": chrome_handle})
         m.script("""
           for (const name of ['date', 'background', 'background.color']) {
             Services.prefs.clearUserPref('hilal.newtab.' + name);
