@@ -1,0 +1,22 @@
+{
+  "source": "en-US",
+  "shipped": [
+    "tr"
+  ],
+  "locales": {
+    "en-US": {
+      "name": "English (US)",
+      "nativeName": "English (US)",
+      "android": "",
+      "web": "en",
+      "status": "source"
+    },
+    "tr": {
+      "name": "Turkish",
+      "nativeName": "Türkçe",
+      "android": "tr",
+      "web": "tr",
+      "status": "shipped"
+    }
+  }
+}

@@ -8,6 +8,7 @@ Describe what this pull request changes and why.
 - [ ] Feature
 - [ ] Privacy or security behavior change
 - [ ] Build, packaging, or release tooling
+- [ ] Translation / Localization
 - [ ] Documentation
 - [ ] Refactor or cleanup
 
@@ -61,4 +62,5 @@ Complete this section if the PR changes build scripts, packaging, or release art
 - [ ] I updated `manifest.toml` if patches or overlays were added, removed, or renamed.
 - [ ] I regenerated patches with `./bin/hil refresh` after editing inside `engine/`.
 - [ ] I did not commit the `engine/` source checkout or build artifacts.
+- [ ] If translations changed, I ran `python3 scripts/check-locales.py --android` and `python3 scripts/l10n-stats.py --update-docs`.
 - [ ] I added or updated documentation when behavior changed.

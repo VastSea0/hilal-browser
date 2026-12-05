@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Translator Guide
+    url: https://github.com/VastSea0/hilal-browser/blob/main/docs/TRANSLATING.md
+    about: Check current translation progress and learn how to translate Hilal into your language.
   - name: Security vulnerability
     url: https://github.com/VastSea0/hilal-browser/security/advisories/new
     about: Please report security vulnerabilities privately instead of opening a public issue.
