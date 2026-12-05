@@ -1035,6 +1035,57 @@ def check_safebrowsing_warning(m, port):
         m.script("Services.prefs.clearUserPref('network.dns.localDomains')")
 
 
+def prepare_crash_recovery(m, workspace_ids, site):
+    return m.script("""
+      const [ids, site, done] = arguments;
+      (async () => {
+        const { SessionSaver } = ChromeUtils.importESModule(
+          "resource:///modules/sessionstore/SessionSaver.sys.mjs");
+        const { TabStateFlusher } = ChromeUtils.importESModule(
+          "resource:///modules/sessionstore/TabStateFlusher.sys.mjs");
+        const manager = gHilalWorkspaces;
+        const tabs = [ids[0], ids[0], ids[1]].map((id, i) => {
+          manager.switchTo(id);
+          const tab = manager._createWorkspaceTab(id);
+          tab.linkedBrowser.loadURI(Services.io.newURI(site + "index.html?recovery=" + i),
+            {triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal()});
+          return tab;
+        });
+        manager.switchTo(ids[0]);
+        const group = gBrowser.addTabGroup(tabs.slice(0, 2), {label: "Recovery group"});
+        gBrowser.selectedTab = tabs[0];
+        const privateWindow = OpenBrowserWindow({private: true});
+        await new Promise(resolve => privateWindow.addEventListener("load", resolve, {once: true}));
+        const privateTab = privateWindow.gBrowser.addTrustedTab(site + "index.html?recovery=private");
+        const browsers = [...tabs, privateTab].map(tab => tab.linkedBrowser);
+        const deadline = Date.now() + 15000;
+        while (browsers.some((browser, i) =>
+          !browser.currentURI.spec.endsWith("?recovery=" + (i === 3 ? "private" : i)) ||
+          browser.webProgress.isLoadingDocument)) {
+          if (Date.now() > deadline) throw new Error("Recovery pages did not load");
+          await new Promise(resolve => setTimeout(resolve, 50));
+        }
+        if ((await Promise.all(browsers.map(browser => TabStateFlusher.flush(browser)))).includes(false)) {
+          throw new Error("Recovery tabs did not flush");
+        }
+        Services.prefs.clearUserPref("browser.sessionstore.resume_from_crash");
+        Services.prefs.clearUserPref("browser.startup.page");
+        Services.prefs.savePrefFile(null);
+        const written = new Promise(resolve => {
+          const observer = () => {
+            Services.obs.removeObserver(observer, "sessionstore-state-write-complete");
+            resolve();
+          };
+          Services.obs.addObserver(observer, "sessionstore-state-write-complete");
+        });
+        await SessionSaver.run();
+        await written;
+        return {pid: Services.appinfo.processID, ids, group: group.id,
+                containers: tabs.map(tab => tab.userContextId)};
+      })().then(done, error => done({error: String(error)}));
+    """, [workspace_ids, site], asynchronous=True)
+
+
 def check_extension_filter(m, site, install=False):
     """Exercise the bundled extension using a rule in the disposable profile."""
     dashboard = m.script('return WebExtensionPolicy.getByID("uBlock0@raymondhill.net")?.getURL("1p-filters.html")')
@@ -1114,6 +1165,8 @@ def main():
                         help="hilal: updates come from Hilal's server; disabled: Flatpak and other package managers")
     parser.add_argument("--locale", help="app locale to run in, e.g. tr")
     parser.add_argument("--no-restart", action="store_true", help="skip the restart check")
+    parser.add_argument("--crash-recovery", action="store_true",
+                        help="exercise recovery after killing this native test browser")
     parser.add_argument("--require-safebrowsing", action="store_true",
                         help="fail when the build has no Google Safe Browsing key")
     args = parser.parse_args()
@@ -3502,6 +3555,49 @@ def main():
                   and restored_second.get("account") == "account:bob:bob"
                   and restored_second.get("container") == second_account.get("container"), [restored_first, restored_second])
             errors += m.script(ERRORS_JS)
+            if args.crash_recovery:
+                fixture = prepare_crash_recovery(m, [keep["first"], keep["keep"]], site)
+                if "error" in fixture:
+                    raise MarionetteError(f"Failed to prepare crash recovery: {fixture}")
+                # Restart with the shipping crash and startup defaults.
+                overrides = {k: v for k, v in prefs.items()
+                             if k not in ("browser.sessionstore.resume_from_crash", "browser.startup.page")}
+                (profile / "user.js").write_text(
+                    "".join(f"user_pref({json.dumps(k)}, {json.dumps(v)});\n" for k, v in overrides.items()))
+                m.sock.close()
+                if os.name == "nt":
+                    subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], check=True)
+                elif fixture["pid"] == proc.pid:
+                    proc.kill()
+                else:
+                    raise MarionetteError("Browser parent PID does not match the native test process")
+                proc.wait(timeout=30)
+                time.sleep(2)
+                proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, env=env)
+                m = Marionette(port, timeout=args.timeout)
+                m.send("WebDriver:NewSession", {"capabilities": {}})
+                m.context("chrome")
+                recovered = m.script("""
+                  const values = {};
+                  for (const tab of gBrowser.tabs) {
+                    const state = JSON.parse(SessionStore.getTabState(tab));
+                    for (const entry of state.entries ?? []) {
+                      const result = entry.url.match(/[?]recovery=(0|1|2|private)$/);
+                      if (result) {
+                        values[result[1]] = {workspace: gHilalWorkspaces._getTabWorkspace(tab),
+                          container: tab.userContextId, group: tab.group?.id ?? null};
+                      }
+                    }
+                  }
+                  return values;
+                """)
+                expected = {
+                    str(i): {"workspace": fixture["ids"][i // 2], "container": fixture["containers"][i],
+                             "group": fixture["group"] if i < 2 else None}
+                    for i in range(3)
+                }
+                check("crash recovery restores the group and workspace containers without private tabs",
+                      recovered == expected, {"recovered": recovered, "expected": expected})
 
         report["chrome_errors"] = errors
         hilal_errors = [e for e in errors if "hilal" in e["source"].lower()]

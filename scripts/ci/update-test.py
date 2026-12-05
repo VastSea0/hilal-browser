@@ -81,6 +81,8 @@ def main():
     parser.add_argument("--mar", required=True, help="complete MAR of the new build")
     parser.add_argument("--new-ini", required=True, help="application.ini of the new build")
     parser.add_argument("--binary-name", default="firefox")
+    parser.add_argument("--distribution-dir", default="distribution")
+    parser.add_argument("--macos-entitlements", type=Path)
     parser.add_argument("--out", default="update-test")
     args = parser.parse_args()
 
@@ -123,11 +125,14 @@ def main():
     server = http.server.ThreadingHTTPServer(("127.0.0.1", port), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
 
-    policies_path = old_dir / "distribution" / "policies.json"
+    policies_path = old_dir / args.distribution_dir / "policies.json"
     policies = json.loads(policies_path.read_text())
     policies["policies"]["AppUpdateURL"] = f"{base}/update.xml"
     policies["policies"].pop("DisableAppUpdate", None)
     policies_path.write_text(json.dumps(policies, indent=2))
+    if args.macos_entitlements:
+        subprocess.run(["codesign", "--sign", "-", "--force", "--deep", "--entitlements",
+                        str(args.macos_entitlements.resolve()), str(old_dir)], check=True)
 
     profile = Path(tempfile.mkdtemp(prefix="hilal-update-"))
     mport = free_port()
@@ -148,6 +153,8 @@ def main():
 
     report = {"new_build": new_build, "new_version": new_version}
     ok = False
+    proc = None
+    m = None
     log = open(out / "browser.log", "w")
     try:
         proc = launch(binary, profile, log)
@@ -156,6 +163,10 @@ def main():
         print("Running:", report["before"], flush=True)
         if report["before"]["buildID"] >= new_build:
             raise MarionetteError(f"old build {report['before']['buildID']} is not older than {new_build}")
+        m.script("""
+          Services.prefs.setStringPref("hilal.test.update-profile", "keep");
+          Services.prefs.savePrefFile(null);
+        """)
 
         result = m.script(CHECK_JS, asynchronous=True)
         report["check"] = result
@@ -184,7 +195,9 @@ def main():
                 pass
         report["after"] = after
         print("After restart:", after, flush=True)
-        ok = after["buildID"] == new_build
+        report["profile_retained"] = m.script(
+            'return Services.prefs.getStringPref("hilal.test.update-profile", "")') == "keep"
+        ok = after["buildID"] == new_build and report["profile_retained"]
         try:
             m.send("Marionette:Quit", {"flags": ["eForceQuit"]})
         except MarionetteError:
@@ -194,7 +207,23 @@ def main():
         print("ERROR", report["error"], flush=True)
     finally:
         server.shutdown()
-        subprocess.run(["pkill", "-f", str(profile)], check=False)
+        if m:
+            try:
+                m.send("Marionette:Quit", {"flags": ["eForceQuit"]})
+            except (OSError, MarionetteError):
+                pass
+            m.sock.close()
+        if proc and proc.poll() is None:
+            try:
+                proc.wait(timeout=15)
+            except subprocess.TimeoutExpired:
+                if os.name == "nt":
+                    subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], check=False)
+                else:
+                    proc.kill()
+                proc.wait(timeout=15)
+        log.close()
+        server.server_close()
         for name in ("last-update.log", "updates/0/update.log", "updates/last-update.log"):
             for root in (old_dir, Path.home() / ".cache" / "mozilla"):
                 for f in (root.rglob(Path(name).name) if root.is_dir() else []):

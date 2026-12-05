@@ -224,7 +224,7 @@ jobs:
           # buttons are tested.
           dbus-run-session -- xvfb-run -a -s "-screen 0 1600x1000x24" \
             python3 scripts/ci/ui-smoke.py --binary app/firefox/firefox \
-              --pref browser.tabs.inTitlebar=1 --require-safebrowsing --out ui-smoke
+              --pref browser.tabs.inTitlebar=1 --require-safebrowsing --crash-recovery --out ui-smoke
 
       # Runs from the extracted image: runners have no FUSE. A restart would
       # outlive the extracted copy, so that part is left to the tarball runs.
@@ -457,7 +457,30 @@ jobs:
 
       - name: UI smoke
         run: |
-          python3 scripts/ci/ui-smoke.py --binary "app/Hilal Browser.app/Contents/MacOS/firefox" --out ui-smoke
+          python3 scripts/ci/ui-smoke.py --binary "app/Hilal Browser.app/Contents/MacOS/firefox" --crash-recovery --out ui-smoke
+
+      - name: Apply the signed macOS update
+        if: ${{ hashFiles('signed/*.complete.mar') != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$(gh release list -R "$GITHUB_REPOSITORY" -L 50 --exclude-drafts --exclude-pre-releases --json tagName --jq '[.[].tagName | select(test("^v[0-9]"))][0]')"
+          gh release download "$tag" -R "$GITHUB_REPOSITORY" -p '*.dmg' -D old-dl
+          mount="$(mktemp -d)"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mount" old-dl/*.dmg
+          ditto "$mount"/*.app "old/Hilal Browser.app"
+          hdiutil detach "$mount"
+          python3 scripts/ci/update-test.py --old-dir "old/Hilal Browser.app" \
+            --binary-name Contents/MacOS/firefox --distribution-dir Contents/Resources/distribution \
+            --macos-entitlements scripts/macos-entitlements.plist --mar signed/*.complete.mar \
+            --new-ini "app/Hilal Browser.app/Contents/Resources/application.ini"
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ always() && hashFiles('update-test/report.json') != '' }}
+        with:
+          name: update-test-macos
+          path: update-test/
+          retention-days: 14
 
       - name: Summary
         if: always()
@@ -507,7 +530,7 @@ jobs:
 
       - name: UI smoke (portable zip)
         shell: pwsh
-        run: python scripts/ci/ui-smoke.py --binary app/firefox/firefox.exe --out ui-smoke
+        run: python scripts/ci/ui-smoke.py --binary app/firefox/firefox.exe --crash-recovery --out ui-smoke
 
       # Most Windows users run the installer and use Windows in Turkish, so
       # the installed copy is tested that way. It runs even when the portable
@@ -527,6 +550,26 @@ jobs:
         if: ${{ !cancelled() }}
         shell: pwsh
         run: python scripts/ci/ui-smoke.py --binary "$env:RUNNER_TEMP/Hilal/firefox.exe" --locale tr --out ui-smoke-installed
+
+      - name: Apply the signed Windows update
+        if: ${{ hashFiles('package/*.complete.mar') != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $tags = gh release list -R "$env:GITHUB_REPOSITORY" -L 50 --exclude-drafts --exclude-pre-releases --json tagName | ConvertFrom-Json
+          $tag = ($tags | Where-Object { $_.tagName -match '^v[0-9]' } | Select-Object -First 1).tagName
+          gh release download "$tag" -R "$env:GITHUB_REPOSITORY" -p '*-win64.zip' -D old-dl
+          Expand-Archive (Get-ChildItem old-dl/*.zip).FullName -DestinationPath old
+          python scripts/ci/update-test.py --old-dir old/firefox --binary-name firefox.exe `
+            --mar (Get-ChildItem package/*.complete.mar).FullName --new-ini app/firefox/application.ini
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ always() && hashFiles('update-test/report.json') != '' }}
+        with:
+          name: update-test-windows
+          path: update-test/
+          retention-days: 14
 
       - name: Summary
         if: always()
