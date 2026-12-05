@@ -1,0 +1,45 @@
+name: Translation / New Language
+description: Propose a new language, coordinate a translation, or report a mistranslation
+title: "[l10n] "
+labels: ["translation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping translate Hilal Browser. Before opening this issue,
+        read the [Translator Guide](https://github.com/VastSea0/hilal-browser/blob/main/docs/TRANSLATING.md)
+        and check the current translation status table.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Request type
+      options:
+        - Start a new language translation
+        - Help maintain or complete an existing language
+        - Report a mistranslation or untranslated string
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: Language and locale code
+      description: Use the Mozilla BCP-47 locale code (for example, de, fr, es-ES, pt-BR, ja, ar).
+      placeholder: "German (de)"
+    validations:
+      required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Components
+      description: Which parts of Hilal does this apply to?
+      options:
+        - label: Desktop browser (changes/browser/locales/)
+        - label: Android app (android/app/src/main/res/values-*)
+        - label: Website (www/src/i18n/)
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: For a new language, share your plan or link to your draft PR. For a bug report, include the exact string or screen where the issue appears.
+    validations:
+      required: true

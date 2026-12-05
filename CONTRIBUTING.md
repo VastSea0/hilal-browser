@@ -10,7 +10,7 @@ and clear bug reports go a long way.
 | Desktop browser (patches and overlays on Firefox ESR) | `changes/`, `manifest.toml` | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
 | Android app (GeckoView, Jetpack Compose) | `android/` | [docs/MOBILE.md](docs/MOBILE.md) |
 | Website | `www/` | [www/README.md](www/README.md) |
-| Translations | `changes/browser/locales/`, `android/app/src/main/res/values-*` | [docs/TRANSLATING.md](docs/TRANSLATING.md) |
+| Translations | `changes/browser/locales/`, `android/app/src/main/res/values-*`, `www/src/i18n/` | [docs/TRANSLATING.md](docs/TRANSLATING.md) |
 
 ## Desktop changes
 
@@ -40,6 +40,28 @@ cd android
 
 Pull requests that touch `android/` are built on CI, and the debug APK is
 attached to the workflow run.
+
+## Translations
+
+You do not need to clone or build Firefox to translate Hilal. Firefox's base
+strings come from Mozilla's official `firefox-l10n` repository; this repository
+only carries Hilal's custom strings for Desktop, Android, and the website.
+
+```bash
+# Scaffold a new language from English (for example, German)
+python3 scripts/init-locale.py de
+
+# Check coverage and placeholders
+python3 scripts/check-locales.py --android de
+
+# Update language counts and percentages in docs/TRANSLATING.md and README.md
+python3 scripts/l10n-stats.py --update-docs
+```
+
+See [docs/TRANSLATING.md](docs/TRANSLATING.md) for the full guide and current
+translation status, or open a
+[Translation issue](https://github.com/VastSea0/hilal-browser/issues/new?template=translation.yml)
+to coordinate a new language.
 
 ## Pull requests
 

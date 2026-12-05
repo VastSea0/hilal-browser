@@ -44,7 +44,13 @@ export MOZBUILD_STATE_PATH="${MOZBUILD_STATE_PATH:-$HOME/.mozbuild}"
 
 # Translations are compiled into the app instead of shipped as langpack
 # add-ons: release builds require signed langpacks and ours cannot be signed.
-IFS=', ' read -r -a locales <<< "${HILAL_LOCALES:-tr}"
+default_locales="$(python3 -c 'import json, sys
+try:
+    shipped = json.load(open(sys.argv[1])).get("shipped", [])
+    print(" ".join(shipped) if shipped else "tr")
+except Exception:
+    print("tr")' "$repo/changes/browser/locales/locales.json")"
+IFS=', ' read -r -a locales <<< "${HILAL_LOCALES:-$default_locales}"
 "$repo/scripts/setup-locales.sh" "${locales[@]}"
 ./mach package-multi-locale --locales en-US "${locales[@]}"
 

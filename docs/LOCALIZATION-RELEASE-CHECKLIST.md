@@ -4,31 +4,32 @@ Use this checklist before publishing a release with more built-in locales.
 
 ## Before Building
 
-1. Decide the supported locale set for the release:
+1. Confirm the release locale set in `changes/browser/locales/locales.json`
+   under `"shipped"` (or override for a one-off build with
+   `export HILAL_LOCALES="tr,de,fr"`).
+
+2. Check Hilal custom translation coverage and placeholder parity:
 
    ```bash
-   export HILAL_LOCALES="tr,de,fr"
+   python3 scripts/check-locales.py --android
+   python3 scripts/l10n-stats.py --check-docs
    ```
 
-2. Fetch official Firefox locale files and merge Hilal custom strings:
+3. Fetch official Firefox locale files and merge Hilal custom strings (for local
+   builds; CI runs this automatically in `scripts/ci/build.sh`):
 
    ```bash
    scripts/setup-locales.sh
    ```
 
-3. Check Hilal custom translation coverage:
-
-   ```bash
-   python3 scripts/check-locales.py --reference tr
-   ```
-
-4. Add the locales to `HILAL_LOCALES` for the CI build (`scripts/ci/build.sh`
-   defaults to `tr`). CI packages them with `mach package-multi-locale`.
-
-5. Review the repo diff. Locale changes should normally include:
+4. Review the repo diff. Locale changes should normally include:
 
    ```text
+   changes/browser/locales/locales.json
    changes/browser/locales/<locale>/
+   android/app/src/main/res/values-<qualifier>/strings.xml
+   docs/TRANSLATING.md
+   README.md
    ```
 
 ## Smoke Checks
