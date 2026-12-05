@@ -3629,6 +3629,8 @@ def main():
                 overrides = {k: v for k, v in prefs.items()
                              if k not in ("browser.sessionstore.resume_from_crash", "browser.startup.page",
                                           "toolkit.startup.max_resumed_crashes")}
+                # Marionette normally disables crash recovery on startup.
+                overrides["remote.prefs.recommended"] = False
                 (profile / "user.js").write_text(
                     "".join(f"user_pref({json.dumps(k)}, {json.dumps(v)});\n" for k, v in overrides.items()))
                 m.sock.close()
