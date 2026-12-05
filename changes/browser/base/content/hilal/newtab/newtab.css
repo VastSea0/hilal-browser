@@ -555,8 +555,25 @@ i {
   animation: dialog-in 300ms var(--emphasized);
 }
 
+.dialog[closing] {
+  animation: dialog-out 180ms cubic-bezier(0.3, 0, 0.8, 0.15) forwards;
+  pointer-events: none;
+}
+
+.dialog[closing]::backdrop {
+  animation: backdrop-out 180ms linear forwards;
+}
+
 @keyframes dialog-in {
   from { opacity: 0; transform: scale(0.94); }
+}
+
+@keyframes dialog-out {
+  to { opacity: 0; transform: scale(0.94); }
+}
+
+@keyframes backdrop-out {
+  to { opacity: 0; }
 }
 
 .dialog-title {
@@ -719,12 +736,29 @@ i {
   animation-name: sheet-in-rtl;
 }
 
+.sheet[closing] {
+  animation: sheet-out 220ms cubic-bezier(0.3, 0, 0.8, 0.15) forwards;
+  pointer-events: none;
+}
+
+.sheet:dir(rtl)[closing] {
+  animation-name: sheet-out-rtl;
+}
+
 @keyframes sheet-in {
   from { transform: translateX(calc(100% + 24px)); }
 }
 
 @keyframes sheet-in-rtl {
   from { transform: translateX(calc(-100% - 24px)); }
+}
+
+@keyframes sheet-out {
+  to { transform: translateX(calc(100% + 24px)); }
+}
+
+@keyframes sheet-out-rtl {
+  to { transform: translateX(calc(-100% - 24px)); }
 }
 
 /* Clear, so the page behind shows each change. */
@@ -1127,7 +1161,10 @@ label.segment-row {
 
   .tile-shape,
   .dialog[open],
+  .dialog[closing],
+  .dialog[closing]::backdrop,
   .sheet[open],
+  .sheet[closing],
   .home,
   .customize-button,
   .swatch-fill,

@@ -1615,7 +1615,7 @@
           item.innerHTML = `<i aria-hidden="true">${opt.icon}</i><span class="max" data-l10n-id="${opt.l10n}">${opt.label}</span>`;
           item.addEventListener("click", () => {
             this.setTabMode(opt.id);
-            menu.style.display = "none";
+            this.hideWithAnimation(menu);
           });
           menu.appendChild(item);
         });
@@ -1626,11 +1626,12 @@
             !menu.contains(e.target) &&
             !anchor.contains(e.target)
           ) {
-            menu.style.display = "none";
+            this.hideWithAnimation(menu);
           }
         });
       }
 
+      this.cancelHideAnimation(menu);
       menu.style.display = "flex";
       this.placePanel(menu, anchor);
 
@@ -2050,6 +2051,7 @@
       });
 
       dropdown.appendChild(list);
+      this.cancelHideAnimation(dropdown);
       dropdown.style.display = "flex";
       this.setSuggestionsExpanded(true);
     },
@@ -2110,7 +2112,7 @@
     hideSuggestions() {
       const dropdown = document.getElementById("hilal-search-dropdown");
       if (dropdown) {
-        dropdown.style.display = "none";
+        this.hideWithAnimation(dropdown);
       }
       this._suggestions = [];
       this._selectedSuggestionIndex = -1;
@@ -2519,10 +2521,11 @@
     showWorkspacesDropdown(anchor, workspaces, activeId) {
       let menu = document.getElementById("hilal-workspaces-dropdown-menu");
       if (menu) {
-        if (menu.style.display !== "none") {
-          menu.style.display = "none";
+        if (menu.style.display !== "none" && !menu.hasAttribute("closing")) {
+          this.hideWithAnimation(menu);
           return;
         }
+        this.cancelHideAnimation(menu);
         menu.replaceChildren();
       } else {
         menu = document.createElement("div");
@@ -2537,7 +2540,7 @@
             !menu.contains(e.target) &&
             !anchor.contains(e.target)
           ) {
-            menu.style.display = "none";
+            this.hideWithAnimation(menu);
           }
         });
       }
@@ -2581,14 +2584,14 @@
           } else if (typeof Services !== "undefined") {
             Services.prefs.setStringPref("hilal.workspaces.active", ws.id);
           }
-          menu.style.display = "none";
+          this.hideWithAnimation(menu);
           this.renderWorkspaces();
           this.renderTabs();
         });
 
         item.addEventListener("contextmenu", e => {
           e.preventDefault();
-          menu.style.display = "none";
+          this.hideWithAnimation(menu);
           if (manager && typeof manager._showRenameDialog === "function") {
             manager._showRenameDialog(ws);
           }
@@ -2607,7 +2610,7 @@
         <span class="max" data-l10n-id="hilal-shell-new-workspace"></span>
       `;
       addBtn.addEventListener("click", () => {
-        menu.style.display = "none";
+        this.hideWithAnimation(menu);
         if (manager && typeof manager._showCreateDialog === "function") {
           manager._showCreateDialog();
         } else {
@@ -2671,8 +2674,12 @@
     openBoostsMenu(anchor) {
       const existing = document.getElementById("hilal-boosts-menu");
       if (existing) {
-        existing.remove();
-        return;
+        if (existing.hasAttribute("closing")) {
+          existing.remove();
+        } else {
+          this.closeWithAnimation(existing);
+          return;
+        }
       }
       const manager = this.boostsManager;
       const uri = window.gBrowser.currentURI;
@@ -2751,7 +2758,7 @@
         toggle.append(knob);
         toggle.addEventListener("click", () => {
           manager.toggleBoostActiveForDomain(domain, boost.id);
-          menu.remove();
+          dismiss();
           this.updateBoostButton();
         });
         const edit = document.createElement("button");
@@ -2759,7 +2766,7 @@
         edit.setAttribute("data-l10n-id", "hilal-boosts-edit");
         edit.innerHTML = '<i aria-hidden="true">edit</i>';
         edit.addEventListener("click", () => {
-          menu.remove();
+          dismiss();
           openEditor(manager.loadBoostFromStore(domain, boost.id));
         });
         row.append(toggle, edit);
@@ -2771,7 +2778,7 @@
       create.className = "hbm-create";
       create.innerHTML = '<i aria-hidden="true">add</i><span data-l10n-id="hilal-boosts-new">New Boost</span>';
       create.addEventListener("click", () => {
-        menu.remove();
+        dismiss();
         openEditor(manager.createNewBoost(domain));
       });
       menu.appendChild(create);
@@ -2780,13 +2787,26 @@
       document.body.appendChild(menu);
       this.placePanel(menu, anchor);
 
+      const dismiss = () => {
+        document.removeEventListener("mousedown", onDocClick, true);
+        document.removeEventListener("keydown", onKey, true);
+        this.closeWithAnimation(menu);
+      };
       const onDocClick = e => {
         if (!menu.contains(e.target) && !anchor.contains(e.target)) {
-          menu.remove();
-          document.removeEventListener("mousedown", onDocClick);
+          dismiss();
         }
       };
-      setTimeout(() => document.addEventListener("mousedown", onDocClick), 0);
+      const onKey = e => {
+        if (e.key == "Escape") {
+          e.preventDefault();
+          dismiss();
+        }
+      };
+      setTimeout(() => {
+        document.addEventListener("mousedown", onDocClick, true);
+        document.addEventListener("keydown", onKey, true);
+      }, 0);
     },
 
     // Opening a shared Boost link offers the Boost instead of showing the
@@ -2858,8 +2878,12 @@
     openThemePicker(anchor) {
       const existing = document.getElementById("hilal-color-panel");
       if (existing) {
-        this.closeWithAnimation(existing);
-        return;
+        if (existing.hasAttribute("closing")) {
+          existing.remove();
+        } else {
+          this.closeWithAnimation(existing);
+          return;
+        }
       }
       const html = (tag, attrs = {}, ...children) => {
         const el = document.createElementNS("http://www.w3.org/1999/xhtml", tag);
@@ -3057,8 +3081,12 @@
     async openAppMenu(anchor) {
       const existing = document.getElementById("hilal-app-menu");
       if (existing) {
-        this.closeWithAnimation(existing);
-        return;
+        if (existing.hasAttribute("closing")) {
+          existing.remove();
+        } else {
+          this.closeWithAnimation(existing);
+          return;
+        }
       }
       const html = (tag, attrs = {}, ...children) => {
         const el = document.createElementNS("http://www.w3.org/1999/xhtml", tag);
@@ -3313,14 +3341,72 @@
     },
 
     // Plays the panel's exit animation, then removes it.
-    closeWithAnimation(panel) {
-      if (!panel?.isConnected || panel.hasAttribute("closing")) {
+    closeWithAnimation(panel, onDone) {
+      if (!panel?.isConnected) {
+        onDone?.();
+        return;
+      }
+      if (panel.hasAttribute("closing")) {
+        return;
+      }
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        panel.remove();
+        onDone?.();
         return;
       }
       panel.setAttribute("closing", "true");
-      const done = () => panel.remove();
-      panel.addEventListener("animationend", done, { once: true });
-      setTimeout(done, 300);
+      let finished = false;
+      const done = event => {
+        if (event && event.target != panel) {
+          return;
+        }
+        if (finished) {
+          return;
+        }
+        finished = true;
+        clearTimeout(timer);
+        panel.removeEventListener("animationend", done);
+        panel.remove();
+        onDone?.();
+      };
+      const timer = setTimeout(done, 300);
+      panel.addEventListener("animationend", done);
+    },
+
+    // Plays the exit animation on a reusable panel/menu, then hides it.
+    // Reopening before the animation ends cancels the pending hide.
+    hideWithAnimation(panel) {
+      if (!panel || panel.style.display === "none" || panel.hasAttribute("closing")) {
+        return;
+      }
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        panel.style.display = "none";
+        return;
+      }
+      panel.setAttribute("closing", "true");
+      const cancel = () => {
+        clearTimeout(timer);
+        panel.removeEventListener("animationend", done);
+        panel._cancelHideAnimation = null;
+      };
+      const done = event => {
+        if (event && event.target != panel) {
+          return;
+        }
+        cancel();
+        panel.removeAttribute("closing");
+        panel.style.display = "none";
+      };
+      const timer = setTimeout(done, 300);
+      panel._cancelHideAnimation = () => {
+        cancel();
+        panel.removeAttribute("closing");
+      };
+      panel.addEventListener("animationend", done);
+    },
+
+    cancelHideAnimation(panel) {
+      panel?._cancelHideAnimation?.();
     },
 
     // Gives the active workspace a new accent color.
@@ -3581,6 +3667,7 @@
     // page, with the same suggestions; what is chosen there opens in a new
     // tab. A placeholder keeps the field's place in the toolbar meanwhile.
     openCommandBar() {
+      this._finishClosingCommandBar?.();
       const container = document.getElementById("hilal-url-container");
       const input = document.getElementById("hilal-url-input");
       if (this._commandBar) {
@@ -3699,17 +3786,43 @@
       this._commandBar = null;
       this.hideSuggestions();
       const container = document.getElementById("hilal-url-container");
-      if (container) {
-        state.placeholder.replaceWith(container);
-      }
-      state.overlay.remove();
-      document.documentElement.removeAttribute("hilal-command-bar");
       document.getElementById("hilal-url-input")?.blur();
       // openCommandBar set this itself; with no blur event (the window was
       // not active) nothing else would clear it and the field would keep
       // showing the full address.
       container?.removeAttribute("editing");
-      this.syncUrl();
+
+      let finished = false;
+      const finish = () => {
+        if (finished) {
+          return;
+        }
+        finished = true;
+        this._finishClosingCommandBar = null;
+        clearTimeout(timer);
+        state.overlay.removeEventListener("animationend", onEnd);
+        if (container && state.placeholder.isConnected) {
+          state.placeholder.replaceWith(container);
+        }
+        state.overlay.remove();
+        document.documentElement.removeAttribute("hilal-command-bar");
+        this.syncUrl();
+      };
+      let timer = 0;
+      const onEnd = event => {
+        if (event.target == state.overlay) {
+          finish();
+        }
+      };
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        finish();
+        return;
+      }
+      this._finishClosingCommandBar = finish;
+      state.overlay.setAttribute("closing", "true");
+      timer = setTimeout(finish, 260);
+      state.overlay.addEventListener("animationend", onEnd);
     },
 
     // Without an address this is the user asking for a new tab: the command
@@ -4303,14 +4416,19 @@
         }
       }
 
+      const workspaceChanged =
+        this._lastRenderedWorkspaceId !== undefined &&
+        this._lastRenderedWorkspaceId !== activeWsId;
+      this._lastRenderedWorkspaceId = activeWsId;
+
       // 1. Render Vertical Tab List (if vertical or dual mode)
       if (this.tabMode === "vertical" || this.tabMode === "dual") {
-        this.renderVerticalTabs(items);
+        this.renderVerticalTabs(items, { animate: !workspaceChanged });
       }
 
       // 2. Render Horizontal Tab List (if dual or horizontal mode)
       if (this.tabMode === "dual" || this.tabMode === "horizontal") {
-        this.renderHorizontalTabs(items);
+        this.renderHorizontalTabs(items, { animate: !workspaceChanged });
       }
 
       this.updateNavButtons();
@@ -4319,33 +4437,38 @@
     // Plays the enter animation once. Elements created in a hidden tab list
     // never get animationend, so a timer clears the class as well.
     markEntering(el) {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return;
+      }
       el.classList.add("hilal-tab-entering");
       const done = event => {
         if (event && event.target != el) {
           return;
         }
+        clearTimeout(timer);
         el.classList.remove("hilal-tab-entering");
         el.removeEventListener("animationend", done);
       };
+      const timer = setTimeout(done, 500);
       el.addEventListener("animationend", done);
-      setTimeout(done, 500);
     },
 
     liveTabElements(container) {
       return container.querySelectorAll(":scope > :not(.hilal-tab-leaving)");
     },
 
-    // Animates tab elements out when their tab closes. Workspace switches
-    // remove many at once, and those are dropped right away so the list does
-    // not shrink in front of the new workspace's tabs.
-    retireTabElements(container, existing, visibleTabs) {
+    // Animates tab and group elements out when closed or when a group
+    // collapses. Workspace switches pass animate=false so the old list is
+    // dropped right away instead of shrinking in front of the new workspace.
+    retireTabElements(container, existing, visibleTabs, { animate = true } = {}) {
       const leaving = [...existing].filter(([tab]) => !visibleTabs.includes(tab));
-      const animate =
-        leaving.length == 1 &&
+      const shouldAnimate =
+        animate &&
+        leaving.length > 0 &&
         !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       for (const [tab, el] of leaving) {
         existing.delete(tab);
-        if (!animate) {
+        if (!shouldAnimate) {
           el.remove();
           continue;
         }
@@ -4354,13 +4477,17 @@
         el.tabIndex = -1;
         el.classList.remove("hilal-tab-entering");
         el.classList.add("hilal-tab-leaving");
-        el.addEventListener("animationend", event => {
-          if (event.target == el) {
-            el.remove();
+        const done = event => {
+          if (event && event.target != el) {
+            return;
           }
-        });
+          clearTimeout(timer);
+          el.removeEventListener("animationend", done);
+          el.remove();
+        };
         // Removes it even if the animation never runs, e.g. while hidden.
-        setTimeout(() => el.remove(), 400);
+        const timer = setTimeout(done, 400);
+        el.addEventListener("animationend", done);
       }
     },
 
@@ -5084,7 +5211,7 @@
       }
     },
 
-    renderVerticalTabs(items) {
+    renderVerticalTabs(items, { animate = true } = {}) {
       const container = document.getElementById("hilal-tab-list");
       if (!container) return;
       const hadFocus = container.contains(document.activeElement);
@@ -5097,7 +5224,7 @@
         }
       }
 
-      this.retireTabElements(container, existingPills, items);
+      this.retireTabElements(container, existingPills, items, { animate });
 
       items.forEach((item, index) => {
         if (item.localName == "tab-group") {
@@ -5155,7 +5282,7 @@
       this.syncTabListFocus(container, hadFocus);
     },
 
-    renderHorizontalTabs(items) {
+    renderHorizontalTabs(items, { animate = true } = {}) {
       const container = document.getElementById("hilal-horizontal-tab-list");
       if (!container) return;
       const hadFocus = container.contains(document.activeElement);
@@ -5168,7 +5295,7 @@
         }
       }
 
-      this.retireTabElements(container, existingTabs, items);
+      this.retireTabElements(container, existingTabs, items, { animate });
 
       items.forEach((item, index) => {
         if (item.localName == "tab-group") {
@@ -5602,7 +5729,7 @@
         if (
           panel?.matches(":hover, :focus-within") ||
           document.querySelector(
-            "#hilal-workspaces-dropdown-menu[style*='flex'], #hilal-mode-context-menu[style*='flex'], #hilal-search-dropdown[style*='flex']"
+            "#hilal-workspaces-dropdown-menu[style*='flex']:not([closing]), #hilal-mode-context-menu[style*='flex']:not([closing]), #hilal-search-dropdown[style*='flex']:not([closing]), #hilal-boosts-menu:not([closing]), #hilal-app-menu:not([closing]), #hilal-color-panel:not([closing]), #hilal-toolbar-menu:not([closing])"
           )
         ) {
           this.scheduleHide(side);

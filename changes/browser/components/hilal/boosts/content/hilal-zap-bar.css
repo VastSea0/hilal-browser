@@ -41,8 +41,21 @@
   }
 }
 
+:host([closing]) {
+  animation: hilal-zap-bar-out 180ms cubic-bezier(0.3, 0, 0.8, 0.15) forwards;
+  pointer-events: none;
+}
+
+@keyframes hilal-zap-bar-out {
+  to {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  :host {
+  :host,
+  :host([closing]) {
     animation: none;
   }
 }

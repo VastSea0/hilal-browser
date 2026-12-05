@@ -355,6 +355,33 @@
   const deleteButton = document.getElementById("dialog-delete");
   let editIndex = -1;
 
+  function closeDialogAnimated(el) {
+    if (!el.open || el.hasAttribute("closing")) {
+      return;
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.close();
+      return;
+    }
+    el.setAttribute("closing", "true");
+    let finished = false;
+    const done = event => {
+      if (event && event.target != el) {
+        return;
+      }
+      if (finished) {
+        return;
+      }
+      finished = true;
+      clearTimeout(timer);
+      el.removeEventListener("animationend", done);
+      el.removeAttribute("closing");
+      el.close();
+    };
+    const timer = setTimeout(done, 300);
+    el.addEventListener("animationend", done);
+  }
+
   function openDialog(index) {
     editIndex = index;
     const shortcut = shortcuts[index];
@@ -365,11 +392,13 @@
     nameInput.value = shortcut?.title ?? "";
     urlInput.value = shortcut?.url ?? "";
     deleteButton.hidden = !shortcut;
+    dialog.removeAttribute("closing");
     dialog.showModal();
     nameInput.focus();
   }
 
-  form.addEventListener("submit", () => {
+  form.addEventListener("submit", event => {
+    event.preventDefault();
     const shortcut = {
       title: nameInput.value.trim(),
       url: normalizeUrl(urlInput.value),
@@ -381,16 +410,21 @@
     }
     saveShortcuts();
     renderShortcuts();
+    closeDialogAnimated(dialog);
+  });
+  dialog.addEventListener("cancel", event => {
+    event.preventDefault();
+    closeDialogAnimated(dialog);
   });
   deleteButton.addEventListener("click", () => {
     shortcuts.splice(editIndex, 1);
     saveShortcuts();
     renderShortcuts();
-    dialog.close();
+    closeDialogAnimated(dialog);
   });
   document
     .getElementById("dialog-cancel")
-    .addEventListener("click", () => dialog.close());
+    .addEventListener("click", () => closeDialogAnimated(dialog));
 
   let columns = shortcutColumns();
   new ResizeObserver(([entry]) => {
@@ -575,12 +609,21 @@
 
   customizeButton.addEventListener("click", () => {
     syncSheet();
+    sheet.removeAttribute("closing");
     sheet.showModal();
     root.classList.add("sheet-open");
   });
+  const closeSheet = () => {
+    root.classList.remove("sheet-open");
+    closeDialogAnimated(sheet);
+  };
   document
     .getElementById("sheet-close")
-    .addEventListener("click", () => sheet.close());
+    .addEventListener("click", closeSheet);
+  sheet.addEventListener("cancel", event => {
+    event.preventDefault();
+    closeSheet();
+  });
   sheet.addEventListener("close", () => root.classList.remove("sheet-open"));
   // The backdrop is clear so the page shows what changes; a click on it
   // closes the sheet.
@@ -595,7 +638,7 @@
       event.clientY < rect.top ||
       event.clientY > rect.bottom
     ) {
-      sheet.close();
+      closeSheet();
     }
   });
 

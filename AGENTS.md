@@ -107,6 +107,7 @@ screenshots as artifacts. When you change browser chrome:
 - **No emoji** in code, commits, or documentation.
 - Comment only non-obvious logic; do not narrate code.
 - Follow upstream Mozilla conventions for the language you're working in.
+- **Animation symmetry:** Any UI element given an enter/open animation (`@keyframes ...-in` / `...-open` / `...-enter`) must also implement a matching exit/close animation (e.g. `[closing]` via `closeWithAnimation`/`hideWithAnimation` or `.hilal-tab-leaving`), handle `event.target` on `animationend` with a fallback timer, and disable both enter and exit animations under `@media (prefers-reduced-motion: reduce)`.
 
 ## Commit Rules
 

@@ -273,6 +273,15 @@
       }
       event.preventDefault();
       document.getElementById("hilal-toolbar-menu")?.remove();
+      const closeMenu = () => {
+        document.removeEventListener("mousedown", dismiss, true);
+        document.removeEventListener("keydown", dismiss, true);
+        if (window.gHilalShell?.closeWithAnimation) {
+          window.gHilalShell.closeWithAnimation(menu);
+        } else {
+          menu.remove();
+        }
+      };
       const menu = html(
         "div",
         { id: "hilal-toolbar-menu", role: "menu" },
@@ -281,7 +290,7 @@
           {
             role: "menuitem",
             onclick: () => {
-              menu.remove();
+              closeMenu();
               this.openEditor();
             },
           },
@@ -293,10 +302,8 @@
       menu.style.top = `${event.clientY}px`;
       document.documentElement.appendChild(menu);
       const dismiss = e => {
-        if (!menu.contains(e.target) || e.key == "Escape") {
-          menu.remove();
-          document.removeEventListener("mousedown", dismiss, true);
-          document.removeEventListener("keydown", dismiss, true);
+        if (e.type == "keydown" ? e.key == "Escape" : !menu.contains(e.target)) {
+          closeMenu();
         }
       };
       document.addEventListener("mousedown", dismiss, true);
@@ -312,7 +319,14 @@
         return;
       }
       for (const id of ["hilal-app-menu", "hilal-color-panel", "hilal-toolbar-menu"]) {
-        document.getElementById(id)?.remove();
+        const panel = document.getElementById(id);
+        if (panel) {
+          if (window.gHilalShell?.closeWithAnimation) {
+            window.gHilalShell.closeWithAnimation(panel);
+          } else {
+            panel.remove();
+          }
+        }
       }
       const original = this.read();
       this.editor = {

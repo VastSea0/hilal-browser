@@ -1329,7 +1329,7 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary, #a8c7fa) 45%, transparent) !important;
 }
 
-.hilal-tab-pill.hilal-tab-entering {
+:is(.hilal-tab-pill, .hilal-tab-group-header).hilal-tab-entering {
   animation: hilal-tab-enter 240ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 
@@ -2179,7 +2179,7 @@
   border-radius: 10px !important;
 }
 
-.hilal-tab-pill.hilal-tab-leaving {
+:is(.hilal-tab-pill, .hilal-tab-group-header).hilal-tab-leaving {
   animation: hilal-tab-leave-vertical 200ms cubic-bezier(0.3, 0, 0.8, 0.15) both;
   pointer-events: none;
   overflow: hidden;
@@ -2200,11 +2200,11 @@
   }
 }
 
-.hilal-htab.hilal-tab-entering {
+:is(.hilal-htab, .hilal-htab-group).hilal-tab-entering {
   animation: hilal-htab-enter 280ms var(--md-sys-motion-spring-spatial) both;
 }
 
-.hilal-htab.hilal-tab-leaving {
+:is(.hilal-htab, .hilal-htab-group).hilal-tab-leaving {
   animation: hilal-htab-leave 200ms cubic-bezier(0.3, 0, 0.8, 0.15) both;
   pointer-events: none;
   overflow: hidden;
@@ -2240,8 +2240,7 @@
 
 #hilal-search-dropdown,
 #hilal-mode-context-menu,
-#hilal-workspaces-dropdown-menu,
-#hilal-theme-menu {
+#hilal-workspaces-dropdown-menu {
   transform-origin: top center;
   animation: hilal-menu-open 260ms var(--md-sys-motion-spring-spatial);
 }
@@ -2279,11 +2278,14 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hilal-tab-pill,
+  .hilal-tab-group-header,
+  .hilal-tab-group-count,
   .hilal-htab,
+  .hilal-htab-group,
   #hilal-search-dropdown,
   #hilal-mode-context-menu,
   #hilal-workspaces-dropdown-menu,
-  #hilal-theme-menu {
+  #hilal-boosts-menu {
     animation: none !important;
     transition: none !important;
   }
@@ -3048,8 +3050,8 @@
   background-color: var(--hilal-frame-press) !important;
 }
 
-/* Exit animations for Hilal's panels */
-:is(#hilal-app-menu, #hilal-color-panel)[closing] {
+/* Exit animations for Hilal's panels and dropdown menus */
+:is(#hilal-app-menu, #hilal-color-panel, #hilal-boosts-menu, #hilal-mode-context-menu, #hilal-workspaces-dropdown-menu)[closing] {
   animation: hilal-panel-out 180ms cubic-bezier(0.3, 0, 0.8, 0.15) forwards;
   pointer-events: none;
 }
@@ -3071,7 +3073,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(#hilal-app-menu, #hilal-color-panel, #hilal-app-menu .ham-page) {
+  :is(#hilal-app-menu, #hilal-color-panel, #hilal-boosts-menu, #hilal-mode-context-menu, #hilal-workspaces-dropdown-menu, #hilal-app-menu .ham-page) {
     animation: none !important;
   }
 }
@@ -3116,6 +3118,14 @@
   border-radius: 8px;
   background-color: color-mix(in srgb, var(--hilal-group-color) 18%, transparent);
   font-weight: 500;
+  animation: hilal-badge-in 200ms var(--md-sys-motion-spring-spatial, cubic-bezier(0.38, 1.21, 0.22, 1));
+}
+
+@keyframes hilal-badge-in {
+  from {
+    opacity: 0;
+    transform: scale(0.75);
+  }
 }
 
 .hilal-tab-group-count:empty {
@@ -3190,10 +3200,6 @@
   border-radius: 1px;
   background: var(--hilal-group-color);
   pointer-events: none;
-}
-
-.hilal-tab-group-header.hilal-tab-leaving {
-  display: none;
 }
 
 /* With classic scrollbars (a mouse plugged in, or "Show scroll bars:

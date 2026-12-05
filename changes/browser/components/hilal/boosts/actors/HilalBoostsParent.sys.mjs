@@ -131,8 +131,32 @@ export class HilalBoostsParent extends JSWindowActorParent {
    */
   #setZapBarVisible(visible) {
     if (!visible) {
-      this.#zapBar?.remove();
+      const bar = this.#zapBar;
       this.#zapBar = null;
+      if (!bar?.isConnected) {
+        return;
+      }
+      const win = bar.ownerGlobal;
+      if (!win || win.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        bar.remove();
+        return;
+      }
+      bar.setAttribute("closing", "true");
+      let finished = false;
+      const done = event => {
+        if (event && event.target != bar) {
+          return;
+        }
+        if (finished) {
+          return;
+        }
+        finished = true;
+        win.clearTimeout(timer);
+        bar.removeEventListener("animationend", done);
+        bar.remove();
+      };
+      const timer = win.setTimeout(done, 260);
+      bar.addEventListener("animationend", done);
       return;
     }
     if (this.#zapBar) {
