@@ -460,7 +460,7 @@ jobs:
           python3 scripts/ci/ui-smoke.py --binary "app/Hilal Browser.app/Contents/MacOS/firefox" --crash-recovery --out ui-smoke
 
       - name: Apply the signed macOS update
-        if: ${{ hashFiles('signed/*.complete.mar') != '' }}
+        if: ${{ !cancelled() && hashFiles('signed/*.complete.mar') != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -552,7 +552,7 @@ jobs:
         run: python scripts/ci/ui-smoke.py --binary "$env:RUNNER_TEMP/Hilal/firefox.exe" --locale tr --out ui-smoke-installed
 
       - name: Apply the signed Windows update
-        if: ${{ hashFiles('package/*.complete.mar') != '' }}
+        if: ${{ !cancelled() && hashFiles('package/*.complete.mar') != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
