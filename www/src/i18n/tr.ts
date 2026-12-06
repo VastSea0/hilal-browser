@@ -497,6 +497,7 @@ export const tr: Messages = {
     issues: "Hata bildir",
     about: "Proje hakkında",
     discord: "Discord",
+    reddit: "Reddit",
     contribute: "Katkıda bulun",
     translate: "Çeviriye yardım et",
     boosts: "Topluluk Boost'ları",

@@ -496,6 +496,7 @@ export const en = {
     issues: "Report a bug",
     about: "About the project",
     discord: "Discord",
+    reddit: "Reddit",
     contribute: "Contribute",
     translate: "Help translate",
     boosts: "Community Boosts",
