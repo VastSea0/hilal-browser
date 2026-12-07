@@ -1,6 +1,7 @@
 package com.vastsea.hilal.data
 
 import android.content.Context
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -12,6 +13,8 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 @Entity(tableName = "history", indices = [Index(value = ["url"], unique = true), Index("lastVisited")])
@@ -23,12 +26,16 @@ data class HistoryEntry(
     val lastVisited: Long,
 )
 
-@Entity(tableName = "bookmarks", indices = [Index(value = ["url"], unique = true)])
+@Entity(
+    tableName = "bookmarks",
+    indices = [Index(value = ["url"], unique = true), Index(value = ["folder"])],
+)
 data class Bookmark(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val url: String,
     val title: String,
     val created: Long = System.currentTimeMillis(),
+    @ColumnInfo(defaultValue = "") val folder: String = "",
 )
 
 @Entity(tableName = "downloads")
@@ -106,6 +113,9 @@ interface BookmarkDao {
     @Query("SELECT * FROM bookmarks ORDER BY created DESC")
     fun all(): Flow<List<Bookmark>>
 
+    @Query("SELECT DISTINCT folder FROM bookmarks WHERE folder != '' ORDER BY folder COLLATE NOCASE ASC")
+    fun folders(): Flow<List<String>>
+
     @Query("SELECT EXISTS(SELECT 1 FROM bookmarks WHERE url = :url)")
     fun isBookmarked(url: String): Flow<Boolean>
 
@@ -121,10 +131,13 @@ interface BookmarkDao {
     @Query("DELETE FROM bookmarks WHERE url = :url")
     suspend fun deleteUrl(url: String)
 
-    @Query("UPDATE bookmarks SET title = :title, url = :url WHERE id = :id")
-    suspend fun update(id: Long, title: String, url: String)
+    @Query("UPDATE bookmarks SET title = :title, url = :url, folder = :folder WHERE id = :id")
+    suspend fun update(id: Long, title: String, url: String, folder: String = "")
 
-    @Query("SELECT * FROM bookmarks WHERE url LIKE '%' || :query || '%' ESCAPE '\\' OR title LIKE '%' || :query || '%' ESCAPE '\\' LIMIT :limit")
+    @Query("UPDATE bookmarks SET folder = :newFolder WHERE folder = :oldFolder")
+    suspend fun renameFolder(oldFolder: String, newFolder: String)
+
+    @Query("SELECT * FROM bookmarks WHERE url LIKE '%' || :query || '%' ESCAPE '\\' OR title LIKE '%' || :query || '%' ESCAPE '\\' OR folder LIKE '%' || :query || '%' ESCAPE '\\' LIMIT :limit")
     suspend fun search(query: String, limit: Int = 4): List<Bookmark>
 }
 
@@ -150,14 +163,23 @@ interface DownloadDao {
     suspend fun failInterrupted()
 }
 
-@Database(entities = [HistoryEntry::class, Bookmark::class, DownloadEntry::class], version = 1)
+@Database(entities = [HistoryEntry::class, Bookmark::class, DownloadEntry::class], version = 2)
 abstract class HilalDatabase : RoomDatabase() {
     abstract fun history(): HistoryDao
     abstract fun bookmarks(): BookmarkDao
     abstract fun downloads(): DownloadDao
 
     companion object {
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `bookmarks` ADD COLUMN `folder` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_bookmarks_folder` ON `bookmarks` (`folder`)")
+            }
+        }
+
         fun create(context: Context): HilalDatabase =
-            Room.databaseBuilder(context, HilalDatabase::class.java, "hilal.db").build()
+            Room.databaseBuilder(context, HilalDatabase::class.java, "hilal.db")
+                .addMigrations(MIGRATION_1_2)
+                .build()
     }
 }

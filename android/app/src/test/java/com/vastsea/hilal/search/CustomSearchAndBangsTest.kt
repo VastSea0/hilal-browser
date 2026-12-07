@@ -4,6 +4,7 @@ import com.vastsea.hilal.data.SettingsRepository
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -31,7 +32,7 @@ class CustomSearchAndBangsTest {
 
     @Test
     fun customBangsRoundTripJsonAndOverrideBuiltInTriggers() {
-        val customHn = Bang("hn", "Hacker News", "https://hn.algolia.com/?q=%s")
+        val customHn = Bang("hn", "Hacker News", "https://hn.algolia.com/?q=%s", "https://news.ycombinator.com")
         val overrideMaps = Bang("m", "Apple Maps", "https://maps.apple.com/?q=%s")
 
         val json = SettingsRepository.encodeCustomBangs(listOf(customHn, overrideMaps))
@@ -39,14 +40,36 @@ class CustomSearchAndBangsTest {
         assertEquals(listOf(customHn, overrideMaps), decoded)
 
         Bangs.custom = decoded
-        assertEquals(
-            "https://hn.algolia.com/?q=geckoview",
-            InputResolver.resolve("!hn geckoview", SearchEngines.byName("DuckDuckGo")),
+        val ddg = SearchEngines.byName("DuckDuckGo")
+        assertEquals("https://hn.algolia.com/?q=geckoview", InputResolver.resolve("!hn geckoview", ddg))
+        assertEquals("https://news.ycombinator.com", InputResolver.resolve("!hn", ddg))
+        assertEquals("https://maps.apple.com/?q=istanbul", InputResolver.resolve("!m istanbul", ddg))
+        assertEquals("https://maps.apple.com", InputResolver.resolve("!m", ddg))
+    }
+
+    @Test
+    fun builtInBangsMatchDesktopTriggersAndResolveQuerylessToHomeUrl() {
+        val ddg = SearchEngines.byName("DuckDuckGo")
+        val desktopTriggers = listOf(
+            "g", "google", "yt", "youtube", "w", "wikipedia", "wiki",
+            "d", "ddg", "duckduckgo", "gh", "github", "r", "reddit",
+            "a", "amazon", "n", "netflix", "imdb", "tr", "translate",
+            "tw", "twitter", "x", "maps", "b", "bing", "y", "yahoo",
+            "ebay", "wa", "wolfram", "stack", "so", "twitch", "pinterest",
+            "spotify", "steam", "medium", "quora", "facebook", "fb",
+            "instagram", "ig",
         )
-        assertEquals(
-            "https://maps.apple.com/?q=istanbul",
-            InputResolver.resolve("!m istanbul", SearchEngines.byName("DuckDuckGo")),
-        )
+        for (trigger in desktopTriggers) {
+            assertNotNull("Missing desktop bang !$trigger", Bangs.all.firstOrNull { it.trigger == trigger })
+        }
+
+        assertEquals("https://www.wikipedia.org", InputResolver.resolve("!w", ddg))
+        assertEquals("https://github.com", InputResolver.resolve("  !gh  ", ddg))
+        assertEquals("https://www.youtube.com", InputResolver.resolve("!yt", ddg))
+        assertEquals("https://en.wikipedia.org/wiki/Special:Search?search=crescent", InputResolver.resolve("!w crescent", ddg))
+
+        // Unknown bang searches literal words instead of dropping the !word token.
+        assertEquals("https://duckduckgo.com/?q=%21important+css", InputResolver.resolve("!important css", ddg))
     }
 
     @Test
@@ -61,4 +84,3 @@ class CustomSearchAndBangsTest {
         assertNull(Bangs.normalizeTrigger("!"))
     }
 }
-

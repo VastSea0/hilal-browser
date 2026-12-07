@@ -21,27 +21,55 @@ internal data class PrivacyProfileSpec(
     val fingerprintingProtection: Boolean,
     val fingerprintingProtectionPrivate: Boolean,
     val fdlibmMath: Boolean,
+    val firstPartyIsolation: Boolean,
+    val webrtcEnabled: Boolean,
+    val webrtcRestrictLocalIp: Boolean,
+    val rememberPasswords: Boolean,
+    val diskCacheEnabled: Boolean,
+    val clipboardEventsEnabled: Boolean,
+    val allowJavaScript: Boolean,
+    val blockMediaAndGeoPermissions: Boolean,
+    val recordBrowsingHistory: Boolean,
+    val resistFingerprinting: Boolean,
+    val letterboxing: Boolean,
 )
 
 object GeckoProvider {
 
     const val CONFIG_FILE_NAME = "geckoview-config.yaml"
 
+    /**
+     * Engine version reported by GeckoView's own BuildConfig (e.g. "153.0").
+     */
+    val engineVersion: String
+        get() = org.mozilla.geckoview.BuildConfig.MOZILLA_VERSION
+
+    fun requiresRuntimeRestart(bootProfile: PrivacyProfile, targetProfile: PrivacyProfile): Boolean =
+        bootProfile != targetProfile
+
     internal fun specForProfile(profile: PrivacyProfile): PrivacyProfileSpec = when (profile) {
         PrivacyProfile.Balanced -> PrivacyProfileSpec(
-            antiTracking = ContentBlocking.AntiTracking.DEFAULT or
-                ContentBlocking.AntiTracking.STP or
-                ContentBlocking.AntiTracking.CRYPTOMINING or
-                ContentBlocking.AntiTracking.FINGERPRINTING,
-            etpLevel = ContentBlocking.EtpLevel.DEFAULT,
-            strictSocialTracking = false,
+            antiTracking = ContentBlocking.AntiTracking.STRICT,
+            etpLevel = ContentBlocking.EtpLevel.STRICT,
+            strictSocialTracking = true,
             cookieBehavior = ContentBlocking.CookieBehavior.ACCEPT_FIRST_PARTY_AND_ISOLATE_OTHERS,
             cookiePurging = false,
             emailTrackerBlockingPrivate = true,
-            httpsOnlyMode = GeckoRuntimeSettings.HTTPS_ONLY_PRIVATE,
+            httpsOnlyMode = GeckoRuntimeSettings.HTTPS_ONLY,
             fingerprintingProtection = false,
             fingerprintingProtectionPrivate = true,
             fdlibmMath = false,
+            firstPartyIsolation = false,
+            webrtcEnabled = true,
+            webrtcRestrictLocalIp = true,
+            rememberPasswords = true,
+            diskCacheEnabled = true,
+            clipboardEventsEnabled = true,
+            allowJavaScript = true,
+            blockMediaAndGeoPermissions = false,
+            recordBrowsingHistory = true,
+            resistFingerprinting = false,
+            letterboxing = false,
         )
 
         PrivacyProfile.Strict -> PrivacyProfileSpec(
@@ -55,6 +83,17 @@ object GeckoProvider {
             fingerprintingProtection = true,
             fingerprintingProtectionPrivate = true,
             fdlibmMath = false,
+            firstPartyIsolation = true,
+            webrtcEnabled = false,
+            webrtcRestrictLocalIp = true,
+            rememberPasswords = false,
+            diskCacheEnabled = false,
+            clipboardEventsEnabled = false,
+            allowJavaScript = true,
+            blockMediaAndGeoPermissions = false,
+            recordBrowsingHistory = true,
+            resistFingerprinting = false,
+            letterboxing = false,
         )
 
         PrivacyProfile.Maximum -> PrivacyProfileSpec(
@@ -68,15 +107,27 @@ object GeckoProvider {
             fingerprintingProtection = true,
             fingerprintingProtectionPrivate = true,
             fdlibmMath = true,
+            firstPartyIsolation = true,
+            webrtcEnabled = false,
+            webrtcRestrictLocalIp = true,
+            rememberPasswords = false,
+            diskCacheEnabled = false,
+            clipboardEventsEnabled = false,
+            allowJavaScript = false,
+            blockMediaAndGeoPermissions = true,
+            recordBrowsingHistory = false,
+            resistFingerprinting = true,
+            letterboxing = true,
         )
     }
 
     /**
-     * Engine-level prefs mirrored from desktop `firefox-branding.js` so GeckoView sends zero
-     * Mozilla reporting, studies, crash pings, captive-portal probes, or speculative requests.
+     * Engine-level prefs mirrored from desktop `firefox-branding.js` and `docs/PRIVACY_LEVELS.md`
+     * so GeckoView sends zero Mozilla reporting and enforces every profile hardening promise.
      */
-    internal fun engineHardeningPrefs(profile: PrivacyProfile = PrivacyProfile.Balanced): Map<String, Any> =
-        LinkedHashMap<String, Any>().apply {
+    internal fun engineHardeningPrefs(profile: PrivacyProfile = PrivacyProfile.Balanced): Map<String, Any> {
+        val spec = specForProfile(profile)
+        return LinkedHashMap<String, Any>().apply {
             // Data reporting, health reports, usage pings, and Glean / legacy reporting endpoints.
             put("datareporting.policy.dataSubmissionEnabled", false)
             put("datareporting.policy.dataSubmissionPolicyBypassNotification", true)
@@ -150,11 +201,18 @@ object GeckoProvider {
             put("browser.ml.linkPreview.enabled", false)
             put("browser.tabs.groups.smart.enabled", false)
 
-            // Unsolicited search/form suggestions and privacy signals.
+            // Unsolicited search/form suggestions and privacy signals (Balanced baseline).
+            put("browser.contentblocking.category", "strict")
+            put("dom.security.https_only_mode", true)
+            put("dom.security.https_only_mode_pbm", true)
+            put("privacy.query_stripping.enabled", true)
+            put("privacy.query_stripping.enabled.pbmode", true)
             put("browser.search.suggest.enabled", false)
             put("browser.urlbar.suggest.searches", false)
             put("browser.urlbar.quicksuggest.enabled", false)
             put("browser.formfill.enable", false)
+            put("extensions.formautofill.addresses.enabled", false)
+            put("extensions.formautofill.creditCards.enabled", false)
             put("browser.search.update", false)
             put("privacy.globalprivacycontrol.enabled", true)
             put("privacy.globalprivacycontrol.functionality.enabled", true)
@@ -163,10 +221,34 @@ object GeckoProvider {
             put("privacy.antitracking.isolateContentScriptResources", true)
             put("geo.provider.network.url", "https://beacondb.net/v1/geolocate")
 
-            if (profile == PrivacyProfile.Maximum) {
-                put("javascript.enabled", false)
+            // Profile-dependent hardening rules (Balanced vs Strict vs Maximum).
+            put("privacy.firstparty.isolate", spec.firstPartyIsolation)
+            put("media.peerconnection.enabled", spec.webrtcEnabled)
+            put("media.peerconnection.ice.no_host", spec.webrtcRestrictLocalIp)
+            put("media.peerconnection.ice.default_address_only", spec.webrtcRestrictLocalIp)
+            put("media.peerconnection.ice.proxy_only_if_behind_proxy", spec.webrtcRestrictLocalIp)
+            put("signon.rememberSignons", spec.rememberPasswords)
+            put("signon.autofillForms", spec.rememberPasswords)
+            put("browser.cache.disk.enable", spec.diskCacheEnabled)
+            put("browser.cache.disk_cache_ssl", spec.diskCacheEnabled)
+            put("dom.event.clipboardevents.enabled", spec.clipboardEventsEnabled)
+            put("javascript.enabled", spec.allowJavaScript)
+            put("places.history.enabled", spec.recordBrowsingHistory)
+            put("privacy.resistFingerprinting", spec.resistFingerprinting)
+            put("privacy.resistFingerprinting.letterboxing", spec.letterboxing)
+            put("webgl.disabled", profile == PrivacyProfile.Maximum)
+
+            if (spec.blockMediaAndGeoPermissions) {
+                put("permissions.default.camera", 2)
+                put("permissions.default.microphone", 2)
+                put("permissions.default.geo", 2)
+            } else {
+                put("permissions.default.camera", 0)
+                put("permissions.default.microphone", 0)
+                put("permissions.default.geo", 0)
             }
         }
+    }
 
     internal fun buildConfigYaml(profile: PrivacyProfile = PrivacyProfile.Balanced): String {
         val prefs = engineHardeningPrefs(profile)
@@ -248,12 +330,13 @@ object GeckoProvider {
             .crashPullNeverShowAgain(true)
             .experimentDelegate(null)
             .translationsOfferPopup(false)
+            .javaScriptEnabled(spec.allowJavaScript)
             .contentBlocking(blocking)
             .globalPrivacyControlEnabled(true)
             .aboutConfigEnabled(true)
             .remoteDebuggingEnabled(BuildConfig.DEBUG)
             .consoleOutput(BuildConfig.DEBUG)
-            .loginAutofillEnabled(false)
+            .loginAutofillEnabled(spec.rememberPasswords)
             .build()
 
         val runtime = GeckoRuntime.create(context, settings)
@@ -285,6 +368,8 @@ object GeckoProvider {
 
         runtimeSettings
             .setAllowInsecureConnections(spec.httpsOnlyMode)
+            .setJavaScriptEnabled(spec.allowJavaScript)
+            .setLoginAutofillEnabled(spec.rememberPasswords)
             .setFingerprintingProtection(spec.fingerprintingProtection)
             .setFingerprintingProtectionPrivateBrowsing(spec.fingerprintingProtectionPrivate)
             .setFdlibmMathEnabled(spec.fdlibmMath)
