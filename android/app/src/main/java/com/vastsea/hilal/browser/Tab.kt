@@ -6,8 +6,54 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import org.mozilla.geckoview.GeckoSession
+import org.mozilla.geckoview.WebRequestError
 
 enum class Security { None, Secure, Insecure }
+
+enum class ErrorKind {
+    Offline,
+    DnsNotFound,
+    ConnectionTimeout,
+    ConnectionRefused,
+    SslSecurity,
+    HttpsOnly,
+    MalformedUrl,
+    Generic,
+}
+
+@Immutable
+data class PageLoadError(
+    val url: String,
+    val kind: ErrorKind,
+    val rawCode: Int = 0,
+    val rawCategory: Int = 0,
+) {
+    companion object {
+        fun fromGeckoError(url: String, code: Int, category: Int): PageLoadError {
+            val kind = when {
+                code == WebRequestError.ERROR_OFFLINE -> ErrorKind.Offline
+                code == WebRequestError.ERROR_UNKNOWN_HOST ||
+                    code == WebRequestError.ERROR_UNKNOWN_PROXY_HOST -> ErrorKind.DnsNotFound
+                code == WebRequestError.ERROR_NET_TIMEOUT -> ErrorKind.ConnectionTimeout
+                code == WebRequestError.ERROR_CONNECTION_REFUSED ||
+                    code == WebRequestError.ERROR_PROXY_CONNECTION_REFUSED ||
+                    code == WebRequestError.ERROR_NET_RESET ||
+                    code == WebRequestError.ERROR_NET_INTERRUPT ||
+                    code == WebRequestError.ERROR_PORT_BLOCKED -> ErrorKind.ConnectionRefused
+                code == WebRequestError.ERROR_HTTPS_ONLY -> ErrorKind.HttpsOnly
+                category == WebRequestError.ERROR_CATEGORY_SECURITY ||
+                    code == WebRequestError.ERROR_SECURITY_SSL ||
+                    code == WebRequestError.ERROR_SECURITY_BAD_CERT ||
+                    code == WebRequestError.ERROR_BAD_HSTS_CERT -> ErrorKind.SslSecurity
+                category == WebRequestError.ERROR_CATEGORY_URI ||
+                    code == WebRequestError.ERROR_MALFORMED_URI ||
+                    code == WebRequestError.ERROR_UNKNOWN_PROTOCOL -> ErrorKind.MalformedUrl
+                else -> ErrorKind.Generic
+            }
+            return PageLoadError(url = url, kind = kind, rawCode = code, rawCategory = category)
+        }
+    }
+}
 
 @Immutable
 data class TabState(
@@ -25,6 +71,14 @@ data class TabState(
     val isPrivate: Boolean = false,
     val isFullscreen: Boolean = false,
     val desktopMode: Boolean = false,
+    /** Pinned tabs appear as compact tiles at the top of the tab overview and sidebar. */
+    val isPinned: Boolean = false,
+    /** Optional TabFolder id for normal tabs. */
+    val folderId: String? = null,
+    /** Extracted site theme-color / dominant accent ARGB for Follow Site Color mode. */
+    val siteThemeColor: Long? = null,
+    /** Populated when top-level navigation fails so native M3E error UI renders instead of raw HTML. */
+    val pageError: PageLoadError? = null,
     /** Ignored for private tabs. */
     val workspaceId: String = Workspace.DEFAULT_ID,
     val lastAccessed: Long = System.currentTimeMillis(),
@@ -34,6 +88,7 @@ data class TabState(
 
     companion object {
         const val ABOUT_BLANK = "about:blank"
+        const val ERROR_COVER_DATA_URI = "data:text/html;charset=utf-8,<!doctype html><title></title>"
     }
 }
 

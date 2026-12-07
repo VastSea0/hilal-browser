@@ -358,6 +358,7 @@ fun BrowserScreen(
                     )
                     if (result == SnackbarResult.ActionPerformed) store.undoClose()
                 }
+                is BrowserEvent.SharedBoostDetected -> Unit
             }
         }
     }

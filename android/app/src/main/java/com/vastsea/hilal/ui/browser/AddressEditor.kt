@@ -164,6 +164,9 @@ fun AddressEditor(
                                 field = TextFieldValue(filled, TextRange(filled.length))
                             },
                         )
+                        is Suggestion.Command,
+                        is Suggestion.WorkspaceMatch,
+                        is Suggestion.OpenTabMatch -> Unit
                     }
                 }
             }
@@ -195,9 +198,12 @@ fun AddressEditor(
 }
 
 private fun Suggestion.key(): String = when (this) {
+    is Suggestion.Command -> "cmd:${id.name}"
+    is Suggestion.WorkspaceMatch -> "ws:${workspace.id}"
+    is Suggestion.OpenTabMatch -> "tab:$tabId"
     is Suggestion.Page -> "p:$url"
     is Suggestion.Query -> "q:$text"
-    is Suggestion.BangHint -> "b:${bang.trigger}"
+    is Suggestion.BangHint -> "b:${bang.trigger}:$queryTerms"
 }
 
 @Composable

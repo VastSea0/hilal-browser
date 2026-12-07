@@ -42,3 +42,30 @@ data class Workspace(
             Workspace(UUID.randomUUID().toString(), name.trim(), icon, color, isolated)
     }
 }
+
+/**
+ * A named, colored, collapsible folder of normal tabs inside a workspace (or shared across
+ * workspaces when `Settings.shareTabFolders` is enabled).
+ */
+@Immutable
+data class TabFolder(
+    val id: String,
+    val name: String,
+    val color: WorkspaceColor = WorkspaceColor.Blue,
+    val workspaceId: String = Workspace.DEFAULT_ID,
+    val collapsed: Boolean = false,
+) {
+    companion object {
+        fun create(
+            name: String,
+            color: WorkspaceColor = WorkspaceColor.Blue,
+            workspaceId: String = Workspace.DEFAULT_ID,
+        ) = TabFolder(
+            id = UUID.randomUUID().toString(),
+            name = name.trim(),
+            color = color,
+            workspaceId = workspaceId,
+            collapsed = false,
+        )
+    }
+}
