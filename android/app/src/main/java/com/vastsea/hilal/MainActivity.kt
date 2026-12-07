@@ -66,18 +66,20 @@ class MainActivity : ComponentActivity() {
             container.liveApplier.start()
             handleIntent(intent)
             ready = true
-            container.telemetry.pingIfAllowed(
-                container.settings.current,
-                tabCount = container.tabs.tabs.value.size,
-                ublockEnabled = true,
-            )
         }
 
-        // Live updates follow their switch in settings; turning it off drops the bundle.
+        // Live updates are opt-in by default; turning the switch off drops any cached bundle.
+        var previousLiveUpdates = container.settings.current.liveUpdates
         lifecycleScope.launch {
             container.settings.settings.collect { settings ->
-                if (settings.liveUpdates) container.live.start { container.settings.current.liveUpdates }
-                else container.live.disable()
+                if (settings.liveUpdates) {
+                    container.live.start { container.settings.current.liveUpdates }
+                } else if (previousLiveUpdates) {
+                    container.live.disable()
+                } else {
+                    container.live.loadCachedOnly()
+                }
+                previousLiveUpdates = settings.liveUpdates
             }
         }
 
@@ -92,7 +94,7 @@ class MainActivity : ComponentActivity() {
                         else -> GeckoRuntimeSettings.COLOR_SCHEME_SYSTEM
                     }
                 )
-                GeckoProvider.applyPrivacyProfile(container.runtime.settings, settings.privacyProfile)
+                GeckoProvider.applyPrivacyProfile(container.runtime.settings, settings.privacyProfile, filesDir)
             }
         }
 

@@ -20,7 +20,7 @@ enum class PrivacyProfile { Balanced, Strict, Maximum }
 @Immutable
 data class Settings(
     val searchEngine: String = "DuckDuckGo",
-    val searchSuggestions: Boolean = true,
+    val searchSuggestions: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.System,
     val uiStyle: UiStyle = UiStyle.Material,
     val dynamicColor: Boolean = true,
@@ -28,8 +28,7 @@ data class Settings(
     val haptics: Boolean = true,
     val privacyProfile: PrivacyProfile = PrivacyProfile.Balanced,
     val biometricPrivateTabs: Boolean = false,
-    val telemetry: Boolean = true,
-    val liveUpdates: Boolean = true,
+    val liveUpdates: Boolean = false,
     val trackingProtectionExceptions: Set<String> = emptySet(),
     val customSearchEngines: List<SearchEngine> = emptyList(),
     val customBangs: List<Bang> = emptyList(),
@@ -37,11 +36,17 @@ data class Settings(
 
 /**
  * App settings, kept in the same SharedPreferences file and keys as Hilal 1.x so upgrades keep
- * the user's search engine, website theme and telemetry choice.
+ * the user's search engine and website theme while purging legacy reporting keys on first launch.
  */
 class SettingsRepository(context: Context) {
     private val prefs: SharedPreferences = context.getSharedPreferences("hilal_app_prefs", Context.MODE_PRIVATE)
-    private val _settings = MutableStateFlow(read().also(::syncSearchRegistries))
+    private val _settings: MutableStateFlow<Settings>
+
+    init {
+        purgeLegacyPrefs(prefs)
+        _settings = MutableStateFlow(read().also(::syncSearchRegistries))
+    }
+
     val settings: StateFlow<Settings> = _settings.asStateFlow()
     val current: Settings get() = _settings.value
 
@@ -58,7 +63,6 @@ class SettingsRepository(context: Context) {
             .putBoolean(KEY_HAPTICS, next.haptics)
             .putInt(KEY_PRIVACY_PROFILE, next.privacyProfile.ordinal)
             .putBoolean(KEY_BIOMETRIC_PRIVATE, next.biometricPrivateTabs)
-            .putBoolean(KEY_TELEMETRY, next.telemetry)
             .putBoolean(KEY_LIVE_UPDATES, next.liveUpdates)
             .putStringSet(KEY_ETP_EXCEPTIONS, next.trackingProtectionExceptions)
             .putString(KEY_CUSTOM_ENGINES, encodeCustomEngines(next.customSearchEngines))
@@ -91,7 +95,7 @@ class SettingsRepository(context: Context) {
 
     private fun read() = Settings(
         searchEngine = prefs.getString(KEY_SEARCH_ENGINE, null) ?: "DuckDuckGo",
-        searchSuggestions = prefs.getBoolean(KEY_SUGGESTIONS, true),
+        searchSuggestions = prefs.getBoolean(KEY_SUGGESTIONS, false),
         themeMode = ThemeMode.entries.getOrElse(prefs.getInt(KEY_THEME, 0)) { ThemeMode.System },
         uiStyle = UiStyle.entries.getOrElse(prefs.getInt(KEY_UI_STYLE, 0)) { UiStyle.Material },
         dynamicColor = prefs.getBoolean(KEY_DYNAMIC_COLOR, true),
@@ -99,8 +103,7 @@ class SettingsRepository(context: Context) {
         haptics = prefs.getBoolean(KEY_HAPTICS, true),
         privacyProfile = PrivacyProfile.entries.getOrElse(prefs.getInt(KEY_PRIVACY_PROFILE, 0)) { PrivacyProfile.Balanced },
         biometricPrivateTabs = prefs.getBoolean(KEY_BIOMETRIC_PRIVATE, false),
-        telemetry = prefs.getBoolean(KEY_TELEMETRY, true),
-        liveUpdates = prefs.getBoolean(KEY_LIVE_UPDATES, true),
+        liveUpdates = prefs.getBoolean(KEY_LIVE_UPDATES, false),
         trackingProtectionExceptions = prefs.getStringSet(KEY_ETP_EXCEPTIONS, null)
             ?.mapNotNull(::normalizeExceptionHost)
             ?.toSet()
@@ -119,11 +122,26 @@ class SettingsRepository(context: Context) {
         private const val KEY_HAPTICS = "haptics"
         private const val KEY_PRIVACY_PROFILE = "privacy_profile"
         private const val KEY_BIOMETRIC_PRIVATE = "biometric_private_tabs"
-        private const val KEY_TELEMETRY = "anonymous_telemetry_enabled"
         private const val KEY_LIVE_UPDATES = "live_updates"
         private const val KEY_ETP_EXCEPTIONS = "etp_exceptions"
         private const val KEY_CUSTOM_ENGINES = "custom_search_engines_json"
         private const val KEY_CUSTOM_BANGS = "custom_bangs_json"
+        private const val LEGACY_PING_PREFIX = "telemetry_"
+        private val LEGACY_OPT_IN_KEY = listOf("anonymous", "telemetry", "enabled").joinToString("_")
+
+        internal fun keysToPurgeOnUpgrade(keys: Set<String>): Set<String> =
+            keys.filterTo(LinkedHashSet()) { key ->
+                key.startsWith(LEGACY_PING_PREFIX) || key == LEGACY_OPT_IN_KEY
+            }
+
+        internal fun purgeLegacyPrefs(prefs: SharedPreferences): Int {
+            val staleKeys = keysToPurgeOnUpgrade(prefs.all.keys)
+            if (staleKeys.isEmpty()) return 0
+            val editor = prefs.edit()
+            staleKeys.forEach(editor::remove)
+            editor.apply()
+            return staleKeys.size
+        }
 
         internal fun normalizeExceptionHost(raw: String?): String? =
             raw?.trim()?.lowercase()?.removePrefix("www.")?.takeIf { it.isNotEmpty() }

@@ -229,8 +229,6 @@
     <string name="biometric_locked_body">Verify your identity to view private tabs</string>
     <string name="biometric_unlock_action">Unlock</string>
     <string name="biometric_setup_required">Set up a screen lock or fingerprint in Android Settings first</string>
-    <string name="settings_telemetry">Anonymous usage statistics</string>
-    <string name="settings_telemetry_summary">Once a day, send the app version, Android version, language, search engine and a rough tab count with a random ID. No browsing data is sent.</string>
     <string name="settings_clear_data">Clear browsing data</string>
     <string name="settings_clear_data_summary">History, cookies, site data and cached files</string>
     <string name="clear_data_history">Browsing history</string>
@@ -259,8 +257,12 @@
     <string name="save">Save</string>
 
     <!-- Live updates -->
-    <string name="settings_live_updates">Live updates</string>
-    <string name="settings_live_updates_summary">A few times a day, download a small signed file from GitHub with site fixes, search engine changes and notices, so they arrive without a new app version. Nothing about you is sent.</string>
+    <string name="settings_live_updates">Automatic live updates</string>
+    <string name="settings_live_updates_summary">Off by default. When turned on, downloads a small signed file from GitHub with site fixes, search engine changes and notices without waiting for a new app version. Nothing about you is sent.</string>
+    <string name="settings_live_updates_check_now">Check for live updates now</string>
+    <string name="settings_live_updates_check_now_summary">Fetch the latest signed site-fix bundle once without background checks</string>
+    <string name="settings_live_updates_checked">Live update check finished</string>
+    <string name="settings_live_updates_check_failed">Could not reach live updates right now</string>
     <string name="live_apk_update_title">A new Hilal version is out</string>
     <string name="live_apk_update_body">Tap to download version %1$s.</string>
 

@@ -100,17 +100,25 @@ class LiveUpdates(context: Context, private val scope: CoroutineScope) {
 
     private var loop: Job? = null
 
-    // Set by disable(); checked after the download completes so an in-flight
-    // check cannot resurrect a bundle that was just disabled.
+    // Off by default; only enabled when the user explicitly opts into automatic live updates.
     @Volatile
-    private var updateEnabled = true
+    private var updateEnabled = false
+
+    /** Loads a previously verified local bundle from disk without making any network request. */
+    fun loadCachedOnly() {
+        scope.launch {
+            withContext(Dispatchers.IO) { runCatching { cacheFile.takeIf { it.exists() }?.readText() }.getOrNull() }
+                ?.let { verify(it) }
+                ?.let { if (it.serial >= _config.value.serial) _config.value = it }
+        }
+    }
 
     /** Applies the cached bundle, then checks for a new one now and every few hours. */
     fun start(enabled: () -> Boolean) {
         if (loop != null) return
         updateEnabled = true
         loop = scope.launch {
-            withContext(Dispatchers.IO) { runCatching { cacheFile.readText() }.getOrNull() }
+            withContext(Dispatchers.IO) { runCatching { cacheFile.takeIf { it.exists() }?.readText() }.getOrNull() }
                 ?.let { verify(it) }
                 ?.let { _config.value = it }
             while (isActive) {
@@ -122,7 +130,7 @@ class LiveUpdates(context: Context, private val scope: CoroutineScope) {
 
     /** Checks unless the last check was recent; used when the app comes back to the foreground. */
     fun checkIfStale(enabled: Boolean) {
-        if (!enabled) return
+        if (!enabled || !updateEnabled) return
         if (System.currentTimeMillis() - prefs.getLong(KEY_LAST_CHECK, 0) < MIN_RECHECK_MS) return
         scope.launch {
             if (updateEnabled) checkNow()
@@ -130,19 +138,26 @@ class LiveUpdates(context: Context, private val scope: CoroutineScope) {
     }
 
     suspend fun checkNow() {
+        fetchAndApply(allowWhenAutoDisabled = false)
+    }
+
+    /** Explicit user-initiated one-shot check from Settings; does not start background polling. */
+    suspend fun checkManually(): Boolean = fetchAndApply(allowWhenAutoDisabled = true)
+
+    private suspend fun fetchAndApply(allowWhenAutoDisabled: Boolean): Boolean {
         prefs.edit().putLong(KEY_LAST_CHECK, System.currentTimeMillis()).apply()
-        val envelope = withContext(Dispatchers.IO) { download() } ?: return
-        // If live updates were turned off while we were downloading, the
-        // user expects no bundle to be applied or written to disk.
-        if (!updateEnabled) return
-        val next = verify(envelope) ?: return
-        if (next.serial <= _config.value.serial) return
-        withContext(Dispatchers.IO) {
-            val tmp = File(cacheFile.parentFile, cacheFile.name + ".tmp")
-            tmp.writeText(envelope)
-            tmp.renameTo(cacheFile)
+        val envelope = withContext(Dispatchers.IO) { download() } ?: return false
+        if (!allowWhenAutoDisabled && !updateEnabled) return false
+        val next = verify(envelope) ?: return false
+        if (next.serial > _config.value.serial) {
+            withContext(Dispatchers.IO) {
+                val tmp = File(cacheFile.parentFile, cacheFile.name + ".tmp")
+                tmp.writeText(envelope)
+                tmp.renameTo(cacheFile)
+            }
+            _config.value = next
         }
-        _config.value = next
+        return true
     }
 
     /** Turned off in settings: forget the bundle so nothing from it stays applied. */
@@ -205,9 +220,10 @@ class LiveUpdates(context: Context, private val scope: CoroutineScope) {
 
         val flags = root.optJSONObject("flags")?.let { o ->
             o.keys().asSequence().mapNotNull { key ->
-                when (val value = o.opt(key)) {
-                    is Boolean -> key to value
-                    is JSONObject -> if (value.applies()) key to value.optBoolean("value") else null
+                val rawValue: Any? = o.opt(key)
+                when (rawValue) {
+                    is Boolean -> key to rawValue
+                    is JSONObject -> if (rawValue.applies()) key to rawValue.optBoolean("value") else null
                     else -> null
                 }
             }.toMap()

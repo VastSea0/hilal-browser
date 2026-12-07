@@ -369,19 +369,28 @@ fun SettingsScreen(
             item {
                 SwitchItem(
                     shapes = ListItemDefaults.segmentedShapes(2, 5),
-                    title = stringResource(R.string.settings_telemetry),
-                    summary = stringResource(R.string.settings_telemetry_summary),
-                    checked = settings.telemetry,
-                    onChange = { value -> repo.update { it.copy(telemetry = value) } },
-                )
-            }
-            item {
-                SwitchItem(
-                    shapes = ListItemDefaults.segmentedShapes(3, 5),
                     title = stringResource(R.string.settings_live_updates),
                     summary = stringResource(R.string.settings_live_updates_summary),
                     checked = settings.liveUpdates,
                     onChange = { value -> repo.update { it.copy(liveUpdates = value) } },
+                )
+            }
+            item {
+                val appContext = context.applicationContext
+                Item(
+                    shapes = ListItemDefaults.segmentedShapes(3, 5),
+                    title = stringResource(R.string.settings_live_updates_check_now),
+                    summary = stringResource(R.string.settings_live_updates_check_now_summary),
+                    onClick = {
+                        container.appScope.launch {
+                            val ok = container.live.checkManually()
+                            Toast.makeText(
+                                appContext,
+                                if (ok) R.string.settings_live_updates_checked else R.string.settings_live_updates_check_failed,
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                    },
                 )
             }
             item {

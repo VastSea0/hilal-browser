@@ -227,8 +227,6 @@
     <string name="biometric_locked_body">Gizli sekmeleri görmek için kimliğinizi doğrulayın</string>
     <string name="biometric_unlock_action">Kilidi aç</string>
     <string name="biometric_setup_required">Önce Android Ayarları\'nda ekran kilidi veya parmak izi ayarlayın</string>
-    <string name="settings_telemetry">Anonim kullanım istatistikleri</string>
-    <string name="settings_telemetry_summary">Günde bir kez, rastgele bir kimlikle birlikte uygulama sürümünü, Android sürümünü, dili, arama motorunu ve yaklaşık sekme sayısını gönderir. Tarama verisi gönderilmez.</string>
     <string name="settings_clear_data">Tarama verilerini temizle</string>
     <string name="settings_clear_data_summary">Geçmiş, çerezler, site verileri ve önbellek dosyaları</string>
     <string name="clear_data_history">Tarama geçmişi</string>
@@ -257,8 +255,12 @@
     <string name="save">Kaydet</string>
 
     <!-- Live updates -->
-    <string name="settings_live_updates">Canlı güncellemeler</string>
-    <string name="settings_live_updates_summary">Günde birkaç kez GitHub\'dan site düzeltmeleri, arama motoru değişiklikleri ve duyurular içeren küçük, imzalı bir dosya indirir; böylece bunlar yeni uygulama sürümü beklemeden gelir. Hakkınızda hiçbir şey gönderilmez.</string>
+    <string name="settings_live_updates">Otomatik canlı güncellemeler</string>
+    <string name="settings_live_updates_summary">Varsayılan olarak kapalıdır. Açıldığında GitHub\'dan site düzeltmeleri, arama motoru değişiklikleri ve duyurular içeren küçük, imzalı bir dosya indirir. Hakkınızda hiçbir veri gönderilmez.</string>
+    <string name="settings_live_updates_check_now">Canlı güncellemeleri şimdi kontrol et</string>
+    <string name="settings_live_updates_check_now_summary">Arka plan kontrolünü açmadan en son imzalı düzeltme paketini tek seferlik indir</string>
+    <string name="settings_live_updates_checked">Canlı güncelleme kontrolü tamamlandı</string>
+    <string name="settings_live_updates_check_failed">Canlı güncellemelere şu an ulaşılamadı</string>
     <string name="live_apk_update_title">Hilal\'in yeni sürümü çıktı</string>
     <string name="live_apk_update_body">%1$s sürümünü indirmek için dokunun.</string>
 

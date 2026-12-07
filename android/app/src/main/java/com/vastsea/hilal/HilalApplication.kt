@@ -12,7 +12,6 @@ import com.vastsea.hilal.gecko.GeckoProvider
 import com.vastsea.hilal.live.LiveApplier
 import com.vastsea.hilal.live.LiveUpdates
 import com.vastsea.hilal.search.SuggestionProvider
-import com.vastsea.hilal.telemetry.Telemetry
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
@@ -75,7 +74,6 @@ class AppContainer(val app: Application) {
         }
     }
     val suggestions by lazy { SuggestionProvider(database.history(), database.bookmarks()) }
-    val telemetry by lazy { Telemetry(app) }
     val live by lazy { LiveUpdates(app, appScope) }
     val liveApplier by lazy { LiveApplier(runtime, appScope, live, boosts) }
 }
