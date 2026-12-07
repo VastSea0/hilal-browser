@@ -26,9 +26,9 @@ components and, under "Hilal Browser Components", the components Hilal adds.
 | Project | What Hilal uses it for | How it is included | License |
 |---------|------------------------|--------------------|---------|
 | [GeckoView](https://mozilla.github.io/geckoview/) | The browser engine | Maven dependency `org.mozilla.geckoview:geckoview-omni` | MPL 2.0 |
-| [AndroidX and Jetpack Compose](https://developer.android.com/jetpack/androidx) (Core, Activity, Lifecycle, Splash Screen, Compose UI, Material 3, Material Icons, Room) | App structure, UI, Material 3 Expressive components and the local database | Gradle dependencies in `android/app/build.gradle.kts` | Apache 2.0 |
+| [AndroidX and Jetpack Compose](https://developer.android.com/jetpack/androidx) (Core, AppCompat, Activity, Lifecycle, Splash Screen, Compose UI, Material 3, Material Icons, Room) | App structure, per-app language support, UI, Material 3 Expressive components and the local database | Gradle dependencies in `android/app/build.gradle.kts` | Apache 2.0 |
 | [uBlock Origin](https://github.com/gorhill/uBlock) | Built-in content blocker | The unmodified release (1.57.2) in `android/app/src/main/assets/extensions/` | GPL 3.0 |
-| [JUnit 4](https://junit.org/junit4/) | Unit tests only, not shipped | Gradle test dependency | EPL 1.0 |
+| [JUnit 4](https://junit.org/junit4/) and [JSON-java](https://github.com/stleary/JSON-java) | Unit tests only, not shipped | Gradle test dependencies | EPL 1.0 / Public Domain (The JSON License) |
 
 ## Website (`www/`)
 

@@ -35,10 +35,11 @@ class HilalApplication : Application() {
 class AppContainer(val app: Application) {
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val settings = SettingsRepository(app)
+    val bootPrivacyProfile = settings.current.privacyProfile
     val boosts = BoostRepository(app)
     val newTab = NewTabRepository(app)
     val database = HilalDatabase.create(app)
-    val runtime: GeckoRuntime by lazy { GeckoProvider.create(app, settings.current.privacyProfile) }
+    val runtime: GeckoRuntime by lazy { GeckoProvider.create(app, bootPrivacyProfile) }
     private val _privateTabsUnlocked = MutableStateFlow(false)
     val privateTabsUnlocked: StateFlow<Boolean> = _privateTabsUnlocked.asStateFlow()
 
@@ -75,7 +76,7 @@ class AppContainer(val app: Application) {
     }
     val suggestions by lazy { SuggestionProvider(database.history(), database.bookmarks()) }
     val live by lazy { LiveUpdates(app, appScope) }
-    val liveApplier by lazy { LiveApplier(runtime, appScope, live, boosts) }
+    val liveApplier by lazy { LiveApplier(runtime, appScope, live, boosts, settings) }
 }
 
 val android.content.Context.container: AppContainer
