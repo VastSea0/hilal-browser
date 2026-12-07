@@ -377,7 +377,7 @@ cd android
 | Özellik | Dengeli (Varsayılan) | Sıkı | Maksimum |
 | --- | --- | --- | --- |
 | uBlock Origin | Kurulu ve etkin | Kurulu ve etkin | Kurulu ve etkin |
-| Masaüstü telemetrisi | Kapalı | Kapalı | Kapalı |
+| Masaüstü ve Android telemetrisi | Kapalı | Kapalı | Kapalı |
 | Parmak izi direnci (RFP) | Etkin | Etkin | Etkin |
 | Yalnızca HTTPS | Etkin | Etkin | Etkin |
 | WebRTC | Yerel IP maskeli | Kapalı | Kapalı |
@@ -385,7 +385,7 @@ cd android
 | JavaScript | Açık | Açık | Devre dışı |
 | Kapanışta temizlik | Çerez ve önbellek | Çerez ve önbellek | Tüm geçmiş ve indirmeler |
 
-> **Maksimum** profili JavaScript'i kapattığı için modern web uygulamalarının çoğunu bozar; yalnızca güvenilmeyen ortamlarda salt okuma amacıyla kullanılmalıdır. Android uygulamasındaki tek ağ sayımı, Ayarlar > Gizlilik altından kapatılabilen anonim günlük \`daily_ping\` isteğidir.`,
+> **Maksimum** profili JavaScript'i kapattığı için modern web uygulamalarının çoğunu bozar; yalnızca güvenilmeyen ortamlarda salt okuma amacıyla kullanılmalıdır. Masaüstü ve Android sürümlerinin hiçbiri telemetri veya kullanım istatistiği göndermez.`,
           },
         ],
       },
@@ -733,7 +733,7 @@ Pushing an \`android-vX.Y.Z\` tag triggers \`.github/workflows/android-release.y
 | Capability | Balanced (Default) | Strict | Maximum |
 | --- | --- | --- | --- |
 | uBlock Origin | Bundled & active | Bundled & active | Bundled & active |
-| Desktop telemetry | Disabled | Disabled | Disabled |
+| Desktop & Android telemetry | Disabled | Disabled | Disabled |
 | Fingerprinting resistance (RFP) | Enabled | Enabled | Enabled |
 | HTTPS-Only mode | Enabled | Enabled | Enabled |
 | WebRTC | Local IP masked | Disabled | Disabled |
@@ -741,7 +741,7 @@ Pushing an \`android-vX.Y.Z\` tag triggers \`.github/workflows/android-release.y
 | JavaScript | Enabled | Enabled | Disabled |
 | Clear on shutdown | Cookies & cache | Cookies & cache | All history & downloads |
 
-> **Maximum** disables JavaScript completely and breaks most stateful web apps; it is meant for read-only browsing in untrusted environments. On Android, the only telemetry is an opt-out anonymous \`daily_ping\` toggleable under Settings > Privacy.`,
+> **Maximum** disables JavaScript completely and breaks most stateful web apps; it is meant for read-only browsing in untrusted environments. Neither the desktop browser nor Hilal for Android sends any telemetry or usage statistics.`,
           },
         ],
       },

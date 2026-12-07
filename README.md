@@ -62,7 +62,7 @@ The project is in alpha and was previously developed as Huma Browser.
 - Editable keyboard shortcuts for Hilal actions and Firefox commands
 - Balanced, Strict, and Maximum local privacy profiles
 - uBlock Origin included by default
-- Telemetry disabled by default
+- Zero telemetry or usage statistics on desktop and Android
 
 Privacy profiles are hardening presets, not anonymity modes; they do not hide your public IP address.
 
@@ -87,10 +87,9 @@ Hilal for Android is a separate app built on GeckoView with a Material 3
 Expressive interface, gesture-driven address bar, and uBlock Origin. Its code
 lives in [`android/`](android/); see [docs/MOBILE.md](docs/MOBILE.md).
 
-Unlike the desktop browser, the Android app sends an anonymous daily usage
-ping, which can be turned off in its settings. The
-[privacy policy](https://hilal-browser.vercel.app/privacy.html) lists exactly
-what it contains.
+Neither the desktop browser nor the Android app sends any telemetry or usage
+statistics. See the [privacy policy](https://hilal-browser.vercel.app/privacy.html)
+for details.
 
 ## Download
 

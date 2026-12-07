@@ -22,7 +22,7 @@ android/app/src/main/java/com/vastsea/hilal/
 ├── search/                 # Search engines, bangs, address resolution, suggestions
 ├── downloads/              # Streams Gecko responses into MediaStore Downloads
 ├── addons/                 # WebExtensions: bundled uBlock Origin, install prompts, tab delegate
-├── telemetry/              # Opt-out daily ping (see section 4)
+├── live/                   # Opt-in signed site-fix bundle and local Boosts/Zapper bridge
 └── ui/
     ├── HilalApp.kt         # Theme, haptics, secondary screens with predictive back
     ├── theme/              # Color schemes, Haptics (the only place that vibrates)
@@ -106,14 +106,15 @@ Required repository secrets:
 Use the same key that signed the Google Play and earlier APK builds; Android only installs an
 update signed with the same key.
 
-## 5. Privacy and telemetry
+## 5. Privacy and zero telemetry
 
-- Browsing data (history, bookmarks, tabs, downloads) stays on the device. Private tabs are
-  never written to history or to the saved session.
-- Search suggestions send what you type to the selected search engine. They can be turned off
-  and are never requested from private tabs.
-- The only data Hilal itself sends is an opt-out anonymous ping to
-  `hilal-browser.vercel.app/api/telemetry`: a `first_run` event, then at most one `daily_ping`
-  per day. It contains a random installation ID, app version and build number, Android API
-  level, CPU architecture, language, search engine name, theme, whether uBlock Origin is on,
-  and a tab count range (1, 2–5, 6–10, 11+). It can be turned off in Settings → Privacy.
+- Neither the desktop browser nor Hilal for Android sends any telemetry, installation IDs,
+  daily usage pings, crash reports, or usage statistics.
+- Engine-level Mozilla reporting, studies, Normandy rollouts, crash submission, captive-portal
+  checks, and speculative network connections are disabled via `geckoview-config.yaml` and
+  runtime preferences (`gecko/GeckoProvider.kt`).
+- Browsing data (history, bookmarks, tabs, workspaces, downloads) stays on the device. Private
+  tabs are never written to history or to the saved session.
+- Search suggestions and signed GitHub live-update checks are off by default (opt-in) so the app
+  makes zero unsolicited background network requests on startup. Search suggestions are never
+  requested from private tabs.

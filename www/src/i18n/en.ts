@@ -4,7 +4,7 @@ export const en = {
   meta: {
     homeTitle: "Hilal Browser: an open source browser built on Firefox ESR",
     homeDescription:
-      "Hilal is an open source browser for desktop and Android, built on Firefox ESR. Workspaces with their own color and logins, Boosts that restyle any site, uBlock Origin built in, and no telemetry on desktop.",
+      "Hilal is an open source browser for desktop and Android, built on Firefox ESR. Workspaces with their own color and logins, Boosts that restyle any site, uBlock Origin built in, and zero telemetry on desktop and Android.",
     downloadTitle: "Download Hilal Browser",
     switchTitle: "Switch from Arc, Zen or Helium to Hilal Browser",
     switchDescription: "Bring Arc Spaces, pinned tabs and Favorites to Hilal on macOS or Windows, or move your bookmarks from Zen or Helium.",
@@ -303,7 +303,7 @@ export const en = {
 
   privacy: {
     title: "Private by default. Stricter when you want it.",
-    lead: "Hilal starts with uBlock Origin installed and strict tracking protection on, and the desktop browser sends no telemetry at all. Three privacy levels trade convenience for hardening, and Hilal says up front what each one can break.",
+    lead: "Hilal starts with uBlock Origin installed and strict tracking protection on, and neither the desktop nor the Android edition sends any telemetry or usage statistics. Three privacy levels trade convenience for hardening, and Hilal says up front what each one can break.",
     levels: {
       balanced: {
         name: "Balanced",
@@ -349,7 +349,7 @@ export const en = {
       "It cannot make every kind of fingerprinting impossible.",
     ],
     androidNote:
-      "Hilal for Android sends one anonymous usage ping a day, which you can turn off. The privacy policy lists every field it contains.",
+      "Neither the desktop nor the Android edition of Hilal sends any telemetry or usage statistics. All browsing data stays on your device.",
     policyLink: "Read the privacy policy",
   },
 
@@ -402,7 +402,7 @@ export const en = {
       { shot: "search", icon: "bolt", title: "Bangs on your phone too", body: "Type !w, !yt or !gh and the search opens on that site. Suggestions sit just above the keyboard." },
       { shot: "tabs", icon: "tab", title: "Tab overview", body: "Your open tabs with page previews. Private tabs are kept apart." },
       { shot: "private", icon: "visibility_off", title: "Private tabs", body: "Hilal forgets their history, cookies and site data when you close them, and never asks for search suggestions from them." },
-      { shot: "settings", icon: "tune", title: "Settings that are yours", body: "Search engine, theme, wallpaper colors, dark websites, and the anonymous statistics you can turn off." },
+      { shot: "settings", icon: "tune", title: "Settings that are yours", body: "Search engine, theme, wallpaper colors, dark websites, three privacy levels, and zero telemetry." },
     ],
     download: "Download APK",
     version: (v: string) => `Version ${v}`,
@@ -467,7 +467,7 @@ export const en = {
       },
       {
         q: "Does Hilal collect any data?",
-        a: "The desktop browser sends no telemetry. The Android app sends an anonymous daily usage ping with no browsing history or personal data, and you can turn it off in Settings. The privacy policy lists exactly what it contains.",
+        a: "No. Neither the desktop browser nor the Android app sends any telemetry or usage statistics, and engine-level Mozilla reporting is turned off by default. Read the privacy policy for the full details.",
       },
       {
         q: "Why does macOS say Hilal is damaged, or Windows warn me?",

@@ -19,36 +19,27 @@ interface Section {
 const POLICY: Record<"en" | "tr", { title: string; updated: string; summary: { icon: IconName; title: string; body: string }[]; sections: Section[]; contact: string[] }> = {
   en: {
     title: "Privacy policy",
-    updated: "October 31, 2026",
+    updated: "December 7, 2026",
     summary: [
-      { icon: "computer", title: "Desktop", body: "Sends no usage statistics at all." },
-      { icon: "mobile", title: "Android", body: "Sends one anonymous usage ping a day, which you can turn off." },
+      { icon: "computer", title: "Desktop", body: "Sends no telemetry or usage statistics at all." },
+      { icon: "mobile", title: "Android", body: "Sends no telemetry or usage statistics at all." },
       { icon: "lock", title: "Your data", body: "History, bookmarks, workspaces and cookies stay on your device." },
     ],
     sections: [
       {
         title: "1. Overview & Open Source Transparency",
         intro:
-          "Hilal Browser is an open-source, privacy-first mobile web browser developed by VastSea (Egehan Kahraman). Our entire source code is publicly accessible on [GitHub](https://github.com/VastSea0/hilal-browser). Anyone can independently audit what data is processed and how our network calls behave.",
+          "Hilal Browser is an open-source, privacy-first desktop and mobile web browser developed by VastSea (Egehan Kahraman). Our entire source code is publicly accessible on [GitHub](https://github.com/VastSea0/hilal-browser). Anyone can independently audit what data is processed and how our network calls behave.",
       },
       {
-        title: "2. Data Collected: Anonymous Usage Statistics",
+        title: "2. Zero Telemetry & Usage Statistics",
         intro:
-          "The Hilal desktop browser sends no usage statistics. To see how many people use which version, the Android app sends the following at most once a day:",
+          "Neither the desktop nor the Android edition of Hilal Browser sends any telemetry or usage statistics:",
         list: [
-          "A random installation ID created when the app first starts",
-          "The app version and build number",
-          "The Android API level, CPU architecture (for example `arm64-v8a`), and system language",
-          "The selected search engine, theme, whether uBlock Origin is on, and a rough tab count (1, 2-5, 6-10, 11+)",
-        ],
-      },
-      {
-        title: "These statistics",
-        list: [
-          "Contain **no** name, email, phone number, device model, advertising ID (GAID), or hardware identifier.",
-          "Are not linked to any person. Your IP address is not written to the statistics database; the hosting provider may keep requests in short-lived access logs.",
-          "Are stored in Google Cloud Firestore through the project's server on Vercel and are not shared with anyone else.",
-          "Can be turned off completely in Settings > “Anonymous usage statistics”.",
+          "No installation IDs, daily usage pings, session counters, or crash reports are generated or transmitted.",
+          "Engine-level Gecko / Mozilla telemetry, health reports, studies (Normandy / Shield), captive-portal probes, and speculative connections are disabled by default.",
+          "Search suggestions and signed GitHub live site-fix checks are off by default and run only when you explicitly turn them on in Settings or trigger a manual check.",
+          "Devices upgrading from older Android releases automatically purge any leftover local telemetry preference keys on first launch.",
         ],
       },
       {
@@ -86,36 +77,27 @@ const POLICY: Record<"en" | "tr", { title: string; updated: string; summary: { i
   },
   tr: {
     title: "Gizlilik politikası",
-    updated: "31 Ekim 2026",
+    updated: "7 Aralık 2026",
     summary: [
-      { icon: "computer", title: "Masaüstü", body: "Hiçbir kullanım istatistiği göndermez." },
-      { icon: "mobile", title: "Android", body: "Günde bir kez anonim bir kullanım bildirimi gönderir; kapatabilirsiniz." },
+      { icon: "computer", title: "Masaüstü", body: "Hiçbir telemetri veya kullanım istatistiği göndermez." },
+      { icon: "mobile", title: "Android", body: "Hiçbir telemetri veya kullanım istatistiği göndermez." },
       { icon: "lock", title: "Verileriniz", body: "Geçmiş, yer imleri, çalışma alanları ve çerezler cihazınızda kalır." },
     ],
     sections: [
       {
         title: "1. Giriş ve Açık Kaynak Şeffaflığı",
         intro:
-          "Hilal Browser, VastSea (Egehan Kahraman) tarafından geliştirilen, açık kaynak kodlu ve gizlilik odaklı bir mobil web tarayıcısıdır. Kaynak kodlarımızın tamamı [GitHub](https://github.com/VastSea0/hilal-browser) üzerinde herkese açıktır. Uygulamamızın hangi verileri nasıl işlediği, hangi ağ isteklerini gönderdiği herkes tarafından doğrudan incelenebilir.",
+          "Hilal Browser, VastSea (Egehan Kahraman) tarafından geliştirilen, açık kaynak kodlu ve gizlilik odaklı bir masaüstü ve mobil web tarayıcısıdır. Kaynak kodlarımızın tamamı [GitHub](https://github.com/VastSea0/hilal-browser) üzerinde herkese açıktır. Uygulamamızın hangi verileri nasıl işlediği ve ağ isteklerinin nasıl davrandığı herkes tarafından doğrudan incelenebilir.",
       },
       {
-        title: "2. Toplanan Veriler: Anonim Kullanım İstatistikleri",
+        title: "2. Sıfır Telemetri ve Kullanım İstatistiği",
         intro:
-          "Masaüstü Hilal Browser hiçbir kullanım istatistiği göndermez. Android uygulaması, kaç kişinin hangi sürümü kullandığını görmek için günde en fazla bir kez şu bilgileri gönderir:",
+          "Hilal Browser'ın masaüstü ve Android sürümlerinin hiçbiri telemetri veya kullanım istatistiği göndermez:",
         list: [
-          "Uygulama ilk açıldığında rastgele üretilen bir kurulum kimliği",
-          "Uygulama sürümü ve derleme numarası",
-          "Android API seviyesi, işlemci mimarisi (ör. `arm64-v8a`) ve sistem dili",
-          "Seçili arama motoru, tema, uBlock Origin'in açık olup olmadığı ve yaklaşık sekme sayısı (1, 2-5, 6-10, 11+)",
-        ],
-      },
-      {
-        title: "Bu istatistikler",
-        list: [
-          "Ad, e-posta, telefon, cihaz modeli, reklam kimliği (GAID) veya donanım kimliği **içermez**.",
-          "Hiçbir kişiyle ilişkilendirilmez. IP adresiniz istatistik veritabanına yazılmaz; barındırma sağlayıcısı istekleri kısa süreli erişim kayıtlarında tutabilir.",
-          "Vercel üzerinde çalışan proje sunucusu aracılığıyla Google Cloud Firestore'da saklanır ve başka kimseyle paylaşılmaz.",
-          "Ayarlar > “Anonim kullanım istatistikleri” seçeneği kapatılarak tamamen durdurulabilir.",
+          "Kurulum kimliği, günlük kullanım bildirimi, oturum sayımı veya çökme raporu üretilmez ve gönderilmez.",
+          "Gecko / Mozilla motor düzeyindeki telemetri, sağlık raporları, deneyler (Normandy / Shield), sabit ağ yoklamaları (captive portal) ve tahmini ön bağlantılar varsayılan olarak kapalıdır.",
+          "Arama önerileri ve GitHub üzerindeki imzalı canlı site düzeltme kontrolleri varsayılan olarak kapalıdır; yalnızca siz Ayarlar'dan açtığınızda veya manuel kontrol başlattığınızda çalışır.",
+          "Daha önceki Android sürümlerinden yükselten cihazlarda yerel ayarlarda kalmış olabilecek eski telemetri anahtarları ilk açılışta otomatik olarak silinir.",
         ],
       },
       {

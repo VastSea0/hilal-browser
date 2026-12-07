@@ -6,7 +6,7 @@ export const tr: Messages = {
   meta: {
     homeTitle: "Hilal Browser: Firefox ESR tabanlı açık kaynak tarayıcı",
     homeDescription:
-      "Hilal, Firefox ESR üzerine kurulu, masaüstü ve Android için açık kaynak bir tarayıcı. Kendi rengi ve oturumları olan çalışma alanları, her siteyi yeniden düzenleyen Boosts, hazır gelen uBlock Origin ve masaüstünde sıfır telemetri.",
+      "Hilal, Firefox ESR üzerine kurulu, masaüstü ve Android için açık kaynak bir tarayıcı. Kendi rengi ve oturumları olan çalışma alanları, her siteyi yeniden düzenleyen Boosts, hazır gelen uBlock Origin ve masaüstü ile Android'de sıfır telemetri.",
     downloadTitle: "Hilal Browser'ı indir",
     switchTitle: "Arc, Zen veya Helium’dan Hilal Browser’a geçin",
     switchDescription: "macOS veya Windows’ta Arc alanlarını, sabitlenmiş sekmelerinizi ve favorilerinizi Hilal’e taşıyın ya da Zen ve Helium’dan yer imlerinizi aktarın.",
@@ -304,7 +304,7 @@ export const tr: Messages = {
 
   privacy: {
     title: "Varsayılan olarak gizli. İsterseniz daha sıkı.",
-    lead: "Hilal, uBlock Origin kurulu ve sıkı izleme koruması açık olarak gelir; masaüstü sürümü hiçbir telemetri göndermez. Üç gizlilik seviyesi rahatlıktan vazgeçip korumayı artırmanızı sağlar ve Hilal her birinin neyi bozabileceğini baştan söyler.",
+    lead: "Hilal, uBlock Origin kurulu ve sıkı izleme koruması açık olarak gelir; masaüstü ve Android sürümlerinin hiçbiri telemetri veya kullanım istatistiği göndermez. Üç gizlilik seviyesi rahatlıktan vazgeçip korumayı artırmanızı sağlar ve Hilal her birinin neyi bozabileceğini baştan söyler.",
     levels: {
       balanced: {
         name: "Dengeli",
@@ -350,7 +350,7 @@ export const tr: Messages = {
       "Her türlü parmak izi takibini imkânsız kılamaz.",
     ],
     androidNote:
-      "Hilal Android, günde bir kez anonim bir kullanım bildirimi gönderir ve bunu kapatabilirsiniz. Gizlilik politikası içindeki her alanı tek tek listeler.",
+      "Hilal'in masaüstü ve Android sürümlerinin hiçbiri telemetri veya kullanım istatistiği göndermez. Tüm tarama verileriniz cihazınızda kalır.",
     policyLink: "Gizlilik politikasını okuyun",
   },
 
@@ -403,7 +403,7 @@ export const tr: Messages = {
       { shot: "search", icon: "bolt", title: "Kestirmeler telefonda da", body: "!w, !yt ya da !gh yazın; arama doğrudan o sitede açılır. Öneriler klavyenin hemen üstünde." },
       { shot: "tabs", icon: "tab", title: "Sekme görünümü", body: "Açık sekmeleriniz, sayfa önizlemeleriyle. Gizli sekmeler ayrı tutulur." },
       { shot: "private", icon: "visibility_off", title: "Gizli sekmeler", body: "Kapattığınızda geçmişlerini, çerezlerini ve site verilerini unutur; gizli sekmelerden asla arama önerisi istemez." },
-      { shot: "settings", icon: "tune", title: "Size ait ayarlar", body: "Arama motoru, tema, duvar kâğıdı renkleri, koyu web siteleri ve kapatabileceğiniz anonim istatistikler." },
+      { shot: "settings", icon: "tune", title: "Size ait ayarlar", body: "Arama motoru, tema, duvar kâğıdı renkleri, koyu web siteleri, üç gizlilik seviyesi ve sıfır telemetri." },
     ],
     download: "APK'yı indir",
     version: (v: string) => `Sürüm ${v}`,
@@ -468,7 +468,7 @@ export const tr: Messages = {
       },
       {
         q: "Hilal veri topluyor mu?",
-        a: "Masaüstü tarayıcı hiçbir telemetri göndermez. Android uygulaması tarama geçmişi ya da kişisel veri içermeyen anonim bir günlük kullanım bildirimi gönderir; bunu Ayarlar'dan kapatabilirsiniz. Gizlilik politikası içeriğini tam olarak listeler.",
+        a: "Hayır. Masaüstü ve Android sürümlerinin hiçbiri telemetri veya kullanım istatistiği göndermez; motor düzeyindeki Mozilla raporlamaları da varsayılan olarak kapalıdır. Ayrıntılar gizlilik politikasında yer alır.",
       },
       {
         q: "macOS neden Hilal'e hasarlı diyor, Windows neden uyarıyor?",

@@ -125,7 +125,7 @@
     <header>
       <img src="/default128.png" alt="Hilal Logo" class="logo" onerror="this.style.display='none'">
       <h1>Hilal Browser</h1>
-      <div class="updated">Gizlilik Politikası / Privacy Policy • 31 Ekim 2026</div>
+      <div class="updated">Gizlilik Politikası / Privacy Policy • 7 Aralık 2026</div>
       <div class="lang-switch">
         <a href="#tr" class="lang-btn active">Türkçe</a>
         <a href="#en" class="lang-btn">English</a>
@@ -135,25 +135,18 @@
     <main>
       <!-- TÜRKÇE -->
       <section id="tr" class="card">
-        <div class="badge">Açık Kaynak & Şeffaf Gizlilik Taahhüdü</div>
+        <div class="badge">Açık Kaynak &amp; Şeffaf Gizlilik Taahhüdü</div>
 
         <h2>1. Giriş ve Açık Kaynak Şeffaflığı</h2>
-        <p>Hilal Browser, VastSea (Egehan Kahraman) tarafından geliştirilen, açık kaynak kodlu ve gizlilik odaklı bir mobil web tarayıcısıdır. Kaynak kodlarımızın tamamı <a href="https://github.com/VastSea0/hilal-browser" target="_blank">GitHub</a> üzerinde herkese açıktır. Uygulamamızın hangi verileri nasıl işlediği, hangi ağ isteklerini gönderdiği herkes tarafından doğrudan incelenebilir.</p>
+        <p>Hilal Browser, VastSea (Egehan Kahraman) tarafından geliştirilen, açık kaynak kodlu ve gizlilik odaklı bir masaüstü ve mobil web tarayıcısıdır. Kaynak kodlarımızın tamamı <a href="https://github.com/VastSea0/hilal-browser" target="_blank">GitHub</a> üzerinde herkese açıktır. Uygulamamızın hangi verileri nasıl işlediği ve ağ isteklerinin nasıl davrandığı herkes tarafından doğrudan incelenebilir.</p>
 
-        <h2>2. Toplanan Veriler: Anonim Kullanım İstatistikleri</h2>
-        <p>Masaüstü Hilal Browser hiçbir kullanım istatistiği göndermez. Android uygulaması, kaç kişinin hangi sürümü kullandığını görmek için günde en fazla bir kez şu bilgileri gönderir:</p>
+        <h2>2. Sıfır Telemetri ve Kullanım İstatistiği</h2>
+        <p>Hilal Browser'ın masaüstü ve Android sürümlerinin hiçbiri telemetri veya kullanım istatistiği göndermez:</p>
         <ul>
-          <li>Uygulama ilk açıldığında rastgele üretilen bir kurulum kimliği</li>
-          <li>Uygulama sürümü ve derleme numarası</li>
-          <li>Android API seviyesi, işlemci mimarisi (ör. <code>arm64-v8a</code>) ve sistem dili</li>
-          <li>Seçili arama motoru, tema, uBlock Origin'in açık olup olmadığı ve yaklaşık sekme sayısı (1, 2-5, 6-10, 11+)</li>
-        </ul>
-        <p>Bu istatistikler:</p>
-        <ul>
-          <li>Ad, e-posta, telefon, cihaz modeli, reklam kimliği (GAID) veya donanım kimliği <strong>içermez</strong>.</li>
-          <li>Hiçbir kişiyle ilişkilendirilmez. IP adresiniz istatistik veritabanına yazılmaz; barındırma sağlayıcısı istekleri kısa süreli erişim kayıtlarında tutabilir.</li>
-          <li>Vercel üzerinde çalışan proje sunucusu aracılığıyla Google Cloud Firestore'da saklanır ve başka kimseyle paylaşılmaz.</li>
-          <li>Ayarlar &gt; <em>"Anonim kullanım istatistikleri"</em> seçeneği kapatılarak tamamen durdurulabilir.</li>
+          <li>Kurulum kimliği, günlük kullanım bildirimi, oturum sayımı veya çökme raporu üretilmez ve gönderilmez.</li>
+          <li>Gecko / Mozilla motor düzeyindeki telemetri, sağlık raporları, deneyler (Normandy / Shield), sabit ağ yoklamaları (captive portal) ve tahmini ön bağlantılar varsayılan olarak kapalıdır.</li>
+          <li>Arama önerileri ve GitHub üzerindeki imzalı canlı site düzeltme kontrolleri varsayılan olarak kapalıdır; yalnızca siz Ayarlar'dan açtığınızda veya manuel kontrol başlattığınızda çalışır.</li>
+          <li>Daha önceki Android sürümlerinden yükselten cihazlarda yerel ayarlarda kalmış olabilecek eski telemetri anahtarları ilk açılışta otomatik olarak silinir.</li>
         </ul>
 
         <h2>3. Asla Toplanmayan ve İletilmeyen Veriler</h2>
@@ -192,23 +185,16 @@
       <section id="en" class="card">
         <div class="badge">Open Source & Transparent Privacy Commitment</div>
 
-        <h2>1. Overview & Open Source Transparency</h2>
-        <p>Hilal Browser is an open-source, privacy-first mobile web browser developed by VastSea (Egehan Kahraman). Our entire source code is publicly accessible on <a href="https://github.com/VastSea0/hilal-browser" target="_blank">GitHub</a>. Anyone can independently audit what data is processed and how our network calls behave.</p>
+        <h2>1. Overview &amp; Open Source Transparency</h2>
+        <p>Hilal Browser is an open-source, privacy-first desktop and mobile web browser developed by VastSea (Egehan Kahraman). Our entire source code is publicly accessible on <a href="https://github.com/VastSea0/hilal-browser" target="_blank">GitHub</a>. Anyone can independently audit what data is processed and how our network calls behave.</p>
 
-        <h2>2. Data Collected: Anonymous Usage Statistics</h2>
-        <p>The Hilal desktop browser sends no usage statistics. To see how many people use which version, the Android app sends the following at most once a day:</p>
+        <h2>2. Zero Telemetry &amp; Usage Statistics</h2>
+        <p>Neither the desktop nor the Android edition of Hilal Browser sends any telemetry or usage statistics:</p>
         <ul>
-          <li>A random installation ID created when the app first starts</li>
-          <li>The app version and build number</li>
-          <li>The Android API level, CPU architecture (for example <code>arm64-v8a</code>), and system language</li>
-          <li>The selected search engine, theme, whether uBlock Origin is on, and a rough tab count (1, 2-5, 6-10, 11+)</li>
-        </ul>
-        <p>These statistics:</p>
-        <ul>
-          <li>Contain <strong>no</strong> name, email, phone number, device model, advertising ID (GAID), or hardware identifier.</li>
-          <li>Are not linked to any person. Your IP address is not written to the statistics database; the hosting provider may keep requests in short-lived access logs.</li>
-          <li>Are stored in Google Cloud Firestore through the project's server on Vercel and are not shared with anyone else.</li>
-          <li>Can be turned off completely in Settings &gt; <em>"Anonymous usage statistics"</em>.</li>
+          <li>No installation IDs, daily usage pings, session counters, or crash reports are generated or transmitted.</li>
+          <li>Engine-level Gecko / Mozilla telemetry, health reports, studies (Normandy / Shield), captive-portal probes, and speculative connections are disabled by default.</li>
+          <li>Search suggestions and signed GitHub live site-fix checks are off by default and run only when you explicitly turn them on in Settings or trigger a manual check.</li>
+          <li>Devices upgrading from older Android releases automatically purge any leftover local telemetry preference keys on first launch.</li>
         </ul>
 
         <h2>3. Data We NEVER Collect</h2>
