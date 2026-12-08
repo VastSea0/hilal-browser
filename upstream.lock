@@ -1,4 +1,4 @@
-firefox_version = "153.8.0esr"
-commit          = "7a005ddca7c1e2b14706aca399520a822055164a"
+firefox_version = "153.9.0esr"
+commit          = "ddb95fa1bb32e33d7ed8c6b615d83b0fb18eadd1"
 tarball_url     = ""
 tarball_sha256  = ""
