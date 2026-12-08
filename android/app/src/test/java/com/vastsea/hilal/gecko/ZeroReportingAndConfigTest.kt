@@ -127,6 +127,18 @@ class ZeroReportingAndConfigTest {
         assertEquals(false, prefs["browser.ml.linkPreview.enabled"])
         assertEquals(false, prefs["extensions.pocket.enabled"])
     }
+
+    @Test
+    fun proguardRulesKeepSnakeYamlForGeckoConfigParsing() {
+        val rules = java.io.File("proguard-rules.pro").takeIf { it.exists() }
+            ?: java.io.File("app/proguard-rules.pro")
+        assertTrue("Expected proguard-rules.pro to exist", rules.exists())
+        val text = rules.readText()
+        assertTrue(
+            "R8 must keep org.yaml.snakeyaml.** so GeckoView DebugConfig.fromFile() succeeds in release builds",
+            text.contains("-keep class org.yaml.snakeyaml.**"),
+        )
+    }
 }
 
 internal class InMemorySharedPreferences : SharedPreferences {
