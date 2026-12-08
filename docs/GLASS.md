@@ -4,7 +4,33 @@ Settings > Tabs > Layout > Window material switches the frame (sidebar, top
 bar and the gap around the page) between Solid, Glass and Clear. The pref is
 `hilal.glass.mode` (`off`, `glass`, `clear`). It is off by default.
 
-The page itself never turns translucent. Only the frame does.
+The palette button in the address bar has a Glass card with the same
+choice, a **Tint** slider (`hilal.glass.opacity`, 0 to 100, how much of the
+workspace tint covers the glass) and **Gradient** swatches
+(`hilal.glass.gradient`: `none`, `workspace`, `aurora`, `sunset`, `ocean`).
+`workspace` runs from the workspace color to a neighboring hue, so it changes
+with the workspace. Clear glass and dark mode add a little more tint, so
+text stays readable.
+
+## Where the glass goes
+
+- The frame: sidebar, top bar and the gap around the page.
+- The new tab page: its browser is made transparent (only for new tab
+  pages; websites keep their own background), so the window's glass shows
+  through it, and its search field, date, tiles and chips turn to glass.
+  A photo background still wins.
+- Firefox's anchored panels (downloads, extensions, site information): on
+  macOS 26+ glass mode turns on `widget.macos.native-popovers`, so they are
+  NSPopovers, which the system draws as Liquid Glass. Upstream marks that
+  pref experimental, which is why only glass mode uses it.
+- Context menus: native menus on macOS, already glass there; on Windows 11
+  DWM's Acrylic shows through.
+- Everything the shell opens over the page (menus, the color panel, the
+  workspace dialog, the command bar, the toast) shares one glass material:
+  translucent, frosted while open, with a lit rim.
+- The selected tab's pill.
+
+Websites and Settings pages stay opaque.
 
 ## How each platform draws it
 

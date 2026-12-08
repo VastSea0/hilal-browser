@@ -19,9 +19,16 @@
 "use strict";
 
 (() => {
+  const PREF_BRANCH = "hilal.glass.";
   const PREF_MODE = "hilal.glass.mode";
+  const PREF_OPACITY = "hilal.glass.opacity";
+  const PREF_GRADIENT = "hilal.glass.gradient";
   const PREF_MICA = "widget.windows.mica";
+  const PREF_POPOVERS = "widget.macos.native-popovers";
   const MODES = new Set(["glass", "clear"]);
+  // Tints laid over the glass; HilalGlass.css holds their colors.
+  const GRADIENTS = ["none", "workspace", "aurora", "sunset", "ocean"];
+  const DEFAULT_OPACITY = 36;
 
   const HilalGlass = {
     mode: "off",
@@ -31,13 +38,22 @@
       this.backend = this.detectBackend();
       document.documentElement.setAttribute("hilal-glass-backend", this.backend);
       this.onPrefChange = () => this.apply();
-      Services.prefs.addObserver(PREF_MODE, this.onPrefChange);
+      Services.prefs.addObserver(PREF_BRANCH, this.onPrefChange);
       window.addEventListener("unload", () => this.uninit(), { once: true });
-      this.apply();
+      this.apply({ startup: true });
+      // The tab browser exists once the window has loaded.
+      if (document.readyState == "complete") {
+        this.watchNewTabs();
+      } else {
+        window.addEventListener("load", () => this.watchNewTabs(), { once: true });
+      }
     },
 
     uninit() {
-      Services.prefs.removeObserver(PREF_MODE, this.onPrefChange);
+      Services.prefs.removeObserver(PREF_BRANCH, this.onPrefChange);
+      if (this.tabsListener) {
+        gBrowser.removeTabsProgressListener(this.tabsListener);
+      }
       GlassPill.detach();
     },
 
@@ -55,7 +71,7 @@
       }
     },
 
-    apply() {
+    apply({ startup = false } = {}) {
       const value = Services.prefs.getStringPref(PREF_MODE, "off");
       this.mode = MODES.has(value) ? value : "off";
       const root = document.documentElement;
@@ -65,6 +81,20 @@
         root.setAttribute("hilal-glass", this.mode);
       } else {
         root.removeAttribute("hilal-glass");
+      }
+
+      // How much of the tint covers the glass, and which colors it runs
+      // through. HilalGlass.css adds a little more for clear glass and in
+      // dark mode, where text needs it.
+      root.style.setProperty("--hilal-glass-alpha", `${this.opacity()}%`);
+      // Pages that take the shell's tokens (the new tab page) learn the
+      // mode from this one.
+      root.style.setProperty("--hilal-glass-mode", this.mode);
+      const gradient = Services.prefs.getStringPref(PREF_GRADIENT, "none");
+      if (gradient != "none" && GRADIENTS.includes(gradient)) {
+        root.setAttribute("hilal-glass-gradient", gradient);
+      } else {
+        root.removeAttribute("hilal-glass-gradient");
       }
 
       if (AppConstants.platform == "macosx") {
@@ -82,11 +112,181 @@
         }
       }
 
+      // Anchored panels as NSPopovers, which macOS 26 draws as Liquid
+      // Glass. Upstream keeps this pref experimental, so only glass mode on
+      // a system with Liquid Glass turns it on.
+      if (this.backend == "liquid" &&
+          Services.prefs.getBoolPref(PREF_POPOVERS, false) != on) {
+        if (on) {
+          Services.prefs.setBoolPref(PREF_POPOVERS, true);
+        } else {
+          Services.prefs.clearUserPref(PREF_POPOVERS);
+        }
+      }
+
       if (on) {
         GlassPill.attach();
       } else {
         GlassPill.detach();
       }
+
+      if (!startup) {
+        this.watchNewTabs();
+        // Open new tab pages pick up the mode, tint and gradient.
+        window.MaterialYouTheme?.broadcastTheme?.({ force: true });
+      }
+    },
+
+    // The new tab page shows the window's glass through itself. Its browser
+    // has to be transparent for that; Firefox resets the attribute on every
+    // navigation before telling tabs progress listeners, so this sets it
+    // after, for new tab pages only. Websites keep their own background.
+    isNewTabPage(uri) {
+      const spec = uri?.spec?.split(/[?#]/, 1)[0];
+      return spec == "about:newtab" || spec == "about:home" ||
+        spec == "chrome://browser/content/hilal/newtab/newtab.html";
+    },
+
+    syncBrowser(browser, uri = browser.currentURI) {
+      const want = this.mode != "off" && this.isNewTabPage(uri);
+      if (want) {
+        browser.setAttribute("transparent", "true");
+        browser.setAttribute("hilal-glass-page", "true");
+      } else if (browser.hasAttribute("hilal-glass-page")) {
+        browser.removeAttribute("hilal-glass-page");
+        browser.removeAttribute("transparent");
+      }
+    },
+
+    watchNewTabs() {
+      if (!window.gBrowser) {
+        return;
+      }
+      if (!this.tabsListener) {
+        this.tabsListener = {
+          onLocationChange: (browser, webProgress, request, location) => {
+            if (webProgress.isTopLevel) {
+              this.syncBrowser(browser, location);
+            }
+          },
+        };
+        gBrowser.addTabsProgressListener(this.tabsListener);
+      }
+      for (const browser of gBrowser.browsers) {
+        this.syncBrowser(browser);
+      }
+    },
+
+    opacity() {
+      const value = Services.prefs.getIntPref(PREF_OPACITY, DEFAULT_OPACITY);
+      return Math.min(100, Math.max(0, value));
+    },
+
+    // The Glass card of the color panel (palette button): material, tint
+    // opacity and gradient. HilalShell.openThemePicker adds it.
+    buildPanelCard() {
+      const html = (tag, attrs = {}, ...children) => {
+        const el = document.createElementNS("http://www.w3.org/1999/xhtml", tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          if (k == "l10n") {
+            document.l10n.setAttributes(el, v);
+          } else if (k.startsWith("on")) {
+            el.addEventListener(k.slice(2), v);
+          } else if (v !== false && v != null) {
+            el.setAttribute(k, v === true ? "" : v);
+          }
+        }
+        el.append(...children);
+        return el;
+      };
+      const prefs = Services.prefs;
+      const check = (group, value) => {
+        for (const b of group.children) {
+          b.setAttribute("aria-checked", b.dataset.value == value);
+        }
+      };
+
+      const modes = html("div", { class: "hcp-segmented", role: "radiogroup" });
+      for (const value of ["off", "glass", "clear"]) {
+        modes.append(
+          html(
+            "button",
+            {
+              class: "hcp-segment",
+              role: "radio",
+              "data-value": value,
+              "aria-checked": value == this.mode ? "true" : "false",
+              onclick: () => {
+                prefs.setStringPref(PREF_MODE, value);
+                check(modes, value);
+                options.hidden = value == "off";
+              },
+            },
+            html("i", { "aria-hidden": "true" }, "check"),
+            html("span", { l10n: `hilal-glass-panel-${value}` })
+          )
+        );
+      }
+
+      const value = html("output", { class: "hcp-glass-value" }, `${this.opacity()}%`);
+      const slider = html("input", {
+        type: "range",
+        class: "hcp-glass-slider",
+        min: "0",
+        max: "100",
+        step: "1",
+        value: String(this.opacity()),
+        l10n: "hilal-glass-panel-opacity-slider",
+        oninput: e => {
+          value.textContent = `${e.target.value}%`;
+          prefs.setIntPref(PREF_OPACITY, Number(e.target.value));
+        },
+      });
+
+      const current = prefs.getStringPref(PREF_GRADIENT, "none");
+      const gradients = html("div", { class: "hcp-swatches hcp-glass-gradients", role: "radiogroup" });
+      for (const name of GRADIENTS) {
+        gradients.append(
+          html(
+            "button",
+            {
+              class: "hcp-swatch",
+              role: "radio",
+              "data-value": name,
+              "data-gradient": name,
+              "aria-checked": name == current ? "true" : "false",
+              l10n: `hilal-glass-gradient-${name}`,
+              onclick: () => {
+                prefs.setStringPref(PREF_GRADIENT, name);
+                check(gradients, name);
+              },
+            },
+            html("i", { "aria-hidden": "true" }, "check")
+          )
+        );
+      }
+
+      const options = html(
+        "div",
+        { class: "hcp-rows", hidden: this.mode == "off" },
+        html(
+          "label",
+          { class: "hcp-glass-row" },
+          html("span", { class: "hcp-row-title", l10n: "hilal-glass-panel-opacity" }),
+          value
+        ),
+        slider,
+        html("span", { class: "hcp-row-title", l10n: "hilal-glass-panel-gradient" }),
+        gradients
+      );
+
+      return html(
+        "section",
+        { class: "hcp-card hcp-glass-card" },
+        html("h3", { class: "hcp-title", l10n: "hilal-glass-panel-title" }),
+        modes,
+        options
+      );
     },
 
     // The element that owns the window's glass region. It stays in the DOM

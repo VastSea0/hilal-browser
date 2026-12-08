@@ -229,6 +229,10 @@ pref("hilal.boosts.custom-fonts", false);
 // macOS its vibrant material, Windows 11 Mica; elsewhere the shell paints a
 // light glass finish in CSS.
 pref("hilal.glass.mode", "off");
+// Share of the tint over the glass, 0 to 100, and the gradient it runs
+// through: "none", "workspace", "aurora", "sunset" or "ocean".
+pref("hilal.glass.opacity", 36);
+pref("hilal.glass.gradient", "none");
 
 // Buttons at the bottom of the sidebar.
 pref("hilal.sidebar.density", "comfortable");

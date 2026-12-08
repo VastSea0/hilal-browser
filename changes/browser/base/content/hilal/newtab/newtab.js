@@ -37,6 +37,14 @@
         root.style.setProperty(name, value);
       }
     }
+    // Glass window material: the browser shows this page over the window's
+    // glass, so the page drops its own background (newtab.css).
+    const glass = theme.tokens?.["--hilal-glass-mode"]?.trim();
+    if (glass == "glass" || glass == "clear") {
+      root.dataset.glass = glass;
+    } else {
+      delete root.dataset.glass;
+    }
     if (typeof theme.isDark == "boolean") {
       root.style.colorScheme = theme.isDark ? "dark" : "light";
     }

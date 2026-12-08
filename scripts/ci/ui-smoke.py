@@ -1743,6 +1743,27 @@ def main():
             result.onNewRow = await settle();
             gBrowser.selectedTab = first;
             gBrowser.removeTab(tab);
+
+            // Tint opacity and gradient, the color panel's Glass card, and
+            // the new tab page shown over the window's glass.
+            Services.prefs.setIntPref('hilal.glass.opacity', 70);
+            Services.prefs.setStringPref('hilal.glass.gradient', 'aurora');
+            await sleep(200);
+            result.alpha = root.style.getPropertyValue('--hilal-glass-alpha');
+            result.gradient = root.getAttribute('hilal-glass-gradient');
+            gHilalShell.openThemePicker(document.getElementById('hilal-url-theme-btn') || document.getElementById('hilal-url-container'));
+            await sleep(400);
+            const colorPanel = document.getElementById('hilal-color-panel');
+            result.panelCard = !!colorPanel?.querySelector('.hcp-glass-card input[type=range]');
+            colorPanel?._dismissEvents?.abort();
+            colorPanel?.remove();
+            const newTab = gBrowser.addTrustedTab('about:newtab', { inBackground: false });
+            for (let i = 0; i < 30 && !newTab.linkedBrowser.hasAttribute('hilal-glass-page'); i++) await sleep(100);
+            result.newTabGlass = newTab.linkedBrowser.getAttribute('transparent') == 'true';
+            gBrowser.selectedTab = first;
+            gBrowser.removeTab(newTab);
+            Services.prefs.clearUserPref('hilal.glass.opacity');
+            Services.prefs.clearUserPref('hilal.glass.gradient');
             Services.prefs.setStringPref('hilal.glass.mode', 'clear');
             await sleep(200);
             result.clear = root.getAttribute('hilal-glass');
@@ -1760,6 +1781,9 @@ def main():
               isinstance(glass, dict) and glass.get("attr") == "glass" and glass.get("clear") == "clear"
               and glass.get("off") is None and glass.get("backend") in expected_backend
               and (sys.platform != "darwin" or glass.get("backdrop") == "block auto"), glass)
+        check("glass tint opacity and gradient apply, the color panel has a Glass card, and the new tab page is shown over the glass",
+              isinstance(glass, dict) and glass.get("alpha") == "70%" and glass.get("gradient") == "aurora"
+              and glass.get("panelCard") and glass.get("newTabGlass"), glass)
         check("the selected tab's glass pill sits on its row and springs to a newly selected tab",
               isinstance(glass, dict) and glass.get("onFirstRow") and glass.get("onNewRow")
               and glass.get("pillRemoved"), glass)
