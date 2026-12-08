@@ -340,10 +340,10 @@ index 759a6d2..f8e4298 100644
 +hilal-newtab-seeds-apply = Use for this workspace
 +hilal-newtab-seeds-in-use = This workspace’s color
 diff --git a/browser/locales/en-US/browser/preferences/preferences.ftl b/browser/locales/en-US/browser/preferences/preferences.ftl
-index a890aeb..934edc7 100644
+index a890aeb..b925831 100644
 --- a/browser/locales/en-US/browser/preferences/preferences.ftl
 +++ b/browser/locales/en-US/browser/preferences/preferences.ftl
-@@ -2686,3 +2686,402 @@ security-privacy-issue-warning-ech =
+@@ -2686,3 +2686,407 @@ security-privacy-issue-warning-ech =
  security-privacy-issue-warning-proxy-autodetection =
    .label = Proxy auto-configuration is enabled
    .description = Proxy auto-configuration could let untrusted networks to monitor your activity.
@@ -590,6 +590,11 @@ index a890aeb..934edc7 100644
 +hilal-sidebar-density-desc = Compact fits more tabs in the sidebar
 +hilal-sidebar-density-comfortable = Comfortable
 +hilal-sidebar-density-compact = Compact
++hilal-glass-title = Window material
++hilal-glass-desc = Glass lets the desktop show through the sidebar and top bar. On macOS 26 and later it is Liquid Glass.
++hilal-glass-off = Solid
++hilal-glass-glass = Glass
++hilal-glass-clear = Clear
 +hilal-sidebar-footer-title = Sidebar buttons
 +hilal-sidebar-footer-desc = Shortcuts shown at the bottom of the sidebar
 +hilal-sidebar-footer-bookmarks = Bookmarks

@@ -1,0 +1,192 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Glass window material (hilal.glass.mode, HilalGlass.js).
+ *
+ * HilalGlass.js sets :root[hilal-glass] to "glass" or "clear" and
+ * [hilal-glass-backend] to "liquid" (macOS 26+), "vibrant" (older macOS),
+ * "mica" (Windows) or "css". The native backends are composited by the OS,
+ * so Gecko only paints a translucent tint of the workspace color over them.
+ * Nothing here adds a layer that stays alive while idle: blur is only used
+ * on menus while they are open. */
+
+@media not (forced-colors: active) {
+  :root[hilal-glass] {
+    /* How much of the frame color covers the glass. Clear glass shows the
+       desktop sharp, so it needs more tint to keep text readable. */
+    --hilal-glass-tint: 34%;
+    --hilal-glass-tint-end: 42%;
+    --hilal-glass-rim: oklch(1 0 0 / 0.62);
+    --hilal-glass-rim-soft: oklch(1 0 0 / 0.22);
+    --hilal-glass-sheen: oklch(1 0 0 / 0.36);
+    --hilal-glass-sheen-low: oklch(1 0 0 / 0.14);
+    --hilal-glass-tint-bg: linear-gradient(
+      160deg,
+      color-mix(in oklch, var(--hilal-frame) var(--hilal-glass-tint), transparent) 0%,
+      color-mix(in oklch, var(--hilal-frame-end) var(--hilal-glass-tint-end), transparent) 100%
+    );
+
+    /* Surfaces lifted off the frame let the glass through and catch light
+       on their top edge, like the rim of a lens. */
+    --hilal-raised: color-mix(in oklch, oklch(0.995 calc(0.004 * var(--hilal-tint)) var(--hilal-hue)) 70%, transparent);
+    --hilal-field: oklch(1 0 0 / 0.42);
+    --hilal-raised-shadow:
+      inset 0 1px 0 var(--hilal-glass-rim),
+      inset 0 0 0 0.5px var(--hilal-glass-rim-soft),
+      0 1px 2px oklch(0.25 0.03 var(--hilal-hue) / 0.1),
+      0 4px 12px -4px oklch(0.25 0.03 var(--hilal-hue) / 0.16);
+    --hilal-popup-shadow:
+      inset 0 1px 0 var(--hilal-glass-rim),
+      inset 0 0 0 0.5px var(--hilal-glass-rim-soft),
+      0 4px 10px -4px oklch(0.25 0.03 var(--hilal-hue) / 0.14),
+      0 16px 36px -8px oklch(0.25 0.03 var(--hilal-hue) / 0.26);
+  }
+
+  :root[hilal-glass="clear"] {
+    --hilal-glass-tint: 46%;
+    --hilal-glass-tint-end: 54%;
+  }
+
+  :root[hilal-glass][data-theme-mode="dark"] {
+    --hilal-glass-tint: 44%;
+    --hilal-glass-tint-end: 52%;
+    --hilal-glass-rim: oklch(1 0 0 / 0.2);
+    --hilal-glass-rim-soft: oklch(1 0 0 / 0.08);
+    --hilal-glass-sheen: oklch(1 0 0 / 0.07);
+    --hilal-glass-sheen-low: oklch(1 0 0 / 0.03);
+    --hilal-raised: color-mix(in oklch, oklch(0.32 calc(0.025 * var(--hilal-tint)) var(--hilal-hue)) 72%, transparent);
+    --hilal-field: oklch(1 0 0 / 0.08);
+  }
+
+  :root[hilal-glass="clear"][data-theme-mode="dark"] {
+    --hilal-glass-tint: 56%;
+    --hilal-glass-tint-end: 62%;
+  }
+
+  /* ---- macOS: the window-sized element that owns the glass region ----
+     liquid-glass.patch draws it as NSGlassEffectView on macOS 26+, and as
+     the vibrant sidebar material before. A translucent root background makes
+     Gecko turn the window non-opaque, which the glass needs to see the
+     desktop. Full screen shows no desktop, so it goes back to solid. */
+  #hilal-glass-backdrop {
+    display: none;
+  }
+
+  @media (-moz-platform: macos) {
+    :root[hilal-glass][windowtype="navigator:browser"]:not([macOSNativeFullscreen], [inDOMFullscreen]) {
+      background: var(--hilal-glass-tint-bg) !important;
+
+      & #hilal-glass-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        appearance: auto;
+        -moz-default-appearance: -moz-sidebar;
+      }
+    }
+  }
+
+  /* ---- Windows 11: Mica, drawn by DWM behind a transparent root ---- */
+  @media (-moz-windows-mica) {
+    :root[hilal-glass][windowtype="navigator:browser"] {
+      background: var(--hilal-glass-tint-bg) !important;
+    }
+  }
+
+  /* ---- Everywhere else: a glass finish on the solid frame ----
+     Two soft highlights over the frame gradient, painted once. */
+  :root[hilal-glass][windowtype="navigator:browser"]:is([hilal-glass-backend="css"], [hilal-glass-backend="mica"]) {
+    @media not (-moz-windows-mica) {
+      background:
+        radial-gradient(130% 70% at 0% 0%, var(--hilal-glass-sheen), transparent 62%),
+        radial-gradient(90% 60% at 100% 100%, var(--hilal-glass-sheen-low), transparent 70%),
+        var(--hilal-frame-bg) !important;
+    }
+  }
+
+  /* ---- Menus the shell opens over the page ----
+     Frosted and a little more saturated than what is under them, as
+     vibrancy does. Only painted while a menu is open. */
+  :root[hilal-glass] :is(
+    #hilal-theme-menu,
+    #hilal-boosts-menu,
+    #hilal-color-panel,
+    #hilal-app-menu,
+    #hilal-header-shell #hilal-search-dropdown,
+    #hilal-command-bar #hilal-search-dropdown
+  ) {
+    background-color: color-mix(in oklch, var(--hilal-popup) 76%, transparent) !important;
+    backdrop-filter: blur(22px) saturate(1.6);
+  }
+
+  /* The compact sidebar and top bar slide over the page. */
+  :root[hilal-glass][hilal-compact-sidebar]:not([data-tab-mode="horizontal"]) #hilal-sidebar,
+  :root[hilal-glass][hilal-compact-topbar]:not([hilal-sidebar-toolbar]) #hilal-header-shell {
+    background: color-mix(in oklch, var(--hilal-frame) 80%, transparent) !important;
+    backdrop-filter: blur(24px) saturate(1.5);
+  }
+
+  /* ---- The selected tab's glass pill ----
+     HilalGlass.js moves it under the rows with a spring; it stretches
+     along its path while it moves. */
+  :root[hilal-glass-pill] {
+    & #hilal-sidebar {
+      position: relative;
+    }
+
+    & #hilal-tab-list {
+      position: relative;
+      z-index: 1;
+    }
+
+    & #hilal-sidebar .hilal-tab-pill.active {
+      background: transparent !important;
+    }
+  }
+
+  #hilal-glass-pill-track {
+    position: absolute;
+    z-index: 0;
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  /* Fade with the list's scroll edges (HilalShell.css). */
+  #hilal-glass-pill-track:has(+ #hilal-tab-list[overflow-after]) {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
+  }
+
+  #hilal-glass-pill-track:has(+ #hilal-tab-list[overflow-before]) {
+    mask-image: linear-gradient(to top, #000 calc(100% - 32px), transparent);
+  }
+
+  #hilal-glass-pill-track:has(+ #hilal-tab-list[overflow-before][overflow-after]) {
+    mask-image: linear-gradient(to bottom, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+  }
+
+  #hilal-glass-pill {
+    position: absolute;
+    top: 0;
+    border-radius: var(--hilal-pill);
+    background: color-mix(in oklch, var(--hilal-tonal) 80%, transparent);
+    box-shadow:
+      inset 0 1px 0 var(--hilal-glass-rim),
+      inset 0 -1px 0 var(--hilal-glass-rim-soft),
+      inset 0 0 0 0.5px var(--hilal-glass-rim-soft),
+      0 1px 2px oklch(0.25 0.03 var(--hilal-hue) / 0.12),
+      0 6px 14px -6px oklch(0.25 0.03 var(--hilal-hue) / 0.28);
+    transform-origin: 50% 50%;
+
+    &[hidden] {
+      display: none;
+    }
+
+    /* A moving drop catches more light. */
+    &[moving] {
+      background: color-mix(in oklch, var(--hilal-tonal) 66%, oklch(1 0 0 / 0.5));
+    }
+  }
+}
