@@ -135,6 +135,13 @@ hilal-boosts-mode-title = Hilal Boost etkin rengi
 hilal-boosts-mode-desc = Ziyaret ettiğiniz sitenin baskın vurgu rengini otomatik olarak bulur ve tüm tarayıcıya uygular
 hilal-boosts-live-status = Canlı web renklendirmesi etkin
     .label = Canlı web renklendirmesi etkin
+hilal-app-icon-header = Uygulama simgesi
+hilal-icon-mode-title = Simge renk modu
+hilal-icon-mode-desc = Ayarlardan seçilen simge rengini koru ya da tarayıcının ana rengini otomatik izle
+hilal-icon-mode-manual = Ayarlardan seç
+hilal-icon-mode-auto = Tarayıcı rengini izle
+hilal-icon-picker-manual-desc = İşletim sisteminizdeki tarayıcı simgesi için bir Material Design rengi seçin.
+hilal-icon-picker-auto-desc = Tarayıcının ana rengi otomatik olarak izleniyor ve simge güncelleniyor.
 hilal-bangs-custom-label = (özel)
 
 ## Automatic colors

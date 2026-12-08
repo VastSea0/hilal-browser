@@ -1,0 +1,12 @@
+diff --git a/browser/modules/moz.build b/browser/modules/moz.build
+index 0793e9369456..7c72e05a3517 100644
+--- a/browser/modules/moz.build
++++ b/browser/modules/moz.build
+@@ -126,6 +126,7 @@ EXTRA_JS_MODULES += [
+     "FilterAdult.sys.mjs",
+     "FirefoxBridgeExtensionUtils.sys.mjs",
+     "HilalBangs.sys.mjs",
++    "HilalIconManager.sys.mjs",
+     "HomePage.sys.mjs",
+     "LaterRun.sys.mjs",
+     "LinksCache.sys.mjs",

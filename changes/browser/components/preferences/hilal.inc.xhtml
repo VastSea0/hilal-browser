@@ -323,6 +323,32 @@
   </div>
 </groupbox>
 
+<groupbox id="hilalAppIconGroup" class="settings-group-card" data-category="paneHilalHosted" hidden="true">
+  <div class="settings-group-header">
+    <html:h2 data-l10n-id="hilal-app-icon-header"/>
+  </div>
+
+  <div class="settings-row">
+    <div class="settings-row-text">
+      <span class="settings-row-title" data-l10n-id="hilal-icon-mode-title"/>
+      <span class="settings-row-desc" data-l10n-id="hilal-icon-mode-desc"/>
+    </div>
+    <html:m3e-segmented-button id="hilalIconMode">
+      <html:m3e-button-segment id="hilalIconModeManual" value="manual" checked="">
+        <html:span data-l10n-id="hilal-icon-mode-manual"/>
+      </html:m3e-button-segment>
+      <html:m3e-button-segment id="hilalIconModeAuto" value="auto">
+        <html:span data-l10n-id="hilal-icon-mode-auto"/>
+      </html:m3e-button-segment>
+    </html:m3e-segmented-button>
+  </div>
+
+  <vbox id="hilalIconPickerSection">
+    <span id="hilalIconPickerDesc" class="settings-row-desc hilal-section-desc" data-l10n-id="hilal-icon-picker-manual-desc"/>
+    <html:div id="hilalIconColorGrid" class="hilal-icon-grid"></html:div>
+  </vbox>
+</groupbox>
+
 <!-- 2. Layout, Tabs & Browsing (paneHilalTabs) -->
 <groupbox id="hilalSidebarGroup" class="settings-group-card" data-category="paneHilalHosted" hidden="true">
   <div class="settings-group-header">

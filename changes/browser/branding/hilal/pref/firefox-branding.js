@@ -215,6 +215,10 @@ pref("hilal.theme.followSite", false);
 pref("hilal.theme.accentMode", "workspace");
 pref("hilal.theme.globalAccentColor", "#af51f5");
 
+// Application icon mode ("manual" | "auto") and manual color choice
+pref("hilal.icon.mode", "manual");
+pref("hilal.icon.color", "default");
+
 // Mozilla's "Same settings, new look!" banner describes Firefox's settings
 // redesign, not Hilal's.
 pref("browser.settings-redesign.promo.dismissed", true);
@@ -232,20 +236,3 @@ pref("hilal.sidebar.footer.downloads", true);
 pref("hilal.sidebar.footer.passwords", false);
 pref("hilal.sidebar.footer.privacy", false);
 pref("hilal.sidebar.footer.settings", true);
-
-// The new tab page's Customize sheet, also under Settings > Home and startup.
-// background: "none" (the workspace's colors), "tint", "color" or "image".
-pref("hilal.newtab.background", "none");
-// One of sage, sky, lavender, rose, sand, slate.
-pref("hilal.newtab.background.color", "sage");
-// The picked image's file name in the profile's hilal-newtab folder.
-pref("hilal.newtab.background.image", "");
-// Colors taken from that image, offered as the workspace's color.
-pref("hilal.newtab.background.seeds", "");
-pref("hilal.newtab.clock.shapes", true);
-// "auto" follows the language, or "12" / "24".
-pref("hilal.newtab.clock.format", "auto");
-pref("hilal.newtab.date", true);
-pref("hilal.newtab.shortcuts", true);
-pref("hilal.newtab.shortcuts.rows", 2);
-pref("hilal.newtab.chips", true);

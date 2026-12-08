@@ -194,6 +194,18 @@
           { once: true }
         );
       }
+
+      try {
+        const { HilalIconManager } = ChromeUtils.importESModule(
+          "resource:///modules/HilalIconManager.sys.mjs"
+        );
+        HilalIconManager.onWindowReady(window);
+        window.addEventListener("activate", () => {
+          if (HilalIconManager.getMode() === "auto") {
+            HilalIconManager.syncAll(window);
+          }
+        });
+      } catch (e) {}
     },
 
     applyTheme(colorInput) {

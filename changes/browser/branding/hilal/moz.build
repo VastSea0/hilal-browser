@@ -9,3 +9,25 @@ export("DIST_SUBDIR")
 
 include("../branding-common.mozbuild")
 FirefoxBranding()
+
+icon_variants = [
+    "purple",
+    "blue",
+    "turquoise",
+    "green",
+    "yellow",
+    "orange",
+    "red",
+    "pink",
+]
+
+if CONFIG["MOZ_WIDGET_TOOLKIT"] == "windows":
+    FINAL_TARGET_FILES.chrome.icons.default += ["icons/default.ico"] + [
+        f"icons/hilal-{v}.ico" for v in icon_variants
+    ]
+elif CONFIG["MOZ_WIDGET_TOOLKIT"] == "gtk":
+    FINAL_TARGET_FILES.chrome.icons.default += [
+        f"icons/hilal-{v}{size}.png"
+        for v in icon_variants
+        for size in (16, 32, 48, 64, 128, 256)
+    ]

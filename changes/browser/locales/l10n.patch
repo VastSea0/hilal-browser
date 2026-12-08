@@ -343,7 +343,7 @@ diff --git a/browser/locales/en-US/browser/preferences/preferences.ftl b/browser
 index a890aeb..934edc7 100644
 --- a/browser/locales/en-US/browser/preferences/preferences.ftl
 +++ b/browser/locales/en-US/browser/preferences/preferences.ftl
-@@ -2686,3 +2686,402 @@ security-privacy-issue-warning-ech =
+@@ -2686,3 +2686,412 @@ security-privacy-issue-warning-ech =
  security-privacy-issue-warning-proxy-autodetection =
    .label = Proxy auto-configuration is enabled
    .description = Proxy auto-configuration could let untrusted networks to monitor your activity.
@@ -431,6 +431,16 @@ index a890aeb..934edc7 100644
 +hilal-boosts-mode-desc = Automatically extracts the dominant accent color from the visited website and applies it dynamically throughout the entire browser
 +hilal-boosts-live-status = Live Web Tinting Active
 +    .label = Live Web Tinting Active
++
++## App Icon
++
++hilal-app-icon-header = App icon
++hilal-icon-mode-title = Icon color mode
++hilal-icon-mode-desc = Keep one icon color from settings, or match the browser's main color automatically
++hilal-icon-mode-manual = Choose in settings
++hilal-icon-mode-auto = Follow browser color
++hilal-icon-picker-manual-desc = Pick a Material Design color for the browser icon across your OS.
++hilal-icon-picker-auto-desc = Automatically watching the browser's main color and updating the icon.
 +
 +## Site Customizer & Dynamic Coloring
 +
