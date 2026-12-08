@@ -1741,6 +1741,32 @@ def main():
               swipe.get("count", 0) >= 2 and swipe.get("followed") and swipe.get("short") == {"index": 0, "transform": ""}
               and swipe.get("long") == 1 and swipe.get("vertical") == 1 and swipe.get("back") == 0, swipe)
 
+        # Tab previews on hover: a card with the page's thumbnail and title
+        # beside a background tab's row.
+        preview = m.script(r"""
+          const r = arguments[arguments.length - 1];
+          (async () => {
+            const sleep = ms => new Promise(x => setTimeout(x, ms));
+            const tab = gBrowser.addTrustedTab("about:robots", { inBackground: true });
+            await sleep(1500);
+            const row = [...document.querySelectorAll(".hilal-tab-pill, .hilal-htab")].find(el => el._tab == tab && el.getClientRects().length);
+            row.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
+            await sleep(1200);
+            const card = document.getElementById("hilal-tab-preview");
+            const out = {
+              shown: !!card && !card.hidden,
+              title: card?.querySelector(".htp-title").textContent,
+              thumb: !!card?.querySelector(".htp-thumb canvas"),
+              beside: card && card.getBoundingClientRect().left >= row.getBoundingClientRect().right - 2,
+            };
+            gBrowser.removeTab(tab, { animate: false });
+            return out;
+          })().then(r, e => r({ error: String(e) }));
+        """, asynchronous=True) or {}
+        report["tab_preview"] = preview
+        check("hovering a background tab shows its preview card with a thumbnail beside the row",
+              preview.get("shown") and preview.get("thumb") and preview.get("beside"), preview)
+
         # No scrollbar beside the tabs, even with classic scrollbars; a list
         # longer than the sidebar fades at its edge instead.
         scroll = m.script(r"""

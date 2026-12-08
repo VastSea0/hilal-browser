@@ -5814,10 +5814,166 @@
 
   window.HilalCompactMode = HilalCompactMode;
 
+  // Tab previews on hover: the page's thumbnail, title and site beside the
+  // row, as Firefox's own tab strip shows them. Firefox's panel anchors to
+  // its tab elements, which the shell hides, so the shell draws its own card
+  // with the same thumbnails (PageThumbs). Follows Firefox's
+  // browser.tabs.hoverPreview.enabled and .showThumbnails.
+  const HilalTabPreview = {
+    DELAY_MS: 500,
+    // Moving straight on to another row shows its preview at once.
+    WARM_MS: 600,
+    THUMB_WIDTH: 280,
+    THUMB_HEIGHT: 140,
+    timer: 0,
+    warmUntil: 0,
+    row: null,
+
+    init() {
+      document.addEventListener("pointerover", e => this.onOver(e), true);
+      document.addEventListener("pointerout", e => this.onOut(e), true);
+      const hide = () => this.hide();
+      document.addEventListener("pointerdown", hide, true);
+      document.addEventListener("dragstart", hide, true);
+      document.addEventListener("scroll", hide, true);
+      window.addEventListener("blur", hide);
+      gBrowser.tabContainer.addEventListener("TabSelect", hide);
+      gBrowser.tabContainer.addEventListener("TabClose", hide);
+    },
+
+    enabled() {
+      return Services.prefs.getBoolPref("browser.tabs.hoverPreview.enabled", true);
+    },
+
+    rowOf(node) {
+      return node?.closest?.(".hilal-tab-pill, .hilal-htab") ?? null;
+    },
+
+    onOver(e) {
+      const row = this.rowOf(e.target);
+      if (!row || row == this.row) {
+        return;
+      }
+      const tab = row._tab;
+      this.row = row;
+      clearTimeout(this.timer);
+      if (!this.enabled() || !tab || tab.selected || tab.closing ||
+          row.classList.contains("dragging") || e.buttons) {
+        this.hide();
+        return;
+      }
+      const delay = Date.now() < this.warmUntil ? 0 : this.DELAY_MS;
+      this.timer = setTimeout(() => this.show(row, tab), delay);
+    },
+
+    onOut(e) {
+      const row = this.rowOf(e.target);
+      if (!row || row.contains(e.relatedTarget)) {
+        return;
+      }
+      this.row = null;
+      this.hide({ warm: true });
+    },
+
+    card() {
+      let card = document.getElementById("hilal-tab-preview");
+      if (!card) {
+        card = document.createElement("div");
+        card.id = "hilal-tab-preview";
+        card.setAttribute("aria-hidden", "true");
+        card.hidden = true;
+        const thumb = document.createElement("div");
+        thumb.className = "htp-thumb";
+        const title = document.createElement("div");
+        title.className = "htp-title";
+        const host = document.createElement("div");
+        host.className = "htp-host";
+        card.append(thumb, title, host);
+        document.documentElement.append(card);
+      }
+      return card;
+    },
+
+    show(row, tab) {
+      if (!row.isConnected || tab.selected || tab.closing) {
+        return;
+      }
+      const card = this.card();
+      card.querySelector(".htp-title").textContent = tab.label;
+      let host = "";
+      try {
+        host = tab.linkedBrowser.currentURI.displayHost.replace(/^www\./, "");
+      } catch (e) {}
+      card.querySelector(".htp-host").textContent = host;
+
+      const thumb = card.querySelector(".htp-thumb");
+      thumb.replaceChildren();
+      const withThumb =
+        Services.prefs.getBoolPref("browser.tabs.hoverPreview.showThumbnails", true) &&
+        tab.linkedBrowser && !tab.hasAttribute("pending");
+      thumb.hidden = !withThumb;
+      if (withThumb) {
+        const canvas = document.createElement("canvas");
+        canvas.width = this.THUMB_WIDTH * window.devicePixelRatio;
+        canvas.height = this.THUMB_HEIGHT * window.devicePixelRatio;
+        window.PageThumbs.captureTabPreviewThumbnail(tab.linkedBrowser, canvas)
+          .then(() => {
+            if (this.row == row) {
+              thumb.append(canvas);
+            }
+          })
+          .catch(() => {});
+      }
+
+      card.hidden = false;
+      this.place(card, row);
+    },
+
+    // Beside a vertical row, on the side away from the window edge; under a
+    // horizontal tab. Kept inside the window.
+    place(card, row) {
+      const r = row.getBoundingClientRect();
+      const w = card.offsetWidth;
+      const h = card.offsetHeight;
+      const margin = 8;
+      let left;
+      let top;
+      if (row.classList.contains("hilal-htab")) {
+        left = r.left;
+        top = r.bottom + 6;
+      } else {
+        const sidebar = row.closest("#hilal-sidebar")?.getBoundingClientRect() ?? r;
+        left = sidebar.right + 10;
+        if (left + w > window.innerWidth - margin) {
+          left = sidebar.left - w - 10;
+        }
+        top = r.top + r.height / 2 - h / 2;
+      }
+      left = Math.max(margin, Math.min(left, window.innerWidth - w - margin));
+      top = Math.max(margin, Math.min(top, window.innerHeight - h - margin));
+      card.style.left = `${Math.round(left)}px`;
+      card.style.top = `${Math.round(top)}px`;
+    },
+
+    hide({ warm = false } = {}) {
+      clearTimeout(this.timer);
+      const card = document.getElementById("hilal-tab-preview");
+      if (card && !card.hidden) {
+        card.hidden = true;
+        if (warm) {
+          this.warmUntil = Date.now() + this.WARM_MS;
+        }
+      }
+    },
+  };
+
+  window.gHilalTabPreview = HilalTabPreview;
+
   function startShell() {
     const start = () => {
       HilalShell.init();
       HilalCompactMode.init();
+      HilalTabPreview.init();
     };
     if (
       typeof window.gBrowser !== "undefined" &&
