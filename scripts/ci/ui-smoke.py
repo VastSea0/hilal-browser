@@ -2881,6 +2881,41 @@ def main():
         """)
         filter_result = check_extension_filter(m, site, install=True)
         check("uBlock Origin filters a local request", filter_result["ok"], filter_result)
+
+        # Mini window (Little Arc): a link from another app opens in a small
+        # window with only the page and a bar; Open in Hilal moves the tab
+        # into this window and the mini window closes.
+        mini = m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          (async () => {
+            const sleep = ms => new Promise(x => setTimeout(x, ms));
+            window.browserDOMWindow.openURI(Services.io.newURI(arguments[0] + "index.html"), null,
+              Ci.nsIBrowserDOMWindow.OPEN_DEFAULTWINDOW, Ci.nsIBrowserDOMWindow.OPEN_EXTERNAL,
+              Services.scriptSecurityManager.getSystemPrincipal());
+            let win;
+            for (let i = 0; i < 100 && !win?.document.getElementById("hilal-mini-bar"); i++) {
+              await sleep(100);
+              win = [...Services.wm.getEnumerator("navigator:browser")].find(w => w != window);
+            }
+            if (!win) return { opened: false };
+            const out = {
+              opened: true,
+              mini: win.document.documentElement.hasAttribute("hilal-mini"),
+              bar: !!win.document.querySelector("#hilal-mini-bar .hilal-mini-open"),
+              small: win.outerWidth < win.screen.availWidth * 0.8,
+              sidebarHidden: win.getComputedStyle(win.document.getElementById("hilal-sidebar")).display == "none",
+            };
+            const tabs = gBrowser.tabs.length;
+            win.document.querySelector(".hilal-mini-open").click();
+            for (let i = 0; i < 40 && !win.closed; i++) await sleep(100);
+            out.moved = gBrowser.tabs.length == tabs + 1 && win.closed;
+            gBrowser.removeTab(gBrowser.selectedTab, { animate: false });
+            return out;
+          })().then(resolve, e => resolve({ error: String(e) }));
+        """, [site], asynchronous=True) or {}
+        report["mini_window"] = mini
+        check("a link from another app opens in a mini window that moves into Hilal",
+              all(mini.get(k) for k in ("opened", "mini", "bar", "small", "sidebarHidden", "moved")), mini)
         report["extension_before_tab_close"] = extension_snapshot(m)
         print("Hilal smoke starting short-lived tabs", file=log, flush=True)
         # Tabs that close while their automatic boost is still being looked

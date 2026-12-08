@@ -239,6 +239,11 @@ pref("hilal.glass.mode", "off");
 // through: "none", "workspace", "aurora", "sunset" or "ocean".
 pref("hilal.glass.opacity", 36);
 pref("hilal.glass.gradient", "none");
+// Links from other apps (HilalMini.js): "mini" opens them in a mini window,
+// as Little Arc does, "tab" in a tab. Firefox opens a new window for them
+// with the override set to 2; HilalMini.js keeps it in step with the choice.
+pref("hilal.links.external", "mini");
+pref("browser.link.open_newwindow.override.external", 2);
 
 // Buttons at the bottom of the sidebar.
 pref("hilal.sidebar.density", "comfortable");
