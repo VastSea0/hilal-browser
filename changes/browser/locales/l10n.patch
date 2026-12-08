@@ -1,5 +1,5 @@
 diff --git a/browser/locales/en-US/browser/browser.ftl b/browser/locales/en-US/browser/browser.ftl
-index 759a6d2..f8e4298 100644
+index 759a6d2..ae33b0b 100644
 --- a/browser/locales/en-US/browser/browser.ftl
 +++ b/browser/locales/en-US/browser/browser.ftl
 @@ -1022,7 +1022,6 @@ picture-in-picture-enable-toggle =
@@ -10,7 +10,7 @@ index 759a6d2..f8e4298 100644
  fullscreen-exit-button = Exit Full Screen (Esc)
  # "esc" is lowercase on mac keyboards, but uppercase elsewhere.
  fullscreen-exit-mac-button = Exit Full Screen (esc)
-@@ -1676,3 +1675,328 @@ reduced-protection-infobar-reload-button = Reload
+@@ -1676,3 +1675,332 @@ reduced-protection-infobar-reload-button = Reload
    .accesskey = R
  reduced-protection-infobar-never-show-button = Don’t show again
    .accesskey = D
@@ -175,6 +175,10 @@ index 759a6d2..f8e4298 100644
 +hilal-app-menu-report = Report a Problem
 +hilal-color-panel-accent = Accent color
 +hilal-color-panel-page-color = This page is coloring the browser
++hilal-mini-open = Open in Hilal
++hilal-mini-copy =
++    .title = Copy link
++    .aria-label = Copy link
 +hilal-color-panel-follow-site = Use the site's color
 +hilal-color-panel-follow-site-desc = The browser takes the color of the page you are on
 +hilal-color-panel-this-site = On this site
@@ -340,10 +344,10 @@ index 759a6d2..f8e4298 100644
 +hilal-newtab-seeds-apply = Use for this workspace
 +hilal-newtab-seeds-in-use = This workspace’s color
 diff --git a/browser/locales/en-US/browser/preferences/preferences.ftl b/browser/locales/en-US/browser/preferences/preferences.ftl
-index a890aeb..934edc7 100644
+index a890aeb..a99ae87 100644
 --- a/browser/locales/en-US/browser/preferences/preferences.ftl
 +++ b/browser/locales/en-US/browser/preferences/preferences.ftl
-@@ -2686,3 +2686,402 @@ security-privacy-issue-warning-ech =
+@@ -2686,3 +2686,406 @@ security-privacy-issue-warning-ech =
  security-privacy-issue-warning-proxy-autodetection =
    .label = Proxy auto-configuration is enabled
    .description = Proxy auto-configuration could let untrusted networks to monitor your activity.
@@ -590,6 +594,10 @@ index a890aeb..934edc7 100644
 +hilal-sidebar-density-desc = Compact fits more tabs in the sidebar
 +hilal-sidebar-density-comfortable = Comfortable
 +hilal-sidebar-density-compact = Compact
++hilal-links-external-title = Links from other apps
++hilal-links-external-desc = A mini window shows just the page, with a button that moves it into Hilal, as Little Arc does
++hilal-links-external-mini = Mini window
++hilal-links-external-tab = New tab
 +hilal-sidebar-footer-title = Sidebar buttons
 +hilal-sidebar-footer-desc = Shortcuts shown at the bottom of the sidebar
 +hilal-sidebar-footer-bookmarks = Bookmarks

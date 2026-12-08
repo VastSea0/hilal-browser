@@ -185,6 +185,10 @@ hilal-app-menu-report = Sorun bildir
 
 hilal-color-panel-accent = Vurgu rengi
 hilal-color-panel-page-color = Bu sayfa tarayıcıyı renklendiriyor
+hilal-mini-open = Hilal'da aç
+hilal-mini-copy =
+    .title = Bağlantıyı kopyala
+    .aria-label = Bağlantıyı kopyala
 hilal-color-panel-follow-site = Sitenin rengini kullan
 hilal-color-panel-follow-site-desc = Tarayıcı bulunduğunuz sayfanın rengini alır
 hilal-color-panel-this-site = Bu sitede
