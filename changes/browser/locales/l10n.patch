@@ -1,5 +1,5 @@
 diff --git a/browser/locales/en-US/browser/browser.ftl b/browser/locales/en-US/browser/browser.ftl
-index 759a6d2..ae33b0b 100644
+index 759a6d2..229c2c0 100644
 --- a/browser/locales/en-US/browser/browser.ftl
 +++ b/browser/locales/en-US/browser/browser.ftl
 @@ -1022,7 +1022,6 @@ picture-in-picture-enable-toggle =
@@ -10,7 +10,7 @@ index 759a6d2..ae33b0b 100644
  fullscreen-exit-button = Exit Full Screen (Esc)
  # "esc" is lowercase on mac keyboards, but uppercase elsewhere.
  fullscreen-exit-mac-button = Exit Full Screen (esc)
-@@ -1676,3 +1675,332 @@ reduced-protection-infobar-reload-button = Reload
+@@ -1676,3 +1675,405 @@ reduced-protection-infobar-reload-button = Reload
    .accesskey = R
  reduced-protection-infobar-never-show-button = Don’t show again
    .accesskey = D
@@ -179,6 +179,79 @@ index 759a6d2..ae33b0b 100644
 +hilal-mini-copy =
 +    .title = Copy link
 +    .aria-label = Copy link
++hilal-peek-context =
++    .label = Open Link in Peek
++    .accesskey = k
++hilal-peek-close =
++    .title = Close
++    .aria-label = Close
++hilal-peek-expand =
++    .title = Open as tab
++    .aria-label = Open as tab
++hilal-peek-split =
++    .title = Keep in split view
++    .aria-label = Keep in split view
++hilal-closed-tabs-button =
++    .title = Recently closed
++    .aria-label = Recently closed
++hilal-closed-tabs-title = Recently closed
++hilal-closed-tabs-search =
++    .placeholder = Search closed tabs
++    .aria-label = Search closed tabs
++hilal-closed-tabs-now = Just now
++# Variables:
++#   $minutes (Number) - minutes since the tab was closed
++hilal-closed-tabs-minutes =
++    { $minutes ->
++        [one] 1 minute ago
++       *[other] { $minutes } minutes ago
++    }
++# Variables:
++#   $hours (Number) - hours since the tab was closed
++hilal-closed-tabs-hours =
++    { $hours ->
++        [one] 1 hour ago
++       *[other] { $hours } hours ago
++    }
++# Variables:
++#   $days (Number) - days since the tab was closed
++hilal-closed-tabs-days =
++    { $days ->
++        [one] Yesterday
++       *[other] { $days } days ago
++    }
++# Variables:
++#   $tabs (Number) - number of tabs in the closed window
++hilal-closed-tabs-window =
++    { $tabs ->
++        [one] Window with 1 tab
++       *[other] Window with { $tabs } tabs
++    }
++hilal-closed-tabs-empty = Tabs you close show up here
++hilal-closed-tabs-no-match = No closed tab matches
++hilal-glass-panel-title = Glass
++hilal-glass-panel-off = Solid
++hilal-glass-panel-glass = Glass
++hilal-glass-panel-clear = Clear
++hilal-glass-panel-opacity = Tint
++hilal-glass-panel-opacity-slider =
++    .aria-label = Tint opacity
++hilal-glass-panel-gradient = Gradient
++hilal-glass-gradient-none =
++    .title = No gradient
++    .aria-label = No gradient
++hilal-glass-gradient-workspace =
++    .title = Workspace color
++    .aria-label = Workspace color
++hilal-glass-gradient-aurora =
++    .title = Aurora
++    .aria-label = Aurora
++hilal-glass-gradient-sunset =
++    .title = Sunset
++    .aria-label = Sunset
++hilal-glass-gradient-ocean =
++    .title = Ocean
++    .aria-label = Ocean
 +hilal-color-panel-follow-site = Use the site's color
 +hilal-color-panel-follow-site-desc = The browser takes the color of the page you are on
 +hilal-color-panel-this-site = On this site
@@ -344,10 +417,10 @@ index 759a6d2..ae33b0b 100644
 +hilal-newtab-seeds-apply = Use for this workspace
 +hilal-newtab-seeds-in-use = This workspace’s color
 diff --git a/browser/locales/en-US/browser/preferences/preferences.ftl b/browser/locales/en-US/browser/preferences/preferences.ftl
-index a890aeb..a99ae87 100644
+index a890aeb..b925831 100644
 --- a/browser/locales/en-US/browser/preferences/preferences.ftl
 +++ b/browser/locales/en-US/browser/preferences/preferences.ftl
-@@ -2686,3 +2686,406 @@ security-privacy-issue-warning-ech =
+@@ -2686,3 +2686,411 @@ security-privacy-issue-warning-ech =
  security-privacy-issue-warning-proxy-autodetection =
    .label = Proxy auto-configuration is enabled
    .description = Proxy auto-configuration could let untrusted networks to monitor your activity.
@@ -594,6 +667,11 @@ index a890aeb..a99ae87 100644
 +hilal-sidebar-density-desc = Compact fits more tabs in the sidebar
 +hilal-sidebar-density-comfortable = Comfortable
 +hilal-sidebar-density-compact = Compact
++hilal-glass-title = Window material
++hilal-glass-desc = Glass lets the desktop show through the sidebar and top bar. On macOS 26 and later it is Liquid Glass.
++hilal-glass-off = Solid
++hilal-glass-glass = Glass
++hilal-glass-clear = Clear
 +hilal-links-external-title = Links from other apps
 +hilal-links-external-desc = A mini window shows just the page, with a button that moves it into Hilal, as Little Arc does
 +hilal-links-external-mini = Mini window
