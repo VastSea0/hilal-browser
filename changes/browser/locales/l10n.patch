@@ -1,5 +1,5 @@
 diff --git a/browser/locales/en-US/browser/browser.ftl b/browser/locales/en-US/browser/browser.ftl
-index 759a6d2638c3..26421e0c4eff 100644
+index 759a6d2..f8e4298 100644
 --- a/browser/locales/en-US/browser/browser.ftl
 +++ b/browser/locales/en-US/browser/browser.ftl
 @@ -1022,7 +1022,6 @@ picture-in-picture-enable-toggle =
@@ -340,10 +340,10 @@ index 759a6d2638c3..26421e0c4eff 100644
 +hilal-newtab-seeds-apply = Use for this workspace
 +hilal-newtab-seeds-in-use = This workspace’s color
 diff --git a/browser/locales/en-US/browser/preferences/preferences.ftl b/browser/locales/en-US/browser/preferences/preferences.ftl
-index a890aeb558f8..dc488319d4d8 100644
+index a890aeb..934edc7 100644
 --- a/browser/locales/en-US/browser/preferences/preferences.ftl
 +++ b/browser/locales/en-US/browser/preferences/preferences.ftl
-@@ -2686,3 +2686,301 @@ security-privacy-issue-warning-ech =
+@@ -2686,3 +2686,402 @@ security-privacy-issue-warning-ech =
  security-privacy-issue-warning-proxy-autodetection =
    .label = Proxy auto-configuration is enabled
    .description = Proxy auto-configuration could let untrusted networks to monitor your activity.
@@ -356,10 +356,10 @@ index a890aeb558f8..dc488319d4d8 100644
 +hilal-settings-nav-workspaces = Workspaces
 +hilal-settings-nav-shortcuts = Keyboard shortcuts
 +hilal-page-look =
-+    .heading = Look and feel
++    .heading = Appearance & Boosts
 +    .description = One color for each workspace or one for everything, and sites that take on your colors.
 +hilal-page-tabs =
-+    .heading = Sidebar and tabs
++    .heading = Layout, Tabs & Browsing
 +    .description = Where your tabs and toolbar go, what a new tab opens, and what hides until you need it.
 +hilal-page-workspaces =
 +    .heading = Workspaces
@@ -468,7 +468,7 @@ index a890aeb558f8..dc488319d4d8 100644
 +## Privacy Level
 +
 +hilal-privacy-header = Hilal protection level
-+hilal-privacy-description = Each level hardens Firefox's own settings a step further. Stricter levels can break some sites, and none of them hide your IP address the way Tor Browser does.
++hilal-privacy-description = Controls tracking protection, HTTPS-only mode, link cleanup, and site isolation. Stricter levels can break some sites, and none hide your IP address.
 +hilal-privacy-level-title = Protection level
 +hilal-privacy-level-standard = Balanced
 +hilal-privacy-level-strict = Strict
@@ -645,3 +645,104 @@ index a890aeb558f8..dc488319d4d8 100644
 +    .label = Bookmarks, history, downloads and settings buttons
 +hilal-home-newtab-reset =
 +    .label = Reset new tab page
++
++## Hilal Control Center Hub & Unified Categories
++
++hilal-hub-heading = Settings
++hilal-nav-all-settings = All settings
++hilal-nav-pill-look = Appearance
++hilal-nav-pill-tabs = Layout & tabs
++hilal-nav-pill-workspaces = Workspaces
++hilal-nav-pill-search = Home & search
++hilal-nav-pill-privacy = Privacy & data
++hilal-nav-pill-downloads = Downloads
++hilal-nav-pill-shortcuts = Shortcuts
++hilal-nav-pill-system = System & sync
++
++hilal-hub-layout-title = Window layout
++hilal-hub-compact-chip = Auto-hide
++hilal-hub-layout-group =
++    .aria-label = Window layout
++hilal-hub-theme-title = Appearance & tint
++hilal-hub-theme-group =
++    .aria-label = Theme
++hilal-hub-customize-colors = Colors & boosts
++hilal-hub-privacy-details = Manage
++hilal-hub-browser-title = { -brand-short-name } Browser
++hilal-hub-default-active = Default browser
++hilal-hub-make-default = Make default
++# Variables:
++#   $version (String) - browser display version
++hilal-hub-version-line = Version { $version } · Built on Firefox ESR
++hilal-hub-action-sync = Sync & account
++hilal-hub-action-import = Import data
++hilal-hub-action-addons = Extensions
++hilal-hub-action-passwords = Passwords
++
++hilal-hub-all-categories = All categories
++hilal-cat-look-title = Appearance & Boosts
++hilal-cat-look-desc = Theme, accents, boosts, fonts, zoom
++hilal-cat-tabs-title = Layout, Tabs & Browsing
++hilal-cat-tabs-desc = Sidebar or top tabs, compact mode, media
++hilal-cat-workspaces-title = Workspaces
++hilal-cat-workspaces-desc = Separate spaces, containers, pinned tabs
++hilal-cat-shortcuts-title = Keyboard Shortcuts
++hilal-cat-shortcuts-desc = Bindings for spaces, sidebar, and tabs
++hilal-cat-search-title = Home, Search & !Bangs
++hilal-cat-search-desc = Startup, new tab, engines, !bangs
++hilal-cat-privacy-title = Privacy, Passwords & Data
++hilal-cat-privacy-desc = Shield, logins, cookies, permissions, DNS
++hilal-cat-downloads-title = Downloads & Applications
++hilal-cat-downloads-desc = Save folder, prompts, file handlers
++hilal-cat-system-title = System, Languages & Sync
++hilal-cat-system-desc = Updates, sync, language, and about
++
++# Variables:
++#   $count (Number) - number of active workspaces
++hilal-hub-workspaces-count =
++    { $count ->
++        [one] { $count } space
++       *[other] { $count } spaces
++    }
++# Variables:
++#   $count (Number) - number of keyboard shortcuts
++hilal-hub-shortcuts-count = { $count } bindings
++# Variables:
++#   $count (Number) - number of customized keyboard shortcuts
++hilal-shortcuts-custom-count = { $count } custom
++# Variables:
++#   $count (Number) - number of configured bangs
++hilal-hub-bangs-count = { $count } !bangs
++hilal-hub-downloads-auto = Save automatically
++hilal-hub-downloads-ask = Always ask
++
++hilal-page-search =
++    .heading = Home, Search & !Bangs
++    .description = What opens on startup and in new tabs, your default search engine, and !bang shortcuts.
++hilal-page-privacy =
++    .heading = Privacy, Passwords & Data
++    .description = Tiered tracking protection, saved logins, cookies, site permissions, and encrypted DNS.
++hilal-page-downloads =
++    .heading = Downloads & Applications
++    .description = Where downloaded files are saved and how { -brand-short-name } opens file types and links.
++hilal-page-system =
++    .heading = System, Languages & Sync
++    .description = { -brand-short-name } version and updates, account sync, browser import, languages, and accessibility.
++
++hilal-privacy-group =
++    .aria-label = Protection level
++hilal-privacy-tier-standard-note = Strict tracking protection, HTTPS-only, and link cleanup with everyday site compatibility.
++hilal-privacy-tier-strict-note = Isolates sites from each other and disables WebRTC. May affect video calls and some sign-ins.
++hilal-privacy-tier-extreme-note = Disables JavaScript, blocks camera, microphone, and location, and clears history on close.
++
++hilal-shortcuts-filter-input =
++    .placeholder = Filter shortcuts…
++    .aria-label = Filter shortcuts
++hilal-bangs-filter-input =
++    .placeholder = Filter !bangs…
++    .aria-label = Filter bangs
++hilal-filter-no-results = No matching items.
++hilal-privacy-advanced-link = Advanced tracking filters
++hilal-privacy-dashboard-link = Protections dashboard
++hilal-system-default-title = Default browser
++hilal-system-default-desc = Open links and web files in { -brand-short-name } automatically.

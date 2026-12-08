@@ -61,7 +61,7 @@ hilal-sidebar-custom-cancel =
 ## Privacy Level
 
 hilal-privacy-header = Hilal koruma seviyesi
-hilal-privacy-description = Her seviye Firefox'un kendi ayarlarını bir adım daha sıkılaştırır. Daha sıkı seviyeler bazı siteleri bozabilir ve hiçbiri IP adresini Tor Browser gibi gizlemez.
+hilal-privacy-description = İzleyici korumasını, yalnızca HTTPS modunu, bağlantı temizliğini ve site izolasyonunu yönetir. Daha sıkı düzeyler bazı siteleri bozabilir ve hiçbiri IP adresini gizlemez.
 hilal-privacy-level-title = Koruma seviyesi
 hilal-privacy-level-standard = Dengeli
 hilal-privacy-level-strict = Sıkı
@@ -190,10 +190,10 @@ hilal-settings-nav-tabs = Kenar çubuğu ve sekmeler
 hilal-settings-nav-workspaces = Çalışma alanları
 hilal-settings-nav-shortcuts = Klavye kısayolları
 hilal-page-look =
-    .heading = Görünüm
+    .heading = Görünüm ve Boost'lar
     .description = Her çalışma alanına bir renk ya da hepsine tek renk; renklerine bürünen siteler.
 hilal-page-tabs =
-    .heading = Kenar çubuğu ve sekmeler
+    .heading = Yerleşim, Sekmeler ve Gezinme
     .description = Sekmelerin ve araç çubuğunun yeri, yeni sekmenin açtığı şey ve gerekene dek gizlenenler.
 hilal-page-workspaces =
     .heading = Çalışma alanları
@@ -294,3 +294,100 @@ hilal-home-newtab-chips =
     .label = Yer imleri, geçmiş, indirilenler ve ayarlar düğmeleri
 hilal-home-newtab-reset =
     .label = Yeni sekme sayfasını sıfırla
+
+## Hilal Control Center Hub & Unified Categories
+
+hilal-hub-heading = Ayarlar
+hilal-nav-all-settings = Tüm ayarlar
+hilal-nav-pill-look = Görünüm
+hilal-nav-pill-tabs = Düzen ve sekmeler
+hilal-nav-pill-workspaces = Çalışma alanları
+hilal-nav-pill-search = Ana sayfa ve arama
+hilal-nav-pill-privacy = Gizlilik ve veri
+hilal-nav-pill-downloads = İndirilenler
+hilal-nav-pill-shortcuts = Kısayollar
+hilal-nav-pill-system = Sistem ve eşitleme
+
+hilal-hub-layout-title = Pencere düzeni
+hilal-hub-compact-chip = Otomatik gizle
+hilal-hub-layout-group =
+    .aria-label = Pencere düzeni
+hilal-hub-theme-title = Görünüm ve renk tonu
+hilal-hub-theme-group =
+    .aria-label = Tema
+hilal-hub-customize-colors = Renkler ve Boost
+hilal-hub-privacy-details = Yönet
+hilal-hub-browser-title = { -brand-short-name } Tarayıcı
+hilal-hub-default-active = Varsayılan tarayıcı
+hilal-hub-make-default = Varsayılan yap
+# Variables:
+#   $version (String) - browser display version
+hilal-hub-version-line = Sürüm { $version } · Firefox ESR tabanlı
+hilal-hub-action-sync = Eşitleme ve hesap
+hilal-hub-action-import = Veri içe aktar
+hilal-hub-action-addons = Uzantılar
+hilal-hub-action-passwords = Parolalar
+
+hilal-hub-all-categories = Tüm kategoriler
+hilal-cat-look-title = Görünüm ve Boost
+hilal-cat-look-desc = Tema, renkler, Boost, yazı tipi, yakınlaştırma
+hilal-cat-tabs-title = Düzen, Sekmeler ve Gezinme
+hilal-cat-tabs-desc = Kenar çubuğu, üst sekmeler, kompakt mod
+hilal-cat-workspaces-title = Çalışma Alanları
+hilal-cat-workspaces-desc = Ayrı alanlar, kapsayıcılar, sabit sekmeler
+hilal-cat-shortcuts-title = Klavye Kısayolları
+hilal-cat-shortcuts-desc = Alan, kenar çubuğu ve sekme kısayolları
+hilal-cat-search-title = Ana Sayfa, Arama ve !Bang
+hilal-cat-search-desc = Başlangıç, yeni sekme, arama, !bang
+hilal-cat-privacy-title = Gizlilik, Parolalar ve Veri
+hilal-cat-privacy-desc = Kalkan, parolalar, çerezler, izinler, DNS
+hilal-cat-downloads-title = İndirilenler ve Uygulamalar
+hilal-cat-downloads-desc = Kayıt klasörü, sorma tercihi, dosya türleri
+hilal-cat-system-title = Sistem, Diller ve Eşitleme
+hilal-cat-system-desc = Güncellemeler, eşitleme, dil, hakkında
+
+# Variables:
+#   $count (Number) - number of active workspaces
+hilal-hub-workspaces-count = { $count } alan
+# Variables:
+#   $count (Number) - number of keyboard shortcuts
+hilal-hub-shortcuts-count = { $count } kısayol
+# Variables:
+#   $count (Number) - number of customized keyboard shortcuts
+hilal-shortcuts-custom-count = { $count } özel
+# Variables:
+#   $count (Number) - number of configured bangs
+hilal-hub-bangs-count = { $count } !bang
+hilal-hub-downloads-auto = Otomatik kaydet
+hilal-hub-downloads-ask = Her zaman sor
+
+hilal-page-search =
+    .heading = Ana Sayfa, Arama ve !Bang
+    .description = Başlangıçta ve yeni sekmelerde ne açılacağı, varsayılan arama motoru ve !bang kısayolları.
+hilal-page-privacy =
+    .heading = Gizlilik, Parolalar ve Veri
+    .description = Katmanlı takipçi koruması, kayıtlı parolalar, çerezler, site izinleri ve şifreli DNS.
+hilal-page-downloads =
+    .heading = İndirilenler ve Uygulamalar
+    .description = İndirilen dosyaların kaydedildiği yer ve { -brand-short-name } uygulamasının dosya türlerini açma biçimi.
+hilal-page-system =
+    .heading = Sistem, Diller ve Eşitleme
+    .description = { -brand-short-name } sürümü ve güncellemeler, hesap eşitleme, tarayıcıdan içe aktarma, diller ve erişilebilirlik.
+
+hilal-privacy-group =
+    .aria-label = Koruma düzeyi
+hilal-privacy-tier-standard-note = Günlük site uyumluluğunu koruyarak sıkı takipçi koruması, yalnızca HTTPS ve bağlantı temizliği.
+hilal-privacy-tier-strict-note = Siteleri birbirinden izole eder ve WebRTC'yi kapatır. Görüntülü aramaları ve bazı girişleri etkileyebilir.
+hilal-privacy-tier-extreme-note = JavaScript'i kapatır, kamera, mikrofon ve konumu engeller ve kapanışta geçmişi siler.
+
+hilal-shortcuts-filter-input =
+    .placeholder = Kısayolları filtrele…
+    .aria-label = Kısayolları filtrele
+hilal-bangs-filter-input =
+    .placeholder = !Bang filtrele…
+    .aria-label = Bang filtrele
+hilal-filter-no-results = Eşleşen öğe bulunamadı.
+hilal-privacy-advanced-link = Gelişmiş izleyici filtreleri
+hilal-privacy-dashboard-link = Koruma panosu
+hilal-system-default-title = Varsayılan tarayıcı
+hilal-system-default-desc = Bağlantıları ve web dosyalarını otomatik olarak { -brand-short-name } ile aç.

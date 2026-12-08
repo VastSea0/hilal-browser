@@ -3447,51 +3447,219 @@ def main():
                   "closed window is still alive")
 
 
-        # Hilal's settings: four pages of its own, each opening on its header
-        # with only its groups, and groups placed on Firefox's own pages.
+        # Hilal's Control Center Settings: opens on the Overview Hub with no
+        # internal left sidebar, no false enterprise banner, four interactive
+        # posture tiles, an 8-category directory, sticky breadcrumb + top pill
+        # switcher on every drill-down category, search, and themed subdialogs.
         m.script("openPreferences()")
         settings = wait_for(m, """
           const doc = gBrowser.selectedBrowser.contentDocument;
-          const group = doc?.getElementById('hilalThemeColorsGroup');
-          return doc?.readyState == 'complete' && group && !group.hidden && group.getBoundingClientRect().height > 0;
-        """, 15)
-        check("Hilal settings page opens", settings)
+          const hub = doc?.getElementById('hilalHubPane');
+          const swatches = doc?.querySelectorAll('#hubAccentSwatches button');
+          const statuses = [...(doc?.querySelectorAll('#hilalHubDirectory .hilal-hub-cat-status') ?? [])];
+          return doc?.readyState == 'complete' && hub && !hub.hidden &&
+            hub.getBoundingClientRect().height > 0 &&
+            (swatches?.length ?? 0) >= 8 &&
+            statuses.length == 8 && statuses.every(s => s.textContent.trim().length > 0);
+        """, 20)
+        check("Hilal settings Control Center Overview Hub opens", settings)
         if settings:
-            time.sleep(1)
-            pages = {
-              "paneHilal": ("hilalLookHeader", ["hilalThemeColorsGroup", "hilalAutoColorsGroup"]),
-              "paneHilalTabs": ("hilalTabsHeader", ["hilalSidebarGroup", "hilalCompactGroup"]),
-              "paneHilalWorkspaces": ("hilalWorkspacesHeader", ["hilalWorkspacesGroup"]),
-              "paneHilalShortcuts": ("hilalShortcutsHeader", ["hilalShortcutsGroup"]),
+            time.sleep(0.8)
+            m.screenshot(out / "10-settings-hub.png")
+            hub_state = m.script("""
+              const win = gBrowser.selectedBrowser.contentWindow;
+              const doc = win.document;
+              const shown = el => !!el && !el.hidden && el.getBoundingClientRect().height > 0;
+              const tiles = ['hubTileLayout', 'hubTileTheme', 'hubTilePrivacy', 'hubTileQuickActions'];
+              const rows = [...doc.querySelectorAll('#hilalHubDirectory .hilal-hub-cat-row')];
+              return {
+                nav: doc.querySelector('moz-page-nav')?.currentView,
+                categoriesDisplay: getComputedStyle(doc.getElementById('categories')).display,
+                policiesShown: shown(doc.getElementById('policies-container-content')),
+                hubHeaderShown: shown(doc.getElementById('hilalHubHeaderBar')),
+                breadcrumbShown: shown(doc.getElementById('hilalBreadcrumbBar')),
+                switcherShown: shown(doc.getElementById('hilalCategorySwitcher')),
+                tilesShown: tiles.filter(id => shown(doc.getElementById(id))),
+                swatchCount: doc.querySelectorAll('#hubAccentSwatches button').length,
+                directoryTargets: rows.filter(shown).map(r => r.dataset.goto),
+                statusesFilled: rows.every(r =>
+                  r.querySelector('.hilal-hub-cat-name')?.textContent.trim() &&
+                  r.querySelector('.hilal-hub-cat-desc')?.textContent.trim() &&
+                  r.querySelector('.hilal-hub-cat-status')?.textContent.trim()
+                ),
+              };
+            """)
+            report["settings_hub"] = hub_state
+            expected_panes = [
+                "paneHilal",
+                "paneHilalTabs",
+                "paneHilalWorkspaces",
+                "paneHilalShortcuts",
+                "paneSearch",
+                "panePrivacy",
+                "paneDownloads",
+                "paneSync",
+            ]
+            check(
+                "Control Center Hub hides left sidebar and false policy notice, and renders 4 posture tiles and 8 live category rows",
+                hub_state.get("nav") == "paneHilalHub"
+                and hub_state.get("categoriesDisplay") == "none"
+                and not hub_state.get("policiesShown")
+                and hub_state.get("hubHeaderShown")
+                and not hub_state.get("breadcrumbShown")
+                and not hub_state.get("switcherShown")
+                and len(hub_state.get("tilesShown") or []) == 4
+                and hub_state.get("swatchCount", 0) >= 8
+                and hub_state.get("directoryTargets") == expected_panes
+                and hub_state.get("statusesFilled"),
+                hub_state,
+            )
+
+            # Capture dark-mode Control Center Hub & Look drill-down screenshots via the Hub pill, then restore theme override.
+            prev_override = m.script("""
+              const pref = 'layout.css.prefers-color-scheme.content-override';
+              const has = Services.prefs.prefHasUserValue(pref);
+              const val = has ? Services.prefs.getIntPref(pref) : null;
+              const doc = gBrowser.selectedBrowser.contentDocument;
+              doc.querySelector('#hubThemePills .hilal-mini-pill[data-theme-override="0"]')?.click();
+              return val;
+            """)
+            wait_for(m, """
+              const doc = gBrowser.selectedBrowser.contentDocument;
+              return doc?.documentElement?.getAttribute('data-theme') == 'dark';
+            """, 8)
+            time.sleep(0.5)
+            m.screenshot(out / "10-settings-hub-dark.png")
+            m.script("""
+              const doc = gBrowser.selectedBrowser.contentDocument;
+              doc.querySelector('.hilal-hub-cat-row[data-goto="paneHilal"]').click();
+            """)
+            wait_for(m, """
+              const doc = gBrowser.selectedBrowser.contentDocument;
+              return doc.getElementById('hilalThemeColorsGroup')?.getBoundingClientRect().height > 0;
+            """, 10)
+            time.sleep(0.5)
+            m.screenshot(out / "10-settings-look-dark.png")
+            m.script("""
+              const pref = 'layout.css.prefers-color-scheme.content-override';
+              if (arguments[0] === null) {
+                Services.prefs.clearUserPref(pref);
+              } else {
+                Services.prefs.setIntPref(pref, arguments[0]);
+              }
+            """, [prev_override])
+            time.sleep(0.5)
+
+            # Verify every unified drill-down category shows sticky breadcrumb, 8-pill
+            # top switcher, its own moz-page-header, hosted Hilal cards, and merged groups.
+            unified_pages = {
+                "paneHilal": (["hilalThemeColorsGroup", "hilalAutoColorsGroup"], ["fonts", "zoom"]),
+                "paneHilalTabs": (["hilalSidebarGroup", "hilalCompactGroup"], ["tabs", "pageNavigation"]),
+                "paneHilalWorkspaces": (["hilalWorkspacesGroup"], ["containers"]),
+                "paneSearch": (["hilalBangsGroup"], ["homepage", "home", "defaultEngine"]),
+                "panePrivacy": (["hilalPrivacyGroup"], ["passwords", "permissions"]),
+                "paneDownloads": ([], ["downloads", "applications"]),
+                "paneHilalShortcuts": (["hilalShortcutsGroup"], []),
+                "paneSync": (["hilalSystemAboutGroup"], ["importBrowserData", "browserLanguage"]),
             }
             seen = {}
-            for i, (pane, (header, groups)) in enumerate(pages.items()):
+            for i, (pane, (hosted_ids, group_ids)) in enumerate(unified_pages.items()):
                 m.script("gBrowser.selectedBrowser.contentWindow.gotoPref(arguments[0])", [pane])
-                wait_for(m, "return gBrowser.selectedBrowser.contentDocument.getElementById(arguments[0])?.getBoundingClientRect().height > 0".replace("arguments[0]", repr(header)), 10)
+                wait_for(m, """
+                  const doc = gBrowser.selectedBrowser.contentDocument;
+                  const paneEl = doc.querySelector(`setting-pane[data-category="${arguments[0]}"]`);
+                  const header = paneEl?.querySelector('moz-page-header');
+                  return !!paneEl && !paneEl.hidden && !!header && header.getBoundingClientRect().height > 0;
+                """.replace("arguments[0]", repr(pane)), 12)
                 time.sleep(0.5)
                 seen[pane] = m.script("""
+                  const paneName = arguments[0];
+                  const expectedHosted = arguments[1];
+                  const expectedGroups = arguments[2];
                   const doc = gBrowser.selectedBrowser.contentDocument;
-                  const shown = id => doc.getElementById(id)?.getBoundingClientRect().height > 0;
-                  const all = [...doc.querySelectorAll('#mainPrefPane > [id^="hilal"]')].filter(e => e.getBoundingClientRect().height > 0).map(e => e.id);
-                  return { header: shown(arguments[0]), shown: all, nav: doc.querySelector('moz-page-nav')?.currentView };
-                """, [header])
-                m.screenshot(out / f"10-settings-{i}.png")
+                  const shown = el => !!el && !el.hidden && el.getBoundingClientRect().height > 0;
+                  const paneEl = doc.querySelector(`setting-pane[data-category="${paneName}"]`);
+                  const visiblePanes = [...doc.querySelectorAll('#mainPrefPane > setting-pane, #hilalHubPane')]
+                    .filter(shown).map(e => e.getAttribute('data-category'));
+                  const selectedPills = [...doc.querySelectorAll('#hilalCategorySwitcher .hilal-top-cat-pill[data-selected="true"]')]
+                    .map(b => b.dataset.goto);
+                  return {
+                    nav: doc.querySelector('moz-page-nav')?.currentView,
+                    visiblePanes,
+                    header: shown(paneEl?.querySelector('moz-page-header')),
+                    breadcrumbShown: shown(doc.getElementById('hilalBreadcrumbBar')),
+                    breadcrumbText: doc.getElementById('hilalBreadcrumbCurrent')?.textContent.trim(),
+                    pillCount: doc.querySelectorAll('#hilalCategorySwitcher .hilal-top-cat-pill').length,
+                    selectedPills,
+                    promoShown: shown(paneEl?.querySelector('.settings-redesign-promo')),
+                    hostedOk: expectedHosted.every(id => {
+                      const el = doc.getElementById(id);
+                      return shown(el) && paneEl.contains(el);
+                    }),
+                    groupsOk: expectedGroups.every(gid =>
+                      shown(paneEl?.querySelector(`setting-group[groupid="${gid}"]`))
+                    ),
+                  };
+                """, [pane, hosted_ids, group_ids])
+                m.screenshot(out / f"10-settings-{i}-{pane}.png")
             report["settings_pages"] = seen
-            check("Hilal's settings pages each show their header, their own groups and their nav button",
-                  all(seen[p]["header"] and sorted(seen[p]["shown"]) == sorted([pages[p][0]] + pages[p][1]) and seen[p]["nav"] == p
-                      for p in pages), seen)
-            # The protection level sits under Privacy's header, bangs at the
-            # end of Search.
+            check(
+                "all 8 unified settings categories show sticky breadcrumb, top pill switcher, header, hosted cards, and merged groups",
+                all(
+                    seen[p]["nav"] == p
+                    and seen[p]["visiblePanes"] == [p]
+                    and seen[p]["header"]
+                    and seen[p]["breadcrumbShown"]
+                    and bool(seen[p]["breadcrumbText"])
+                    and seen[p]["pillCount"] == 8
+                    and seen[p]["selectedPills"] == [p]
+                    and not seen[p]["promoShown"]
+                    and seen[p]["hostedOk"]
+                    and seen[p]["groupsOk"]
+                    for p in unified_pages
+                ),
+                seen,
+            )
+
+            # Verify System & Sync replaces Mozilla's fox icon with Hilal's crescent mark
+            # and clicking Back to All settings returns cleanly to the Control Center Hub.
+            system_logo_and_back = m.script("""
+              const resolve = arguments[arguments.length - 1];
+              (async () => {
+                const sleep = ms => new Promise(r => setTimeout(r, ms));
+                const doc = gBrowser.selectedBrowser.contentDocument;
+                const aboutLogo = doc.querySelector('#hilalSystemAboutGroup img')?.getAttribute('src') || '';
+                doc.getElementById('hilalBackToHub').click();
+                await sleep(500);
+                const hub = doc.getElementById('hilalHubPane');
+                return {
+                  aboutLogo,
+                  nav: doc.querySelector('moz-page-nav')?.currentView,
+                  hubShown: !!hub && !hub.hidden && hub.getBoundingClientRect().height > 0,
+                  switcherHidden: doc.getElementById('hilalCategorySwitcher').hidden,
+                };
+              })().then(resolve, e => resolve({ error: String(e) }));
+            """, asynchronous=True) or {}
+            check(
+                "System & Sync shows Hilal's crescent mark and breadcrumb Back returns to the Overview Hub",
+                "about-logo.svg" in system_logo_and_back.get("aboutLogo", "")
+                and system_logo_and_back.get("nav") == "paneHilalHub"
+                and system_logo_and_back.get("hubShown")
+                and system_logo_and_back.get("switcherHidden"),
+                system_logo_and_back,
+            )
+
+            # The protection level sits right under Privacy's header; bangs sit at the end of Search.
             m.script("gBrowser.selectedBrowser.contentWindow.gotoPref('panePrivacy')")
-            hosted_js = """
+            privacy_placed = wait_for(m, """
               const doc = gBrowser.selectedBrowser.contentDocument;
               const group = doc.getElementById('hilalPrivacyGroup');
               const header = doc.querySelector('setting-pane[data-category="panePrivacy"] > section > moz-page-header');
               return !!group && !!header && group.previousElementSibling == header && group.getBoundingClientRect().height > 0;
-            """
-            privacy_placed = wait_for(m, hosted_js, 10)
+            """, 10)
             m.screenshot(out / "10-settings-privacy.png")
             check("the protection level shows under the Privacy page's header", privacy_placed)
+
             m.script("gBrowser.selectedBrowser.contentWindow.gotoPref('paneSearch')")
             bangs_placed = wait_for(m, """
               const doc = gBrowser.selectedBrowser.contentDocument;
@@ -3499,7 +3667,8 @@ def main():
               const section = doc.querySelector('setting-pane[data-category="paneSearch"] > section');
               return !!group && !!section && section.lastElementChild == group && group.getBoundingClientRect().height > 0;
             """, 10)
-            check("bangs show at the end of the Search page", bangs_placed)
+            check("bangs show at the end of the Search & New Tab page", bangs_placed)
+
             # A custom bang without {query} is refused with a message under
             # the form, not a modal alert.
             m.script("""
@@ -3529,30 +3698,51 @@ def main():
                 bang_ok = bang_ok and "(default)" not in bang_form["types"]
             check("bang form explains a missing {query} in place and lists translated bang types", bang_ok, bang_form)
             m.script("gBrowser.selectedBrowser.contentDocument.getElementById('hilalBangsCancel').click()")
-            # The shortcuts list is laid out and translated: keycaps, and
-            # names from Fluent rather than empty or raw text.
+
+            # The shortcuts list is laid out, translated, and filterable inline.
             m.script("gBrowser.selectedBrowser.contentWindow.gotoPref('paneHilalShortcuts')")
             wait_for(m, "return gBrowser.selectedBrowser.contentDocument.querySelectorAll('.shortcut-keycap').length > 0", 10)
             time.sleep(0.5)
             shortcuts = m.script("""
-              const doc = gBrowser.selectedBrowser.contentDocument;
+              const win = gBrowser.selectedBrowser.contentWindow;
+              const doc = win.document;
               const rows = [...doc.querySelectorAll('.shortcut-row')];
+              const filter = doc.getElementById('hilalShortcutsFilter');
+              filter.value = 'zzznomatch999';
+              filter.dispatchEvent(new win.Event('input', { bubbles: true }));
+              const visibleAfterNoMatch = rows.filter(r => !r.closest('[hidden]')).length;
+              const emptyShown = !doc.getElementById('hilalShortcutsEmpty').hidden;
+              filter.value = '';
+              filter.dispatchEvent(new win.Event('input', { bubbles: true }));
               return {
                 rows: rows.length,
                 named: rows.filter(r => r.querySelector('.shortcut-label')?.textContent.trim() && r.querySelector('.shortcut-desc')?.textContent.trim()).length,
                 flex: rows[0] && getComputedStyle(rows[0]).display,
+                visibleAfterNoMatch,
+                emptyShown,
+                restoredCount: rows.filter(r => !r.closest('[hidden]')).length,
               };
             """)
-            check("the keyboard shortcuts list is laid out and every shortcut is named",
-                  shortcuts.get("rows", 0) >= 15 and shortcuts.get("named") == shortcuts.get("rows") and shortcuts.get("flex") == "flex", shortcuts)
-            # Settings search covers every page, in the browser's language:
-            # one page failing to set up (Home, whose newtab groups never
-            # register in Hilal) used to stop all the pages after it.
+            check(
+                "the keyboard shortcuts list is laid out, every shortcut is named, and inline filtering works",
+                shortcuts.get("rows", 0) >= 15
+                and shortcuts.get("named") == shortcuts.get("rows")
+                and shortcuts.get("flex") == "flex"
+                and shortcuts.get("visibleAfterNoMatch") == 0
+                and shortcuts.get("emptyShown")
+                and shortcuts.get("restoredCount") == shortcuts.get("rows"),
+                shortcuts,
+            )
+
+            # Settings search from the Overview Hub covers every unified page,
+            # and clearing search returns cleanly to the Overview Hub.
             found = m.script(r"""
               const resolve = arguments[arguments.length - 1];
               (async () => {
                 const sleep = ms => new Promise(r => setTimeout(r, ms));
                 const win = gBrowser.selectedBrowser.contentWindow, doc = win.document;
+                win.gotoPref('paneHilalHub');
+                await sleep(500);
                 const shown = el => !!el && el.getBoundingClientRect().height > 0 && !el.closest('.visually-hidden, [hidden]');
                 const input = doc.getElementById('searchInput');
                 const search = async q => {
@@ -3574,6 +3764,7 @@ def main():
                 input.dispatchEvent(new win.Event('input', { bubbles: true }));
                 await sleep(1200);
                 result.afterClear = doc.querySelector('moz-page-nav')?.currentView;
+                result.hubRestored = shown(doc.getElementById('hilalHubPane'));
                 win.gotoPref('paneSearch');
                 await sleep(1500);
                 result.bangsOnSearchPage = shown(doc.getElementById('hilalBangsGroup'));
@@ -3581,12 +3772,19 @@ def main():
               })().then(resolve, e => resolve({ error: String(e) }));
             """, ["ana sayfa" if args.locale == "tr" else "home page"], asynchronous=True) or {}
             report["settings_search"] = found
-            check("Settings search finds Import browser data, Hilal's bangs and the home page, and clearing it returns to Look and feel",
-                  "importBrowserData" in (found.get("importData") or []) and "hilalBangsGroup" in (found.get("bangs") or [])
-                  and "homepage" in (found.get("homePage") or [])
-                  and found.get("afterClear") == "paneHilal" and found.get("bangsOnSearchPage"), found)
-            # Hilal serves its own new tab page, so it registers the Home
-            # page's groups itself; Firefox's newtab feed would otherwise.
+            check(
+                "Settings search finds Import browser data, Hilal's bangs and the home page, and clearing it returns to the Overview Hub",
+                "importBrowserData" in (found.get("importData") or [])
+                and "hilalBangsGroup" in (found.get("bangs") or [])
+                and "homepage" in (found.get("homePage") or [])
+                and found.get("afterClear") == "paneHilalHub"
+                and found.get("hubRestored")
+                and found.get("bangsOnSearchPage"),
+                found,
+            )
+
+            # Legacy paneHome route redirects into unified Search & New Tab (paneSearch)
+            # where Hilal's new tab groups render with zero missing-group console errors.
             home = m.script(r"""
               const resolve = arguments[arguments.length - 1];
               (async () => {
@@ -3594,12 +3792,13 @@ def main():
                 const win = gBrowser.selectedBrowser.contentWindow, doc = win.document;
                 win.gotoPref('paneHome');
                 await sleep(1500);
-                const pane = doc.querySelector('setting-pane[data-category="paneHome"]');
+                const pane = doc.querySelector('setting-pane[data-category="paneSearch"]');
                 const groups = [...pane.querySelectorAll('setting-group')]
                   .filter(g => g.getBoundingClientRect().height > 0).map(g => g.getAttribute('groupid'));
                 const select = id => doc.getElementById('setting-control-' + id)?.controlEl;
                 doc.querySelector('setting-group[groupid=homepage]')?.scrollIntoView({ block: 'start' });
                 return {
+                  nav: doc.querySelector('moz-page-nav')?.currentView,
                   groups,
                   newWindows: select('homepageNewWindows')?.value,
                   newTabs: select('homepageNewTabs')?.value,
@@ -3613,11 +3812,60 @@ def main():
             report["settings_home"] = home
             time.sleep(0.5)
             m.screenshot(out / "10-settings-home.png")
-            check("Settings > Home and startup shows the home page, new tab and new tab page groups",
-                  all(g in (home.get("groups") or []) for g in ("homepage", "home"))
-                  and home.get("newWindows") == "home" and home.get("newTabs") == "home"
-                  and len(home.get("options") or []) == 3 and all(home.get("options"))
-                  and home.get("newTabRows", 0) >= 5 and not home.get("missing"), home)
+            check(
+                "legacy paneHome redirects to Search & New Tab and renders homepage and new tab groups cleanly",
+                home.get("nav") == "paneSearch"
+                and all(g in (home.get("groups") or []) for g in ("homepage", "home"))
+                and home.get("newWindows") == "home"
+                and home.get("newTabs") == "home"
+                and len(home.get("options") or []) == 3
+                and all(home.get("options"))
+                and home.get("newTabRows", 0) >= 5
+                and not home.get("missing"),
+                home,
+            )
+
+            # Subdialogs inherit Hilal's M3 Expressive stylesheet, accent tokens, and 28px dialog chrome.
+            m.script("""
+              const win = gBrowser.selectedBrowser.contentWindow;
+              win.gotoPref('paneHilal');
+              win.gSubDialog.open('chrome://browser/content/preferences/dialogs/fonts.xhtml');
+            """)
+            subdialog_ready = wait_for(m, """
+              const win = gBrowser.selectedBrowser.contentWindow;
+              const dlg = win.gSubDialog?._topDialog;
+              const fdoc = dlg?._frame?.contentDocument;
+              return !!fdoc && fdoc.readyState == 'complete' && !!fdoc.querySelector('dialog');
+            """, 12)
+            time.sleep(0.6)
+            m.screenshot(out / "10-settings-subdialog.png")
+            subdialog_info = m.script("""
+              const win = gBrowser.selectedBrowser.contentWindow;
+              const dlg = win.gSubDialog?._topDialog;
+              const box = dlg?._box;
+              const fdoc = dlg?._frame?.contentDocument;
+              const sheets = [...(fdoc?.styleSheets ?? [])].map(s => s.href || '');
+              const info = {
+                ready: !!fdoc,
+                hasHilalSettingsSheet: sheets.some(h => h.includes('hilal-settings.css')),
+                hasHilalTokensSheet: sheets.some(h => h.includes('hilal-m3-tokens.css')),
+                syncedPrimary: fdoc?.documentElement?.style?.getPropertyValue('--primary')?.trim() ||
+                  (fdoc ? win.getComputedStyle(fdoc.documentElement).getPropertyValue('--primary').trim() : ''),
+                boxRadius: box ? parseFloat(win.getComputedStyle(box).borderTopLeftRadius) : 0,
+              };
+              win.gSubDialog?.close();
+              return info;
+            """)
+            report["settings_subdialog"] = subdialog_info
+            check(
+                "Settings subdialogs load Hilal M3 stylesheets, sync workspace accent tokens, and render rounded dialog chrome",
+                subdialog_ready
+                and subdialog_info.get("hasHilalSettingsSheet")
+                and subdialog_info.get("hasHilalTokensSheet")
+                and bool(subdialog_info.get("syncedPrimary"))
+                and subdialog_info.get("boxRadius", 0) >= 24,
+                subdialog_info,
+            )
         m.script("gBrowser.removeTab(gBrowser.selectedTab, {animate: false})")
 
         # Errors from the first run; the restarted process has its own console.
