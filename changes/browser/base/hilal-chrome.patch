@@ -15,7 +15,7 @@ index 661a815..c8a4792 100644
  
    <link rel="stylesheet" href="chrome://browser/skin/controlcenter/panel.css" />
    <link
-@@ -150,5 +155,12 @@
+@@ -150,5 +155,13 @@
  
    <!-- Put it at the very end to make sure it's not covered by anything. -->
    <html:div id="fullscr-toggler" hidden="hidden"/>
@@ -26,10 +26,6 @@ index 661a815..c8a4792 100644
 +  <script src="chrome://browser/content/hilal/HilalToolbarLayout.js"></script>
 +  <script src="chrome://browser/content/hilal/HilalShell.js"></script>
 +  <script src="chrome://browser/content/hilal/HilalPeek.js"></script>
- </html:body>
- </html>
-diff --git a/browser/base/jar.mn b/browser/base/jar.mn
-index 416391b..be492b8 100644
 +  <script src="chrome://browser/content/hilal/HilalGlass.js"></script>
  </html:body>
  </html>
