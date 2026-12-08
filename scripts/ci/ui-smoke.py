@@ -2631,6 +2631,42 @@ def main():
         m.script("""
           for (const t of gBrowser.tabs.filter(t => t.splitview)) { gBrowser.removeTab(t, { animate: false }); }
         """)
+
+        # Peek (Arc) / Glance (Zen): a link shown as a card over the page,
+        # out of the tab list, with its parent still marked; it opens as a
+        # tab or closes with Escape. Alt-click and the context menu call open().
+        peek = m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          (async () => {
+            const sleep = ms => new Promise(x => setTimeout(x, ms));
+            const parent = gBrowser.selectedTab;
+            const tab = gHilalPeek.open("about:robots", parent);
+            await sleep(900);
+            const area = gBrowser.tabpanels.getBoundingClientRect();
+            const card = document.getElementById(tab.linkedPanel).getBoundingClientRect();
+            const out = {
+              card: card.left > area.left + 20 && card.right < area.right - 20 && card.top > area.top,
+              selected: gBrowser.selectedTab == tab,
+              hidden: ![...document.querySelectorAll("#hilal-tab-list .hilal-tab-pill")].some(p => p._tab == tab),
+              controls: document.querySelectorAll("#hilal-peek-controls button").length,
+              contextItem: !!document.getElementById("context-hilal-peek"),
+            };
+            document.querySelectorAll("#hilal-peek-controls button")[1].click();
+            await sleep(300);
+            out.expanded = gBrowser.selectedTab == tab && !tab.splitview && !tab.hasAttribute("hilal-peek");
+            gBrowser.removeTab(tab, { animate: false });
+            const again = gHilalPeek.open("about:robots", gBrowser.selectedTab);
+            await sleep(600);
+            window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+            await sleep(500);
+            out.escaped = !gHilalPeek.state && !again.isConnected && !document.getElementById("hilal-peek-controls");
+            return out;
+          })().then(resolve, e => resolve({ error: String(e) }));
+        """, asynchronous=True) or {}
+        report["peek"] = peek
+        check("Peek shows a link as a card over the page, opens it as a tab and closes with Escape",
+              all(peek.get(k) for k in ("card", "selected", "hidden", "contextItem", "expanded", "escaped"))
+              and peek.get("controls") == 3, peek)
         probe_workspace("locales")
 
         policies = m.script(POLICIES_JS)

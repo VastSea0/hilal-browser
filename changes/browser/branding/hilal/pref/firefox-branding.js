@@ -224,6 +224,10 @@ pref("hilal.boosts.enabled", true);
 pref("hilal.boosts.dissolve-on-zap", true);
 pref("hilal.boosts.custom-fonts", false);
 
+// Peek (HilalPeek.js): Option/Alt-click on a link shows it in a card over
+// the page.
+pref("hilal.peek.enabled", true);
+
 // Buttons at the bottom of the sidebar.
 pref("hilal.sidebar.density", "comfortable");
 pref("hilal.sidebar.footer.bookmarks", true);
