@@ -1,5 +1,5 @@
 diff --git a/browser/locales/en-US/browser/browser.ftl b/browser/locales/en-US/browser/browser.ftl
-index 759a6d2..f8e4298 100644
+index 759a6d2..231bbf9 100644
 --- a/browser/locales/en-US/browser/browser.ftl
 +++ b/browser/locales/en-US/browser/browser.ftl
 @@ -1022,7 +1022,6 @@ picture-in-picture-enable-toggle =
@@ -10,7 +10,7 @@ index 759a6d2..f8e4298 100644
  fullscreen-exit-button = Exit Full Screen (Esc)
  # "esc" is lowercase on mac keyboards, but uppercase elsewhere.
  fullscreen-exit-mac-button = Exit Full Screen (esc)
-@@ -1676,3 +1675,328 @@ reduced-protection-infobar-reload-button = Reload
+@@ -1676,3 +1675,351 @@ reduced-protection-infobar-reload-button = Reload
    .accesskey = R
  reduced-protection-infobar-never-show-button = Don’t show again
    .accesskey = D
@@ -175,6 +175,29 @@ index 759a6d2..f8e4298 100644
 +hilal-app-menu-report = Report a Problem
 +hilal-color-panel-accent = Accent color
 +hilal-color-panel-page-color = This page is coloring the browser
++hilal-glass-panel-title = Glass
++hilal-glass-panel-off = Solid
++hilal-glass-panel-glass = Glass
++hilal-glass-panel-clear = Clear
++hilal-glass-panel-opacity = Tint
++hilal-glass-panel-opacity-slider =
++    .aria-label = Tint opacity
++hilal-glass-panel-gradient = Gradient
++hilal-glass-gradient-none =
++    .title = No gradient
++    .aria-label = No gradient
++hilal-glass-gradient-workspace =
++    .title = Workspace color
++    .aria-label = Workspace color
++hilal-glass-gradient-aurora =
++    .title = Aurora
++    .aria-label = Aurora
++hilal-glass-gradient-sunset =
++    .title = Sunset
++    .aria-label = Sunset
++hilal-glass-gradient-ocean =
++    .title = Ocean
++    .aria-label = Ocean
 +hilal-color-panel-follow-site = Use the site's color
 +hilal-color-panel-follow-site-desc = The browser takes the color of the page you are on
 +hilal-color-panel-this-site = On this site
@@ -340,10 +363,10 @@ index 759a6d2..f8e4298 100644
 +hilal-newtab-seeds-apply = Use for this workspace
 +hilal-newtab-seeds-in-use = This workspace’s color
 diff --git a/browser/locales/en-US/browser/preferences/preferences.ftl b/browser/locales/en-US/browser/preferences/preferences.ftl
-index a890aeb..934edc7 100644
+index a890aeb..b925831 100644
 --- a/browser/locales/en-US/browser/preferences/preferences.ftl
 +++ b/browser/locales/en-US/browser/preferences/preferences.ftl
-@@ -2686,3 +2686,402 @@ security-privacy-issue-warning-ech =
+@@ -2686,3 +2686,407 @@ security-privacy-issue-warning-ech =
  security-privacy-issue-warning-proxy-autodetection =
    .label = Proxy auto-configuration is enabled
    .description = Proxy auto-configuration could let untrusted networks to monitor your activity.
@@ -590,6 +613,11 @@ index a890aeb..934edc7 100644
 +hilal-sidebar-density-desc = Compact fits more tabs in the sidebar
 +hilal-sidebar-density-comfortable = Comfortable
 +hilal-sidebar-density-compact = Compact
++hilal-glass-title = Window material
++hilal-glass-desc = Glass lets the desktop show through the sidebar and top bar. On macOS 26 and later it is Liquid Glass.
++hilal-glass-off = Solid
++hilal-glass-glass = Glass
++hilal-glass-clear = Clear
 +hilal-sidebar-footer-title = Sidebar buttons
 +hilal-sidebar-footer-desc = Shortcuts shown at the bottom of the sidebar
 +hilal-sidebar-footer-bookmarks = Bookmarks

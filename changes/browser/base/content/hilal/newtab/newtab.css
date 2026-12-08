@@ -1194,3 +1194,34 @@ label.segment-row {
     font-size: 12px;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Glass window material (hilal.glass.mode): the window's glass shows through
+ * the page, unless a photo is the background. Surfaces turn to glass too.
+ * ------------------------------------------------------------------------- */
+
+:root[data-glass]:not([data-background="image"]) body {
+  background: transparent;
+}
+
+:root[data-glass] {
+  --glass-rim:
+    inset 0 1px 0 light-dark(oklch(1 0 0 / 0.6), oklch(1 0 0 / 0.16)),
+    inset 0 0 0 0.5px light-dark(oklch(1 0 0 / 0.3), oklch(1 0 0 / 0.08));
+}
+
+:root[data-glass] :is(.clock-date, .search:not(:focus-within), .chip:not(:hover), .tile:not(:hover) .tile-shape) {
+  background: color-mix(in oklch, var(--surface-container-high) 58%, transparent);
+  box-shadow: var(--glass-rim);
+}
+
+:root[data-glass] .search:focus-within {
+  background: color-mix(in oklch, var(--surface-container-highest) 78%, transparent);
+  box-shadow: var(--glass-rim);
+}
+
+:root[data-glass] :is(.dialog, .sheet) {
+  background: color-mix(in oklch, var(--surface-container-high) 82%, transparent);
+  backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: var(--glass-rim);
+}

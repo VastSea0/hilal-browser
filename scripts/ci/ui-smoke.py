@@ -1704,6 +1704,90 @@ def main():
               and resized.get("reset") == resized.get("before") and resized.get("prefAfterReset") == 0, resized)
         m.script("Services.prefs.clearUserPref('hilal.sidebar.density'); Services.prefs.setStringPref('hilal.tabs.layoutMode', 'vertical')")
 
+        # Glass window material: the pref marks the root, gives the selected
+        # tab a glass pill that springs to the next selected row, and on
+        # macOS turns on the window-sized element whose -moz-sidebar
+        # appearance liquid-glass.patch draws as NSGlassEffectView. Turning
+        # it off puts the solid frame back.
+        m.script("Services.prefs.setStringPref('hilal.glass.mode', 'glass')")
+        time.sleep(1)
+        m.screenshot(out / "02-glass.png")
+        os_screenshot(out / "02-glass-window.png")
+        glass = m.script(r"""
+          const r = arguments[arguments.length - 1];
+          (async () => {
+            const sleep = ms => new Promise(x => setTimeout(x, ms));
+            const root = document.documentElement;
+            const onRow = () => {
+              const pill = document.getElementById('hilal-glass-pill');
+              const row = document.querySelector('#hilal-tab-list .hilal-tab-pill.active');
+              if (!pill || pill.hidden || !row) return false;
+              const p = pill.getBoundingClientRect(), a = row.getBoundingClientRect();
+              return Math.abs(p.top - a.top) < 2 && Math.abs(p.height - a.height) < 2;
+            };
+            const settle = async () => {
+              for (let i = 0; i < 30 && !onRow(); i++) await sleep(100);
+              return onRow();
+            };
+            const backdrop = document.getElementById('hilal-glass-backdrop');
+            const result = {
+              attr: root.getAttribute('hilal-glass'),
+              backend: root.getAttribute('hilal-glass-backend'),
+              backdrop: backdrop ? getComputedStyle(backdrop).display + ' ' + getComputedStyle(backdrop).appearance : null,
+              onFirstRow: await settle(),
+            };
+            const first = gBrowser.selectedTab;
+            const tab = gBrowser.addTrustedTab('about:blank', { inBackground: false });
+            await sleep(60);
+            result.moving = !!document.getElementById('hilal-glass-pill')?.hasAttribute('moving');
+            result.onNewRow = await settle();
+            gBrowser.selectedTab = first;
+            gBrowser.removeTab(tab);
+
+            // Tint opacity and gradient, the color panel's Glass card, and
+            // the new tab page shown over the window's glass.
+            Services.prefs.setIntPref('hilal.glass.opacity', 70);
+            Services.prefs.setStringPref('hilal.glass.gradient', 'aurora');
+            await sleep(200);
+            result.alpha = root.style.getPropertyValue('--hilal-glass-alpha');
+            result.gradient = root.getAttribute('hilal-glass-gradient');
+            gHilalShell.openThemePicker(document.getElementById('hilal-url-theme-btn') || document.getElementById('hilal-url-container'));
+            await sleep(400);
+            const colorPanel = document.getElementById('hilal-color-panel');
+            result.panelCard = !!colorPanel?.querySelector('.hcp-glass-card input[type=range]');
+            colorPanel?._dismissEvents?.abort();
+            colorPanel?.remove();
+            const newTab = gBrowser.addTrustedTab('about:newtab', { inBackground: false });
+            for (let i = 0; i < 30 && !newTab.linkedBrowser.hasAttribute('hilal-glass-page'); i++) await sleep(100);
+            result.newTabGlass = newTab.linkedBrowser.getAttribute('transparent') == 'true';
+            gBrowser.selectedTab = first;
+            gBrowser.removeTab(newTab);
+            Services.prefs.clearUserPref('hilal.glass.opacity');
+            Services.prefs.clearUserPref('hilal.glass.gradient');
+            Services.prefs.setStringPref('hilal.glass.mode', 'clear');
+            await sleep(200);
+            result.clear = root.getAttribute('hilal-glass');
+            Services.prefs.clearUserPref('hilal.glass.mode');
+            await sleep(300);
+            result.off = root.getAttribute('hilal-glass');
+            result.pillRemoved = !document.getElementById('hilal-glass-pill');
+            result.activeRowSolid = getComputedStyle(document.querySelector('#hilal-tab-list .hilal-tab-pill.active') || root).backgroundColor;
+            return result;
+          })().then(r, e => r(String(e)));
+        """, asynchronous=True) or {}
+        report["glass"] = glass
+        expected_backend = {"darwin": ("liquid", "vibrant"), "win32": ("mica",)}.get(sys.platform, ("css",))
+        check("glass mode marks the window for its platform's backend and solid mode removes it",
+              isinstance(glass, dict) and glass.get("attr") == "glass" and glass.get("clear") == "clear"
+              and glass.get("off") is None and glass.get("backend") in expected_backend
+              and (sys.platform != "darwin" or glass.get("backdrop") == "block auto"), glass)
+        check("glass tint opacity and gradient apply, the color panel has a Glass card, and the new tab page is shown over the glass",
+              isinstance(glass, dict) and glass.get("alpha") == "70%" and glass.get("gradient") == "aurora"
+              and glass.get("panelCard") and glass.get("newTabGlass"), glass)
+        check("the selected tab's glass pill sits on its row and springs to a newly selected tab",
+              isinstance(glass, dict) and glass.get("onFirstRow") and glass.get("onNewRow")
+              and glass.get("pillRemoved"), glass)
+
         # Arc's gesture: a two-finger swipe across the sidebar (horizontal
         # wheel events) switches workspaces, once per swipe.
         swipe = m.script(r"""

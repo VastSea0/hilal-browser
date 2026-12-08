@@ -3081,6 +3081,7 @@
         "div",
         { id: "hilal-color-panel", role: "dialog" },
         accentCard,
+        window.gHilalGlass?.buildPanelCard() || "",
         siteCard,
         boostCard
       );
