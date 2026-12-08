@@ -224,6 +224,12 @@ pref("hilal.boosts.enabled", true);
 pref("hilal.boosts.dissolve-on-zap", true);
 pref("hilal.boosts.custom-fonts", false);
 
+// Auto-archive (HilalTabArchive in HilalShell.js): "off", "12h", "24h" or
+// "7d". Archived tabs land in the session's closed tabs, which keep more
+// than Firefox's 25 so an archive does not push out tabs closed by hand.
+pref("hilal.tabs.archiveAfter", "off");
+pref("browser.sessionstore.max_tabs_undo", 50);
+
 // Buttons at the bottom of the sidebar.
 pref("hilal.sidebar.density", "comfortable");
 pref("hilal.sidebar.footer.bookmarks", true);
