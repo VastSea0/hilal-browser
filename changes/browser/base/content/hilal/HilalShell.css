@@ -3052,7 +3052,7 @@
 }
 
 /* Exit animations for Hilal's panels and dropdown menus */
-:is(#hilal-app-menu, #hilal-color-panel, #hilal-boosts-menu, #hilal-mode-context-menu, #hilal-workspaces-dropdown-menu)[closing] {
+:is(#hilal-app-menu, #hilal-color-panel, #hilal-closed-panel, #hilal-boosts-menu, #hilal-mode-context-menu, #hilal-workspaces-dropdown-menu)[closing] {
   animation: hilal-panel-out 180ms cubic-bezier(0.3, 0, 0.8, 0.15) forwards;
   pointer-events: none;
 }
@@ -3074,7 +3074,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(#hilal-app-menu, #hilal-color-panel, #hilal-boosts-menu, #hilal-mode-context-menu, #hilal-workspaces-dropdown-menu, #hilal-app-menu .ham-page) {
+  :is(#hilal-app-menu, #hilal-color-panel, #hilal-closed-panel, #hilal-boosts-menu, #hilal-mode-context-menu, #hilal-workspaces-dropdown-menu, #hilal-app-menu .ham-page) {
     animation: none !important;
   }
 }
@@ -3219,4 +3219,147 @@
    the bar around them moves the window. */
 #hilal-horizontal-tab-list .hilal-tab-group-header {
   -moz-window-dragging: no-drag;
+}
+
+/* Recently closed (the restore button above the tabs): closed tabs of this
+   window and closed windows, as one M3 Expressive group of segments. */
+#hilal-closed-panel {
+  position: fixed;
+  z-index: 100003;
+  width: 340px;
+  max-height: min(560px, calc(100vh - 96px));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 8px 8px;
+  border-radius: var(--hilal-popup-radius);
+  background: var(--hilal-popup);
+  color: var(--hilal-on-popup);
+  box-shadow: var(--hilal-popup-shadow);
+  font-family: var(--font-sans);
+  animation: hcp-in 250ms var(--md-sys-motion-easing-emphasized);
+}
+
+#hilal-closed-panel i {
+  font-family: "Material Symbols Outlined";
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+}
+
+#hilal-closed-panel .hcl-heading {
+  margin: 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+#hilal-closed-panel .hcl-search {
+  appearance: none;
+  height: 36px;
+  margin: 0;
+  padding: 0 14px;
+  border: none;
+  border-radius: var(--hilal-pill);
+  background: var(--hilal-segment);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--primary);
+  }
+}
+
+#hilal-closed-panel .hcl-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+#hilal-closed-panel .hcl-row {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  margin: 0;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 4px;
+  background: var(--hilal-segment);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-radius 200ms var(--md-sys-motion-easing-emphasized), background-color 120ms linear;
+
+  &:first-child {
+    border-start-start-radius: 18px;
+    border-start-end-radius: 18px;
+  }
+
+  &:last-child {
+    border-end-start-radius: 18px;
+    border-end-end-radius: 18px;
+  }
+
+  &:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--hilal-on-popup) 8%, var(--hilal-segment));
+  }
+
+  &:active {
+    border-radius: 12px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+  }
+}
+
+#hilal-closed-panel .hcl-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  color: var(--hilal-on-popup-variant);
+}
+
+#hilal-closed-panel .hcl-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+#hilal-closed-panel .hcl-title {
+  overflow: hidden;
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+#hilal-closed-panel .hcl-meta {
+  display: flex;
+  gap: 6px;
+  overflow: hidden;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--hilal-on-popup-variant);
+
+  & > span:not(:empty) + span:not(:empty)::before {
+    content: "·";
+    margin-inline-end: 6px;
+  }
+}
+
+#hilal-closed-panel .hcl-empty {
+  margin: 16px 8px;
+  font-size: 13px;
+  text-align: center;
+  color: var(--hilal-on-popup-variant);
 }

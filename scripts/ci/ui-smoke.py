@@ -1669,6 +1669,44 @@ def main():
         live = m.script("return [document.documentElement.getAttribute('hilal-sidebar-density'), gHilalShell.tabMode]")
         check("sidebar follows layout and density settings", live == ["compact", "dual"], live)
 
+        # Recently closed (Arc's archive): closed tabs are listed above the
+        # tabs, can be searched and open again; the session comes back on
+        # the next start by default.
+        closed = m.script(r"""
+          const r = arguments[arguments.length - 1];
+          (async () => {
+            const sleep = ms => new Promise(x => setTimeout(x, ms));
+            const out = { startupPage: Services.prefs.getDefaultBranch('').getIntPref('browser.startup.page') };
+            const a = gBrowser.addTrustedTab('about:robots', { inBackground: true });
+            const b = gBrowser.addTrustedTab('about:mozilla', { inBackground: true });
+            await sleep(1500);
+            gBrowser.removeTab(a);
+            gBrowser.removeTab(b);
+            await sleep(500);
+            document.getElementById('hilal-closed-btn').click();
+            await sleep(500);
+            const panel = document.getElementById('hilal-closed-panel');
+            out.rows = panel?.querySelectorAll('.hcl-row').length ?? 0;
+            const search = panel.querySelector('.hcl-search');
+            search.value = 'gort';
+            search.dispatchEvent(new Event('input'));
+            await sleep(100);
+            out.filtered = panel.querySelectorAll('.hcl-row').length;
+            const tabs = gBrowser.tabs.length;
+            panel.querySelector('.hcl-row').click();
+            await sleep(1500);
+            out.reopened = gBrowser.tabs.length == tabs + 1 &&
+              gBrowser.selectedBrowser.currentURI.spec == 'about:robots';
+            out.panelClosed = !document.getElementById('hilal-closed-panel');
+            gBrowser.removeTab(gBrowser.selectedTab, { skipSessionStore: true });
+            return out;
+          })().then(r, e => r(String(e)));
+        """, asynchronous=True) or {}
+        report["recently_closed"] = closed
+        check("the session comes back on start, and closed tabs can be found and reopened from Recently closed",
+              isinstance(closed, dict) and closed.get("startupPage") == 3 and closed.get("rows", 0) >= 2
+              and closed.get("filtered") == 1 and closed.get("reopened") and closed.get("panelClosed"), closed)
+
         # Dragging the sidebar's edge sets its width for every window; a
         # double click goes back to the default.
         resized = m.script(r"""

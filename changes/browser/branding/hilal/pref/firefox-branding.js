@@ -96,6 +96,9 @@ pref("browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons", false);
 pref("browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features", false);
 pref("browser.aboutwelcome.enabled", true);
 pref("browser.startup.homepage_override.mstone", "ignore");
+// Continue where you left off, as Arc and Zen do: windows, tabs and their
+// workspaces come back on the next start.
+pref("browser.startup.page", 3);
 
 // Crash report submission.
 pref("breakpad.reportURL", "");

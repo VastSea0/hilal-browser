@@ -185,6 +185,24 @@ hilal-app-menu-report = Sorun bildir
 
 hilal-color-panel-accent = Vurgu rengi
 hilal-color-panel-page-color = Bu sayfa tarayıcıyı renklendiriyor
+hilal-closed-tabs-button =
+    .title = Son kapatılanlar
+    .aria-label = Son kapatılanlar
+hilal-closed-tabs-title = Son kapatılanlar
+hilal-closed-tabs-search =
+    .placeholder = Kapatılan sekmelerde ara
+    .aria-label = Kapatılan sekmelerde ara
+hilal-closed-tabs-now = Az önce
+hilal-closed-tabs-minutes = { $minutes } dakika önce
+hilal-closed-tabs-hours = { $hours } saat önce
+hilal-closed-tabs-days =
+    { $days ->
+        [one] Dün
+       *[other] { $days } gün önce
+    }
+hilal-closed-tabs-window = { $tabs } sekmeli pencere
+hilal-closed-tabs-empty = Kapattığınız sekmeler burada görünür
+hilal-closed-tabs-no-match = Eşleşen kapatılmış sekme yok
 hilal-color-panel-follow-site = Sitenin rengini kullan
 hilal-color-panel-follow-site-desc = Tarayıcı bulunduğunuz sayfanın rengini alır
 hilal-color-panel-this-site = Bu sitede
