@@ -96,6 +96,9 @@ pref("browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons", false);
 pref("browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features", false);
 pref("browser.aboutwelcome.enabled", true);
 pref("browser.startup.homepage_override.mstone", "ignore");
+// Continue where you left off, as Arc and Zen do: windows, tabs and their
+// workspaces come back on the next start.
+pref("browser.startup.page", 3);
 
 // Crash report submission.
 pref("breakpad.reportURL", "");
@@ -223,6 +226,29 @@ pref("browser.settings-redesign.promo.dismissed", true);
 pref("hilal.boosts.enabled", true);
 pref("hilal.boosts.dissolve-on-zap", true);
 pref("hilal.boosts.custom-fonts", false);
+
+// Peek (HilalPeek.js): Option/Alt-click on a link shows it in a card over
+// the page.
+pref("hilal.peek.enabled", true);
+// Window material: "off" (solid), "glass" or "clear". macOS 26+ draws real
+// Liquid Glass behind the window (widget/cocoa/liquid-glass.patch), older
+// macOS its vibrant material, Windows 11 Mica; elsewhere the shell paints a
+// light glass finish in CSS.
+pref("hilal.glass.mode", "off");
+// Share of the tint over the glass, 0 to 100, and the gradient it runs
+// through: "none", "workspace", "aurora", "sunset" or "ocean".
+pref("hilal.glass.opacity", 36);
+pref("hilal.glass.gradient", "none");
+// Links from other apps (HilalMini.js): "mini" opens them in a mini window,
+// as Little Arc does, "tab" in a tab. Firefox opens a new window for them
+// with the override set to 2; HilalMini.js keeps it in step with the choice.
+pref("hilal.links.external", "mini");
+pref("browser.link.open_newwindow.override.external", 2);
+// Auto-archive (HilalTabArchive in HilalShell.js): "off", "12h", "24h" or
+// "7d". Archived tabs land in the session's closed tabs, which keep more
+// than Firefox's 25 so an archive does not push out tabs closed by hand.
+pref("hilal.tabs.archiveAfter", "off");
+pref("browser.sessionstore.max_tabs_undo", 50);
 
 // Buttons at the bottom of the sidebar.
 pref("hilal.sidebar.density", "comfortable");
