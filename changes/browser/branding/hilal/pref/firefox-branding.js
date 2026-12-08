@@ -244,6 +244,11 @@ pref("hilal.glass.gradient", "none");
 // with the override set to 2; HilalMini.js keeps it in step with the choice.
 pref("hilal.links.external", "mini");
 pref("browser.link.open_newwindow.override.external", 2);
+// Auto-archive (HilalTabArchive in HilalShell.js): "off", "12h", "24h" or
+// "7d". Archived tabs land in the session's closed tabs, which keep more
+// than Firefox's 25 so an archive does not push out tabs closed by hand.
+pref("hilal.tabs.archiveAfter", "off");
+pref("browser.sessionstore.max_tabs_undo", 50);
 
 // Buttons at the bottom of the sidebar.
 pref("hilal.sidebar.density", "comfortable");

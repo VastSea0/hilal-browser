@@ -420,7 +420,7 @@ diff --git a/browser/locales/en-US/browser/preferences/preferences.ftl b/browser
 index a890aeb..b925831 100644
 --- a/browser/locales/en-US/browser/preferences/preferences.ftl
 +++ b/browser/locales/en-US/browser/preferences/preferences.ftl
-@@ -2686,3 +2686,411 @@ security-privacy-issue-warning-ech =
+@@ -2686,3 +2686,417 @@ security-privacy-issue-warning-ech =
  security-privacy-issue-warning-proxy-autodetection =
    .label = Proxy auto-configuration is enabled
    .description = Proxy auto-configuration could let untrusted networks to monitor your activity.
@@ -676,6 +676,12 @@ index a890aeb..b925831 100644
 +hilal-links-external-desc = A mini window shows just the page, with a button that moves it into Hilal, as Little Arc does
 +hilal-links-external-mini = Mini window
 +hilal-links-external-tab = New tab
++hilal-archive-title = Archive unused tabs
++hilal-archive-desc = Tabs you have not looked at move to Recently closed. Pinned tabs and folders stay.
++hilal-archive-off = Never
++hilal-archive-12h = 12 hours
++hilal-archive-24h = 1 day
++hilal-archive-7d = 1 week
 +hilal-sidebar-footer-title = Sidebar buttons
 +hilal-sidebar-footer-desc = Shortcuts shown at the bottom of the sidebar
 +hilal-sidebar-footer-bookmarks = Bookmarks

@@ -1742,6 +1742,45 @@ def main():
               and resized.get("reset") == resized.get("before") and resized.get("prefAfterReset") == 0, resized)
         m.script("Services.prefs.clearUserPref('hilal.sidebar.density'); Services.prefs.setStringPref('hilal.tabs.layoutMode', 'vertical')")
 
+        # Auto-archive (Arc): a tab unused for longer than the setting closes
+        # into the session's closed tabs; pinned and fresh tabs stay.
+        archive = m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          (async () => {
+            const sleep = ms => new Promise(x => setTimeout(x, ms));
+            Services.prefs.setStringPref("hilal.tabs.archiveAfter", "12h");
+            const old = Date.now() - 13 * 3600e3;
+            const stale = gBrowser.addTrustedTab("about:robots", { inBackground: true });
+            const pinned = gBrowser.addTrustedTab("about:mozilla", { inBackground: true });
+            const fresh = gBrowser.addTrustedTab("about:license", { inBackground: true });
+            gBrowser.pinTab(pinned);
+            await sleep(800);
+            stale.updateLastAccessed(old);
+            pinned.updateLastAccessed(old);
+            const closed = SessionStore.getClosedTabCountForWindow(window);
+            const archived = gHilalTabArchive.sweep();
+            // The session records a closed tab after its last state flush.
+            for (let i = 0; i < 20 && SessionStore.getClosedTabCountForWindow(window) < closed + archived; i++) {
+              await sleep(100);
+            }
+            const out = {
+              archived,
+              staleGone: !stale.isConnected,
+              pinnedKept: pinned.isConnected,
+              freshKept: fresh.isConnected,
+              inClosed: SessionStore.getClosedTabCountForWindow(window) == closed + archived,
+            };
+            Services.prefs.clearUserPref("hilal.tabs.archiveAfter");
+            gBrowser.unpinTab(pinned);
+            gBrowser.removeTabs([pinned, fresh], { animate: false });
+            return out;
+          })().then(resolve, e => resolve({ error: String(e) }));
+        """, asynchronous=True) or {}
+        report["auto_archive"] = archive
+        check("auto-archive closes a long-unused tab into Recently closed and keeps pinned and fresh tabs",
+              archive.get("archived", 0) >= 1 and archive.get("staleGone") and archive.get("pinnedKept")
+              and archive.get("freshKept") and archive.get("inClosed"), archive)
+
         # Glass window material: the pref marks the root, gives the selected
         # tab a glass pill that springs to the next selected row, and on
         # macOS turns on the window-sized element whose -moz-sidebar

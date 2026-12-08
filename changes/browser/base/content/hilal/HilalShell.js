@@ -6005,10 +6005,60 @@
 
   window.HilalCompactMode = HilalCompactMode;
 
+  // Auto-archive, as Arc's: tabs nobody has looked at for a while close into
+  // Recently closed, where they can be found and opened again. Pinned tabs,
+  // tabs in folders, the current tab, tabs playing sound and split views
+  // stay. hilal.tabs.archiveAfter: "off", "12h", "24h" or "7d". Tab ages
+  // come from tab.lastAccessed, which the session keeps across restarts.
+  const HilalTabArchive = {
+    PREF: "hilal.tabs.archiveAfter",
+    AGES: { "12h": 12 * 3600e3, "24h": 24 * 3600e3, "7d": 7 * 24 * 3600e3 },
+    INTERVAL_MS: 10 * 60e3,
+
+    init() {
+      this.timer = setInterval(() => this.sweep(), this.INTERVAL_MS);
+      // A first look once startup and session restore have settled.
+      this.firstSweep = setTimeout(() => this.sweep(), 60e3);
+      window.addEventListener("unload", () => {
+        clearInterval(this.timer);
+        clearTimeout(this.firstSweep);
+      }, { once: true });
+    },
+
+    staleTabs(now = Date.now()) {
+      const age = this.AGES[Services.prefs.getStringPref(this.PREF, "off")];
+      if (!age || !window.gBrowser) {
+        return [];
+      }
+      return window.gBrowser.tabs.filter(tab =>
+        !tab.pinned && !tab.selected && !tab.multiselected && !tab.group &&
+        !tab.splitview && !tab.closing && !tab.soundPlaying &&
+        !tab.hasAttribute("hilal-peek") &&
+        tab.lastAccessed && now - tab.lastAccessed > age
+      );
+    },
+
+    sweep() {
+      const tabs = this.staleTabs();
+      if (tabs.length) {
+        // The session keeps their form data, so no unload prompt is needed.
+        window.gBrowser.removeTabs(tabs, {
+          animate: false,
+          suppressWarnAboutClosingWindow: true,
+          skipPermitUnload: true,
+        });
+      }
+      return tabs.length;
+    },
+  };
+
+  window.gHilalTabArchive = HilalTabArchive;
+
   function startShell() {
     const start = () => {
       HilalShell.init();
       HilalCompactMode.init();
+      HilalTabArchive.init();
     };
     if (
       typeof window.gBrowser !== "undefined" &&
