@@ -2,7 +2,7 @@ diff --git a/browser/base/content/browser.xhtml b/browser/base/content/browser.x
 index 661a815..c8a4792 100644
 --- a/browser/base/content/browser.xhtml
 +++ b/browser/base/content/browser.xhtml
-@@ -39,6 +39,11 @@
+@@ -39,6 +39,12 @@
      href="chrome://browser/content/usercontext/usercontext.css"
    />
    <link rel="stylesheet" href="chrome://browser/skin/" />
@@ -11,6 +11,7 @@ index 661a815..c8a4792 100644
 +  <link rel="stylesheet" href="chrome://browser/content/hilal/HilalSidebar.css" />
 +  <link rel="stylesheet" href="chrome://browser/content/hilal/HilalCustomize.css" />
 +  <link rel="stylesheet" href="chrome://browser/content/hilal/HilalPeek.css" />
++  <link rel="stylesheet" href="chrome://browser/content/hilal/HilalGlass.css" />
  
    <link rel="stylesheet" href="chrome://browser/skin/controlcenter/panel.css" />
    <link
@@ -29,9 +30,14 @@ index 661a815..c8a4792 100644
  </html>
 diff --git a/browser/base/jar.mn b/browser/base/jar.mn
 index 416391b..be492b8 100644
++  <script src="chrome://browser/content/hilal/HilalGlass.js"></script>
+ </html:body>
+ </html>
+diff --git a/browser/base/jar.mn b/browser/base/jar.mn
+index 416391b..51d0496 100644
 --- a/browser/base/jar.mn
 +++ b/browser/base/jar.mn
-@@ -65,6 +65,57 @@ browser.jar:
+@@ -65,6 +65,59 @@ browser.jar:
          content/browser/browser-unified-extensions.js       (content/browser-unified-extensions.js)
          content/browser/browser-graphics-utils.js           (content/browser-graphics-utils.js)
          content/browser/browser-webrtc.js                   (content/browser-webrtc.js)
@@ -42,6 +48,7 @@ index 416391b..be492b8 100644
 +        content/browser/hilal/HilalShell.js                 (content/hilal/HilalShell.js)
 +        content/browser/hilal/HilalToolbarLayout.js         (content/hilal/HilalToolbarLayout.js)
 +        content/browser/hilal/HilalPeek.js                  (content/hilal/HilalPeek.js)
++        content/browser/hilal/HilalGlass.js                 (content/hilal/HilalGlass.js)
 +        content/browser/hilal/HilalCustomize.css            (content/hilal/HilalCustomize.css)
 +        content/browser/hilal/HilalShell.css                (content/hilal/HilalShell.css)
 +        content/browser/hilal/HilalToolbar.css              (content/hilal/HilalToolbar.css)
@@ -49,6 +56,7 @@ index 416391b..be492b8 100644
 +        content/browser/hilal/HilalPanelPages.css           (content/hilal/HilalPanelPages.css)
 +        content/browser/hilal/HilalLibrary.css              (content/hilal/HilalLibrary.css)
 +        content/browser/hilal/HilalPeek.css                 (content/hilal/HilalPeek.css)
++        content/browser/hilal/HilalGlass.css                (content/hilal/HilalGlass.css)
 +        content/browser/hilal/icons/settings-look.svg       (content/hilal/icons/settings-look.svg)
 +        content/browser/hilal/icons/settings-tabs.svg       (content/hilal/icons/settings-tabs.svg)
 +        content/browser/hilal/icons/settings-workspaces.svg (content/hilal/icons/settings-workspaces.svg)

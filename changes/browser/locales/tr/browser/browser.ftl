@@ -197,6 +197,47 @@ hilal-peek-expand =
 hilal-peek-split =
     .title = Bölünmüş görünümde tut
     .aria-label = Bölünmüş görünümde tut
+hilal-closed-tabs-button =
+    .title = Son kapatılanlar
+    .aria-label = Son kapatılanlar
+hilal-closed-tabs-title = Son kapatılanlar
+hilal-closed-tabs-search =
+    .placeholder = Kapatılan sekmelerde ara
+    .aria-label = Kapatılan sekmelerde ara
+hilal-closed-tabs-now = Az önce
+hilal-closed-tabs-minutes = { $minutes } dakika önce
+hilal-closed-tabs-hours = { $hours } saat önce
+hilal-closed-tabs-days =
+    { $days ->
+        [one] Dün
+       *[other] { $days } gün önce
+    }
+hilal-closed-tabs-window = { $tabs } sekmeli pencere
+hilal-closed-tabs-empty = Kapattığınız sekmeler burada görünür
+hilal-closed-tabs-no-match = Eşleşen kapatılmış sekme yok
+hilal-glass-panel-title = Cam
+hilal-glass-panel-off = Düz
+hilal-glass-panel-glass = Cam
+hilal-glass-panel-clear = Şeffaf
+hilal-glass-panel-opacity = Renk tonu
+hilal-glass-panel-opacity-slider =
+    .aria-label = Renk tonunun opaklığı
+hilal-glass-panel-gradient = Gradyan
+hilal-glass-gradient-none =
+    .title = Gradyan yok
+    .aria-label = Gradyan yok
+hilal-glass-gradient-workspace =
+    .title = Çalışma alanının rengi
+    .aria-label = Çalışma alanının rengi
+hilal-glass-gradient-aurora =
+    .title = Kutup ışıkları
+    .aria-label = Kutup ışıkları
+hilal-glass-gradient-sunset =
+    .title = Gün batımı
+    .aria-label = Gün batımı
+hilal-glass-gradient-ocean =
+    .title = Okyanus
+    .aria-label = Okyanus
 hilal-color-panel-follow-site = Sitenin rengini kullan
 hilal-color-panel-follow-site-desc = Tarayıcı bulunduğunuz sayfanın rengini alır
 hilal-color-panel-this-site = Bu sitede
