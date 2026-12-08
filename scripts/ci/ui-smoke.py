@@ -1669,6 +1669,44 @@ def main():
         live = m.script("return [document.documentElement.getAttribute('hilal-sidebar-density'), gHilalShell.tabMode]")
         check("sidebar follows layout and density settings", live == ["compact", "dual"], live)
 
+        # Recently closed (Arc's archive): closed tabs are listed above the
+        # tabs, can be searched and open again; the session comes back on
+        # the next start by default.
+        closed = m.script(r"""
+          const r = arguments[arguments.length - 1];
+          (async () => {
+            const sleep = ms => new Promise(x => setTimeout(x, ms));
+            const out = { startupPage: Services.prefs.getDefaultBranch('').getIntPref('browser.startup.page') };
+            const a = gBrowser.addTrustedTab('about:robots', { inBackground: true });
+            const b = gBrowser.addTrustedTab('about:mozilla', { inBackground: true });
+            await sleep(1500);
+            gBrowser.removeTab(a);
+            gBrowser.removeTab(b);
+            await sleep(500);
+            document.getElementById('hilal-closed-btn').click();
+            await sleep(500);
+            const panel = document.getElementById('hilal-closed-panel');
+            out.rows = panel?.querySelectorAll('.hcl-row').length ?? 0;
+            const search = panel.querySelector('.hcl-search');
+            search.value = 'gort';
+            search.dispatchEvent(new Event('input'));
+            await sleep(100);
+            out.filtered = panel.querySelectorAll('.hcl-row').length;
+            const tabs = gBrowser.tabs.length;
+            panel.querySelector('.hcl-row').click();
+            await sleep(1500);
+            out.reopened = gBrowser.tabs.length == tabs + 1 &&
+              gBrowser.selectedBrowser.currentURI.spec == 'about:robots';
+            out.panelClosed = !document.getElementById('hilal-closed-panel');
+            gBrowser.removeTab(gBrowser.selectedTab, { skipSessionStore: true });
+            return out;
+          })().then(r, e => r(String(e)));
+        """, asynchronous=True) or {}
+        report["recently_closed"] = closed
+        check("the session comes back on start, and closed tabs can be found and reopened from Recently closed",
+              isinstance(closed, dict) and closed.get("startupPage") == 3 and closed.get("rows", 0) >= 2
+              and closed.get("filtered") == 1 and closed.get("reopened") and closed.get("panelClosed"), closed)
+
         # Dragging the sidebar's edge sets its width for every window; a
         # double click goes back to the default.
         resized = m.script(r"""
@@ -1742,6 +1780,90 @@ def main():
         check("auto-archive closes a long-unused tab into Recently closed and keeps pinned and fresh tabs",
               archive.get("archived", 0) >= 1 and archive.get("staleGone") and archive.get("pinnedKept")
               and archive.get("freshKept") and archive.get("inClosed"), archive)
+
+        # Glass window material: the pref marks the root, gives the selected
+        # tab a glass pill that springs to the next selected row, and on
+        # macOS turns on the window-sized element whose -moz-sidebar
+        # appearance liquid-glass.patch draws as NSGlassEffectView. Turning
+        # it off puts the solid frame back.
+        m.script("Services.prefs.setStringPref('hilal.glass.mode', 'glass')")
+        time.sleep(1)
+        m.screenshot(out / "02-glass.png")
+        os_screenshot(out / "02-glass-window.png")
+        glass = m.script(r"""
+          const r = arguments[arguments.length - 1];
+          (async () => {
+            const sleep = ms => new Promise(x => setTimeout(x, ms));
+            const root = document.documentElement;
+            const onRow = () => {
+              const pill = document.getElementById('hilal-glass-pill');
+              const row = document.querySelector('#hilal-tab-list .hilal-tab-pill.active');
+              if (!pill || pill.hidden || !row) return false;
+              const p = pill.getBoundingClientRect(), a = row.getBoundingClientRect();
+              return Math.abs(p.top - a.top) < 2 && Math.abs(p.height - a.height) < 2;
+            };
+            const settle = async () => {
+              for (let i = 0; i < 30 && !onRow(); i++) await sleep(100);
+              return onRow();
+            };
+            const backdrop = document.getElementById('hilal-glass-backdrop');
+            const result = {
+              attr: root.getAttribute('hilal-glass'),
+              backend: root.getAttribute('hilal-glass-backend'),
+              backdrop: backdrop ? getComputedStyle(backdrop).display + ' ' + getComputedStyle(backdrop).appearance : null,
+              onFirstRow: await settle(),
+            };
+            const first = gBrowser.selectedTab;
+            const tab = gBrowser.addTrustedTab('about:blank', { inBackground: false });
+            await sleep(60);
+            result.moving = !!document.getElementById('hilal-glass-pill')?.hasAttribute('moving');
+            result.onNewRow = await settle();
+            gBrowser.selectedTab = first;
+            gBrowser.removeTab(tab);
+
+            // Tint opacity and gradient, the color panel's Glass card, and
+            // the new tab page shown over the window's glass.
+            Services.prefs.setIntPref('hilal.glass.opacity', 70);
+            Services.prefs.setStringPref('hilal.glass.gradient', 'aurora');
+            await sleep(200);
+            result.alpha = root.style.getPropertyValue('--hilal-glass-alpha');
+            result.gradient = root.getAttribute('hilal-glass-gradient');
+            gHilalShell.openThemePicker(document.getElementById('hilal-url-theme-btn') || document.getElementById('hilal-url-container'));
+            await sleep(400);
+            const colorPanel = document.getElementById('hilal-color-panel');
+            result.panelCard = !!colorPanel?.querySelector('.hcp-glass-card input[type=range]');
+            colorPanel?._dismissEvents?.abort();
+            colorPanel?.remove();
+            const newTab = gBrowser.addTrustedTab('about:newtab', { inBackground: false });
+            for (let i = 0; i < 30 && !newTab.linkedBrowser.hasAttribute('hilal-glass-page'); i++) await sleep(100);
+            result.newTabGlass = newTab.linkedBrowser.getAttribute('transparent') == 'true';
+            gBrowser.selectedTab = first;
+            gBrowser.removeTab(newTab);
+            Services.prefs.clearUserPref('hilal.glass.opacity');
+            Services.prefs.clearUserPref('hilal.glass.gradient');
+            Services.prefs.setStringPref('hilal.glass.mode', 'clear');
+            await sleep(200);
+            result.clear = root.getAttribute('hilal-glass');
+            Services.prefs.clearUserPref('hilal.glass.mode');
+            await sleep(300);
+            result.off = root.getAttribute('hilal-glass');
+            result.pillRemoved = !document.getElementById('hilal-glass-pill');
+            result.activeRowSolid = getComputedStyle(document.querySelector('#hilal-tab-list .hilal-tab-pill.active') || root).backgroundColor;
+            return result;
+          })().then(r, e => r(String(e)));
+        """, asynchronous=True) or {}
+        report["glass"] = glass
+        expected_backend = {"darwin": ("liquid", "vibrant"), "win32": ("mica",)}.get(sys.platform, ("css",))
+        check("glass mode marks the window for its platform's backend and solid mode removes it",
+              isinstance(glass, dict) and glass.get("attr") == "glass" and glass.get("clear") == "clear"
+              and glass.get("off") is None and glass.get("backend") in expected_backend
+              and (sys.platform != "darwin" or glass.get("backdrop") == "block auto"), glass)
+        check("glass tint opacity and gradient apply, the color panel has a Glass card, and the new tab page is shown over the glass",
+              isinstance(glass, dict) and glass.get("alpha") == "70%" and glass.get("gradient") == "aurora"
+              and glass.get("panelCard") and glass.get("newTabGlass"), glass)
+        check("the selected tab's glass pill sits on its row and springs to a newly selected tab",
+              isinstance(glass, dict) and glass.get("onFirstRow") and glass.get("onNewRow")
+              and glass.get("pillRemoved"), glass)
 
         # Arc's gesture: a two-finger swipe across the sidebar (horizontal
         # wheel events) switches workspaces, once per swipe.
@@ -2670,6 +2792,42 @@ def main():
         m.script("""
           for (const t of gBrowser.tabs.filter(t => t.splitview)) { gBrowser.removeTab(t, { animate: false }); }
         """)
+
+        # Peek (Arc) / Glance (Zen): a link shown as a card over the page,
+        # out of the tab list, with its parent still marked; it opens as a
+        # tab or closes with Escape. Alt-click and the context menu call open().
+        peek = m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          (async () => {
+            const sleep = ms => new Promise(x => setTimeout(x, ms));
+            const parent = gBrowser.selectedTab;
+            const tab = gHilalPeek.open("about:robots", parent);
+            await sleep(900);
+            const area = gBrowser.tabpanels.getBoundingClientRect();
+            const card = document.getElementById(tab.linkedPanel).getBoundingClientRect();
+            const out = {
+              card: card.left > area.left + 20 && card.right < area.right - 20 && card.top > area.top,
+              selected: gBrowser.selectedTab == tab,
+              hidden: ![...document.querySelectorAll("#hilal-tab-list .hilal-tab-pill")].some(p => p._tab == tab),
+              controls: document.querySelectorAll("#hilal-peek-controls button").length,
+              contextItem: !!document.getElementById("context-hilal-peek"),
+            };
+            document.querySelectorAll("#hilal-peek-controls button")[1].click();
+            await sleep(300);
+            out.expanded = gBrowser.selectedTab == tab && !tab.splitview && !tab.hasAttribute("hilal-peek");
+            gBrowser.removeTab(tab, { animate: false });
+            const again = gHilalPeek.open("about:robots", gBrowser.selectedTab);
+            await sleep(600);
+            window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+            await sleep(500);
+            out.escaped = !gHilalPeek.state && !again.isConnected && !document.getElementById("hilal-peek-controls");
+            return out;
+          })().then(resolve, e => resolve({ error: String(e) }));
+        """, asynchronous=True) or {}
+        report["peek"] = peek
+        check("Peek shows a link as a card over the page, opens it as a tab and closes with Escape",
+              all(peek.get(k) for k in ("card", "selected", "hidden", "contextItem", "expanded", "escaped"))
+              and peek.get("controls") == 3, peek)
         probe_workspace("locales")
 
         policies = m.script(POLICIES_JS)
@@ -2762,6 +2920,41 @@ def main():
         """)
         filter_result = check_extension_filter(m, site, install=True)
         check("uBlock Origin filters a local request", filter_result["ok"], filter_result)
+
+        # Mini window (Little Arc): a link from another app opens in a small
+        # window with only the page and a bar; Open in Hilal moves the tab
+        # into this window and the mini window closes.
+        mini = m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          (async () => {
+            const sleep = ms => new Promise(x => setTimeout(x, ms));
+            window.browserDOMWindow.openURI(Services.io.newURI(arguments[0] + "index.html"), null,
+              Ci.nsIBrowserDOMWindow.OPEN_DEFAULTWINDOW, Ci.nsIBrowserDOMWindow.OPEN_EXTERNAL,
+              Services.scriptSecurityManager.getSystemPrincipal());
+            let win;
+            for (let i = 0; i < 100 && !win?.document.getElementById("hilal-mini-bar"); i++) {
+              await sleep(100);
+              win = [...Services.wm.getEnumerator("navigator:browser")].find(w => w != window);
+            }
+            if (!win) return { opened: false };
+            const out = {
+              opened: true,
+              mini: win.document.documentElement.hasAttribute("hilal-mini"),
+              bar: !!win.document.querySelector("#hilal-mini-bar .hilal-mini-open"),
+              small: win.outerWidth < win.screen.availWidth * 0.8,
+              sidebarHidden: win.getComputedStyle(win.document.getElementById("hilal-sidebar")).display == "none",
+            };
+            const tabs = gBrowser.tabs.length;
+            win.document.querySelector(".hilal-mini-open").click();
+            for (let i = 0; i < 40 && !win.closed; i++) await sleep(100);
+            out.moved = gBrowser.tabs.length == tabs + 1 && win.closed;
+            gBrowser.removeTab(gBrowser.selectedTab, { animate: false });
+            return out;
+          })().then(resolve, e => resolve({ error: String(e) }));
+        """, [site], asynchronous=True) or {}
+        report["mini_window"] = mini
+        check("a link from another app opens in a mini window that moves into Hilal",
+              all(mini.get(k) for k in ("opened", "mini", "bar", "small", "sidebarHidden", "moved")), mini)
         report["extension_before_tab_close"] = extension_snapshot(m)
         print("Hilal smoke starting short-lived tabs", file=log, flush=True)
         # Tabs that close while their automatic boost is still being looked
