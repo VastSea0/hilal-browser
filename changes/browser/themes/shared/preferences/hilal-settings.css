@@ -3,81 +3,132 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /*
- * Settings as a Material 3 Expressive page, in the same language as the
- * browser: a calm tinted page, one kind of card for Firefox's groups and
- * Hilal's, list rows that answer the pointer, pill navigation, and each
- * page opening on its icon set in a slowly turning shape.
+ * Hilal Settings (about:preferences + all preference subdialogs)
  *
- * Loaded after Firefox's preferences.css, hilal-m3-tokens.css and
- * hilal-m3-firefox.css. Firefox's settings widgets draw inside shadow DOM, so
- * most of their look is set through the design tokens below. The page copies
- * the browser window's accent tokens (preferences.js), so it follows the
- * workspace color.
+ * Control Center Overview Hub + 8 unified categories with sticky breadcrumb
+ * and compact top category switcher. Unifies Hilal's m3e-* components,
+ * Firefox's Shadow-DOM moz-* Lit widgets, data tables, and all 18 subdialogs
+ * under Hilal's workspace-tinted Material 3 Expressive surface system.
  */
 
 @namespace html url("http://www.w3.org/1999/xhtml");
+@namespace xul url("http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul");
 
 /* ---------------------------------------------------------------------------
- * Page tokens
+ * 1. Design tokens & Shadow-DOM host overrides
  * ------------------------------------------------------------------------- */
 
-/* Firefox's widgets declare their defaults on :host inside shadow DOM, which
-   beats values inherited from :root. Declaring the same tokens on the host
-   elements themselves wins over :host. */
+:root {
+  --hs-card: light-dark(var(--surface-container-lowest), var(--surface-container));
+  --hs-card-elevated: light-dark(var(--surface-container-low), var(--surface-container-high));
+  --hs-row: light-dark(var(--surface-container-low), var(--surface-container-high));
+  --hs-field: light-dark(var(--surface-container-high), var(--surface-container-highest));
+  --hs-line: color-mix(in srgb, var(--outline-variant) 52%, transparent);
+  --hs-hover: color-mix(in srgb, var(--on-surface) 6%, transparent);
+  --hs-press: color-mix(in srgb, var(--on-surface) 10%, transparent);
+  --hs-ease: cubic-bezier(0.2, 0, 0, 1);
+  --hs-shadow-soft:
+    0 2px 6px -2px color-mix(in srgb, #000 12%, transparent),
+    0 10px 24px -12px color-mix(in srgb, #000 18%, transparent);
+  --hs-shadow-dialog:
+    0 8px 20px -6px color-mix(in srgb, #000 22%, transparent),
+    0 24px 56px -14px color-mix(in srgb, #000 38%, transparent);
+
+  color-scheme: light dark;
+  background-color: var(--surface) !important;
+  color: var(--on-surface);
+  font-family: var(--font-sans);
+  caret-color: var(--primary);
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--on-surface-variant) 34%, transparent) transparent;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+::selection {
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+html|a {
+  color: var(--primary);
+  text-underline-offset: 0.18em;
+}
+
+.hilal-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Override :host defaults inside Firefox's Lit widgets */
 :root,
 html|moz-page-nav,
 html|moz-page-nav-button,
+html|moz-page-header,
+html|moz-breadcrumb-group,
+html|moz-breadcrumb,
 html|moz-card,
 html|moz-fieldset,
 html|moz-box-group,
 html|moz-box-item,
 html|moz-box-link,
 html|moz-box-button,
+html|moz-visual-picker,
+html|moz-visual-picker-item,
 html|moz-toggle,
 html|moz-select,
 html|moz-input-search,
 html|moz-input-text,
+html|moz-input-number,
+html|moz-input-color,
 html|moz-message-bar,
 html|moz-checkbox,
+html|moz-radio-group,
 html|moz-radio,
 html|moz-promo,
-html|moz-button {
+html|moz-button,
+html|moz-button-group {
   --background-color-canvas: var(--surface);
+  --background-color-box: var(--hs-row);
+  --background-color-box-info: var(--secondary-container);
   --in-content-page-background: var(--surface);
   --in-content-page-color: var(--on-surface);
+  --text-color: var(--on-surface);
+  --text-color-deemphasized: var(--on-surface-variant);
+  --border-color: var(--hs-line);
+  --border-color-card: transparent;
+  --border-color-interactive: var(--outline);
+  --border-color-selected: var(--primary);
+  --color-accent-primary: var(--primary);
+  --color-accent-primary-selected: var(--primary);
+  --text-color-accent-primary-selected: var(--on-primary);
+  --focus-outline: 2px solid var(--primary);
+  --focus-outline-color: var(--primary);
+  --focus-outline-offset: 2px;
 
-  /* Navigation drawer: M3 pill indicator instead of Firefox's side bar */
-  --page-nav-border-color: transparent;
-  --page-nav-button-border-radius: 28px;
-  --page-nav-button-padding: 10px 16px;
-  --page-nav-button-indicator-color: var(--on-secondary-container);
-  --page-nav-button-indicator-width: 0;
-  --page-nav-button-text-color: var(--on-surface-variant);
-  --page-nav-button-text-color-hover: var(--on-surface);
-  --page-nav-button-text-color-active: var(--on-secondary-container);
-  --page-nav-button-background-color: transparent;
-  --page-nav-button-background-color-hover: color-mix(in srgb, var(--on-surface) 8%, transparent);
-  --page-nav-button-background-color-active: color-mix(in srgb, var(--on-surface) 12%, transparent);
-  --page-nav-button-background-color-selected: var(--secondary-container);
-  --page-nav-button-border-color-hover: transparent;
-  --page-nav-button-border-color-active: transparent;
-  --page-nav-hr-background-color: var(--outline-variant);
-
-  /* Cards hold groups of settings */
+  /* Cards */
   --card-background-color: var(--hs-card);
   --card-border: none;
-  --card-border-radius: 28px;
+  --card-border-color: transparent;
+  --card-border-radius: 24px;
   --card-box-shadow: none;
-  --card-padding: 24px;
+  --card-padding: 20px;
+  --card-padding-inline: 20px;
+  --card-padding-block: 20px;
 
-  /* Rows inside cards: tonal segments, as in Hilal's menus */
+  /* Segmented rows inside moz-box-group */
   --box-border: none;
   --box-border-width: 0;
-  --box-border-radius: 20px;
-  --box-border-radius-inner: 4px;
-  --box-padding: 16px;
+  --box-border-radius: 18px;
+  --box-border-radius-inner: 6px;
+  --box-padding: 14px 16px;
   --box-label-font-weight: 500;
-  /* List rows read as list items, not links */
+  --box-icon-fill: var(--on-surface-variant);
   --box-button-text-color: var(--on-surface);
   --box-button-text-color-hover: var(--on-surface);
   --box-button-text-color-active: var(--on-surface);
@@ -85,14 +136,24 @@ html|moz-button {
   --box-button-background-color-hover: color-mix(in srgb, var(--on-surface) 6%, var(--hs-row));
   --box-button-background-color-active: color-mix(in srgb, var(--on-surface) 10%, var(--hs-row));
 
-  /* Promos such as "Hilal isn't your default" */
+  /* Visual pickers (Light / Dark / System) */
+  --visual-picker-item-border-radius: 18px;
+  --visual-picker-item-border-width: 1px;
+  --visual-picker-item-border-width-checked: 2px;
+  --visual-picker-item-border-color: var(--hs-line);
+
+  /* Promos & message bars */
   --promo-border: none;
   --promo-border-radius: 18px;
   --promo-background-color: var(--hs-row);
   --promo-heading-text-color: var(--on-surface);
   --promo-message-text-color: var(--on-surface-variant);
+  --message-bar-background-color: var(--secondary-container);
+  --message-bar-text-color: var(--on-secondary-container);
+  --message-bar-border-color: transparent;
+  --message-bar-border-radius: 16px;
 
-  /* Switches: M3 track and handle */
+  /* Switches: M3 52x32 track */
   --toggle-width: 52px;
   --toggle-height: 32px;
   --toggle-border-radius: 16px;
@@ -114,199 +175,800 @@ html|moz-button {
   --toggle-dot-height: 16px;
   --toggle-dot-margin: 6px;
 
-  /* Dropdowns and text fields: filled tonal fields */
-  --select-background-color: var(--surface-container-highest);
-  --select-background-color-hover: color-mix(in srgb, var(--on-surface) 8%, var(--surface-container-highest));
-  --select-border: none;
+  /* Buttons: M3 pills */
+  --button-border-radius: 9999px;
+  --button-min-height: 38px;
+  --button-border: none;
+  --button-border-color: transparent;
+  --button-background-color: var(--secondary-container);
+  --button-background-color-hover: color-mix(in srgb, var(--on-secondary-container) 8%, var(--secondary-container));
+  --button-background-color-active: color-mix(in srgb, var(--on-secondary-container) 14%, var(--secondary-container));
+  --button-text-color: var(--on-secondary-container);
+  --button-text-color-hover: var(--on-secondary-container);
+  --button-text-color-active: var(--on-secondary-container);
+  --button-background-color-primary: var(--primary);
+  --button-background-color-primary-hover: color-mix(in srgb, var(--on-primary) 10%, var(--primary));
+  --button-background-color-primary-active: color-mix(in srgb, var(--on-primary) 16%, var(--primary));
+  --button-text-color-primary: var(--on-primary);
+  --button-text-color-primary-hover: var(--on-primary);
+  --button-text-color-primary-active: var(--on-primary);
+
+  /* Selects & text fields */
+  --select-background-color: var(--hs-field);
+  --select-background-color-hover: color-mix(in srgb, var(--on-surface) 7%, var(--hs-field));
+  --select-border: 1px solid transparent;
   --select-border-radius: 14px;
   --select-min-height: 40px;
   --select-text-color: var(--on-surface);
   --select-text-color-hover: var(--on-surface);
-  --input-text-background-color: var(--surface-container-highest);
+  --input-text-background-color: var(--hs-field);
   --input-text-border: 1px solid transparent;
+  --input-text-border-color: transparent;
   --input-text-border-radius: 14px;
+  --input-text-min-height: 40px;
   --input-text-color: var(--on-surface);
-
-  /* Message bars: tonal, no outline */
-  --message-bar-background-color: var(--secondary-container);
-  --message-bar-text-color: var(--on-secondary-container);
-  --message-bar-border-color: transparent;
-  --message-bar-border-radius: 18px;
-
-  --focus-outline-color: var(--primary);
-}
-
-:root {
-  /* Cards are a step brighter than the page in light mode and a step
-     lighter in dark mode; rows inside Firefox's cards sit between. */
-  --hs-card: light-dark(var(--surface-container-lowest), var(--surface-container));
-  --hs-row: light-dark(var(--surface-container-low), var(--surface-container-high));
-  --hs-line: color-mix(in srgb, var(--outline-variant) 60%, transparent);
-  --hs-hover: color-mix(in srgb, var(--on-surface) 5%, transparent);
-  --hs-press: color-mix(in srgb, var(--on-surface) 9%, transparent);
-  --hs-spring: cubic-bezier(0.38, 1.21, 0.22, 1);
-  --hs-ease: cubic-bezier(0.2, 0, 0, 1);
-  background-color: var(--surface) !important;
-  color: var(--on-surface);
-  font-family: var(--font-sans);
-}
-
-html|body {
-  background-color: var(--surface) !important;
 }
 
 /* ---------------------------------------------------------------------------
- * Page: the workspace's color glows faintly at the top
+ * 2. Single-canvas layout (eliminates the second left sidebar)
  * ------------------------------------------------------------------------- */
 
-html|body,
-#search-container {
+#categories {
+  display: none !important;
+}
+
+html|body#preferences-body {
   background:
-    radial-gradient(1100px 420px at 85% -200px, color-mix(in oklab, var(--primary) 12%, transparent), transparent 70%),
+    radial-gradient(960px 360px at 50% -180px, color-mix(in oklab, var(--primary) 11%, transparent), transparent 72%),
     var(--surface) !important;
-  /* Fixed to the viewport, the sticky search bar's copy lines up with the
-     body's, so the glow runs behind it without a seam. */
   background-attachment: fixed !important;
+  color: var(--on-surface);
 }
 
-/* Firefox caps the page at 600px, which leaves rows with a choice no room
-   for their text next to it. */
+.main-content {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center !important;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 28px 64px !important;
+  overflow-y: auto;
+}
+
 .pane-container {
-  width: min(100%, 720px) !important;
+  display: block;
+  width: min(100%, 820px) !important;
+  max-width: 100%;
+  margin-inline: auto !important;
+}
+
+html|body[data-hilal-view="hub"] .pane-container {
+  width: min(100%, 980px) !important;
+}
+
+#mainPrefPane {
+  width: 100%;
 }
 
 /* ---------------------------------------------------------------------------
- * Navigation: a quiet column of pills, the chosen one tonal
+ * 3. Sticky Top Chrome Bar: Hub header, Breadcrumb, Search & Category Switcher
  * ------------------------------------------------------------------------- */
 
-#categories,
-html|moz-page-nav {
-  --page-nav-margin-inline-start: 12px;
-  --page-nav-gap: 2px;
-  --page-nav-button-gap: 2px;
-  --font-size-xlarge: 22px;
-  --font-size-xxlarge: 22px;
-  --font-weight-heading: 700;
-  --page-nav-heading-logo-size: 24px;
+#search-container {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100% !important;
+  margin: 0 0 18px !important;
+  padding: 18px 0 12px !important;
+  box-sizing: border-box;
+  background:
+    linear-gradient(to bottom, var(--surface) 78%, color-mix(in srgb, var(--surface) 88%, transparent));
+  backdrop-filter: blur(12px);
 }
 
-html|moz-page-nav-button {
-  --page-nav-button-padding: 9px 16px;
-  --page-nav-button-border-radius: 9999px;
-  --page-nav-button-background-color-selected: var(--secondary-container);
-  /* Firefox colors the chosen button's label with its indicator color; the
-     side indicator itself has no width here. */
-  --page-nav-button-indicator-color: var(--on-secondary-container);
-  --page-nav-button-indicator-width: 0;
-  font-size: 14px;
-  font-weight: 500;
+#policies-container-content {
+  --border-color: transparent;
+  margin-bottom: 2px;
+  border: none !important;
+  background: var(--secondary-container) !important;
+  border-radius: 14px;
+  padding: 6px 12px;
+  color: var(--on-secondary-container) !important;
+  font-size: 13px;
 }
 
-html|moz-page-nav-button[selected] {
+.hilal-topbar-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  min-height: 44px;
+}
+
+.hilal-hub-header-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hilal-hub-header-bar[hidden],
+.hilal-breadcrumb-bar[hidden],
+.hilal-category-switcher[hidden] {
+  display: none !important;
+}
+
+.hilal-topbar-mark {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.hilal-hub-heading {
+  margin: 0 !important;
+  font-size: 24px;
   font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--on-surface);
 }
 
-/* ---------------------------------------------------------------------------
- * Search
- * ------------------------------------------------------------------------- */
+/* Sticky Breadcrumb ("<- All settings / Category") */
+.hilal-breadcrumb-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hilal-back-hub-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  margin: 0 !important;
+  padding: 0 14px 0 11px !important;
+  border: none;
+  border-radius: 9999px;
+  background-color: var(--hs-row);
+  color: var(--on-surface);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--hs-ease),
+    border-radius 200ms var(--hs-ease);
+}
+
+.hilal-back-hub-btn:hover {
+  background-color: color-mix(in srgb, var(--on-surface) 8%, var(--hs-row));
+}
+
+.hilal-back-hub-btn:active {
+  border-radius: 11px;
+}
+
+.hilal-back-hub-icon,
+.hilal-breadcrumb-sep {
+  width: 16px;
+  height: 16px;
+  -moz-context-properties: fill, fill-opacity;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
+.hilal-breadcrumb-sep {
+  opacity: 0.48;
+}
+
+.hilal-breadcrumb-current {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--on-surface);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Search field + "/" keycap hint */
+.hilal-search-box-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 1 320px;
+  min-width: 220px;
+  margin-inline-start: auto;
+}
 
 #searchInput {
+  width: 100%;
+  margin: 0 !important;
   --input-text-background-color: var(--hs-row);
   --input-text-border: none;
   --input-text-border-color: transparent;
-  --input-text-border-radius: 24px;
-  --input-text-min-height: 48px;
-  --input-height: 48px;
+  --input-text-border-radius: 9999px;
+  --input-text-min-height: 42px;
+  --input-height: 42px;
   --focus-outline: 0 solid transparent;
   --focus-outline-width: 0;
   --focus-outline-color: transparent;
-  margin-block: 4px 20px !important;
-  border-radius: 24px;
-  transition: box-shadow 250ms var(--hs-ease);
+  border-radius: 9999px;
+  transition: box-shadow 180ms var(--hs-ease), background-color 180ms var(--hs-ease);
 }
 
 #searchInput:focus-within {
   --input-text-background-color: var(--hs-card);
   box-shadow:
     0 0 0 2px var(--primary),
-    0 8px 24px -12px color-mix(in srgb, var(--primary) 50%, transparent);
+    0 6px 18px -8px color-mix(in srgb, var(--primary) 36%, transparent);
 }
 
-/* Hilal ships its own default policies, so Firefox's "managed by your
-   organization" notice is always there; it stays, but as a quiet line. */
-#policies-container,
-#policies-container-content,
-html|nav-notice {
-  --border-color: transparent;
+.hilal-search-slash-kbd {
+  position: absolute;
+  inset-inline-end: 12px;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background-color: var(--hs-card);
+  border: 1px solid var(--hs-line);
+  color: var(--on-surface-variant);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.hilal-search-slash-kbd[hidden] {
+  display: none !important;
+}
+
+/* Compact 1-click Top Category Switcher */
+.hilal-category-switcher {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.hilal-category-switcher::-webkit-scrollbar {
+  display: none;
+}
+
+.hilal-top-cat-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+  height: 34px;
+  margin: 0 !important;
+  padding: 0 13px !important;
+  border: none;
+  border-radius: 9999px;
+  background-color: transparent;
+  color: var(--on-surface-variant);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--hs-ease),
+    color 150ms var(--hs-ease),
+    border-radius 200ms var(--hs-ease);
+}
+
+.hilal-top-cat-pill:hover {
+  background-color: var(--hs-hover);
+  color: var(--on-surface);
+}
+
+.hilal-top-cat-pill:active {
+  border-radius: 10px;
+}
+
+.hilal-top-cat-pill[data-selected] {
+  background-color: var(--secondary-container);
+  color: var(--on-secondary-container);
+  font-weight: 600;
+}
+
+.hilal-top-cat-pill > html|img {
+  width: 16px;
+  height: 16px;
+  -moz-context-properties: fill, fill-opacity;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * 4. Control Center Overview Hub (#hilalHubPane)
+ * ------------------------------------------------------------------------- */
+
+.hilal-hub-pane[hidden] {
+  display: none !important;
+}
+
+.hilal-hub-pane {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  animation: hs-fade-in 160ms var(--hs-ease);
+}
+
+.hilal-hub-deck {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.hilal-hub-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 24px;
+  background-color: var(--hs-card);
+  box-sizing: border-box;
+}
+
+.hilal-hub-tile-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.hilal-hub-tile-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.hilal-hub-tile-icon {
+  width: 18px;
+  height: 18px;
+  -moz-context-properties: fill, fill-opacity;
+  fill: var(--primary);
+  flex-shrink: 0;
+}
+
+.hilal-hub-brand-mark {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.hilal-hub-tile-title {
+  margin: 0 !important;
+  font-size: 16px !important;
+  font-weight: 620 !important;
+  color: var(--on-surface);
+  text-wrap: balance;
+}
+
+.hilal-hub-tile-note {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--on-surface-variant);
+  max-width: 65ch;
+}
+
+.hilal-hub-inline-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--on-surface-variant);
+  cursor: pointer;
+}
+
+/* Visual Window Layout Cards (shared by Hub and Layout & Tabs page) */
+.hilal-layout-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hilal-pane-layout-cards {
+  padding: 4px 12px 10px;
+}
+
+.hilal-layout-card {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  margin: 0 !important;
+  padding: 10px 8px !important;
+  border: 1.5px solid transparent !important;
+  border-radius: 16px !important;
+  background-color: var(--hs-row) !important;
+  color: var(--on-surface) !important;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--hs-ease),
+    border-color 150ms var(--hs-ease),
+    border-radius 200ms var(--hs-ease);
+}
+
+.hilal-layout-card:hover {
+  background-color: color-mix(in srgb, var(--on-surface) 6%, var(--hs-row)) !important;
+}
+
+.hilal-layout-card[data-selected] {
+  border-color: var(--primary) !important;
+  background-color: color-mix(in srgb, var(--primary-container) 48%, var(--hs-row)) !important;
+}
+
+.hilal-layout-preview {
+  width: 100%;
+  max-width: 88px;
+  height: auto;
+  display: block;
+}
+
+.hilal-layout-preview .hlp-frame {
+  fill: color-mix(in srgb, var(--on-surface) 7%, var(--hs-card));
+  stroke: var(--hs-line);
+  stroke-width: 1.5;
+}
+
+.hilal-layout-preview .hlp-page {
+  fill: var(--hs-card);
+  stroke: var(--hs-line);
+  stroke-width: 1;
+}
+
+.hilal-layout-preview .hlp-accent {
+  fill: var(--primary);
+}
+
+.hilal-layout-preview .hlp-bar {
+  fill: color-mix(in srgb, var(--on-surface-variant) 45%, transparent);
+}
+
+.hilal-layout-preview .hlp-muted {
+  fill: color-mix(in srgb, var(--on-surface-variant) 28%, transparent);
+}
+
+.hilal-layout-card-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* Theme mini-pills & Hub accent swatches */
+.hilal-mini-pills,
+.hilal-tier-pills {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 9999px;
+  background-color: var(--hs-row);
+  gap: 2px;
+}
+
+.hilal-tier-pills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.hilal-mini-pill,
+.hilal-tier-pill {
+  appearance: none;
+  margin: 0 !important;
+  min-height: 30px !important;
+  padding: 0 11px !important;
   border: none !important;
+  border-radius: 9999px !important;
   background: transparent !important;
   color: var(--on-surface-variant) !important;
+  font: inherit;
+  font-size: 12.5px !important;
+  font-weight: 550 !important;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--hs-ease),
+    color 150ms var(--hs-ease);
+}
+
+.hilal-tier-pill {
+  min-height: 34px !important;
+  font-size: 13px !important;
+}
+
+.hilal-mini-pill:hover,
+.hilal-tier-pill:hover {
+  color: var(--on-surface) !important;
+}
+
+.hilal-mini-pill[data-selected],
+.hilal-tier-pill[data-selected] {
+  background-color: var(--secondary-container) !important;
+  color: var(--on-secondary-container) !important;
+  font-weight: 650 !important;
+}
+
+.hilal-hub-tint-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hilal-hub-tint-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hilal-hub-tint-label {
   font-size: 13px;
+  font-weight: 550;
+  color: var(--on-surface-variant);
+}
+
+.hilal-text-action {
+  appearance: none;
+  margin: 0 !important;
+  min-height: 26px !important;
+  padding: 0 8px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: transparent !important;
+  color: var(--primary) !important;
+  font: inherit;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+}
+
+.hilal-text-action:hover {
+  background-color: var(--hs-hover) !important;
+}
+
+.hilal-status-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
+  font-size: 11.5px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.hilal-tonal-chip-btn,
+.hilal-quick-action-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px !important;
+  margin: 0 !important;
+  padding: 0 13px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background-color: var(--hs-row) !important;
+  color: var(--on-surface) !important;
+  font: inherit;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--hs-ease),
+    border-radius 200ms var(--hs-ease);
+}
+
+.hilal-tonal-chip-btn {
+  background-color: var(--primary) !important;
+  color: var(--on-primary) !important;
+}
+
+.hilal-quick-action-btn:hover {
+  background-color: color-mix(in srgb, var(--on-surface) 8%, var(--hs-row)) !important;
+}
+
+.hilal-quick-action-btn:active,
+.hilal-tonal-chip-btn:active {
+  border-radius: 10px !important;
+}
+
+.hilal-hub-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Segmented 2-Column Category Directory */
+.hilal-hub-section-title {
+  margin: 28px 4px 12px !important;
+  font-size: 17px !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.01em;
+  color: var(--on-surface);
+}
+
+.hilal-hub-directory {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.hilal-hub-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.hilal-hub-cat-row {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 74px;
+  margin: 0 !important;
+  padding: 13px 16px !important;
+  box-sizing: border-box;
+  border: none !important;
+  border-radius: 6px !important;
+  background-color: var(--hs-card) !important;
+  color: var(--on-surface) !important;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--hs-ease),
+    border-radius 220ms var(--hs-ease);
+}
+
+.hilal-hub-col > .hilal-hub-cat-row:first-child {
+  border-start-start-radius: 24px !important;
+  border-start-end-radius: 24px !important;
+}
+
+.hilal-hub-col > .hilal-hub-cat-row:last-child {
+  border-end-start-radius: 24px !important;
+  border-end-end-radius: 24px !important;
+}
+
+.hilal-hub-cat-row:hover {
+  background-color: color-mix(in srgb, var(--on-surface) 5%, var(--hs-card)) !important;
+}
+
+.hilal-hub-cat-row:active {
+  border-radius: 18px !important;
+  background-color: color-mix(in srgb, var(--on-surface) 9%, var(--hs-card)) !important;
+}
+
+.hilal-hub-cat-icon-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background-color: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+.hilal-hub-cat-icon-box > html|img {
+  width: 19px;
+  height: 19px;
+  -moz-context-properties: fill, fill-opacity;
+  fill: currentColor;
+}
+
+.hilal-hub-cat-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hilal-hub-cat-name {
+  font-size: 15px;
+  font-weight: 620;
+  color: var(--on-surface);
+}
+
+.hilal-hub-cat-desc {
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--on-surface-variant);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hilal-hub-cat-status {
+  flex-shrink: 0;
+  max-width: 128px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background-color: var(--hs-row);
+  color: var(--on-surface-variant);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hilal-hub-cat-chevron {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  -moz-context-properties: fill, fill-opacity;
+  fill: var(--on-surface-variant);
+  opacity: 0.7;
 }
 
 /* ---------------------------------------------------------------------------
- * Page headers: the page's icon in a slowly turning shape, a bold title and
- * one line on what the page is for. Firefox's pages and Hilal's share it.
+ * 5. Category Page Headers & Unified Card / Segmented Row System
  * ------------------------------------------------------------------------- */
+
+setting-pane:not([hidden]) {
+  display: block;
+  animation: hs-fade-in 160ms var(--hs-ease);
+}
 
 html|moz-page-header {
-  --font-size-heading-xlarge: 30px;
-  --font-size-heading-large: 30px;
-  --font-size-heading-medium: 30px;
-  --font-weight-heading: 700;
-  --icon-size: 24px;
-  --space-small: 22px;
-  --text-color-deemphasized: var(--on-surface-variant);
-  position: relative;
-  isolation: isolate;
-  margin-block: 0 24px !important;
-  padding: 14px 0 0 14px !important;
-  color: var(--on-surface);
-  font-size: 15px;
-  animation: hs-rise 420ms var(--hs-spring) both;
+  --font-size-heading-xlarge: 26px;
+  --font-weight-heading: 650;
+  --icon-size: 22px;
+  margin-block: 4px 18px !important;
 }
 
-html|moz-page-header::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset-inline-start: 0;
-  top: 4px;
-  width: 52px;
-  height: 52px;
-  background: var(--primary-container);
-  mask-image: var(--hs-shape, url("chrome://browser/content/hilal/shapes/cookie9.svg"));
-  mask-size: 100% 100%;
-  animation: hs-turn 40s linear infinite;
+html|moz-page-header::part(support-link) {
+  color: var(--primary);
 }
-
-/* Every page its own shape */
-:is([data-category="paneHilal"], #hilalLookHeader) { --hs-shape: url("chrome://browser/content/hilal/shapes/sunny.svg"); }
-#hilalTabsHeader { --hs-shape: url("chrome://browser/content/hilal/shapes/cookie12.svg"); }
-#hilalWorkspacesHeader { --hs-shape: url("chrome://browser/content/hilal/shapes/clover4.svg"); }
-#hilalShortcutsHeader { --hs-shape: url("chrome://browser/content/hilal/shapes/soft-burst.svg"); }
-[data-category="paneSync"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/flower.svg"); }
-[data-category="paneHome"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/pentagon.svg"); }
-[data-category="paneSearch"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/soft-burst.svg"); }
-[data-category="panePrivacy"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/gem.svg"); }
-[data-category="paneAppearance"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/sunny.svg"); }
-[data-category="paneDownloads"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/arch.svg"); }
-[data-category="paneTabsBrowsing"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/clover8.svg"); }
-[data-category="paneAbout"] html|moz-page-header { --hs-shape: url("chrome://browser/content/hilal/shapes/flower.svg"); }
-
-/* ---------------------------------------------------------------------------
- * Cards: Firefox's groups and Hilal's look the same
- * ------------------------------------------------------------------------- */
 
 setting-group,
-groupbox {
-  margin-block: 0 16px !important;
+groupbox.settings-group-card {
+  margin-block: 0 14px !important;
+}
+
+/* Prevent nested card-inside-card borders/backgrounds inside Firefox setting-groups */
+setting-group html|moz-card html|moz-card {
+  --card-background-color: transparent;
+  --card-padding: 0;
+  --card-padding-inline: 0;
+  --card-padding-block: 0;
 }
 
 html|moz-card::part(heading),
 html|moz-fieldset::part(label) {
-  font-size: 17px !important;
-  font-weight: 600 !important;
+  font-size: 16px !important;
+  font-weight: 620 !important;
   color: var(--on-surface) !important;
 }
 
@@ -322,55 +984,46 @@ groupbox.settings-group-card:not([hidden]) {
   display: flex !important;
   flex-direction: column;
   gap: 2px;
-  padding: 12px !important;
+  padding: 14px !important;
   border: none !important;
-  border-radius: 28px !important;
+  border-radius: 24px !important;
   background-color: var(--hs-card) !important;
 }
 
-setting-group,
-groupbox.settings-group-card:not([hidden]) {
-  animation: hs-rise 460ms var(--hs-spring) both;
-}
-
-:is(setting-group, groupbox.settings-group-card):nth-of-type(2) { animation-delay: 40ms; }
-:is(setting-group, groupbox.settings-group-card):nth-of-type(3) { animation-delay: 80ms; }
-:is(setting-group, groupbox.settings-group-card):nth-of-type(n + 4) { animation-delay: 120ms; }
-
-/* Hilal's groups: a title, then list rows */
 .settings-group-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  padding: 12px 16px 6px;
+  padding: 6px 12px 8px;
 }
 
-/* Firefox's own browser layout (its tab strip, vertical tabs, its
-   sidebar) is not what Hilal draws; Sidebar and tabs holds Hilal's. */
-setting-group:has(#setting-control-browserLayoutRadioGroup) {
-  display: none !important;
+.hilal-group-header-between {
+  justify-content: space-between;
 }
 
-/* The protection level's group title already names its one row */
-#hilalPrivacyGroup .settings-row-title {
-  display: none;
-}
-
-/* On pages that hold one group, the page's title already names it */
-:is(#hilalWorkspacesGroup, #hilalShortcutsGroup) > .settings-group-header {
-  display: none;
+.hilal-group-title-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .settings-group-header html|h2 {
-  margin: 0;
-  font-size: 17px !important;
-  font-weight: 600 !important;
+  margin: 0 !important;
+  font-size: 16px !important;
+  font-weight: 620 !important;
   color: var(--on-surface) !important;
 }
 
 .hilal-section-desc {
   display: block;
-  padding: 0 16px 8px;
+  padding: 0 12px 8px;
+  max-width: 68ch;
+}
+
+/* Firefox's duplicate layout control stays hidden */
+setting-group:has(#setting-control-browserLayoutRadioGroup) {
+  display: none !important;
 }
 
 .settings-row {
@@ -379,16 +1032,15 @@ setting-group:has(#setting-control-browserLayoutRadioGroup) {
   align-items: center;
   justify-content: space-between;
   gap: 12px 20px;
-  min-height: 56px;
-  padding: 12px 16px;
+  min-height: 54px;
+  padding: 11px 14px;
   box-sizing: border-box;
   border: none !important;
-  border-radius: 18px;
+  border-radius: 16px;
   background: none !important;
-  transition: background-color 150ms linear;
+  transition: background-color 150ms var(--hs-ease);
 }
 
-/* A row with a switch toggles it when clicked anywhere */
 .settings-row:has(html|m3e-switch) {
   cursor: pointer;
 }
@@ -407,43 +1059,41 @@ setting-group:has(#setting-control-browserLayoutRadioGroup) {
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+  max-width: 68ch;
 }
 
 .settings-row-title {
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 14.5px;
+  font-weight: 550;
   color: var(--on-surface);
 }
 
 .settings-row-desc {
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: 12.8px;
+  line-height: 1.42;
   color: var(--on-surface-variant);
 }
 
-html|m3e-switch {
-  flex-shrink: 0;
-}
-
+html|m3e-switch,
 html|m3e-segmented-button {
   flex-shrink: 0;
 }
 
 html|m3e-button-segment {
-  min-width: 88px;
-  font-size: 14px;
-  font-weight: 500;
+  min-width: 84px;
+  font-size: 13.5px;
+  font-weight: 550;
   white-space: nowrap;
 }
 
 /* ---------------------------------------------------------------------------
- * Look and feel: workspace colors
+ * 6. Workspace Colors, Active Workspaces Roster & Protection Tier Stage
  * ------------------------------------------------------------------------- */
 
 .workspace-color-container {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   width: 100%;
 }
 
@@ -453,15 +1103,15 @@ html|m3e-button-segment {
   align-items: center;
   justify-content: space-between;
   gap: 10px 16px;
-  padding: 8px 16px;
-  border-radius: 18px;
-  background: none;
+  padding: 9px 14px;
+  border-radius: 16px;
+  background-color: var(--hs-row);
 }
 
 .workspace-meta {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
 }
 
 .workspace-emoji-badge {
@@ -469,26 +1119,57 @@ html|m3e-button-segment {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: 14px;
-  background-color: var(--hs-row);
-  font-size: 20px;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background-color: var(--hs-card);
+  font-size: 18px;
 }
 
 .workspace-name-label {
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 14.5px;
+  font-weight: 550;
   color: var(--on-surface);
 }
 
 .workspace-active-badge {
-  padding: 3px 10px;
+  padding: 2px 9px;
   border-radius: 9999px;
   background-color: var(--primary-container);
   color: var(--on-primary-container);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 11.5px;
+  font-weight: 650;
+}
+
+.hilal-workspaces-roster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 12px 10px;
+}
+
+.hilal-workspace-roster-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background-color: var(--hs-row);
+  color: var(--on-surface);
+  font-size: 13.5px;
+  font-weight: 550;
+}
+
+.hilal-workspace-roster-chip[data-active="true"] {
+  box-shadow: inset 0 0 0 1.5px var(--primary);
+}
+
+.hilal-workspace-roster-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .color-picker-wrapper {
@@ -501,61 +1182,58 @@ html|m3e-button-segment {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
 
 .m3-swatch-circle {
   appearance: none;
   display: inline-flex;
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
-  margin: 0;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background-color: var(--swatch-color, #af51f5);
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 50% !important;
+  background-color: var(--swatch-color, #af51f5) !important;
   cursor: pointer;
   transition:
-    border-radius 300ms var(--hs-ease),
-    transform 200ms var(--hs-spring);
+    border-radius 220ms var(--hs-ease),
+    transform 160ms var(--hs-ease);
 }
 
 .m3-swatch-circle:hover {
-  transform: scale(1.12);
+  transform: scale(1.1);
 }
 
-/* The chosen color morphs into a rounded square with a ring */
 .m3-swatch-circle[selected="true"] {
-  border-radius: 9px;
-  box-shadow: 0 0 0 2px var(--hs-card), 0 0 0 4px var(--on-surface);
+  border-radius: 9px !important;
+  box-shadow: 0 0 0 2px var(--hs-card), 0 0 0 3.5px var(--on-surface);
 }
 
 .custom-color-input {
   appearance: none;
-  width: 28px;
-  height: 28px;
-  margin: 0;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 50% !important;
   background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
   cursor: pointer;
 }
 
-/* ---------------------------------------------------------------------------
- * Sidebar and tabs: the sidebar's buttons as list rows with switches
- * ------------------------------------------------------------------------- */
-
+/* 2-column compact grid for Sidebar footer choices */
 .hilal-footer-row {
   min-height: 0;
   padding-bottom: 4px;
 }
 
 .hilal-footer-choices {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px 10px 8px;
 }
 
 .hilal-footer-choice {
@@ -563,29 +1241,128 @@ html|m3e-button-segment {
   flex-direction: row-reverse;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  min-height: 48px;
-  padding: 4px 16px;
-  border-radius: 18px;
+  gap: 12px;
+  min-height: 46px;
+  padding: 4px 14px;
+  border-radius: 14px;
+  background-color: var(--hs-row);
   color: var(--on-surface);
-  font-size: 15px;
+  font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
-  transition: background-color 150ms linear;
+  transition: background-color 150ms var(--hs-ease);
 }
 
 .hilal-footer-choice:hover {
-  background-color: var(--hs-hover);
+  background-color: color-mix(in srgb, var(--on-surface) 6%, var(--hs-row));
+}
+
+/* 3-Tier Protection Shield Cards on Privacy page */
+.hilal-privacy-tier-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 6px 10px 8px;
+}
+
+.hilal-privacy-tier-card {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 0 !important;
+  padding: 13px 14px !important;
+  border: 1.5px solid transparent !important;
+  border-radius: 16px !important;
+  background-color: var(--hs-row) !important;
+  color: var(--on-surface) !important;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--hs-ease),
+    border-color 150ms var(--hs-ease);
+}
+
+.hilal-privacy-tier-card:hover {
+  background-color: color-mix(in srgb, var(--on-surface) 5%, var(--hs-row)) !important;
+}
+
+.hilal-privacy-tier-card[data-selected] {
+  border-color: var(--primary) !important;
+  background-color: color-mix(in srgb, var(--primary-container) 44%, var(--hs-row)) !important;
+}
+
+.hilal-privacy-tier-name {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--on-surface);
+}
+
+.hilal-privacy-tier-desc {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--on-surface-variant);
+}
+
+/* Hilal Identity Card on System & Sync page */
+.hilal-about-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  padding: 8px 12px;
+}
+
+.hilal-about-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.hilal-about-crescent {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+.hilal-about-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hilal-about-title {
+  margin: 0 !important;
+  font-size: 18px !important;
+  font-weight: 650 !important;
+  color: var(--on-surface);
+}
+
+.hilal-about-sub {
+  margin: 0;
+  font-size: 13px;
+  color: var(--on-surface-variant);
+}
+
+.hilal-about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
 /* ---------------------------------------------------------------------------
- * Buttons Hilal draws as plain HTML buttons
+ * 7. Data Tables: Bangs, Keyboard Shortcuts & Inline Filters
  * ------------------------------------------------------------------------- */
 
-groupbox.settings-group-card html|button:not(.m3-swatch-circle, .shortcut-clear-btn) {
+groupbox.settings-group-card html|button:not(.m3-swatch-circle, .shortcut-clear-btn, .hilal-layout-card, .hilal-privacy-tier-card) {
   min-height: 36px;
   padding-inline: 16px;
   border: none;
-  border-radius: 18px;
+  border-radius: 9999px;
   background-color: var(--secondary-container);
   color: var(--on-secondary-container);
   font: inherit;
@@ -594,17 +1371,47 @@ groupbox.settings-group-card html|button:not(.m3-swatch-circle, .shortcut-clear-
   cursor: pointer;
 }
 
-/* ---------------------------------------------------------------------------
- * Bangs (on Firefox's Search page)
- * ------------------------------------------------------------------------- */
+.hilal-table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.hilal-inline-filter {
+  appearance: none;
+  flex: 1 1 200px;
+  min-width: 170px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background-color: var(--hs-row);
+  color: var(--on-surface);
+  font: inherit;
+  font-size: 13px;
+  box-sizing: border-box;
+  transition: box-shadow 150ms var(--hs-ease), background-color 150ms var(--hs-ease);
+}
+
+.hilal-inline-filter::placeholder {
+  color: var(--on-surface-variant);
+}
+
+.hilal-inline-filter:focus {
+  outline: none;
+  background-color: var(--hs-card-elevated);
+  box-shadow: 0 0 0 2px var(--primary);
+}
 
 #hilalBangsList {
   max-height: 320px;
-  margin: 4px 4px 8px;
-  padding: 6px;
-  border: none;
-  border-radius: 20px;
-  background: var(--hs-row);
+  margin: 4px 8px 8px;
+  padding: 6px !important;
+  border: none !important;
+  border-radius: 18px !important;
+  background: var(--hs-row) !important;
 }
 
 .hilal-bang-row {
@@ -614,18 +1421,23 @@ groupbox.settings-group-card html|button:not(.m3-swatch-circle, .shortcut-clear-
   min-height: 40px;
   padding: 4px 12px;
   border-radius: 12px;
+  transition: background-color 120ms var(--hs-ease);
+}
+
+.hilal-bang-row:hover {
+  background-color: var(--hs-hover);
 }
 
 .hilal-bang-row[selected] {
-  background: var(--secondary-container);
-  color: var(--on-secondary-container);
+  background: var(--secondary-container) !important;
+  color: var(--on-secondary-container) !important;
 }
 
 .hilal-bang-trigger {
   flex-shrink: 0;
-  min-width: 108px;
+  min-width: 96px;
   margin: 0;
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 13px;
   font-weight: 600;
 }
@@ -638,6 +1450,11 @@ groupbox.settings-group-card html|button:not(.m3-swatch-circle, .shortcut-clear-
   font-size: 12px;
 }
 
+.hilal-bang-row[selected] .hilal-bang-type,
+.hilal-bang-row[selected] .hilal-bang-url {
+  color: inherit !important;
+}
+
 .hilal-bang-url {
   flex: 1;
   margin: 0;
@@ -646,14 +1463,16 @@ groupbox.settings-group-card html|button:not(.m3-swatch-circle, .shortcut-clear-
 }
 
 .hilal-bangs-actions {
+  display: flex;
+  align-items: center;
   gap: 8px;
-  padding: 0 4px 6px;
+  padding: 2px 8px 6px;
 }
 
 .hilal-bangs-form {
-  margin: 8px 4px 4px;
+  margin: 8px 8px 4px;
   padding: 16px;
-  border-radius: 20px;
+  border-radius: 18px;
   background: var(--hs-row);
 }
 
@@ -661,27 +1480,36 @@ groupbox.settings-group-card html|button:not(.m3-swatch-circle, .shortcut-clear-
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   align-items: center;
-  gap: 8px 12px;
+  gap: 10px 14px;
 }
 
 .hilal-bangs-fields > label {
-  font-weight: 500;
+  font-size: 13.5px;
+  font-weight: 550;
 }
 
 .hilal-bangs-fields > html|input {
   min-width: 0;
-  height: 40px;
+  height: 38px;
   padding: 0 12px;
-  border: none;
+  border: 1px solid transparent;
   border-radius: 12px;
   background: var(--hs-card);
   color: var(--on-surface);
   font: inherit;
+  font-size: 13.5px;
+}
+
+.hilal-bangs-fields > html|input:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--primary);
 }
 
 #hilalBangsError {
   margin: 10px 0 0;
   color: var(--error, #b3261e);
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .hilal-bangs-form > .hilal-bangs-actions {
@@ -689,31 +1517,46 @@ groupbox.settings-group-card html|button:not(.m3-swatch-circle, .shortcut-clear-
   padding: 0;
 }
 
-/* ---------------------------------------------------------------------------
- * Keyboard shortcuts
- * ------------------------------------------------------------------------- */
-
+/* Keyboard Shortcuts */
 .hilal-shortcuts-intro {
   min-height: 0;
+  padding-top: 4px;
 }
 
 .shortcuts-container {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
+  padding: 0 6px 6px;
 }
 
 .shortcuts-category-card {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 }
 
 .shortcuts-category-title {
-  padding: 10px 16px 4px;
+  padding: 8px 10px 4px;
   color: var(--primary);
   font-size: 13px;
   font-weight: 650;
+}
+
+.shortcut-row-container {
+  border-radius: 6px;
+  background-color: var(--hs-row);
+  overflow: hidden;
+}
+
+.shortcuts-category-card > .shortcut-row-container:first-of-type {
+  border-start-start-radius: 18px;
+  border-start-end-radius: 18px;
+}
+
+.shortcuts-category-card > .shortcut-row-container:last-of-type {
+  border-end-start-radius: 18px;
+  border-end-end-radius: 18px;
 }
 
 .shortcut-row {
@@ -721,10 +1564,9 @@ groupbox.settings-group-card html|button:not(.m3-swatch-circle, .shortcut-clear-
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 56px;
-  padding: 8px 8px 8px 16px;
-  border-radius: 18px;
-  transition: background-color 150ms linear;
+  min-height: 54px;
+  padding: 8px 10px 8px 16px;
+  transition: background-color 140ms var(--hs-ease);
 }
 
 .shortcut-row:hover {
@@ -739,13 +1581,13 @@ groupbox.settings-group-card html|button:not(.m3-swatch-circle, .shortcut-clear-
 }
 
 .shortcut-label {
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 14.5px;
+  font-weight: 550;
   color: var(--on-surface);
 }
 
 .shortcut-desc {
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--on-surface-variant);
 }
 
@@ -760,7 +1602,7 @@ groupbox.settings-group-card html|button:not(.m3-swatch-circle, .shortcut-clear-
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--on-surface-variant);
 }
 
@@ -773,17 +1615,19 @@ groupbox.settings-group-card html|button:not(.m3-swatch-circle, .shortcut-clear-
   padding: 0 8px;
   box-sizing: border-box;
   border-radius: 8px;
-  background: var(--hs-row);
-  box-shadow: inset 0 -2px 0 var(--hs-line);
+  background: var(--hs-card);
+  border: 1px solid var(--hs-line);
+  box-shadow: 0 1px 0 var(--hs-line);
   color: var(--on-surface);
   font-family: var(--font-sans);
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
 }
 
 groupbox.settings-group-card html|button.shortcut-action-btn {
-  min-height: 32px;
-  padding-inline: 14px;
+  min-height: 30px;
+  padding-inline: 12px;
   background: transparent;
   color: var(--primary);
 }
@@ -803,21 +1647,22 @@ groupbox.settings-group-card html|button.shortcut-action-btn.recording-active {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--on-surface-variant);
-  font-size: 18px;
+  width: 30px;
+  height: 30px;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  color: var(--on-surface-variant) !important;
+  font-size: 17px;
   line-height: 1;
   cursor: pointer;
 }
 
 .shortcut-clear-btn:hover {
-  background: var(--hs-hover);
-  color: var(--on-surface);
+  background: var(--hs-hover) !important;
+  color: var(--on-surface) !important;
 }
 
 .shortcut-conflict-banner {
@@ -826,12 +1671,12 @@ groupbox.settings-group-card html|button.shortcut-action-btn.recording-active {
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
-  margin: 2px 8px 8px 16px;
+  margin: 0 10px 10px;
   padding: 10px 14px;
-  border-radius: 16px;
+  border-radius: 14px;
   background: var(--error-container, #ffdad6);
   color: var(--on-error-container, #410002);
-  font-size: 13px;
+  font-size: 12.5px;
 }
 
 .shortcut-conflict-actions {
@@ -840,49 +1685,261 @@ groupbox.settings-group-card html|button.shortcut-action-btn.recording-active {
 }
 
 groupbox.settings-group-card html|button.conflict-action-link {
-  min-height: 30px;
-  padding-inline: 12px;
+  min-height: 28px;
+  padding-inline: 10px;
   background: transparent;
   color: inherit;
   text-decoration: underline;
 }
 
 /* ---------------------------------------------------------------------------
- * Motion
+ * 8. All 18 Preference Subdialogs (host overlay + injected iframe documents)
  * ------------------------------------------------------------------------- */
 
-@keyframes hs-rise {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
+html|dialog::backdrop,
+.dialogOverlay[topmost="true"] {
+  background-color: color-mix(in srgb, #000 46%, transparent) !important;
+  backdrop-filter: blur(4px);
+}
+
+html|dialog,
+.dialogBox {
+  border: 1px solid var(--hs-line) !important;
+  border-radius: 28px !important;
+  background-color: var(--hs-card) !important;
+  color: var(--on-surface) !important;
+  box-shadow: var(--hs-shadow-dialog) !important;
+  overflow: hidden;
+}
+
+.dialogTitleBar {
+  padding: 16px 20px 12px !important;
+  border-bottom: 1px solid var(--hs-line) !important;
+  background-color: var(--hs-card) !important;
+}
+
+.dialogTitle {
+  font-size: 17px !important;
+  font-weight: 650 !important;
+  text-align: start !important;
+  color: var(--on-surface) !important;
+}
+
+.dialogClose.close-icon {
+  width: 32px !important;
+  height: 32px !important;
+  margin-inline: 8px 0 !important;
+  border-radius: 50% !important;
+  background-color: var(--hs-row) !important;
+  cursor: pointer;
+}
+
+.dialogClose.close-icon:hover {
+  background-color: color-mix(in srgb, var(--on-surface) 10%, var(--hs-row)) !important;
+}
+
+.dialogFrame {
+  margin: 14px 18px 18px !important;
+}
+
+/* Inside subdialog documents (Permissions, Site Data, Fonts, Colors, Proxy,
+   Containers, Languages, Handlers, Clear Data, Certificates) */
+:root[dialogroot],
+xul|window:has(> xul|dialog),
+xul|dialog {
+  background-color: var(--hs-card) !important;
+  color: var(--on-surface) !important;
+  font-family: var(--font-sans) !important;
+}
+
+xul|dialog groupbox {
+  padding: 16px !important;
+  margin-block: 0 12px !important;
+  border: none !important;
+  border-radius: 20px !important;
+  background-color: var(--hs-row) !important;
+}
+
+xul|listheader {
+  border: none !important;
+  border-radius: 16px 16px 4px 4px !important;
+  background-color: var(--surface-container-high) !important;
+  padding: 2px 6px !important;
+}
+
+xul|treecol:not([hideheader="true"]),
+.tree-columnpicker-button {
+  background-color: transparent !important;
+  border: none !important;
+  border-image: none !important;
+  color: var(--on-surface-variant) !important;
+  font-size: 12.5px !important;
+  font-weight: 620 !important;
+  padding: 8px 10px !important;
+}
+
+xul|richlistbox,
+xul|tree {
+  border: none !important;
+  border-radius: 16px !important;
+  background-color: var(--hs-row) !important;
+  padding: 6px !important;
+  color: var(--on-surface) !important;
+}
+
+xul|listheader + xul|richlistbox {
+  margin-top: 2px !important;
+  border-top-left-radius: 4px !important;
+  border-top-right-radius: 4px !important;
+}
+
+xul|richlistbox > xul|richlistitem {
+  min-height: 36px;
+  padding: 6px 10px;
+  margin-block: 1px;
+  border-radius: 10px;
+  transition: background-color 120ms var(--hs-ease);
+}
+
+xul|richlistbox > xul|richlistitem:hover {
+  background-color: var(--hs-hover);
+}
+
+xul|richlistbox > xul|richlistitem[selected="true"],
+xul|richlistbox > xul|richlistitem[selected],
+xul|treechildren::-moz-tree-row(selected) {
+  background-color: var(--secondary-container) !important;
+  color: var(--on-secondary-container) !important;
+}
+
+xul|treechildren::-moz-tree-cell-text(selected) {
+  color: var(--on-secondary-container) !important;
+}
+
+xul|menulist,
+html|select,
+xul|dialog html|input[type="text"],
+xul|dialog html|input[type="number"],
+xul|dialog html|input[type="url"],
+xul|search-textbox {
+  appearance: none !important;
+  min-height: 38px !important;
+  padding: 0 12px !important;
+  border: 1px solid transparent !important;
+  border-radius: 12px !important;
+  background-color: var(--hs-field) !important;
+  color: var(--on-surface) !important;
+  font: inherit;
+}
+
+xul|menulist:focus-visible,
+html|select:focus-visible,
+xul|dialog html|input:focus {
+  outline: none !important;
+  box-shadow: 0 0 0 2px var(--primary) !important;
+}
+
+xul|button:not(.close-icon) {
+  appearance: none !important;
+  min-height: 36px !important;
+  padding: 0 16px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background-color: var(--secondary-container) !important;
+  color: var(--on-secondary-container) !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--hs-ease),
+    border-radius 200ms var(--hs-ease);
+}
+
+xul|button:not(.close-icon):hover:not([disabled="true"]) {
+  background-color: color-mix(in srgb, var(--on-secondary-container) 8%, var(--secondary-container)) !important;
+}
+
+xul|button:not(.close-icon):active:not([disabled="true"]) {
+  border-radius: 11px !important;
+}
+
+xul|button[default="true"],
+xul|button[dlgtype="accept"] {
+  background-color: var(--primary) !important;
+  color: var(--on-primary) !important;
+}
+
+xul|button[default="true"]:hover:not([disabled="true"]),
+xul|button[dlgtype="accept"]:hover:not([disabled="true"]) {
+  background-color: color-mix(in srgb, var(--on-primary) 10%, var(--primary)) !important;
+}
+
+xul|separator.thin {
+  height: 10px !important;
+}
+
+/* ---------------------------------------------------------------------------
+ * 9. Responsive adaptation & Reduced motion
+ * ------------------------------------------------------------------------- */
+
+@media (max-width: 780px) {
+  .main-content {
+    padding: 0 16px 48px !important;
+  }
+
+  .hilal-hub-deck,
+  .hilal-hub-directory,
+  .hilal-footer-choices,
+  .hilal-privacy-tier-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hilal-search-box-wrap {
+    flex: 1 1 100%;
   }
 }
 
-@keyframes hs-turn {
+.hilal-filter-empty {
+  margin: 12px 0 4px;
+  padding: 14px 16px;
+  border-radius: var(--hs-radius-md);
+  background: var(--surface-container-low);
+  color: var(--on-surface-variant);
+  font-size: 13px;
+  text-align: center;
+}
+
+@keyframes hs-fade-in {
+  from {
+    opacity: 0.92;
+    transform: translateY(4px);
+  }
   to {
-    transform: rotate(360deg);
+    opacity: 1;
+    transform: none;
   }
 }
 
 @keyframes hs-recording {
   50% {
-    opacity: 0.7;
+    opacity: 0.72;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html|moz-page-header,
-  html|moz-page-header::before,
-  setting-group,
-  groupbox.settings-group-card:not([hidden]),
+  .hilal-hub-pane,
+  setting-pane:not([hidden]),
   groupbox.settings-group-card html|button.shortcut-action-btn.recording-active {
     animation: none !important;
   }
 
+  .pane-container,
   .settings-row,
   .m3-swatch-circle,
   .hilal-footer-choice,
-  .shortcut-row {
-    transition: none;
+  .shortcut-row,
+  .hilal-hub-cat-row,
+  .hilal-top-cat-pill,
+  .hilal-back-hub-btn {
+    transition: none !important;
   }
 }

@@ -1,5 +1,5 @@
 diff --git a/browser/locales/en-US/browser/browser.ftl b/browser/locales/en-US/browser/browser.ftl
-index 759a6d2638c3..26421e0c4eff 100644
+index 759a6d2..f8e4298 100644
 --- a/browser/locales/en-US/browser/browser.ftl
 +++ b/browser/locales/en-US/browser/browser.ftl
 @@ -1022,7 +1022,6 @@ picture-in-picture-enable-toggle =
@@ -340,10 +340,10 @@ index 759a6d2638c3..26421e0c4eff 100644
 +hilal-newtab-seeds-apply = Use for this workspace
 +hilal-newtab-seeds-in-use = This workspace’s color
 diff --git a/browser/locales/en-US/browser/preferences/preferences.ftl b/browser/locales/en-US/browser/preferences/preferences.ftl
-index a890aeb558f8..dc488319d4d8 100644
+index a890aeb..d03240e 100644
 --- a/browser/locales/en-US/browser/preferences/preferences.ftl
 +++ b/browser/locales/en-US/browser/preferences/preferences.ftl
-@@ -2686,3 +2686,301 @@ security-privacy-issue-warning-ech =
+@@ -2686,3 +2686,395 @@ security-privacy-issue-warning-ech =
  security-privacy-issue-warning-proxy-autodetection =
    .label = Proxy auto-configuration is enabled
    .description = Proxy auto-configuration could let untrusted networks to monitor your activity.
@@ -645,3 +645,97 @@ index a890aeb558f8..dc488319d4d8 100644
 +    .label = Bookmarks, history, downloads and settings buttons
 +hilal-home-newtab-reset =
 +    .label = Reset new tab page
++
++## Hilal Control Center Hub & Unified Categories
++
++hilal-hub-heading = Settings
++hilal-nav-all-settings = All settings
++hilal-nav-pill-look = Appearance
++hilal-nav-pill-tabs = Layout & tabs
++hilal-nav-pill-workspaces = Workspaces
++hilal-nav-pill-search = Home & search
++hilal-nav-pill-privacy = Privacy & data
++hilal-nav-pill-downloads = Downloads
++hilal-nav-pill-shortcuts = Shortcuts
++hilal-nav-pill-system = System & sync
++
++hilal-hub-layout-title = Window layout
++hilal-hub-compact-chip = Auto-hide
++hilal-hub-layout-group =
++    .aria-label = Window layout
++hilal-hub-theme-title = Appearance & tint
++hilal-hub-theme-group =
++    .aria-label = Theme
++hilal-hub-customize-colors = Colors & boosts
++hilal-hub-privacy-details = Manage
++hilal-hub-browser-title = { -brand-short-name } Browser
++hilal-hub-default-active = Default browser
++hilal-hub-make-default = Make default
++# Variables:
++#   $version (String) - browser display version
++hilal-hub-version-line = Version { $version } · Built on Firefox ESR
++hilal-hub-action-import = Import data
++hilal-hub-action-addons = Extensions
++hilal-hub-action-passwords = Passwords
++
++hilal-hub-all-categories = All categories
++hilal-cat-look-title = Appearance & Boosts
++hilal-cat-look-desc = Theme, workspace accents, automatic site colors, fonts, and zoom
++hilal-cat-tabs-title = Layout, Tabs & Browsing
++hilal-cat-tabs-desc = Sidebar or top tabs, compact mode, scrolling, and media
++hilal-cat-workspaces-title = Workspaces
++hilal-cat-workspaces-desc = Separate spaces, cookie containers, and shared pinned tabs
++hilal-cat-shortcuts-title = Keyboard Shortcuts
++hilal-cat-shortcuts-desc = Customize bindings for workspaces, sidebar, tabs, and navigation
++hilal-cat-search-title = Home, Search & !Bangs
++hilal-cat-search-desc = Startup behavior, new tab page, search engines, and custom !bangs
++hilal-cat-privacy-title = Privacy, Passwords & Data
++hilal-cat-privacy-desc = Protection shield, logins, cookies, site permissions, and DNS
++hilal-cat-downloads-title = Downloads & Applications
++hilal-cat-downloads-desc = Save folder, download prompts, and file type handlers
++hilal-cat-system-title = System, Languages & Sync
++hilal-cat-system-desc = Updates, account sync, interface language, translations, and about
++
++# Variables:
++#   $count (Number) - number of active workspaces
++hilal-hub-workspaces-count =
++    { $count ->
++        [one] { $count } space
++       *[other] { $count } spaces
++    }
++# Variables:
++#   $count (Number) - number of keyboard shortcuts
++hilal-hub-shortcuts-count = { $count } bindings
++# Variables:
++#   $count (Number) - number of customized keyboard shortcuts
++hilal-shortcuts-custom-count = { $count } custom
++# Variables:
++#   $count (Number) - number of configured bangs
++hilal-hub-bangs-count = { $count } !bangs
++hilal-hub-downloads-auto = Save automatically
++hilal-hub-downloads-ask = Always ask
++
++hilal-page-search =
++    .heading = Home, Search & !Bangs
++    .description = What opens on startup and in new tabs, your default search engine, and !bang shortcuts.
++hilal-page-privacy =
++    .heading = Privacy, Passwords & Data
++    .description = Tiered tracking protection, saved logins, cookies, site permissions, and encrypted DNS.
++hilal-page-downloads =
++    .heading = Downloads & Applications
++    .description = Where downloaded files are saved and how { -brand-short-name } opens file types and links.
++hilal-page-system =
++    .heading = System, Languages & Sync
++    .description = { -brand-short-name } version and updates, account sync, browser import, languages, and accessibility.
++
++hilal-privacy-tier-standard-note = Strict tracking protection, HTTPS-only, and link cleanup with everyday site compatibility.
++hilal-privacy-tier-strict-note = Isolates sites from each other and disables WebRTC. May affect video calls and some sign-ins.
++hilal-privacy-tier-extreme-note = Disables JavaScript, blocks camera, microphone, and location, and clears history on close.
++
++hilal-shortcuts-filter-input =
++    .placeholder = Filter shortcuts…
++    .aria-label = Filter shortcuts
++hilal-bangs-filter-input =
++    .placeholder = Filter !bangs…
++    .aria-label = Filter bangs
++hilal-filter-no-results = No matching items.

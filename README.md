@@ -165,12 +165,12 @@ The complete patch workflow, including conflict resolution, is documented in [do
 ## Translations
 
 <!-- L10N-STATUS:START -->
-Hilal currently tracks **2 languages** (1 translation(s) plus the English source) across **1301 custom strings** (Desktop: 516, Android: 294, Website: 491).
+Hilal currently tracks **2 languages** (1 translation(s) plus the English source) across **1359 custom strings** (Desktop: 573, Android: 294, Website: 492).
 
 | Language | Code | Status | Desktop | Android | Website | Overall |
 | --- | --- | --- | --- | --- | --- | --- |
-| English (US) | `en-US` | Source | 100% (516/516) | 100% (294/294) | 100% (491/491) | 100% |
-| Turkish (Türkçe) | `tr` | Shipped | 100% (516/516) | 100% (294/294) | 100% (491/491) | 100% |
+| English (US) | `en-US` | Source | 100% (573/573) | 100% (294/294) | 100% (492/492) | 100% |
+| Turkish (Türkçe) | `tr` | Shipped | 100% (573/573) | 100% (294/294) | 100% (492/492) | 100% |
 <!-- L10N-STATUS:END -->
 
 Help translate Hilal into your language without cloning or compiling Firefox.

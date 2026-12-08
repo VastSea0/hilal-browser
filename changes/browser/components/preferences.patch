@@ -1,8 +1,230 @@
+diff --git a/browser/components/preferences/config/LegacyPaneMappings.mjs b/browser/components/preferences/config/LegacyPaneMappings.mjs
+index 689281d..cb73cd4 100644
+--- a/browser/components/preferences/config/LegacyPaneMappings.mjs
++++ b/browser/components/preferences/config/LegacyPaneMappings.mjs
+@@ -10,7 +10,22 @@
+ // ("migrate-autoclose"). When adding an entry, use the anchor ID form
+ // from the legacy caller verbatim.
+ export const LEGACY_PANE_MAPPINGS = new Map([
+-  ["privacy-permissions", { category: "permissionsData" }],
++  ["hub", { category: "hilalHub" }],
++  ["general", { category: "hilalHub" }],
++  ["appearance", { category: "hilal" }],
++  ["home", { category: "search", subcategory: "homepage" }],
++  ["tabsBrowsing", { category: "hilalTabs" }],
++  ["tabsBrowsing-layout", { category: "hilalTabs" }],
++  ["containers", { category: "hilalWorkspaces" }],
++  ["passwordsAutofill", { category: "privacy", subcategory: "logins" }],
++  ["permissionsData", { category: "privacy", subcategory: "permissions" }],
++  ["privacy-permissions", { category: "privacy", subcategory: "permissions" }],
++  ["accessibility", { category: "sync" }],
++  ["languages", { category: "sync" }],
++  ["about", { category: "sync" }],
++  ["experimental", { category: "hilalHub" }],
++  ["moreFromMozilla", { category: "hilalHub" }],
++  ["ai", { category: "hilalHub" }],
+ 
+   ["privacy-sitedata", { category: "privacy", subcategory: "sitedata" }],
+   ["privacy-vpn", { category: "privacy", subcategory: "vpn" }],
+@@ -21,23 +36,21 @@ export const LEGACY_PANE_MAPPINGS = new Map([
+   ["privacy-doh", { category: "privacy", subcategory: "dnsOverHttps" }],
+   ["search-firefoxSuggest", { category: "search", subcategory: "locationBar" }],
+ 
+-  ["general", { category: "sync" }],
+-  ["general-layout", { category: "appearance", subcategory: "layout" }],
++  ["general-layout", { category: "hilalTabs" }],
+   [
+     "general-update-box-group",
+-    { category: "about", subcategory: "update-box-group" },
++    { category: "sync", subcategory: "update-box-group" },
+   ],
+-  ["general-update-state", { category: "about", subcategory: "update-state" }],
++  ["general-update-state", { category: "sync", subcategory: "update-state" }],
+ 
+-  ["general-cfraddons", { category: "tabsBrowsing", subcategory: "cfraddons" }],
++  ["general-cfraddons", { category: "hilalTabs", subcategory: "cfraddons" }],
+   [
+     "general-cfrfeatures",
+-    { category: "tabsBrowsing", subcategory: "cfrfeatures" },
++    { category: "hilalTabs", subcategory: "cfrfeatures" },
+   ],
+-  ["general-layout", { category: "tabsBrowsing", subcategory: "layout" }],
+   [
+     "general-link-preview",
+-    { category: "tabsBrowsing", subcategory: "link-preview" },
++    { category: "hilalTabs", subcategory: "link-preview" },
+   ],
+ 
+   ["general-migrate", { category: "sync", subcategory: "migrate" }],
+@@ -46,50 +59,45 @@ export const LEGACY_PANE_MAPPINGS = new Map([
+     { category: "sync", subcategory: "migrate-autoclose" },
+   ],
+ 
+-  ["general-drm", { category: "tabsBrowsing", subcategory: "drm" }],
++  ["general-drm", { category: "hilalTabs", subcategory: "drm" }],
+ 
+   [
+     "general-fxtranslations",
+-    { category: "languages", subcategory: "translations" },
++    { category: "sync", subcategory: "translations" },
+   ],
+   [
+     "general-translations",
+-    { category: "languages", subcategory: "translations" },
++    { category: "sync", subcategory: "translations" },
+   ],
+   ["general-netsettings", { category: "privacy", subcategory: "netsettings" }],
+ 
+   [
+     "privacy-permissions-block-popups",
+-    { category: "permissionsData", subcategory: "permissions-block-popups" },
++    { category: "privacy", subcategory: "permissions-block-popups" },
+   ],
+-  ["privacy-reports", { category: "permissionsData", subcategory: "reports" }],
++  ["privacy-reports", { category: "privacy", subcategory: "reports" }],
+   ["privacy-privacy-segmentation", { category: "privacy" }],
+ 
+-  ["privacy-logins", { category: "passwordsAutofill", subcategory: "logins" }],
++  ["privacy-logins", { category: "privacy", subcategory: "logins" }],
+   [
+     "privacy-payment-methods-autofill",
+     {
+-      category: "passwordsAutofill",
++      category: "privacy",
+       subcategory: "payment-methods-autofill",
+     },
+   ],
+   [
+     "privacy-credit-card-autofill",
+-    { category: "passwordsAutofill", subcategory: "credit-card-autofill" },
++    { category: "privacy", subcategory: "credit-card-autofill" },
+   ],
+-  // Both legacy anchor IDs are intentional: the setting-group declares
+-  // data-subcategory="addresses-autofill address-autofill" and
+-  // responds to both. This preserves the original mapping for downstream
+-  // consumers that match on either ID.
+   [
+     "privacy-addresses-autofill",
+-    { category: "passwordsAutofill", subcategory: "addresses-autofill" },
++    { category: "privacy", subcategory: "addresses-autofill" },
+   ],
+   [
+     "privacy-address-autofill",
+-    { category: "passwordsAutofill", subcategory: "address-autofill" },
++    { category: "privacy", subcategory: "address-autofill" },
+   ],
+-  ["privacy-logins", { category: "passwordsAutofill", subcategory: "logins" }],
+ ]);
+ 
+ /**
+diff --git a/browser/components/preferences/config/SettingPaneManager.mjs b/browser/components/preferences/config/SettingPaneManager.mjs
+index 5022fd8..4e0b798 100644
+--- a/browser/components/preferences/config/SettingPaneManager.mjs
++++ b/browser/components/preferences/config/SettingPaneManager.mjs
+@@ -66,8 +66,9 @@ export const SettingPaneManager = {
+       if (window.closed) {
+         return;
+       }
+-      if (config.module) {
+-        ChromeUtils.importESModule(config.module, { global: "current" });
++      let modules = config.modules || (config.module ? [config.module] : []);
++      for (let mod of modules) {
++        ChromeUtils.importESModule(mod, { global: "current" });
+       }
+     }
+   },
+@@ -82,7 +83,7 @@ export const SettingPaneManager = {
+     }
+     let fullConfig = { ...config, id };
+     this._data.set(id, fullConfig);
+-    if (!fullConfig.groupIds.length) {
++    if (!fullConfig.groupIds.length && !fullConfig.allowEmptyGroups) {
+       // If we don't have groupIds then we're just registering the l10nId.
+       return;
+     }
+@@ -94,7 +95,7 @@ export const SettingPaneManager = {
+     settingPane.config = fullConfig;
+     settingPane.isSubPane = !!config.parent;
+ 
+-    settingPane.showRedesignPromo = this.shouldShowRedesignPromo;
++    settingPane.showRedesignPromo = false;
+ 
+     document.getElementById("mainPrefPane").append(settingPane);
+     window.register_module(subPane, {
+@@ -114,7 +115,7 @@ export const SettingPaneManager = {
+   },
+ 
+   get shouldShowRedesignPromo() {
+-    return lazy.srdEnabled && !lazy.srdPromoDismissed;
++    return false;
+   },
+ };
+ 
 diff --git a/browser/components/preferences/findInPage.js b/browser/components/preferences/findInPage.js
-index 533d4db7731b..358fe4de2bf7 100644
+index 533d4db..c11c516 100644
 --- a/browser/components/preferences/findInPage.js
 +++ b/browser/components/preferences/findInPage.js
-@@ -365,8 +365,10 @@ var gSearchResultsPane = {
+@@ -113,25 +113,29 @@ var gSearchResultsPane = {
+    * Will attempt to initialize all uninitialized categories
+    */
+   async initializeCategories() {
+-    //  Initializing all the JS for all the tabs
+-    if (!this.categoriesInitialized) {
+-      this.categoriesInitialized = true;
+-      // Each element of gCategoryInits is a name
+-      for (let category of gCategoryInits.values()) {
+-        category.init();
+-      }
+-      if (document.hasPendingL10nMutations) {
+-        await new Promise(r =>
+-          document.addEventListener("L10nMutationsFinished", r, { once: true })
++    if (!this._categoriesInitPromise) {
++      this._categoriesInitPromise = (async () => {
++        this.categoriesInitialized = true;
++        for (let category of gCategoryInits.values()) {
++          category.init();
++        }
++        await window.gHilalPane?.placeHostedGroups?.();
++        if (document.hasPendingL10nMutations) {
++          await new Promise(r =>
++            document.addEventListener("L10nMutationsFinished", r, {
++              once: true,
++            })
++          );
++        }
++        queueMicrotask(() =>
++          Services.obs.notifyObservers(
++            window,
++            "preferences-MaybeCategoriesInitializedSLOW"
++          )
+         );
+-      }
+-      queueMicrotask(() =>
+-        Services.obs.notifyObservers(
+-          window,
+-          "preferences-MaybeCategoriesInitializedSLOW"
+-        )
+-      );
++      })();
+     }
++    await this._categoriesInitPromise;
+   },
+ 
+   /**
+@@ -302,6 +306,12 @@ var gSearchResultsPane = {
+     let srHeader = document.getElementById("header-searchResults");
+     let noResultsEl = document.getElementById("no-results-message");
+     if (this.query) {
++      if (
++        gLastCategory.category &&
++        gLastCategory.category !== "paneSearchResults"
++      ) {
++        this._returnCategory = gLastCategory.category;
++      }
+       await gotoPref("paneSearchResults");
+       if (signal.aborted) {
+         return;
+@@ -365,8 +375,10 @@ var gSearchResultsPane = {
          // is in the pane title (moz-page-header) or in content rendered
          // outside any setting-group (e.g. paneExperimental's description).
          if (child.localName === "setting-pane") {
@@ -14,7 +236,7 @@ index 533d4db7731b..358fe4de2bf7 100644
            let groupSelector = subQuery
              ? `${BASE_SELECTOR}:not(.visually-hidden)`
              : BASE_SELECTOR;
-@@ -473,12 +475,8 @@ var gSearchResultsPane = {
+@@ -473,12 +485,9 @@ var gSearchResultsPane = {
      } else {
        noResultsEl.hidden = true;
        document.getElementById("sorry-message-query").textContent = "";
@@ -24,13 +246,14 @@ index 533d4db7731b..358fe4de2bf7 100644
 -      );
 -      let defaultPane = redesignEnabled ? "paneSync" : "paneGeneral";
 -      await gotoPref(defaultPane);
-+      // Going back to where Hilal's Settings open, Look and feel.
-+      await gotoPref("paneHilal");
++      let returnTarget = this._returnCategory || "paneHilalHub";
++      this._returnCategory = null;
++      await gotoPref(returnTarget);
        if (signal.aborted) {
          return;
        }
 diff --git a/browser/components/preferences/jar.mn b/browser/components/preferences/jar.mn
-index de83282c2c8a..5e67f723b792 100644
+index de83282..5e67f72 100644
 --- a/browser/components/preferences/jar.mn
 +++ b/browser/components/preferences/jar.mn
 @@ -8,6 +8,7 @@ browser.jar:
@@ -42,6 +265,7 @@ index de83282c2c8a..5e67f723b792 100644
     content/browser/preferences/home.js
     content/browser/preferences/search.js
 diff --git a/browser/components/preferences/main.js b/browser/components/preferences/main.js
+index b3ffca7..25fa920 100644
 --- a/browser/components/preferences/main.js
 +++ b/browser/components/preferences/main.js
 @@ -13,7 +13,7 @@
@@ -98,7 +322,7 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
    };
  
    const items = includeIsDefaultPane
-@@ -1824,6 +1840,2119 @@ gMainPane.initialized = new Promise(res => {
+@@ -1824,6 +1840,2713 @@ gMainPane.initialized = new Promise(res => {
    gMainPane.setInitialized = res;
  });
  
@@ -211,6 +435,7 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +      wireCheckbox(hilalWsCheckbox, "hilal.workspaces.enabled", true);
 +      wireCheckbox(hilalWsPinnedPublicCheckbox, "hilal.workspaces.pinned.public", true);
 +      wireCheckbox(hilalWsGroupsPublicCheckbox, "hilal.workspaces.groups.public", false);
++      wireCheckbox(document.getElementById("hubCompactToggle"), "hilal.compact.enabled", false);
 +    } catch (e) {
 +      console.error("Hilal workspaces checkbox init error:", e);
 +    }
@@ -488,8 +713,22 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +      console.error("Hilal automatic colors init error:", e);
 +    }
 +
-+    // Sidebar and tabs: segmented choices and footer button switches
-+    // carry their pref in data-pref.
++    // Sidebar and tabs: segmented choices, visual layout cards, and footer switches
++    const syncLayoutCards = layoutVal => {
++      for (const card of document.querySelectorAll(".hilal-layout-card[data-layout-value]")) {
++        const active = card.dataset.layoutValue === layoutVal;
++        card.setAttribute("aria-checked", active ? "true" : "false");
++        card.toggleAttribute("data-selected", active);
++      }
++      const segGroup = document.getElementById("hilalTabLayout");
++      if (segGroup) {
++        for (const seg of segGroup.querySelectorAll("m3e-button-segment")) {
++          const on = seg.getAttribute("value") === layoutVal;
++          seg.checked = on;
++          seg.toggleAttribute("checked", on);
++        }
++      }
++    };
 +    for (const group of document.querySelectorAll("#hilalSidebarGroup m3e-segmented-button[data-pref]")) {
 +      const pref = group.dataset.pref;
 +      const show = value => {
@@ -498,6 +737,9 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +          seg.checked = on;
 +          seg.toggleAttribute("checked", on);
 +        }
++        if (pref === "hilal.tabs.layoutMode") {
++          syncLayoutCards(value);
++        }
 +      };
 +      show(Services.prefs.getStringPref(pref, group.dataset.default));
 +      group.addEventListener("click", e => {
@@ -505,20 +747,32 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +        if (value) {
 +          Services.prefs.setStringPref(pref, value);
 +          show(value);
++          this.refreshControlCenterHub?.();
 +        }
 +      });
 +    }
++    syncLayoutCards(Services.prefs.getStringPref("hilal.tabs.layoutMode", "vertical"));
++    document.addEventListener("click", e => {
++      const card = e.target.closest?.(".hilal-layout-card[data-layout-value]");
++      if (!card) return;
++      const val = card.dataset.layoutValue;
++      if (val) {
++        Services.prefs.setStringPref("hilal.tabs.layoutMode", val);
++        syncLayoutCards(val);
++        this.refreshControlCenterHub?.();
++      }
++    });
 +    for (const toggle of document.querySelectorAll("#hilalSidebarFooterChoices m3e-switch[data-pref]")) {
 +      wireCheckbox(toggle, toggle.dataset.pref, Services.prefs.getDefaultBranch("").getBoolPref(toggle.dataset.pref, false));
 +    }
 +
-+    if (hilalPrivacyLevelRadioGroup) {
-+      const updatePrivacyLevelUI = (level) => {
-+        const normalized = normalizePrivacyLevel(level);
++    const syncPrivacyTierUI = level => {
++      const normalized = normalizePrivacyLevel(level);
++      if (hilalPrivacyLevelRadioGroup) {
 +        hilalPrivacyLevelRadioGroup.value = normalized;
 +        const segments = hilalPrivacyLevelRadioGroup.querySelectorAll("m3e-button-segment, m3e-button, radio");
 +        for (const s of segments) {
-+          const isSel = (s.value === normalized);
++          const isSel = s.value === normalized || s.getAttribute("value") === normalized;
 +          s.checked = isSel;
 +          s.selected = isSel;
 +          if (isSel) {
@@ -529,35 +783,59 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +            s.removeAttribute("checked");
 +          }
 +        }
-+      };
++      }
++      for (const btn of document.querySelectorAll("[data-privacy-level]")) {
++        const active = btn.dataset.privacyLevel === normalized;
++        btn.setAttribute("aria-checked", active ? "true" : "false");
++        btn.toggleAttribute("data-selected", active);
++      }
++      const hubSummary = document.getElementById("hubPrivacySummary");
++      if (hubSummary) {
++        document.l10n.setAttributes(
++          hubSummary,
++          `hilal-privacy-tier-${normalized}-note`
++        );
++      }
++    };
 +
-+      const initialLevel = Services.prefs.getStringPref("hilal.privacy.level", "standard");
-+      updatePrivacyLevelUI(initialLevel);
++    const setPrivacyLevel = val => {
++      const level = normalizePrivacyLevel(val || hilalPrivacyLevelRadioGroup?.value);
++      syncPrivacyTierUI(level);
++      Services.prefs.setStringPref("hilal.privacy.level", level);
++      this.refreshControlCenterHub?.();
++    };
 +
-+      const onPrivacyChange = (val) => {
-+        const level = normalizePrivacyLevel(val || hilalPrivacyLevelRadioGroup.value);
-+        updatePrivacyLevelUI(level);
-+        Services.prefs.setStringPref("hilal.privacy.level", level);
-+      };
++    syncPrivacyTierUI(Services.prefs.getStringPref("hilal.privacy.level", "standard"));
 +
-+      hilalPrivacyLevelRadioGroup.addEventListener("command", () => onPrivacyChange());
-+      hilalPrivacyLevelRadioGroup.addEventListener("change", (e) => {
++    if (hilalPrivacyLevelRadioGroup) {
++      hilalPrivacyLevelRadioGroup.addEventListener("command", () => setPrivacyLevel());
++      hilalPrivacyLevelRadioGroup.addEventListener("change", e => {
 +        const val = hilalPrivacyLevelRadioGroup.value || e.target?.value;
-+        if (val) onPrivacyChange(val);
++        if (val) setPrivacyLevel(val);
 +      });
-+      hilalPrivacyLevelRadioGroup.addEventListener("input", (e) => {
++      hilalPrivacyLevelRadioGroup.addEventListener("input", e => {
 +        const val = hilalPrivacyLevelRadioGroup.value || e.target?.value;
-+        if (val) onPrivacyChange(val);
++        if (val) setPrivacyLevel(val);
 +      });
 +      hilalPrivacyLevelRadioGroup.addEventListener("click", e => {
 +        const seg = e.target.closest("m3e-button-segment, m3e-button, radio");
-+        if (seg && seg.value) {
-+          onPrivacyChange(seg.value);
++        const val = seg?.value || seg?.getAttribute("value");
++        if (val) {
++          setPrivacyLevel(val);
 +        }
 +      });
 +    }
++    document.addEventListener("click", e => {
++      const tierBtn = e.target.closest?.("[data-privacy-level]");
++      if (tierBtn?.dataset.privacyLevel) {
++        setPrivacyLevel(tierBtn.dataset.privacyLevel);
++      }
++    });
 +    setEventListener("hilalAboutVersionBtn", "click", () => {
 +      window.browsingContext.topChromeWindow.openAboutDialog();
++    });
++    setEventListener("hilalSystemAddonsBtn", "click", () => {
++      window.browsingContext.topChromeWindow.BrowserAddonUI.openAddonsMgr();
 +    });
 +    setEventListener("hilalWorkspacesReset", "click", async function () {
 +      const [title, message] = await document.l10n.formatValues([
@@ -612,9 +890,9 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +        const parsed = JSON.parse(raw);
 +        return Array.isArray(parsed) && parsed.length > 0
 +          ? parsed
-+          : [{ id: "default", name: "Default", emoji: "\u{1F5C2}", color: "purple" }];
++          : [{ id: "default", name: "Default", emoji: "", color: "purple" }];
 +      } catch (e) {
-+        return [{ id: "default", name: "Default", emoji: "\u{1F5C2}", color: "purple" }];
++        return [{ id: "default", name: "Default", emoji: "", color: "purple" }];
 +      }
 +    };
 +
@@ -622,7 +900,117 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +      Services.prefs.setStringPref("hilal.workspaces.data", JSON.stringify(data));
 +    };
 +
++    const resolveWorkspaceHex = colorVal => {
++      const found = WORKSPACE_COLOR_CHOICES.find(
++        c => c.id === colorVal || c.hex.toLowerCase() === String(colorVal || "").toLowerCase()
++      );
++      return found ? found.hex : colorVal || "#af51f5";
++    };
++
++    const refreshWorkspacesRosterUI = () => {
++      const roster = document.getElementById("hilalWorkspacesRoster");
++      if (!roster) return;
++      roster.textContent = "";
++      const workspaces = getWorkspacesData();
++      const activeId = Services.prefs.getStringPref(
++        "hilal.workspaces.active",
++        workspaces[0]?.id || "default"
++      );
++      for (const ws of workspaces) {
++        const pill = document.createElement("div");
++        pill.className = "hilal-workspace-roster-chip";
++        if (ws.id === activeId) {
++          pill.setAttribute("data-active", "true");
++        }
++        const dot = document.createElement("span");
++        dot.className = "hilal-workspace-roster-dot";
++        dot.style.backgroundColor = resolveWorkspaceHex(ws.color);
++        pill.appendChild(dot);
++
++        const name = document.createElement("span");
++        name.className = "hilal-workspace-roster-name";
++        name.textContent = ws.name || ws.id;
++        pill.appendChild(name);
++
++        if (ws.id === activeId) {
++          const badge = document.createElement("span");
++          badge.className = "workspace-active-badge";
++          document.l10n.setAttributes(badge, "hilal-workspace-active-badge");
++          pill.appendChild(badge);
++        }
++        roster.appendChild(pill);
++      }
++    };
++
++    const refreshHubAccentUI = () => {
++      const hubSwatches = document.getElementById("hubAccentSwatches");
++      const hubSource = document.getElementById("hubActiveAccentSource");
++      const hubThemePills = document.getElementById("hubThemePills");
++      const contentOverride = Services.prefs.getIntPref(
++        "layout.css.prefers-color-scheme.content-override",
++        2
++      );
++      if (hubThemePills) {
++        for (const btn of hubThemePills.querySelectorAll("[data-theme-override]")) {
++          const active = Number(btn.dataset.themeOverride) === contentOverride;
++          btn.setAttribute("aria-checked", active ? "true" : "false");
++          btn.toggleAttribute("data-selected", active);
++        }
++      }
++      if (!hubSwatches) return;
++      hubSwatches.textContent = "";
++      const mode = Services.prefs.getStringPref("hilal.theme.accentMode", "workspace");
++      const workspaces = getWorkspacesData();
++      const activeId = Services.prefs.getStringPref(
++        "hilal.workspaces.active",
++        workspaces[0]?.id || "default"
++      );
++      const activeWs = workspaces.find(w => w.id === activeId) || workspaces[0];
++      if (hubSource) {
++        if (mode === "global") {
++          document.l10n.setAttributes(hubSource, "hilal-accent-mode-global");
++        } else {
++          hubSource.removeAttribute("data-l10n-id");
++          hubSource.textContent = activeWs?.name || "Default";
++        }
++      }
++      const currentVal =
++        mode === "global"
++          ? Services.prefs.getStringPref("hilal.theme.globalAccentColor", "#af51f5")
++          : activeWs?.color || "purple";
++      for (const choice of WORKSPACE_COLOR_CHOICES) {
++        const swatch = document.createElement("button");
++        swatch.type = "button";
++        swatch.className = "m3-swatch-circle";
++        swatch.style.setProperty("--swatch-color", choice.hex);
++        swatch.style.backgroundColor = choice.hex;
++        swatch.title = choice.label;
++        swatch.setAttribute("aria-label", choice.label);
++        if (
++          String(currentVal).toLowerCase() === choice.hex.toLowerCase() ||
++          currentVal === choice.id
++        ) {
++          swatch.setAttribute("selected", "true");
++        }
++        swatch.addEventListener("click", () => {
++          if (mode === "global") {
++            Services.prefs.setStringPref("hilal.theme.globalAccentColor", choice.hex);
++            refreshGlobalColorUI();
++          } else if (activeWs) {
++            activeWs.color = choice.id;
++            setWorkspacesData(workspaces);
++            refreshWorkspaceColorsUI();
++          }
++          refreshHubAccentUI();
++          refreshWorkspacesRosterUI();
++          applyPreferencesTheme();
++        });
++        hubSwatches.appendChild(swatch);
++      }
++    };
++
 +    const refreshWorkspaceColorsUI = () => {
++      refreshWorkspacesRosterUI();
 +      if (!workspaceColorList) return;
 +      workspaceColorList.textContent = "";
 +      const workspaces = getWorkspacesData();
@@ -632,13 +1020,19 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +        const row = document.createElement("div");
 +        row.className = "workspace-color-row";
 +
-+        // Meta (emoji badge, name label, active badge)
 +        const meta = document.createElement("div");
 +        meta.className = "workspace-meta";
 +
 +        const emojiBadge = document.createElement("div");
 +        emojiBadge.className = "workspace-emoji-badge";
-+        emojiBadge.textContent = ws.emoji || "\u{1F5C2}";
++        if (ws.emoji) {
++          emojiBadge.textContent = ws.emoji;
++        } else {
++          const dot = document.createElement("span");
++          dot.className = "hilal-workspace-roster-dot";
++          dot.style.backgroundColor = resolveWorkspaceHex(ws.color);
++          emojiBadge.appendChild(dot);
++        }
 +        meta.appendChild(emojiBadge);
 +
 +        const nameLabel = document.createElement("span");
@@ -649,8 +1043,7 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +        if (ws.id === activeId) {
 +          const activeBadge = document.createElement("span");
 +          activeBadge.className = "workspace-active-badge";
-+          activeBadge.textContent = "Aktif";
-+          activeBadge.setAttribute("data-l10n-id", "hilal-workspace-active-badge");
++          document.l10n.setAttributes(activeBadge, "hilal-workspace-active-badge");
 +          meta.appendChild(activeBadge);
 +        }
 +
@@ -761,6 +1154,28 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +      }
 +    };
 +
++    this.syncSubDialogTheme = subDoc => {
++      if (!subDoc?.documentElement) return;
++      const src = document.documentElement;
++      const dst = subDoc.documentElement;
++      for (let i = 0; i < src.style.length; i++) {
++        const prop = src.style[i];
++        if (prop.startsWith("--")) {
++          dst.style.setProperty(prop, src.style.getPropertyValue(prop));
++        }
++      }
++      const theme = src.getAttribute("data-theme");
++      if (theme) {
++        dst.setAttribute("data-theme", theme);
++      }
++    };
++
++    const syncOpenSubDialogs = () => {
++      for (const frame of document.querySelectorAll("#dialogStack .dialogFrame")) {
++        this.syncSubDialogTheme(frame.contentDocument);
++      }
++    };
++
 +    const applyPreferencesTheme = () => {
 +      // The browser window's Material tokens are the source of truth;
 +      // copying them keeps Settings in the same colors as the browser.
@@ -778,6 +1193,7 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +          "data-theme",
 +          browserWin.MaterialYouTheme?.isDarkMode?.() ? "dark" : "light"
 +        );
++        syncOpenSubDialogs();
 +        return;
 +      }
 +      // 1. Resolve Accent Color
@@ -824,27 +1240,25 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +      document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
 +
 +      // Apply dynamic tokens
++      document.documentElement.style.setProperty("--primary", hex);
 +      document.documentElement.style.setProperty("--md-sys-color-primary", hex);
 +      document.documentElement.style.setProperty("--color-accent-primary", hex);
 +      if (isDark) {
-+        document.documentElement.style.setProperty(
-+          "--md-sys-color-primary-container",
-+          `color-mix(in srgb, ${hex} 32%, #1b1e25)`
-+        );
-+        document.documentElement.style.setProperty(
-+          "--md-sys-color-on-primary-container",
-+          `color-mix(in srgb, ${hex} 35%, #ffffff)`
-+        );
++        const container = `color-mix(in srgb, ${hex} 32%, #1b1e25)`;
++        const onContainer = `color-mix(in srgb, ${hex} 35%, #ffffff)`;
++        document.documentElement.style.setProperty("--primary-container", container);
++        document.documentElement.style.setProperty("--on-primary-container", onContainer);
++        document.documentElement.style.setProperty("--md-sys-color-primary-container", container);
++        document.documentElement.style.setProperty("--md-sys-color-on-primary-container", onContainer);
 +      } else {
-+        document.documentElement.style.setProperty(
-+          "--md-sys-color-primary-container",
-+          `color-mix(in srgb, ${hex} 20%, #f2f3fa)`
-+        );
-+        document.documentElement.style.setProperty(
-+          "--md-sys-color-on-primary-container",
-+          `color-mix(in srgb, ${hex} 75%, #181c22)`
-+        );
++        const container = `color-mix(in srgb, ${hex} 20%, #f2f3fa)`;
++        const onContainer = `color-mix(in srgb, ${hex} 75%, #181c22)`;
++        document.documentElement.style.setProperty("--primary-container", container);
++        document.documentElement.style.setProperty("--on-primary-container", onContainer);
++        document.documentElement.style.setProperty("--md-sys-color-primary-container", container);
++        document.documentElement.style.setProperty("--md-sys-color-on-primary-container", onContainer);
 +      }
++      syncOpenSubDialogs();
 +    };
 +
 +    if (accentModeRadioGroup) {
@@ -885,12 +1299,29 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +
 +    refreshWorkspaceColorsUI();
 +    refreshGlobalColorUI();
++    refreshHubAccentUI();
 +    applyPreferencesTheme();
++    syncOpenSubDialogs();
++
++    document.getElementById("hubThemePills")?.addEventListener("click", e => {
++      const btn = e.target.closest("[data-theme-override]");
++      if (!btn) return;
++      Services.prefs.setIntPref(
++        "layout.css.prefers-color-scheme.content-override",
++        Number(btn.dataset.themeOverride)
++      );
++      refreshHubAccentUI();
++      applyPreferencesTheme();
++      this.refreshControlCenterHub?.();
++    });
 +
 +    const themePrefObserver = () => {
 +      refreshWorkspaceColorsUI();
 +      refreshGlobalColorUI();
++      refreshHubAccentUI();
 +      applyPreferencesTheme();
++      syncOpenSubDialogs();
++      this.refreshControlCenterHub?.();
 +    };
 +    try {
 +      Services.prefs.addObserver("hilal.workspaces.data", themePrefObserver);
@@ -898,6 +1329,25 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +      Services.prefs.addObserver("hilal.theme.accentMode", themePrefObserver);
 +      Services.prefs.addObserver("hilal.theme.globalAccentColor", themePrefObserver);
 +      Services.prefs.addObserver("layout.css.prefers-color-scheme.content-override", themePrefObserver);
++      Services.prefs.addObserver("hilal.tabs.layoutMode", () => {
++        syncLayoutCards(Services.prefs.getStringPref("hilal.tabs.layoutMode", "vertical"));
++        this.refreshControlCenterHub?.();
++      });
++      Services.prefs.addObserver("hilal.compact.enabled", () => {
++        const on = Services.prefs.getBoolPref("hilal.compact.enabled", false);
++        for (const id of ["hubCompactToggle", "hilalSidebarCompactEnabled"]) {
++          const sw = document.getElementById(id);
++          if (sw) {
++            sw.checked = on;
++            sw.toggleAttribute("checked", on);
++          }
++        }
++        this.refreshControlCenterHub?.();
++      });
++      Services.prefs.addObserver("hilal.privacy.level", () => {
++        syncPrivacyTierUI(Services.prefs.getStringPref("hilal.privacy.level", "standard"));
++        this.refreshControlCenterHub?.();
++      });
 +      if (window.matchMedia) {
 +        window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyPreferencesTheme);
 +      }
@@ -926,6 +1376,31 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +    const bangsHomeUrlInput = document.getElementById("hilalBangsHomeUrl");
 +    const bangsSaveBtn = document.getElementById("hilalBangsSave");
 +    const bangsCancelBtn = document.getElementById("hilalBangsCancel");
++    const bangsFilterInput = document.getElementById("hilalBangsFilter");
++    const bangsCountBadge = document.getElementById("hilalBangsCountBadge");
++
++    const applyBangsFilter = () => {
++      if (!bangsList) return;
++      const q = (bangsFilterInput?.value || "").trim().toLowerCase();
++      let visibleTotal = 0;
++      for (const item of bangsList.querySelectorAll(".hilal-bang-row")) {
++        if (!q) {
++          item.hidden = false;
++          visibleTotal++;
++          continue;
++        }
++        const trig = (item.getAttribute("trigger") || "").toLowerCase();
++        const url = (item.querySelector(".hilal-bang-url")?.getAttribute("value") || "").toLowerCase();
++        const show = trig.includes(q.replace(/^!/, "")) || url.includes(q);
++        item.hidden = !show;
++        if (show) visibleTotal++;
++      }
++      const emptyEl = document.getElementById("hilalBangsEmpty");
++      if (emptyEl) {
++        emptyEl.hidden = visibleTotal > 0;
++      }
++    };
++    bangsFilterInput?.addEventListener("input", applyBangsFilter);
 +
 +    const refreshBangsList = () => {
 +      if (!bangsList) {
@@ -935,8 +1410,10 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +
 +      const defaults = HilalBangs.getDefaultBangs();
 +      const customs = HilalBangs.getCustomBangs() || [];
++      let totalCount = 0;
 +
 +      const addRow = (trigger, search, home, isCustom) => {
++        totalCount++;
 +        const item = document.createXULElement("richlistitem");
 +        item.className = "hilal-bang-row";
 +        item.setAttribute("trigger", trigger);
@@ -976,6 +1453,12 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +      for (const [trigger, data] of Object.entries(defaults)) {
 +        addRow(trigger, data.search, data.home, false);
 +      }
++      if (bangsCountBadge) {
++        bangsCountBadge.textContent = String(totalCount);
++      }
++      applyBangsFilter();
++      this._bangsCount = totalCount;
++      this.refreshControlCenterHub?.();
 +    };
 +
 +    if (bangsList) {
@@ -1220,30 +1703,304 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +      console.error("Hilal shortcuts settings init error:", e);
 +    }
 +
++    // -- Control Center Hub, Breadcrumb, and Top Category Switcher -----------
++    const versionStr = AppConstants.MOZ_APP_VERSION_DISPLAY || AppConstants.MOZ_APP_VERSION || "";
++    const hubVerPill = document.getElementById("hilalHubVersionPill");
++    if (hubVerPill) {
++      hubVerPill.textContent = `v${versionStr}`;
++    }
++    const hubVerLine = document.getElementById("hubVersionLine");
++    if (hubVerLine) {
++      document.l10n.setAttributes(hubVerLine, "hilal-hub-version-line", {
++        version: versionStr,
++      });
++    }
++
++    const updateDefaultBrowserBadge = () => {
++      const badge = document.getElementById("hubDefaultBadge");
++      const setBtn = document.getElementById("hubSetDefaultBtn");
++      if (!badge || !setBtn) return;
++      try {
++        const shell = window.getShellService?.();
++        if (!shell) {
++          badge.hidden = true;
++          setBtn.hidden = true;
++          return;
++        }
++        const isDef = shell.isDefaultBrowser(false);
++        badge.hidden = !isDef;
++        setBtn.hidden = isDef;
++      } catch (e) {
++        badge.hidden = true;
++        setBtn.hidden = true;
++      }
++    };
++    updateDefaultBrowserBadge();
++    setEventListener("hubSetDefaultBtn", "click", async () => {
++      try {
++        await window.getShellService?.()?.setDefaultBrowser(false);
++      } catch (e) {}
++      updateDefaultBrowserBadge();
++    });
++    setEventListener("hubOpenImport", "click", () => {
++      try {
++        const topWin = window.browsingContext?.topChromeWindow || window;
++        MigrationUtils.showMigrationWizard(topWin, {
++          entrypoint: MigrationUtils.MIGRATION_ENTRYPOINTS.PREFERENCES,
++        });
++      } catch (e) {
++        window.gotoPref("paneSync");
++      }
++    });
++    setEventListener("hubOpenAddons", "click", () => {
++      window.browsingContext.topChromeWindow.BrowserAddonUI.openAddonsMgr();
++    });
++    setEventListener("hubOpenPasswords", "click", () => {
++      try {
++        LoginHelper.openPasswordManager(window, { entryPoint: "preferences" });
++      } catch (e) {
++        window.gotoPref("panePrivacy-logins");
++      }
++    });
++    setEventListener("hilalBackToHub", "click", () => {
++      window.gotoPref("paneHilalHub");
++    });
++
++    document.addEventListener("click", e => {
++      const navBtn = e.target.closest?.("[data-goto]");
++      if (!navBtn) return;
++      const target = navBtn.getAttribute("data-goto");
++      if (target) {
++        e.preventDefault();
++        window.gotoPref(target);
++      }
++    });
++
++    // Slash "/" focuses Find in Settings; Escape clears or returns to Hub
++    const searchInputEl = document.getElementById("searchInput");
++    const slashHintEl = document.getElementById("hilalSearchSlashHint");
++    const syncSlashHint = () => {
++      if (!slashHintEl || !searchInputEl) return;
++      const active =
++        document.activeElement === searchInputEl ||
++        searchInputEl.matches(":focus-within") ||
++        !!searchInputEl.value;
++      slashHintEl.hidden = active;
++    };
++    searchInputEl?.addEventListener("focusin", syncSlashHint);
++    searchInputEl?.addEventListener("focusout", syncSlashHint);
++    searchInputEl?.addEventListener("input", syncSlashHint);
++    window.addEventListener("keydown", e => {
++      if (e.defaultPrevented) return;
++      const dialogOpen = !document.getElementById("dialogStack")?.hidden;
++      if (dialogOpen) return;
++      const tag = e.target?.localName || "";
++      const editable =
++        ["input", "textarea", "select", "moz-input-search", "moz-input-text", "moz-select"].includes(tag) ||
++        e.target?.isContentEditable ||
++        e.target?.classList?.contains("recording-active");
++      if (e.key === "/" && !editable && !e.metaKey && !e.ctrlKey && !e.altKey) {
++        e.preventDefault();
++        searchInputEl?.focus();
++      } else if (
++        e.key === "Escape" &&
++        !editable &&
++        document.body.dataset.hilalView === "subpage"
++      ) {
++        e.preventDefault();
++        window.gotoPref("paneHilalHub");
++      }
++    });
++
++    this.refreshControlCenterHub = () => {
++      try {
++        const contentOverride = Services.prefs.getIntPref(
++          "layout.css.prefers-color-scheme.content-override",
++          2
++        );
++        const themeKey =
++          contentOverride === 0
++            ? "hilal-welcome-theme-dark"
++            : contentOverride === 1
++              ? "hilal-welcome-theme-light"
++              : "hilal-welcome-theme-system";
++        const lookEl = document.getElementById("hubSummaryLook");
++        if (lookEl) {
++          document.l10n.setAttributes(lookEl, themeKey);
++        }
++
++        const layoutMode = Services.prefs.getStringPref(
++          "hilal.tabs.layoutMode",
++          "vertical"
++        );
++        const layoutKey =
++          layoutMode === "horizontal"
++            ? "hilal-tab-layout-horizontal"
++            : layoutMode === "dual"
++              ? "hilal-tab-layout-dual"
++              : "hilal-tab-layout-vertical";
++        const tabsEl = document.getElementById("hubSummaryTabs");
++        if (tabsEl) {
++          document.l10n.setAttributes(tabsEl, layoutKey);
++        }
++
++        const wsEnabled = Services.prefs.getBoolPref("hilal.workspaces.enabled", true);
++        const wsEl = document.getElementById("hubSummaryWorkspaces");
++        if (wsEl) {
++          if (!wsEnabled) {
++            document.l10n.setAttributes(wsEl, "hilal-shortcut-off");
++          } else {
++            document.l10n.setAttributes(wsEl, "hilal-hub-workspaces-count", {
++              count: getWorkspacesData().length,
++            });
++          }
++        }
++
++        const scEl = document.getElementById("hubSummaryShortcuts");
++        if (scEl) {
++          const totalSc = gHilalShortcutsSettings.CATEGORIES.reduce(
++            (n, c) => n + c.items.length,
++            0
++          );
++          document.l10n.setAttributes(scEl, "hilal-hub-shortcuts-count", {
++            count: totalSc,
++          });
++        }
++
++        const searchEl = document.getElementById("hubSummarySearch");
++        if (searchEl) {
++          const count = this._bangsCount || Object.keys(HilalBangs.getDefaultBangs()).length;
++          document.l10n.setAttributes(searchEl, "hilal-hub-bangs-count", {
++            count,
++          });
++        }
++
++        const privLevel = normalizePrivacyLevel(
++          Services.prefs.getStringPref("hilal.privacy.level", "standard")
++        );
++        const privEl = document.getElementById("hubSummaryPrivacy");
++        if (privEl) {
++          document.l10n.setAttributes(
++            privEl,
++            `hilal-privacy-level-${privLevel}`
++          );
++        }
++
++        const dlEl = document.getElementById("hubSummaryDownloads");
++        if (dlEl) {
++          const useDir = Services.prefs.getBoolPref("browser.download.useDownloadDir", true);
++          document.l10n.setAttributes(
++            dlEl,
++            useDir ? "hilal-hub-downloads-auto" : "hilal-hub-downloads-ask"
++          );
++        }
++
++        const sysEl = document.getElementById("hubSummarySystem");
++        if (sysEl) {
++          const localeCode = (Services.locale.appLocaleAsBCP47 || "en").split("-")[0].toUpperCase();
++          sysEl.textContent = `${localeCode} · v${versionStr}`;
++        }
++      } catch (e) {}
++    };
++
++    const CATEGORY_TITLE_L10N = {
++      paneHilal: "hilal-cat-look-title",
++      paneHilalTabs: "hilal-cat-tabs-title",
++      paneHilalWorkspaces: "hilal-cat-workspaces-title",
++      paneSearch: "hilal-cat-search-title",
++      panePrivacy: "hilal-cat-privacy-title",
++      paneDownloads: "hilal-cat-downloads-title",
++      paneHilalShortcuts: "hilal-cat-shortcuts-title",
++      paneSync: "hilal-cat-system-title",
++      paneSearchResults: "search-results-header",
++    };
++
++    this.updateNavigationChrome = category => {
++      let rootCategory = category || "paneHilalHub";
++      try {
++        const lookup = rootCategory.replace(/^pane./, m => m[4].toLowerCase());
++        const chain = SettingPaneManager.getWithParents(lookup);
++        if (chain.length > 1) {
++          rootCategory = friendlyPrefCategoryNameToInternalName(chain[0].id);
++        }
++      } catch (e) {}
++
++      const isHub = rootCategory === "paneHilalHub";
++      const isSearch = rootCategory === "paneSearchResults";
++      document.body.dataset.hilalView = isHub
++        ? "hub"
++        : isSearch
++          ? "search"
++          : "subpage";
++
++      const hubHeader = document.getElementById("hilalHubHeaderBar");
++      const breadcrumbBar = document.getElementById("hilalBreadcrumbBar");
++      const breadcrumbCurrent = document.getElementById("hilalBreadcrumbCurrent");
++      const catSwitcher = document.getElementById("hilalCategorySwitcher");
++
++      if (hubHeader) hubHeader.hidden = !isHub;
++      if (breadcrumbBar) breadcrumbBar.hidden = isHub;
++      if (catSwitcher) catSwitcher.hidden = isHub || isSearch;
++
++      if (breadcrumbCurrent && !isHub) {
++        const l10nId = CATEGORY_TITLE_L10N[rootCategory];
++        if (l10nId) {
++          document.l10n.setAttributes(breadcrumbCurrent, l10nId);
++        }
++      }
++
++      if (catSwitcher) {
++        for (const pill of catSwitcher.querySelectorAll(".hilal-top-cat-pill")) {
++          const active = pill.dataset.goto === rootCategory;
++          pill.toggleAttribute("data-selected", active);
++          if (active) {
++            pill.setAttribute("aria-current", "page");
++          } else {
++            pill.removeAttribute("aria-current");
++          }
++        }
++      }
++
++      if (isHub) {
++        updateDefaultBrowserBadge();
++        this.refreshControlCenterHub();
++      }
++    };
++
++    this.refreshControlCenterHub();
++    this.updateNavigationChrome("paneHilalHub");
 +    this.placeHostedGroups();
-+    document.addEventListener("paneshown", () => this.placeHostedGroups());
++    document.addEventListener("paneshown", e => {
++      this.updateNavigationChrome(e.detail?.category);
++      this.placeHostedGroups();
++    });
 +  },
 +
-+  // Hilal's groups that belong on Firefox's own pages: the protection
-+  // level at the top of Privacy, bangs at the end of Search. Firefox draws
-+  // those pages itself, so the groups are moved in once a page exists, and
-+  // again if it is drawn anew.
++  // Hilal's groups placed inside the 8 unified <setting-pane> elements.
 +  HOSTED_GROUPS: {
++    hilalThemeColorsGroup: { pane: "paneHilal", afterGroup: "appearance" },
++    hilalAutoColorsGroup: { pane: "paneHilal", afterId: "hilalThemeColorsGroup" },
++    hilalSidebarGroup: { pane: "paneHilalTabs", at: "top" },
++    hilalCompactGroup: { pane: "paneHilalTabs", afterId: "hilalSidebarGroup" },
++    hilalWorkspacesGroup: { pane: "paneHilalWorkspaces", at: "top" },
++    hilalShortcutsGroup: { pane: "paneHilalShortcuts", at: "top" },
 +    hilalPrivacyGroup: { pane: "panePrivacy", at: "top" },
 +    hilalBangsGroup: { pane: "paneSearch", at: "end" },
++    hilalSystemAboutGroup: { pane: "paneSync", at: "top" },
 +  },
 +
 +  async placeHostedGroups() {
 +    this._hostedGroups ??= new Map(
 +      Object.keys(this.HOSTED_GROUPS).map(id => [id, document.getElementById(id)])
 +    );
-+    for (let [id, { pane: paneName, at }] of Object.entries(this.HOSTED_GROUPS)) {
++    for (let [
++      id,
++      { pane: paneName, at, afterGroup, afterId },
++    ] of Object.entries(this.HOSTED_GROUPS)) {
 +      let group = this._hostedGroups.get(id);
 +      let pane = document.querySelector(
 +        `setting-pane[data-category="${paneName}"]`
 +      );
-+      // A page Firefox has not drawn yet has no header to go under, and its
-+      // updateComplete throws until it has one.
 +      if (!group || !pane?.initialized || pane.contains(group)) {
 +        continue;
 +      }
@@ -1253,7 +2010,13 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +      if (!header || pane.contains(group)) {
 +        continue;
 +      }
-+      if (at == "top") {
++      let anchor =
++        (afterGroup &&
++          section.querySelector(`setting-group[groupid="${afterGroup}"]`)) ||
++        (afterId && section.querySelector(`#${afterId}`));
++      if (anchor) {
++        anchor.after(group);
++      } else if (at == "top") {
 +        header.after(group);
 +      } else {
 +        section.append(group);
@@ -1843,10 +2606,14 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +  init() {
 +    this._container = document.getElementById("hilalShortcutsContainer");
 +    this._defaultsBtn = document.getElementById("hilalShortcutsRestoreDefaults");
++    this._filterInput = document.getElementById("hilalShortcutsFilter");
++    this._statusBadge = document.getElementById("hilalShortcutsStatusBadge");
 +
 +    if (!this._container) return;
 +
 +    this.refresh();
++
++    this._filterInput?.addEventListener("input", () => this._applyFilter());
 +
 +    if (this._defaultsBtn) {
 +      const onRestore = async () => {
@@ -1861,6 +2628,54 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +      };
 +      this._defaultsBtn.addEventListener("command", onRestore);
 +      this._defaultsBtn.addEventListener("click", onRestore);
++    }
++  },
++
++  _applyFilter() {
++    if (!this._container) return;
++    const q = (this._filterInput?.value || "").trim().toLowerCase();
++    let totalVisible = 0;
++    for (const card of this._container.querySelectorAll(".shortcuts-category-card")) {
++      let visibleCount = 0;
++      for (const row of card.querySelectorAll(".shortcut-row-container")) {
++        const text = (row.textContent || "").toLowerCase();
++        const show = !q || text.includes(q);
++        row.hidden = !show;
++        if (show) {
++          visibleCount++;
++          totalVisible++;
++        }
++      }
++      card.hidden = visibleCount === 0;
++    }
++    const emptyEl = document.getElementById("hilalShortcutsEmpty");
++    if (emptyEl) {
++      emptyEl.hidden = totalVisible > 0;
++    }
++  },
++
++  _updateStatusBadge() {
++    if (!this._statusBadge) return;
++    let userShortcuts = {};
++    try {
++      userShortcuts = JSON.parse(
++        Services.prefs.getStringPref("hilal.keyboard.shortcuts.data", "{}")
++      );
++    } catch (e) {}
++    const customCount = Object.keys(userShortcuts).length;
++    const totalCount = this.CATEGORIES.reduce((n, c) => n + c.items.length, 0);
++    if (customCount > 0) {
++      document.l10n.setAttributes(
++        this._statusBadge,
++        "hilal-shortcuts-custom-count",
++        { count: customCount }
++      );
++    } else {
++      document.l10n.setAttributes(
++        this._statusBadge,
++        "hilal-hub-shortcuts-count",
++        { count: totalCount }
++      );
 +    }
 +  },
 +
@@ -1941,6 +2756,9 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +    for (let cat of this.CATEGORIES) {
 +      this._container.appendChild(this._createCategoryCard(cat));
 +    }
++    this._updateStatusBadge();
++    this._applyFilter();
++    window.gHilalPane?.refreshControlCenterHub?.();
 +  },
 +
 +  _createCategoryCard(cat) {
@@ -1980,7 +2798,7 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +
 +      let kbdContainer = document.createElement("div");
 +      kbdContainer.setAttribute("class", "kbd-container");
-+      
++
 +      let shortcut = this.getShortcut(item.id);
 +      this._renderKeycaps(kbdContainer, shortcut.key, shortcut.modifiers);
 +      controls.appendChild(kbdContainer);
@@ -2219,19 +3037,346 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
    InternalHandlerInfoWrapper,
    getFileDisplayName,
 diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
-index c76a0647e14b..1360fde1e922 100644
+index c76a064..f8556f0 100644
 --- a/browser/components/preferences/preferences.js
 +++ b/browser/components/preferences/preferences.js
-@@ -483,7 +483,7 @@ function register_module(categoryName, categoryObject) {
+@@ -124,15 +124,28 @@ ChromeUtils.defineLazyGetter(this, "gSubDialog", function () {
+   const { SubDialogManager } = ChromeUtils.importESModule(
+     "resource://gre/modules/SubDialog.sys.mjs"
+   );
++  const dialogStack = document.getElementById("dialogStack");
++  dialogStack?.addEventListener(
++    "dialogopen",
++    e => {
++      const frame = e.target?.querySelector?.(".dialogFrame");
++      window.gHilalPane?.syncSubDialogTheme?.(frame?.contentDocument);
++    },
++    true
++  );
+   return new SubDialogManager({
+-    dialogStack: document.getElementById("dialogStack"),
++    dialogStack,
+     dialogTemplate: document.getElementById("dialogTemplate"),
+     dialogOptions: {
+       styleSheets: [
+         "chrome://browser/skin/preferences/dialog.css",
+         "chrome://browser/skin/preferences/preferences.css",
++        "chrome://browser/skin/hilal-m3-tokens.css",
++        "chrome://browser/skin/hilal-m3-firefox.css",
++        "chrome://browser/skin/preferences/hilal-settings.css",
+       ],
+       resizeCallback: async ({ title, frame }) => {
++        window.gHilalPane?.syncSubDialogTheme?.(frame?.contentDocument);
+         // Search within main document and highlight matched keyword.
+         await gSearchResultsPane.searchWithinNode(
+           title,
+@@ -222,44 +235,40 @@ var scrollOffsets;
+  * @type {Record<string, SettingPaneConfig>}
+  */
+ const CONFIG_PANES = Object.freeze({
+-  about: {
+-    l10nId: "about-firefox-header",
+-    iconSrc: "chrome://browser/skin/sidebar/firefox.svg",
+-    groupIds: ["updates", "support"],
+-    module: "chrome://browser/content/preferences/config/about-firefox.mjs",
++  hilal: {
++    l10nId: "hilal-page-look",
++    iconSrc: "chrome://browser/content/hilal/icons/settings-look.svg",
++    groupIds: ["appearance", "fonts", "zoom", "contrast", "browserTheme"],
++    modules: [
++      "chrome://browser/content/preferences/config/appearance.mjs",
++      "chrome://browser/content/preferences/config/accessibility.mjs",
++    ],
+     visible: () => srdSectionPrefs.all,
+   },
+-  accessibility: {
+-    l10nId: "preferences-accessibility-header",
+-    groupIds: [
+-      "zoom",
+-      "fonts",
+-      "contrast",
+-      "keyboardAndScrolling",
+-      "motionAndLink",
+-    ],
+-    module: "chrome://browser/content/preferences/config/accessibility.mjs",
+-    iconSrc: "chrome://browser/skin/preferences/category-accessibility.svg",
++  hilalTabs: {
++    l10nId: "hilal-page-tabs",
++    iconSrc: "chrome://browser/content/hilal/icons/settings-tabs.svg",
++    groupIds: ["tabs", "pageNavigation", "media", "performance"],
++    modules: ["chrome://browser/content/preferences/config/tabs-browsing.mjs"],
+     visible: () => srdSectionPrefs.all,
+   },
+-  appearance: {
+-    l10nId: "preferences-appearance-header",
+-    groupIds: ["appearance", "browserTheme", "relatedSettings"],
+-    module: "chrome://browser/content/preferences/config/appearance.mjs",
+-    iconSrc: "chrome://global/skin/icons/eye.svg",
++  hilalWorkspaces: {
++    l10nId: "hilal-page-workspaces",
++    iconSrc: "chrome://browser/content/hilal/icons/settings-workspaces.svg",
++    groupIds: ["containers"],
++    modules: ["chrome://browser/content/preferences/config/containers.mjs"],
+     visible: () => srdSectionPrefs.all,
+   },
+-  ai: {
+-    l10nId: "preferences-ai-controls-header3",
+-    iconSrc: "chrome://global/skin/icons/highlights.svg",
+-    groupIds: ["aiControlsDescription", "aiFeatures", "aiStatesDescription"],
+-    module: "chrome://browser/content/preferences/config/aiFeatures.mjs",
+-    visible: () =>
+-      Services.prefs.getBoolPref("browser.preferences.aiControls", false),
++  hilalShortcuts: {
++    l10nId: "hilal-page-shortcuts",
++    iconSrc: "chrome://browser/content/hilal/icons/settings-shortcuts.svg",
++    groupIds: [],
++    allowEmptyGroups: true,
++    visible: () => srdSectionPrefs.all,
+   },
+   downloads: {
+-    l10nId: "pane-downloads3",
+-    iconSrc: "chrome://browser/skin/downloads/downloads.svg",
++    l10nId: "hilal-page-downloads",
++    iconSrc: "chrome://browser/content/hilal/icons/settings-downloads.svg",
+     groupIds: ["downloads", "applications"],
+     module: "chrome://browser/content/preferences/config/downloads.mjs",
+     visible: () =>
+@@ -271,7 +280,6 @@ const CONFIG_PANES = Object.freeze({
+     groupIds: [
+       "httpsOnly",
+       "networkProxy",
+-      "privacyPanel",
+       "browsingProtection",
+       "certificates",
+     ],
+@@ -295,12 +303,6 @@ const CONFIG_PANES = Object.freeze({
+     groupIds: ["etpCustomize", "etpReset"],
+     replaces: "privacy",
+   },
+-  experimental: {
+-    l10nId: "settings-pane-labs-header",
+-    iconSrc: "chrome://browser/skin/labs-16.svg",
+-    groupIds: ["firefoxLabsFeatures"],
+-    module: "chrome://browser/content/preferences/config/firefoxLabs.mjs",
+-  },
+   general: {
+     l10nId: "pane-general-title",
+     groupIds: [],
+@@ -312,42 +314,16 @@ const CONFIG_PANES = Object.freeze({
+     groupIds: ["historyAdvanced"],
+     replaces: "privacy",
+   },
+-  home: {
+-    l10nId: "home-section",
+-    iconSrc: "chrome://browser/skin/home.svg",
+-    groupIds: ["defaultBrowserHome", "startupHome", "homepage", "home"],
+-    module: "chrome://browser/content/preferences/config/home-startup.mjs",
+-    replaces: "home",
+-  },
+-  languages: {
+-    l10nId: "preferences-languages-header3",
+-    iconSrc: "chrome://browser/skin/translations.svg",
+-    groupIds: [
+-      "browserLanguage",
+-      "websiteLanguage",
+-      "translations",
+-      "spellCheck",
+-    ],
+-    module: "chrome://browser/content/preferences/config/languages.mjs",
+-    visible: () => srdSectionEnabled("languages"),
+-  },
+   manageAddresses: {
+-    parent: "passwordsAutofill",
++    parent: "privacy",
+     l10nId: "autofill-addresses-manage-addresses-title",
+     groupIds: ["manageAddresses"],
+     iconSrc: "chrome://browser/skin/notification-icons/geo.svg",
+     module:
+       "chrome://browser/content/preferences/config/passwords-autofill.mjs",
+   },
+-  manageMemories: {
+-    parent: "personalizeSmartWindow",
+-    l10nId: "ai-window-manage-memories-header",
+-    groupIds: ["manageMemories"],
+-    module: "chrome://browser/content/preferences/config/aiFeatures.mjs",
+-    supportPage: "smart-window-memories",
+-  },
+   managePayments: {
+-    parent: "passwordsAutofill",
++    parent: "privacy",
+     l10nId: "autofill-payment-methods-manage-payments-title",
+     groupIds: ["managePayments"],
+     iconSrc: "chrome://browser/skin/payment-methods-16.svg",
+@@ -359,97 +335,77 @@ const CONFIG_PANES = Object.freeze({
+     l10nId: "preferences-profiles-group-header",
+     groupIds: ["profilePane"],
+   },
+-  permissionsData: {
+-    l10nId: "permissions-data-section",
+-    iconSrc: "chrome://browser/skin/permissions.svg",
+-    groupIds: ["permissions", "dataCollection"],
+-    module: "chrome://browser/content/preferences/config/permissions-data.mjs",
+-    visible: () => srdSectionEnabled("permissionsData"),
+-  },
+-  personalizeSmartWindow: {
+-    parent: "ai",
+-    l10nId: "ai-window-personalize-header",
+-    iconSrc: "chrome://browser/skin/smart-window-mono.svg",
+-    badge: "beta",
+-    groupIds: ["assistantDefaultGroup", "assistantModelGroup", "memoriesGroup"],
+-    module: "chrome://browser/content/preferences/config/aiFeatures.mjs",
+-  },
+-  passwordsAutofill: {
+-    l10nId: "preferences-passwords-autofill-header",
+-    iconSrc: "chrome://browser/skin/login.svg",
+-    groupIds: ["passwords", "payments", "addresses"],
+-    module:
+-      "chrome://browser/content/preferences/config/passwords-autofill.mjs",
+-    visible: () => srdSectionEnabled("passwordsAutofill"),
+-  },
+   privacy: {
+-    l10nId: "pane-privacy-section",
+-    iconSrc: "chrome://browser/skin/preferences/category-privacy-security.svg",
++    l10nId: "hilal-page-privacy",
++    iconSrc: "chrome://browser/content/hilal/icons/settings-privacy.svg",
+     groupIds: [
+-      "securityPrivacyStatus",
+-      "securityPrivacyWarnings",
+       "etpStatus",
+-      "ipprotection",
++      "passwords",
++      "payments",
++      "addresses",
+       "cookiesAndSiteData2",
+       "history2",
++      "permissions",
+       "nonTechnicalPrivacy2",
+       "dnsOverHttps",
+       "connectionLink",
+     ],
+-    module: "chrome://browser/content/preferences/config/privacy.mjs",
++    modules: [
++      "chrome://browser/content/preferences/config/privacy.mjs",
++      "chrome://browser/content/preferences/config/passwords-autofill.mjs",
++      "chrome://browser/content/preferences/config/permissions-data.mjs",
++    ],
+     replaces: "privacy",
+   },
+   search: {
+-    l10nId: "search-section",
++    l10nId: "hilal-page-search",
+     groupIds: [
++      "homepage",
++      "home",
++      "startupHome",
+       "defaultEngine",
+-      "searchShortcuts",
+       "searchSuggestions",
+       "firefoxSuggest",
++      "searchShortcuts",
++    ],
++    observerTopics: ["home-pane-loaded"],
++    iconSrc: "chrome://browser/content/hilal/icons/settings-search.svg",
++    modules: [
++      "chrome://browser/content/preferences/config/home-startup.mjs",
++      "chrome://browser/content/preferences/config/search.mjs",
+     ],
+-    iconSrc: "chrome://browser/skin/preferences/category-search.svg",
+-    module: "chrome://browser/content/preferences/config/search.mjs",
+     replaces: "search",
+   },
+   sync: {
+-    l10nId: "account-sync-section",
+-    iconSrc: "chrome://browser/skin/fxa/avatar-empty.svg",
++    l10nId: "hilal-page-system",
++    iconSrc: "chrome://browser/content/hilal/icons/settings-system.svg",
+     groupIds: [
++      "updates",
+       "defaultBrowserSync",
++      "importBrowserData",
+       "accountDisabled",
+       "account",
+       "sync",
+-      "importBrowserData",
++      "browserLanguage",
++      "websiteLanguage",
++      "translations",
++      "spellCheck",
++      "keyboardAndScrolling",
++      "motionAndLink",
+       "profiles",
+       "backup",
++      "support",
+     ],
+-    module: "chrome://browser/content/preferences/config/account-sync.mjs",
+-    replaces: "sync",
+-  },
+-  moreFromMozilla: {
+-    l10nId: "more-from-moz-page-header",
+-    iconSrc: "chrome://browser/skin/preferences/mozilla-16.svg",
+-    groupIds: ["moreFromMozillaPromo", "moreFromMozillaProducts"],
+-    module: "chrome://browser/content/preferences/config/moreFromMozilla.mjs",
+-    visible: () => NimbusFeatures.moreFromMozilla.getVariable("enabled"),
+-    replaces: "moreFromMozilla",
+-  },
+-  tabsBrowsing: {
+-    l10nId: "tabs-browsing-section",
+-    groupIds: [
+-      "browserLayout",
+-      "tabs",
+-      "pageNavigation",
+-      "media",
+-      "performance",
+-      "recommendations",
++    modules: [
++      "chrome://browser/content/preferences/config/about-firefox.mjs",
++      "chrome://browser/content/preferences/config/account-sync.mjs",
++      "chrome://browser/content/preferences/config/languages.mjs",
++      "chrome://browser/content/preferences/config/accessibility.mjs",
+     ],
+-    iconSrc: "chrome://global/skin/icons/cursor-arrow.svg",
+-    module: "chrome://browser/content/preferences/config/tabs-browsing.mjs",
+-    visible: () => srdSectionEnabled("tabsBrowsing"),
++    replaces: "sync",
+   },
+   translations: {
+-    parent: srdSectionEnabled("languages") ? "languages" : "general",
++    parent: srdSectionEnabled("sync") ? "sync" : "general",
+     l10nId: "settings-translations-subpage-header",
+     groupIds: [
+       "translationsAutomaticTranslation",
+@@ -459,12 +415,6 @@ const CONFIG_PANES = Object.freeze({
+     module: "chrome://browser/content/preferences/config/translations.mjs",
+     visible: () => srdSectionEnabled("translations"),
+   },
+-  containers: {
+-    parent: srdSectionEnabled("tabsBrowsing") ? "tabsBrowsing" : "general",
+-    l10nId: "containers-section-header2",
+-    groupIds: ["containers"],
+-    module: "chrome://browser/content/preferences/config/containers.mjs",
+-  },
+ });
+ 
+ var gLastCategory = { category: undefined, subcategory: undefined };
+@@ -482,8 +432,15 @@ function register_module(categoryName, categoryObject) {
+         return;
        }
        this._initted = true;
-       let template = document.getElementById("template-" + categoryName);
+-      let template = document.getElementById("template-" + categoryName);
 -      if (template && !srdSectionPrefs.all) {
-+      if (template && (!srdSectionPrefs.all || categoryName === "paneHilal")) {
++      let template =
++        document.getElementById("template-" + categoryName) ||
++        (categoryName === "paneHilalHub"
++          ? document.getElementById("template-paneHilal")
++          : null);
++      if (
++        template &&
++        (!srdSectionPrefs.all || categoryName === "paneHilalHub")
++      ) {
          // Replace the template element with the nodes inside of it.
          template.replaceWith(template.content);
  
-@@ -494,7 +494,13 @@ function register_module(categoryName, categoryObject) {
+@@ -494,7 +451,13 @@ function register_module(categoryName, categoryObject) {
          Preferences.queueUpdateOfAllElements();
        }
  
@@ -2246,26 +3391,66 @@ index c76a0647e14b..1360fde1e922 100644
        ChromeUtils.addProfilerMarker(
          "Preferences",
          { startTime },
-@@ -524,6 +530,18 @@ function init_all() {
+@@ -524,20 +487,13 @@ function init_all() {
      document.getElementById("category-general").hidden = false;
      document.getElementById("nav-separator").hidden = true;
    }
-+  register_module("paneHilal", gHilalPane);
-+  // Hilal's other pages share paneHilal's template and code. The template
-+  // goes in right away: some of its groups sit on Firefox's own pages.
-+  for (let pane of [
-+    "paneHilalTabs",
-+    "paneHilalWorkspaces",
-+    "paneHilalShortcuts",
-+  ]) {
-+    register_module(pane, {});
-+  }
-+  gCategoryInits.get("paneHilal").init();
+-  register_module("paneHome", gHomePane);
+-  register_module("paneSearch", gSearchPane);
+-  register_module("panePrivacy", gPrivacyPane);
+-
+-  // Restore the cached Firefox Labs nav button visibility so it shows
+-  // immediately when recipes are expected to be available, before
+-  // firefoxLabs.mjs loads on first navigation. The module itself updates
+-  // this cache when features are (un)available.
+-  if (ExperimentAPI.labsEnabled) {
+-    document.getElementById("category-experimental").hidden =
+-      Services.prefs.getBoolPref(
+-        "browser.preferences.experimental.hidden",
+-        false
+-      );
++  register_module("paneHilalHub", gHilalPane);
++  gCategoryInits.get("paneHilalHub").init();
 +  gHilalHomeSettings.init();
-   register_module("paneHome", gHomePane);
-   register_module("paneSearch", gSearchPane);
-   register_module("panePrivacy", gPrivacyPane);
-@@ -655,10 +673,8 @@ async function gotoPref(
++  if (!redesignEnabled) {
++    register_module("paneHome", gHomePane);
++    register_module("paneSearch", gSearchPane);
++    register_module("panePrivacy", gPrivacyPane);
+   }
+ 
+   // The Sync category needs to be the last of the "real" categories
+@@ -548,8 +504,6 @@ function init_all() {
+   );
+   let categorySync = document.getElementById("category-sync");
+   if (redesignEnabled) {
+-    categorySync.setAttribute("data-l10n-id", "pane-account-sync-title2");
+-    categorySync.iconSrc = "chrome://browser/skin/fxa/avatar-empty.svg";
+     categorySync.hidden = false;
+   } else if (accountsEnabled) {
+     categorySync.hidden = false;
+@@ -568,19 +522,12 @@ function init_all() {
+   // AboutPreferences.observe(), which only fires in the redesign path.
+   if (redesignEnabled) {
+     SettingPaneManager.registerPane("customHomepage", {
+-      parent: "home",
++      parent: "search",
+       l10nId: "home-custom-homepage-subpage",
+       groupIds: ["customHomepage"],
++      observerTopics: ["customHomepage-pane-loaded"],
+       module: "chrome://browser/content/preferences/config/home-startup.mjs",
+     });
+-  } else {
+-    NimbusFeatures.moreFromMozilla.recordExposureEvent({ once: true });
+-    if (NimbusFeatures.moreFromMozilla.getVariable("enabled")) {
+-      document.getElementById("category-more-from-mozilla").hidden = false;
+-      gMoreFromMozillaPane.option =
+-        NimbusFeatures.moreFromMozilla.getVariable("template");
+-      register_module("paneMoreFromMozilla", gMoreFromMozillaPane);
+-    }
+   }
+ 
+   gSearchResultsPane.init();
+@@ -655,10 +602,8 @@ async function gotoPref(
  ) {
    let redesignEnabled = srdSectionPrefs.all;
    let categories = document.getElementById("categories");
@@ -2273,12 +3458,12 @@ index c76a0647e14b..1360fde1e922 100644
 -    ? "paneSync"
 -    : "paneGeneral";
 -  const kDefaultCategory = redesignEnabled ? "sync" : "general";
-+  const kDefaultCategoryInternalName = "paneHilal";
-+  const kDefaultCategory = "hilal";
++  const kDefaultCategoryInternalName = "paneHilalHub";
++  const kDefaultCategory = "hilalHub";
    let hash = document.location.hash;
    let category = aCategory || hash.substring(1) || kDefaultCategoryInternalName;
  
-@@ -912,7 +928,9 @@ function search(aQuery, aAttribute) {
+@@ -912,7 +857,9 @@ function search(aQuery, aAttribute) {
      // when we leave the search-results pane.
      if (element.localName === "setting-pane") {
        /** @type {SettingPane} */ (element).onSearchPane = false;
@@ -2289,8 +3474,30 @@ index c76a0647e14b..1360fde1e922 100644
          group.classList.remove("visually-hidden");
        }
      }
+@@ -1070,8 +1017,18 @@ function appendSearchKeywords(aId, keywords) {
+ 
+ function maybeDisplayPoliciesNotice() {
+   if (Services.policies.status == Services.policies.ACTIVE) {
+-    document
+-      .getElementById("policies-container-content")
+-      .removeAttribute("hidden");
++    const active = Services.policies.getActivePolicies?.() || {};
++    const keys = Object.keys(active);
++    const onlyBundledUpdatePolicy =
++      keys.length === 1 &&
++      keys[0] === "AppUpdateURL" &&
++      String(active.AppUpdateURL || "").startsWith(
++        "https://hilal-browser.vercel.app/"
++      );
++    if (!onlyBundledUpdatePolicy) {
++      document
++        .getElementById("policies-container-content")
++        .removeAttribute("hidden");
++    }
+   }
+ }
 diff --git a/browser/components/preferences/preferences.xhtml b/browser/components/preferences/preferences.xhtml
-index 1b8c38159314..19298cb478dc 100644
+index 1b8c381..5757192 100644
 --- a/browser/components/preferences/preferences.xhtml
 +++ b/browser/components/preferences/preferences.xhtml
 @@ -20,10 +20,6 @@
@@ -2327,10 +3534,29 @@ index 1b8c38159314..19298cb478dc 100644
  </head>
  
  <html:body xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
-@@ -124,6 +129,26 @@
-         iconsrc="chrome://browser/skin/preferences/category-sync.svg"
-         data-l10n-id="pane-sync-title3">
+@@ -112,6 +117,11 @@
+   <hbox flex="1">
+ 
+     <html:moz-page-nav id="categories" data-l10n-id="category-nav-heading" allownoselection="true">
++      <html:moz-page-nav-button id="category-hilal-hub"
++        view="paneHilalHub"
++        iconsrc="chrome://branding/content/about-logo.svg"
++        data-l10n-id="hilal-hub-heading">
++      </html:moz-page-nav-button>
+       <html:moz-page-nav-button id="category-general"
+         hidden="true"
+         view="paneGeneral"
+@@ -119,63 +129,90 @@
+         data-l10n-id="pane-general-title">
        </html:moz-page-nav-button>
+       <html:moz-page-nav-button id="category-sync"
+-        hidden="true"
+         view="paneSync"
+-        iconsrc="chrome://browser/skin/preferences/category-sync.svg"
+-        data-l10n-id="pane-sync-title3">
++        iconsrc="chrome://browser/content/hilal/icons/settings-system.svg"
++        data-l10n-id="hilal-cat-system-title">
++      </html:moz-page-nav-button>
 +      <html:moz-page-nav-button id="category-hilal"
 +        view="paneHilal"
 +        iconsrc="chrome://browser/content/hilal/icons/settings-look.svg"
@@ -2350,11 +3576,166 @@ index 1b8c38159314..19298cb478dc 100644
 +        view="paneHilalShortcuts"
 +        iconsrc="chrome://browser/content/hilal/icons/settings-shortcuts.svg"
 +        data-l10n-id="hilal-settings-nav-shortcuts">
-+      </html:moz-page-nav-button>
+       </html:moz-page-nav-button>
        <html:moz-page-nav-button id="category-home"
++        hidden="true"
          view="paneHome"
          iconsrc="chrome://browser/skin/home.svg"
-@@ -243,6 +268,7 @@
+         data-l10n-id="pane-home-startup-title2">
+       </html:moz-page-nav-button>
+       <html:moz-page-nav-button id="category-search"
+         view="paneSearch"
+-        iconsrc="chrome://browser/skin/preferences/category-search.svg"
+-        data-l10n-id="pane-search-title2">
++        iconsrc="chrome://browser/content/hilal/icons/settings-search.svg"
++        data-l10n-id="hilal-cat-search-title">
+       </html:moz-page-nav-button>
+       <html:moz-page-nav-button id="category-privacy"
+         view="panePrivacy"
+-        iconsrc="chrome://browser/skin/preferences/category-privacy-security.svg"
+-        data-l10n-id="pane-privacy-title3">
++        iconsrc="chrome://browser/content/hilal/icons/settings-privacy.svg"
++        data-l10n-id="hilal-cat-privacy-title">
+       </html:moz-page-nav-button>
+       <html:moz-page-nav-button id="category-passwords-autofill"
++        hidden="true"
+         view="panePasswordsAutofill"
+         iconsrc="chrome://browser/skin/login.svg"
+         data-l10n-id="pane-passwords-autofill-title2">
+       </html:moz-page-nav-button>
+       <html:moz-page-nav-button id="category-appearance"
++        hidden="true"
+         view="paneAppearance"
+         iconsrc="chrome://global/skin/icons/eye.svg"
+         data-l10n-id="pane-appearance-title">
+       </html:moz-page-nav-button>
+       <html:moz-page-nav-button id="category-downloads"
+         view="paneDownloads"
+-        iconsrc="chrome://browser/skin/downloads/downloads.svg"
+-        data-l10n-id="pane-downloads-title2">
++        iconsrc="chrome://browser/content/hilal/icons/settings-downloads.svg"
++        data-l10n-id="hilal-cat-downloads-title">
+       </html:moz-page-nav-button>
+       <html:moz-page-nav-button id="category-tabs-browsing"
++        hidden="true"
+         view="paneTabsBrowsing"
+         iconsrc="chrome://global/skin/icons/cursor-arrow.svg"
+         data-l10n-id="pane-tabs-browsing-title2">
+       </html:moz-page-nav-button>
+       <html:hr class="nav-separator" id="nav-separator" role="presentation" />
+       <html:moz-page-nav-button id="category-accessibility"
++        hidden="true"
+         view="paneAccessibility"
+         iconsrc="chrome://browser/skin/preferences/category-accessibility.svg"
+         data-l10n-id="pane-accessibility-title">
+       </html:moz-page-nav-button>
+       <html:moz-page-nav-button id="category-languages"
++        hidden="true"
+         view="paneLanguages"
+         iconsrc="chrome://browser/skin/translations.svg"
+         data-l10n-id="pane-languages-title2">
+       </html:moz-page-nav-button>
+       <html:moz-page-nav-button id="category-ai-features"
++        hidden="true"
+         view="paneAi"
+         iconsrc="chrome://global/skin/icons/highlights.svg"
+         data-l10n-id="pane-ai-controls-title2">
+       </html:moz-page-nav-button>
+       <html:moz-page-nav-button id="category-permissions-data"
++        hidden="true"
+         view="panePermissionsData"
+         iconsrc="chrome://browser/skin/permissions.svg"
+         data-l10n-id="pane-permissions-data-title2">
+@@ -187,8 +224,9 @@
+         data-l10n-id="settings-pane-labs-title2">
+       </html:moz-page-nav-button>
+       <html:moz-page-nav-button id="category-about-firefox"
++        hidden="true"
+         view="paneAbout"
+-        iconsrc="chrome://browser/skin/sidebar/firefox.svg"
++        iconsrc="chrome://branding/content/about-logo.svg"
+         data-l10n-id="pane-about-firefox-title">
+       </html:moz-page-nav-button>
+       <html:moz-page-nav-button id="category-more-from-mozilla"
+@@ -224,7 +262,7 @@
+       <key data-l10n-id="focus-search" key="" modifiers="accel" id="focusSearch1"/>
+     </keyset>
+ 
+-    <vbox class="main-content" flex="1" align="start">
++    <vbox class="main-content" flex="1" align="center">
+       <vbox class="pane-container">
+         <html:div id="search-container">
+           <html:nav-notice
+@@ -234,15 +272,71 @@
+             iconsrc="chrome://global/skin/icons/organizational-unit.svg"
+             data-l10n-id="managed-notice-nav"
+           />
+-          <html:moz-input-search
+-            id="searchInput"
+-            data-l10n-id="search-input-box2"
+-            data-l10n-attrs="placeholder"
+-          />
++          <html:div id="hilalTopBarMain" class="hilal-topbar-main">
++            <html:div id="hilalHubHeaderBar" class="hilal-hub-header-bar">
++              <html:img class="hilal-topbar-mark" src="chrome://branding/content/about-logo.svg" alt="" />
++              <html:h1 id="hilalHubHeading" class="hilal-hub-heading" data-l10n-id="hilal-hub-heading"/>
++              <html:span id="hilalHubVersionPill" class="hilal-status-chip hilal-tabular"/>
++            </html:div>
++
++            <html:nav id="hilalBreadcrumbBar" class="hilal-breadcrumb-bar" hidden="hidden" aria-label="Settings breadcrumb">
++              <html:button type="button" id="hilalBackToHub" class="hilal-back-hub-btn">
++                <html:img class="hilal-back-hub-icon" src="chrome://browser/content/hilal/icons/settings-back.svg" alt="" />
++                <html:span data-l10n-id="hilal-nav-all-settings"/>
++              </html:button>
++              <html:img class="hilal-breadcrumb-sep" src="chrome://browser/content/hilal/icons/settings-chevron.svg" alt="" />
++              <html:span id="hilalBreadcrumbCurrent" class="hilal-breadcrumb-current"/>
++            </html:nav>
++
++            <html:div id="hilalSearchBoxWrap" class="hilal-search-box-wrap">
++              <html:moz-input-search
++                id="searchInput"
++                data-l10n-id="search-input-box2"
++                data-l10n-attrs="placeholder"
++              />
++              <html:kbd id="hilalSearchSlashHint" class="hilal-search-slash-kbd" aria-hidden="true">/</html:kbd>
++            </html:div>
++          </html:div>
++
++          <html:nav id="hilalCategorySwitcher" class="hilal-category-switcher" hidden="hidden" aria-label="Settings categories">
++            <html:button type="button" class="hilal-top-cat-pill" data-goto="paneHilal">
++              <html:img src="chrome://browser/content/hilal/icons/settings-look.svg" alt="" />
++              <html:span data-l10n-id="hilal-nav-pill-look"/>
++            </html:button>
++            <html:button type="button" class="hilal-top-cat-pill" data-goto="paneHilalTabs">
++              <html:img src="chrome://browser/content/hilal/icons/settings-tabs.svg" alt="" />
++              <html:span data-l10n-id="hilal-nav-pill-tabs"/>
++            </html:button>
++            <html:button type="button" class="hilal-top-cat-pill" data-goto="paneHilalWorkspaces">
++              <html:img src="chrome://browser/content/hilal/icons/settings-workspaces.svg" alt="" />
++              <html:span data-l10n-id="hilal-nav-pill-workspaces"/>
++            </html:button>
++            <html:button type="button" class="hilal-top-cat-pill" data-goto="paneSearch">
++              <html:img src="chrome://browser/content/hilal/icons/settings-search.svg" alt="" />
++              <html:span data-l10n-id="hilal-nav-pill-search"/>
++            </html:button>
++            <html:button type="button" class="hilal-top-cat-pill" data-goto="panePrivacy">
++              <html:img src="chrome://browser/content/hilal/icons/settings-privacy.svg" alt="" />
++              <html:span data-l10n-id="hilal-nav-pill-privacy"/>
++            </html:button>
++            <html:button type="button" class="hilal-top-cat-pill" data-goto="paneDownloads">
++              <html:img src="chrome://browser/content/hilal/icons/settings-downloads.svg" alt="" />
++              <html:span data-l10n-id="hilal-nav-pill-downloads"/>
++            </html:button>
++            <html:button type="button" class="hilal-top-cat-pill" data-goto="paneHilalShortcuts">
++              <html:img src="chrome://browser/content/hilal/icons/settings-shortcuts.svg" alt="" />
++              <html:span data-l10n-id="hilal-nav-pill-shortcuts"/>
++            </html:button>
++            <html:button type="button" class="hilal-top-cat-pill" data-goto="paneSync">
++              <html:img src="chrome://browser/content/hilal/icons/settings-system.svg" alt="" />
++              <html:span data-l10n-id="hilal-nav-pill-system"/>
++            </html:button>
++          </html:nav>
+         </html:div>
          <vbox id="mainPrefPane">
  #include searchResults.inc.xhtml
  #include main.inc.xhtml
@@ -2362,3 +3743,20 @@ index 1b8c38159314..19298cb478dc 100644
  #include home.inc.xhtml
  #include search.inc.xhtml
  #include privacy.inc.xhtml
+diff --git a/browser/components/preferences/widgets/setting-pane/setting-pane.mjs b/browser/components/preferences/widgets/setting-pane/setting-pane.mjs
+index 167b408..c109134 100644
+--- a/browser/components/preferences/widgets/setting-pane/setting-pane.mjs
++++ b/browser/components/preferences/widgets/setting-pane/setting-pane.mjs
+@@ -187,6 +187,12 @@ export class SettingPane extends MozLitElement {
+       /** @type {nsISupports} */ (window),
+       `${this.config.id}-pane-loaded`
+     );
++    for (let topic of this.config.observerTopics || []) {
++      Services.obs.notifyObservers(
++        /** @type {nsISupports} */ (window),
++        topic
++      );
++    }
+ 
+     for (let groupId of this.config.groupIds) {
+       window.initSettingGroup(groupId);
