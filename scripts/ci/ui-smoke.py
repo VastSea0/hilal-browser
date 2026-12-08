@@ -24,6 +24,11 @@ import tempfile
 import time
 from pathlib import Path
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 
 class MarionetteError(Exception):
     pass
@@ -3887,7 +3892,7 @@ def main():
                   const paneEl = doc.querySelector(`setting-pane[data-category="${paneName}"]`);
                   const visiblePanes = [...doc.querySelectorAll('#mainPrefPane > setting-pane, #hilalHubPane')]
                     .filter(shown).map(e => e.getAttribute('data-category'));
-                  const selectedPills = [...doc.querySelectorAll('#hilalCategorySwitcher .hilal-top-cat-pill[data-selected="true"]')]
+                  const selectedPills = [...doc.querySelectorAll('#hilalCategorySwitcher .hilal-top-cat-pill[data-selected]')]
                     .map(b => b.dataset.goto);
                   return {
                     nav: doc.querySelector('moz-page-nav')?.currentView,
@@ -4379,14 +4384,14 @@ def main():
                     or ("actors/Hilal" in line and "Error" in line)]
     check("no uncaught errors from Hilal's actors", not actor_errors, actor_errors[:10])
 
-    (out / "report.json").write_text(json.dumps(report, indent=2))
+    (out / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     failed = [c for c in checks if c["status"] == "FAIL"]
     lines = [f"## Hilal UI smoke ({report['host']})", ""]
     lines += [f"- {c['status']} {c['name']}" + (f" ({c['known_issue']})" if c['status'] == 'WARN' else "") for c in checks]
     if failed:
         lines += ["", "### Failures", ""]
         lines += [f"- {c['name']}: `{json.dumps(c['detail'])}`" for c in failed]
-    (out / "summary.md").write_text("\n".join(lines) + "\n")
+    (out / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"{len(checks) - len(failed)}/{len(checks)} checks passed")
     return 1 if failed else 0
 
