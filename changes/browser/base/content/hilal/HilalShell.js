@@ -1142,9 +1142,17 @@
       newGroupBtn.setAttribute("aria-label", groupLabel);
       newGroupBtn.addEventListener("click", () => this.newTabGroup());
 
+      // Recently closed tabs and windows, as Arc's archive.
+      const closedBtn = document.createElement("button");
+      closedBtn.className = "circle transparent small hilal-btn";
+      closedBtn.id = "hilal-closed-btn";
+      closedBtn.innerHTML = '<i aria-hidden="true">restore_page</i>';
+      document.l10n.setAttributes(closedBtn, "hilal-closed-tabs-button");
+      closedBtn.addEventListener("click", () => this.openClosedTabs(closedBtn));
+
       const headerActions = document.createElement("div");
       headerActions.className = "hilal-tabs-header-actions";
-      headerActions.append(newGroupBtn, newTabBtn);
+      headerActions.append(closedBtn, newGroupBtn, newTabBtn);
       tabsHeader.appendChild(headerActions);
 
       sidebar.appendChild(tabsHeader);
@@ -3101,6 +3109,182 @@
         const options = { capture: true, signal: controller.signal };
         document.addEventListener("mousedown", close, options);
         document.addEventListener("keydown", close, options);
+      }, 0);
+    },
+
+    // Recently closed tabs of this window and closed windows. A tab opens
+    // again in the workspace it was closed in, which becomes the current one.
+    openClosedTabs(anchor) {
+      const existing = document.getElementById("hilal-closed-panel");
+      if (existing) {
+        if (existing.hasAttribute("closing")) {
+          existing.remove();
+        } else {
+          this.closeWithAnimation(existing);
+          return;
+        }
+      }
+      const html = (tag, attrs = {}, ...children) => {
+        const el = document.createElementNS("http://www.w3.org/1999/xhtml", tag);
+        if (tag == "i") {
+          el.setAttribute("aria-hidden", "true");
+        }
+        for (const [k, v] of Object.entries(attrs)) {
+          if (k == "l10n") {
+            document.l10n.setAttributes(el, v.id ?? v, v.args);
+          } else if (k.startsWith("on")) {
+            el.addEventListener(k.slice(2), v);
+          } else if (v !== false && v != null) {
+            el.setAttribute(k, v === true ? "" : v);
+          }
+        }
+        el.append(...children);
+        return el;
+      };
+      const manager = window.gHilalWorkspaces;
+      const workspaceOf = data => {
+        const id = data.state?.extData?.hilalWorkspace;
+        return id ? manager?._getWorkspaceById?.(id) : null;
+      };
+      const urlOf = data => {
+        const entries = data.state?.entries ?? [];
+        return entries[(data.state?.index ?? entries.length) - 1]?.url ?? "";
+      };
+      const ago = closedAt => {
+        const minutes = Math.round((Date.now() - closedAt) / 60000);
+        if (minutes < 1) {
+          return { id: "hilal-closed-tabs-now" };
+        }
+        if (minutes < 60) {
+          return { id: "hilal-closed-tabs-minutes", args: { minutes } };
+        }
+        const hours = Math.round(minutes / 60);
+        if (hours < 24) {
+          return { id: "hilal-closed-tabs-hours", args: { hours } };
+        }
+        return { id: "hilal-closed-tabs-days", args: { days: Math.round(hours / 24) } };
+      };
+
+      let panel;
+      const close = () => this.closeWithAnimation(panel);
+      const reopenTab = async index => {
+        close();
+        const tab = SessionStore.undoCloseTab(window, index);
+        if (!tab) {
+          return;
+        }
+        await new Promise(resolve => {
+          tab.addEventListener("SSTabRestored", resolve, { once: true });
+          setTimeout(resolve, 1500);
+        });
+        const id = manager?._getTabWorkspace?.(tab);
+        if (id && id != manager._activeId) {
+          manager.switchTo(id);
+        }
+        gBrowser.selectedTab = tab;
+      };
+
+      const list = html("div", { class: "hcl-list", role: "list" });
+      const search = html("input", {
+        type: "search",
+        class: "hcl-search",
+        l10n: "hilal-closed-tabs-search",
+      });
+      const render = () => {
+        const query = search.value.trim().toLowerCase();
+        list.replaceChildren();
+        const tabs = SessionStore.getClosedTabDataForWindow(window);
+        tabs.forEach((data, index) => {
+          const url = urlOf(data);
+          if (query && !`${data.title} ${url}`.toLowerCase().includes(query)) {
+            return;
+          }
+          const workspace = workspaceOf(data);
+          let host = "";
+          try {
+            host = new URL(url).host.replace(/^www\./, "");
+          } catch (e) {}
+          list.append(
+            html(
+              "button",
+              { class: "hcl-row", role: "listitem", title: url, onclick: () => reopenTab(index) },
+              data.image
+                ? html("img", { class: "hcl-icon", src: data.image, alt: "" })
+                : html("i", { class: "hcl-icon" }, "public"),
+              html(
+                "span",
+                { class: "hcl-text" },
+                html("span", { class: "hcl-title" }, data.title || url),
+                html(
+                  "span",
+                  { class: "hcl-meta" },
+                  workspace ? html("span", { class: "hcl-workspace" }, `${workspace.emoji ?? ""} ${workspace.name ?? ""}`.trim()) : "",
+                  host ? html("span", {}, host) : "",
+                  html("span", { l10n: ago(data.closedAt) })
+                )
+              )
+            )
+          );
+        });
+        if (!query) {
+          SessionStore.getClosedWindowData().forEach((data, index) => {
+            list.append(
+              html(
+                "button",
+                {
+                  class: "hcl-row",
+                  role: "listitem",
+                  onclick: () => {
+                    close();
+                    SessionStore.undoCloseWindow(index);
+                  },
+                },
+                html("i", { class: "hcl-icon" }, "select_window"),
+                html(
+                  "span",
+                  { class: "hcl-text" },
+                  html("span", { class: "hcl-title" }, data.title || ""),
+                  html(
+                    "span",
+                    { class: "hcl-meta" },
+                    html("span", { l10n: { id: "hilal-closed-tabs-window", args: { tabs: data.tabs?.length ?? 0 } } }),
+                    html("span", { l10n: ago(data.closedAt) })
+                  )
+                )
+              )
+            );
+          });
+        }
+        if (!list.childElementCount) {
+          list.append(html("p", { class: "hcl-empty", l10n: query ? "hilal-closed-tabs-no-match" : "hilal-closed-tabs-empty" }));
+        }
+      };
+      search.addEventListener("input", render);
+
+      panel = html(
+        "div",
+        { id: "hilal-closed-panel", role: "dialog" },
+        html("h3", { class: "hcl-heading", l10n: "hilal-closed-tabs-title" }),
+        search,
+        list
+      );
+      render();
+      document.documentElement.appendChild(panel);
+      this.placePanel(panel, anchor, { gap: 8, align: "start" });
+      search.focus();
+
+      const dismiss = e => {
+        if (e.type == "keydown" ? e.key == "Escape" : !panel.contains(e.target) && !anchor.contains(e.target)) {
+          close();
+          controller.abort();
+        }
+      };
+      const controller = new AbortController();
+      panel._dismissEvents = controller;
+      setTimeout(() => {
+        const options = { capture: true, signal: controller.signal };
+        document.addEventListener("mousedown", dismiss, options);
+        document.addEventListener("keydown", dismiss, options);
       }, 0);
     },
 
@@ -5802,7 +5986,7 @@
         if (
           panel?.matches(":hover, :focus-within") ||
           document.querySelector(
-            "#hilal-workspaces-dropdown-menu[style*='flex']:not([closing]), #hilal-mode-context-menu[style*='flex']:not([closing]), #hilal-search-dropdown[style*='flex']:not([closing]), #hilal-boosts-menu:not([closing]), #hilal-app-menu:not([closing]), #hilal-color-panel:not([closing]), #hilal-toolbar-menu:not([closing])"
+            "#hilal-workspaces-dropdown-menu[style*='flex']:not([closing]), #hilal-mode-context-menu[style*='flex']:not([closing]), #hilal-search-dropdown[style*='flex']:not([closing]), #hilal-boosts-menu:not([closing]), #hilal-app-menu:not([closing]), #hilal-color-panel:not([closing]), #hilal-closed-panel:not([closing]), #hilal-toolbar-menu:not([closing])"
           )
         ) {
           this.scheduleHide(side);

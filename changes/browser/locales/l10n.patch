@@ -1,5 +1,5 @@
 diff --git a/browser/locales/en-US/browser/browser.ftl b/browser/locales/en-US/browser/browser.ftl
-index 759a6d2..231bbf9 100644
+index 759a6d2..d4a1f17 100644
 --- a/browser/locales/en-US/browser/browser.ftl
 +++ b/browser/locales/en-US/browser/browser.ftl
 @@ -1022,7 +1022,6 @@ picture-in-picture-enable-toggle =
@@ -10,7 +10,7 @@ index 759a6d2..231bbf9 100644
  fullscreen-exit-button = Exit Full Screen (Esc)
  # "esc" is lowercase on mac keyboards, but uppercase elsewhere.
  fullscreen-exit-mac-button = Exit Full Screen (esc)
-@@ -1676,3 +1675,351 @@ reduced-protection-infobar-reload-button = Reload
+@@ -1676,3 +1675,389 @@ reduced-protection-infobar-reload-button = Reload
    .accesskey = R
  reduced-protection-infobar-never-show-button = Don’t show again
    .accesskey = D
@@ -175,6 +175,44 @@ index 759a6d2..231bbf9 100644
 +hilal-app-menu-report = Report a Problem
 +hilal-color-panel-accent = Accent color
 +hilal-color-panel-page-color = This page is coloring the browser
++hilal-closed-tabs-button =
++    .title = Recently closed
++    .aria-label = Recently closed
++hilal-closed-tabs-title = Recently closed
++hilal-closed-tabs-search =
++    .placeholder = Search closed tabs
++    .aria-label = Search closed tabs
++hilal-closed-tabs-now = Just now
++# Variables:
++#   $minutes (Number) - minutes since the tab was closed
++hilal-closed-tabs-minutes =
++    { $minutes ->
++        [one] 1 minute ago
++       *[other] { $minutes } minutes ago
++    }
++# Variables:
++#   $hours (Number) - hours since the tab was closed
++hilal-closed-tabs-hours =
++    { $hours ->
++        [one] 1 hour ago
++       *[other] { $hours } hours ago
++    }
++# Variables:
++#   $days (Number) - days since the tab was closed
++hilal-closed-tabs-days =
++    { $days ->
++        [one] Yesterday
++       *[other] { $days } days ago
++    }
++# Variables:
++#   $tabs (Number) - number of tabs in the closed window
++hilal-closed-tabs-window =
++    { $tabs ->
++        [one] Window with 1 tab
++       *[other] Window with { $tabs } tabs
++    }
++hilal-closed-tabs-empty = Tabs you close show up here
++hilal-closed-tabs-no-match = No closed tab matches
 +hilal-glass-panel-title = Glass
 +hilal-glass-panel-off = Solid
 +hilal-glass-panel-glass = Glass
