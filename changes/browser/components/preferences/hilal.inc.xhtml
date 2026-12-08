@@ -124,6 +124,7 @@
       <html:p id="hubVersionLine" class="hilal-hub-tile-note hilal-tabular"/>
 
       <html:div class="hilal-hub-quick-actions">
+        <html:button type="button" id="hubOpenSync" class="hilal-quick-action-btn" data-l10n-id="hilal-hub-action-sync"/>
         <html:button type="button" id="hubOpenImport" class="hilal-quick-action-btn" data-l10n-id="hilal-hub-action-import"/>
         <html:button type="button" id="hubOpenAddons" class="hilal-quick-action-btn" data-l10n-id="hilal-hub-action-addons"/>
         <html:button type="button" id="hubOpenPasswords" class="hilal-quick-action-btn" data-l10n-id="hilal-hub-action-passwords"/>
@@ -552,26 +553,22 @@
 <!-- 5. Protection Level Shield Stage (panePrivacy) -->
 <groupbox id="hilalPrivacyGroup" class="settings-group-card" data-category="paneHilalHosted" hidden="true">
   <div class="settings-group-header">
-    <html:h2 data-l10n-id="hilal-privacy-header"/>
+    <html:h2 data-l10n-id="hilal-privacy-level-title"/>
   </div>
 
-  <div class="settings-row">
-    <div class="settings-row-text">
-      <span class="settings-row-title" data-l10n-id="hilal-privacy-level-title"/>
-      <span class="settings-row-desc" data-l10n-id="hilal-privacy-description"/>
-    </div>
-    <html:m3e-segmented-button id="hilalPrivacyLevel" hidden="hidden">
-      <html:m3e-button-segment id="hilalPrivacyStandard" value="standard" selected="">
-        <html:span data-l10n-id="hilal-privacy-level-standard"/>
-      </html:m3e-button-segment>
-      <html:m3e-button-segment id="hilalPrivacyStrict" value="strict">
-        <html:span data-l10n-id="hilal-privacy-level-strict"/>
-      </html:m3e-button-segment>
-      <html:m3e-button-segment id="hilalPrivacyExtreme" value="extreme">
-        <html:span data-l10n-id="hilal-privacy-level-extreme"/>
-      </html:m3e-button-segment>
-    </html:m3e-segmented-button>
-  </div>
+  <html:p class="hilal-section-desc" data-l10n-id="hilal-privacy-description"/>
+
+  <html:m3e-segmented-button id="hilalPrivacyLevel" hidden="hidden">
+    <html:m3e-button-segment id="hilalPrivacyStandard" value="standard" selected="">
+      <html:span data-l10n-id="hilal-privacy-level-standard"/>
+    </html:m3e-button-segment>
+    <html:m3e-button-segment id="hilalPrivacyStrict" value="strict">
+      <html:span data-l10n-id="hilal-privacy-level-strict"/>
+    </html:m3e-button-segment>
+    <html:m3e-button-segment id="hilalPrivacyExtreme" value="extreme">
+      <html:span data-l10n-id="hilal-privacy-level-extreme"/>
+    </html:m3e-button-segment>
+  </html:m3e-segmented-button>
 
   <html:div id="hilalPrivacyTierCards" class="hilal-privacy-tier-grid" role="radiogroup" data-l10n-id="hilal-privacy-group">
     <html:button type="button" class="hilal-privacy-tier-card" data-privacy-level="standard" role="radio">
@@ -586,6 +583,11 @@
       <html:span class="hilal-privacy-tier-name" data-l10n-id="hilal-privacy-level-extreme"/>
       <html:span class="hilal-privacy-tier-desc" data-l10n-id="hilal-privacy-tier-extreme-note"/>
     </html:button>
+  </html:div>
+
+  <html:div class="hilal-privacy-links">
+    <html:button type="button" id="hilalPrivacyAdvancedBtn" class="hilal-quick-action-btn" data-l10n-id="hilal-privacy-advanced-link"/>
+    <html:button type="button" id="hilalPrivacyDashboardBtn" class="hilal-quick-action-btn" data-l10n-id="hilal-privacy-dashboard-link"/>
   </html:div>
 </groupbox>
 
@@ -651,6 +653,15 @@
       <html:m3e-button id="hilalSystemAddonsBtn" variant="tonal" data-l10n-id="hilal-hub-action-addons"/>
     </html:div>
   </html:div>
+
+  <div class="settings-row hilal-system-default-row">
+    <div class="settings-row-text">
+      <span class="settings-row-title" data-l10n-id="hilal-system-default-title"/>
+      <span class="settings-row-desc" data-l10n-id="hilal-system-default-desc"/>
+    </div>
+    <html:span id="hilalSystemDefaultBadge" class="hilal-status-chip" hidden="hidden" data-l10n-id="hilal-hub-default-active"/>
+    <html:button type="button" id="hilalSystemSetDefaultBtn" class="hilal-tonal-chip-btn" hidden="hidden" data-l10n-id="hilal-hub-make-default"/>
+  </div>
 </groupbox>
 
 </html:template>

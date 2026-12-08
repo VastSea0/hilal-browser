@@ -61,7 +61,7 @@ hilal-sidebar-custom-cancel =
 ## Privacy Level
 
 hilal-privacy-header = Hilal koruma seviyesi
-hilal-privacy-description = Her seviye Firefox'un kendi ayarlarını bir adım daha sıkılaştırır. Daha sıkı seviyeler bazı siteleri bozabilir ve hiçbiri IP adresini Tor Browser gibi gizlemez.
+hilal-privacy-description = İzleyici korumasını, yalnızca HTTPS modunu, bağlantı temizliğini ve site izolasyonunu yönetir. Daha sıkı düzeyler bazı siteleri bozabilir ve hiçbiri IP adresini gizlemez.
 hilal-privacy-level-title = Koruma seviyesi
 hilal-privacy-level-standard = Dengeli
 hilal-privacy-level-strict = Sıkı
@@ -323,27 +323,28 @@ hilal-hub-make-default = Varsayılan yap
 # Variables:
 #   $version (String) - browser display version
 hilal-hub-version-line = Sürüm { $version } · Firefox ESR tabanlı
+hilal-hub-action-sync = Eşitleme ve hesap
 hilal-hub-action-import = Veri içe aktar
 hilal-hub-action-addons = Uzantılar
 hilal-hub-action-passwords = Parolalar
 
 hilal-hub-all-categories = Tüm kategoriler
 hilal-cat-look-title = Görünüm ve Boost
-hilal-cat-look-desc = Tema, çalışma alanı renkleri, otomatik site renklendirmesi, yazı tipleri ve yakınlaştırma
+hilal-cat-look-desc = Tema, renkler, Boost, yazı tipi, yakınlaştırma
 hilal-cat-tabs-title = Düzen, Sekmeler ve Gezinme
-hilal-cat-tabs-desc = Kenar çubuğu veya üst sekmeler, kompakt mod, kaydırma ve medya
+hilal-cat-tabs-desc = Kenar çubuğu, üst sekmeler, kompakt mod
 hilal-cat-workspaces-title = Çalışma Alanları
-hilal-cat-workspaces-desc = Ayrı alanlar, çerez kapsayıcıları ve ortak sabitlenmiş sekmeler
+hilal-cat-workspaces-desc = Ayrı alanlar, kapsayıcılar, sabit sekmeler
 hilal-cat-shortcuts-title = Klavye Kısayolları
-hilal-cat-shortcuts-desc = Çalışma alanları, kenar çubuğu, sekmeler ve gezinme tuşlarını özelleştirin
+hilal-cat-shortcuts-desc = Alan, kenar çubuğu ve sekme kısayolları
 hilal-cat-search-title = Ana Sayfa, Arama ve !Bang
-hilal-cat-search-desc = Başlangıç, yeni sekme sayfası, arama motorları ve özel !bang kısayolları
+hilal-cat-search-desc = Başlangıç, yeni sekme, arama, !bang
 hilal-cat-privacy-title = Gizlilik, Parolalar ve Veri
-hilal-cat-privacy-desc = Koruma kalkanı, parolalar, çerezler, site izinleri ve DNS
+hilal-cat-privacy-desc = Kalkan, parolalar, çerezler, izinler, DNS
 hilal-cat-downloads-title = İndirilenler ve Uygulamalar
-hilal-cat-downloads-desc = Kayıt klasörü, indirme sorma tercihi ve dosya türü işleyicileri
+hilal-cat-downloads-desc = Kayıt klasörü, sorma tercihi, dosya türleri
 hilal-cat-system-title = Sistem, Diller ve Eşitleme
-hilal-cat-system-desc = Güncellemeler, hesap eşitleme, arayüz dili, çeviriler ve hakkında
+hilal-cat-system-desc = Güncellemeler, eşitleme, dil, hakkında
 
 # Variables:
 #   $count (Number) - number of active workspaces
@@ -386,3 +387,7 @@ hilal-bangs-filter-input =
     .placeholder = !Bang filtrele…
     .aria-label = Bang filtrele
 hilal-filter-no-results = Eşleşen öğe bulunamadı.
+hilal-privacy-advanced-link = Gelişmiş izleyici filtreleri
+hilal-privacy-dashboard-link = Koruma panosu
+hilal-system-default-title = Varsayılan tarayıcı
+hilal-system-default-desc = Bağlantıları ve web dosyalarını otomatik olarak { -brand-short-name } ile aç.

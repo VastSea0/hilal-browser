@@ -19,11 +19,14 @@
  * ------------------------------------------------------------------------- */
 
 :root {
-  --hs-card: light-dark(var(--surface-container-lowest), var(--surface-container));
-  --hs-card-elevated: light-dark(var(--surface-container-low), var(--surface-container-high));
-  --hs-row: light-dark(var(--surface-container-low), var(--surface-container-high));
-  --hs-field: light-dark(var(--surface-container-high), var(--surface-container-highest));
-  --hs-line: color-mix(in srgb, var(--outline-variant) 52%, transparent);
+  --hs-card: light-dark(var(--surface-container-lowest), color-mix(in srgb, var(--on-surface) 8%, var(--surface)));
+  --hs-card-elevated: light-dark(var(--surface-container-low), color-mix(in srgb, var(--on-surface) 12%, var(--surface)));
+  --hs-row: light-dark(var(--surface-container-low), color-mix(in srgb, var(--on-surface) 14%, var(--surface)));
+  --hs-field: light-dark(var(--surface-container-high), color-mix(in srgb, var(--on-surface) 18%, var(--surface)));
+  --hs-line: light-dark(
+    color-mix(in srgb, var(--outline-variant) 55%, transparent),
+    color-mix(in srgb, var(--on-surface) 15%, transparent)
+  );
   --hs-hover: color-mix(in srgb, var(--on-surface) 6%, transparent);
   --hs-press: color-mix(in srgb, var(--on-surface) 10%, transparent);
   --hs-ease: cubic-bezier(0.2, 0, 0, 1);
@@ -76,6 +79,10 @@ html|a {
 
 .hilal-tabular {
   font-variant-numeric: tabular-nums;
+}
+
+html|moz-visual-picker-item[checked] {
+  --background-color-box: color-mix(in srgb, var(--primary-container) 44%, var(--hs-row));
 }
 
 /* Override :host defaults inside Firefox's Lit widgets */
@@ -131,7 +138,7 @@ html|moz-button-group {
   --card-border-radius: 24px;
   --card-box-shadow: none;
   --card-padding: 20px;
-  --card-padding-inline: 20px;
+  --card-padding-inline: 22px;
   --card-padding-block: 20px;
 
   /* Segmented rows inside moz-box-group */
@@ -149,20 +156,25 @@ html|moz-button-group {
   --box-button-background-color-hover: color-mix(in srgb, var(--on-surface) 6%, var(--hs-row));
   --box-button-background-color-active: color-mix(in srgb, var(--on-surface) 10%, var(--hs-row));
 
-  /* Visual pickers (Light / Dark / System) */
-  --visual-picker-item-border-radius: 18px;
-  --visual-picker-item-border-width: 1px;
-  --visual-picker-item-border-width-checked: 2px;
-  --visual-picker-item-border-color: var(--hs-line);
+  /* Visual pickers (Light / Dark / System) unified with .hilal-layout-card */
+  --visual-picker-item-border-radius: 16px;
+  --visual-picker-item-border-width: 1.5px;
+  --visual-picker-item-border-width-checked: 1.5px;
+  --visual-picker-item-border-color: transparent;
+  --visual-picker-item-background-color: var(--hs-row);
+  --visual-picker-item-background-color-checked: color-mix(in srgb, var(--primary-container) 44%, var(--hs-row));
 
-  /* Promos & message bars */
+  /* Promos, message bars & upstream fieldset icons */
+  --icon-color: var(--on-surface-variant);
+  --icon-color-information: var(--on-secondary-container);
   --promo-border: none;
   --promo-border-radius: 18px;
   --promo-background-color: var(--hs-row);
   --promo-heading-text-color: var(--on-surface);
   --promo-message-text-color: var(--on-surface-variant);
-  --message-bar-background-color: var(--secondary-container);
+  --message-bar-background-color: color-mix(in srgb, var(--secondary-container) 78%, var(--hs-row));
   --message-bar-text-color: var(--on-secondary-container);
+  --message-bar-icon-color: var(--on-secondary-container);
   --message-bar-border-color: transparent;
   --message-bar-border-radius: 16px;
 
@@ -241,26 +253,30 @@ html|body#preferences-body {
 .main-content {
   display: flex !important;
   flex-direction: column;
-  align-items: center !important;
+  align-items: stretch !important;
   width: 100%;
+  min-width: 0 !important;
   box-sizing: border-box;
   padding: 0 28px 64px !important;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .pane-container {
   display: block;
-  width: min(100%, 820px) !important;
-  max-width: 100%;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 960px !important;
   margin-inline: auto !important;
 }
 
 html|body[data-hilal-view="hub"] .pane-container {
-  width: min(100%, 980px) !important;
+  max-width: 980px !important;
 }
 
 #mainPrefPane {
   width: 100%;
+  min-width: 0 !important;
 }
 
 /* ---------------------------------------------------------------------------
@@ -273,13 +289,13 @@ html|body[data-hilal-view="hub"] .pane-container {
   z-index: 10;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   width: 100% !important;
-  margin: 0 0 18px !important;
-  padding: 18px 0 12px !important;
+  margin: 0 0 12px !important;
+  padding: 14px 0 10px !important;
   box-sizing: border-box;
   background:
-    linear-gradient(to bottom, var(--surface) 78%, color-mix(in srgb, var(--surface) 88%, transparent));
+    linear-gradient(to bottom, var(--surface) 80%, color-mix(in srgb, var(--surface) 90%, transparent));
   backdrop-filter: blur(12px);
 }
 
@@ -449,10 +465,22 @@ html|body[data-hilal-view="hub"] .pane-container {
 .hilal-category-switcher {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   overflow-x: auto;
   padding-bottom: 2px;
   scrollbar-width: none;
+}
+
+.hilal-category-switcher.is-overflow-end {
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+}
+
+.hilal-category-switcher.is-overflow-start {
+  mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 100%);
+}
+
+.hilal-category-switcher.is-overflow-start.is-overflow-end {
+  mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
 }
 
 .hilal-category-switcher::-webkit-scrollbar {
@@ -463,17 +491,17 @@ html|body[data-hilal-view="hub"] .pane-container {
   appearance: none;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
   flex-shrink: 0;
   height: 34px;
   margin: 0 !important;
-  padding: 0 13px !important;
+  padding: 0 10px !important;
   border: none;
   border-radius: 9999px;
   background-color: transparent;
   color: var(--on-surface-variant);
   font: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -524,16 +552,16 @@ html|body[data-hilal-view="hub"] .pane-container {
 .hilal-hub-deck {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 10px;
 }
 
 .hilal-hub-tile {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 18px 20px;
-  border-radius: 24px;
+  justify-content: flex-start;
+  gap: 11px;
+  padding: 14px 16px;
+  border-radius: 22px;
   background-color: var(--hs-card);
   box-sizing: border-box;
 }
@@ -601,7 +629,7 @@ html|body[data-hilal-view="hub"] .pane-container {
 }
 
 .hilal-pane-layout-cards {
-  padding: 4px 12px 10px;
+  padding: 4px 0 8px;
 }
 
 .hilal-layout-card {
@@ -609,9 +637,9 @@ html|body[data-hilal-view="hub"] .pane-container {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   margin: 0 !important;
-  padding: 10px 8px !important;
+  padding: 8px 8px 7px !important;
   border: 1.5px solid transparent !important;
   border-radius: 16px !important;
   background-color: var(--hs-row) !important;
@@ -630,14 +658,18 @@ html|body[data-hilal-view="hub"] .pane-container {
 
 .hilal-layout-card[data-selected] {
   border-color: var(--primary) !important;
-  background-color: color-mix(in srgb, var(--primary-container) 48%, var(--hs-row)) !important;
+  background-color: color-mix(in srgb, var(--primary-container) 44%, var(--hs-row)) !important;
 }
 
 .hilal-layout-preview {
   width: 100%;
-  max-width: 88px;
+  max-width: 74px;
   height: auto;
   display: block;
+}
+
+.hilal-pane-layout-cards .hilal-layout-preview {
+  max-width: 88px;
 }
 
 .hilal-layout-preview .hlp-frame {
@@ -670,12 +702,13 @@ html|body[data-hilal-view="hub"] .pane-container {
   line-height: 1.2;
 }
 
-/* Theme mini-pills & Hub accent swatches */
+/* Theme mini-pills & Hub accent swatches unified with segmented button track */
 .hilal-mini-pills,
 .hilal-tier-pills {
   display: inline-flex;
   align-items: center;
   padding: 3px;
+  border: 1px solid var(--hs-line);
   border-radius: 9999px;
   background-color: var(--hs-row);
   gap: 2px;
@@ -819,8 +852,8 @@ html|body[data-hilal-view="hub"] .pane-container {
 
 /* Segmented 2-Column Category Directory */
 .hilal-hub-section-title {
-  margin: 28px 4px 12px !important;
-  font-size: 17px !important;
+  margin: 16px 4px 8px !important;
+  font-size: 15.5px !important;
   font-weight: 650 !important;
   letter-spacing: -0.01em;
   color: var(--on-surface);
@@ -829,7 +862,7 @@ html|body[data-hilal-view="hub"] .pane-container {
 .hilal-hub-directory {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 10px;
 }
 
 .hilal-hub-col {
@@ -842,11 +875,11 @@ html|body[data-hilal-view="hub"] .pane-container {
   appearance: none;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   width: 100%;
-  min-height: 74px;
+  min-height: 58px;
   margin: 0 !important;
-  padding: 13px 16px !important;
+  padding: 9px 14px !important;
   box-sizing: border-box;
   border: none !important;
   border-radius: 6px !important;
@@ -884,16 +917,16 @@ html|body[data-hilal-view="hub"] .pane-container {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: 14px;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
   background-color: var(--secondary-container);
   color: var(--on-secondary-container);
 }
 
 .hilal-hub-cat-icon-box > html|img {
-  width: 19px;
-  height: 19px;
+  width: 18px;
+  height: 18px;
   -moz-context-properties: fill, fill-opacity;
   fill: currentColor;
 }
@@ -902,24 +935,23 @@ html|body[data-hilal-view="hub"] .pane-container {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   min-width: 0;
 }
 
 .hilal-hub-cat-name {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 620;
   color: var(--on-surface);
 }
 
 .hilal-hub-cat-desc {
-  font-size: 12.5px;
-  line-height: 1.35;
+  font-size: 12px;
+  line-height: 1.3;
   color: var(--on-surface-variant);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .hilal-hub-cat-status {
@@ -996,8 +1028,8 @@ html|moz-box-button {
 groupbox.settings-group-card:not([hidden]) {
   display: flex !important;
   flex-direction: column;
-  gap: 2px;
-  padding: 14px !important;
+  gap: 3px;
+  padding: 18px 22px 20px !important;
   border: none !important;
   border-radius: 24px !important;
   background-color: var(--hs-card) !important;
@@ -1008,7 +1040,7 @@ groupbox.settings-group-card:not([hidden]) {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  padding: 6px 12px 8px;
+  padding: 2px 0 8px;
 }
 
 .hilal-group-header-between {
@@ -1030,7 +1062,11 @@ groupbox.settings-group-card:not([hidden]) {
 
 .hilal-section-desc {
   display: block;
-  padding: 0 12px 8px;
+  margin: 0 0 8px;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--on-surface-variant);
   max-width: 68ch;
 }
 
@@ -1045,13 +1081,47 @@ setting-group:has(#setting-control-browserLayoutRadioGroup) {
   align-items: center;
   justify-content: space-between;
   gap: 12px 20px;
-  min-height: 54px;
-  padding: 11px 14px;
+  min-height: 52px;
+  padding: 11px 16px;
   box-sizing: border-box;
   border: none !important;
-  border-radius: 16px;
-  background: none !important;
+  border-radius: 6px;
+  background-color: var(--hs-row) !important;
   transition: background-color 150ms var(--hs-ease);
+}
+
+.settings-row:first-of-type,
+.settings-group-header + .settings-row,
+.hilal-workspaces-roster + .settings-row,
+.hilal-pane-layout-cards + .settings-row,
+.hilal-about-banner + .settings-row {
+  border-start-start-radius: 16px;
+  border-start-end-radius: 16px;
+}
+
+.settings-row:last-of-type,
+.settings-row:has(+ .hilal-pane-layout-cards),
+.settings-row:has(+ .hilal-footer-choices),
+.settings-row:has(+ .workspace-color-container) {
+  border-end-start-radius: 16px;
+  border-end-end-radius: 16px;
+}
+
+.settings-row.hilal-shortcuts-intro,
+.settings-row.hilal-footer-row,
+.settings-row:has(#hilalTabLayout) {
+  min-height: 0;
+  padding: 2px 0 6px;
+  background-color: transparent !important;
+  border-radius: 0;
+}
+
+.hilal-pane-layout-cards {
+  padding: 4px 0 8px;
+}
+
+.hilal-footer-choices {
+  padding: 4px 0 2px;
 }
 
 .settings-row:has(html|m3e-switch) {
@@ -1087,9 +1157,15 @@ setting-group:has(#setting-control-browserLayoutRadioGroup) {
   color: var(--on-surface-variant);
 }
 
-html|m3e-switch,
+html|m3e-switch {
+  flex-shrink: 0;
+}
+
 html|m3e-segmented-button {
   flex-shrink: 0;
+  --md-sys-color-outline: var(--hs-line);
+  --md-sys-color-secondary-container: var(--secondary-container);
+  --md-sys-color-on-secondary-container: var(--on-secondary-container);
 }
 
 html|m3e-button-segment {
@@ -1239,6 +1315,10 @@ html|m3e-button-segment {
   box-shadow: 0 0 0 2px var(--hs-card), 0 0 0 3.5px var(--on-surface);
 }
 
+.workspace-color-row .m3-swatch-circle[selected="true"] {
+  box-shadow: 0 0 0 2px var(--hs-row), 0 0 0 3.5px var(--on-surface);
+}
+
 .custom-color-input {
   appearance: none;
   width: 26px;
@@ -1261,7 +1341,7 @@ html|m3e-button-segment {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
-  padding: 4px 10px 8px;
+  padding: 4px 0 2px;
 }
 
 .hilal-footer-choice {
@@ -1290,7 +1370,14 @@ html|m3e-button-segment {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  padding: 6px 10px 8px;
+  padding: 4px 0 8px;
+}
+
+.hilal-privacy-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 6px;
 }
 
 .hilal-privacy-tier-card {
@@ -1341,7 +1428,11 @@ html|m3e-button-segment {
   align-items: center;
   justify-content: space-between;
   gap: 14px 20px;
-  padding: 8px 12px;
+  padding: 2px 0 10px;
+}
+
+.hilal-system-default-row {
+  margin-top: 2px;
 }
 
 .hilal-about-identity {
@@ -1737,7 +1828,8 @@ html|dialog,
   background-color: var(--hs-card) !important;
   color: var(--on-surface) !important;
   box-shadow: var(--hs-shadow-dialog) !important;
-  overflow: hidden;
+  overflow: hidden !important;
+  resize: none !important;
 }
 
 .dialogTitleBar {
@@ -1768,6 +1860,23 @@ html|dialog,
 
 .dialogFrame {
   margin: 14px 18px 18px !important;
+}
+
+.dialogBox resizer,
+xul|resizer,
+.dialogResizer {
+  display: none !important;
+}
+
+:root[dialogroot] xul|separator,
+:root[dialogroot] separator,
+:root[dialogroot] html|hr,
+xul|dialog xul|separator,
+xul|dialog html|hr {
+  border-color: var(--hs-line) !important;
+  border-top-color: var(--hs-line) !important;
+  border-bottom-color: transparent !important;
+  background-color: transparent !important;
 }
 
 /* Inside subdialog documents (Permissions, Site Data, Fonts, Colors, Proxy,
@@ -1911,26 +2020,36 @@ xul|separator.thin {
 
 @media (max-width: 780px) {
   .main-content {
-    padding: 0 16px 48px !important;
+    align-items: stretch !important;
+    padding: 0 14px 48px !important;
   }
 
   .hilal-hub-deck,
   .hilal-hub-directory,
   .hilal-footer-choices,
   .hilal-privacy-tier-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hilal-hub-tile,
+  .hilal-layout-cards,
+  .hilal-tier-pills,
+  .hilal-mini-pills {
+    min-width: 0;
+    max-width: 100%;
   }
 
   .hilal-search-box-wrap {
     flex: 1 1 100%;
+    min-width: 0;
   }
 }
 
 .hilal-filter-empty {
   margin: 12px 0 4px;
   padding: 14px 16px;
-  border-radius: var(--hs-radius-md);
-  background: var(--surface-container-low);
+  border-radius: 16px;
+  background: var(--hs-row);
   color: var(--on-surface-variant);
   font-size: 13px;
   text-align: center;
