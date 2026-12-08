@@ -328,21 +328,22 @@ scripts/build-linux.sh
           {
             id: "mobile-overview",
             title: "Modül Yapısı ve Motor",
-            content: `Hilal Android masaüstü yamalarını kullanmaz; \`android/\` dizininde Kotlin ve Jetpack Compose ile sıfırdan yazılmıştır:
+            content: `Hilal Android masaüstü yamalarını kullanmaz; \`android/\` dizininde Kotlin ve Jetpack Compose ile sıfırdan yazılmıştır ve hem Material 3 Expressive hem Liquid Glass arayüz stillerini destekler:
 
-- **Paket ve SDK:** \`com.vastsea.hilal\` • \`minSdk 26\`, \`targetSdk 36\`, \`compileSdk 37\`
-- **Motor:** \`geckoview-omni-arm64-v8a:153\` (16 KB bellek sayfası hizalamalı)
+- **Paket ve SDK:** \`com.vastsea.hilal\` · \`minSdk 26\`, \`targetSdk 36\`, \`compileSdk 37\`
+- **Motor:** \`geckoview-omni-arm64-v8a:153\` (sıfır telemetrili \`geckoview-config.yaml\` ile)
 
 \`\`\`text
 android/app/src/main/java/com/vastsea/hilal/
-├── HilalApplication.kt     # Tekil GeckoRuntime, Room veritabanı ve depolar
-├── MainActivity.kt         # Harici http/https intent doğrulaması, tam ekran ve izin kuyruğu
-├── gecko/GeckoProvider.kt  # Dengeli / Sıkı / Maksimum gizlilik profilleri ve çerez izolasyonu
-├── browser/                # Sekme yaşam döngüsü, masaüstü sitesi modu ve oturum kaydı
+├── HilalApplication.kt     # Tekil GeckoRuntime, Room v2 veritabanı, depolar ve kısayol/paylaşım veriyolları
+├── MainActivity.kt         # http/https ve /boost/<id> intent yakalama, donanım klavye kısayolları, uygulama içi dil
+├── gecko/GeckoProvider.kt  # Sıfır telemetri YAML üretimi + Dengeli / Sıkı / Maksimum motor profilleri
+├── browser/                # Sekmeler, sabit karolar, sekme klasörleri, çalışma alanları ve Bölünmüş Görünüm
+├── data/                   # Çoklu Boost motoru, BoostShareClient (/api/boosts), yer imi klasörleri ve ayarlar
+├── search/                 # 25+ masaüstü uyumlu !bang kısayolu + açık sekme, çalışma alanı ve komut araması
 ├── addons/                 # Dahili uBlock Origin ve WebExtension aksiyon pencereleri
-├── live/                   # İmzalı anlık OTA yama katmanı ve site bazlı Boost/Zapper köprüsü
-├── security/DeviceAuth.kt  # Gizli sekmeler için biyometrik / ekran kilidi doğrulaması
-└── ui/                     # Alt adres çubuğu hareketleri, Liquid Glass yüzeyler ve ayarlar
+├── live/                   # Çevrimdışı hilal-live köprüsü (Boosts, çoklu Zap, Focus, Otomatik Boost, site rengi)
+└── ui/                     # Renk Çarklı Boost editörü, Renk Paneli, Tablet Kenar Çubuğu, Karşılama Turu, Ayarlar
 \`\`\``,
           },
           {
@@ -684,21 +685,22 @@ scripts/build-linux.sh
           {
             id: "mobile-overview",
             title: "Module Layout & Engine",
-            content: `Hilal for Android does not share desktop patches; it is a standalone Kotlin and Jetpack Compose app in \`android/\`:
+            content: `Hilal for Android does not share desktop patches; it is a standalone Kotlin and Jetpack Compose app in \`android/\` supporting both Material 3 Expressive and Liquid Glass chrome:
 
-- **Package & SDK:** \`com.vastsea.hilal\` • \`minSdk 26\`, \`targetSdk 36\`, \`compileSdk 37\`
-- **Engine:** \`geckoview-omni-arm64-v8a:153\` (16 KB page-size aligned)
+- **Package & SDK:** \`com.vastsea.hilal\` · \`minSdk 26\`, \`targetSdk 36\`, \`compileSdk 37\`
+- **Engine:** \`geckoview-omni-arm64-v8a:153\` (configured via zero-telemetry \`geckoview-config.yaml\`)
 
 \`\`\`text
 android/app/src/main/java/com/vastsea/hilal/
-├── HilalApplication.kt     # Single GeckoRuntime, Room database, and repositories
-├── MainActivity.kt         # External http/https intent filter, immersive mode, permissions queue
-├── gecko/GeckoProvider.kt  # Balanced / Strict / Maximum ETP & fingerprinting profiles
-├── browser/                # Tab store, per-tab desktop mode, session persistence
+├── HilalApplication.kt     # Single GeckoRuntime, Room v2 database, repositories, shortcut & share buses
+├── MainActivity.kt         # http/https and /boost/<id> deep links, hardware keyboard shortcuts, per-app locale
+├── gecko/GeckoProvider.kt  # Zero-telemetry YAML config + Balanced / Strict / Maximum hardening profiles
+├── browser/                # Tabs, pinned tiles, tab folders, isolated workspaces, and Split View
+├── data/                   # Multi-Boost engine, BoostShareClient (/api/boosts), bookmark folders, settings
+├── search/                 # 25+ desktop-parity !bangs + omni-search across open tabs, workspaces, and commands
 ├── addons/                 # Bundled uBlock Origin and WebExtension action popups
-├── live/                   # Signed OTA bundle applier and per-site Boost/Zapper bridge
-├── security/DeviceAuth.kt  # Biometric / device-credential lock for Private Tabs
-└── ui/                     # Gesture address bar, Liquid Glass chrome, Site Info, Settings
+├── live/                   # Offline hilal-live bridge (Boosts, Multi-Zap, Focus, Automatic Boosts, site color)
+└── ui/                     # Color Wheel Boost editor, Color Panel, Tablet Sidebar, Welcome Tour, Settings
 \`\`\``,
           },
           {

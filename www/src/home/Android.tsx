@@ -57,6 +57,16 @@ export function Android() {
                     </span>
                   )}
                 </div>
+                <div className="flex flex-wrap gap-2 pt-2">
+                  {t.android.highlights.map((badge) => (
+                    <span
+                      key={badge}
+                      className="rounded-full bg-surface-container-high px-3.5 py-1.5 text-label-md font-medium text-on-surface"
+                    >
+                      {badge}
+                    </span>
+                  ))}
+                </div>
               </div>
 
               <div className="mt-10 grid grid-cols-1 gap-2 sm:grid-cols-2" role="tablist" aria-label={t.android.title}>

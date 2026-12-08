@@ -83,9 +83,26 @@ More images and videos, and what each one shows, are in [media/features](media/f
 
 ## Android
 
-Hilal for Android is a separate app built on GeckoView with a Material 3
-Expressive interface, gesture-driven address bar, and uBlock Origin. Its code
-lives in [`android/`](android/); see [docs/MOBILE.md](docs/MOBILE.md).
+Hilal for Android is a standalone GeckoView browser with both Material 3
+Expressive and Liquid Glass interfaces, bringing Hilal's desktop feature set to
+phones, foldables, and tablets:
+
+- Full Boosts system with multiple named Boosts per site, interactive Color
+  Wheel, Smart Invert, Focus mode, multi-element Zap, Automatic Boosts,
+  `/boost/<id>` web and offline sharing, and the in-app Community Boosts gallery
+- Container-isolated Workspaces that dynamically recolor the browser shell, a
+  1-tap Color Panel (including Follow Site Color), shared Pinned Tabs, and
+  collapsible colored Tab Folders
+- Split View (two live tabs side-by-side or stacked), Compact Mode, top or
+  bottom gesture address bar, and a collapsible Vertical Sidebar and Top Tab
+  Strip on wide screens
+- Omni-search address bar (open tabs across workspaces, workspace switching,
+  browser commands, and all 25+ desktop `!bangs`), Balanced / Strict / Maximum
+  privacy profiles with bundled uBlock Origin, a 5-step Welcome tour, in-app
+  English/Turkish picker, bookmark folders, custom error pages, and editable
+  hardware keyboard shortcuts
+
+Its code lives in [`android/`](android/); see [docs/MOBILE.md](docs/MOBILE.md).
 
 Neither the desktop browser nor the Android app sends any telemetry or usage
 statistics. See the [privacy policy](https://hilal-browser.vercel.app/privacy.html)
