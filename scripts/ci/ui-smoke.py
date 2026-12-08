@@ -1741,6 +1741,54 @@ def main():
               swipe.get("count", 0) >= 2 and swipe.get("followed") and swipe.get("short") == {"index": 0, "transform": ""}
               and swipe.get("long") == 1 and swipe.get("vertical") == 1 and swipe.get("back") == 0, swipe)
 
+        # Media controls (Arc): a background tab's media gets a card above the
+        # sidebar footer with play/pause, next where the site offers it, and a
+        # jump to the tab. CI has no audio device, so a stand-in with the
+        # MediaController shape drives the card.
+        media = m.script(r"""
+          const r = arguments[arguments.length - 1];
+      (async () => {
+        const sleep = ms => new Promise(x => setTimeout(x, ms));
+        const home = gBrowser.selectedTab;
+        const tab = gBrowser.addTrustedTab("about:robots", { inBackground: true });
+        await sleep(1000);
+        // A stand-in with the MediaController shape: the card only uses these.
+        const calls = [];
+        const stub = Object.assign(new EventTarget(), {
+          isActive: true, isPlaying: true, supportedKeys: ["play", "pause", "nexttrack"],
+          getMetadata: () => ({ title: "Test tone", artist: "Hilal" }),
+          play() { calls.push("play"); this.isPlaying = true; this.dispatchEvent(new Event("playbackstatechange")); },
+          pause() { calls.push("pause"); this.isPlaying = false; this.dispatchEvent(new Event("playbackstatechange")); },
+          nextTrack() { calls.push("next"); }, prevTrack() { calls.push("prev"); },
+        });
+        gHilalMedia.track(tab, stub);
+        const card = document.getElementById("hilal-media-card");
+        const out = {
+          inSidebar: !!card?.closest("#hilal-sidebar"), shown: card && !card.hidden,
+          title: card.querySelector(".hmc-title").textContent, subtitle: card.querySelector(".hmc-subtitle").textContent,
+          prevHidden: card.querySelector(".hmc-prev").hidden, nextShown: !card.querySelector(".hmc-next").hidden,
+        };
+        card.querySelector(".hmc-play").click();
+        out.pauseIcon = card.querySelector(".hmc-play").textContent.trim();
+        card.querySelector(".hmc-next").click();
+        card.querySelector(".hmc-play").click();
+        out.calls = calls.join(",");
+        card.querySelector(".hmc-source").click();
+        await sleep(300);
+        out.jumped = gBrowser.selectedTab == tab;
+        gHilalMedia.track(null);
+        out.hiddenAfter = card.hidden;
+        gBrowser.selectedTab = home;
+        gBrowser.removeTab(tab, { animate: false });
+        return out;
+      })().then(r, e => r("ERR " + e + e.stack));
+        """, asynchronous=True) or {}
+        report["media_controls"] = media
+        check("media controls show a background tab's track in the sidebar and drive its playback",
+              media.get("inSidebar") and media.get("shown") and media.get("title") == "Test tone"
+              and media.get("prevHidden") and media.get("nextShown") and media.get("calls") == "pause,next,play"
+              and media.get("jumped") and media.get("hiddenAfter"), media)
+
         # No scrollbar beside the tabs, even with classic scrollbars; a list
         # longer than the sidebar fades at its edge instead.
         scroll = m.script(r"""
