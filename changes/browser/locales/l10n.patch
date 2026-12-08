@@ -340,10 +340,10 @@ index 759a6d2..f8e4298 100644
 +hilal-newtab-seeds-apply = Use for this workspace
 +hilal-newtab-seeds-in-use = This workspace’s color
 diff --git a/browser/locales/en-US/browser/preferences/preferences.ftl b/browser/locales/en-US/browser/preferences/preferences.ftl
-index a890aeb..d03240e 100644
+index a890aeb..e6a5de7 100644
 --- a/browser/locales/en-US/browser/preferences/preferences.ftl
 +++ b/browser/locales/en-US/browser/preferences/preferences.ftl
-@@ -2686,3 +2686,395 @@ security-privacy-issue-warning-ech =
+@@ -2686,3 +2686,397 @@ security-privacy-issue-warning-ech =
  security-privacy-issue-warning-proxy-autodetection =
    .label = Proxy auto-configuration is enabled
    .description = Proxy auto-configuration could let untrusted networks to monitor your activity.
@@ -356,10 +356,10 @@ index a890aeb..d03240e 100644
 +hilal-settings-nav-workspaces = Workspaces
 +hilal-settings-nav-shortcuts = Keyboard shortcuts
 +hilal-page-look =
-+    .heading = Look and feel
++    .heading = Appearance & Boosts
 +    .description = One color for each workspace or one for everything, and sites that take on your colors.
 +hilal-page-tabs =
-+    .heading = Sidebar and tabs
++    .heading = Layout, Tabs & Browsing
 +    .description = Where your tabs and toolbar go, what a new tab opens, and what hides until you need it.
 +hilal-page-workspaces =
 +    .heading = Workspaces
@@ -728,6 +728,8 @@ index a890aeb..d03240e 100644
 +    .heading = System, Languages & Sync
 +    .description = { -brand-short-name } version and updates, account sync, browser import, languages, and accessibility.
 +
++hilal-privacy-group =
++    .aria-label = Protection level
 +hilal-privacy-tier-standard-note = Strict tracking protection, HTTPS-only, and link cleanup with everyday site compatibility.
 +hilal-privacy-tier-strict-note = Isolates sites from each other and disables WebRTC. May affect video calls and some sign-ins.
 +hilal-privacy-tier-extreme-note = Disables JavaScript, blocks camera, microphone, and location, and clears history on close.

@@ -43,6 +43,19 @@
   scrollbar-color: color-mix(in srgb, var(--on-surface-variant) 34%, transparent) transparent;
 }
 
+.hilal-hub-header-bar[hidden],
+.hilal-breadcrumb-bar[hidden],
+.hilal-category-switcher[hidden],
+.hilal-search-slash-kbd[hidden],
+.hilal-status-chip[hidden],
+.hilal-tonal-chip-btn[hidden],
+.hilal-filter-empty[hidden],
+#hilalHubPane[hidden],
+#hilalTabLayout[hidden],
+#hilalPrivacyLevel[hidden] {
+  display: none !important;
+}
+
 :root[data-theme="light"] {
   color-scheme: light;
 }
@@ -1188,9 +1201,14 @@ html|m3e-button-segment {
 .m3-swatch-circle {
   appearance: none;
   display: inline-flex;
-  width: 26px;
-  height: 26px;
-  min-width: 26px;
+  flex: 0 0 28px;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  max-width: 28px !important;
+  max-height: 28px !important;
+  aspect-ratio: 1;
   margin: 0 !important;
   padding: 0 !important;
   border: none !important;
@@ -1200,6 +1218,16 @@ html|m3e-button-segment {
   transition:
     border-radius 220ms var(--hs-ease),
     transform 160ms var(--hs-ease);
+}
+
+.hilal-hub-swatches .m3-swatch-circle {
+  flex: 0 0 30px;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  max-width: 30px !important;
+  max-height: 30px !important;
 }
 
 .m3-swatch-circle:hover {
@@ -1698,7 +1726,7 @@ groupbox.settings-group-card html|button.conflict-action-link {
 
 html|dialog::backdrop,
 .dialogOverlay[topmost="true"] {
-  background-color: color-mix(in srgb, #000 46%, transparent) !important;
+  background-color: color-mix(in srgb, #000 56%, transparent) !important;
   backdrop-filter: blur(4px);
 }
 
