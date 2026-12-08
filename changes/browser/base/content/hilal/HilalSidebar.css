@@ -998,6 +998,169 @@
 }
 
 /* ---------------------------------------------------------------------------
+ * Media controls (HilalMedia.js): what a background tab is playing, above
+ * the footer, as a tonal card with round controls.
+ * ------------------------------------------------------------------------- */
+
+#hilal-media-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 2px 0;
+  padding: 8px;
+  border-radius: 18px;
+  background: var(--hilal-segment, var(--hilal-raised));
+  box-shadow: var(--hilal-raised-shadow);
+  color: var(--hilal-on-frame);
+  animation: hmc-in 280ms var(--md-sys-motion-spring-spatial, ease-out);
+
+  &[hidden] {
+    display: none;
+  }
+
+  & i {
+    font-family: "Material Symbols Outlined";
+    font-size: 20px;
+    font-style: normal;
+    line-height: 1;
+  }
+}
+
+@keyframes hmc-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+#hilal-media-card .hmc-source {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  padding: 2px 28px 2px 4px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  /* Beer CSS centers every button's content. */
+  justify-content: flex-start;
+  cursor: pointer;
+
+  &:is(:hover, :focus-visible) {
+    background: var(--hilal-frame-hover);
+  }
+}
+
+#hilal-media-card .hmc-icon {
+  /* Beer CSS clamps images in buttons to 24px. */
+  min-inline-size: 20px;
+  max-inline-size: 20px;
+  min-block-size: 20px;
+  max-block-size: 20px;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 4px;
+}
+
+#hilal-media-card .hmc-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+#hilal-media-card :is(.hmc-title, .hmc-subtitle) {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+#hilal-media-card .hmc-title {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+#hilal-media-card .hmc-subtitle {
+  font-size: 11px;
+  color: var(--hilal-on-frame-variant);
+}
+
+#hilal-media-card .hmc-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+#hilal-media-card .hmc-button {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 120ms linear, border-radius 200ms var(--md-sys-motion-easing-emphasized, ease);
+
+  &[hidden] {
+    display: none;
+  }
+
+  &:is(:hover, :focus-visible) {
+    background: var(--hilal-frame-hover);
+  }
+
+  &:active {
+    border-radius: 10px;
+  }
+}
+
+/* Play/pause is the main control: a tonal circle. */
+#hilal-media-card .hmc-play {
+  width: 38px;
+  height: 38px;
+  background: var(--hilal-tonal);
+  color: var(--hilal-on-tonal);
+
+  &:hover {
+    background: color-mix(in srgb, var(--hilal-on-tonal) 8%, var(--hilal-tonal));
+  }
+}
+
+/* Dismiss sits in the card's corner, out of the centered controls. */
+#hilal-media-card .hmc-close {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 6px;
+  width: 26px;
+  height: 26px;
+
+  & > i {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hilal-media-card {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
  * Tab previews on hover (HilalTabPreview in HilalShell.js)
  * ------------------------------------------------------------------------- */
 
