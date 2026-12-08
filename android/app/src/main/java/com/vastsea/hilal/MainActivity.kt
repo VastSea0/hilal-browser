@@ -1,7 +1,9 @@
 package com.vastsea.hilal
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -12,17 +14,19 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import com.vastsea.hilal.browser.AndroidPermissions
+import com.vastsea.hilal.browser.KeyboardShortcuts
+import com.vastsea.hilal.data.BoostShareClient
 import com.vastsea.hilal.data.ThemeMode
 import com.vastsea.hilal.gecko.GeckoProvider
 import com.vastsea.hilal.ui.HilalApp
+import com.vastsea.hilal.ui.theme.AppLocaleManager
 import kotlinx.coroutines.launch
 import org.mozilla.geckoview.GeckoRuntimeSettings
 
 private val WEB_SCHEMES = setOf("http", "https")
+private const val BOOST_SCHEME = "hilal-boost"
 
 class MainActivity : ComponentActivity() {
-    // Queue of Gecko permission requests waiting for the system dialog.
-    // A single slot loses requests made while another dialog is pending.
     private data class PermissionRequest(
         val permissions: List<String>,
         val callback: (Boolean) -> Unit,
@@ -44,6 +48,12 @@ class MainActivity : ComponentActivity() {
             val request = permissionQueue[0]
             permissionLauncher.launch(request.permissions.toTypedArray())
         }
+    }
+
+    override fun attachBaseContext(newBase: Context) {
+        val lang = runCatching { newBase.container.settings.current.appLanguage }.getOrNull()
+        val wrapped = if (lang != null) AppLocaleManager.localizedContext(newBase, lang) else newBase
+        super.attachBaseContext(wrapped)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -84,7 +94,7 @@ class MainActivity : ComponentActivity() {
         }
 
         // Pages follow the app theme unless the user asked for dark websites everywhere,
-        // and runtime tracking/cookie/fingerprinting settings follow the selected privacy profile.
+        // and runtime tracking/cookie/fingerprinting/locale settings follow user preferences.
         lifecycleScope.launch {
             container.settings.settings.collect { settings ->
                 container.runtime.settings.setPreferredColorScheme(
@@ -92,8 +102,9 @@ class MainActivity : ComponentActivity() {
                         settings.darkWebsites || settings.themeMode == ThemeMode.Dark -> GeckoRuntimeSettings.COLOR_SCHEME_DARK
                         settings.themeMode == ThemeMode.Light -> GeckoRuntimeSettings.COLOR_SCHEME_LIGHT
                         else -> GeckoRuntimeSettings.COLOR_SCHEME_SYSTEM
-                    }
+                    },
                 )
+                container.runtime.settings.setLocales(AppLocaleManager.geckoLocalesFor(settings.appLanguage))
                 GeckoProvider.applyPrivacyProfile(container.runtime.settings, settings.privacyProfile, filesDir)
             }
         }
@@ -101,6 +112,17 @@ class MainActivity : ComponentActivity() {
         setContent {
             HilalApp(container = container, onFullscreenChange = ::applyImmersive)
         }
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (!container.isRecordingShortcut) {
+            val action = KeyboardShortcuts.resolveAction(event, container.settings.current.keyboardShortcuts)
+            if (action != null) {
+                container.emitShortcut(action)
+                return true
+            }
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -123,8 +145,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         AndroidPermissions.detach()
-        // Gecko never gets an answer for requests the system dialog was about;
-        // reject them so the waiting pages do not hang forever.
         val pending = permissionQueue
         permissionQueue = mutableListOf()
         pending.forEach { it.callback(false) }
@@ -132,16 +152,46 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleIntent(intent: Intent?) {
-        val url = when (intent?.action) {
-            // MainActivity is exported, so any app can send an explicit intent with
-            // file:, data: or about: URLs. Only open what the intent filter declares.
-            Intent.ACTION_VIEW -> intent.data?.takeIf { it.scheme?.lowercase() in WEB_SCHEMES }?.toString()
-            Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)?.trim()
-                ?.let { text -> Regex("https?://\\S+").find(text)?.value }
-            else -> null
-        } ?: return
-        container.tabs.newTab(url)
-        setIntent(Intent())
+        when (intent?.action) {
+            Intent.ACTION_VIEW -> {
+                val data = intent.data ?: return
+                val scheme = data.scheme?.lowercase() ?: return
+                if (scheme == BOOST_SCHEME) {
+                    BoostShareClient.parseShareReference(data.toString())?.let { ref ->
+                        container.setPendingSharedBoost(ref)
+                        setIntent(Intent())
+                    }
+                    return
+                }
+                if (scheme in WEB_SCHEMES) {
+                    val rawUrl = data.toString()
+                    val boostRef = BoostShareClient.parseShareReference(rawUrl)
+                    if (boostRef != null) {
+                        container.setPendingSharedBoost(boostRef)
+                    } else {
+                        container.tabs.newTab(rawUrl)
+                    }
+                    setIntent(Intent())
+                }
+            }
+            Intent.ACTION_SEND -> {
+                val rawText = intent.getStringExtra(Intent.EXTRA_TEXT)?.trim() ?: return
+                val boostRef = BoostShareClient.parseShareReference(rawText)
+                if (boostRef != null) {
+                    container.setPendingSharedBoost(boostRef)
+                    setIntent(Intent())
+                    return
+                }
+                val url = Regex("https?://\\S+").find(rawText)?.value ?: return
+                val urlBoostRef = BoostShareClient.parseShareReference(url)
+                if (urlBoostRef != null) {
+                    container.setPendingSharedBoost(urlBoostRef)
+                } else {
+                    container.tabs.newTab(url)
+                }
+                setIntent(Intent())
+            }
+        }
     }
 
     private fun applyImmersive(enabled: Boolean) {

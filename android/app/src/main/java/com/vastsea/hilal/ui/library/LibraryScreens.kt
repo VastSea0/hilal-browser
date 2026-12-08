@@ -10,9 +10,12 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -30,6 +33,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -44,11 +48,13 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
+import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
@@ -334,10 +340,13 @@ private fun ClearHistoryDialog(onClear: (since: Long) -> Unit, onDismiss: () -> 
 fun BookmarksScreen(container: AppContainer, onBack: () -> Unit, onOpen: OpenUrl) {
     val dao = container.database.bookmarks()
     val bookmarks by remember { dao.all() }.collectAsState(null)
+    val folders by remember { dao.folders() }.collectAsState(emptyList())
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
+    var selectedFolder by rememberSaveable { mutableStateOf<String?>(null) }
+    var renamingFolder by remember { mutableStateOf<String?>(null) }
     var overflowOpen by remember { mutableStateOf(false) }
     var editingBookmark by remember { mutableStateOf<Bookmark?>(null) }
 
@@ -393,12 +402,18 @@ fun BookmarksScreen(container: AppContainer, onBack: () -> Unit, onOpen: OpenUrl
     }
 
     val trimmedQuery = searchQuery.trim()
-    val filtered = remember(bookmarks, trimmedQuery) {
+    val filtered = remember(bookmarks, trimmedQuery, selectedFolder) {
         val list = bookmarks ?: return@remember null
-        if (trimmedQuery.isEmpty()) list
-        else list.filter { bm ->
+        val byFolder = when (selectedFolder) {
+            null -> list
+            "" -> list.filter { it.folder.isBlank() }
+            else -> list.filter { it.folder == selectedFolder }
+        }
+        if (trimmedQuery.isEmpty()) byFolder
+        else byFolder.filter { bm ->
             bm.title.contains(trimmedQuery, ignoreCase = true) ||
-                bm.url.contains(trimmedQuery, ignoreCase = true)
+                bm.url.contains(trimmedQuery, ignoreCase = true) ||
+                bm.folder.contains(trimmedQuery, ignoreCase = true)
         }
     }
 
@@ -419,6 +434,16 @@ fun BookmarksScreen(container: AppContainer, onBack: () -> Unit, onOpen: OpenUrl
                     Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.menu))
                 }
                 DropdownMenu(expanded = overflowOpen, onDismissRequest = { overflowOpen = false }) {
+                    if (!selectedFolder.isNullOrBlank()) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.bookmark_folder_rename)) },
+                            leadingIcon = { Icon(Icons.Outlined.Edit, null) },
+                            onClick = {
+                                overflowOpen = false
+                                renamingFolder = selectedFolder
+                            },
+                        )
+                    }
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.bookmarks_import)) },
                         leadingIcon = { Icon(Icons.Outlined.FileDownload, null) },
@@ -454,12 +479,45 @@ fun BookmarksScreen(container: AppContainer, onBack: () -> Unit, onOpen: OpenUrl
                         .padding(start = 12.dp, end = 12.dp, top = padding.calculateTopPadding() + 4.dp, bottom = 4.dp),
                 )
             }
-            val contentTop = if (searchOpen) 4.dp else padding.calculateTopPadding() + 8.dp
+
+            if (folders.isNotEmpty()) {
+                val topChipPad = if (searchOpen) 2.dp else padding.calculateTopPadding() + 4.dp
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(start = 16.dp, end = 16.dp, top = topChipPad, bottom = 4.dp),
+                ) {
+                    FilterChip(
+                        selected = selectedFolder == null,
+                        onClick = { selectedFolder = null },
+                        label = { Text(stringResource(R.string.bookmark_folder_all)) },
+                    )
+                    folders.forEach { folderName ->
+                        FilterChip(
+                            selected = selectedFolder == folderName,
+                            onClick = { selectedFolder = if (selectedFolder == folderName) null else folderName },
+                            leadingIcon = { Icon(Icons.Outlined.Folder, null, modifier = Modifier.size(16.dp)) },
+                            label = { Text(folderName) },
+                        )
+                    }
+                    if (bookmarks?.any { it.folder.isBlank() } == true) {
+                        FilterChip(
+                            selected = selectedFolder == "",
+                            onClick = { selectedFolder = if (selectedFolder == "") null else "" },
+                            label = { Text(stringResource(R.string.bookmark_folder_none)) },
+                        )
+                    }
+                }
+            }
+
+            val contentTop = if (searchOpen || folders.isNotEmpty()) 4.dp else padding.calculateTopPadding() + 8.dp
             val list = filtered
             when {
                 list == null -> Unit
                 list.isEmpty() -> EmptyState(
-                    text = stringResource(if (trimmedQuery.isNotEmpty()) R.string.library_no_results else R.string.bookmarks_empty),
+                    text = stringResource(if (trimmedQuery.isNotEmpty() || selectedFolder != null) R.string.library_no_results else R.string.bookmarks_empty),
                     padding = PaddingValues(top = contentTop, bottom = padding.calculateBottomPadding()),
                 )
                 else -> LazyColumn(
@@ -470,6 +528,7 @@ fun BookmarksScreen(container: AppContainer, onBack: () -> Unit, onOpen: OpenUrl
                         PageRow(
                             url = bookmark.url,
                             title = bookmark.title,
+                            folderBadge = bookmark.folder.takeIf { it.isNotBlank() && selectedFolder == null },
                             shapes = shapes,
                             onOpen = onOpen,
                             onEdit = { editingBookmark = bookmark },
@@ -485,11 +544,47 @@ fun BookmarksScreen(container: AppContainer, onBack: () -> Unit, onOpen: OpenUrl
     editingBookmark?.let { target ->
         EditBookmarkDialog(
             bookmark = target,
-            onSave = { title, url ->
+            existingFolders = folders,
+            onSave = { title, url, folder ->
                 editingBookmark = null
-                scope.launch { dao.update(target.id, title, url) }
+                scope.launch { dao.update(target.id, title, url, folder) }
             },
             onDismiss = { editingBookmark = null },
+        )
+    }
+
+    renamingFolder?.let { oldName ->
+        var newName by remember(oldName) { mutableStateOf(oldName) }
+        AlertDialog(
+            onDismissRequest = { renamingFolder = null },
+            title = { Text(stringResource(R.string.bookmark_folder_rename)) },
+            text = {
+                OutlinedTextField(
+                    value = newName,
+                    onValueChange = { newName = it.take(64) },
+                    label = { Text(stringResource(R.string.bookmark_folder_label)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = newName.isNotBlank(),
+                    onClick = {
+                        val targetName = newName.trim()
+                        renamingFolder = null
+                        selectedFolder = targetName
+                        scope.launch { dao.renameFolder(oldName, targetName) }
+                    },
+                ) {
+                    Text(stringResource(R.string.save))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { renamingFolder = null }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
         )
     }
 }
@@ -558,14 +653,17 @@ private fun LibrarySearchField(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun EditBookmarkDialog(
     bookmark: Bookmark,
-    onSave: (title: String, url: String) -> Unit,
+    existingFolders: List<String> = emptyList(),
+    onSave: (title: String, url: String, folder: String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var title by remember(bookmark.id) { mutableStateOf(bookmark.title) }
     var url by remember(bookmark.id) { mutableStateOf(bookmark.url) }
+    var folder by remember(bookmark.id) { mutableStateOf(bookmark.folder) }
     val normalizedUrl = remember(url) {
         val trimmed = url.trim()
         if (trimmed.isNotEmpty() && !trimmed.contains("://")) "https://$trimmed" else trimmed
@@ -592,12 +690,39 @@ private fun EditBookmarkDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                OutlinedTextField(
+                    value = folder,
+                    onValueChange = { folder = it.take(64) },
+                    label = { Text(stringResource(R.string.bookmark_folder_label)) },
+                    placeholder = { Text(stringResource(R.string.bookmark_folder_hint)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (existingFolders.isNotEmpty()) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        FilterChip(
+                            selected = folder.isBlank(),
+                            onClick = { folder = "" },
+                            label = { Text(stringResource(R.string.bookmark_folder_none)) },
+                        )
+                        existingFolders.forEach { f ->
+                            FilterChip(
+                                selected = folder.trim() == f,
+                                onClick = { folder = f },
+                                label = { Text(f) },
+                            )
+                        }
+                    }
+                }
             }
         },
         confirmButton = {
             TextButton(
                 enabled = valid,
-                onClick = { onSave(title.trim().ifBlank { normalizedUrl }, normalizedUrl) },
+                onClick = { onSave(title.trim().ifBlank { normalizedUrl }, normalizedUrl, folder.trim()) },
             ) {
                 Text(stringResource(R.string.save))
             }
@@ -616,6 +741,7 @@ private fun PageRow(
     title: String,
     shapes: androidx.compose.material3.ListItemShapes,
     onOpen: OpenUrl,
+    folderBadge: String? = null,
     onEdit: (() -> Unit)? = null,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
@@ -628,7 +754,11 @@ private fun PageRow(
         shapes = shapes,
         modifier = modifier,
         leadingContent = { Monogram(host, Modifier.size(40.dp)) },
-        supportingContent = { Text(InputResolver.displayUrl(url), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        supportingContent = {
+            val display = InputResolver.displayUrl(url)
+            val subtitle = if (!folderBadge.isNullOrBlank()) "$folderBadge · $display" else display
+            Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        },
         trailingContent = {
             Box {
                 IconButton(onClick = { menu = true }) {

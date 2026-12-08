@@ -560,6 +560,19 @@ class TabStore(
         return workspace
     }
 
+    fun ensureStarterWorkspaces(personalName: String, workName: String, studyName: String) {
+        val defaultWs = workspace(Workspace.DEFAULT_ID)
+        if (defaultWs != null && (defaultWs.name.equals("Default", ignoreCase = true) || defaultWs.name.equals("Varsayılan", ignoreCase = true))) {
+            updateWorkspace(defaultWs.id, personalName, WorkspaceIcon.Home, defaultWs.color, isolated = false)
+        }
+        ensureStarterWorkspaces(
+            listOf(
+                Workspace.create(workName, WorkspaceIcon.Work, WorkspaceColor.Turquoise, isolated = true),
+                Workspace.create(studyName, WorkspaceIcon.School, WorkspaceColor.Green, isolated = true),
+            ),
+        )
+    }
+
     fun ensureStarterWorkspaces(starters: List<Workspace>) {
         var changed = false
         val currentNames = _workspaces.value.map { it.name.lowercase() }.toMutableSet()

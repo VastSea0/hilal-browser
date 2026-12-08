@@ -2,11 +2,13 @@ package com.vastsea.hilal
 
 import android.app.Application
 import com.vastsea.hilal.addons.AddonController
+import com.vastsea.hilal.browser.ShortcutAction
 import com.vastsea.hilal.browser.TabStore
 import com.vastsea.hilal.data.BoostRepository
 import com.vastsea.hilal.data.HilalDatabase
 import com.vastsea.hilal.data.NewTabRepository
 import com.vastsea.hilal.data.SettingsRepository
+import com.vastsea.hilal.data.SharedBoostRef
 import com.vastsea.hilal.downloads.DownloadController
 import com.vastsea.hilal.gecko.GeckoProvider
 import com.vastsea.hilal.live.LiveApplier
@@ -15,8 +17,11 @@ import com.vastsea.hilal.search.SuggestionProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.mozilla.geckoview.GeckoRuntime
@@ -45,6 +50,23 @@ class AppContainer(val app: Application) {
 
     fun setPrivateTabsUnlocked(unlocked: Boolean) {
         _privateTabsUnlocked.value = unlocked
+    }
+
+    private val _pendingSharedBoost = MutableStateFlow<SharedBoostRef?>(null)
+    val pendingSharedBoost: StateFlow<SharedBoostRef?> = _pendingSharedBoost.asStateFlow()
+
+    fun setPendingSharedBoost(ref: SharedBoostRef?) {
+        _pendingSharedBoost.value = ref
+    }
+
+    private val _shortcutEvents = MutableSharedFlow<ShortcutAction>(extraBufferCapacity = 8)
+    val shortcutEvents: SharedFlow<ShortcutAction> = _shortcutEvents.asSharedFlow()
+
+    @Volatile
+    var isRecordingShortcut: Boolean = false
+
+    fun emitShortcut(action: ShortcutAction) {
+        _shortcutEvents.tryEmit(action)
     }
     val downloads by lazy { DownloadController(app, database.downloads()) }
     val tabs: TabStore by lazy {

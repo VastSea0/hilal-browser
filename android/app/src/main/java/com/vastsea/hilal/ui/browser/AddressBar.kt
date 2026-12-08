@@ -27,6 +27,8 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -37,7 +39,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import com.vastsea.hilal.R
 import com.vastsea.hilal.browser.Security
 import com.vastsea.hilal.browser.TabState
+import com.vastsea.hilal.browser.Workspace
 import com.vastsea.hilal.search.InputResolver
 import com.vastsea.hilal.ui.glass.GlassIconButton
 import com.vastsea.hilal.ui.glass.GlassSpring
@@ -83,12 +88,17 @@ fun AddressBar(
     onTabsClick: () -> Unit,
     onMenuClick: () -> Unit,
     onSiteInfoClick: (() -> Unit)? = null,
+    workspaces: List<Workspace> = emptyList(),
+    activeWorkspace: Workspace? = null,
+    showWorkspaceBadge: Boolean = true,
+    onSwitchWorkspace: (String) -> Unit = {},
     modifier: Modifier = Modifier,
     isPressed: Boolean = false,
     swipeOffset: () -> Float = { 0f },
     swipeWidth: () -> Float = { 1f },
     pullProgress: () -> Float = { 0f },
 ) {
+    val wsForBadge = if (showWorkspaceBadge && tab?.isPrivate != true && workspaces.isNotEmpty()) activeWorkspace else null
     if (isLiquidGlassActive()) {
         GlassAddressBar(
             tab = tab,
@@ -97,6 +107,9 @@ fun AddressBar(
             onTabsClick = onTabsClick,
             onMenuClick = onMenuClick,
             onSiteInfoClick = onSiteInfoClick,
+            workspaces = workspaces,
+            activeWorkspace = wsForBadge,
+            onSwitchWorkspace = onSwitchWorkspace,
             isPressed = isPressed,
             swipeOffset = swipeOffset,
             swipeWidth = swipeWidth,
@@ -111,8 +124,67 @@ fun AddressBar(
             onTabsClick = onTabsClick,
             onMenuClick = onMenuClick,
             onSiteInfoClick = onSiteInfoClick,
+            workspaces = workspaces,
+            activeWorkspace = wsForBadge,
+            onSwitchWorkspace = onSwitchWorkspace,
             modifier = modifier,
         )
+    }
+}
+
+@Composable
+private fun WorkspaceQuickButton(
+    activeWorkspace: Workspace,
+    workspaces: List<Workspace>,
+    useGlass: Boolean,
+    onSwitchWorkspace: (String) -> Unit,
+    onOpenOverview: () -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        if (useGlass) {
+            GlassIconButton(
+                onClick = { if (workspaces.size > 1) expanded = true else onOpenOverview() },
+                size = 44.dp,
+            ) {
+                Icon(
+                    activeWorkspace.icon.vector,
+                    contentDescription = activeWorkspace.name,
+                    tint = activeWorkspace.color.color,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        } else {
+            FilledTonalIconButton(
+                onClick = { if (workspaces.size > 1) expanded = true else onOpenOverview() },
+                shapes = IconButtonDefaults.shapes(),
+                modifier = Modifier.size(44.dp),
+            ) {
+                Icon(
+                    activeWorkspace.icon.vector,
+                    contentDescription = activeWorkspace.name,
+                    tint = activeWorkspace.color.color,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            workspaces.forEach { ws ->
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            ws.name,
+                            fontWeight = if (ws.id == activeWorkspace.id) FontWeight.Bold else FontWeight.Normal,
+                        )
+                    },
+                    leadingIcon = { Icon(ws.icon.vector, null, tint = ws.color.color) },
+                    onClick = {
+                        expanded = false
+                        onSwitchWorkspace(ws.id)
+                    },
+                )
+            }
+        }
     }
 }
 
@@ -124,6 +196,9 @@ private fun MaterialAddressBar(
     onTabsClick: () -> Unit,
     onMenuClick: () -> Unit,
     onSiteInfoClick: (() -> Unit)?,
+    workspaces: List<Workspace>,
+    activeWorkspace: Workspace?,
+    onSwitchWorkspace: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val editLabel = stringResource(R.string.address_edit)
@@ -136,6 +211,15 @@ private fun MaterialAddressBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        if (activeWorkspace != null) {
+            WorkspaceQuickButton(
+                activeWorkspace = activeWorkspace,
+                workspaces = workspaces,
+                useGlass = false,
+                onSwitchWorkspace = onSwitchWorkspace,
+                onOpenOverview = onTabsClick,
+            )
+        }
         Surface(
             shape = CircleShape,
             color = if (tab?.isPrivate == true) MaterialTheme.colorScheme.tertiaryContainer
@@ -182,6 +266,9 @@ private fun GlassAddressBar(
     onTabsClick: () -> Unit,
     onMenuClick: () -> Unit,
     onSiteInfoClick: (() -> Unit)?,
+    workspaces: List<Workspace>,
+    activeWorkspace: Workspace?,
+    onSwitchWorkspace: (String) -> Unit,
     isPressed: Boolean,
     swipeOffset: () -> Float,
     swipeWidth: () -> Float,
@@ -209,6 +296,15 @@ private fun GlassAddressBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        if (activeWorkspace != null) {
+            WorkspaceQuickButton(
+                activeWorkspace = activeWorkspace,
+                workspaces = workspaces,
+                useGlass = true,
+                onSwitchWorkspace = onSwitchWorkspace,
+                onOpenOverview = onTabsClick,
+            )
+        }
         Box(
             modifier = Modifier
                 .weight(1f)

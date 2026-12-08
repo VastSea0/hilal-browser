@@ -5,17 +5,21 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,23 +30,34 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.CreateNewFolder
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Tab
+import androidx.compose.material.icons.outlined.VerticalSplit
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonGroupDefaults
@@ -52,10 +67,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumExtendedFloatingActionButton
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -68,6 +87,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -79,10 +99,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.vastsea.hilal.R
 import com.vastsea.hilal.browser.Tab
+import com.vastsea.hilal.browser.TabFolder
 import com.vastsea.hilal.browser.TabState
 import com.vastsea.hilal.browser.Workspace
+import com.vastsea.hilal.browser.WorkspaceColor
 import com.vastsea.hilal.search.InputResolver
 import com.vastsea.hilal.ui.glass.GlassAmbientCanvas
+import com.vastsea.hilal.ui.glass.GlassBottomDrawer
 import com.vastsea.hilal.ui.glass.GlassIconButton
 import com.vastsea.hilal.ui.glass.GlassSegmentedControl
 import com.vastsea.hilal.ui.glass.GlassSpring
@@ -98,9 +121,17 @@ import com.vastsea.hilal.ui.theme.LocalHaptics
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
+data class FolderEdit(
+    val name: String,
+    val color: WorkspaceColor,
+)
+
 @Composable
 fun TabOverview(
     tabs: List<Tab>,
+    folders: List<TabFolder> = emptyList(),
+    sharePinnedTabs: Boolean = true,
+    shareTabFolders: Boolean = false,
     selectedId: String?,
     thumbnails: Map<String, ImageBitmap>,
     workspaces: List<Workspace>,
@@ -113,6 +144,13 @@ fun TabOverview(
     onClose: (String) -> Unit,
     onCloseAll: (isPrivate: Boolean) -> Unit,
     onNewTab: (isPrivate: Boolean) -> Unit,
+    onPinTab: (tabId: String, pinned: Boolean) -> Unit = { _, _ -> },
+    onOpenInSplit: (tabId: String) -> Unit = {},
+    onCreateFolder: (FolderEdit, assignTabId: String?) -> Unit = { _, _ -> },
+    onUpdateFolder: (folderId: String, FolderEdit) -> Unit = { _, _ -> },
+    onToggleFolderCollapsed: (folderId: String) -> Unit = {},
+    onDeleteFolder: (folderId: String) -> Unit = {},
+    onMoveTabToFolder: (tabId: String, folderId: String?) -> Unit = { _, _ -> },
     onSwitchWorkspace: (String) -> Unit,
     onMoveTab: (tabId: String, workspaceId: String) -> Unit,
     onCreateWorkspace: (WorkspaceEdit) -> Unit,
@@ -122,19 +160,32 @@ fun TabOverview(
 ) {
     var showPrivate by remember { mutableStateOf(initialPrivate) }
     val lockedPrivateView = showPrivate && privateTabsLocked
+    val visibleFolders = remember(folders, activeWorkspaceId, shareTabFolders, showPrivate) {
+        if (showPrivate) emptyList()
+        else if (shareTabFolders) folders
+        else folders.filter { it.workspaceId == activeWorkspaceId }
+    }
+    val validFolderIds = remember(visibleFolders) { visibleFolders.map { it.id }.toSet() }
     val visible = if (lockedPrivateView) {
         emptyList()
     } else {
-        tabs.filter {
-            it.current.isPrivate == showPrivate && (showPrivate || it.current.workspaceId == activeWorkspaceId)
+        tabs.filter { t ->
+            val cur = t.current
+            if (cur.isPrivate != showPrivate) false
+            else if (showPrivate) true
+            else if (cur.isPinned && sharePinnedTabs) true
+            else if (cur.folderId != null && shareTabFolders && cur.folderId in validFolderIds) true
+            else cur.workspaceId == activeWorkspaceId
         }
     }
     val workspaceCounts = tabs.filterNot { it.current.isPrivate }.groupingBy { it.current.workspaceId }.eachCount()
-    val normalCount = workspaceCounts[activeWorkspaceId] ?: 0
+    val normalCount = visible.count { !it.current.isPrivate }.takeIf { !showPrivate } ?: (workspaceCounts[activeWorkspaceId] ?: 0)
     val privateCount = tabs.count { it.current.isPrivate }
     val grid = rememberLazyGridState()
-    // null: closed, Unit: new workspace, a Workspace: editing it.
-    var editing by remember { mutableStateOf<Any?>(null) }
+
+    var editingWorkspace by remember { mutableStateOf<Any?>(null) }
+    var editingFolder by remember { mutableStateOf<Any?>(null) }
+    var pendingTabForNewFolder by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(showPrivate, privateTabsLocked) {
         if (showPrivate && privateTabsLocked) {
@@ -142,13 +193,93 @@ fun TabOverview(
         }
     }
 
-    LaunchedEffect(showPrivate, activeWorkspaceId) {
-        val index = visible.indexOfFirst { it.id == selectedId }
-        if (index >= 0) grid.scrollToItem(index)
-    }
-
     val glass = isLiquidGlassActive()
     val overviewBackdrop = rememberLayerBackdrop(onDraw = rememberBackdropPainter())
+
+    fun LazyGridScope.overviewGridContent() {
+        val pinned = if (showPrivate) emptyList() else visible.filter { it.current.isPinned }
+        val unpinned = if (showPrivate) visible else visible.filterNot { it.current.isPinned }
+        val ungrouped = if (showPrivate) unpinned else unpinned.filter { it.current.folderId == null || it.current.folderId !in validFolderIds }
+
+        if (pinned.isNotEmpty()) {
+            item(key = "pinned_section", span = { GridItemSpan(maxLineSpan) }) {
+                PinnedOverviewRow(
+                    pinned = pinned,
+                    selectedId = selectedId,
+                    onSelect = onSelect,
+                    onUnpin = { id -> onPinTab(id, false) },
+                    onOpenInSplit = onOpenInSplit,
+                    onClose = onClose,
+                )
+            }
+        }
+
+        if (!showPrivate) {
+            visibleFolders.forEach { folder ->
+                val folderTabs = unpinned.filter { it.current.folderId == folder.id }
+                item(key = "folder_hdr:${folder.id}", span = { GridItemSpan(maxLineSpan) }) {
+                    OverviewFolderHeader(
+                        folder = folder,
+                        tabCount = folderTabs.size,
+                        glass = glass,
+                        onToggle = { onToggleFolderCollapsed(folder.id) },
+                        onEdit = { editingFolder = folder },
+                    )
+                }
+                if (!folder.collapsed) {
+                    items(folderTabs, key = { it.id }) { tab ->
+                        TabCard(
+                            tab = tab.current,
+                            thumbnail = thumbnails[tab.id],
+                            selected = tab.id == selectedId,
+                            onClick = { onSelect(tab.id) },
+                            onClose = { onClose(tab.id) },
+                            onTogglePin = { onPinTab(tab.id, !tab.current.isPinned) },
+                            onOpenInSplit = if (tab.id != selectedId) ({ onOpenInSplit(tab.id) }) else null,
+                            folders = visibleFolders,
+                            onMoveToFolder = { fId -> onMoveTabToFolder(tab.id, fId) },
+                            onCreateFolderWithTab = {
+                                pendingTabForNewFolder = tab.id
+                                editingFolder = Unit
+                            },
+                            moveTargets = workspaces.filter { it.id != activeWorkspaceId },
+                            onMove = { workspaceId -> onMoveTab(tab.id, workspaceId) },
+                            modifier = Modifier.animateItem(
+                                fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+                                placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                                fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                            ),
+                        )
+                    }
+                }
+            }
+        }
+
+        items(ungrouped, key = { it.id }) { tab ->
+            TabCard(
+                tab = tab.current,
+                thumbnail = thumbnails[tab.id],
+                selected = tab.id == selectedId,
+                onClick = { onSelect(tab.id) },
+                onClose = { onClose(tab.id) },
+                onTogglePin = if (showPrivate) null else ({ onPinTab(tab.id, !tab.current.isPinned) }),
+                onOpenInSplit = if (tab.id != selectedId) ({ onOpenInSplit(tab.id) }) else null,
+                folders = if (showPrivate) emptyList() else visibleFolders,
+                onMoveToFolder = { fId -> onMoveTabToFolder(tab.id, fId) },
+                onCreateFolderWithTab = if (showPrivate) null else ({
+                    pendingTabForNewFolder = tab.id
+                    editingFolder = Unit
+                }),
+                moveTargets = if (showPrivate) emptyList() else workspaces.filter { it.id != activeWorkspaceId },
+                onMove = { workspaceId -> onMoveTab(tab.id, workspaceId) },
+                modifier = Modifier.animateItem(
+                    fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+                    placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                    fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                ),
+            )
+        }
+    }
 
     CompositionLocalProvider(
         LocalAppBackdrop provides if (glass) overviewBackdrop else LocalAppBackdrop.current,
@@ -176,7 +307,7 @@ fun TabOverview(
                             onUnlock = onUnlockPrivateTabs,
                             modifier = Modifier.fillMaxSize(),
                         )
-                    } else if (visible.isEmpty()) {
+                    } else if (visible.isEmpty() && visibleFolders.isEmpty()) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Text(
                                 stringResource(if (showPrivate) R.string.no_private_tabs else R.string.new_tab),
@@ -198,22 +329,7 @@ fun TabOverview(
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.fillMaxSize(),
                         ) {
-                            items(visible, key = { it.id }) { tab ->
-                                TabCard(
-                                    tab = tab.current,
-                                    thumbnail = thumbnails[tab.id],
-                                    selected = tab.id == selectedId,
-                                    onClick = { onSelect(tab.id) },
-                                    onClose = { onClose(tab.id) },
-                                    moveTargets = if (showPrivate) emptyList() else workspaces.filter { it.id != activeWorkspaceId },
-                                    onMove = { workspaceId -> onMoveTab(tab.id, workspaceId) },
-                                    modifier = Modifier.animateItem(
-                                        fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                                        placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-                                        fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-                                    ),
-                                )
-                            }
+                            overviewGridContent()
                         }
                     }
                 }
@@ -243,8 +359,13 @@ fun TabOverview(
                             modifier = Modifier.weight(1f),
                         )
                         OverviewMenu(
-                            enabled = visible.isNotEmpty(),
+                            enabled = visible.isNotEmpty() || !showPrivate,
+                            showNewFolder = !showPrivate,
                             useGlass = true,
+                            onNewFolder = {
+                                pendingTabForNewFolder = null
+                                editingFolder = Unit
+                            },
                             onCloseAll = { onCloseAll(showPrivate) },
                         )
                         GlassIconButton(
@@ -265,8 +386,8 @@ fun TabOverview(
                             activeId = activeWorkspaceId,
                             tabCounts = workspaceCounts,
                             onSwitch = onSwitchWorkspace,
-                            onEdit = { editing = it },
-                            onAdd = { editing = Unit },
+                            onEdit = { editingWorkspace = it },
+                            onAdd = { editingWorkspace = Unit },
                             modifier = Modifier.padding(bottom = 4.dp),
                         )
                     }
@@ -306,7 +427,16 @@ fun TabOverview(
                                 ) { Text("${stringResource(R.string.tabs_private)} · $privateCount") }
                             }
                             Spacer(Modifier.weight(1f))
-                            OverviewMenu(enabled = visible.isNotEmpty(), useGlass = false, onCloseAll = { onCloseAll(showPrivate) })
+                            OverviewMenu(
+                                enabled = visible.isNotEmpty() || !showPrivate,
+                                showNewFolder = !showPrivate,
+                                useGlass = false,
+                                onNewFolder = {
+                                    pendingTabForNewFolder = null
+                                    editingFolder = Unit
+                                },
+                                onCloseAll = { onCloseAll(showPrivate) },
+                            )
                             IconButton(onClick = onDismiss, enabled = visible.isNotEmpty()) {
                                 Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.close))
                             }
@@ -317,8 +447,8 @@ fun TabOverview(
                                 activeId = activeWorkspaceId,
                                 tabCounts = workspaceCounts,
                                 onSwitch = onSwitchWorkspace,
-                                onEdit = { editing = it },
-                                onAdd = { editing = Unit },
+                                onEdit = { editingWorkspace = it },
+                                onAdd = { editingWorkspace = Unit },
                                 modifier = Modifier.padding(bottom = 4.dp),
                             )
                         }
@@ -328,7 +458,7 @@ fun TabOverview(
                                 onUnlock = onUnlockPrivateTabs,
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
                             )
-                        } else if (visible.isEmpty()) {
+                        } else if (visible.isEmpty() && visibleFolders.isEmpty()) {
                             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                                 Text(
                                     stringResource(if (showPrivate) R.string.no_private_tabs else R.string.new_tab),
@@ -345,22 +475,7 @@ fun TabOverview(
                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                                 modifier = Modifier.weight(1f),
                             ) {
-                                items(visible, key = { it.id }) { tab ->
-                                    TabCard(
-                                        tab = tab.current,
-                                        thumbnail = thumbnails[tab.id],
-                                        selected = tab.id == selectedId,
-                                        onClick = { onSelect(tab.id) },
-                                        onClose = { onClose(tab.id) },
-                                        moveTargets = if (showPrivate) emptyList() else workspaces.filter { it.id != activeWorkspaceId },
-                                        onMove = { workspaceId -> onMoveTab(tab.id, workspaceId) },
-                                        modifier = Modifier.animateItem(
-                                            fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                                            placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-                                            fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-                                        ),
-                                    )
-                                }
+                                overviewGridContent()
                             }
                         }
                     }
@@ -380,21 +495,268 @@ fun TabOverview(
             }
         }
 
-        editing?.let { target ->
+        editingWorkspace?.let { target ->
             val workspace = target as? Workspace
             WorkspaceEditorSheet(
                 workspace = workspace,
                 onSave = { edit ->
-                    editing = null
+                    editingWorkspace = null
                     if (workspace == null) onCreateWorkspace(edit) else onUpdateWorkspace(workspace.id, edit)
                 },
                 onDelete = {
-                    editing = null
+                    editingWorkspace = null
                     workspace?.let { onDeleteWorkspace(it.id) }
                 },
-                onDismiss = { editing = null },
+                onDismiss = { editingWorkspace = null },
             )
         }
+
+        editingFolder?.let { target ->
+            val folder = target as? TabFolder
+            FolderEditorSheet(
+                folder = folder,
+                onSave = { edit ->
+                    val tabToAssign = pendingTabForNewFolder
+                    pendingTabForNewFolder = null
+                    editingFolder = null
+                    if (folder == null) {
+                        onCreateFolder(edit, tabToAssign)
+                    } else {
+                        onUpdateFolder(folder.id, edit)
+                    }
+                },
+                onDelete = {
+                    editingFolder = null
+                    pendingTabForNewFolder = null
+                    folder?.let { onDeleteFolder(it.id) }
+                },
+                onDismiss = {
+                    editingFolder = null
+                    pendingTabForNewFolder = null
+                },
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
+@Composable
+private fun PinnedOverviewRow(
+    pinned: List<Tab>,
+    selectedId: String?,
+    onSelect: (String) -> Unit,
+    onUnpin: (String) -> Unit,
+    onOpenInSplit: (String) -> Unit,
+    onClose: (String) -> Unit,
+) {
+    val glass = isLiquidGlassActive()
+    val fgColor = if (glass) glassContentColor() else MaterialTheme.colorScheme.onSurface
+    val haptics = LocalHaptics.current
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
+            Icon(Icons.Outlined.PushPin, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = stringResource(R.string.pinned_tabs_header),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            pinned.forEach { pTab ->
+                var menu by remember { mutableStateOf(false) }
+                val active = pTab.id == selectedId
+                val state = pTab.current
+                val host = state.url.takeUnless { state.isBlank }?.let(InputResolver::host).orEmpty()
+                val tileShape = RoundedCornerShape(18.dp)
+
+                Box {
+                    val inner: @Composable () -> Unit = {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        ) {
+                            if (host.isNotEmpty()) {
+                                Monogram(host, Modifier.size(28.dp))
+                            } else {
+                                Icon(Icons.Outlined.PushPin, null, Modifier.size(20.dp))
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = state.title.ifBlank { host.ifEmpty { stringResource(R.string.new_tab) } },
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                                color = fgColor,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.width(88.dp),
+                            )
+                        }
+                    }
+
+                    if (glass) {
+                        Box(
+                            modifier = Modifier
+                                .lightweightLiquidGlass(tileShape, MaterialTheme.colorScheme.surfaceContainerHighest)
+                                .then(if (active) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, tileShape) else Modifier)
+                                .combinedClickable(
+                                    onClick = { onSelect(pTab.id) },
+                                    onLongClick = { haptics.longPress(); menu = true },
+                                ),
+                        ) { inner() }
+                    } else {
+                        Surface(
+                            shape = tileShape,
+                            color = if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
+                            border = if (active) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+                            modifier = Modifier
+                                .clip(tileShape)
+                                .combinedClickable(
+                                    onClick = { onSelect(pTab.id) },
+                                    onLongClick = { haptics.longPress(); menu = true },
+                                ),
+                        ) { inner() }
+                    }
+
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.tab_unpin)) },
+                            leadingIcon = { Icon(Icons.Outlined.PushPin, null) },
+                            onClick = { menu = false; onUnpin(pTab.id) },
+                        )
+                        if (pTab.id != selectedId) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.split_view_open)) },
+                                leadingIcon = { Icon(Icons.Outlined.VerticalSplit, null) },
+                                onClick = { menu = false; onOpenInSplit(pTab.id) },
+                            )
+                        }
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.close_tab)) },
+                            leadingIcon = { Icon(Icons.Outlined.Close, null) },
+                            onClick = { menu = false; onClose(pTab.id) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OverviewFolderHeader(
+    folder: TabFolder,
+    tabCount: Int,
+    glass: Boolean,
+    onToggle: () -> Unit,
+    onEdit: () -> Unit,
+) {
+    val fgColor = if (glass) glassContentColor() else MaterialTheme.colorScheme.onSurface
+    val shape = RoundedCornerShape(18.dp)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(folder.color.color.copy(alpha = if (glass) 0.22f else 0.16f))
+            .clickable(onClick = onToggle)
+            .padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+    ) {
+        Icon(Icons.Outlined.Folder, contentDescription = null, tint = folder.color.color, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text = "${folder.name} · $tabCount",
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = fgColor,
+            modifier = Modifier.weight(1f),
+        )
+        IconButton(onClick = onEdit, modifier = Modifier.size(34.dp)) {
+            Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.tab_folder_edit), tint = fgColor.copy(alpha = 0.75f), modifier = Modifier.size(17.dp))
+        }
+        Icon(
+            if (folder.collapsed) Icons.Outlined.ExpandMore else Icons.Outlined.ExpandLess,
+            contentDescription = null,
+            tint = fgColor,
+            modifier = Modifier.padding(end = 6.dp).size(20.dp),
+        )
+    }
+}
+
+@Composable
+private fun FolderEditorSheet(
+    folder: TabFolder?,
+    onSave: (FolderEdit) -> Unit,
+    onDelete: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val glass = isLiquidGlassActive()
+    var name by remember(folder?.id) { mutableStateOf(folder?.name.orEmpty()) }
+    var color by remember(folder?.id) { mutableStateOf(folder?.color ?: WorkspaceColor.Blue) }
+    val title = stringResource(if (folder == null) R.string.tab_folder_new else R.string.tab_folder_edit)
+    val fgColor = if (glass) glassContentColor() else MaterialTheme.colorScheme.onSurface
+
+    val body: @Composable (showTitle: Boolean, showNavPad: Boolean) -> Unit = { showTitle, showNavPad ->
+        Column(
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp)
+                .then(if (showNavPad) Modifier.navigationBarsPadding() else Modifier),
+        ) {
+            if (showTitle) {
+                Text(title, style = MaterialTheme.typography.titleLarge)
+            }
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it.take(40) },
+                label = { Text(stringResource(R.string.tab_folder_name)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+            ) {
+                WorkspaceColor.entries.forEach { option ->
+                    Box(
+                        Modifier
+                            .size(36.dp)
+                            .background(option.color, CircleShape)
+                            .then(
+                                if (option == color) Modifier.border(3.dp, fgColor, CircleShape)
+                                else Modifier,
+                            )
+                            .clickable { color = option },
+                    )
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+                if (folder != null) {
+                    TextButton(onClick = onDelete) {
+                        Text(stringResource(R.string.tab_folder_delete), color = MaterialTheme.colorScheme.error)
+                    }
+                }
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+                Button(
+                    enabled = name.isNotBlank(),
+                    onClick = { onSave(FolderEdit(name.trim(), color)) },
+                ) { Text(stringResource(R.string.save)) }
+            }
+        }
+    }
+
+    if (glass) {
+        GlassBottomDrawer(onDismiss = onDismiss, title = title) { body(false, false) }
+    } else {
+        val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) { body(true, true) }
     }
 }
 
@@ -441,7 +803,13 @@ private fun GlassNewTabButton(
 }
 
 @Composable
-private fun OverviewMenu(enabled: Boolean, useGlass: Boolean, onCloseAll: () -> Unit) {
+private fun OverviewMenu(
+    enabled: Boolean,
+    showNewFolder: Boolean,
+    useGlass: Boolean,
+    onNewFolder: () -> Unit,
+    onCloseAll: () -> Unit,
+) {
     var open by remember { mutableStateOf(false) }
     Box {
         if (useGlass) {
@@ -454,6 +822,16 @@ private fun OverviewMenu(enabled: Boolean, useGlass: Boolean, onCloseAll: () -> 
             }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            if (showNewFolder) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.tab_folder_new)) },
+                    leadingIcon = { Icon(Icons.Outlined.CreateNewFolder, null) },
+                    onClick = {
+                        open = false
+                        onNewFolder()
+                    },
+                )
+            }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.close_all_tabs)) },
                 onClick = {
@@ -468,10 +846,6 @@ private fun OverviewMenu(enabled: Boolean, useGlass: Boolean, onCloseAll: () -> 
 private val TabCardShape = RoundedCornerShape(24.dp)
 private val TabPreviewShape = RoundedCornerShape(18.dp)
 
-/**
- * A tab card. Swipe it sideways to close; it follows the finger and fades as it goes.
- * Long press offers to move it to another workspace.
- */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun TabCard(
@@ -480,6 +854,11 @@ private fun TabCard(
     selected: Boolean,
     onClick: () -> Unit,
     onClose: () -> Unit,
+    onTogglePin: (() -> Unit)? = null,
+    onOpenInSplit: (() -> Unit)? = null,
+    folders: List<TabFolder> = emptyList(),
+    onMoveToFolder: (String?) -> Unit = {},
+    onCreateFolderWithTab: (() -> Unit)? = null,
     moveTargets: List<Workspace>,
     onMove: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -494,6 +873,7 @@ private fun TabCard(
     val glass = isLiquidGlassActive()
     val shape = TabCardShape
     val accent = if (tab.isPrivate) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
+    val hasContextMenu = onTogglePin != null || onOpenInSplit != null || folders.isNotEmpty() || onCreateFolderWithTab != null || moveTargets.isNotEmpty()
 
     val cardBaseModifier = modifier
         .onSizeChanged { width = it.width.toFloat() }
@@ -524,21 +904,61 @@ private fun TabCard(
 
     val cardInner: @Composable () -> Unit = {
         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-            Text(
-                stringResource(R.string.workspace_move_to),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            )
-            moveTargets.forEach { workspace ->
+            if (onTogglePin != null) {
                 DropdownMenuItem(
-                    text = { Text(workspace.name) },
-                    leadingIcon = { Icon(workspace.icon.vector, null, tint = workspace.color.color) },
-                    onClick = {
-                        menuOpen = false
-                        onMove(workspace.id)
-                    },
+                    text = { Text(stringResource(if (tab.isPinned) R.string.tab_unpin else R.string.tab_pin)) },
+                    leadingIcon = { Icon(Icons.Outlined.PushPin, null) },
+                    onClick = { menuOpen = false; onTogglePin() },
                 )
+            }
+            if (onOpenInSplit != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.split_view_open)) },
+                    leadingIcon = { Icon(Icons.Outlined.VerticalSplit, null) },
+                    onClick = { menuOpen = false; onOpenInSplit() },
+                )
+            }
+            if (!tab.isPrivate) {
+                folders.forEach { folder ->
+                    if (tab.folderId != folder.id) {
+                        DropdownMenuItem(
+                            text = { Text("${stringResource(R.string.tab_folder_move_to)}: ${folder.name}") },
+                            leadingIcon = { Icon(Icons.Outlined.Folder, null, tint = folder.color.color) },
+                            onClick = { menuOpen = false; onMoveToFolder(folder.id) },
+                        )
+                    }
+                }
+                if (tab.folderId != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.tab_folder_remove_from)) },
+                        onClick = { menuOpen = false; onMoveToFolder(null) },
+                    )
+                }
+                if (onCreateFolderWithTab != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.tab_folder_new)) },
+                        leadingIcon = { Icon(Icons.Outlined.CreateNewFolder, null) },
+                        onClick = { menuOpen = false; onCreateFolderWithTab() },
+                    )
+                }
+            }
+            if (moveTargets.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.workspace_move_to),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+                moveTargets.forEach { workspace ->
+                    DropdownMenuItem(
+                        text = { Text(workspace.name) },
+                        leadingIcon = { Icon(workspace.icon.vector, null, tint = workspace.color.color) },
+                        onClick = {
+                            menuOpen = false
+                            onMove(workspace.id)
+                        },
+                    )
+                }
             }
         }
         val titleColor = if (glass) glassContentColor() else MaterialTheme.colorScheme.onSurface
@@ -588,7 +1008,7 @@ private fun TabCard(
                 .then(if (selected) Modifier.border(2.5.dp, accent, shape) else Modifier)
                 .combinedClickable(
                     onClick = onClick,
-                    onLongClick = if (moveTargets.isEmpty()) null else {
+                    onLongClick = if (!hasContextMenu) null else {
                         {
                             haptics.longPress()
                             menuOpen = true
@@ -607,7 +1027,7 @@ private fun TabCard(
                 .clip(shape)
                 .combinedClickable(
                     onClick = onClick,
-                    onLongClick = if (moveTargets.isEmpty()) null else {
+                    onLongClick = if (!hasContextMenu) null else {
                         {
                             haptics.longPress()
                             menuOpen = true

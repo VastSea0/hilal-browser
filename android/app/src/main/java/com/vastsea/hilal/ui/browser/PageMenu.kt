@@ -16,8 +16,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
@@ -31,16 +33,20 @@ import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.DesktopWindows
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.FindInPage
+import androidx.compose.material.icons.outlined.Fullscreen
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Tab
+import androidx.compose.material.icons.outlined.VerticalSplit
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilledTonalIconToggleButton
@@ -88,6 +94,8 @@ fun PageMenu(
     container: AppContainer,
     state: TabState?,
     session: org.mozilla.geckoview.GeckoSession?,
+    isSplitActive: Boolean = false,
+    compactMode: Boolean = false,
     onBack: () -> Unit,
     onForward: () -> Unit,
     onReload: () -> Unit,
@@ -95,6 +103,9 @@ fun PageMenu(
     onFind: () -> Unit,
     onSiteInfo: () -> Unit,
     onBoost: () -> Unit,
+    onColorPanel: () -> Unit = {},
+    onToggleSplitView: () -> Unit = {},
+    onToggleCompactMode: (Boolean) -> Unit = {},
     onToggleDesktop: (Boolean) -> Unit,
     onNewTab: (isPrivate: Boolean) -> Unit,
     onNavigate: (Screen) -> Unit,
@@ -218,6 +229,19 @@ fun PageMenu(
                     MenuRow(Icons.Outlined.AutoFixHigh, R.string.boost_menu_label) { closeThen(onBoost) }
                 }
             }
+            MenuRow(Icons.Outlined.Palette, R.string.color_panel_menu_label) { closeThen(onColorPanel) }
+            MenuRow(Icons.Outlined.Explore, R.string.boost_community_button) { closeThen { onNavigate(Screen.BoostGallery) } }
+            MenuRow(
+                Icons.Outlined.VerticalSplit,
+                if (isSplitActive) R.string.split_view_close else R.string.split_view_new_tab,
+            ) { closeThen(onToggleSplitView) }
+            MenuToggleRow(
+                icon = Icons.Outlined.Fullscreen,
+                label = R.string.compact_mode_label,
+                checked = compactMode,
+            ) { next ->
+                closeThen { onToggleCompactMode(next) }
+            }
             if (state != null) {
                 MenuToggleRow(
                     icon = Icons.Outlined.DesktopWindows,
@@ -258,7 +282,9 @@ fun PageMenu(
             }
         }
         ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
-            menuContent(::closeThen)
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                menuContent(::closeThen)
+            }
         }
     }
 }

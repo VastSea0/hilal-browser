@@ -19,6 +19,7 @@ import kotlin.math.sin
 
 enum class BoostFont(val id: String, val cssStack: String) {
     Original("original", ""),
+    System("system", "system-ui, -apple-system, Roboto, sans-serif"),
     Serif("serif", "Charter, \"Iowan Old Style\", Georgia, serif"),
     Georgia("georgia", "Georgia, \"Times New Roman\", serif"),
     Rounded("rounded", "\"Google Sans\", \"Google Sans Flex\", \"Nunito\", system-ui, sans-serif"),
@@ -35,6 +36,7 @@ enum class BoostFont(val id: String, val cssStack: String) {
                 "georgia" in lower || "times" in lower -> Georgia
                 "google sans code" in lower || "mono" in lower || "menlo" in lower || "consolas" in lower -> Mono
                 "google sans" in lower || "nunito" in lower || "rounded" in lower -> Rounded
+                "system-ui" in lower || "roboto" in lower -> System
                 else -> Original
             }
         }
@@ -60,6 +62,10 @@ enum class BoostPreset {
 }
 
 enum class CssSnippet(val id: String, val rule: String) {
+    HideStickyBars("sticky", "header[style*=\"sticky\"], header[style*=\"fixed\"], [class*=\"sticky\"], [class*=\"floating-bar\"] { position: static !important; }"),
+    ReadingWidth("reading", "article, main, [role=\"main\"] { max-width: 68ch !important; margin-inline: auto !important; line-height: 1.75 !important; }"),
+    CalmMotion("motion", "*, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }"),
+    HideOverlays("overlays", "[class*=\"newsletter\"], [class*=\"paywall-banner\"], [class*=\"cookie-banner\"], [id*=\"cookie-banner\"] { display: none !important; }"),
     HideCitations("refs", "sup.reference, .mw-cite-backlink { display: none !important; }"),
     HideEditLinks("edits", ".mw-editsection, [class*=\"edit-link\"] { display: none !important; }"),
     WiderLineSpacing("spacing", "article p, main p, p { line-height: 1.85 !important; }"),

@@ -15,20 +15,23 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,6 +49,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -54,16 +59,22 @@ import com.vastsea.hilal.AppContainer
 import com.vastsea.hilal.BuildConfig
 import com.vastsea.hilal.R
 import com.vastsea.hilal.addons.await
+import com.vastsea.hilal.data.AccentMode
+import com.vastsea.hilal.data.AddressBarPosition
+import com.vastsea.hilal.data.AppLanguage
 import com.vastsea.hilal.data.PrivacyProfile
 import com.vastsea.hilal.data.ThemeMode
 import com.vastsea.hilal.data.UiStyle
-import com.vastsea.hilal.search.SearchEngines
+import com.vastsea.hilal.data.WideTabLayout
+import com.vastsea.hilal.gecko.GeckoProvider
 import com.vastsea.hilal.security.DeviceAuth
 import com.vastsea.hilal.ui.Screen
+import com.vastsea.hilal.ui.browser.ColorPanelSheet
 import com.vastsea.hilal.ui.glass.GlassSegmentedControl
 import com.vastsea.hilal.ui.glass.isGlassSupported
 import com.vastsea.hilal.ui.glass.isLiquidGlassActive
 import com.vastsea.hilal.ui.library.LibraryScaffold
+import com.vastsea.hilal.ui.theme.AppLocaleManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -83,6 +94,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var showClearData by remember { mutableStateOf(false) }
+    var showColorPanel by remember { mutableStateOf(false) }
     var isDefaultBrowser by remember { mutableStateOf(checkIsDefaultBrowser(context)) }
     var roleRequestStartedAt by remember { mutableLongStateOf(0L) }
 
@@ -113,15 +125,18 @@ fun SettingsScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    val glass = isLiquidGlassActive()
+
     LibraryScaffold(title = stringResource(R.string.settings), onBack = onBack) { padding ->
         LazyColumn(
             contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 24.dp),
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
         ) {
+            // GENERAL
             section(R.string.settings_general)
             item {
                 Item(
-                    shapes = ListItemDefaults.segmentedShapes(0, 3),
+                    shapes = ListItemDefaults.segmentedShapes(0, 6),
                     title = stringResource(R.string.settings_default_browser),
                     summary = stringResource(
                         if (isDefaultBrowser) R.string.settings_default_browser_active
@@ -141,8 +156,27 @@ fun SettingsScreen(
                 )
             }
             item {
+                val langLabels = listOf(
+                    stringResource(R.string.language_system),
+                    stringResource(R.string.language_en),
+                    stringResource(R.string.language_tr),
+                )
+                SegmentedChoiceItem(
+                    shapes = ListItemDefaults.segmentedShapes(1, 6),
+                    title = stringResource(R.string.settings_language),
+                    labels = langLabels,
+                    selectedIndex = settings.appLanguage.ordinal,
+                    glass = glass,
+                    onSelect = { idx ->
+                        val nextLang = AppLanguage.entries[idx]
+                        repo.update { it.copy(appLanguage = nextLang) }
+                        AppLocaleManager.applyLanguage(context.applicationContext, nextLang)
+                    },
+                )
+            }
+            item {
                 Item(
-                    shapes = ListItemDefaults.segmentedShapes(1, 3),
+                    shapes = ListItemDefaults.segmentedShapes(2, 6),
                     title = stringResource(R.string.settings_search_engine),
                     summary = stringResource(R.string.settings_search_and_bangs_summary, settings.searchEngine),
                     onClick = { onNavigate(Screen.SearchSettings) },
@@ -150,53 +184,46 @@ fun SettingsScreen(
             }
             item {
                 SwitchItem(
-                    shapes = ListItemDefaults.segmentedShapes(2, 3),
+                    shapes = ListItemDefaults.segmentedShapes(3, 6),
                     title = stringResource(R.string.settings_search_suggestions),
                     summary = stringResource(R.string.settings_search_suggestions_summary),
                     checked = settings.searchSuggestions,
                     onChange = { value -> repo.update { it.copy(searchSuggestions = value) } },
                 )
             }
+            item {
+                Item(
+                    shapes = ListItemDefaults.segmentedShapes(4, 6),
+                    title = stringResource(R.string.shortcuts_title),
+                    summary = stringResource(R.string.shortcuts_summary),
+                    onClick = { onNavigate(Screen.KeyboardShortcuts) },
+                )
+            }
+            item {
+                Item(
+                    shapes = ListItemDefaults.segmentedShapes(5, 6),
+                    title = stringResource(R.string.welcome_reopen),
+                    summary = stringResource(R.string.welcome_reopen_summary),
+                    onClick = { onNavigate(Screen.Welcome) },
+                )
+            }
 
+            // APPEARANCE
             section(R.string.settings_appearance)
             item {
                 val styleLabels = listOf(
                     stringResource(R.string.ui_style_material),
                     stringResource(R.string.ui_style_liquid_glass),
                 )
-                val glass = isLiquidGlassActive()
-                SegmentedListItem(onClick = {}, shapes = ListItemDefaults.segmentedShapes(0, 6), supportingContent = {
-                    if (glass) {
-                        GlassSegmentedControl(
-                            items = styleLabels,
-                            selectedIndex = settings.uiStyle.ordinal,
-                            onSelect = { index -> repo.update { it.copy(uiStyle = UiStyle.entries[index]) } },
-                            enabled = { index -> index == 0 || isGlassSupported() },
-                            useLightweightBar = true,
-                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                        )
-                    } else {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                        ) {
-                            UiStyle.entries.forEachIndexed { index, style ->
-                                ToggleButton(
-                                    checked = settings.uiStyle == style,
-                                    onCheckedChange = { repo.update { it.copy(uiStyle = style) } },
-                                    enabled = style == UiStyle.Material || isGlassSupported(),
-                                    shapes = when (index) {
-                                        0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                                        else -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                ) {
-                                    Text(styleLabels[index])
-                                }
-                            }
-                        }
-                    }
-                }) { Text(stringResource(R.string.settings_ui_style)) }
+                SegmentedChoiceItem(
+                    shapes = ListItemDefaults.segmentedShapes(0, 7),
+                    title = stringResource(R.string.settings_ui_style),
+                    labels = styleLabels,
+                    selectedIndex = settings.uiStyle.ordinal,
+                    glass = glass,
+                    enabled = { index -> index == 0 || isGlassSupported() },
+                    onSelect = { index -> repo.update { it.copy(uiStyle = UiStyle.entries[index]) } },
+                )
             }
             item {
                 val themeLabels = listOf(
@@ -204,52 +231,32 @@ fun SettingsScreen(
                     stringResource(R.string.theme_light),
                     stringResource(R.string.theme_dark),
                 )
-                val glass = isLiquidGlassActive()
-                SegmentedListItem(onClick = {}, shapes = ListItemDefaults.segmentedShapes(1, 6), supportingContent = {
-                    if (glass) {
-                        GlassSegmentedControl(
-                            items = themeLabels,
-                            selectedIndex = settings.themeMode.ordinal,
-                            onSelect = { index -> repo.update { it.copy(themeMode = ThemeMode.entries[index]) } },
-                            useLightweightBar = true,
-                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                        )
-                    } else {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                        ) {
-                            ThemeMode.entries.forEachIndexed { index, mode ->
-                                ToggleButton(
-                                    checked = settings.themeMode == mode,
-                                    onCheckedChange = { repo.update { it.copy(themeMode = mode) } },
-                                    shapes = when (index) {
-                                        0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                                        ThemeMode.entries.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                ) {
-                                    Text(themeLabels[index])
-                                }
-                            }
-                        }
-                    }
-                }) { Text(stringResource(R.string.settings_theme)) }
+                SegmentedChoiceItem(
+                    shapes = ListItemDefaults.segmentedShapes(1, 7),
+                    title = stringResource(R.string.settings_theme),
+                    labels = themeLabels,
+                    selectedIndex = settings.themeMode.ordinal,
+                    glass = glass,
+                    onSelect = { index -> repo.update { it.copy(themeMode = ThemeMode.entries[index]) } },
+                )
             }
             item {
-                SwitchItem(
-                    shapes = ListItemDefaults.segmentedShapes(2, 6),
-                    title = stringResource(R.string.settings_dynamic_color),
-                    summary = stringResource(R.string.settings_dynamic_color_summary),
-                    checked = settings.dynamicColor,
-                    enabled = android.os.Build.VERSION.SDK_INT >= 31,
-                    onChange = { value -> repo.update { it.copy(dynamicColor = value) } },
+                val accentSummary = when (settings.accentMode) {
+                    AccentMode.Workspace -> stringResource(R.string.accent_mode_workspace)
+                    AccentMode.Global -> stringResource(R.string.accent_mode_global)
+                    AccentMode.Wallpaper -> stringResource(R.string.accent_mode_wallpaper)
+                    AccentMode.FollowSite -> stringResource(R.string.accent_mode_follow_site)
+                }
+                Item(
+                    shapes = ListItemDefaults.segmentedShapes(2, 7),
+                    title = stringResource(R.string.color_panel_title),
+                    summary = "$accentSummary · ${stringResource(R.string.auto_boost_header)}",
+                    onClick = { showColorPanel = true },
                 )
             }
             item {
                 SwitchItem(
-                    shapes = ListItemDefaults.segmentedShapes(3, 6),
+                    shapes = ListItemDefaults.segmentedShapes(3, 7),
                     title = stringResource(R.string.settings_dark_websites),
                     summary = stringResource(R.string.settings_dark_websites_summary),
                     checked = settings.darkWebsites,
@@ -258,7 +265,7 @@ fun SettingsScreen(
             }
             item {
                 SwitchItem(
-                    shapes = ListItemDefaults.segmentedShapes(4, 6),
+                    shapes = ListItemDefaults.segmentedShapes(4, 7),
                     title = stringResource(R.string.settings_haptics),
                     summary = stringResource(R.string.settings_haptics_summary),
                     checked = settings.haptics,
@@ -266,14 +273,95 @@ fun SettingsScreen(
                 )
             }
             item {
+                SwitchItem(
+                    shapes = ListItemDefaults.segmentedShapes(5, 7),
+                    title = stringResource(R.string.settings_dissolve_on_zap),
+                    summary = stringResource(R.string.settings_dissolve_on_zap_summary),
+                    checked = settings.dissolveOnZap,
+                    onChange = { value -> repo.update { it.copy(dissolveOnZap = value) } },
+                )
+            }
+            item {
                 Item(
-                    shapes = ListItemDefaults.segmentedShapes(5, 6),
+                    shapes = ListItemDefaults.segmentedShapes(6, 7),
                     title = stringResource(R.string.settings_new_tab),
                     summary = stringResource(R.string.settings_new_tab_summary),
                     onClick = { onNavigate(Screen.CustomizeNewTab) },
                 )
             }
 
+            // LAYOUT
+            section(R.string.settings_layout)
+            item {
+                val posLabels = listOf(
+                    stringResource(R.string.bar_position_bottom),
+                    stringResource(R.string.bar_position_top),
+                )
+                SegmentedChoiceItem(
+                    shapes = ListItemDefaults.segmentedShapes(0, 3),
+                    title = stringResource(R.string.settings_bar_position),
+                    labels = posLabels,
+                    selectedIndex = settings.addressBarPosition.ordinal,
+                    glass = glass,
+                    onSelect = { idx -> repo.update { it.copy(addressBarPosition = AddressBarPosition.entries[idx]) } },
+                )
+            }
+            item {
+                SwitchItem(
+                    shapes = ListItemDefaults.segmentedShapes(1, 3),
+                    title = stringResource(R.string.compact_mode_label),
+                    summary = stringResource(R.string.compact_mode_summary),
+                    checked = settings.compactMode,
+                    onChange = { value -> repo.update { it.copy(compactMode = value) } },
+                )
+            }
+            item {
+                val wideLabels = listOf(
+                    stringResource(R.string.wide_tabs_sidebar),
+                    stringResource(R.string.wide_tabs_top_strip),
+                    stringResource(R.string.wide_tabs_both),
+                )
+                SegmentedChoiceItem(
+                    shapes = ListItemDefaults.segmentedShapes(2, 3),
+                    title = stringResource(R.string.settings_wide_tabs),
+                    labels = wideLabels,
+                    selectedIndex = settings.wideTabLayout.ordinal,
+                    glass = glass,
+                    onSelect = { idx -> repo.update { it.copy(wideTabLayout = WideTabLayout.entries[idx]) } },
+                )
+            }
+
+            // WORKSPACES & TABS
+            section(R.string.settings_workspaces_and_tabs)
+            item {
+                SwitchItem(
+                    shapes = ListItemDefaults.segmentedShapes(0, 3),
+                    title = stringResource(R.string.settings_share_pinned),
+                    summary = stringResource(R.string.settings_share_pinned_summary),
+                    checked = settings.sharePinnedTabs,
+                    onChange = { value -> repo.update { it.copy(sharePinnedTabs = value) } },
+                )
+            }
+            item {
+                SwitchItem(
+                    shapes = ListItemDefaults.segmentedShapes(1, 3),
+                    title = stringResource(R.string.settings_share_folders),
+                    summary = stringResource(R.string.settings_share_folders_summary),
+                    checked = settings.shareTabFolders,
+                    onChange = { value -> repo.update { it.copy(shareTabFolders = value) } },
+                )
+            }
+            item {
+                SwitchItem(
+                    shapes = ListItemDefaults.segmentedShapes(2, 3),
+                    title = stringResource(R.string.settings_workspace_in_bar),
+                    summary = stringResource(R.string.settings_workspace_in_bar_summary),
+                    checked = settings.showWorkspaceInBar,
+                    onChange = { value -> repo.update { it.copy(showWorkspaceInBar = value) } },
+                )
+            }
+
+            // PRIVACY
             section(R.string.settings_privacy)
             item {
                 val profileLabels = listOf(
@@ -281,22 +369,32 @@ fun SettingsScreen(
                     stringResource(R.string.privacy_profile_strict),
                     stringResource(R.string.privacy_profile_maximum),
                 )
-                val profileSummary = when (settings.privacyProfile) {
-                    PrivacyProfile.Balanced -> stringResource(R.string.privacy_profile_balanced_desc)
-                    PrivacyProfile.Strict -> stringResource(R.string.privacy_profile_strict_desc)
-                    PrivacyProfile.Maximum -> stringResource(R.string.privacy_profile_maximum_desc)
+                val profileDetails = when (settings.privacyProfile) {
+                    PrivacyProfile.Balanced -> stringResource(R.string.privacy_balanced_details)
+                    PrivacyProfile.Strict -> stringResource(R.string.privacy_strict_details)
+                    PrivacyProfile.Maximum -> stringResource(R.string.privacy_maximum_details)
                 }
-                val glass = isLiquidGlassActive()
+                val profileWarning = when (settings.privacyProfile) {
+                    PrivacyProfile.Balanced -> null
+                    PrivacyProfile.Strict -> stringResource(R.string.privacy_strict_warning)
+                    PrivacyProfile.Maximum -> stringResource(R.string.privacy_maximum_warning)
+                }
+                val restartRequired = GeckoProvider.requiresRuntimeRestart(container.bootPrivacyProfile, settings.privacyProfile)
+
                 SegmentedListItem(
                     onClick = {},
-                    shapes = ListItemDefaults.segmentedShapes(0, 5),
+                    shapes = ListItemDefaults.segmentedShapes(0, 6),
                     supportingContent = {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 8.dp)) {
                             if (glass) {
                                 GlassSegmentedControl(
                                     items = profileLabels,
                                     selectedIndex = settings.privacyProfile.ordinal,
-                                    onSelect = { idx -> repo.update { it.copy(privacyProfile = PrivacyProfile.entries[idx]) } },
+                                    onSelect = { idx ->
+                                        val next = PrivacyProfile.entries[idx]
+                                        repo.update { it.copy(privacyProfile = next) }
+                                        container.tabs.syncPrivacyProfileToSessions(next)
+                                    },
                                     useLightweightBar = true,
                                     modifier = Modifier.fillMaxWidth(),
                                 )
@@ -308,7 +406,10 @@ fun SettingsScreen(
                                     PrivacyProfile.entries.forEachIndexed { index, profile ->
                                         ToggleButton(
                                             checked = settings.privacyProfile == profile,
-                                            onCheckedChange = { repo.update { it.copy(privacyProfile = profile) } },
+                                            onCheckedChange = {
+                                                repo.update { it.copy(privacyProfile = profile) }
+                                                container.tabs.syncPrivacyProfileToSessions(profile)
+                                            },
                                             shapes = when (index) {
                                                 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
                                                 PrivacyProfile.entries.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
@@ -316,22 +417,75 @@ fun SettingsScreen(
                                             },
                                             modifier = Modifier.weight(1f),
                                         ) {
-                                            Text(profileLabels[index])
+                                            Text(profileLabels[index], maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         }
                                     }
                                 }
                             }
-                            Text(profileSummary, style = MaterialTheme.typography.bodySmall)
+                            Text(profileDetails, style = MaterialTheme.typography.bodySmall)
+                            if (profileWarning != null) {
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.65f),
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Text(
+                                        text = profileWarning,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onErrorContainer,
+                                        modifier = Modifier.padding(12.dp),
+                                    )
+                                }
+                            }
+                            if (restartRequired) {
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Column(
+                                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                                        modifier = Modifier.padding(12.dp),
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.privacy_restart_needed),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            fontWeight = FontWeight.Medium,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        )
+                                        Button(
+                                            onClick = { restartAppProcess(context, container) },
+                                        ) {
+                                            Text(stringResource(R.string.privacy_restart_action))
+                                        }
+                                    }
+                                }
+                            }
                         }
                     },
                 ) { Text(stringResource(R.string.settings_privacy_profile)) }
+            }
+            item {
+                SegmentedListItem(
+                    onClick = {},
+                    shapes = ListItemDefaults.segmentedShapes(1, 6),
+                    supportingContent = {
+                        Text(
+                            text = stringResource(R.string.privacy_honesty_body),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    },
+                ) {
+                    Text(stringResource(R.string.privacy_honesty_title))
+                }
             }
             item {
                 val authTitle = stringResource(R.string.biometric_prompt_title)
                 val authSubtitle = stringResource(R.string.biometric_prompt_subtitle)
                 val cancelText = stringResource(R.string.cancel)
                 SwitchItem(
-                    shapes = ListItemDefaults.segmentedShapes(1, 5),
+                    shapes = ListItemDefaults.segmentedShapes(2, 6),
                     title = stringResource(R.string.settings_biometric_private),
                     summary = stringResource(R.string.settings_biometric_private_summary),
                     checked = settings.biometricPrivateTabs,
@@ -368,7 +522,7 @@ fun SettingsScreen(
             }
             item {
                 SwitchItem(
-                    shapes = ListItemDefaults.segmentedShapes(2, 5),
+                    shapes = ListItemDefaults.segmentedShapes(3, 6),
                     title = stringResource(R.string.settings_live_updates),
                     summary = stringResource(R.string.settings_live_updates_summary),
                     checked = settings.liveUpdates,
@@ -378,7 +532,7 @@ fun SettingsScreen(
             item {
                 val appContext = context.applicationContext
                 Item(
-                    shapes = ListItemDefaults.segmentedShapes(3, 5),
+                    shapes = ListItemDefaults.segmentedShapes(4, 6),
                     title = stringResource(R.string.settings_live_updates_check_now),
                     summary = stringResource(R.string.settings_live_updates_check_now_summary),
                     onClick = {
@@ -395,31 +549,56 @@ fun SettingsScreen(
             }
             item {
                 Item(
-                    shapes = ListItemDefaults.segmentedShapes(4, 5),
+                    shapes = ListItemDefaults.segmentedShapes(5, 6),
                     title = stringResource(R.string.settings_clear_data),
                     summary = stringResource(R.string.settings_clear_data_summary),
                     onClick = { showClearData = true },
                 )
             }
 
+            // ABOUT
             section(R.string.settings_about)
             item {
                 Item(
-                    shapes = ListItemDefaults.segmentedShapes(0, 2),
+                    shapes = ListItemDefaults.segmentedShapes(0, 4),
                     title = stringResource(R.string.app_name),
-                    summary = stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
-                    onClick = {},
+                    summary = "${stringResource(R.string.settings_version, BuildConfig.VERSION_NAME)} · GeckoView ${GeckoProvider.engineVersion}",
+                    onClick = { onNavigate(Screen.About) },
                 )
             }
             item {
                 Item(
-                    shapes = ListItemDefaults.segmentedShapes(1, 2),
+                    shapes = ListItemDefaults.segmentedShapes(1, 4),
+                    title = stringResource(R.string.boost_community_button),
+                    summary = stringResource(R.string.boost_gallery_subtitle),
+                    onClick = { onNavigate(Screen.BoostGallery) },
+                )
+            }
+            item {
+                Item(
+                    shapes = ListItemDefaults.segmentedShapes(2, 4),
+                    title = stringResource(R.string.about_licenses),
+                    summary = stringResource(R.string.about_licenses_summary),
+                    onClick = { onNavigate(Screen.Licenses) },
+                )
+            }
+            item {
+                Item(
+                    shapes = ListItemDefaults.segmentedShapes(3, 4),
                     title = stringResource(R.string.settings_source),
                     summary = SOURCE_URL.removePrefix("https://"),
                     onClick = { onOpen(SOURCE_URL) },
                 )
             }
         }
+    }
+
+    if (showColorPanel) {
+        ColorPanelSheet(
+            container = container,
+            currentUrl = container.tabs.selected?.current?.url,
+            onDismiss = { showColorPanel = false },
+        )
     }
 
     if (showClearData) {
@@ -451,6 +630,67 @@ fun SettingsScreen(
             onDismiss = { showClearData = false },
         )
     }
+}
+
+private fun restartAppProcess(context: Context, container: AppContainer) {
+    container.tabs.persistNow()
+    GeckoProvider.writeConfigFile(context.filesDir, container.settings.current.privacyProfile)
+    val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+    }
+    if (launch != null) {
+        context.startActivity(launch)
+    }
+    Runtime.getRuntime().exit(0)
+}
+
+@Composable
+private fun SegmentedChoiceItem(
+    shapes: ListItemShapes,
+    title: String,
+    labels: List<String>,
+    selectedIndex: Int,
+    glass: Boolean,
+    enabled: (Int) -> Boolean = { true },
+    onSelect: (Int) -> Unit,
+) {
+    SegmentedListItem(
+        onClick = {},
+        shapes = shapes,
+        supportingContent = {
+            if (glass) {
+                GlassSegmentedControl(
+                    items = labels,
+                    selectedIndex = selectedIndex,
+                    onSelect = onSelect,
+                    enabled = enabled,
+                    useLightweightBar = true,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                )
+            } else {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                ) {
+                    labels.forEachIndexed { index, label ->
+                        ToggleButton(
+                            checked = selectedIndex == index,
+                            onCheckedChange = { onSelect(index) },
+                            enabled = enabled(index),
+                            shapes = when (index) {
+                                0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                                labels.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                                else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                            },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+            }
+        },
+    ) { Text(title) }
 }
 
 internal data class ClearBrowsingDataOptions(
@@ -585,11 +825,12 @@ private fun openDefaultAppsSettings(context: Context) {
 
 private fun androidx.compose.foundation.lazy.LazyListScope.section(title: Int) {
     item(key = "s:$title") {
+        Spacer(Modifier.height(4.dp))
         Text(
             stringResource(title),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 8.dp),
+            modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
         )
     }
 }

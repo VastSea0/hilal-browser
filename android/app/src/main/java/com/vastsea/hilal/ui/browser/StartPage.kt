@@ -726,26 +726,56 @@ private fun ClockHeader() {
             delay(millisUntilNextMinute.coerceAtLeast(1000L))
         }
     }
-    val timeFormat = remember { SimpleDateFormat("HH:mm", Locale.getDefault()) }
-    val dateFormat = remember { SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()) }
+    val locale = Locale.getDefault()
+    val timeFormat = remember(locale) { SimpleDateFormat("HH:mm", locale) }
+    val dateFormat = remember(locale) { SimpleDateFormat("EEEE, d MMMM", locale) }
+    val glass = isLiquidGlassActive()
+    val cookieShape = MaterialShapes.Cookie9Sided.toShape()
+    val cloverShape = MaterialShapes.Clover4Leaf.toShape()
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.fillMaxWidth().padding(top = 24.dp, bottom = 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 16.dp),
     ) {
-        Text(
-            timeFormat.format(currentTime.time),
-            style = MaterialTheme.typography.displayLarge.copy(fontWeight = FontWeight.Bold),
-            color = if (isLiquidGlassActive()) glassContentColor() else MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            dateFormat.format(currentTime.time),
-            style = MaterialTheme.typography.titleMedium,
-            color = if (isLiquidGlassActive()) glassContentColor().copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
+        Box(contentAlignment = Alignment.Center) {
+            Surface(
+                shape = cloverShape,
+                color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = if (glass) 0.28f else 0.52f),
+                modifier = Modifier
+                    .size(164.dp)
+                    .graphicsLayer { rotationZ = 18f },
+            ) {}
+            Surface(
+                shape = cookieShape,
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (glass) 0.36f else 0.90f),
+                modifier = Modifier
+                    .size(148.dp)
+                    .liquidGlassRim(cookieShape),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        text = timeFormat.format(currentTime.time),
+                        style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Bold),
+                        color = if (glass) glassContentColor() else MaterialTheme.colorScheme.onPrimaryContainer,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        Surface(
+            shape = CircleShape,
+            color = if (glass) glassContentColor().copy(alpha = 0.12f) else MaterialTheme.colorScheme.secondaryContainer,
+        ) {
+            Text(
+                text = dateFormat.format(currentTime.time),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Medium,
+                color = if (glass) glassContentColor() else MaterialTheme.colorScheme.onSecondaryContainer,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+            )
+        }
     }
 }
 

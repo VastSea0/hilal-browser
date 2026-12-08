@@ -65,6 +65,7 @@ private class PullToRefreshGeckoView(context: Context) : GeckoView(context) {
     var onPullOffsetChanged: ((Float) -> Unit)? = null
     var onPullThresholdCrossed: (() -> Unit)? = null
     var onPullFinished: ((Boolean) -> Unit)? = null
+    var onTouchDown: (() -> Unit)? = null
 
     private var activePointerId = MotionEvent.INVALID_POINTER_ID
     private var downX = 0f
@@ -80,6 +81,7 @@ private class PullToRefreshGeckoView(context: Context) : GeckoView(context) {
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                onTouchDown?.invoke()
                 gestureSeq++
                 val seq = gestureSeq
                 activePointerId = event.getPointerId(0)
@@ -213,6 +215,7 @@ fun GeckoHost(
     onPullOffsetChanged: ((Float) -> Unit)? = null,
     onPullThresholdCrossed: (() -> Unit)? = null,
     onPullFinished: ((Boolean) -> Unit)? = null,
+    onTouchDown: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val view = remember {
@@ -256,6 +259,7 @@ fun GeckoHost(
             v.onPullOffsetChanged = onPullOffsetChanged
             v.onPullThresholdCrossed = onPullThresholdCrossed
             v.onPullFinished = onPullFinished
+            v.onTouchDown = onTouchDown
             v.setTag(R_TAG_WANTED, session)
             attachWhenOpen(v, session)
             v.setDynamicToolbarMaxHeight(toolbarMaxHeightPx)
