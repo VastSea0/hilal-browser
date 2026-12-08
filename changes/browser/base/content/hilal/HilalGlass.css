@@ -75,6 +75,10 @@
 
   @media (-moz-platform: macos) {
     :root[hilal-glass][windowtype="navigator:browser"]:not([macOSNativeFullscreen], [inDOMFullscreen]) {
+      /* global.css themes every macOS root as -moz-mac-window, which Gecko
+         always reports as opaque; the window only turns non-opaque once the
+         root is unthemed and its background translucent. */
+      appearance: none;
       background: var(--hilal-glass-tint-bg) !important;
 
       & #hilal-glass-backdrop {

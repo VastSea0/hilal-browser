@@ -21,8 +21,11 @@ widget as a sidebar vibrancy region, and `changes/widget/cocoa/liquid-glass.patc
 draws that region with `NSGlassEffectView` when the class exists. The class
 is looked up at run time, so the build does not need the macOS 26 SDK. The
 glass takes the window's corner radius. In glass mode the root background is
-a translucent tint, and Gecko then makes the window non-opaque. Liquid Glass
-needs that: in an opaque window it renders as a flat gray slab.
+a translucent tint and the root drops the `-moz-mac-window` appearance that
+`global.css` gives every macOS root (Gecko always reports that one as
+opaque). Gecko then makes the window non-opaque. Liquid Glass needs that: in
+an opaque window it renders as a flat gray slab. The old vibrant material
+does not, which is why it hides the problem.
 
 On Windows, the shell sets `widget.windows.mica`. Gecko and DWM handle the
 rest, and `@media (-moz-windows-mica)` makes the root translucent.
