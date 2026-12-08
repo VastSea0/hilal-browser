@@ -23,7 +23,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import com.vastsea.hilal.AppContainer
 import com.vastsea.hilal.data.Settings
 import com.vastsea.hilal.data.UiStyle
@@ -119,7 +121,11 @@ fun HilalApp(container: AppContainer, onFullscreenChange: (Boolean) -> Unit) {
     }
     val liquidGlass = settings.uiStyle == UiStyle.LiquidGlass && isGlassSupported()
 
-    CompositionLocalProvider(LocalContext provides localizedContext) {
+    CompositionLocalProvider(
+        LocalContext provides localizedContext,
+        LocalConfiguration provides localizedContext.resources.configuration,
+        LocalResources provides localizedContext.resources,
+    ) {
         HilalTheme(
             themeMode = settings.themeMode,
             accentMode = settings.accentMode,

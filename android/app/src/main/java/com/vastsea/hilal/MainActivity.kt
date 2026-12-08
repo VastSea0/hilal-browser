@@ -15,7 +15,9 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import com.vastsea.hilal.browser.AndroidPermissions
 import com.vastsea.hilal.browser.KeyboardShortcuts
+import com.vastsea.hilal.data.AppLanguage
 import com.vastsea.hilal.data.BoostShareClient
+import com.vastsea.hilal.data.SettingsRepository
 import com.vastsea.hilal.data.ThemeMode
 import com.vastsea.hilal.gecko.GeckoProvider
 import com.vastsea.hilal.ui.HilalApp
@@ -51,9 +53,9 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun attachBaseContext(newBase: Context) {
-        val lang = runCatching { newBase.container.settings.current.appLanguage }.getOrNull()
-        val wrapped = if (lang != null) AppLocaleManager.localizedContext(newBase, lang) else newBase
-        super.attachBaseContext(wrapped)
+        val lang = runCatching { SettingsRepository.readSavedLanguage(newBase) }
+            .getOrDefault(AppLanguage.System)
+        super.attachBaseContext(AppLocaleManager.wrapBaseContext(newBase, lang))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -3,6 +3,11 @@
 -keep class org.mozilla.gecko.** { *; }
 -dontwarn org.mozilla.**
 
-# SnakeYAML (pulled in by GeckoView for its config file) references java.beans, which
-# Android does not have; those code paths are never reached.
+# GeckoView's DebugConfig.fromFile() parses geckoview-config.yaml with SnakeYAML.
+# Keep SnakeYAML intact so TypeDescription.<clinit> (which reads getPackage().getName())
+# and reflective YAML deserialization never break under R8 repackaging/shrinking.
+-keep class org.yaml.snakeyaml.** { *; }
+-dontwarn org.yaml.snakeyaml.**
+
+# SnakeYAML references java.beans, which Android does not ship; those paths are unused.
 -dontwarn java.beans.**

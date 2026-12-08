@@ -2,6 +2,7 @@ package com.vastsea.hilal.ui.theme
 
 import android.app.LocaleManager
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.os.Build
@@ -10,6 +11,13 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import com.vastsea.hilal.data.AppLanguage
 import java.util.Locale
+
+private class LocalizedContextWrapper(
+    base: Context,
+    private val localizedResources: Resources,
+) : ContextWrapper(base) {
+    override fun getResources(): Resources = localizedResources
+}
 
 object AppLocaleManager {
 
@@ -42,13 +50,41 @@ object AppLocaleManager {
         return AppLanguage.fromTag(compat[0]?.language)
     }
 
-    fun localizedContext(base: Context, language: AppLanguage): Context {
+    /**
+     * Used only inside [android.app.Activity.attachBaseContext] before the Activity attaches.
+     * Leaves the base context untouched when following the system language.
+     */
+    fun wrapBaseContext(base: Context, language: AppLanguage): Context {
+        if (language == AppLanguage.System) return base
         val targetLocale = resolveLocale(language)
         Locale.setDefault(targetLocale)
         val config = Configuration(base.resources.configuration)
         config.setLocale(targetLocale)
         config.setLayoutDirection(targetLocale)
         return base.createConfigurationContext(config)
+    }
+
+    /**
+     * Wraps an Activity or Context for Compose without detaching the Activity from the
+     * [ContextWrapper] chain, preserving ActivityResultRegistryOwner, OnBackPressedDispatcherOwner,
+     * Window tokens, and GeckoView host compatibility while updating resources live.
+     */
+    fun localizedContext(base: Context, language: AppLanguage): Context {
+        val targetLocale = resolveLocale(language)
+        Locale.setDefault(targetLocale)
+        val currentLocale = base.resources.configuration.locales.let { list ->
+            if (!list.isEmpty) list[0] else null
+        }
+        if (currentLocale?.language == targetLocale.language &&
+            (targetLocale.country.isEmpty() || currentLocale.country == targetLocale.country)
+        ) {
+            return base
+        }
+        val config = Configuration(base.resources.configuration)
+        config.setLocale(targetLocale)
+        config.setLayoutDirection(targetLocale)
+        val localizedResources = base.createConfigurationContext(config).resources
+        return LocalizedContextWrapper(base, localizedResources)
     }
 
     fun resolveLocale(language: AppLanguage): Locale {
