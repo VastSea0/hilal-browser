@@ -4628,6 +4628,8 @@
       const visibleTabs = allTabs.filter(tab => {
         if (tab.hidden || tab.closing || !tab.isConnected) return false;
         if (tab.isOpen !== undefined && !tab.isOpen) return false;
+        // A page shown in Peek floats over its parent tab (HilalPeek.js).
+        if (tab.hasAttribute("hilal-peek")) return false;
         if (filterByWorkspace) {
           const tabWs =
             typeof manager._getTabWorkspace === "function"
@@ -5489,9 +5491,11 @@
         }
         const tab = item;
         let pill = existingPills.get(tab);
-        const isSelected = tab.selected || tab === window.gBrowser.selectedTab;
+        const isSelected = tab.selected || tab === window.gBrowser.selectedTab ||
+          tab.hasAttribute("hilal-peek-parent");
         const isMultiSelected = !!tab.multiselected;
-        const splitview = tab.splitview;
+        // A Peek uses a split view underneath; it is not shown as one.
+        const splitview = tab.splitview?.hasAttribute("hilal-peek") ? null : tab.splitview;
         const isSplit = !!splitview;
         const isSplitActive = isSplit && splitview.hasActiveTab;
         const isSplitPartner = isSplitActive && !isSelected;
@@ -5560,9 +5564,11 @@
         }
         const tab = item;
         let htab = existingTabs.get(tab);
-        const isSelected = tab.selected || tab === window.gBrowser.selectedTab;
+        const isSelected = tab.selected || tab === window.gBrowser.selectedTab ||
+          tab.hasAttribute("hilal-peek-parent");
         const isMultiSelected = !!tab.multiselected;
-        const splitview = tab.splitview;
+        // A Peek uses a split view underneath; it is not shown as one.
+        const splitview = tab.splitview?.hasAttribute("hilal-peek") ? null : tab.splitview;
         const isSplit = !!splitview;
         const isSplitActive = isSplit && splitview.hasActiveTab;
         const isSplitPartner = isSplitActive && !isSelected;

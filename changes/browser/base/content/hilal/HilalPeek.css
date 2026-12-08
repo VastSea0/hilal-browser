@@ -1,0 +1,156 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Peek (HilalPeek.js): a two-tab split view drawn as a card over the page.
+   The parent keeps the whole content area under a scrim; the Peek page
+   floats in the middle with the controls beside it. */
+
+#tabbrowser-tabpanels[hilal-peek] {
+  position: relative;
+
+  & > .split-view-splitter {
+    display: none !important;
+  }
+
+  & > .split-view-panel.split-view-panel-active:not([hilal-peek-panel]) {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+
+  & > .split-view-panel[hilal-peek-panel] {
+    position: absolute !important;
+    inset: 5% 10% 5% 7%;
+    z-index: 20;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    outline: none !important;
+    animation: hilal-peek-in 360ms var(--md-sys-motion-spring-spatial, cubic-bezier(0.38, 1.21, 0.22, 1));
+
+    & > .browserContainer {
+      height: 100%;
+      border-radius: 22px !important;
+      outline: none !important;
+      box-shadow:
+        0 0 0 0.5px oklch(1 0 0 / 0.16),
+        0 12px 28px -6px oklch(0 0 0 / 0.28),
+        0 40px 90px -12px oklch(0 0 0 / 0.42) !important;
+    }
+  }
+
+  /* Split view marks the focused page; a Peek is one surface. */
+  & .split-view-panel-active > .browserContainer {
+    outline: none !important;
+  }
+}
+
+#tabbrowser-tabpanels[hilal-peek][hilal-peek-closing] > .split-view-panel[hilal-peek-panel] {
+  animation: hilal-peek-out 180ms cubic-bezier(0.3, 0, 0.8, 0.15) forwards;
+}
+
+@keyframes hilal-peek-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.94);
+  }
+}
+
+@keyframes hilal-peek-out {
+  to {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+}
+
+/* The parent page dims under the card; a click on it closes the Peek. */
+#tabbrowser-tabpanels .browserContainer:has(> .hilal-peek-scrim) {
+  position: relative;
+}
+
+.hilal-peek-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: oklch(0.15 0.02 var(--hilal-hue, 255) / 0.38);
+  animation: hilal-peek-scrim-in 240ms linear;
+  cursor: default;
+}
+
+#tabbrowser-tabpanels[hilal-peek-closing] .hilal-peek-scrim {
+  animation: hilal-peek-scrim-out 180ms linear forwards;
+}
+
+@keyframes hilal-peek-scrim-in {
+  from { opacity: 0; }
+}
+
+@keyframes hilal-peek-scrim-out {
+  to { opacity: 0; }
+}
+
+/* Close, open as tab and split view, as a pill beside the card. */
+#hilal-peek-controls {
+  position: fixed;
+  z-index: 100002;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--hilal-pill, 9999px);
+  background: var(--hilal-popup, #2b2930);
+  color: var(--hilal-on-popup, #e6e0e9);
+  box-shadow: var(--hilal-popup-shadow, 0 8px 24px rgba(0, 0, 0, 0.3));
+  animation: hilal-peek-scrim-in 240ms linear;
+}
+
+:root:has(#tabbrowser-tabpanels[hilal-peek-closing]) #hilal-peek-controls {
+  animation: hilal-peek-scrim-out 180ms linear forwards;
+}
+
+.hilal-peek-button {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 120ms linear, border-radius 200ms var(--md-sys-motion-easing-emphasized, ease);
+
+  & > i {
+    font-family: "Material Symbols Outlined";
+    font-size: 20px;
+    font-style: normal;
+    line-height: 1;
+  }
+
+  &:is(:hover, :focus-visible) {
+    background: var(--hilal-popup-hover, rgba(255, 255, 255, 0.08));
+  }
+
+  &:active {
+    border-radius: 12px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary, currentColor);
+    outline-offset: -2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #tabbrowser-tabpanels[hilal-peek] > .split-view-panel[hilal-peek-panel],
+  .hilal-peek-scrim,
+  #hilal-peek-controls {
+    animation: none !important;
+  }
+}

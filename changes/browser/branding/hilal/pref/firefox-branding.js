@@ -227,6 +227,9 @@ pref("hilal.boosts.enabled", true);
 pref("hilal.boosts.dissolve-on-zap", true);
 pref("hilal.boosts.custom-fonts", false);
 
+// Peek (HilalPeek.js): Option/Alt-click on a link shows it in a card over
+// the page.
+pref("hilal.peek.enabled", true);
 // Window material: "off" (solid), "glass" or "clear". macOS 26+ draws real
 // Liquid Glass behind the window (widget/cocoa/liquid-glass.patch), older
 // macOS its vibrant material, Windows 11 Mica; elsewhere the shell paints a
