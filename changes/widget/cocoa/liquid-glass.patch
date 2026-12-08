@@ -1,0 +1,125 @@
+Hilal Browser: draw sidebar vibrancy with macOS 26 Liquid Glass
+
+When NSGlassEffectView exists, sidebar vibrancy regions become real Liquid
+Glass. hilal.glass.mode picks the regular or clear style. The shell puts one
+such region behind the whole window when its glass mode is on.
+
+diff --git a/widget/cocoa/VibrancyManager.mm b/widget/cocoa/VibrancyManager.mm
+index 5df70a6..3f4cdc1 100644
+--- a/widget/cocoa/VibrancyManager.mm
++++ b/widget/cocoa/VibrancyManager.mm
+@@ -10,10 +10,84 @@
+ #import <objc/message.h>
+ 
+ #include "nsCocoaWindow.h"
++#include "mozilla/Preferences.h"
+ #include "mozilla/StaticPrefs_widget.h"
+ 
+ using namespace mozilla;
+ 
++// Hilal: on macOS 26 and later, sidebar vibrancy regions are drawn with
++// Liquid Glass (NSGlassEffectView) instead of NSVisualEffectView. The class
++// is looked up at run time, so the build needs no macOS 26 SDK and older
++// systems keep the regular vibrant material.
++static Class GlassEffectViewClass() {
++  static Class sClass = NSClassFromString(@"NSGlassEffectView");
++  return sClass;
++}
++
++static CGFloat WindowCornerRadius(NSWindow* aWindow) {
++  SEL selector = NSSelectorFromString(@"_cornerRadius");
++  if (!aWindow || ![aWindow respondsToSelector:selector]) {
++    return 0;
++  }
++  return ((CGFloat (*)(id, SEL))objc_msgSend)(aWindow, selector);
++}
++
++@interface MOZGlassView : NSView {
++  NSView* mGlass;
++}
++- (void)prefChanged;
++@end
++
++@implementation MOZGlassView
++- (instancetype)initWithFrame:(NSRect)aRect {
++  self = [super initWithFrame:aRect];
++  mGlass = [[GlassEffectViewClass() alloc] initWithFrame:self.bounds];
++  mGlass.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
++  [self addSubview:mGlass];
++  [self prefChanged];
++  return self;
++}
++
++- (void)dealloc {
++  [mGlass release];
++  [super dealloc];
++}
++
++- (NSView*)hitTest:(NSPoint)aPoint {
++  // This view must be transparent to mouse events.
++  return nil;
++}
++
++// Glass that fills the window takes the window's rounded corners; with
++// square corners it would show past them in the transparent window.
++- (void)updateCornerRadius {
++  NSView* container = self.superview;
++  CGFloat radius = 0;
++  if (container && NSEqualRects(self.frame, container.bounds) &&
++      !(self.window.styleMask & NSWindowStyleMaskFullScreen)) {
++    radius = WindowCornerRadius(self.window);
++  }
++  [mGlass setValue:@(radius) forKey:@"cornerRadius"];
++}
++
++- (void)setFrame:(NSRect)aRect {
++  [super setFrame:aRect];
++  [self updateCornerRadius];
++}
++
++- (void)viewDidMoveToWindow {
++  [super viewDidMoveToWindow];
++  [self updateCornerRadius];
++}
++
++- (void)prefChanged {
++  nsAutoCString mode;
++  Preferences::GetCString("hilal.glass.mode", mode);
++  // NSGlassEffectViewStyleRegular is 0, NSGlassEffectViewStyleClear is 1.
++  [mGlass setValue:@(mode.EqualsLiteral("clear") ? 1 : 0) forKey:@"style"];
++}
++@end
++
+ @interface MOZVibrantView : NSVisualEffectView {
+   VibrancyType mType;
+ }
+@@ -86,6 +160,7 @@ static void PrefChanged(const char* aPref, void* aClosure) {
+ static constexpr nsLiteralCString kObservedPrefs[] = {
+     "widget.macos.sidebar-blend-mode.behind-window"_ns,
+     "widget.macos.titlebar-blend-mode.behind-window"_ns,
++    "hilal.glass.mode"_ns,
+ };
+ 
+ VibrancyManager::VibrancyManager(const nsCocoaWindow& aCoordinateConverter,
+@@ -109,7 +184,8 @@ static void PrefChanged(const char* aPref, void* aClosure) {
+       continue;
+     }
+     for (NSView* view : region->Views()) {
+-      [static_cast<MOZVibrantView*>(view) prefChanged];
++      // MOZVibrantView or MOZGlassView; both answer prefChanged.
++      [(id)view prefChanged];
+     }
+   }
+ }
+@@ -126,6 +202,10 @@ static void PrefChanged(const char* aPref, void* aClosure) {
+     slot = MakeUnique<ViewRegion>();
+   }
+   return slot->UpdateRegion(aRegion, mCoordinateConverter, mContainerView, ^() {
+-    return [[MOZVibrantView alloc] initWithFrame:NSZeroRect vibrancyType:aType];
++    if (aType == VibrancyType::Sidebar && GlassEffectViewClass()) {
++      return (NSView*)[[MOZGlassView alloc] initWithFrame:NSZeroRect];
++    }
++    return (NSView*)[[MOZVibrantView alloc] initWithFrame:NSZeroRect
++                                             vibrancyType:aType];
+   });
+ }
