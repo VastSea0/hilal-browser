@@ -158,6 +158,14 @@ pref("security.tls.enable_0rtt_data", false);
 pref("security.csp.reporting.enabled", false);
 pref("pdfjs.enableScripting", false);
 
+// DRM / Encrypted Media Extensions.
+// Upstream defaults EME off on Linux; enable it across desktop platforms while
+// keeping it user-controllable under Settings > Tabs and browsing > Media.
+pref("media.eme.enabled", true);
+// On Windows, allow built-in Media Foundation PlayReady CDM across sites by
+// default while keeping Mozilla Remote Settings' blocklist (matches Nightly).
+pref("media.eme.mfcdm.origin-filter.enabled", 3);
+
 // Captive portal and connectivity checks are background Mozilla network calls.
 pref("captivedetect.canonicalURL", "");
 pref("network.captive-portal-service.enabled", false);

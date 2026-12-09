@@ -61,6 +61,7 @@ The project is in alpha and was previously developed as Huma Browser.
 - Custom and built-in search bangs in the address bar
 - Editable keyboard shortcuts for Hilal actions and Firefox commands
 - Balanced, Strict, and Maximum local privacy profiles
+- Widevine and PlayReady DRM support where platform rules allow without commercial signing (see [docs/DRM.md](docs/DRM.md))
 - uBlock Origin included by default
 - Zero telemetry or usage statistics on desktop and Android
 
