@@ -1288,6 +1288,215 @@ def check_extension_filter(m, site, install=False):
         """)
 
 
+def check_drm(m, site):
+    """Verify Widevine/PlayReady DRM prefs, Settings UI, infobar and EME license request."""
+    chrome = m.send("WebDriver:GetWindowHandle")
+    chrome = chrome["value"] if isinstance(chrome, dict) else chrome
+
+    def handles():
+        m.context("content")
+        result = m.send("WebDriver:GetWindowHandles")
+        return set(result["value"] if isinstance(result, dict) else result)
+
+    result = {}
+    m.context("chrome")
+    m.send("WebDriver:SwitchToWindow", {"handle": chrome})
+    result["prefs"] = m.script(r"""
+      const { AppConstants } = ChromeUtils.importESModule("resource://gre/modules/AppConstants.sys.mjs");
+      const toolbar = document.getElementById("notifications-toolbar");
+      const tabbox = document.getElementById("tabbrowser-tabbox");
+      const out = {
+        platform: AppConstants.platform,
+        emeEnabled: Services.prefs.getBoolPref("media.eme.enabled", false),
+        uiEnabled: Services.prefs.getBoolPref("browser.eme.ui.enabled", false),
+        widevineVisible: Services.prefs.getBoolPref("media.gmp-widevinecdm.visible", false),
+        widevineEnabled: Services.prefs.getBoolPref("media.gmp-widevinecdm.enabled", false),
+        notificationsMounted: !!toolbar && !!tabbox && toolbar.parentNode === tabbox,
+      };
+      if (AppConstants.platform === "win") {
+        out.playreadyEnabled = Services.prefs.getBoolPref("media.eme.playready.enabled", false);
+        out.mfcdmOriginFilter = Services.prefs.getIntPref("media.eme.mfcdm.origin-filter.enabled", -1);
+      }
+      return out;
+    """)
+
+    prior = handles()
+    m.context("chrome")
+    m.send("WebDriver:SwitchToWindow", {"handle": chrome})
+    m.script("""
+      window._hilalDrmOriginal = gBrowser.selectedTab;
+      const tab = gBrowser.addTrustedTab("about:blank", {
+        userContextId: gBrowser.selectedTab.userContextId,
+      });
+      window._hilalDrmProbe = tab;
+      gBrowser.selectedTab = tab;
+    """)
+    try:
+        fresh = handles() - prior
+        if len(fresh) != 1:
+            raise MarionetteError(f"Expected one new DRM test tab, found {len(fresh)}")
+        probe_handle = fresh.pop()
+        m.send("WebDriver:SwitchToWindow", {"handle": probe_handle})
+
+        # 1. Settings > general-drm opens Tabs and browsing with the DRM toggle visible and checked.
+        m.send("WebDriver:Navigate", {"url": "about:preferences#general-drm"})
+        m.context("chrome")
+        m.send("WebDriver:SwitchToWindow", {"handle": chrome})
+        settings_ok = wait_for(m, """
+          const doc = window._hilalDrmProbe?.linkedBrowser?.contentDocument;
+          const el = doc?.getElementById("playDRMContent");
+          return !!el && el.getBoundingClientRect().height > 0;
+        """, 15)
+        result["settings"] = m.script("""
+          const browser = window._hilalDrmProbe?.linkedBrowser;
+          const doc = browser?.contentDocument;
+          const el = doc?.getElementById("playDRMContent");
+          return {
+            url: browser?.currentURI?.spec || "",
+            found: !!el,
+            visible: !!el && el.getBoundingClientRect().height > 0,
+            checked: el ? Boolean(el.checked ?? el.hasAttribute("checked")) : false,
+          };
+        """)
+        result["settings"]["ok"] = bool(settings_ok)
+
+        # 2. Disabling DRM shows the #notifications-toolbar infobar, and its Enable DRM button turns EME back on.
+        m.context("content")
+        m.send("WebDriver:SwitchToWindow", {"handle": probe_handle})
+        m.send("WebDriver:Navigate", {"url": site + "index.html"})
+        m.context("chrome")
+        m.send("WebDriver:SwitchToWindow", {"handle": chrome})
+        m.script('Services.prefs.setBoolPref("media.eme.enabled", false);')
+        m.context("content")
+        m.send("WebDriver:SwitchToWindow", {"handle": probe_handle})
+        m.script(r"""
+          const done = arguments[arguments.length - 1];
+          navigator.requestMediaKeySystemAccess("com.widevine.alpha", [{
+            initDataTypes: ["cenc"],
+            videoCapabilities: [{ contentType: 'video/mp4; codecs="avc1.42E01E"' }],
+          }]).then(() => done("unexpected"), e => done(String(e)));
+        """, asynchronous=True)
+        m.context("chrome")
+        m.send("WebDriver:SwitchToWindow", {"handle": chrome})
+        infobar_shown = wait_for(m, """
+          const nb = gBrowser.getNotificationBox(window._hilalDrmProbe.linkedBrowser);
+          const n = nb?.getNotificationWithValue("drmContentDisabled");
+          const r = n?.getBoundingClientRect();
+          return !!r && r.width > 0 && r.height > 0;
+        """, 10)
+        infobar = m.script(r"""
+          const done = arguments[arguments.length - 1];
+          (async () => {
+            const nb = gBrowser.getNotificationBox(window._hilalDrmProbe.linkedBrowser);
+            const n = nb?.getNotificationWithValue("drmContentDisabled");
+            const r = n?.getBoundingClientRect();
+            const out = {
+              shown: !!r && r.width > 0 && r.height > 0,
+              w: r ? Math.round(r.width) : 0,
+              h: r ? Math.round(r.height) : 0,
+              reenabled: false,
+            };
+            const btn = n?.buttonContainer?.querySelector("button");
+            if (btn) {
+              for (let i = 0; i < 40 && btn.disabled; i++) {
+                await new Promise(x => setTimeout(x, 100));
+              }
+              btn.click();
+              for (let i = 0; i < 40 && !Services.prefs.getBoolPref("media.eme.enabled", false); i++) {
+                await new Promise(x => setTimeout(x, 100));
+              }
+              out.reenabled = Services.prefs.getBoolPref("media.eme.enabled", false);
+            }
+            done(out);
+          })().catch(e => done({ error: String(e) }));
+        """, asynchronous=True) or {}
+        infobar["waitOk"] = bool(infobar_shown)
+        result["infobar"] = infobar
+        if not infobar.get("reenabled"):
+            m.script('Services.prefs.setBoolPref("media.eme.enabled", true);')
+
+        # 3. Widevine CDM downloads via GMPInstallManager and registers com.widevine.alpha.
+        result["install"] = m.script(r"""
+          const done = arguments[arguments.length - 1];
+          (async () => {
+            const out = {};
+            if (!Services.prefs.getStringPref("media.gmp-widevinecdm.version", "")) {
+              const { GMPInstallManager } = ChromeUtils.importESModule(
+                "resource://gre/modules/GMPInstallManager.sys.mjs"
+              );
+              const mgr = new GMPInstallManager();
+              out.install = await mgr.simpleCheckAndInstall();
+            } else {
+              out.install = { status: "already-installed" };
+            }
+            let cdms = [];
+            for (let i = 0; i < 20; i++) {
+              cdms = await ChromeUtils.getGMPContentDecryptionModuleInformation();
+              if (cdms.some(c => c.keySystemName === "com.widevine.alpha")) break;
+              await new Promise(x => setTimeout(x, 500));
+            }
+            out.widevineVersion = Services.prefs.getStringPref("media.gmp-widevinecdm.version", "");
+            out.keySystems = cdms.map(c => c.keySystemName);
+            if (typeof ChromeUtils.getWMFContentDecryptionModuleInformation === "function") {
+              try {
+                const wmf = await ChromeUtils.getWMFContentDecryptionModuleInformation();
+                out.wmfKeySystems = wmf.map(c => c.keySystemName);
+              } catch (e) {
+                out.wmfError = String(e);
+              }
+            }
+            done(out);
+          })().catch(e => done({ error: String(e) }));
+        """, asynchronous=True) or {}
+
+        # 4. EME API generates a Widevine license request in a secure context.
+        m.context("content")
+        m.send("WebDriver:SwitchToWindow", {"handle": probe_handle})
+        m.send("WebDriver:Navigate", {"url": site + "index.html"})
+        result["eme"] = m.script(r"""
+          const done = arguments[arguments.length - 1];
+          (async () => {
+            const out = { secureContext: window.isSecureContext };
+            const access = await navigator.requestMediaKeySystemAccess("com.widevine.alpha", [{
+              initDataTypes: ["cenc"],
+              videoCapabilities: [{ contentType: 'video/mp4; codecs="avc1.42E01E"' }],
+              audioCapabilities: [{ contentType: 'audio/mp4; codecs="mp4a.40.2"' }],
+            }]);
+            out.keySystem = access.keySystem;
+            const keys = await access.createMediaKeys();
+            const session = keys.createSession("temporary");
+            const msg = await new Promise((resolve, reject) => {
+              session.addEventListener(
+                "message",
+                ev => resolve({ type: ev.messageType, bytes: ev.message.byteLength }),
+                { once: true }
+              );
+              const pssh = new Uint8Array([
+                0x00,0x00,0x00,0x34, 0x70,0x73,0x73,0x68, 0x00,0x00,0x00,0x00,
+                0xed,0xef,0x8b,0xa9, 0x79,0xd6,0x4a,0xce, 0xa3,0xc8,0x27,0xdc, 0xd5,0x1d,0x21,0xed,
+                0x00,0x00,0x00,0x14, 0x08,0x01,0x12,0x10,
+                0x10,0x77,0xef,0xec, 0xc0,0xb2,0x4d,0x02, 0xac,0xe3,0x3c,0x1e, 0x52,0xe2,0xfb,0x4b
+              ]);
+              session.generateRequest("cenc", pssh).catch(reject);
+              setTimeout(() => reject(new Error("timeout waiting for license-request")), 15000);
+            });
+            out.message = msg;
+            done(out);
+          })().catch(e => done({ error: String(e) }));
+        """, asynchronous=True) or {}
+        return result
+    finally:
+        m.context("chrome")
+        m.send("WebDriver:SwitchToWindow", {"handle": chrome})
+        m.script("""
+          Services.prefs.setBoolPref("media.eme.enabled", true);
+          if (window._hilalDrmOriginal?.isConnected) gBrowser.selectedTab = window._hilalDrmOriginal;
+          if (window._hilalDrmProbe?.isConnected) gBrowser.removeTab(window._hilalDrmProbe);
+          delete window._hilalDrmOriginal;
+          delete window._hilalDrmProbe;
+        """)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--binary", required=True)
@@ -2999,6 +3208,36 @@ def main():
         """)
         filter_result = check_extension_filter(m, site, install=True)
         check("uBlock Origin filters a local request", filter_result["ok"], filter_result)
+
+        drm = check_drm(m, site)
+        report["drm"] = drm
+        drm_prefs = drm.get("prefs") or {}
+        win_drm_ok = (
+            drm_prefs.get("platform") != "win"
+            or (drm_prefs.get("playreadyEnabled") is True and drm_prefs.get("mfcdmOriginFilter") == 3)
+        )
+        check("DRM defaults are enabled and the notification toolbar is mounted",
+              all(drm_prefs.get(k) is True for k in (
+                  "emeEnabled", "uiEnabled", "widevineVisible", "widevineEnabled", "notificationsMounted"
+              )) and win_drm_ok,
+              drm_prefs)
+        drm_settings = drm.get("settings") or {}
+        check("Settings general-drm shows the Play DRM-controlled content toggle",
+              drm_settings.get("found") and drm_settings.get("visible") and drm_settings.get("checked"),
+              drm_settings)
+        drm_infobar = drm.get("infobar") or {}
+        check("DRM disabled infobar is visible and re-enables EME",
+              drm_infobar.get("shown") and drm_infobar.get("reenabled"),
+              drm_infobar)
+        drm_install = drm.get("install") or {}
+        drm_eme = drm.get("eme") or {}
+        check("Widevine CDM installs and generates an EME license request",
+              bool(drm_install.get("widevineVersion"))
+              and "com.widevine.alpha" in (drm_install.get("keySystems") or [])
+              and drm_eme.get("keySystem") == "com.widevine.alpha"
+              and (drm_eme.get("message") or {}).get("type") == "license-request"
+              and ((drm_eme.get("message") or {}).get("bytes") or 0) > 0,
+              {"install": drm_install, "eme": drm_eme})
 
         # Mini window (Little Arc): a link from another app opens in a small
         # window with only the page and a bar; Open in Hilal moves the tab

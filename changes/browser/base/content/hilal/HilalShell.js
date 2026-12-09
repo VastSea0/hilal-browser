@@ -3736,6 +3736,23 @@
           menuButton.addEventListener("keypress", open, true);
         }
       }
+
+      // 4. Notification toolbar (#notifications-toolbar) holds per-tab and
+      // global infobars (such as the Enable DRM / CDM installing bars). Move
+      // it out of the hidden #navigator-toolbox into #tabbrowser-tabbox.
+      const notificationsToolbar = document.getElementById(
+        "notifications-toolbar"
+      );
+      const tabbox = document.getElementById("tabbrowser-tabbox");
+      const tabpanels = document.getElementById("tabbrowser-tabpanels");
+      if (
+        notificationsToolbar &&
+        tabbox &&
+        tabpanels &&
+        notificationsToolbar.parentNode !== tabbox
+      ) {
+        tabbox.insertBefore(notificationsToolbar, tabpanels);
+      }
     },
 
     syncExtensions() {
