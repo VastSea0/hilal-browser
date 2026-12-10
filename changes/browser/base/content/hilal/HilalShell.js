@@ -418,7 +418,10 @@
       }
       if (theme && (changed || force)) {
         try {
-          Services.ppmm.sharedData.set("hilal:activeTheme", theme);
+          const key = PrivateBrowsingUtils.isWindowPrivate(window)
+            ? "hilal:activePrivateTheme"
+            : "hilal:activeTheme";
+          Services.ppmm.sharedData.set(key, theme);
           Services.ppmm.sharedData.flush();
         } catch (e) {}
       }
@@ -639,9 +642,39 @@
       });
     },
 
+    syncExternalDocTheme(root, sourceWin = window) {
+      const sourceRoot = sourceWin?.document?.documentElement;
+      const style = sourceRoot?.style;
+      if (!root || !style) {
+        return;
+      }
+      for (let i = 0; i < style.length; i++) {
+        const name = style[i];
+        if (name.startsWith("--")) {
+          root.style.setProperty(name, style.getPropertyValue(name));
+        }
+      }
+      if (style.colorScheme) {
+        root.style.colorScheme = style.colorScheme;
+      }
+      const mode = sourceRoot.getAttribute("data-theme-mode");
+      if (mode) {
+        root.setAttribute("data-theme-mode", mode);
+      }
+    },
+
     // Dialog windows such as About load the same Material tokens; give them
     // this window's accent so they match the active workspace.
     themeChildWindows() {
+      const syncChildWin = win => {
+        const doc = win?.document;
+        const root = doc?.documentElement;
+        if (!root || (root.id != "places" && root.id != "aboutDialog")) {
+          return;
+        }
+        const source = Services.wm.getMostRecentWindow("navigator:browser") || window;
+        this.syncExternalDocTheme(root, source);
+      };
       const observer = (subject, topic) => {
         if (topic != "domwindowopened") {
           return;
@@ -666,25 +699,27 @@
             } else if (root?.id != "aboutDialog") {
               return;
             }
-            const source = Services.wm.getMostRecentWindow("navigator:browser");
-            const style = source?.document.documentElement.style;
-            if (!style) {
-              return;
-            }
-            for (let i = 0; i < style.length; i++) {
-              const name = style[i];
-              if (name.startsWith("--")) {
-                root.style.setProperty(name, style.getPropertyValue(name));
-              }
-            }
+            syncChildWin(subject);
           },
           { once: true }
         );
       };
+      const onAccent = subject => {
+        if (subject != window) {
+          return;
+        }
+        for (const win of Services.wm.getEnumerator(null)) {
+          syncChildWin(win);
+        }
+      };
       Services.ww.registerNotification(observer);
+      Services.obs.addObserver(onAccent, "hilal-accent-changed");
       window.addEventListener(
         "unload",
-        () => Services.ww.unregisterNotification(observer),
+        () => {
+          Services.ww.unregisterNotification(observer);
+          Services.obs.removeObserver(onAccent, "hilal-accent-changed");
+        },
         { once: true }
       );
     },
@@ -702,12 +737,7 @@
         ) {
           return;
         }
-        const style = document.documentElement.style;
-        for (let i = 0; i < style.length; i++) {
-          if (style[i].startsWith("--")) {
-            root.style.setProperty(style[i], style.getPropertyValue(style[i]));
-          }
-        }
+        this.syncExternalDocTheme(root, window);
       };
       const onLoad = event => {
         const doc = event.originalTarget;
@@ -1477,41 +1507,68 @@
       if (!browser) {
         return;
       }
-      const apply = () => {
+      const syncPanelTheme = () => {
         const doc = browser.contentDocument;
-        if (!doc?.documentElement || doc.getElementById("hilal-panel-sheets")) {
+        const root = doc?.documentElement;
+        if (!root) {
           return;
         }
-        const marker = doc.createElementNS("http://www.w3.org/1999/xhtml", "meta");
-        marker.id = "hilal-panel-sheets";
-        doc.documentElement.prepend(marker);
-        for (const href of [
-          "chrome://browser/skin/hilal-m3-tokens.css",
-          "chrome://browser/skin/hilal-m3-firefox.css",
-          "chrome://browser/content/hilal/HilalPanelPages.css",
-        ]) {
-          const pi = doc.createProcessingInstruction(
-            "xml-stylesheet",
-            `href="${href}" type="text/css"`
-          );
-          doc.insertBefore(pi, doc.documentElement);
+        this.syncExternalDocTheme(root, window);
+        const glassMode = document.documentElement.getAttribute("hilal-glass");
+        if (glassMode) {
+          root.setAttribute("hilal-glass", glassMode);
+        } else {
+          root.removeAttribute("hilal-glass");
         }
-        const style = document.documentElement.style;
-        for (let i = 0; i < style.length; i++) {
-          if (style[i].startsWith("--")) {
-            doc.documentElement.style.setProperty(style[i], style.getPropertyValue(style[i]));
+      };
+      const apply = () => {
+        const doc = browser.contentDocument;
+        if (!doc?.documentElement) {
+          return;
+        }
+        if (!doc.getElementById("hilal-panel-sheets")) {
+          const marker = doc.createElementNS("http://www.w3.org/1999/xhtml", "meta");
+          marker.id = "hilal-panel-sheets";
+          doc.documentElement.prepend(marker);
+          for (const href of [
+            "chrome://browser/skin/hilal-m3-tokens.css",
+            "chrome://browser/skin/hilal-m3-firefox.css",
+            "chrome://browser/content/hilal/HilalPanelPages.css",
+          ]) {
+            const pi = doc.createProcessingInstruction(
+              "xml-stylesheet",
+              `href="${href}" type="text/css"`
+            );
+            doc.insertBefore(pi, doc.documentElement);
           }
+          // The search field's native focus ring is inside its shadow DOM.
+          browser.contentWindow?.customElements
+            ?.whenDefined("moz-input-search")
+            .then(async () => {
+              const search = doc.getElementById("search-box");
+              await search?.updateComplete;
+              search?.shadowRoot?.querySelector("input")?.style.setProperty("outline", "none");
+            });
         }
-        // The search field's native focus ring is inside its shadow DOM.
-        browser.contentWindow?.customElements
-          ?.whenDefined("moz-input-search")
-          .then(async () => {
-            const search = doc.getElementById("search-box");
-            await search?.updateComplete;
-            search?.shadowRoot?.querySelector("input")?.style.setProperty("outline", "none");
-          });
+        syncPanelTheme();
       };
       browser.addEventListener("load", apply, true);
+      const onAccent = subject => {
+        if (subject == window) {
+          syncPanelTheme();
+        }
+      };
+      const onGlassPref = () => syncPanelTheme();
+      Services.obs.addObserver(onAccent, "hilal-accent-changed");
+      Services.prefs.addObserver("hilal.glass.mode", onGlassPref);
+      window.addEventListener(
+        "unload",
+        () => {
+          Services.obs.removeObserver(onAccent, "hilal-accent-changed");
+          Services.prefs.removeObserver("hilal.glass.mode", onGlassPref);
+        },
+        { once: true }
+      );
       apply();
     },
 

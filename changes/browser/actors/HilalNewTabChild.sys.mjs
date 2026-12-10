@@ -26,7 +26,10 @@ export class HilalNewTabChild extends JSWindowActorChild {
   #image = { name: "", url: null };
 
   #onSharedDataChange = event => {
-    if (event.changedKeys.includes("hilal:activeTheme")) {
+    if (
+      event.changedKeys.includes("hilal:activeTheme") ||
+      event.changedKeys.includes("hilal:activePrivateTheme")
+    ) {
       this.#sendTheme().catch(reportError);
     }
   };

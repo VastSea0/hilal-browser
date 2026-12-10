@@ -1,25 +1,36 @@
 diff --git a/browser/components/aboutlogins/AboutLoginsChild.sys.mjs b/browser/components/aboutlogins/AboutLoginsChild.sys.mjs
+index 967023b4e8ba..bf84b363b818 100644
 --- a/browser/components/aboutlogins/AboutLoginsChild.sys.mjs
 +++ b/browser/components/aboutlogins/AboutLoginsChild.sys.mjs
-@@ -34,6 +34,28 @@
+@@ -34,6 +34,38 @@ function recordTelemetryEvent(event) {
  }
  
  export class AboutLoginsChild extends JSWindowActorChild {
-+  // Hilal: follow the browser's Material accent tokens.
++  // Hilal: follow the browser's Material accent tokens, isolated per private/normal mode.
++  #themeKey() {
++    return this.browsingContext?.usePrivateBrowsing
++      ? "hilal:activePrivateTheme"
++      : "hilal:activeTheme";
++  }
++
 +  #onSharedDataChange = event => {
-+    if (event.changedKeys.includes("hilal:activeTheme")) {
++    if (event.changedKeys.includes(this.#themeKey())) {
 +      this.#applyHilalTheme();
 +    }
 +  };
 +
 +  #applyHilalTheme() {
-+    const tokens = Services.cpmm.sharedData.get("hilal:activeTheme")?.tokens;
++    const theme = Services.cpmm.sharedData.get(this.#themeKey());
++    const tokens = theme?.tokens;
 +    const root = this.document?.documentElement;
 +    if (!tokens || !root) {
 +      return;
 +    }
 +    for (const [name, value] of Object.entries(tokens)) {
 +      root.style.setProperty(name, value);
++    }
++    if (typeof theme.isDark == "boolean") {
++      root.style.colorScheme = theme.isDark ? "dark" : "light";
 +    }
 +  }
 +
@@ -30,7 +41,7 @@ diff --git a/browser/components/aboutlogins/AboutLoginsChild.sys.mjs b/browser/c
    handleEvent(event) {
      switch (event.type) {
        case "AboutLoginsInit": {
-@@ -101,6 +123,8 @@
+@@ -101,6 +133,8 @@ export class AboutLoginsChild extends JSWindowActorChild {
  
    #aboutLoginsInit() {
      this.sendAsyncMessage("AboutLogins:Subscribe");
