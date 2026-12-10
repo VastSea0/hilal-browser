@@ -2727,6 +2727,10 @@
   color: var(--on-surface-variant);
 }
 
+#hilal-color-panel .hcp-note[hidden] {
+  display: none;
+}
+
 #hilal-color-panel .hcp-dot {
   width: 16px;
   height: 16px;

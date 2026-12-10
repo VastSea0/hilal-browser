@@ -1197,11 +1197,34 @@ label.segment-row {
 
 /* ---------------------------------------------------------------------------
  * Glass window material (hilal.glass.mode): the window's glass shows through
- * the page, unless a photo is the background. Surfaces turn to glass too.
+ * the default page, while Tint and curated colors lay a translucent wash over
+ * the glass so New Tab customization keeps working. A photo still wins.
  * ------------------------------------------------------------------------- */
 
-:root[data-glass]:not([data-background="image"]) body {
+:root[data-glass]:is(:not([data-background]), [data-background="none"]) body {
   background: transparent;
+}
+
+:root[data-glass][data-background="tint"] body {
+  background: color-mix(
+    in oklch,
+    light-dark(
+      oklch(0.88 calc(0.095 * var(--hilal-tint)) var(--hilal-hue)),
+      oklch(0.32 calc(0.085 * var(--hilal-tint)) var(--hilal-hue))
+    ) 58%,
+    transparent
+  );
+}
+
+:root[data-glass][data-background="color"] body {
+  background: color-mix(
+    in oklch,
+    light-dark(
+      oklch(0.88 calc(var(--bg-chroma) * 1.9) var(--bg-hue)),
+      oklch(0.32 calc(var(--bg-chroma) * 1.7) var(--bg-hue))
+    ) 60%,
+    transparent
+  );
 }
 
 :root[data-glass] {
@@ -1210,9 +1233,14 @@ label.segment-row {
     inset 0 0 0 0.5px light-dark(oklch(1 0 0 / 0.3), oklch(1 0 0 / 0.08));
 }
 
-:root[data-glass] :is(.clock-date, .search:not(:focus-within), .chip:not(:hover), .tile:not(:hover) .tile-shape) {
+:root[data-glass] :is(.clock-date, .search:not(:focus-within), .chip:not(:hover)) {
   background: color-mix(in oklch, var(--surface-container-high) 58%, transparent);
   box-shadow: var(--glass-rim);
+}
+
+/* Shapes use clip-path, so an inset box-shadow would clip into a square rim. */
+:root[data-glass] .tile:not(:hover) .tile-shape {
+  background: color-mix(in oklch, var(--surface-container-high) 62%, transparent);
 }
 
 :root[data-glass] .search:focus-within {

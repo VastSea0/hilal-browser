@@ -2037,17 +2037,56 @@ def main():
 
             // Tint opacity and gradient, the color panel's Glass card, and
             // the new tab page shown over the window's glass.
-            Services.prefs.setIntPref('hilal.glass.opacity', 70);
-            Services.prefs.setStringPref('hilal.glass.gradient', 'aurora');
-            await sleep(200);
+            let accentSpam = 0;
+            const spamObs = () => { accentSpam++; };
+            Services.obs.addObserver(spamObs, 'hilal-accent-changed');
+            try {
+              Services.prefs.setIntPref('hilal.glass.opacity', 0);
+              await sleep(100);
+              result.zeroAlphaClear = /\/\s*0\)/.test(getComputedStyle(root).backgroundImage);
+              Services.prefs.setIntPref('hilal.glass.opacity', 70);
+              Services.prefs.setStringPref('hilal.glass.gradient', 'aurora');
+              await sleep(200);
+            } finally {
+              Services.obs.removeObserver(spamObs, 'hilal-accent-changed');
+            }
+            result.sliderNoAccentSpam = accentSpam === 0;
             result.alpha = root.style.getPropertyValue('--hilal-glass-alpha');
             result.gradient = root.getAttribute('hilal-glass-gradient');
+
+            // Color panel swatches must work in global accent mode too, and
+            // picking an accent while a fixed gradient (aurora) is active
+            // must switch to workspace so the chosen color shows on the glass.
+            const prevAccentMode = Services.prefs.getStringPref('hilal.theme.accentMode', 'workspace');
+            const prevGlobal = Services.prefs.getStringPref('hilal.theme.globalAccentColor', '#af51f5');
+            Services.prefs.setStringPref('hilal.theme.accentMode', 'global');
+            Services.prefs.setStringPref('hilal.theme.globalAccentColor', '#37adff');
+            await sleep(150);
+            const tertiaryBefore = root.style.getPropertyValue('--tertiary-container');
             gHilalShell.openThemePicker(document.getElementById('hilal-url-theme-btn') || document.getElementById('hilal-url-container'));
             await sleep(400);
             const colorPanel = document.getElementById('hilal-color-panel');
             result.panelCard = !!colorPanel?.querySelector('.hcp-glass-card input[type=range]');
+            colorPanel?.querySelector('.hcp-swatches:not(.hcp-glass-gradients) .hcp-swatch[title="green"]')?.click();
+            await sleep(200);
+            result.globalSwatchWorked =
+              Services.prefs.getStringPref('hilal.theme.globalAccentColor') == '#51cd00' &&
+              Services.prefs.getStringPref('hilal.glass.gradient') == 'workspace' &&
+              root.style.getPropertyValue('--tertiary-container') != tertiaryBefore;
             colorPanel?._dismissEvents?.abort();
             colorPanel?.remove();
+            Services.prefs.setStringPref('hilal.theme.accentMode', prevAccentMode);
+            Services.prefs.setStringPref('hilal.theme.globalAccentColor', prevGlobal);
+
+            // Boost / site accent overrides a fixed gradient while on that tab.
+            Services.prefs.setStringPref('hilal.glass.gradient', 'aurora');
+            await sleep(100);
+            gHilalShell.setBoostAccent(gBrowser.selectedBrowser, '#ff613d');
+            await sleep(150);
+            result.siteColorOverridesGlass = root.hasAttribute('hilal-site-color');
+            gHilalShell.setBoostAccent(gBrowser.selectedBrowser, null);
+            await sleep(100);
+
             const newTab = gBrowser.addTrustedTab('about:newtab', { inBackground: false });
             for (let i = 0; i < 30 && !newTab.linkedBrowser.hasAttribute('hilal-glass-page'); i++) await sleep(100);
             result.newTabGlass = newTab.linkedBrowser.getAttribute('transparent') == 'true';
@@ -2074,7 +2113,9 @@ def main():
               and (sys.platform != "darwin" or glass.get("backdrop") == "block auto"), glass)
         check("glass tint opacity and gradient apply, the color panel has a Glass card, and the new tab page is shown over the glass",
               isinstance(glass, dict) and glass.get("alpha") == "70%" and glass.get("gradient") == "aurora"
-              and glass.get("panelCard") and glass.get("newTabGlass"), glass)
+              and glass.get("panelCard") and glass.get("newTabGlass")
+              and glass.get("zeroAlphaClear") and glass.get("sliderNoAccentSpam")
+              and glass.get("globalSwatchWorked") and glass.get("siteColorOverridesGlass"), glass)
         check("the selected tab's glass pill sits on its row and springs to a newly selected tab",
               isinstance(glass, dict) and glass.get("onFirstRow") and glass.get("onNewRow")
               and glass.get("pillRemoved"), glass)

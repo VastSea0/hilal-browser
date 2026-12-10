@@ -6,19 +6,22 @@ bar and the gap around the page) between Solid, Glass and Clear. The pref is
 
 The palette button in the address bar has a Glass card with the same
 choice, a **Tint** slider (`hilal.glass.opacity`, 0 to 100, how much of the
-workspace tint covers the glass) and **Gradient** swatches
-(`hilal.glass.gradient`: `none`, `workspace`, `aurora`, `sunset`, `ocean`).
-`workspace` runs from the workspace color to a neighboring hue, so it changes
-with the workspace. Clear glass and dark mode add a little more tint, so
-text stays readable.
+workspace tint covers the glass; 0 is completely clear) and **Gradient**
+swatches (`hilal.glass.gradient`: `none`, `workspace`, `aurora`, `sunset`,
+`ocean`). `none` and `workspace` follow the active workspace or global accent
+color (as well as site and Boost colors); picking an accent color while a fixed
+preset (`aurora`, `sunset`, `ocean`) is active switches the gradient to
+`workspace` so the new color shows immediately. Clear glass and dark mode scale
+non-zero tint opacity up slightly so text stays readable.
 
 ## Where the glass goes
 
 - The frame: sidebar, top bar and the gap around the page.
 - The new tab page: its browser is made transparent (only for new tab
   pages; websites keep their own background), so the window's glass shows
-  through it, and its search field, date, tiles and chips turn to glass.
-  A photo background still wins.
+  through the default background, while Tint and curated background colors
+  apply a translucent color wash over the glass. Its search field, date,
+  tiles and chips turn to glass. A photo background still wins.
 - Firefox's anchored panels (downloads, extensions, site information): on
   macOS 26+ glass mode turns on `widget.macos.native-popovers`, so they are
   NSPopovers, which the system draws as Liquid Glass. Upstream marks that

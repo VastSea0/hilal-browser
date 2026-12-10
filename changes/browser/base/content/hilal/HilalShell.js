@@ -79,6 +79,7 @@
     },
 
     _currentColor: "blue",
+    _privateColor: null,
     _listenerAttached: false,
     _prefObserver: null,
     // Accent the selected page asks for (its boost or, with
@@ -93,20 +94,44 @@
       this.applyTheme();
     },
 
-    getEffectiveColor(colorInput) {
+    getBaseColor(colorInput) {
       try {
-        if (this._siteColor) {
-          return this._siteColor;
+        if (PrivateBrowsingUtils.isWindowPrivate(window)) {
+          return this._privateColor || colorInput || this._currentColor || "#6366f1";
         }
         if (typeof Services !== "undefined" && Services.prefs) {
           const mode = Services.prefs.getStringPref("hilal.theme.accentMode", "workspace");
-          if (mode === "global") {
+          const workspacesEnabled = Services.prefs.getBoolPref("hilal.workspaces.enabled", true);
+          if (mode === "global" || !workspacesEnabled) {
             const globalColor = Services.prefs.getStringPref("hilal.theme.globalAccentColor", "#af51f5");
             if (globalColor) return globalColor;
           }
         }
       } catch (e) {}
       return colorInput || this._currentColor || "purple";
+    },
+
+    getEffectiveColor(colorInput) {
+      if (this._siteColor) {
+        return this._siteColor;
+      }
+      return this.getBaseColor(colorInput);
+    },
+
+    colorNameFor(value) {
+      if (!value) {
+        return null;
+      }
+      const lower = String(value).trim().toLowerCase();
+      if (Object.hasOwn(this.COLOR_MAP, lower)) {
+        return lower;
+      }
+      for (const [name, hex] of Object.entries(this.COLOR_MAP)) {
+        if (hex.toLowerCase() === lower) {
+          return name;
+        }
+      }
+      return null;
     },
 
     isDarkMode() {
@@ -214,6 +239,8 @@
         "data-theme-mode",
         isDark ? "dark" : "light"
       );
+      document.documentElement.toggleAttribute("hilal-site-color", !!this._siteColor);
+      rootStyle.colorScheme = isDark ? "dark" : "light";
       // The frame tokens in hilal-m3-tokens.css. A gray site color has no
       // real hue, so it leaves the frame untinted. The hue is kept within
       // half a turn of the last one, so the frame's color transition takes
@@ -223,8 +250,12 @@
         frameHue += Math.round((this._frameHue - hue) / 360) * 360;
       }
       this._frameHue = frameHue;
+      const tint = Math.min(1, rawChroma / 0.1);
       rootStyle.setProperty("--hilal-hue", frameHue.toFixed(1));
-      rootStyle.setProperty("--hilal-tint", Math.min(1, rawChroma / 0.1).toFixed(2));
+      rootStyle.setProperty("--hilal-tint", tint.toFixed(2));
+
+      const th = ((hue + 60) % 360).toFixed(1);
+      const tChroma = Math.max(rawChroma * 0.85, 0.1) * Math.max(tint, 0.25);
 
       const setToken = (name, val) => {
         rootStyle.setProperty(`--md-sys-color-${name}`, val);
@@ -257,6 +288,10 @@
         setToken("secondary", `oklch(0.80 0.05 ${h})`);
         setToken("secondary-container", `oklch(0.30 0.05 ${h})`);
         setToken("on-secondary-container", `oklch(0.92 0.03 ${h})`);
+        setToken("tertiary", `oklch(0.82 ${tChroma.toFixed(3)} ${th})`);
+        setToken("on-tertiary", `oklch(0.20 ${tChroma.toFixed(3)} ${th})`);
+        setToken("tertiary-container", `oklch(0.32 ${(tChroma * 0.85).toFixed(3)} ${th})`);
+        setToken("on-tertiary-container", `oklch(0.92 ${(tChroma * 0.35).toFixed(3)} ${th})`);
       } else {
         // Material 3 Light Scheme Dynamic Tonal Tokens
         setToken("primary", `oklch(0.42 ${chroma.toFixed(3)} ${h})`);
@@ -283,6 +318,10 @@
         setToken("secondary", `oklch(0.45 0.06 ${h})`);
         setToken("secondary-container", `oklch(0.88 0.04 ${h})`);
         setToken("on-secondary-container", `oklch(0.15 0.06 ${h})`);
+        setToken("tertiary", `oklch(0.45 ${tChroma.toFixed(3)} ${th})`);
+        setToken("on-tertiary", `oklch(0.98 0.005 ${th})`);
+        setToken("tertiary-container", `oklch(0.88 ${(tChroma * 0.65).toFixed(3)} ${th})`);
+        setToken("on-tertiary-container", `oklch(0.18 ${(tChroma * 0.85).toFixed(3)} ${th})`);
       }
 
       try {
@@ -344,24 +383,36 @@
     // an unchanged theme is not sent again: each notification makes every
     // boosted page in every window reload its boost. force still updates
     // the shared key, for a new tab page that has to pick the theme up.
-    broadcastTheme({ force = false } = {}) {
+    broadcastTheme({ force = false, glassOnly = false } = {}) {
       let theme = null;
       let serialized = null;
+      let accentSerialized = null;
       try {
-        // Content-process pages such as Passwords apply the Material tokens.
+        // Content-process pages such as Passwords and New Tab apply the Material tokens.
         const tokens = {};
+        const accentTokens = {};
         const style = document.documentElement.style;
         for (let i = 0; i < style.length; i++) {
-          if (/^--(?!md-sys-)[a-z-]+$/.test(style[i])) {
-            tokens[style[i]] = style.getPropertyValue(style[i]);
+          const prop = style[i];
+          if (/^--(?!md-sys-)[a-z-]+$/.test(prop)) {
+            const val = style.getPropertyValue(prop);
+            tokens[prop] = val;
+            if (!prop.startsWith("--hilal-glass-")) {
+              accentTokens[prop] = val;
+            }
           }
         }
-        theme = { ...this.getThemeData(), tokens };
+        const data = this.getThemeData();
+        theme = { ...data, tokens };
         serialized = JSON.stringify(theme);
+        accentSerialized = JSON.stringify({ ...data, tokens: accentTokens });
       } catch (e) {}
       const changed = serialized === null || serialized !== this._lastBroadcast;
+      const accentChanged =
+        accentSerialized === null || accentSerialized !== this._lastAccentBroadcast;
       this._lastBroadcast = serialized;
-      if (changed) {
+      this._lastAccentBroadcast = accentSerialized;
+      if (!glassOnly && accentChanged) {
         // Lets Boosts that follow the workspace color restyle their pages.
         Services.obs.notifyObservers(window, "hilal-accent-changed");
       }
@@ -2971,7 +3022,7 @@
       };
 
       // Accent color
-      const current = MaterialYouTheme._currentColor || "blue";
+      const current = MaterialYouTheme.colorNameFor(MaterialYouTheme.getBaseColor());
       const swatches = html("div", { class: "hcp-swatches", role: "radiogroup" });
       for (const [name, hex] of Object.entries(MaterialYouTheme.COLOR_MAP)) {
         swatches.append(
@@ -2994,20 +3045,27 @@
           )
         );
       }
-      const pageColor = MaterialYouTheme._siteColor;
+      const pageColorDot = html("span", { class: "hcp-dot" });
+      const pageColorNote = html(
+        "p",
+        { class: "hcp-note", hidden: !MaterialYouTheme._siteColor },
+        pageColorDot,
+        html("span", { l10n: "hilal-color-panel-page-color" })
+      );
+      const syncPageColorNote = () => {
+        const c = MaterialYouTheme._siteColor;
+        pageColorNote.hidden = !c;
+        if (c) {
+          pageColorDot.style.background = c;
+        }
+      };
+      syncPageColorNote();
       const accentCard = html(
         "section",
         { class: "hcp-card" },
         html("h3", { class: "hcp-title", l10n: "hilal-color-panel-accent" }),
         swatches,
-        pageColor
-          ? html(
-              "p",
-              { class: "hcp-note" },
-              html("span", { class: "hcp-dot", style: `background: ${pageColor}` }),
-              html("span", { l10n: "hilal-color-panel-page-color" })
-            )
-          : ""
+        pageColorNote
       );
 
       // Colors from websites
@@ -3020,7 +3078,10 @@
           "hilal-color-panel-follow-site-desc",
           null,
           prefs.getBoolPref("hilal.theme.followSite", false),
-          on => prefs.setBoolPref("hilal.theme.followSite", on)
+          on => {
+            prefs.setBoolPref("hilal.theme.followSite", on);
+            syncPageColorNote();
+          }
         )
       );
 
@@ -3626,16 +3687,38 @@
       panel?._cancelHideAnimation?.();
     },
 
-    // Gives the active workspace a new accent color.
+    // Gives the active workspace (or global accent when accentMode is "global"
+    // or workspaces are turned off) a new accent color.
     setWorkspaceAccent(name) {
+      window.gHilalGlass?.onAccentPicked?.();
+      if (PrivateBrowsingUtils.isWindowPrivate(window)) {
+        MaterialYouTheme._privateColor = name;
+        MaterialYouTheme.applyTheme(name);
+        return;
+      }
+      const mode = Services.prefs.getStringPref("hilal.theme.accentMode", "workspace");
+      if (mode === "global" || !this.workspacesEnabled()) {
+        const hex = MaterialYouTheme.COLOR_MAP[String(name).trim().toLowerCase()] || name;
+        Services.prefs.setStringPref("hilal.theme.globalAccentColor", hex);
+        MaterialYouTheme.applyTheme(hex);
+        this.renderWorkspaces();
+        this.renderTabs();
+        return;
+      }
       MaterialYouTheme.applyTheme(name);
-      if (PrivateBrowsingUtils.isWindowPrivate(window)) return;
       try {
+        const manager = window.gHilalWorkspaces;
         const workspaces = JSON.parse(Services.prefs.getStringPref("hilal.workspaces.data", "[]"));
-        const activeId = Services.prefs.getStringPref("hilal.workspaces.active", workspaces[0]?.id);
+        const activeId =
+          manager?._activeId ||
+          Services.prefs.getStringPref("hilal.workspaces.active", workspaces[0]?.id);
         const active = workspaces.find(w => w.id === activeId);
         if (active) {
           active.color = name;
+          const memActive = manager?._workspaces?.find(w => w.id === activeId);
+          if (memActive) {
+            memActive.color = name;
+          }
           Services.prefs.setStringPref("hilal.workspaces.data", JSON.stringify(workspaces));
         }
       } catch (err) {}

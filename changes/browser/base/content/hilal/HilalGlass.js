@@ -28,6 +28,7 @@
   const MODES = new Set(["glass", "clear"]);
   // Tints laid over the glass; HilalGlass.css holds their colors.
   const GRADIENTS = ["none", "workspace", "aurora", "sunset", "ocean"];
+  const FIXED_GRADIENTS = new Set(["aurora", "sunset", "ocean"]);
   const DEFAULT_OPACITY = 36;
 
   const HilalGlass = {
@@ -53,6 +54,10 @@
       Services.prefs.removeObserver(PREF_BRANCH, this.onPrefChange);
       if (this.tabsListener) {
         gBrowser.removeTabsProgressListener(this.tabsListener);
+      }
+      if (this.onTabOpen) {
+        gBrowser.tabContainer.removeEventListener("TabOpen", this.onTabOpen);
+        gBrowser.tabContainer.removeEventListener("TabSelect", this.onTabSelect);
       }
       GlassPill.detach();
     },
@@ -88,10 +93,12 @@
       // dark mode, where text needs it.
       root.style.setProperty("--hilal-glass-alpha", `${this.opacity()}%`);
       // Pages that take the shell's tokens (the new tab page) learn the
-      // mode from this one.
+      // mode and gradient from these.
       root.style.setProperty("--hilal-glass-mode", this.mode);
-      const gradient = Services.prefs.getStringPref(PREF_GRADIENT, "none");
-      if (gradient != "none" && GRADIENTS.includes(gradient)) {
+      const rawGradient = Services.prefs.getStringPref(PREF_GRADIENT, "none");
+      const gradient = GRADIENTS.includes(rawGradient) ? rawGradient : "none";
+      root.style.setProperty("--hilal-glass-gradient", gradient);
+      if (gradient != "none") {
         root.setAttribute("hilal-glass-gradient", gradient);
       } else {
         root.removeAttribute("hilal-glass-gradient");
@@ -132,8 +139,52 @@
 
       if (!startup) {
         this.watchNewTabs();
-        // Open new tab pages pick up the mode, tint and gradient.
-        window.MaterialYouTheme?.broadcastTheme?.({ force: true });
+        this.syncPanelCard();
+        // Open new tab pages pick up the mode, tint and gradient without
+        // triggering Boost reloads on every tint slider move.
+        window.MaterialYouTheme?.broadcastTheme?.({ force: true, glassOnly: true });
+      } else if (on) {
+        window.MaterialYouTheme?.broadcastTheme?.({ force: true, glassOnly: true });
+      }
+    },
+
+    // Picking an accent color while a fixed preset gradient (aurora, sunset,
+    // ocean) is active would otherwise leave the glass frame unchanged.
+    onAccentPicked() {
+      if (this.mode == "off") {
+        return;
+      }
+      const gradient = Services.prefs.getStringPref(PREF_GRADIENT, "none");
+      if (FIXED_GRADIENTS.has(gradient)) {
+        Services.prefs.setStringPref(PREF_GRADIENT, "workspace");
+      }
+    },
+
+    syncPanelCard() {
+      const card = document.querySelector("#hilal-color-panel .hcp-glass-card");
+      if (!card) {
+        return;
+      }
+      for (const b of card.querySelectorAll(".hcp-segmented .hcp-segment")) {
+        b.setAttribute("aria-checked", b.dataset.value == this.mode);
+      }
+      const options = card.querySelector(".hcp-rows");
+      if (options) {
+        options.hidden = this.mode == "off";
+      }
+      const pct = this.opacity();
+      const slider = card.querySelector(".hcp-glass-slider");
+      if (slider && Number(slider.value) !== pct) {
+        slider.value = String(pct);
+      }
+      const out = card.querySelector(".hcp-glass-value");
+      if (out) {
+        out.textContent = `${pct}%`;
+      }
+      const rawGradient = Services.prefs.getStringPref(PREF_GRADIENT, "none");
+      const gradient = GRADIENTS.includes(rawGradient) ? rawGradient : "none";
+      for (const b of card.querySelectorAll(".hcp-glass-gradients .hcp-swatch")) {
+        b.setAttribute("aria-checked", b.dataset.value == gradient);
       }
     },
 
@@ -172,8 +223,28 @@
         };
         gBrowser.addTabsProgressListener(this.tabsListener);
       }
+      if (!this.onTabOpen) {
+        // Preloaded about:newtab tabs are swapped in without firing
+        // onLocationChange, so sync on open and select as well.
+        this.onTabOpen = event => {
+          const browser = event.target?.linkedBrowser;
+          if (browser) {
+            this.syncBrowser(browser);
+          }
+        };
+        this.onTabSelect = () => {
+          if (gBrowser.selectedBrowser) {
+            this.syncBrowser(gBrowser.selectedBrowser);
+          }
+        };
+        gBrowser.tabContainer.addEventListener("TabOpen", this.onTabOpen);
+        gBrowser.tabContainer.addEventListener("TabSelect", this.onTabSelect);
+      }
       for (const browser of gBrowser.browsers) {
         this.syncBrowser(browser);
+      }
+      if (gBrowser.preloadedBrowser) {
+        this.syncBrowser(gBrowser.preloadedBrowser);
       }
     },
 
