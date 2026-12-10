@@ -2014,7 +2014,8 @@ def main():
               const row = document.querySelector('#hilal-tab-list .hilal-tab-pill.active');
               if (!pill || pill.hidden || !row) return false;
               const p = pill.getBoundingClientRect(), a = row.getBoundingClientRect();
-              return Math.abs(p.top - a.top) < 2 && Math.abs(p.height - a.height) < 2;
+              return Math.abs(p.top - a.top) < 2 && Math.abs(p.height - a.height) < 2 &&
+                Math.abs(p.left - a.left) < 2 && Math.abs(p.width - a.width) < 2;
             };
             const settle = async () => {
               for (let i = 0; i < 30 && !onRow(); i++) await sleep(100);
@@ -2034,6 +2035,36 @@ def main():
             result.onNewRow = await settle();
             gBrowser.selectedTab = first;
             gBrowser.removeTab(tab);
+
+            // Pinned tabs 2D horizontal spring, workspace slide alignment, and
+            // hiding the background pill while dragging (.sort-lifted).
+            const p1 = gBrowser.addTrustedTab('about:blank', { inBackground: true });
+            const p2 = gBrowser.addTrustedTab('about:blank', { inBackground: true });
+            gBrowser.pinTab(p1);
+            gBrowser.pinTab(p2);
+            gBrowser.selectedTab = p1;
+            const onPinned1 = await settle();
+            gBrowser.selectedTab = p2;
+            const onPinned2 = await settle();
+            gBrowser.selectedTab = first;
+            gBrowser.removeTab(p1);
+            gBrowser.removeTab(p2);
+            const backOnFullRow = await settle();
+            result.pinned2D = !!(onPinned1 && onPinned2 && backOnFullRow);
+
+            gHilalShell.slideTabList(1);
+            gHilalShell.renderTabs();
+            await sleep(450);
+            const trackBox = document.getElementById('hilal-glass-pill-track')?.getBoundingClientRect();
+            const listBox = document.getElementById('hilal-tab-list')?.getBoundingClientRect();
+            result.slideAligned = !!(trackBox && listBox && Math.abs(trackBox.left - listBox.left) < 2 && onRow());
+
+            const activeRow = document.querySelector('#hilal-tab-list .hilal-tab-pill.active');
+            activeRow?.classList.add('sort-lifted');
+            await sleep(80);
+            const hiddenWhileDragging = !!document.getElementById('hilal-glass-pill')?.hidden;
+            activeRow?.classList.remove('sort-lifted');
+            result.dragHidesPill = !!(hiddenWhileDragging && await settle());
 
             // Tint opacity and gradient, the color panel's Glass card, and
             // the new tab page shown over the window's glass.
@@ -2118,6 +2149,7 @@ def main():
               and glass.get("globalSwatchWorked") and glass.get("siteColorOverridesGlass"), glass)
         check("the selected tab's glass pill sits on its row and springs to a newly selected tab",
               isinstance(glass, dict) and glass.get("onFirstRow") and glass.get("onNewRow")
+              and glass.get("pinned2D") and glass.get("slideAligned") and glass.get("dragHidesPill")
               and glass.get("pillRemoved"), glass)
 
         # Arc's gesture: a two-finger swipe across the sidebar (horizontal

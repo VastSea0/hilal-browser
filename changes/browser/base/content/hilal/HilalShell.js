@@ -1329,7 +1329,9 @@
         return;
       }
       const moving = () =>
-        ["hilal-tab-list", "hilal-tabs-label"].map(id => document.getElementById(id)).filter(Boolean);
+        ["hilal-tab-list", "hilal-glass-pill-track", "hilal-tabs-label"]
+          .map(id => document.getElementById(id))
+          .filter(Boolean);
       const gesture = { dx: 0, axis: null, spent: false, idle: 0 };
       const show = offset => {
         for (const el of moving()) {
@@ -2397,7 +2399,7 @@
         return;
       }
       const offset = 28 * direction * (document.dir == "rtl" ? -1 : 1);
-      for (const id of ["hilal-tab-list", "hilal-tabs-label", "hilal-horizontal-tab-list"]) {
+      for (const id of ["hilal-tab-list", "hilal-glass-pill-track", "hilal-tabs-label", "hilal-horizontal-tab-list"]) {
         document.getElementById(id)?.animate(
           [
             { transform: `translateX(${offset}px)`, opacity: 0 },
