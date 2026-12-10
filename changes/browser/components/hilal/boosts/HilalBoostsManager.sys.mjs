@@ -12,6 +12,10 @@ const SHELL_THEME_TOKENS = [
   "--on-primary-container",
   "--secondary-container",
   "--on-secondary-container",
+  "--tertiary",
+  "--on-tertiary",
+  "--tertiary-container",
+  "--on-tertiary-container",
   "--surface",
   "--surface-container-lowest",
   "--surface-container-low",
@@ -711,16 +715,29 @@ class nsHilalBoostsManager {
     if (!sourceWindow?.document || !doc?.documentElement) {
       return;
     }
-    const style = sourceWindow.getComputedStyle(
-      sourceWindow.document.documentElement
-    );
+    const rootEl = sourceWindow.document.documentElement;
+    const style = sourceWindow.getComputedStyle(rootEl);
+    const isDark = sourceWindow.MaterialYouTheme?.isDarkMode?.();
+    const isGlass = rootEl.hasAttribute("hilal-glass");
     for (const name of SHELL_THEME_TOKENS) {
+      if (isGlass && name === "--hilal-segment") {
+        // HilalGlass.css makes --hilal-segment translucent for glass popups;
+        // standalone Boosts dialog windows are opaque and need solid cards.
+        const hue = rootEl.style.getPropertyValue("--hilal-hue").trim() || "255";
+        const tint = rootEl.style.getPropertyValue("--hilal-tint").trim() || "1";
+        doc.documentElement.style.setProperty(
+          name,
+          isDark
+            ? `oklch(0.29 calc(0.022 * ${tint}) ${hue})`
+            : `oklch(0.995 calc(0.004 * ${tint}) ${hue})`
+        );
+        continue;
+      }
       const value = style.getPropertyValue(name).trim();
       if (value) {
         doc.documentElement.style.setProperty(name, value);
       }
     }
-    const isDark = sourceWindow.MaterialYouTheme?.isDarkMode?.();
     if (isDark !== undefined) {
       doc.documentElement.style.colorScheme = isDark ? "dark" : "light";
     }

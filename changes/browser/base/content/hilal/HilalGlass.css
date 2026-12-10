@@ -262,6 +262,13 @@
     }
   }
 
+  /* Bookmarks and history sidebar panels sit on a glass card beside the sidebar. */
+  :root[hilal-glass][windowtype="navigator:browser"] #sidebar-box:not([hidden]) {
+    background-color: var(--hilal-glass-surface) !important;
+    box-shadow: var(--hilal-glass-edge) !important;
+    border-radius: var(--hilal-popup-radius, 24px) !important;
+  }
+
   /* The new tab page is transparent in glass mode (HilalGlass.syncBrowser),
      so its card lets the window's glass through and keeps only a rim. */
   :root[hilal-glass] #tabbrowser-tabpanels .browserContainer:has(browser[hilal-glass-page]) {

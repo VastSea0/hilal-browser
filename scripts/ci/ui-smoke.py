@@ -2118,6 +2118,31 @@ def main():
             gHilalShell.setBoostAccent(gBrowser.selectedBrowser, null);
             await sleep(100);
 
+            // Boosts standalone dialog theme keeps opaque --hilal-segment in glass mode.
+            const { gHilalBoostsManager } = ChromeUtils.importESModule(
+              'resource:///modules/hilal/boosts/HilalBoostsManager.sys.mjs'
+            );
+            const dummyDoc = document.implementation.createHTMLDocument('');
+            gHilalBoostsManager.applyShellTheme(window, dummyDoc);
+            const boostSeg = dummyDoc.documentElement.style.getPropertyValue('--hilal-segment');
+            const boostTert = dummyDoc.documentElement.style.getPropertyValue('--tertiary-container');
+            result.boostDialogOpaque = !!(boostSeg && !boostSeg.includes('transparent') && boostTert);
+
+            // Bookmarks sidebar panel receives glass attribute and live-updates accent & colorScheme.
+            await SidebarController.show('viewBookmarksSidebar');
+            await sleep(250);
+            const sbDoc = document.getElementById('sidebar')?.contentDocument;
+            const sbBefore = sbDoc?.documentElement?.style.getPropertyValue('--primary');
+            gHilalShell.setWorkspaceAccent('orange');
+            await sleep(150);
+            const sbAfter = sbDoc?.documentElement?.style.getPropertyValue('--primary');
+            const sbGlass = sbDoc?.documentElement?.getAttribute('hilal-glass');
+            const sbScheme = sbDoc?.documentElement?.style.colorScheme;
+            SidebarController.hide();
+            gHilalShell.setWorkspaceAccent('blue');
+            await sleep(100);
+            result.sidebarPanelLiveSync = !!(sbBefore && sbAfter && sbBefore != sbAfter && sbGlass == 'glass' && sbScheme);
+
             const newTab = gBrowser.addTrustedTab('about:newtab', { inBackground: false });
             for (let i = 0; i < 30 && !newTab.linkedBrowser.hasAttribute('hilal-glass-page'); i++) await sleep(100);
             result.newTabGlass = newTab.linkedBrowser.getAttribute('transparent') == 'true';
@@ -2146,7 +2171,8 @@ def main():
               isinstance(glass, dict) and glass.get("alpha") == "70%" and glass.get("gradient") == "aurora"
               and glass.get("panelCard") and glass.get("newTabGlass")
               and glass.get("zeroAlphaClear") and glass.get("sliderNoAccentSpam")
-              and glass.get("globalSwatchWorked") and glass.get("siteColorOverridesGlass"), glass)
+              and glass.get("globalSwatchWorked") and glass.get("siteColorOverridesGlass")
+              and glass.get("boostDialogOpaque") and glass.get("sidebarPanelLiveSync"), glass)
         check("the selected tab's glass pill sits on its row and springs to a newly selected tab",
               isinstance(glass, dict) and glass.get("onFirstRow") and glass.get("onNewRow")
               and glass.get("pinned2D") and glass.get("slideAligned") and glass.get("dragHidesPill")
