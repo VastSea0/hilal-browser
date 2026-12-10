@@ -303,7 +303,7 @@
       z-index: 1;
     }
 
-    & #hilal-sidebar .hilal-tab-pill.active {
+    & #hilal-sidebar .hilal-tab-pill.active:not(.sort-lifted) {
       background: transparent !important;
     }
   }
@@ -331,6 +331,7 @@
   #hilal-glass-pill {
     position: absolute;
     top: 0;
+    left: 0;
     border-radius: var(--hilal-pill);
     background: color-mix(in oklch, var(--hilal-tonal) 80%, transparent);
     box-shadow:

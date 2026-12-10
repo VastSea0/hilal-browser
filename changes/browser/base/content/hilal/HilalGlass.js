@@ -399,7 +399,9 @@
 
     list: null,
     pill: null,
+    x: { x: 0, v: 0 },
     y: { x: 0, v: 0 },
+    w: { x: 0, v: 0 },
     h: { x: 0, v: 0 },
     target: null,
     frame: 0,
@@ -472,26 +474,26 @@
       this.list = this.track = this.pill = this.target = null;
     },
 
-    // The list's box in its parent's coordinates, and the selected row's
-    // box in the list's.
+    // The list's layout box in its parent's coordinates, and the selected
+    // row's layout box in the list's. Using offset* avoids capturing transient
+    // transforms (workspace slide animations, compact sidebar slide, active press).
     measure() {
       const row = this.list.querySelector(".hilal-tab-pill.active:not(.hilal-tab-leaving)");
-      if (!row || !row.getClientRects().length) {
+      if (!row || row.classList.contains("sort-lifted") || !row.offsetWidth || !row.offsetHeight) {
         return null;
       }
-      const parent = this.list.parentNode;
-      const parentBox = parent.getBoundingClientRect();
-      const listBox = this.list.getBoundingClientRect();
-      const rowBox = row.getBoundingClientRect();
+      if (!this.list.offsetWidth || !this.list.offsetHeight) {
+        return null;
+      }
       return {
-        top: listBox.top - parentBox.top - parent.clientTop + parent.scrollTop,
-        left: listBox.left - parentBox.left - parent.clientLeft + parent.scrollLeft,
-        width: listBox.width,
-        height: listBox.height,
-        x: rowBox.left - listBox.left,
-        y: rowBox.top - listBox.top,
-        rowWidth: rowBox.width,
-        rowHeight: rowBox.height,
+        top: this.list.offsetTop,
+        left: this.list.offsetLeft,
+        width: this.list.offsetWidth,
+        height: this.list.offsetHeight,
+        x: row.offsetLeft - this.list.scrollLeft,
+        y: row.offsetTop - this.list.scrollTop,
+        rowWidth: row.offsetWidth,
+        rowHeight: row.offsetHeight,
       };
     },
 
@@ -527,28 +529,31 @@
           width: `${box.width}px`,
           height: `${box.height}px`,
         });
-        this.pill.style.left = `${box.x}px`;
-        this.pill.style.width = `${box.rowWidth}px`;
 
         const shown = !this.pill.hidden && this.target;
         this.pill.hidden = false;
         if (shown && !animateNow) {
           // Scrolled or resized: the rows moved under the pill, so move the
           // spring with them instead of animating.
+          this.x.x += box.x - this.target.x;
           this.y.x += box.y - this.target.y;
-          this.target = { y: box.y, h: box.rowHeight };
+          this.target = { x: box.x, y: box.y, w: box.rowWidth, h: box.rowHeight };
           if (!this.frame) {
+            this.x.x = box.x;
             this.y.x = box.y;
+            this.w = { x: box.rowWidth, v: 0 };
             this.h = { x: box.rowHeight, v: 0 };
-            this.render(0);
+            this.render(0, 0);
           }
           return;
         }
-        this.target = { y: box.y, h: box.rowHeight };
+        this.target = { x: box.x, y: box.y, w: box.rowWidth, h: box.rowHeight };
         if (!shown || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          this.x = { x: box.x, v: 0 };
           this.y = { x: box.y, v: 0 };
+          this.w = { x: box.rowWidth, v: 0 };
           this.h = { x: box.rowHeight, v: 0 };
-          this.render(0);
+          this.render(0, 0);
           return;
         }
         this.start();
@@ -568,33 +573,42 @@
           this.frame = 0;
           return;
         }
+        springStep(this.x, target.x, dt, this.TRAVEL_STIFFNESS, this.TRAVEL_DAMPING);
         springStep(this.y, target.y, dt, this.TRAVEL_STIFFNESS, this.TRAVEL_DAMPING);
+        springStep(this.w, target.w, dt, this.SIZE_STIFFNESS, this.SIZE_DAMPING);
         springStep(this.h, target.h, dt, this.SIZE_STIFFNESS, this.SIZE_DAMPING);
         const settled =
+          Math.abs(this.x.x - target.x) < 0.25 && Math.abs(this.x.v) < 4 &&
           Math.abs(this.y.x - target.y) < 0.25 && Math.abs(this.y.v) < 4 &&
+          Math.abs(this.w.x - target.w) < 0.25 && Math.abs(this.w.v) < 4 &&
           Math.abs(this.h.x - target.h) < 0.25 && Math.abs(this.h.v) < 4;
         if (settled) {
+          this.x = { x: target.x, v: 0 };
           this.y = { x: target.y, v: 0 };
+          this.w = { x: target.w, v: 0 };
           this.h = { x: target.h, v: 0 };
-          this.render(0);
+          this.render(0, 0);
           this.frame = 0;
           return;
         }
-        this.render(this.y.v);
+        this.render(this.x.v, this.y.v);
         this.frame = window.requestAnimationFrame(tick);
       };
       this.frame = window.requestAnimationFrame(tick);
     },
 
-    // Position and size go in through transform and height only, so a moving
-    // pill never lays out anything but itself.
-    render(velocity) {
-      const stretch = Math.min(Math.abs(velocity) * this.STRETCH_PER_PX_S, this.MAX_STRETCH);
-      const scaleY = 1 + stretch;
-      const scaleX = 1 - stretch * 0.45;
+    // Position and size go in through transform, width and height only, so a
+    // moving pill never lays out anything but itself.
+    render(vx, vy) {
+      const speed = Math.hypot(vx, vy);
+      const stretch = Math.min(speed * this.STRETCH_PER_PX_S, this.MAX_STRETCH);
+      const horizontal = Math.abs(vx) > Math.abs(vy);
+      const scaleX = horizontal ? 1 + stretch : 1 - stretch * 0.45;
+      const scaleY = horizontal ? 1 - stretch * 0.45 : 1 + stretch;
+      this.pill.style.width = `${this.w.x}px`;
       this.pill.style.height = `${this.h.x}px`;
       this.pill.style.transform =
-        `translateY(${this.y.x}px) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
+        `translate(${this.x.x}px, ${this.y.x}px) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
       this.pill.toggleAttribute("moving", stretch > 0.002);
     },
   };
