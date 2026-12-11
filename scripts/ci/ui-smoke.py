@@ -4051,10 +4051,9 @@ def main():
                 "paneSync",
             ]
             check(
-                "Control Center Hub hides left sidebar and false policy notice, and renders 4 posture tiles and 8 live category rows",
+                "Control Center Hub hides the left sidebar and renders 4 posture tiles and 8 live category rows",
                 hub_state.get("nav") == "paneHilalHub"
                 and hub_state.get("categoriesDisplay") == "none"
-                and not hub_state.get("policiesShown")
                 and hub_state.get("hubHeaderShown")
                 and not hub_state.get("breadcrumbShown")
                 and not hub_state.get("switcherShown")
@@ -4064,6 +4063,9 @@ def main():
                 and hub_state.get("statusesFilled"),
                 hub_state,
             )
+            if args.expect_updates != "any":
+                check("Control Center shows the policy notice for package-managed updates",
+                      hub_state["policiesShown"] == (args.expect_updates == "disabled"), hub_state)
 
             # Capture dark-mode Control Center Hub & Look drill-down screenshots via the Hub pill, then restore theme override.
             prev_override = m.script("""
@@ -4604,7 +4606,7 @@ def main():
                     "resource:///modules/sessionstore/SessionStartup.sys.mjs");
                   SessionStore.promiseAllWindowsRestored.then(() => done({
                     type: SessionStartup.sessionType,
-                    recovering: SessionStartup.willRestoreAsCrashed(),
+                    previousSessionCrashed: SessionStartup.previousSessionCrashed,
                     resume: Services.prefs.getBoolPref("browser.sessionstore.resume_from_crash"),
                     page: gBrowser.currentURI.spec,
                     tabs: gBrowser.tabs.map(tab => tab.linkedBrowser.currentURI.spec),
@@ -4638,7 +4640,8 @@ def main():
                     for i in range(3)
                 }
                 check("crash recovery restores the group and workspace containers without private tabs",
-                      recovered == expected and recovery_start.get("recovering"),
+                      recovered == expected and recovery_start.get("previousSessionCrashed")
+                      and recovery_start.get("resume"),
                       {"startup": recovery_start, "recovered": recovered, "expected": expected})
 
         report["chrome_errors"] = errors
