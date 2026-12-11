@@ -1,4 +1,5 @@
 . "$topsrcdir/../mozconfigs/base"
+ac_add_options --with-app-name=hilal
 
 if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
   # Configure only bootstraps toolchains on Nightly by default. ESR builds on

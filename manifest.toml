@@ -67,6 +67,10 @@ path   = "browser/config/version.patch"
 reason = "Hilal custom version displaying"
 
 [[patches]]
+path   = "browser/app/windows-process-branding.patch"
+reason = "Name the Windows browser hilal.exe and preserve legacy launcher compatibility"
+
+[[patches]]
 path   = "browser/app/fix-macos-openrsync-dylib-copy.patch"
 reason = "Fix macOS openrsync dylib copy path"
 

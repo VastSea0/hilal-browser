@@ -527,11 +527,18 @@ jobs:
         run: |
           $zip = Get-ChildItem package/*.win64.zip | Select-Object -First 1
           Expand-Archive $zip.FullName -DestinationPath app
-          Get-ChildItem app
+          $binary = "hilal.exe"
+          if ('${{ needs.plan.outputs.build }}' -eq 'false' -and -not (Test-Path "app/firefox/$binary")) {
+            $binary = "firefox.exe"
+          }
+          if (-not (Test-Path "app/firefox/$binary") -or -not (Test-Path "app/firefox/firefox.exe")) {
+            throw "The portable archive is missing a Windows launcher."
+          }
+          "HILAL_WINDOWS_EXE=$binary" >> $env:GITHUB_ENV
 
       - name: UI smoke (portable zip)
         shell: pwsh
-        run: python scripts/ci/ui-smoke.py --binary app/firefox/firefox.exe --crash-recovery --out ui-smoke
+        run: python scripts/ci/ui-smoke.py --binary "app/firefox/$env:HILAL_WINDOWS_EXE" --expect-executable $env:HILAL_WINDOWS_EXE --crash-recovery --out ui-smoke
 
       # Most Windows users run the installer and use Windows in Turkish, so
       # the installed copy is tested that way. It runs even when the portable
@@ -544,13 +551,15 @@ jobs:
           if (-not $setup) { throw "The build has no installer." }
           $dir = Join-Path $env:RUNNER_TEMP "Hilal"
           Start-Process -Wait -FilePath $setup.FullName -ArgumentList "/S", "/InstallDirectoryPath=$dir"
-          if (-not (Test-Path "$dir/firefox.exe")) { throw "The installer did not install Hilal to $dir." }
+          if (-not (Test-Path "$dir/$env:HILAL_WINDOWS_EXE") -or -not (Test-Path "$dir/firefox.exe")) {
+            throw "The installer did not install both the Hilal and compatibility launchers to $dir."
+          }
           Get-ChildItem $dir | Select-Object -First 20
 
       - name: UI smoke (installed, Turkish)
         if: ${{ !cancelled() }}
         shell: pwsh
-        run: python scripts/ci/ui-smoke.py --binary "$env:RUNNER_TEMP/Hilal/firefox.exe" --locale tr --out ui-smoke-installed
+        run: python scripts/ci/ui-smoke.py --binary "$env:RUNNER_TEMP/Hilal/$env:HILAL_WINDOWS_EXE" --expect-executable $env:HILAL_WINDOWS_EXE --locale tr --out ui-smoke-installed
 
       - name: Apply the signed Windows update
         if: ${{ !cancelled() && hashFiles('package/*.complete.mar') != '' }}
@@ -562,7 +571,8 @@ jobs:
           $tag = ($tags | Where-Object { $_.tagName -match '^v[0-9]' } | Select-Object -First 1).tagName
           gh release download "$tag" -R "$env:GITHUB_REPOSITORY" -p '*-win64.zip' -D old-dl
           Expand-Archive (Get-ChildItem old-dl/*.zip).FullName -DestinationPath old
-          python scripts/ci/update-test.py --old-dir old/firefox --binary-name firefox.exe `
+          $oldBinary = if (Test-Path old/firefox/hilal.exe) { "hilal.exe" } else { "firefox.exe" }
+          python scripts/ci/update-test.py --old-dir old/firefox --binary-name $oldBinary --expect-executable $env:HILAL_WINDOWS_EXE `
             --mar (Get-ChildItem package/*.complete.mar).FullName --new-ini app/firefox/application.ini
 
       - uses: actions/upload-artifact@v7

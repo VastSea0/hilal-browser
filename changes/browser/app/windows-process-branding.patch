@@ -1,0 +1,96 @@
+diff --git a/browser/app/legacy-launcher/moz.build b/browser/app/legacy-launcher/moz.build
+new file mode 100644
+--- /dev/null
++++ b/browser/app/legacy-launcher/moz.build
+@@ -0,0 +1,23 @@
++# This Source Code Form is subject to the terms of the Mozilla Public
++# License, v. 2.0. If a copy of the MPL was not distributed with this
++# file, You can obtain one at http://mozilla.org/MPL/2.0/.
++
++# Forward older shortcuts and updater callbacks to the renamed browser.
++Program("firefox")
++SOURCES += ["../pbproxy/pbproxy.cpp"]
++LOCAL_INCLUDES += ["/toolkit/xre"]
++
++if CONFIG["CC_TYPE"] in ("gcc", "clang"):
++    LDFLAGS += ["-municode"]
++
++DEFINES["UNICODE"] = 1
++DEFINES["HILAL_LEGACY_WINDOWS_LAUNCHER"] = 1
++DEFINES["MOZ_APP_NAME"] = 'L"{}"'.format(CONFIG["MOZ_APP_NAME"])
++DEFINES["PBMODE_ICO"] = '"{}/{}/firefox.ico"'.format(
++    TOPSRCDIR, CONFIG["MOZ_BRANDING_DIRECTORY"]
++)
++
++RCINCLUDE = "../pbproxy/pbproxy.rc"
++OS_LIBS += ["shlwapi", "user32"]
++WINCONSOLE = False
++DisableStlWrapping()
+diff --git a/browser/app/moz.build b/browser/app/moz.build
+--- a/browser/app/moz.build
++++ b/browser/app/moz.build
+@@ -84,6 +84,8 @@ if CONFIG["OS_ARCH"] == "WINNT":
+         "pbproxy",
+         "winlauncher",
+     ]
++    if CONFIG["MOZ_APP_NAME"] == "hilal":
++        DIRS += ["legacy-launcher"]
+     USE_LIBS += [
+         "winlauncher",
+     ]
+diff --git a/browser/app/pbproxy/pbproxy.cpp b/browser/app/pbproxy/pbproxy.cpp
+--- a/browser/app/pbproxy/pbproxy.cpp
++++ b/browser/app/pbproxy/pbproxy.cpp
+@@ -64,7 +64,10 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR aCmdLine, int) {
+ 
+   std::wstring cmdLine(L"\"");
+   cmdLine += app;
+-  cmdLine += L"\" -private-window";
++  cmdLine += L"\"";
++#ifndef HILAL_LEGACY_WINDOWS_LAUNCHER
++  cmdLine += L" -private-window";
++#endif
+   if (wcslen(aCmdLine) > 0) {
+     cmdLine += L" ";
+     cmdLine += aCmdLine;
+diff --git a/browser/installer/Makefile.in b/browser/installer/Makefile.in
+--- a/browser/installer/Makefile.in
++++ b/browser/installer/Makefile.in
+@@ -110,6 +110,9 @@ BINPATH = $(MOZ_PKG_BINPATH)
+ ifeq (Darwin,$(OS_TARGET))
+ DEFINES += -DAPPNAME='$(MOZ_MACBUNDLE_NAME)'
+ endif
++ifeq ($(OS_ARCH)_$(MOZ_APP_NAME),WINNT_hilal)
++DEFINES += -DHILAL_WINDOWS_LAUNCHER
++endif
+ DEFINES += -DBINPATH='$(BINPATH)'
+ 
+ RESPATH = $(MOZ_PKG_RESPATH)
+diff --git a/browser/installer/package-manifest.in b/browser/installer/package-manifest.in
+--- a/browser/installer/package-manifest.in
++++ b/browser/installer/package-manifest.in
+@@ -159,6 +159,10 @@
+ ; [Base Browser Files]
+ #ifndef XP_UNIX
+ @BINPATH@/@MOZ_APP_NAME@.exe
++#ifdef HILAL_WINDOWS_LAUNCHER
++@BINPATH@/firefox.exe
++@BINPATH@/hilal.VisualElementsManifest.xml
++#endif
+ @BINPATH@/firefox.VisualElementsManifest.xml
+ @BINPATH@/browser/VisualElements/VisualElements_150.png
+ @BINPATH@/browser/VisualElements/VisualElements_70.png
+diff --git a/toolkit/mozapps/installer/package-name.mk b/toolkit/mozapps/installer/package-name.mk
+--- a/toolkit/mozapps/installer/package-name.mk
++++ b/toolkit/mozapps/installer/package-name.mk
+@@ -10,6 +10,10 @@
+ ifndef PACKAGE_NAME_MK_INCLUDED
+ PACKAGE_NAME_MK_INCLUDED := 1
+ 
++# Keep the archive layout consumed by existing Hilal package managers.
++ifeq ($(OS_ARCH)_$(MOZ_APP_NAME),WINNT_hilal)
++MOZ_PKG_DIR ?= firefox
++endif
+ MOZ_PKG_DIR ?= $(MOZ_APP_NAME)
+ 
+ ifdef MOZ_SIMPLE_PACKAGE_NAME

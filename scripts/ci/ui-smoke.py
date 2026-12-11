@@ -1500,6 +1500,7 @@ def check_drm(m, site):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--binary", required=True)
+    parser.add_argument("--expect-executable", help="expected running browser executable basename")
     parser.add_argument("--out", default="ui-smoke")
     parser.add_argument("--timeout", type=int, default=120)
     parser.add_argument("--pref", action="append", default=[], metavar="NAME=JSON",
@@ -1573,6 +1574,10 @@ def main():
         m.context("chrome")
 
         check("browser window opened", wait_for(m, "return typeof gBrowser != 'undefined' && !!gBrowser.selectedBrowser", 60))
+        if args.expect_executable:
+            executable = m.script('return Services.dirsvc.get("XREExeF", Ci.nsIFile).leafName')
+            check("browser runs under the packaged Hilal executable",
+                  executable == args.expect_executable, executable)
         check("Hilal shell started", wait_for(m, "return !!document.getElementById('hilal-header-shell')", 60))
         time.sleep(2)
 
