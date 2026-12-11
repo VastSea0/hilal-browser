@@ -486,7 +486,7 @@ diff --git a/browser/locales/en-US/browser/preferences/preferences.ftl b/browser
 +       *[other] Ctrl+Alt+M
 +    }.
 +hilal-compact-topbar = Hide the top bar
-+hilal-compact-topbar-desc = Move the pointer to the top edge of the window to show it. Toggle with { PLATFORM() ->
++hilal-compact-topbar-desc = Move the pointer to the top edge of the window or sidebar to show the toolbar. Toggle with { PLATFORM() ->
 +        [macos] ⌘⌥T
 +       *[other] Ctrl+Alt+T
 +    }.

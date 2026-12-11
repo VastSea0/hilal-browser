@@ -21,7 +21,7 @@ hilal-compact-sidebar-desc = Göstermek için imleci pencerenin sol kenarına g�
        *[other] Ctrl+Alt+M
     } ile açıp kapatabilirsiniz.
 hilal-compact-topbar = Üst çubuğu gizle
-hilal-compact-topbar-desc = Göstermek için imleci pencerenin üst kenarına götürün. { PLATFORM() ->
+hilal-compact-topbar-desc = Araç çubuğunu göstermek için imleci pencerenin veya kenar çubuğunun üst kenarına götürün. { PLATFORM() ->
         [macos] ⌘⌥T
        *[other] Ctrl+Alt+T
     } ile açıp kapatabilirsiniz.

@@ -1851,6 +1851,44 @@ def main():
         # Back to the layout the welcome set up.
         m.script("Services.prefs.setStringPref('hilal.toolbar.position', 'sidebar'); gHilalShell.setTabMode('vertical', false)")
 
+        # The same shortcut hides the toolbar wherever it is placed.
+        accel = "\ue03d" if is_mac else "\ue009"
+        key_shortcut = {"actions": [{
+            "type": "key", "id": "compact-toolbar-keyboard",
+            "actions": [{"type": action, "value": key} for action, key in (
+                ("keyDown", accel), ("keyDown", "\ue00a"), ("keyDown", "t"),
+                ("keyUp", "t"), ("keyUp", "\ue00a"), ("keyUp", accel),
+            )],
+        }]}
+        for position in ("sidebar", "top"):
+            m.script("""
+              Services.prefs.setStringPref("hilal.toolbar.position", arguments[0]);
+              gBrowser.selectedBrowser.focus();
+            """, [position])
+            try:
+                m.send("WebDriver:PerformActions", key_shortcut)
+                hidden = wait_for(m, """
+                  const root = document.documentElement;
+                  const bar = document.getElementById("hilal-header-shell");
+                  const edge = document.getElementById("hilal-compact-edge-topbar");
+                  return root.hasAttribute("hilal-compact-topbar") &&
+                    bar.getBoundingClientRect().bottom <= edge.getBoundingClientRect().top &&
+                    edge.parentElement === (root.hasAttribute("hilal-sidebar-toolbar") ?
+                      document.getElementById("hilal-sidebar") : document.body);
+                """, 5)
+                m.screenshot(out / f"02-compact-toolbar-{position}.png")
+                m.send("WebDriver:PerformActions", key_shortcut)
+                restored = wait_for(m, """
+                  return !document.documentElement.hasAttribute("hilal-compact-topbar") &&
+                    document.getElementById("hilal-header-shell").getBoundingClientRect().bottom > 0;
+                """, 5)
+                check(f"compact mode: the shortcut hides and restores the toolbar at {position}",
+                      hidden and restored)
+            finally:
+                m.send("WebDriver:ReleaseActions", {})
+                m.script("Services.prefs.clearUserPref('hilal.compact.hide_toolbox')")
+        m.script("Services.prefs.setStringPref('hilal.toolbar.position', 'sidebar')")
+
         # Both tab lists work from the keyboard and keep focus through renders.
         for mode, list_id in (("vertical", "hilal-tab-list"), ("horizontal", "hilal-horizontal-tab-list")):
             m.script("gHilalShell.setTabMode(arguments[0], false)", [mode])
