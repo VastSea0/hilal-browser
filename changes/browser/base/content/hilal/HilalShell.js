@@ -1691,6 +1691,7 @@
           sidebar.insertBefore(wsBar, sidebar.querySelector("#hilal-tabs-bar-header"));
         }
       }
+      HilalCompactMode.placeTopbarEdge();
     },
 
     cycleTabMode() {
@@ -6095,6 +6096,7 @@
         document.body.appendChild(edge);
         this._edges[side] = edge;
       }
+      this.placeTopbarEdge();
       for (const [side, id] of [
         ["sidebar", "hilal-sidebar"],
         ["topbar", "hilal-header-shell"],
@@ -6138,6 +6140,19 @@
         this.SIDEBAR_PREF,
         !Services.prefs.getBoolPref(this.SIDEBAR_PREF, false)
       );
+    },
+
+    placeTopbarEdge() {
+      const edge = this._edges?.topbar;
+      if (!edge) {
+        return;
+      }
+      const parent = document.documentElement.hasAttribute("hilal-sidebar-toolbar")
+        ? document.getElementById("hilal-sidebar")
+        : document.body;
+      if (edge.parentNode !== parent) {
+        parent.prepend(edge);
+      }
     },
 
     toggleTopbar() {

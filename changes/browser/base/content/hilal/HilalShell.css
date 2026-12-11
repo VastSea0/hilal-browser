@@ -2151,7 +2151,15 @@
   pointer-events: auto;
 }
 
-:root[hilal-compact-topbar]:not([hilal-sidebar-toolbar]) #hilal-header-shell {
+:root[hilal-compact-topbar][hilal-sidebar-toolbar] #hilal-sidebar {
+  position: relative;
+}
+
+:root[hilal-compact-topbar][hilal-sidebar-toolbar] #hilal-compact-edge-topbar {
+  position: absolute;
+}
+
+:root[hilal-compact-topbar] #hilal-header-shell {
   position: fixed;
   inset-inline: 0;
   top: 0;
@@ -2164,7 +2172,11 @@
     background-color 300ms ease;
 }
 
-:root[hilal-compact-topbar]:not([hilal-sidebar-toolbar]):is([hilal-compact-show-topbar], :has(#hilal-header-shell:focus-within)) #hilal-header-shell {
+:root[hilal-compact-topbar][hilal-sidebar-toolbar] #hilal-header-shell {
+  position: absolute;
+}
+
+:root[hilal-compact-topbar]:is([hilal-compact-show-topbar], :has(#hilal-header-shell:focus-within)) #hilal-header-shell {
   transform: none;
 }
 
