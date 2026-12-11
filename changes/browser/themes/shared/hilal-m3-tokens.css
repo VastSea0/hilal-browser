@@ -219,7 +219,12 @@
     0 8px 28px -8px oklch(0.25 0.04 var(--hilal-hue) / 0.18);
 }
 
+:root[data-theme-mode="light"] {
+  color-scheme: light;
+}
+
 :root[data-theme-mode="dark"] {
+  color-scheme: dark;
   --hilal-frame: oklch(0.215 calc(0.025 * var(--hilal-tint)) var(--hilal-hue));
   --hilal-frame-end: oklch(0.18 calc(0.035 * var(--hilal-tint)) calc(var(--hilal-hue) + 20));
   --hilal-on-frame: oklch(0.95 calc(0.01 * var(--hilal-tint)) var(--hilal-hue));

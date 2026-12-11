@@ -18,6 +18,10 @@
   font-family: var(--font-sans);
 }
 
+:root[hilal-glass] {
+  background-color: transparent !important;
+}
+
 /* Search: a filled pill, no focus ring */
 html|moz-input-search {
   --input-text-background-color: var(--surface-container-high);
@@ -27,6 +31,10 @@ html|moz-input-search {
   --input-text-min-height: 40px;
   --focus-outline-color: transparent;
   margin: 4px 10px 8px !important;
+}
+
+:root[hilal-glass] html|moz-input-search {
+  --input-text-background-color: color-mix(in oklch, var(--surface-container-high) 65%, transparent);
 }
 
 /* Bookmarks and history lists: pill rows like the tab list */

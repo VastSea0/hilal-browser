@@ -79,6 +79,7 @@
     },
 
     _currentColor: "blue",
+    _privateColor: null,
     _listenerAttached: false,
     _prefObserver: null,
     // Accent the selected page asks for (its boost or, with
@@ -93,20 +94,44 @@
       this.applyTheme();
     },
 
-    getEffectiveColor(colorInput) {
+    getBaseColor(colorInput) {
       try {
-        if (this._siteColor) {
-          return this._siteColor;
+        if (PrivateBrowsingUtils.isWindowPrivate(window)) {
+          return this._privateColor || colorInput || this._currentColor || "#6366f1";
         }
         if (typeof Services !== "undefined" && Services.prefs) {
           const mode = Services.prefs.getStringPref("hilal.theme.accentMode", "workspace");
-          if (mode === "global") {
+          const workspacesEnabled = Services.prefs.getBoolPref("hilal.workspaces.enabled", true);
+          if (mode === "global" || !workspacesEnabled) {
             const globalColor = Services.prefs.getStringPref("hilal.theme.globalAccentColor", "#af51f5");
             if (globalColor) return globalColor;
           }
         }
       } catch (e) {}
       return colorInput || this._currentColor || "purple";
+    },
+
+    getEffectiveColor(colorInput) {
+      if (this._siteColor) {
+        return this._siteColor;
+      }
+      return this.getBaseColor(colorInput);
+    },
+
+    colorNameFor(value) {
+      if (!value) {
+        return null;
+      }
+      const lower = String(value).trim().toLowerCase();
+      if (Object.hasOwn(this.COLOR_MAP, lower)) {
+        return lower;
+      }
+      for (const [name, hex] of Object.entries(this.COLOR_MAP)) {
+        if (hex.toLowerCase() === lower) {
+          return name;
+        }
+      }
+      return null;
     },
 
     isDarkMode() {
@@ -214,6 +239,8 @@
         "data-theme-mode",
         isDark ? "dark" : "light"
       );
+      document.documentElement.toggleAttribute("hilal-site-color", !!this._siteColor);
+      rootStyle.colorScheme = isDark ? "dark" : "light";
       // The frame tokens in hilal-m3-tokens.css. A gray site color has no
       // real hue, so it leaves the frame untinted. The hue is kept within
       // half a turn of the last one, so the frame's color transition takes
@@ -223,8 +250,12 @@
         frameHue += Math.round((this._frameHue - hue) / 360) * 360;
       }
       this._frameHue = frameHue;
+      const tint = Math.min(1, rawChroma / 0.1);
       rootStyle.setProperty("--hilal-hue", frameHue.toFixed(1));
-      rootStyle.setProperty("--hilal-tint", Math.min(1, rawChroma / 0.1).toFixed(2));
+      rootStyle.setProperty("--hilal-tint", tint.toFixed(2));
+
+      const th = ((hue + 60) % 360).toFixed(1);
+      const tChroma = Math.max(rawChroma * 0.85, 0.1) * Math.max(tint, 0.25);
 
       const setToken = (name, val) => {
         rootStyle.setProperty(`--md-sys-color-${name}`, val);
@@ -257,6 +288,10 @@
         setToken("secondary", `oklch(0.80 0.05 ${h})`);
         setToken("secondary-container", `oklch(0.30 0.05 ${h})`);
         setToken("on-secondary-container", `oklch(0.92 0.03 ${h})`);
+        setToken("tertiary", `oklch(0.82 ${tChroma.toFixed(3)} ${th})`);
+        setToken("on-tertiary", `oklch(0.20 ${tChroma.toFixed(3)} ${th})`);
+        setToken("tertiary-container", `oklch(0.32 ${(tChroma * 0.85).toFixed(3)} ${th})`);
+        setToken("on-tertiary-container", `oklch(0.92 ${(tChroma * 0.35).toFixed(3)} ${th})`);
       } else {
         // Material 3 Light Scheme Dynamic Tonal Tokens
         setToken("primary", `oklch(0.42 ${chroma.toFixed(3)} ${h})`);
@@ -283,6 +318,10 @@
         setToken("secondary", `oklch(0.45 0.06 ${h})`);
         setToken("secondary-container", `oklch(0.88 0.04 ${h})`);
         setToken("on-secondary-container", `oklch(0.15 0.06 ${h})`);
+        setToken("tertiary", `oklch(0.45 ${tChroma.toFixed(3)} ${th})`);
+        setToken("on-tertiary", `oklch(0.98 0.005 ${th})`);
+        setToken("tertiary-container", `oklch(0.88 ${(tChroma * 0.65).toFixed(3)} ${th})`);
+        setToken("on-tertiary-container", `oklch(0.18 ${(tChroma * 0.85).toFixed(3)} ${th})`);
       }
 
       try {
@@ -344,30 +383,45 @@
     // an unchanged theme is not sent again: each notification makes every
     // boosted page in every window reload its boost. force still updates
     // the shared key, for a new tab page that has to pick the theme up.
-    broadcastTheme({ force = false } = {}) {
+    broadcastTheme({ force = false, glassOnly = false } = {}) {
       let theme = null;
       let serialized = null;
+      let accentSerialized = null;
       try {
-        // Content-process pages such as Passwords apply the Material tokens.
+        // Content-process pages such as Passwords and New Tab apply the Material tokens.
         const tokens = {};
+        const accentTokens = {};
         const style = document.documentElement.style;
         for (let i = 0; i < style.length; i++) {
-          if (/^--(?!md-sys-)[a-z-]+$/.test(style[i])) {
-            tokens[style[i]] = style.getPropertyValue(style[i]);
+          const prop = style[i];
+          if (/^--(?!md-sys-)[a-z-]+$/.test(prop)) {
+            const val = style.getPropertyValue(prop);
+            tokens[prop] = val;
+            if (!prop.startsWith("--hilal-glass-")) {
+              accentTokens[prop] = val;
+            }
           }
         }
-        theme = { ...this.getThemeData(), tokens };
+        const data = this.getThemeData();
+        theme = { ...data, tokens };
         serialized = JSON.stringify(theme);
+        accentSerialized = JSON.stringify({ ...data, tokens: accentTokens });
       } catch (e) {}
       const changed = serialized === null || serialized !== this._lastBroadcast;
+      const accentChanged =
+        accentSerialized === null || accentSerialized !== this._lastAccentBroadcast;
       this._lastBroadcast = serialized;
-      if (changed) {
+      this._lastAccentBroadcast = accentSerialized;
+      if (!glassOnly && accentChanged) {
         // Lets Boosts that follow the workspace color restyle their pages.
         Services.obs.notifyObservers(window, "hilal-accent-changed");
       }
       if (theme && (changed || force)) {
         try {
-          Services.ppmm.sharedData.set("hilal:activeTheme", theme);
+          const key = PrivateBrowsingUtils.isWindowPrivate(window)
+            ? "hilal:activePrivateTheme"
+            : "hilal:activeTheme";
+          Services.ppmm.sharedData.set(key, theme);
           Services.ppmm.sharedData.flush();
         } catch (e) {}
       }
@@ -588,9 +642,39 @@
       });
     },
 
+    syncExternalDocTheme(root, sourceWin = window) {
+      const sourceRoot = sourceWin?.document?.documentElement;
+      const style = sourceRoot?.style;
+      if (!root || !style) {
+        return;
+      }
+      for (let i = 0; i < style.length; i++) {
+        const name = style[i];
+        if (name.startsWith("--")) {
+          root.style.setProperty(name, style.getPropertyValue(name));
+        }
+      }
+      if (style.colorScheme) {
+        root.style.colorScheme = style.colorScheme;
+      }
+      const mode = sourceRoot.getAttribute("data-theme-mode");
+      if (mode) {
+        root.setAttribute("data-theme-mode", mode);
+      }
+    },
+
     // Dialog windows such as About load the same Material tokens; give them
     // this window's accent so they match the active workspace.
     themeChildWindows() {
+      const syncChildWin = win => {
+        const doc = win?.document;
+        const root = doc?.documentElement;
+        if (!root || (root.id != "places" && root.id != "aboutDialog")) {
+          return;
+        }
+        const source = Services.wm.getMostRecentWindow("navigator:browser") || window;
+        this.syncExternalDocTheme(root, source);
+      };
       const observer = (subject, topic) => {
         if (topic != "domwindowopened") {
           return;
@@ -615,25 +699,27 @@
             } else if (root?.id != "aboutDialog") {
               return;
             }
-            const source = Services.wm.getMostRecentWindow("navigator:browser");
-            const style = source?.document.documentElement.style;
-            if (!style) {
-              return;
-            }
-            for (let i = 0; i < style.length; i++) {
-              const name = style[i];
-              if (name.startsWith("--")) {
-                root.style.setProperty(name, style.getPropertyValue(name));
-              }
-            }
+            syncChildWin(subject);
           },
           { once: true }
         );
       };
+      const onAccent = subject => {
+        if (subject != window) {
+          return;
+        }
+        for (const win of Services.wm.getEnumerator(null)) {
+          syncChildWin(win);
+        }
+      };
       Services.ww.registerNotification(observer);
+      Services.obs.addObserver(onAccent, "hilal-accent-changed");
       window.addEventListener(
         "unload",
-        () => Services.ww.unregisterNotification(observer),
+        () => {
+          Services.ww.unregisterNotification(observer);
+          Services.obs.removeObserver(onAccent, "hilal-accent-changed");
+        },
         { once: true }
       );
     },
@@ -651,12 +737,7 @@
         ) {
           return;
         }
-        const style = document.documentElement.style;
-        for (let i = 0; i < style.length; i++) {
-          if (style[i].startsWith("--")) {
-            root.style.setProperty(style[i], style.getPropertyValue(style[i]));
-          }
-        }
+        this.syncExternalDocTheme(root, window);
       };
       const onLoad = event => {
         const doc = event.originalTarget;
@@ -1278,7 +1359,9 @@
         return;
       }
       const moving = () =>
-        ["hilal-tab-list", "hilal-tabs-label"].map(id => document.getElementById(id)).filter(Boolean);
+        ["hilal-tab-list", "hilal-glass-pill-track", "hilal-tabs-label"]
+          .map(id => document.getElementById(id))
+          .filter(Boolean);
       const gesture = { dx: 0, axis: null, spent: false, idle: 0 };
       const show = offset => {
         for (const el of moving()) {
@@ -1424,41 +1507,68 @@
       if (!browser) {
         return;
       }
-      const apply = () => {
+      const syncPanelTheme = () => {
         const doc = browser.contentDocument;
-        if (!doc?.documentElement || doc.getElementById("hilal-panel-sheets")) {
+        const root = doc?.documentElement;
+        if (!root) {
           return;
         }
-        const marker = doc.createElementNS("http://www.w3.org/1999/xhtml", "meta");
-        marker.id = "hilal-panel-sheets";
-        doc.documentElement.prepend(marker);
-        for (const href of [
-          "chrome://browser/skin/hilal-m3-tokens.css",
-          "chrome://browser/skin/hilal-m3-firefox.css",
-          "chrome://browser/content/hilal/HilalPanelPages.css",
-        ]) {
-          const pi = doc.createProcessingInstruction(
-            "xml-stylesheet",
-            `href="${href}" type="text/css"`
-          );
-          doc.insertBefore(pi, doc.documentElement);
+        this.syncExternalDocTheme(root, window);
+        const glassMode = document.documentElement.getAttribute("hilal-glass");
+        if (glassMode) {
+          root.setAttribute("hilal-glass", glassMode);
+        } else {
+          root.removeAttribute("hilal-glass");
         }
-        const style = document.documentElement.style;
-        for (let i = 0; i < style.length; i++) {
-          if (style[i].startsWith("--")) {
-            doc.documentElement.style.setProperty(style[i], style.getPropertyValue(style[i]));
+      };
+      const apply = () => {
+        const doc = browser.contentDocument;
+        if (!doc?.documentElement) {
+          return;
+        }
+        if (!doc.getElementById("hilal-panel-sheets")) {
+          const marker = doc.createElementNS("http://www.w3.org/1999/xhtml", "meta");
+          marker.id = "hilal-panel-sheets";
+          doc.documentElement.prepend(marker);
+          for (const href of [
+            "chrome://browser/skin/hilal-m3-tokens.css",
+            "chrome://browser/skin/hilal-m3-firefox.css",
+            "chrome://browser/content/hilal/HilalPanelPages.css",
+          ]) {
+            const pi = doc.createProcessingInstruction(
+              "xml-stylesheet",
+              `href="${href}" type="text/css"`
+            );
+            doc.insertBefore(pi, doc.documentElement);
           }
+          // The search field's native focus ring is inside its shadow DOM.
+          browser.contentWindow?.customElements
+            ?.whenDefined("moz-input-search")
+            .then(async () => {
+              const search = doc.getElementById("search-box");
+              await search?.updateComplete;
+              search?.shadowRoot?.querySelector("input")?.style.setProperty("outline", "none");
+            });
         }
-        // The search field's native focus ring is inside its shadow DOM.
-        browser.contentWindow?.customElements
-          ?.whenDefined("moz-input-search")
-          .then(async () => {
-            const search = doc.getElementById("search-box");
-            await search?.updateComplete;
-            search?.shadowRoot?.querySelector("input")?.style.setProperty("outline", "none");
-          });
+        syncPanelTheme();
       };
       browser.addEventListener("load", apply, true);
+      const onAccent = subject => {
+        if (subject == window) {
+          syncPanelTheme();
+        }
+      };
+      const onGlassPref = () => syncPanelTheme();
+      Services.obs.addObserver(onAccent, "hilal-accent-changed");
+      Services.prefs.addObserver("hilal.glass.mode", onGlassPref);
+      window.addEventListener(
+        "unload",
+        () => {
+          Services.obs.removeObserver(onAccent, "hilal-accent-changed");
+          Services.prefs.removeObserver("hilal.glass.mode", onGlassPref);
+        },
+        { once: true }
+      );
       apply();
     },
 
@@ -2346,7 +2456,7 @@
         return;
       }
       const offset = 28 * direction * (document.dir == "rtl" ? -1 : 1);
-      for (const id of ["hilal-tab-list", "hilal-tabs-label", "hilal-horizontal-tab-list"]) {
+      for (const id of ["hilal-tab-list", "hilal-glass-pill-track", "hilal-tabs-label", "hilal-horizontal-tab-list"]) {
         document.getElementById(id)?.animate(
           [
             { transform: `translateX(${offset}px)`, opacity: 0 },
@@ -2971,7 +3081,7 @@
       };
 
       // Accent color
-      const current = MaterialYouTheme._currentColor || "blue";
+      const current = MaterialYouTheme.colorNameFor(MaterialYouTheme.getBaseColor());
       const swatches = html("div", { class: "hcp-swatches", role: "radiogroup" });
       for (const [name, hex] of Object.entries(MaterialYouTheme.COLOR_MAP)) {
         swatches.append(
@@ -2994,20 +3104,27 @@
           )
         );
       }
-      const pageColor = MaterialYouTheme._siteColor;
+      const pageColorDot = html("span", { class: "hcp-dot" });
+      const pageColorNote = html(
+        "p",
+        { class: "hcp-note", hidden: !MaterialYouTheme._siteColor },
+        pageColorDot,
+        html("span", { l10n: "hilal-color-panel-page-color" })
+      );
+      const syncPageColorNote = () => {
+        const c = MaterialYouTheme._siteColor;
+        pageColorNote.hidden = !c;
+        if (c) {
+          pageColorDot.style.background = c;
+        }
+      };
+      syncPageColorNote();
       const accentCard = html(
         "section",
         { class: "hcp-card" },
         html("h3", { class: "hcp-title", l10n: "hilal-color-panel-accent" }),
         swatches,
-        pageColor
-          ? html(
-              "p",
-              { class: "hcp-note" },
-              html("span", { class: "hcp-dot", style: `background: ${pageColor}` }),
-              html("span", { l10n: "hilal-color-panel-page-color" })
-            )
-          : ""
+        pageColorNote
       );
 
       // Colors from websites
@@ -3020,7 +3137,10 @@
           "hilal-color-panel-follow-site-desc",
           null,
           prefs.getBoolPref("hilal.theme.followSite", false),
-          on => prefs.setBoolPref("hilal.theme.followSite", on)
+          on => {
+            prefs.setBoolPref("hilal.theme.followSite", on);
+            syncPageColorNote();
+          }
         )
       );
 
@@ -3626,16 +3746,38 @@
       panel?._cancelHideAnimation?.();
     },
 
-    // Gives the active workspace a new accent color.
+    // Gives the active workspace (or global accent when accentMode is "global"
+    // or workspaces are turned off) a new accent color.
     setWorkspaceAccent(name) {
+      window.gHilalGlass?.onAccentPicked?.();
+      if (PrivateBrowsingUtils.isWindowPrivate(window)) {
+        MaterialYouTheme._privateColor = name;
+        MaterialYouTheme.applyTheme(name);
+        return;
+      }
+      const mode = Services.prefs.getStringPref("hilal.theme.accentMode", "workspace");
+      if (mode === "global" || !this.workspacesEnabled()) {
+        const hex = MaterialYouTheme.COLOR_MAP[String(name).trim().toLowerCase()] || name;
+        Services.prefs.setStringPref("hilal.theme.globalAccentColor", hex);
+        MaterialYouTheme.applyTheme(hex);
+        this.renderWorkspaces();
+        this.renderTabs();
+        return;
+      }
       MaterialYouTheme.applyTheme(name);
-      if (PrivateBrowsingUtils.isWindowPrivate(window)) return;
       try {
+        const manager = window.gHilalWorkspaces;
         const workspaces = JSON.parse(Services.prefs.getStringPref("hilal.workspaces.data", "[]"));
-        const activeId = Services.prefs.getStringPref("hilal.workspaces.active", workspaces[0]?.id);
+        const activeId =
+          manager?._activeId ||
+          Services.prefs.getStringPref("hilal.workspaces.active", workspaces[0]?.id);
         const active = workspaces.find(w => w.id === activeId);
         if (active) {
           active.color = name;
+          const memActive = manager?._workspaces?.find(w => w.id === activeId);
+          if (memActive) {
+            memActive.color = name;
+          }
           Services.prefs.setStringPref("hilal.workspaces.data", JSON.stringify(workspaces));
         }
       } catch (err) {}

@@ -15,18 +15,25 @@
   :root[hilal-glass] {
     /* How much of the tint covers the glass: hilal.glass.opacity, set by
        HilalGlass.js. Clear glass shows the desktop sharp and dark mode has
-       light text, so both add a little more to keep text readable. */
+       light text, so both scale the tint up while keeping 0% truly clear. */
     --hilal-glass-alpha: 36%;
-    --hilal-glass-boost: 0%;
-    --hilal-glass-alpha-start: min(100%, calc(var(--hilal-glass-alpha) + var(--hilal-glass-boost)));
-    --hilal-glass-alpha-end: min(100%, calc(var(--hilal-glass-alpha) + var(--hilal-glass-boost) + 8%));
+    --hilal-glass-scale: 1;
+    --hilal-glass-alpha-start: min(100%, calc(var(--hilal-glass-alpha) * var(--hilal-glass-scale)));
+    --hilal-glass-alpha-end: min(100%, calc(var(--hilal-glass-alpha) * var(--hilal-glass-scale) * 1.15));
     /* The two colors the tint runs through (hilal.glass.gradient). */
-    --hilal-glass-a: var(--hilal-frame);
-    --hilal-glass-b: var(--hilal-frame-end);
+    --hilal-glass-a: var(--hilal-glass-none-a);
+    --hilal-glass-b: var(--hilal-glass-none-b);
     --hilal-glass-tint-bg: linear-gradient(
       160deg,
       color-mix(in oklch, var(--hilal-glass-a) var(--hilal-glass-alpha-start), transparent) 0%,
       color-mix(in oklch, var(--hilal-glass-b) var(--hilal-glass-alpha-end), transparent) 100%
+    );
+    /* Neutral frosted base for platforms without a native glass compositor
+       (Linux, Windows 10) so the tint slider adjusts color intensity from 0% to 100%. */
+    --hilal-glass-css-base: linear-gradient(
+      160deg,
+      oklch(0.95 calc(0.006 * var(--hilal-tint)) var(--hilal-hue)) 0%,
+      oklch(0.92 calc(0.008 * var(--hilal-tint)) var(--hilal-hue)) 100%
     );
     --hilal-glass-rim: oklch(1 0 0 / 0.62);
     --hilal-glass-rim-soft: oklch(1 0 0 / 0.22);
@@ -64,11 +71,16 @@
   }
 
   :root[hilal-glass="clear"] {
-    --hilal-glass-boost: 12%;
+    --hilal-glass-scale: 1.18;
   }
 
   :root[hilal-glass][data-theme-mode="dark"] {
-    --hilal-glass-boost: 8%;
+    --hilal-glass-scale: 1.25;
+    --hilal-glass-css-base: linear-gradient(
+      160deg,
+      oklch(0.20 calc(0.008 * var(--hilal-tint)) var(--hilal-hue)) 0%,
+      oklch(0.16 calc(0.010 * var(--hilal-tint)) var(--hilal-hue)) 100%
+    );
     --hilal-glass-rim: oklch(1 0 0 / 0.2);
     --hilal-glass-rim-soft: oklch(1 0 0 / 0.08);
     --hilal-glass-sheen: oklch(1 0 0 / 0.07);
@@ -79,16 +91,19 @@
   }
 
   :root[hilal-glass="clear"][data-theme-mode="dark"] {
-    --hilal-glass-boost: 20%;
+    --hilal-glass-scale: 1.4;
   }
 
   /* ---- Gradients (hilal.glass.gradient) ----
-     "workspace" runs from the workspace's color to a neighbor hue, so it
-     follows workspace switches; the others are fixed. Dark mode keeps them
-     deep so light text stays readable. */
+     "none" tints the glass directly with the workspace or accent hue (richer
+     chroma than the opaque solid frame so the color reads clearly over glass).
+     "workspace" runs from the workspace's color to a neighbor hue; the others
+     are fixed presets. Dark mode keeps them deep so light text stays readable. */
   :root {
-    --hilal-glass-workspace-a: oklch(0.86 calc(0.09 * var(--hilal-tint)) var(--hilal-hue));
-    --hilal-glass-workspace-b: oklch(0.8 calc(0.12 * var(--hilal-tint)) calc(var(--hilal-hue) + 75));
+    --hilal-glass-none-a: oklch(0.89 calc(0.085 * var(--hilal-tint)) var(--hilal-hue));
+    --hilal-glass-none-b: oklch(0.84 calc(0.105 * var(--hilal-tint)) calc(var(--hilal-hue) + 18));
+    --hilal-glass-workspace-a: oklch(0.86 calc(0.095 * var(--hilal-tint)) var(--hilal-hue));
+    --hilal-glass-workspace-b: oklch(0.8 calc(0.125 * var(--hilal-tint)) calc(var(--hilal-hue) + 75));
     --hilal-glass-aurora-a: oklch(0.85 0.11 170);
     --hilal-glass-aurora-b: oklch(0.78 0.14 295);
     --hilal-glass-sunset-a: oklch(0.87 0.11 70);
@@ -98,14 +113,16 @@
   }
 
   :root[data-theme-mode="dark"] {
-    --hilal-glass-workspace-a: oklch(0.36 calc(0.08 * var(--hilal-tint)) var(--hilal-hue));
-    --hilal-glass-workspace-b: oklch(0.3 calc(0.1 * var(--hilal-tint)) calc(var(--hilal-hue) + 75));
-    --hilal-glass-aurora-a: oklch(0.36 0.08 170);
-    --hilal-glass-aurora-b: oklch(0.3 0.11 295);
-    --hilal-glass-sunset-a: oklch(0.38 0.09 60);
-    --hilal-glass-sunset-b: oklch(0.3 0.12 10);
-    --hilal-glass-ocean-a: oklch(0.36 0.08 235);
-    --hilal-glass-ocean-b: oklch(0.32 0.08 195);
+    --hilal-glass-none-a: oklch(0.29 calc(0.075 * var(--hilal-tint)) var(--hilal-hue));
+    --hilal-glass-none-b: oklch(0.22 calc(0.095 * var(--hilal-tint)) calc(var(--hilal-hue) + 18));
+    --hilal-glass-workspace-a: oklch(0.30 calc(0.085 * var(--hilal-tint)) var(--hilal-hue));
+    --hilal-glass-workspace-b: oklch(0.24 calc(0.105 * var(--hilal-tint)) calc(var(--hilal-hue) + 75));
+    --hilal-glass-aurora-a: oklch(0.30 0.08 170);
+    --hilal-glass-aurora-b: oklch(0.24 0.11 295);
+    --hilal-glass-sunset-a: oklch(0.32 0.09 60);
+    --hilal-glass-sunset-b: oklch(0.24 0.12 10);
+    --hilal-glass-ocean-a: oklch(0.30 0.08 235);
+    --hilal-glass-ocean-b: oklch(0.25 0.08 195);
   }
 
   :root[hilal-glass-gradient="workspace"] {
@@ -126,6 +143,13 @@
   :root[hilal-glass-gradient="ocean"] {
     --hilal-glass-a: var(--hilal-glass-ocean-a);
     --hilal-glass-b: var(--hilal-glass-ocean-b);
+  }
+
+  /* A Boost or site color explicitly coloring the browser takes priority over
+     fixed gradient presets on that tab while keeping the glass look. */
+  :root[hilal-glass][hilal-site-color]:not([hilal-glass-gradient="workspace"]) {
+    --hilal-glass-a: var(--hilal-glass-none-a);
+    --hilal-glass-b: var(--hilal-glass-none-b);
   }
 
   /* ---- macOS: the window-sized element that owns the glass region ----
@@ -172,7 +196,7 @@
         radial-gradient(130% 70% at 0% 0%, var(--hilal-glass-sheen), transparent 62%),
         radial-gradient(90% 60% at 100% 100%, var(--hilal-glass-sheen-low), transparent 70%),
         var(--hilal-glass-tint-bg),
-        var(--hilal-frame-bg) !important;
+        var(--hilal-glass-css-base) !important;
     }
   }
 
@@ -185,6 +209,8 @@
     #hilal-workspaces-dropdown-menu,
     #hilal-boosts-menu,
     #hilal-color-panel,
+    #hilal-closed-panel,
+    #hilal-tab-preview,
     #hilal-app-menu,
     #hilal-toolbar-menu,
     #hilal-customize-sheet[floating],
@@ -236,6 +262,13 @@
     }
   }
 
+  /* Bookmarks and history sidebar panels sit on a glass card beside the sidebar. */
+  :root[hilal-glass][windowtype="navigator:browser"] #sidebar-box:not([hidden]) {
+    background-color: var(--hilal-glass-surface) !important;
+    box-shadow: var(--hilal-glass-edge) !important;
+    border-radius: var(--hilal-popup-radius, 24px) !important;
+  }
+
   /* The new tab page is transparent in glass mode (HilalGlass.syncBrowser),
      so its card lets the window's glass through and keeps only a rim. */
   :root[hilal-glass] #tabbrowser-tabpanels .browserContainer:has(browser[hilal-glass-page]) {
@@ -246,8 +279,22 @@
   /* The compact sidebar and top bar slide over the page. */
   :root[hilal-glass][hilal-compact-sidebar]:not([data-tab-mode="horizontal"]) #hilal-sidebar,
   :root[hilal-glass][hilal-compact-topbar]:not([hilal-sidebar-toolbar]) #hilal-header-shell {
-    background: color-mix(in oklch, var(--hilal-frame) 80%, transparent) !important;
+    background: linear-gradient(
+      160deg,
+      color-mix(in oklch, var(--hilal-glass-a) 80%, transparent) 0%,
+      color-mix(in oklch, var(--hilal-glass-b) 84%, transparent) 100%
+    ) !important;
     backdrop-filter: blur(24px) saturate(1.5);
+  }
+
+  /* Horizontal active tab shares the glass pill finish. */
+  :root[hilal-glass] .hilal-htab.active {
+    background: color-mix(in oklch, var(--hilal-tonal) 80%, transparent) !important;
+    box-shadow:
+      inset 0 1px 0 var(--hilal-glass-rim),
+      inset 0 -1px 0 var(--hilal-glass-rim-soft),
+      inset 0 0 0 0.5px var(--hilal-glass-rim-soft),
+      0 1px 2px oklch(0.25 0.03 var(--hilal-hue) / 0.12) !important;
   }
 
   /* ---- The selected tab's glass pill ----
@@ -263,7 +310,7 @@
       z-index: 1;
     }
 
-    & #hilal-sidebar .hilal-tab-pill.active {
+    & #hilal-sidebar .hilal-tab-pill.active:not(.sort-lifted) {
       background: transparent !important;
     }
   }
@@ -291,6 +338,7 @@
   #hilal-glass-pill {
     position: absolute;
     top: 0;
+    left: 0;
     border-radius: var(--hilal-pill);
     background: color-mix(in oklch, var(--hilal-tonal) 80%, transparent);
     box-shadow:
@@ -343,8 +391,11 @@
   color: #fff;
 
   &[data-gradient="none"] {
-    --hcp-swatch: linear-gradient(160deg, var(--hilal-frame), var(--hilal-frame-end));
-    color: var(--hilal-on-frame);
+    --hcp-swatch: linear-gradient(
+      160deg,
+      oklch(0.76 calc(0.11 * var(--hilal-tint)) var(--hilal-hue)),
+      oklch(0.68 calc(0.13 * var(--hilal-tint)) calc(var(--hilal-hue) + 18))
+    );
     box-shadow: inset 0 0 0 1px var(--hilal-frame-line);
   }
 

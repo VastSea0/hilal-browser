@@ -2014,7 +2014,8 @@ def main():
               const row = document.querySelector('#hilal-tab-list .hilal-tab-pill.active');
               if (!pill || pill.hidden || !row) return false;
               const p = pill.getBoundingClientRect(), a = row.getBoundingClientRect();
-              return Math.abs(p.top - a.top) < 2 && Math.abs(p.height - a.height) < 2;
+              return Math.abs(p.top - a.top) < 2 && Math.abs(p.height - a.height) < 2 &&
+                Math.abs(p.left - a.left) < 2 && Math.abs(p.width - a.width) < 2;
             };
             const settle = async () => {
               for (let i = 0; i < 30 && !onRow(); i++) await sleep(100);
@@ -2035,19 +2036,126 @@ def main():
             gBrowser.selectedTab = first;
             gBrowser.removeTab(tab);
 
+            // Pinned tabs 2D horizontal spring, workspace slide alignment, and
+            // hiding the background pill while dragging (.sort-lifted).
+            const p1 = gBrowser.addTrustedTab('about:blank', { inBackground: true });
+            const p2 = gBrowser.addTrustedTab('about:blank', { inBackground: true });
+            gBrowser.pinTab(p1);
+            gBrowser.pinTab(p2);
+            gBrowser.selectedTab = p1;
+            const onPinned1 = await settle();
+            gBrowser.selectedTab = p2;
+            const onPinned2 = await settle();
+            gBrowser.selectedTab = first;
+            gBrowser.removeTab(p1);
+            gBrowser.removeTab(p2);
+            const backOnFullRow = await settle();
+            result.pinned2D = !!(onPinned1 && onPinned2 && backOnFullRow);
+
+            const track = document.getElementById('hilal-glass-pill-track');
+            const list = document.getElementById('hilal-tab-list');
+            gHilalShell.slideTabList(1);
+            gHilalShell.renderTabs();
+            const slides = [track, list].map(el => el.getAnimations().find(
+              animation => animation.effect.getKeyframes()[0]?.transform?.startsWith('translateX(')
+            ));
+            const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (!reducedMotion && slides.every(Boolean)) {
+              await Promise.all(slides.map(animation => animation.ready));
+              result.slideStartDelta = Math.abs(slides[0].startTime - slides[1].startTime);
+              await Promise.all(slides.map(animation => animation.finished));
+            }
+            await new Promise(resolve => requestAnimationFrame(resolve));
+            result.slideTrackDelta = Math.abs(
+              track.getBoundingClientRect().left - list.getBoundingClientRect().left
+            );
+            result.slideAligned = (reducedMotion || result.slideStartDelta === 0) &&
+              result.slideTrackDelta < 2 && await settle();
+
+            const activeRow = document.querySelector('#hilal-tab-list .hilal-tab-pill.active');
+            activeRow?.classList.add('sort-lifted');
+            await sleep(80);
+            const hiddenWhileDragging = !!document.getElementById('hilal-glass-pill')?.hidden;
+            activeRow?.classList.remove('sort-lifted');
+            result.dragHidesPill = !!(hiddenWhileDragging && await settle());
+
             // Tint opacity and gradient, the color panel's Glass card, and
             // the new tab page shown over the window's glass.
-            Services.prefs.setIntPref('hilal.glass.opacity', 70);
-            Services.prefs.setStringPref('hilal.glass.gradient', 'aurora');
-            await sleep(200);
+            let accentSpam = 0;
+            const spamObs = () => { accentSpam++; };
+            Services.obs.addObserver(spamObs, 'hilal-accent-changed');
+            try {
+              Services.prefs.setIntPref('hilal.glass.opacity', 0);
+              await sleep(100);
+              result.zeroAlphaClear = /\/\s*0\)/.test(getComputedStyle(root).backgroundImage);
+              Services.prefs.setIntPref('hilal.glass.opacity', 70);
+              Services.prefs.setStringPref('hilal.glass.gradient', 'aurora');
+              await sleep(200);
+            } finally {
+              Services.obs.removeObserver(spamObs, 'hilal-accent-changed');
+            }
+            result.sliderNoAccentSpam = accentSpam === 0;
             result.alpha = root.style.getPropertyValue('--hilal-glass-alpha');
             result.gradient = root.getAttribute('hilal-glass-gradient');
+
+            // Color panel swatches must work in global accent mode too, and
+            // picking an accent while a fixed gradient (aurora) is active
+            // must switch to workspace so the chosen color shows on the glass.
+            const prevAccentMode = Services.prefs.getStringPref('hilal.theme.accentMode', 'workspace');
+            const prevGlobal = Services.prefs.getStringPref('hilal.theme.globalAccentColor', '#af51f5');
+            Services.prefs.setStringPref('hilal.theme.accentMode', 'global');
+            Services.prefs.setStringPref('hilal.theme.globalAccentColor', '#37adff');
+            await sleep(150);
+            const tertiaryBefore = root.style.getPropertyValue('--tertiary-container');
             gHilalShell.openThemePicker(document.getElementById('hilal-url-theme-btn') || document.getElementById('hilal-url-container'));
             await sleep(400);
             const colorPanel = document.getElementById('hilal-color-panel');
             result.panelCard = !!colorPanel?.querySelector('.hcp-glass-card input[type=range]');
+            colorPanel?.querySelector('.hcp-swatches:not(.hcp-glass-gradients) .hcp-swatch[title="green"]')?.click();
+            await sleep(200);
+            result.globalSwatchWorked =
+              Services.prefs.getStringPref('hilal.theme.globalAccentColor') == '#51cd00' &&
+              Services.prefs.getStringPref('hilal.glass.gradient') == 'workspace' &&
+              root.style.getPropertyValue('--tertiary-container') != tertiaryBefore;
             colorPanel?._dismissEvents?.abort();
             colorPanel?.remove();
+            Services.prefs.setStringPref('hilal.theme.accentMode', prevAccentMode);
+            Services.prefs.setStringPref('hilal.theme.globalAccentColor', prevGlobal);
+
+            // Boost / site accent overrides a fixed gradient while on that tab.
+            Services.prefs.setStringPref('hilal.glass.gradient', 'aurora');
+            await sleep(100);
+            gHilalShell.setBoostAccent(gBrowser.selectedBrowser, '#ff613d');
+            await sleep(150);
+            result.siteColorOverridesGlass = root.hasAttribute('hilal-site-color');
+            gHilalShell.setBoostAccent(gBrowser.selectedBrowser, null);
+            await sleep(100);
+
+            // Boosts standalone dialog theme keeps opaque --hilal-segment in glass mode.
+            const { gHilalBoostsManager } = ChromeUtils.importESModule(
+              'resource:///modules/hilal/boosts/HilalBoostsManager.sys.mjs'
+            );
+            const dummyDoc = document.implementation.createHTMLDocument('');
+            gHilalBoostsManager.applyShellTheme(window, dummyDoc);
+            const boostSeg = dummyDoc.documentElement.style.getPropertyValue('--hilal-segment');
+            const boostTert = dummyDoc.documentElement.style.getPropertyValue('--tertiary-container');
+            result.boostDialogOpaque = !!(boostSeg && !boostSeg.includes('transparent') && boostTert);
+
+            // Bookmarks sidebar panel receives glass attribute and live-updates accent & colorScheme.
+            await SidebarController.show('viewBookmarksSidebar');
+            await sleep(250);
+            const sbDoc = document.getElementById('sidebar')?.contentDocument;
+            const sbBefore = sbDoc?.documentElement?.style.getPropertyValue('--primary');
+            gHilalShell.setWorkspaceAccent('orange');
+            await sleep(150);
+            const sbAfter = sbDoc?.documentElement?.style.getPropertyValue('--primary');
+            const sbGlass = sbDoc?.documentElement?.getAttribute('hilal-glass');
+            const sbScheme = sbDoc?.documentElement?.style.colorScheme;
+            SidebarController.hide();
+            gHilalShell.setWorkspaceAccent('blue');
+            await sleep(100);
+            result.sidebarPanelLiveSync = !!(sbBefore && sbAfter && sbBefore != sbAfter && sbGlass == 'glass' && sbScheme);
+
             const newTab = gBrowser.addTrustedTab('about:newtab', { inBackground: false });
             for (let i = 0; i < 30 && !newTab.linkedBrowser.hasAttribute('hilal-glass-page'); i++) await sleep(100);
             result.newTabGlass = newTab.linkedBrowser.getAttribute('transparent') == 'true';
@@ -2074,9 +2182,13 @@ def main():
               and (sys.platform != "darwin" or glass.get("backdrop") == "block auto"), glass)
         check("glass tint opacity and gradient apply, the color panel has a Glass card, and the new tab page is shown over the glass",
               isinstance(glass, dict) and glass.get("alpha") == "70%" and glass.get("gradient") == "aurora"
-              and glass.get("panelCard") and glass.get("newTabGlass"), glass)
+              and glass.get("panelCard") and glass.get("newTabGlass")
+              and glass.get("zeroAlphaClear") and glass.get("sliderNoAccentSpam")
+              and glass.get("globalSwatchWorked") and glass.get("siteColorOverridesGlass")
+              and glass.get("boostDialogOpaque") and glass.get("sidebarPanelLiveSync"), glass)
         check("the selected tab's glass pill sits on its row and springs to a newly selected tab",
               isinstance(glass, dict) and glass.get("onFirstRow") and glass.get("onNewRow")
+              and glass.get("pinned2D") and glass.get("slideAligned") and glass.get("dragHidesPill")
               and glass.get("pillRemoved"), glass)
 
         # Arc's gesture: a two-finger swipe across the sidebar (horizontal

@@ -272,6 +272,7 @@ function useSeedColor(win, color) {
   if (!seedColors().includes(color)) {
     return;
   }
+  win.gHilalGlass?.onAccentPicked?.();
   const mode = Services.prefs.getStringPref("hilal.theme.accentMode", "workspace");
   if (mode == "global") {
     Services.prefs.setStringPref("hilal.theme.globalAccentColor", color);
