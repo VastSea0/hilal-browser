@@ -505,6 +505,8 @@ export const en = {
     issues: "Report a bug",
     about: "About the project",
     discord: "Discord",
+    social: "Social media",
+    maintainerMastodon: "Mastodon (maintainer)",
     reddit: "Reddit",
     contribute: "Contribute",
     translate: "Help translate",
