@@ -4237,7 +4237,12 @@ def main():
                     selected?.src.endsWith("logo-purple.png");
                 """)
                 check("selecting a manual application icon saves and selects it", manual_icon)
+                m.script("""
+                  gBrowser.selectedBrowser.contentDocument.getElementById("hilalAppIconGroup")
+                    .scrollIntoView({ block: "center", behavior: "instant" });
+                """)
                 m.screenshot(out / "10-settings-app-icon.png")
+                os_screenshot(out / "10-settings-app-icon-window.png")
                 try:
                     automatic_icon = m.script("""
                       const doc = gBrowser.selectedBrowser.contentDocument;
