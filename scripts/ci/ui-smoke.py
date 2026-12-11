@@ -24,6 +24,11 @@ import tempfile
 import time
 from pathlib import Path
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 
 class MarionetteError(Exception):
     pass
@@ -1283,6 +1288,215 @@ def check_extension_filter(m, site, install=False):
         """)
 
 
+def check_drm(m, site):
+    """Verify Widevine/PlayReady DRM prefs, Settings UI, infobar and EME license request."""
+    chrome = m.send("WebDriver:GetWindowHandle")
+    chrome = chrome["value"] if isinstance(chrome, dict) else chrome
+
+    def handles():
+        m.context("content")
+        result = m.send("WebDriver:GetWindowHandles")
+        return set(result["value"] if isinstance(result, dict) else result)
+
+    result = {}
+    m.context("chrome")
+    m.send("WebDriver:SwitchToWindow", {"handle": chrome})
+    result["prefs"] = m.script(r"""
+      const { AppConstants } = ChromeUtils.importESModule("resource://gre/modules/AppConstants.sys.mjs");
+      const toolbar = document.getElementById("notifications-toolbar");
+      const tabbox = document.getElementById("tabbrowser-tabbox");
+      const out = {
+        platform: AppConstants.platform,
+        emeEnabled: Services.prefs.getBoolPref("media.eme.enabled", false),
+        uiEnabled: Services.prefs.getBoolPref("browser.eme.ui.enabled", false),
+        widevineVisible: Services.prefs.getBoolPref("media.gmp-widevinecdm.visible", false),
+        widevineEnabled: Services.prefs.getBoolPref("media.gmp-widevinecdm.enabled", false),
+        notificationsMounted: !!toolbar && !!tabbox && toolbar.parentNode === tabbox,
+      };
+      if (AppConstants.platform === "win") {
+        out.playreadyEnabled = Services.prefs.getBoolPref("media.eme.playready.enabled", false);
+        out.mfcdmOriginFilter = Services.prefs.getIntPref("media.eme.mfcdm.origin-filter.enabled", -1);
+      }
+      return out;
+    """)
+
+    prior = handles()
+    m.context("chrome")
+    m.send("WebDriver:SwitchToWindow", {"handle": chrome})
+    m.script("""
+      window._hilalDrmOriginal = gBrowser.selectedTab;
+      const tab = gBrowser.addTrustedTab("about:blank", {
+        userContextId: gBrowser.selectedTab.userContextId,
+      });
+      window._hilalDrmProbe = tab;
+      gBrowser.selectedTab = tab;
+    """)
+    try:
+        fresh = handles() - prior
+        if len(fresh) != 1:
+            raise MarionetteError(f"Expected one new DRM test tab, found {len(fresh)}")
+        probe_handle = fresh.pop()
+        m.send("WebDriver:SwitchToWindow", {"handle": probe_handle})
+
+        # 1. Settings > general-drm opens Tabs and browsing with the DRM toggle visible and checked.
+        m.send("WebDriver:Navigate", {"url": "about:preferences#general-drm"})
+        m.context("chrome")
+        m.send("WebDriver:SwitchToWindow", {"handle": chrome})
+        settings_ok = wait_for(m, """
+          const doc = window._hilalDrmProbe?.linkedBrowser?.contentDocument;
+          const el = doc?.getElementById("playDRMContent");
+          return !!el && el.getBoundingClientRect().height > 0;
+        """, 15)
+        result["settings"] = m.script("""
+          const browser = window._hilalDrmProbe?.linkedBrowser;
+          const doc = browser?.contentDocument;
+          const el = doc?.getElementById("playDRMContent");
+          return {
+            url: browser?.currentURI?.spec || "",
+            found: !!el,
+            visible: !!el && el.getBoundingClientRect().height > 0,
+            checked: el ? Boolean(el.checked ?? el.hasAttribute("checked")) : false,
+          };
+        """)
+        result["settings"]["ok"] = bool(settings_ok)
+
+        # 2. Disabling DRM shows the #notifications-toolbar infobar, and its Enable DRM button turns EME back on.
+        m.context("content")
+        m.send("WebDriver:SwitchToWindow", {"handle": probe_handle})
+        m.send("WebDriver:Navigate", {"url": site + "index.html"})
+        m.context("chrome")
+        m.send("WebDriver:SwitchToWindow", {"handle": chrome})
+        m.script('Services.prefs.setBoolPref("media.eme.enabled", false);')
+        m.context("content")
+        m.send("WebDriver:SwitchToWindow", {"handle": probe_handle})
+        m.script(r"""
+          const done = arguments[arguments.length - 1];
+          navigator.requestMediaKeySystemAccess("com.widevine.alpha", [{
+            initDataTypes: ["cenc"],
+            videoCapabilities: [{ contentType: 'video/mp4; codecs="avc1.42E01E"' }],
+          }]).then(() => done("unexpected"), e => done(String(e)));
+        """, asynchronous=True)
+        m.context("chrome")
+        m.send("WebDriver:SwitchToWindow", {"handle": chrome})
+        infobar_shown = wait_for(m, """
+          const nb = gBrowser.getNotificationBox(window._hilalDrmProbe.linkedBrowser);
+          const n = nb?.getNotificationWithValue("drmContentDisabled");
+          const r = n?.getBoundingClientRect();
+          return !!r && r.width > 0 && r.height > 0;
+        """, 10)
+        infobar = m.script(r"""
+          const done = arguments[arguments.length - 1];
+          (async () => {
+            const nb = gBrowser.getNotificationBox(window._hilalDrmProbe.linkedBrowser);
+            const n = nb?.getNotificationWithValue("drmContentDisabled");
+            const r = n?.getBoundingClientRect();
+            const out = {
+              shown: !!r && r.width > 0 && r.height > 0,
+              w: r ? Math.round(r.width) : 0,
+              h: r ? Math.round(r.height) : 0,
+              reenabled: false,
+            };
+            const btn = n?.buttonContainer?.querySelector("button");
+            if (btn) {
+              for (let i = 0; i < 40 && btn.disabled; i++) {
+                await new Promise(x => setTimeout(x, 100));
+              }
+              btn.click();
+              for (let i = 0; i < 40 && !Services.prefs.getBoolPref("media.eme.enabled", false); i++) {
+                await new Promise(x => setTimeout(x, 100));
+              }
+              out.reenabled = Services.prefs.getBoolPref("media.eme.enabled", false);
+            }
+            done(out);
+          })().catch(e => done({ error: String(e) }));
+        """, asynchronous=True) or {}
+        infobar["waitOk"] = bool(infobar_shown)
+        result["infobar"] = infobar
+        if not infobar.get("reenabled"):
+            m.script('Services.prefs.setBoolPref("media.eme.enabled", true);')
+
+        # 3. Widevine CDM downloads via GMPInstallManager and registers com.widevine.alpha.
+        result["install"] = m.script(r"""
+          const done = arguments[arguments.length - 1];
+          (async () => {
+            const out = {};
+            if (!Services.prefs.getStringPref("media.gmp-widevinecdm.version", "")) {
+              const { GMPInstallManager } = ChromeUtils.importESModule(
+                "resource://gre/modules/GMPInstallManager.sys.mjs"
+              );
+              const mgr = new GMPInstallManager();
+              out.install = await mgr.simpleCheckAndInstall();
+            } else {
+              out.install = { status: "already-installed" };
+            }
+            let cdms = [];
+            for (let i = 0; i < 20; i++) {
+              cdms = await ChromeUtils.getGMPContentDecryptionModuleInformation();
+              if (cdms.some(c => c.keySystemName === "com.widevine.alpha")) break;
+              await new Promise(x => setTimeout(x, 500));
+            }
+            out.widevineVersion = Services.prefs.getStringPref("media.gmp-widevinecdm.version", "");
+            out.keySystems = cdms.map(c => c.keySystemName);
+            if (typeof ChromeUtils.getWMFContentDecryptionModuleInformation === "function") {
+              try {
+                const wmf = await ChromeUtils.getWMFContentDecryptionModuleInformation();
+                out.wmfKeySystems = wmf.map(c => c.keySystemName);
+              } catch (e) {
+                out.wmfError = String(e);
+              }
+            }
+            done(out);
+          })().catch(e => done({ error: String(e) }));
+        """, asynchronous=True) or {}
+
+        # 4. EME API generates a Widevine license request in a secure context.
+        m.context("content")
+        m.send("WebDriver:SwitchToWindow", {"handle": probe_handle})
+        m.send("WebDriver:Navigate", {"url": site + "index.html"})
+        result["eme"] = m.script(r"""
+          const done = arguments[arguments.length - 1];
+          (async () => {
+            const out = { secureContext: window.isSecureContext };
+            const access = await navigator.requestMediaKeySystemAccess("com.widevine.alpha", [{
+              initDataTypes: ["cenc"],
+              videoCapabilities: [{ contentType: 'video/mp4; codecs="avc1.42E01E"' }],
+              audioCapabilities: [{ contentType: 'audio/mp4; codecs="mp4a.40.2"' }],
+            }]);
+            out.keySystem = access.keySystem;
+            const keys = await access.createMediaKeys();
+            const session = keys.createSession("temporary");
+            const msg = await new Promise((resolve, reject) => {
+              session.addEventListener(
+                "message",
+                ev => resolve({ type: ev.messageType, bytes: ev.message.byteLength }),
+                { once: true }
+              );
+              const pssh = new Uint8Array([
+                0x00,0x00,0x00,0x34, 0x70,0x73,0x73,0x68, 0x00,0x00,0x00,0x00,
+                0xed,0xef,0x8b,0xa9, 0x79,0xd6,0x4a,0xce, 0xa3,0xc8,0x27,0xdc, 0xd5,0x1d,0x21,0xed,
+                0x00,0x00,0x00,0x14, 0x08,0x01,0x12,0x10,
+                0x10,0x77,0xef,0xec, 0xc0,0xb2,0x4d,0x02, 0xac,0xe3,0x3c,0x1e, 0x52,0xe2,0xfb,0x4b
+              ]);
+              session.generateRequest("cenc", pssh).catch(reject);
+              setTimeout(() => reject(new Error("timeout waiting for license-request")), 15000);
+            });
+            out.message = msg;
+            done(out);
+          })().catch(e => done({ error: String(e) }));
+        """, asynchronous=True) or {}
+        return result
+    finally:
+        m.context("chrome")
+        m.send("WebDriver:SwitchToWindow", {"handle": chrome})
+        m.script("""
+          Services.prefs.setBoolPref("media.eme.enabled", true);
+          if (window._hilalDrmOriginal?.isConnected) gBrowser.selectedTab = window._hilalDrmOriginal;
+          if (window._hilalDrmProbe?.isConnected) gBrowser.removeTab(window._hilalDrmProbe);
+          delete window._hilalDrmOriginal;
+          delete window._hilalDrmProbe;
+        """)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--binary", required=True)
@@ -1669,6 +1883,44 @@ def main():
         live = m.script("return [document.documentElement.getAttribute('hilal-sidebar-density'), gHilalShell.tabMode]")
         check("sidebar follows layout and density settings", live == ["compact", "dual"], live)
 
+        # Recently closed (Arc's archive): closed tabs are listed above the
+        # tabs, can be searched and open again; the session comes back on
+        # the next start by default.
+        closed = m.script(r"""
+          const r = arguments[arguments.length - 1];
+          (async () => {
+            const sleep = ms => new Promise(x => setTimeout(x, ms));
+            const out = { startupPage: Services.prefs.getDefaultBranch('').getIntPref('browser.startup.page') };
+            const a = gBrowser.addTrustedTab('about:robots', { inBackground: true });
+            const b = gBrowser.addTrustedTab('about:mozilla', { inBackground: true });
+            await sleep(1500);
+            gBrowser.removeTab(a);
+            gBrowser.removeTab(b);
+            await sleep(500);
+            document.getElementById('hilal-closed-btn').click();
+            await sleep(500);
+            const panel = document.getElementById('hilal-closed-panel');
+            out.rows = panel?.querySelectorAll('.hcl-row').length ?? 0;
+            const search = panel.querySelector('.hcl-search');
+            search.value = 'gort';
+            search.dispatchEvent(new Event('input'));
+            await sleep(100);
+            out.filtered = panel.querySelectorAll('.hcl-row').length;
+            const tabs = gBrowser.tabs.length;
+            panel.querySelector('.hcl-row').click();
+            await sleep(1500);
+            out.reopened = gBrowser.tabs.length == tabs + 1 &&
+              gBrowser.selectedBrowser.currentURI.spec == 'about:robots';
+            out.panelClosed = !document.getElementById('hilal-closed-panel');
+            gBrowser.removeTab(gBrowser.selectedTab, { skipSessionStore: true });
+            return out;
+          })().then(r, e => r(String(e)));
+        """, asynchronous=True) or {}
+        report["recently_closed"] = closed
+        check("the session comes back on start, and closed tabs can be found and reopened from Recently closed",
+              isinstance(closed, dict) and closed.get("startupPage") == 3 and closed.get("rows", 0) >= 2
+              and closed.get("filtered") == 1 and closed.get("reopened") and closed.get("panelClosed"), closed)
+
         # Dragging the sidebar's edge sets its width for every window; a
         # double click goes back to the default.
         resized = m.script(r"""
@@ -1703,6 +1955,129 @@ def main():
               and resized.get("pref") == round(resized.get("after", 0))
               and resized.get("reset") == resized.get("before") and resized.get("prefAfterReset") == 0, resized)
         m.script("Services.prefs.clearUserPref('hilal.sidebar.density'); Services.prefs.setStringPref('hilal.tabs.layoutMode', 'vertical')")
+
+        # Auto-archive (Arc): a tab unused for longer than the setting closes
+        # into the session's closed tabs; pinned and fresh tabs stay.
+        archive = m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          (async () => {
+            const sleep = ms => new Promise(x => setTimeout(x, ms));
+            Services.prefs.setStringPref("hilal.tabs.archiveAfter", "12h");
+            const old = Date.now() - 13 * 3600e3;
+            const stale = gBrowser.addTrustedTab("about:robots", { inBackground: true });
+            const pinned = gBrowser.addTrustedTab("about:mozilla", { inBackground: true });
+            const fresh = gBrowser.addTrustedTab("about:license", { inBackground: true });
+            gBrowser.pinTab(pinned);
+            await sleep(800);
+            stale.updateLastAccessed(old);
+            pinned.updateLastAccessed(old);
+            const closed = SessionStore.getClosedTabCountForWindow(window);
+            const archived = gHilalTabArchive.sweep();
+            // The session records a closed tab after its last state flush.
+            for (let i = 0; i < 20 && SessionStore.getClosedTabCountForWindow(window) < closed + archived; i++) {
+              await sleep(100);
+            }
+            const out = {
+              archived,
+              staleGone: !stale.isConnected,
+              pinnedKept: pinned.isConnected,
+              freshKept: fresh.isConnected,
+              inClosed: SessionStore.getClosedTabCountForWindow(window) == closed + archived,
+            };
+            Services.prefs.clearUserPref("hilal.tabs.archiveAfter");
+            gBrowser.unpinTab(pinned);
+            gBrowser.removeTabs([pinned, fresh], { animate: false });
+            return out;
+          })().then(resolve, e => resolve({ error: String(e) }));
+        """, asynchronous=True) or {}
+        report["auto_archive"] = archive
+        check("auto-archive closes a long-unused tab into Recently closed and keeps pinned and fresh tabs",
+              archive.get("archived", 0) >= 1 and archive.get("staleGone") and archive.get("pinnedKept")
+              and archive.get("freshKept") and archive.get("inClosed"), archive)
+
+        # Glass window material: the pref marks the root, gives the selected
+        # tab a glass pill that springs to the next selected row, and on
+        # macOS turns on the window-sized element whose -moz-sidebar
+        # appearance liquid-glass.patch draws as NSGlassEffectView. Turning
+        # it off puts the solid frame back.
+        m.script("Services.prefs.setStringPref('hilal.glass.mode', 'glass')")
+        time.sleep(1)
+        m.screenshot(out / "02-glass.png")
+        os_screenshot(out / "02-glass-window.png")
+        glass = m.script(r"""
+          const r = arguments[arguments.length - 1];
+          (async () => {
+            const sleep = ms => new Promise(x => setTimeout(x, ms));
+            const root = document.documentElement;
+            const onRow = () => {
+              const pill = document.getElementById('hilal-glass-pill');
+              const row = document.querySelector('#hilal-tab-list .hilal-tab-pill.active');
+              if (!pill || pill.hidden || !row) return false;
+              const p = pill.getBoundingClientRect(), a = row.getBoundingClientRect();
+              return Math.abs(p.top - a.top) < 2 && Math.abs(p.height - a.height) < 2;
+            };
+            const settle = async () => {
+              for (let i = 0; i < 30 && !onRow(); i++) await sleep(100);
+              return onRow();
+            };
+            const backdrop = document.getElementById('hilal-glass-backdrop');
+            const result = {
+              attr: root.getAttribute('hilal-glass'),
+              backend: root.getAttribute('hilal-glass-backend'),
+              backdrop: backdrop ? getComputedStyle(backdrop).display + ' ' + getComputedStyle(backdrop).appearance : null,
+              onFirstRow: await settle(),
+            };
+            const first = gBrowser.selectedTab;
+            const tab = gBrowser.addTrustedTab('about:blank', { inBackground: false });
+            await sleep(60);
+            result.moving = !!document.getElementById('hilal-glass-pill')?.hasAttribute('moving');
+            result.onNewRow = await settle();
+            gBrowser.selectedTab = first;
+            gBrowser.removeTab(tab);
+
+            // Tint opacity and gradient, the color panel's Glass card, and
+            // the new tab page shown over the window's glass.
+            Services.prefs.setIntPref('hilal.glass.opacity', 70);
+            Services.prefs.setStringPref('hilal.glass.gradient', 'aurora');
+            await sleep(200);
+            result.alpha = root.style.getPropertyValue('--hilal-glass-alpha');
+            result.gradient = root.getAttribute('hilal-glass-gradient');
+            gHilalShell.openThemePicker(document.getElementById('hilal-url-theme-btn') || document.getElementById('hilal-url-container'));
+            await sleep(400);
+            const colorPanel = document.getElementById('hilal-color-panel');
+            result.panelCard = !!colorPanel?.querySelector('.hcp-glass-card input[type=range]');
+            colorPanel?._dismissEvents?.abort();
+            colorPanel?.remove();
+            const newTab = gBrowser.addTrustedTab('about:newtab', { inBackground: false });
+            for (let i = 0; i < 30 && !newTab.linkedBrowser.hasAttribute('hilal-glass-page'); i++) await sleep(100);
+            result.newTabGlass = newTab.linkedBrowser.getAttribute('transparent') == 'true';
+            gBrowser.selectedTab = first;
+            gBrowser.removeTab(newTab);
+            Services.prefs.clearUserPref('hilal.glass.opacity');
+            Services.prefs.clearUserPref('hilal.glass.gradient');
+            Services.prefs.setStringPref('hilal.glass.mode', 'clear');
+            await sleep(200);
+            result.clear = root.getAttribute('hilal-glass');
+            Services.prefs.clearUserPref('hilal.glass.mode');
+            await sleep(300);
+            result.off = root.getAttribute('hilal-glass');
+            result.pillRemoved = !document.getElementById('hilal-glass-pill');
+            result.activeRowSolid = getComputedStyle(document.querySelector('#hilal-tab-list .hilal-tab-pill.active') || root).backgroundColor;
+            return result;
+          })().then(r, e => r(String(e)));
+        """, asynchronous=True) or {}
+        report["glass"] = glass
+        expected_backend = {"darwin": ("liquid", "vibrant"), "win32": ("mica",)}.get(sys.platform, ("css",))
+        check("glass mode marks the window for its platform's backend and solid mode removes it",
+              isinstance(glass, dict) and glass.get("attr") == "glass" and glass.get("clear") == "clear"
+              and glass.get("off") is None and glass.get("backend") in expected_backend
+              and (sys.platform != "darwin" or glass.get("backdrop") == "block auto"), glass)
+        check("glass tint opacity and gradient apply, the color panel has a Glass card, and the new tab page is shown over the glass",
+              isinstance(glass, dict) and glass.get("alpha") == "70%" and glass.get("gradient") == "aurora"
+              and glass.get("panelCard") and glass.get("newTabGlass"), glass)
+        check("the selected tab's glass pill sits on its row and springs to a newly selected tab",
+              isinstance(glass, dict) and glass.get("onFirstRow") and glass.get("onNewRow")
+              and glass.get("pillRemoved"), glass)
 
         # Arc's gesture: a two-finger swipe across the sidebar (horizontal
         # wheel events) switches workspaces, once per swipe.
@@ -1740,6 +2115,80 @@ def main():
         check("a swipe across the sidebar follows the fingers and switches workspaces once; vertical scrolling does not",
               swipe.get("count", 0) >= 2 and swipe.get("followed") and swipe.get("short") == {"index": 0, "transform": ""}
               and swipe.get("long") == 1 and swipe.get("vertical") == 1 and swipe.get("back") == 0, swipe)
+
+        # Tab previews on hover: a card with the page's thumbnail and title
+        # beside a background tab's row.
+        preview = m.script(r"""
+          const r = arguments[arguments.length - 1];
+          (async () => {
+            const sleep = ms => new Promise(x => setTimeout(x, ms));
+            const tab = gBrowser.addTrustedTab("about:robots", { inBackground: true });
+            await sleep(1500);
+            const row = [...document.querySelectorAll(".hilal-tab-pill, .hilal-htab")].find(el => el._tab == tab && el.getClientRects().length);
+            row.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
+            await sleep(1200);
+            const card = document.getElementById("hilal-tab-preview");
+            const out = {
+              shown: !!card && !card.hidden,
+              title: card?.querySelector(".htp-title").textContent,
+              thumb: !!card?.querySelector(".htp-thumb canvas"),
+              beside: card && card.getBoundingClientRect().left >= row.getBoundingClientRect().right - 2,
+            };
+            gBrowser.removeTab(tab, { animate: false });
+            return out;
+          })().then(r, e => r({ error: String(e) }));
+        """, asynchronous=True) or {}
+        report["tab_preview"] = preview
+        check("hovering a background tab shows its preview card with a thumbnail beside the row",
+              preview.get("shown") and preview.get("thumb") and preview.get("beside"), preview)
+
+        # Media controls (Arc): a background tab's media gets a card above the
+        # sidebar footer with play/pause, next where the site offers it, and a
+        # jump to the tab. CI has no audio device, so a stand-in with the
+        # MediaController shape drives the card.
+        media = m.script(r"""
+          const r = arguments[arguments.length - 1];
+      (async () => {
+        const sleep = ms => new Promise(x => setTimeout(x, ms));
+        const home = gBrowser.selectedTab;
+        const tab = gBrowser.addTrustedTab("about:robots", { inBackground: true });
+        await sleep(1000);
+        // A stand-in with the MediaController shape: the card only uses these.
+        const calls = [];
+        const stub = Object.assign(new EventTarget(), {
+          isActive: true, isPlaying: true, supportedKeys: ["play", "pause", "nexttrack"],
+          getMetadata: () => ({ title: "Test tone", artist: "Hilal" }),
+          play() { calls.push("play"); this.isPlaying = true; this.dispatchEvent(new Event("playbackstatechange")); },
+          pause() { calls.push("pause"); this.isPlaying = false; this.dispatchEvent(new Event("playbackstatechange")); },
+          nextTrack() { calls.push("next"); }, prevTrack() { calls.push("prev"); },
+        });
+        gHilalMedia.track(tab, stub);
+        const card = document.getElementById("hilal-media-card");
+        const out = {
+          inSidebar: !!card?.closest("#hilal-sidebar"), shown: card && !card.hidden,
+          title: card.querySelector(".hmc-title").textContent, subtitle: card.querySelector(".hmc-subtitle").textContent,
+          prevHidden: card.querySelector(".hmc-prev").hidden, nextShown: !card.querySelector(".hmc-next").hidden,
+        };
+        card.querySelector(".hmc-play").click();
+        out.pauseIcon = card.querySelector(".hmc-play").textContent.trim();
+        card.querySelector(".hmc-next").click();
+        card.querySelector(".hmc-play").click();
+        out.calls = calls.join(",");
+        card.querySelector(".hmc-source").click();
+        await sleep(300);
+        out.jumped = gBrowser.selectedTab == tab;
+        gHilalMedia.track(null);
+        out.hiddenAfter = card.hidden;
+        gBrowser.selectedTab = home;
+        gBrowser.removeTab(tab, { animate: false });
+        return out;
+      })().then(r, e => r("ERR " + e + e.stack));
+        """, asynchronous=True) or {}
+        report["media_controls"] = media
+        check("media controls show a background tab's track in the sidebar and drive its playback",
+              media.get("inSidebar") and media.get("shown") and media.get("title") == "Test tone"
+              and media.get("prevHidden") and media.get("nextShown") and media.get("calls") == "pause,next,play"
+              and media.get("jumped") and media.get("hiddenAfter"), media)
 
         # No scrollbar beside the tabs, even with classic scrollbars; a list
         # longer than the sidebar fades at its edge instead.
@@ -2631,6 +3080,42 @@ def main():
         m.script("""
           for (const t of gBrowser.tabs.filter(t => t.splitview)) { gBrowser.removeTab(t, { animate: false }); }
         """)
+
+        # Peek (Arc) / Glance (Zen): a link shown as a card over the page,
+        # out of the tab list, with its parent still marked; it opens as a
+        # tab or closes with Escape. Alt-click and the context menu call open().
+        peek = m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          (async () => {
+            const sleep = ms => new Promise(x => setTimeout(x, ms));
+            const parent = gBrowser.selectedTab;
+            const tab = gHilalPeek.open("about:robots", parent);
+            await sleep(900);
+            const area = gBrowser.tabpanels.getBoundingClientRect();
+            const card = document.getElementById(tab.linkedPanel).getBoundingClientRect();
+            const out = {
+              card: card.left > area.left + 20 && card.right < area.right - 20 && card.top > area.top,
+              selected: gBrowser.selectedTab == tab,
+              hidden: ![...document.querySelectorAll("#hilal-tab-list .hilal-tab-pill")].some(p => p._tab == tab),
+              controls: document.querySelectorAll("#hilal-peek-controls button").length,
+              contextItem: !!document.getElementById("context-hilal-peek"),
+            };
+            document.querySelectorAll("#hilal-peek-controls button")[1].click();
+            await sleep(300);
+            out.expanded = gBrowser.selectedTab == tab && !tab.splitview && !tab.hasAttribute("hilal-peek");
+            gBrowser.removeTab(tab, { animate: false });
+            const again = gHilalPeek.open("about:robots", gBrowser.selectedTab);
+            await sleep(600);
+            window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+            await sleep(500);
+            out.escaped = !gHilalPeek.state && !again.isConnected && !document.getElementById("hilal-peek-controls");
+            return out;
+          })().then(resolve, e => resolve({ error: String(e) }));
+        """, asynchronous=True) or {}
+        report["peek"] = peek
+        check("Peek shows a link as a card over the page, opens it as a tab and closes with Escape",
+              all(peek.get(k) for k in ("card", "selected", "hidden", "contextItem", "expanded", "escaped"))
+              and peek.get("controls") == 3, peek)
         probe_workspace("locales")
 
         policies = m.script(POLICIES_JS)
@@ -2723,6 +3208,71 @@ def main():
         """)
         filter_result = check_extension_filter(m, site, install=True)
         check("uBlock Origin filters a local request", filter_result["ok"], filter_result)
+
+        drm = check_drm(m, site)
+        report["drm"] = drm
+        drm_prefs = drm.get("prefs") or {}
+        win_drm_ok = (
+            drm_prefs.get("platform") != "win"
+            or (drm_prefs.get("playreadyEnabled") is True and drm_prefs.get("mfcdmOriginFilter") == 3)
+        )
+        check("DRM defaults are enabled and the notification toolbar is mounted",
+              all(drm_prefs.get(k) is True for k in (
+                  "emeEnabled", "uiEnabled", "widevineVisible", "widevineEnabled", "notificationsMounted"
+              )) and win_drm_ok,
+              drm_prefs)
+        drm_settings = drm.get("settings") or {}
+        check("Settings general-drm shows the Play DRM-controlled content toggle",
+              drm_settings.get("found") and drm_settings.get("visible") and drm_settings.get("checked"),
+              drm_settings)
+        drm_infobar = drm.get("infobar") or {}
+        check("DRM disabled infobar is visible and re-enables EME",
+              drm_infobar.get("shown") and drm_infobar.get("reenabled"),
+              drm_infobar)
+        drm_install = drm.get("install") or {}
+        drm_eme = drm.get("eme") or {}
+        check("Widevine CDM installs and generates an EME license request",
+              bool(drm_install.get("widevineVersion"))
+              and "com.widevine.alpha" in (drm_install.get("keySystems") or [])
+              and drm_eme.get("keySystem") == "com.widevine.alpha"
+              and (drm_eme.get("message") or {}).get("type") == "license-request"
+              and ((drm_eme.get("message") or {}).get("bytes") or 0) > 0,
+              {"install": drm_install, "eme": drm_eme})
+
+        # Mini window (Little Arc): a link from another app opens in a small
+        # window with only the page and a bar; Open in Hilal moves the tab
+        # into this window and the mini window closes.
+        mini = m.script(r"""
+          const resolve = arguments[arguments.length - 1];
+          (async () => {
+            const sleep = ms => new Promise(x => setTimeout(x, ms));
+            window.browserDOMWindow.openURI(Services.io.newURI(arguments[0] + "index.html"), null,
+              Ci.nsIBrowserDOMWindow.OPEN_DEFAULTWINDOW, Ci.nsIBrowserDOMWindow.OPEN_EXTERNAL,
+              Services.scriptSecurityManager.getSystemPrincipal());
+            let win;
+            for (let i = 0; i < 100 && !win?.document.getElementById("hilal-mini-bar"); i++) {
+              await sleep(100);
+              win = [...Services.wm.getEnumerator("navigator:browser")].find(w => w != window);
+            }
+            if (!win) return { opened: false };
+            const out = {
+              opened: true,
+              mini: win.document.documentElement.hasAttribute("hilal-mini"),
+              bar: !!win.document.querySelector("#hilal-mini-bar .hilal-mini-open"),
+              small: win.outerWidth < win.screen.availWidth * 0.8,
+              sidebarHidden: win.getComputedStyle(win.document.getElementById("hilal-sidebar")).display == "none",
+            };
+            const tabs = gBrowser.tabs.length;
+            win.document.querySelector(".hilal-mini-open").click();
+            for (let i = 0; i < 40 && !win.closed; i++) await sleep(100);
+            out.moved = gBrowser.tabs.length == tabs + 1 && win.closed;
+            gBrowser.removeTab(gBrowser.selectedTab, { animate: false });
+            return out;
+          })().then(resolve, e => resolve({ error: String(e) }));
+        """, [site], asynchronous=True) or {}
+        report["mini_window"] = mini
+        check("a link from another app opens in a mini window that moves into Hilal",
+              all(mini.get(k) for k in ("opened", "mini", "bar", "small", "sidebarHidden", "moved")), mini)
         report["extension_before_tab_close"] = extension_snapshot(m)
         print("Hilal smoke starting short-lived tabs", file=log, flush=True)
         # Tabs that close while their automatic boost is still being looked
@@ -3553,7 +4103,7 @@ def main():
             # Verify every unified drill-down category shows sticky breadcrumb, 8-pill
             # top switcher, its own moz-page-header, hosted Hilal cards, and merged groups.
             unified_pages = {
-                "paneHilal": (["hilalThemeColorsGroup", "hilalAutoColorsGroup"], ["fonts", "zoom"]),
+                "paneHilal": (["hilalThemeColorsGroup", "hilalAutoColorsGroup", "hilalAppIconGroup"], ["fonts", "zoom"]),
                 "paneHilalTabs": (["hilalSidebarGroup", "hilalCompactGroup"], ["tabs", "pageNavigation"]),
                 "paneHilalWorkspaces": (["hilalWorkspacesGroup"], ["containers"]),
                 "paneSearch": (["hilalBangsGroup"], ["homepage", "home", "defaultEngine"]),
@@ -3581,7 +4131,7 @@ def main():
                   const paneEl = doc.querySelector(`setting-pane[data-category="${paneName}"]`);
                   const visiblePanes = [...doc.querySelectorAll('#mainPrefPane > setting-pane, #hilalHubPane')]
                     .filter(shown).map(e => e.getAttribute('data-category'));
-                  const selectedPills = [...doc.querySelectorAll('#hilalCategorySwitcher .hilal-top-cat-pill[data-selected="true"]')]
+                  const selectedPills = [...doc.querySelectorAll('#hilalCategorySwitcher .hilal-top-cat-pill[data-selected]')]
                     .map(b => b.dataset.goto);
                   return {
                     nav: doc.querySelector('moz-page-nav')?.currentView,
@@ -3649,6 +4199,40 @@ def main():
                 system_logo_and_back,
             )
 
+            m.script("gBrowser.selectedBrowser.contentWindow.gotoPref('paneHilal')")
+            icon_previews = wait_for(m, """
+              const doc = gBrowser.selectedBrowser.contentDocument;
+              const grid = doc.getElementById("hilalIconColorGrid");
+              const previews = [...(grid?.querySelectorAll("img") ?? [])];
+              return grid?.getBoundingClientRect().height > 0 && previews.length === 9 &&
+                previews.every(img => img.complete && img.naturalWidth > 0);
+            """, 10)
+            check("Settings loads all nine application icon previews", icon_previews)
+            if icon_previews:
+                manual_icon = m.script("""
+                  const doc = gBrowser.selectedBrowser.contentDocument;
+                  const purple = doc.querySelector('#hilalIconColorGrid img[src$="logo-purple.png"]');
+                  purple.closest("button").click();
+                  const selected = doc.querySelector("#hilalIconColorGrid button[selected] img");
+                  return Services.prefs.getStringPref("hilal.icon.color") === "purple" &&
+                    selected?.src.endsWith("logo-purple.png");
+                """)
+                check("selecting a manual application icon saves and selects it", manual_icon)
+                m.screenshot(out / "10-settings-app-icon.png")
+                try:
+                    automatic_icon = m.script("""
+                      const doc = gBrowser.selectedBrowser.contentDocument;
+                      doc.getElementById("hilalIconModeAuto").click();
+                      const buttons = [...doc.querySelectorAll("#hilalIconColorGrid button")];
+                      return Services.prefs.getStringPref("hilal.icon.mode") === "auto" &&
+                        buttons.length === 9 && buttons.every(button => button.disabled);
+                    """)
+                    check("follow browser color disables manual application icon choices", automatic_icon)
+                finally:
+                    m.script("""
+                      Services.prefs.clearUserPref("hilal.icon.mode");
+                      Services.prefs.clearUserPref("hilal.icon.color");
+                    """)
             # The protection level sits right under Privacy's header; bangs sit at the end of Search.
             m.script("gBrowser.selectedBrowser.contentWindow.gotoPref('panePrivacy')")
             privacy_placed = wait_for(m, """
@@ -4073,14 +4657,14 @@ def main():
                     or ("actors/Hilal" in line and "Error" in line)]
     check("no uncaught errors from Hilal's actors", not actor_errors, actor_errors[:10])
 
-    (out / "report.json").write_text(json.dumps(report, indent=2))
+    (out / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     failed = [c for c in checks if c["status"] == "FAIL"]
     lines = [f"## Hilal UI smoke ({report['host']})", ""]
     lines += [f"- {c['status']} {c['name']}" + (f" ({c['known_issue']})" if c['status'] == 'WARN' else "") for c in checks]
     if failed:
         lines += ["", "### Failures", ""]
         lines += [f"- {c['name']}: `{json.dumps(c['detail'])}`" for c in failed]
-    (out / "summary.md").write_text("\n".join(lines) + "\n")
+    (out / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"{len(checks) - len(failed)}/{len(checks)} checks passed")
     return 1 if failed else 0
 

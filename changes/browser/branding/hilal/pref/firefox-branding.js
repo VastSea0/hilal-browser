@@ -96,6 +96,9 @@ pref("browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons", false);
 pref("browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features", false);
 pref("browser.aboutwelcome.enabled", true);
 pref("browser.startup.homepage_override.mstone", "ignore");
+// Continue where you left off, as Arc and Zen do: windows, tabs and their
+// workspaces come back on the next start.
+pref("browser.startup.page", 3);
 
 // Crash report submission.
 pref("breakpad.reportURL", "");
@@ -154,6 +157,14 @@ pref("security.ssl.treat_unsafe_negotiation_as_broken", true);
 pref("security.tls.enable_0rtt_data", false);
 pref("security.csp.reporting.enabled", false);
 pref("pdfjs.enableScripting", false);
+
+// DRM / Encrypted Media Extensions.
+// Upstream defaults EME off on Linux; enable it across desktop platforms while
+// keeping it user-controllable under Settings > Tabs and browsing > Media.
+pref("media.eme.enabled", true);
+// On Windows, allow built-in Media Foundation PlayReady CDM across sites by
+// default while keeping Mozilla Remote Settings' blocklist (matches Nightly).
+pref("media.eme.mfcdm.origin-filter.enabled", 3);
 
 // Captive portal and connectivity checks are background Mozilla network calls.
 pref("captivedetect.canonicalURL", "");
@@ -215,7 +226,7 @@ pref("hilal.theme.followSite", false);
 pref("hilal.theme.accentMode", "workspace");
 pref("hilal.theme.globalAccentColor", "#af51f5");
 
-// Application icon mode ("manual" | "auto") and manual color choice
+// Application icon mode and manual color choice.
 pref("hilal.icon.mode", "manual");
 pref("hilal.icon.color", "default");
 
@@ -228,6 +239,29 @@ pref("hilal.boosts.enabled", true);
 pref("hilal.boosts.dissolve-on-zap", true);
 pref("hilal.boosts.custom-fonts", false);
 
+// Peek (HilalPeek.js): Option/Alt-click on a link shows it in a card over
+// the page.
+pref("hilal.peek.enabled", true);
+// Window material: "off" (solid), "glass" or "clear". macOS 26+ draws real
+// Liquid Glass behind the window (widget/cocoa/liquid-glass.patch), older
+// macOS its vibrant material, Windows 11 Mica; elsewhere the shell paints a
+// light glass finish in CSS.
+pref("hilal.glass.mode", "off");
+// Share of the tint over the glass, 0 to 100, and the gradient it runs
+// through: "none", "workspace", "aurora", "sunset" or "ocean".
+pref("hilal.glass.opacity", 36);
+pref("hilal.glass.gradient", "none");
+// Links from other apps (HilalMini.js): "mini" opens them in a mini window,
+// as Little Arc does, "tab" in a tab. Firefox opens a new window for them
+// with the override set to 2; HilalMini.js keeps it in step with the choice.
+pref("hilal.links.external", "mini");
+pref("browser.link.open_newwindow.override.external", 2);
+// Auto-archive (HilalTabArchive in HilalShell.js): "off", "12h", "24h" or
+// "7d". Archived tabs land in the session's closed tabs, which keep more
+// than Firefox's 25 so an archive does not push out tabs closed by hand.
+pref("hilal.tabs.archiveAfter", "off");
+pref("browser.sessionstore.max_tabs_undo", 50);
+
 // Buttons at the bottom of the sidebar.
 pref("hilal.sidebar.density", "comfortable");
 pref("hilal.sidebar.footer.bookmarks", true);
@@ -236,3 +270,20 @@ pref("hilal.sidebar.footer.downloads", true);
 pref("hilal.sidebar.footer.passwords", false);
 pref("hilal.sidebar.footer.privacy", false);
 pref("hilal.sidebar.footer.settings", true);
+
+// The new tab page's Customize sheet, also under Settings > Home and startup.
+// background: "none" (the workspace's colors), "tint", "color" or "image".
+pref("hilal.newtab.background", "none");
+// One of sage, sky, lavender, rose, sand, slate.
+pref("hilal.newtab.background.color", "sage");
+// The picked image's file name in the profile's hilal-newtab folder.
+pref("hilal.newtab.background.image", "");
+// Colors taken from that image, offered as the workspace's color.
+pref("hilal.newtab.background.seeds", "");
+pref("hilal.newtab.clock.shapes", true);
+// "auto" follows the language, or "12" / "24".
+pref("hilal.newtab.clock.format", "auto");
+pref("hilal.newtab.date", true);
+pref("hilal.newtab.shortcuts", true);
+pref("hilal.newtab.shortcuts.rows", 2);
+pref("hilal.newtab.chips", true);

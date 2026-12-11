@@ -1154,9 +1154,17 @@
       newGroupBtn.setAttribute("aria-label", groupLabel);
       newGroupBtn.addEventListener("click", () => this.newTabGroup());
 
+      // Recently closed tabs and windows, as Arc's archive.
+      const closedBtn = document.createElement("button");
+      closedBtn.className = "circle transparent small hilal-btn";
+      closedBtn.id = "hilal-closed-btn";
+      closedBtn.innerHTML = '<i aria-hidden="true">restore_page</i>';
+      document.l10n.setAttributes(closedBtn, "hilal-closed-tabs-button");
+      closedBtn.addEventListener("click", () => this.openClosedTabs(closedBtn));
+
       const headerActions = document.createElement("div");
       headerActions.className = "hilal-tabs-header-actions";
-      headerActions.append(newGroupBtn, newTabBtn);
+      headerActions.append(closedBtn, newGroupBtn, newTabBtn);
       tabsHeader.appendChild(headerActions);
 
       sidebar.appendChild(tabsHeader);
@@ -3093,6 +3101,7 @@
         "div",
         { id: "hilal-color-panel", role: "dialog" },
         accentCard,
+        window.gHilalGlass?.buildPanelCard() || "",
         siteCard,
         boostCard
       );
@@ -3112,6 +3121,182 @@
         const options = { capture: true, signal: controller.signal };
         document.addEventListener("mousedown", close, options);
         document.addEventListener("keydown", close, options);
+      }, 0);
+    },
+
+    // Recently closed tabs of this window and closed windows. A tab opens
+    // again in the workspace it was closed in, which becomes the current one.
+    openClosedTabs(anchor) {
+      const existing = document.getElementById("hilal-closed-panel");
+      if (existing) {
+        if (existing.hasAttribute("closing")) {
+          existing.remove();
+        } else {
+          this.closeWithAnimation(existing);
+          return;
+        }
+      }
+      const html = (tag, attrs = {}, ...children) => {
+        const el = document.createElementNS("http://www.w3.org/1999/xhtml", tag);
+        if (tag == "i") {
+          el.setAttribute("aria-hidden", "true");
+        }
+        for (const [k, v] of Object.entries(attrs)) {
+          if (k == "l10n") {
+            document.l10n.setAttributes(el, v.id ?? v, v.args);
+          } else if (k.startsWith("on")) {
+            el.addEventListener(k.slice(2), v);
+          } else if (v !== false && v != null) {
+            el.setAttribute(k, v === true ? "" : v);
+          }
+        }
+        el.append(...children);
+        return el;
+      };
+      const manager = window.gHilalWorkspaces;
+      const workspaceOf = data => {
+        const id = data.state?.extData?.hilalWorkspace;
+        return id ? manager?._getWorkspaceById?.(id) : null;
+      };
+      const urlOf = data => {
+        const entries = data.state?.entries ?? [];
+        return entries[(data.state?.index ?? entries.length) - 1]?.url ?? "";
+      };
+      const ago = closedAt => {
+        const minutes = Math.round((Date.now() - closedAt) / 60000);
+        if (minutes < 1) {
+          return { id: "hilal-closed-tabs-now" };
+        }
+        if (minutes < 60) {
+          return { id: "hilal-closed-tabs-minutes", args: { minutes } };
+        }
+        const hours = Math.round(minutes / 60);
+        if (hours < 24) {
+          return { id: "hilal-closed-tabs-hours", args: { hours } };
+        }
+        return { id: "hilal-closed-tabs-days", args: { days: Math.round(hours / 24) } };
+      };
+
+      let panel;
+      const close = () => this.closeWithAnimation(panel);
+      const reopenTab = async index => {
+        close();
+        const tab = SessionStore.undoCloseTab(window, index);
+        if (!tab) {
+          return;
+        }
+        await new Promise(resolve => {
+          tab.addEventListener("SSTabRestored", resolve, { once: true });
+          setTimeout(resolve, 1500);
+        });
+        const id = manager?._getTabWorkspace?.(tab);
+        if (id && id != manager._activeId) {
+          manager.switchTo(id);
+        }
+        gBrowser.selectedTab = tab;
+      };
+
+      const list = html("div", { class: "hcl-list", role: "list" });
+      const search = html("input", {
+        type: "search",
+        class: "hcl-search",
+        l10n: "hilal-closed-tabs-search",
+      });
+      const render = () => {
+        const query = search.value.trim().toLowerCase();
+        list.replaceChildren();
+        const tabs = SessionStore.getClosedTabDataForWindow(window);
+        tabs.forEach((data, index) => {
+          const url = urlOf(data);
+          if (query && !`${data.title} ${url}`.toLowerCase().includes(query)) {
+            return;
+          }
+          const workspace = workspaceOf(data);
+          let host = "";
+          try {
+            host = new URL(url).host.replace(/^www\./, "");
+          } catch (e) {}
+          list.append(
+            html(
+              "button",
+              { class: "hcl-row", role: "listitem", title: url, onclick: () => reopenTab(index) },
+              data.image
+                ? html("img", { class: "hcl-icon", src: data.image, alt: "" })
+                : html("i", { class: "hcl-icon" }, "public"),
+              html(
+                "span",
+                { class: "hcl-text" },
+                html("span", { class: "hcl-title" }, data.title || url),
+                html(
+                  "span",
+                  { class: "hcl-meta" },
+                  workspace ? html("span", { class: "hcl-workspace" }, `${workspace.emoji ?? ""} ${workspace.name ?? ""}`.trim()) : "",
+                  host ? html("span", {}, host) : "",
+                  html("span", { l10n: ago(data.closedAt) })
+                )
+              )
+            )
+          );
+        });
+        if (!query) {
+          SessionStore.getClosedWindowData().forEach((data, index) => {
+            list.append(
+              html(
+                "button",
+                {
+                  class: "hcl-row",
+                  role: "listitem",
+                  onclick: () => {
+                    close();
+                    SessionStore.undoCloseWindow(index);
+                  },
+                },
+                html("i", { class: "hcl-icon" }, "select_window"),
+                html(
+                  "span",
+                  { class: "hcl-text" },
+                  html("span", { class: "hcl-title" }, data.title || ""),
+                  html(
+                    "span",
+                    { class: "hcl-meta" },
+                    html("span", { l10n: { id: "hilal-closed-tabs-window", args: { tabs: data.tabs?.length ?? 0 } } }),
+                    html("span", { l10n: ago(data.closedAt) })
+                  )
+                )
+              )
+            );
+          });
+        }
+        if (!list.childElementCount) {
+          list.append(html("p", { class: "hcl-empty", l10n: query ? "hilal-closed-tabs-no-match" : "hilal-closed-tabs-empty" }));
+        }
+      };
+      search.addEventListener("input", render);
+
+      panel = html(
+        "div",
+        { id: "hilal-closed-panel", role: "dialog" },
+        html("h3", { class: "hcl-heading", l10n: "hilal-closed-tabs-title" }),
+        search,
+        list
+      );
+      render();
+      document.documentElement.appendChild(panel);
+      this.placePanel(panel, anchor, { gap: 8, align: "start" });
+      search.focus();
+
+      const dismiss = e => {
+        if (e.type == "keydown" ? e.key == "Escape" : !panel.contains(e.target) && !anchor.contains(e.target)) {
+          close();
+          controller.abort();
+        }
+      };
+      const controller = new AbortController();
+      panel._dismissEvents = controller;
+      setTimeout(() => {
+        const options = { capture: true, signal: controller.signal };
+        document.addEventListener("mousedown", dismiss, options);
+        document.addEventListener("keydown", dismiss, options);
       }, 0);
     },
 
@@ -3562,6 +3747,23 @@
           menuButton.addEventListener("mousedown", open, true);
           menuButton.addEventListener("keypress", open, true);
         }
+      }
+
+      // 4. Notification toolbar (#notifications-toolbar) holds per-tab and
+      // global infobars (such as the Enable DRM / CDM installing bars). Move
+      // it out of the hidden #navigator-toolbox into #tabbrowser-tabbox.
+      const notificationsToolbar = document.getElementById(
+        "notifications-toolbar"
+      );
+      const tabbox = document.getElementById("tabbrowser-tabbox");
+      const tabpanels = document.getElementById("tabbrowser-tabpanels");
+      if (
+        notificationsToolbar &&
+        tabbox &&
+        tabpanels &&
+        notificationsToolbar.parentNode !== tabbox
+      ) {
+        tabbox.insertBefore(notificationsToolbar, tabpanels);
       }
     },
 
@@ -4455,6 +4657,8 @@
       const visibleTabs = allTabs.filter(tab => {
         if (tab.hidden || tab.closing || !tab.isConnected) return false;
         if (tab.isOpen !== undefined && !tab.isOpen) return false;
+        // A page shown in Peek floats over its parent tab (HilalPeek.js).
+        if (tab.hasAttribute("hilal-peek")) return false;
         if (filterByWorkspace) {
           const tabWs =
             typeof manager._getTabWorkspace === "function"
@@ -5316,9 +5520,11 @@
         }
         const tab = item;
         let pill = existingPills.get(tab);
-        const isSelected = tab.selected || tab === window.gBrowser.selectedTab;
+        const isSelected = tab.selected || tab === window.gBrowser.selectedTab ||
+          tab.hasAttribute("hilal-peek-parent");
         const isMultiSelected = !!tab.multiselected;
-        const splitview = tab.splitview;
+        // A Peek uses a split view underneath; it is not shown as one.
+        const splitview = tab.splitview?.hasAttribute("hilal-peek") ? null : tab.splitview;
         const isSplit = !!splitview;
         const isSplitActive = isSplit && splitview.hasActiveTab;
         const isSplitPartner = isSplitActive && !isSelected;
@@ -5387,9 +5593,11 @@
         }
         const tab = item;
         let htab = existingTabs.get(tab);
-        const isSelected = tab.selected || tab === window.gBrowser.selectedTab;
+        const isSelected = tab.selected || tab === window.gBrowser.selectedTab ||
+          tab.hasAttribute("hilal-peek-parent");
         const isMultiSelected = !!tab.multiselected;
-        const splitview = tab.splitview;
+        // A Peek uses a split view underneath; it is not shown as one.
+        const splitview = tab.splitview?.hasAttribute("hilal-peek") ? null : tab.splitview;
         const isSplit = !!splitview;
         const isSplitActive = isSplit && splitview.hasActiveTab;
         const isSplitPartner = isSplitActive && !isSelected;
@@ -5813,7 +6021,7 @@
         if (
           panel?.matches(":hover, :focus-within") ||
           document.querySelector(
-            "#hilal-workspaces-dropdown-menu[style*='flex']:not([closing]), #hilal-mode-context-menu[style*='flex']:not([closing]), #hilal-search-dropdown[style*='flex']:not([closing]), #hilal-boosts-menu:not([closing]), #hilal-app-menu:not([closing]), #hilal-color-panel:not([closing]), #hilal-toolbar-menu:not([closing])"
+            "#hilal-workspaces-dropdown-menu[style*='flex']:not([closing]), #hilal-mode-context-menu[style*='flex']:not([closing]), #hilal-search-dropdown[style*='flex']:not([closing]), #hilal-boosts-menu:not([closing]), #hilal-app-menu:not([closing]), #hilal-color-panel:not([closing]), #hilal-closed-panel:not([closing]), #hilal-toolbar-menu:not([closing])"
           )
         ) {
           this.scheduleHide(side);
@@ -5826,10 +6034,216 @@
 
   window.HilalCompactMode = HilalCompactMode;
 
+  // Tab previews on hover: the page's thumbnail, title and site beside the
+  // row, as Firefox's own tab strip shows them. Firefox's panel anchors to
+  // its tab elements, which the shell hides, so the shell draws its own card
+  // with the same thumbnails (PageThumbs). Follows Firefox's
+  // browser.tabs.hoverPreview.enabled and .showThumbnails.
+  const HilalTabPreview = {
+    DELAY_MS: 500,
+    // Moving straight on to another row shows its preview at once.
+    WARM_MS: 600,
+    THUMB_WIDTH: 280,
+    THUMB_HEIGHT: 140,
+    timer: 0,
+    warmUntil: 0,
+    row: null,
+
+    init() {
+      document.addEventListener("pointerover", e => this.onOver(e), true);
+      document.addEventListener("pointerout", e => this.onOut(e), true);
+      const hide = () => this.hide();
+      document.addEventListener("pointerdown", hide, true);
+      document.addEventListener("dragstart", hide, true);
+      document.addEventListener("scroll", hide, true);
+      window.addEventListener("blur", hide);
+      gBrowser.tabContainer.addEventListener("TabSelect", hide);
+      gBrowser.tabContainer.addEventListener("TabClose", hide);
+    },
+
+    enabled() {
+      return Services.prefs.getBoolPref("browser.tabs.hoverPreview.enabled", true);
+    },
+
+    rowOf(node) {
+      return node?.closest?.(".hilal-tab-pill, .hilal-htab") ?? null;
+    },
+
+    onOver(e) {
+      const row = this.rowOf(e.target);
+      if (!row || row == this.row) {
+        return;
+      }
+      const tab = row._tab;
+      this.row = row;
+      clearTimeout(this.timer);
+      if (!this.enabled() || !tab || tab.selected || tab.closing ||
+          row.classList.contains("dragging") || e.buttons) {
+        this.hide();
+        return;
+      }
+      const delay = Date.now() < this.warmUntil ? 0 : this.DELAY_MS;
+      this.timer = setTimeout(() => this.show(row, tab), delay);
+    },
+
+    onOut(e) {
+      const row = this.rowOf(e.target);
+      if (!row || row.contains(e.relatedTarget)) {
+        return;
+      }
+      this.row = null;
+      this.hide({ warm: true });
+    },
+
+    card() {
+      let card = document.getElementById("hilal-tab-preview");
+      if (!card) {
+        card = document.createElement("div");
+        card.id = "hilal-tab-preview";
+        card.setAttribute("aria-hidden", "true");
+        card.hidden = true;
+        const thumb = document.createElement("div");
+        thumb.className = "htp-thumb";
+        const title = document.createElement("div");
+        title.className = "htp-title";
+        const host = document.createElement("div");
+        host.className = "htp-host";
+        card.append(thumb, title, host);
+        document.documentElement.append(card);
+      }
+      return card;
+    },
+
+    show(row, tab) {
+      if (!row.isConnected || tab.selected || tab.closing) {
+        return;
+      }
+      const card = this.card();
+      card.querySelector(".htp-title").textContent = tab.label;
+      let host = "";
+      try {
+        host = tab.linkedBrowser.currentURI.displayHost.replace(/^www\./, "");
+      } catch (e) {}
+      card.querySelector(".htp-host").textContent = host;
+
+      const thumb = card.querySelector(".htp-thumb");
+      thumb.replaceChildren();
+      const withThumb =
+        Services.prefs.getBoolPref("browser.tabs.hoverPreview.showThumbnails", true) &&
+        tab.linkedBrowser && !tab.hasAttribute("pending");
+      thumb.hidden = !withThumb;
+      if (withThumb) {
+        const canvas = document.createElement("canvas");
+        canvas.width = this.THUMB_WIDTH * window.devicePixelRatio;
+        canvas.height = this.THUMB_HEIGHT * window.devicePixelRatio;
+        window.PageThumbs.captureTabPreviewThumbnail(tab.linkedBrowser, canvas)
+          .then(() => {
+            if (this.row == row) {
+              thumb.append(canvas);
+            }
+          })
+          .catch(() => {});
+      }
+
+      card.hidden = false;
+      this.place(card, row);
+    },
+
+    // Beside a vertical row, on the side away from the window edge; under a
+    // horizontal tab. Kept inside the window.
+    place(card, row) {
+      const r = row.getBoundingClientRect();
+      const w = card.offsetWidth;
+      const h = card.offsetHeight;
+      const margin = 8;
+      let left;
+      let top;
+      if (row.classList.contains("hilal-htab")) {
+        left = r.left;
+        top = r.bottom + 6;
+      } else {
+        const sidebar = row.closest("#hilal-sidebar")?.getBoundingClientRect() ?? r;
+        left = sidebar.right + 10;
+        if (left + w > window.innerWidth - margin) {
+          left = sidebar.left - w - 10;
+        }
+        top = r.top + r.height / 2 - h / 2;
+      }
+      left = Math.max(margin, Math.min(left, window.innerWidth - w - margin));
+      top = Math.max(margin, Math.min(top, window.innerHeight - h - margin));
+      card.style.left = `${Math.round(left)}px`;
+      card.style.top = `${Math.round(top)}px`;
+    },
+
+    hide({ warm = false } = {}) {
+      clearTimeout(this.timer);
+      const card = document.getElementById("hilal-tab-preview");
+      if (card && !card.hidden) {
+        card.hidden = true;
+        if (warm) {
+          this.warmUntil = Date.now() + this.WARM_MS;
+        }
+      }
+    },
+  };
+
+  window.gHilalTabPreview = HilalTabPreview;
+
+  // Auto-archive, as Arc's: tabs nobody has looked at for a while close into
+  // Recently closed, where they can be found and opened again. Pinned tabs,
+  // tabs in folders, the current tab, tabs playing sound and split views
+  // stay. hilal.tabs.archiveAfter: "off", "12h", "24h" or "7d". Tab ages
+  // come from tab.lastAccessed, which the session keeps across restarts.
+  const HilalTabArchive = {
+    PREF: "hilal.tabs.archiveAfter",
+    AGES: { "12h": 12 * 3600e3, "24h": 24 * 3600e3, "7d": 7 * 24 * 3600e3 },
+    INTERVAL_MS: 10 * 60e3,
+
+    init() {
+      this.timer = setInterval(() => this.sweep(), this.INTERVAL_MS);
+      // A first look once startup and session restore have settled.
+      this.firstSweep = setTimeout(() => this.sweep(), 60e3);
+      window.addEventListener("unload", () => {
+        clearInterval(this.timer);
+        clearTimeout(this.firstSweep);
+      }, { once: true });
+    },
+
+    staleTabs(now = Date.now()) {
+      const age = this.AGES[Services.prefs.getStringPref(this.PREF, "off")];
+      if (!age || !window.gBrowser) {
+        return [];
+      }
+      return window.gBrowser.tabs.filter(tab =>
+        !tab.pinned && !tab.selected && !tab.multiselected && !tab.group &&
+        !tab.splitview && !tab.closing && !tab.soundPlaying &&
+        !tab.hasAttribute("hilal-peek") &&
+        tab.lastAccessed && now - tab.lastAccessed > age
+      );
+    },
+
+    sweep() {
+      const tabs = this.staleTabs();
+      if (tabs.length) {
+        // The session keeps their form data, so no unload prompt is needed.
+        window.gBrowser.removeTabs(tabs, {
+          animate: false,
+          suppressWarnAboutClosingWindow: true,
+          skipPermitUnload: true,
+        });
+      }
+      return tabs.length;
+    },
+  };
+
+  window.gHilalTabArchive = HilalTabArchive;
+
   function startShell() {
     const start = () => {
       HilalShell.init();
       HilalCompactMode.init();
+      HilalTabPreview.init();
+      HilalTabArchive.init();
     };
     if (
       typeof window.gBrowser !== "undefined" &&

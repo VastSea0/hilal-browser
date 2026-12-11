@@ -506,6 +506,8 @@ export const tr: Messages = {
     issues: "Hata bildir",
     about: "Proje hakkında",
     discord: "Discord",
+    social: "Sosyal medya",
+    maintainerMastodon: "Mastodon (geliştirici)",
     reddit: "Reddit",
     contribute: "Katkıda bulun",
     translate: "Çeviriye yardım et",

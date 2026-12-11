@@ -102,6 +102,15 @@ export function Footer() {
             )}
             <AccentPicker />
           </div>
+          <nav aria-label={f.social}>
+            <FooterColumn title={f.social}>
+              <FooterLink to="https://x.com/hilalbrowser" external>X</FooterLink>
+              <FooterLink to="https://bsky.app/profile/hilalbrowser.bsky.social" external>Bluesky</FooterLink>
+              <FooterLink to="https://mastodon.social/@marsstakiuzayliyimm" external>{f.maintainerMastodon}</FooterLink>
+              <FooterLink to={REDDIT_URL} external>{f.reddit}</FooterLink>
+              <FooterLink to="https://www.producthunt.com/products/hilal-browser" external>Product Hunt</FooterLink>
+            </FooterColumn>
+          </nav>
         </div>
 
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
@@ -127,9 +136,6 @@ export function Footer() {
           <FooterColumn title={f.community}>
             <FooterLink to={DISCORD_URL} external>
               {f.discord}
-            </FooterLink>
-            <FooterLink to={REDDIT_URL} external>
-              {f.reddit}
             </FooterLink>
             <FooterLink to="/boosts">{f.boosts}</FooterLink>
             <FooterLink to={ISSUES_URL} external>

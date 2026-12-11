@@ -1,0 +1,132 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Mini windows (HilalMini.js): only the page and a slim bar with the site,
+   Copy link and Open in Hilal. */
+
+#hilal-mini-bar {
+  display: none;
+}
+
+:root[hilal-mini] {
+  & :is(#hilal-header-shell, #hilal-sidebar, #hilal-sidebar-resizer) {
+    display: none !important;
+  }
+
+  & #browser {
+    padding-top: 0 !important;
+  }
+
+  & #hilal-mini-bar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+    height: 46px;
+    padding: 0 8px 0 12px;
+    color: var(--hilal-on-frame);
+    -moz-window-dragging: drag;
+  }
+}
+
+/* Caption buttons stay where each platform puts them. */
+@media not (-moz-platform: macos) {
+  #hilal-mini-bar > #hilal-traffic-lights-spacer {
+    order: 10;
+  }
+}
+
+#hilal-mini-bar i {
+  font-family: "Material Symbols Outlined";
+  font-size: 20px;
+  font-style: normal;
+  line-height: 1;
+}
+
+#hilal-mini-bar .hilal-mini-site {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+#hilal-mini-bar .hilal-mini-favicon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+#hilal-mini-bar .hilal-mini-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+#hilal-mini-bar :is(.hilal-mini-title, .hilal-mini-host) {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+#hilal-mini-bar .hilal-mini-title {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+#hilal-mini-bar .hilal-mini-host {
+  font-size: 11px;
+  color: var(--hilal-on-frame-variant);
+}
+
+#hilal-mini-bar :is(.hilal-mini-button, .hilal-mini-open) {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  margin: 0;
+  border: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -moz-window-dragging: no-drag;
+  transition: background-color 120ms linear, border-radius 200ms var(--md-sys-motion-easing-emphasized, ease);
+
+  &:active {
+    border-radius: 10px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary, currentColor);
+    outline-offset: 2px;
+  }
+}
+
+#hilal-mini-bar .hilal-mini-button {
+  width: 34px;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+
+  &:hover {
+    background: var(--hilal-frame-hover);
+  }
+}
+
+/* The main action is a tonal pill, as in M3 Expressive. */
+#hilal-mini-bar .hilal-mini-open {
+  padding: 0 14px 0 10px;
+  border-radius: var(--hilal-pill, 9999px);
+  background: var(--hilal-tonal);
+  color: var(--hilal-on-tonal);
+  font-size: 13px;
+  font-weight: 500;
+
+  &:hover {
+    background: color-mix(in srgb, var(--hilal-on-tonal) 8%, var(--hilal-tonal));
+  }
+}

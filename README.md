@@ -61,6 +61,7 @@ The project is in alpha and was previously developed as Huma Browser.
 - Custom and built-in search bangs in the address bar
 - Editable keyboard shortcuts for Hilal actions and Firefox commands
 - Balanced, Strict, and Maximum local privacy profiles
+- Widevine and PlayReady DRM support where platform rules allow without commercial signing (see [docs/DRM.md](docs/DRM.md))
 - uBlock Origin included by default
 - Zero telemetry or usage statistics on desktop and Android
 
@@ -181,12 +182,12 @@ The complete patch workflow, including conflict resolution, is documented in [do
 ## Translations
 
 <!-- L10N-STATUS:START -->
-Hilal currently tracks **2 languages** (1 translation(s) plus the English source) across **1365 custom strings** (Desktop: 579, Android: 294, Website: 492).
+Hilal currently tracks **2 languages** (1 translation(s) plus the English source) across **1669 custom strings** (Desktop: 630, Android: 535, Website: 504).
 
 | Language | Code | Status | Desktop | Android | Website | Overall |
 | --- | --- | --- | --- | --- | --- | --- |
-| English (US) | `en-US` | Source | 100% (579/579) | 100% (294/294) | 100% (492/492) | 100% |
-| Turkish (Türkçe) | `tr` | Shipped | 100% (579/579) | 100% (294/294) | 100% (492/492) | 100% |
+| English (US) | `en-US` | Source | 100% (630/630) | 100% (535/535) | 100% (504/504) | 100% |
+| Turkish (Türkçe) | `tr` | Shipped | 100% (630/630) | 100% (535/535) | 100% (504/504) | 100% |
 <!-- L10N-STATUS:END -->
 
 Help translate Hilal into your language without cloning or compiling Firefox.

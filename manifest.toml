@@ -213,3 +213,7 @@ reason = "Read Arc's Spaces, pinned tabs and Favorites for import"
 [[patches]]
 path   = "browser/components/migration/arc-migrator.patch"
 reason = "Import from Arc: register the migrator and find Arc's profile"
+
+[[patches]]
+path   = "widget/cocoa/liquid-glass.patch"
+reason = "Liquid Glass (NSGlassEffectView) behind the window on macOS 26 and later"

@@ -14,7 +14,7 @@ FTL_ID_RE = re.compile(r"^(-?[A-Za-z][A-Za-z0-9_-]*)\s*=")
 FTL_ATTR_RE = re.compile(r"^\s+\.([A-Za-z][A-Za-z0-9_-]*)\s*=")
 FTL_VAR_RE = re.compile(r"\{\s*(\$[A-Za-z][A-Za-z0-9_-]*)\s*\}")
 FTL_TERM_RE = re.compile(r"\{\s*(-[A-Za-z][A-Za-z0-9_-]*)\s*\}")
-ANDROID_FMT_RE = re.compile(r"%(?:\d+\$)?[-+# 0,(]*\d*(?:\.\d+)?[a-zA-Z]")
+ANDROID_FMT_RE = re.compile(r"(?<!\d)%(?:\d+\$)?[-+#0,(]*\d*(?:\.\d+)?[bBhHsScCdoxXeEgGaA]")
 
 # Common BCP-47 / Firefox locale names used as fallback when a locale is not
 # explicitly listed in changes/browser/locales/locales.json.
@@ -301,9 +301,10 @@ def parse_android_strings(path: Path, *, skip_non_translatable: bool = False) ->
         if not name:
             continue
         text = "".join(el.itertext())
+        formatted = el.attrib.get("formatted", "true") != "false"
         entries[name] = {
             "text": text,
-            "formats": sorted(ANDROID_FMT_RE.findall(text)),
+            "formats": sorted(ANDROID_FMT_RE.findall(text)) if formatted else [],
         }
     for el in root_el.findall("plurals"):
         if skip_non_translatable and el.attrib.get("translatable") == "false":
