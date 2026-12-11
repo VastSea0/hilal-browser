@@ -4622,6 +4622,19 @@
       row.setAttribute("role", "tab");
       row.setAttribute("aria-selected", isSelected);
       row.tabIndex = -1;
+      row.addEventListener("auxclick", event => {
+        if (event.button !== 1) {
+          return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        const tab = row._tab;
+        if (tab.multiselected) {
+          gBrowser.removeMultiSelectedTabs();
+        } else {
+          gBrowser.removeTab(tab, { animate: true, triggeringEvent: event });
+        }
+      });
     },
 
     // The tab lists follow the ARIA tabs pattern: one row is in the Tab
