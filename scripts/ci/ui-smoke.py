@@ -1874,6 +1874,42 @@ def main():
             check(f"{mode} tabs: Enter selects and Delete closes the focused tab",
                   keys.get("enterSelects") and keys.get("enterKeepsFocus") and keys.get("deleteCloses")
                   and keys.get("focusAfterDelete"), keys)
+            click_point = m.script("""
+              const list = document.getElementById(arguments[0]);
+              const manager = gHilalWorkspaces;
+              const tab = manager._createWorkspaceTab(manager._activeId, { select: false });
+              window.hilalMiddleClickTest = { tab, selected: gBrowser.selectedTab };
+              gHilalShell.renderTabs();
+              const row = [...list.children].find(item => item._tab === tab);
+              row.scrollIntoView({ block: "nearest", inline: "nearest" });
+              const icon = row.firstElementChild.getBoundingClientRect();
+              return { x: Math.round(icon.left + icon.width / 2),
+                       y: Math.round(icon.top + icon.height / 2) };
+            """, [list_id])
+            try:
+                m.send("WebDriver:PerformActions", {"actions": [{
+                    "type": "pointer", "id": "smoke-mouse",
+                    "parameters": {"pointerType": "mouse"},
+                    "actions": [
+                        {"type": "pointerMove", **click_point},
+                        {"type": "pointerDown", "button": 1},
+                        {"type": "pointerUp", "button": 1},
+                    ],
+                }]})
+                closed = wait_for(m, "return window.hilalMiddleClickTest.tab.closing || !window.hilalMiddleClickTest.tab.isConnected", 3)
+                selected = m.script("return gBrowser.selectedTab === window.hilalMiddleClickTest.selected")
+                check(f"{mode} tabs: a middle click closes the target without selecting it",
+                      closed and selected)
+                m.screenshot(out / f"02-middle-click-{mode}.png")
+            finally:
+                m.send("WebDriver:ReleaseActions", {})
+                m.script("""
+                  const { tab } = window.hilalMiddleClickTest;
+                  if (tab.isConnected && !tab.closing) {
+                    gBrowser.removeTab(tab, { animate: false });
+                  }
+                  delete window.hilalMiddleClickTest;
+                """)
         m.script("gHilalShell.setTabMode(arguments[0], false)", ["vertical"])
 
         # Settings change the layout and density through prefs while the
