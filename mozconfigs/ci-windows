@@ -5,6 +5,7 @@
 
 ac_add_options --enable-bootstrap
 ac_add_options --target=x86_64-pc-windows-msvc
+ac_add_options --with-app-name=hilal
 ac_add_options --disable-debug-symbols
 
 export WINEDEBUG=-all

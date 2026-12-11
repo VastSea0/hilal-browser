@@ -57,6 +57,7 @@ return {
   buildID: Services.appinfo.appBuildID,
   version: Services.appinfo.version,
   display: AppConstants.MOZ_APP_VERSION_DISPLAY,
+  executable: Services.dirsvc.get("XREExeF", Ci.nsIFile).leafName,
 };
 """
 
@@ -109,6 +110,7 @@ def main():
     parser.add_argument("--mar", required=True, help="complete MAR of the new build")
     parser.add_argument("--new-ini", required=True, help="application.ini of the new build")
     parser.add_argument("--binary-name", default="firefox")
+    parser.add_argument("--expect-executable", help="expected browser executable basename after updating")
     parser.add_argument("--distribution-dir", default="distribution")
     parser.add_argument("--macos-entitlements", type=Path)
     parser.add_argument("--verify-signature-rejection", action="store_true")
@@ -242,7 +244,8 @@ def main():
         print("After restart:", after, flush=True)
         report["profile_retained"] = m.script(
             'return Services.prefs.getStringPref("hilal.test.update-profile", "")') == "keep"
-        ok = after["buildID"] == new_build and report["profile_retained"]
+        ok = (after["buildID"] == new_build and report["profile_retained"]
+              and (not args.expect_executable or after["executable"] == args.expect_executable))
         try:
             m.send("Marionette:Quit", {"flags": ["eForceQuit"]})
         except MarionetteError:

@@ -97,7 +97,8 @@ jobs:
           foreach ($build in 'alpha4', 'candidate') {
             Expand-Archive -Path (Get-ChildItem "$build-download/*.zip").FullName -DestinationPath $build
           }
-          python scripts/ci/compare-desktop.py --alpha4 alpha4/firefox/firefox.exe --candidate candidate/firefox/firefox.exe
+          $candidate = if (Test-Path candidate/firefox/hilal.exe) { "hilal.exe" } else { "firefox.exe" }
+          python scripts/ci/compare-desktop.py --alpha4 alpha4/firefox/firefox.exe --candidate "candidate/firefox/$candidate"
       - uses: actions/upload-artifact@v7
         if: always()
         with:

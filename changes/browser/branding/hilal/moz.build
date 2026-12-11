@@ -22,6 +22,8 @@ icon_variants = [
 ]
 
 if CONFIG["MOZ_WIDGET_TOOLKIT"] == "windows":
+    if CONFIG["MOZ_APP_NAME"] == "hilal":
+        FINAL_TARGET_FILES[".."] += ["hilal.VisualElementsManifest.xml"]
     FINAL_TARGET_FILES.chrome.icons.default += ["icons/default.ico"] + sorted(
         f"icons/hilal-{v}.ico" for v in icon_variants
     )
