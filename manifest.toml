@@ -43,6 +43,10 @@ path   = "browser/modules/HilalIconManager.sys.mjs"
 reason = "Hilal dynamic Material Design application icon manager"
 
 [[patches]]
+path   = "browser/installer/dynamic-app-icons.patch"
+reason = "Include native dynamic icon files in Linux and Windows packages"
+
+[[patches]]
 path   = "widget/dynamic-app-icon.patch"
 reason = "Expose nsIAppWindow.setIcon (Windows/Linux) and nsIMacDockSupport.setApplicationIcon (macOS)"
 

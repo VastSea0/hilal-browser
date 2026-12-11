@@ -4208,6 +4208,23 @@ def main():
                 previews.every(img => img.complete && img.naturalWidth > 0);
             """, 10)
             check("Settings loads all nine application icon previews", icon_previews)
+            if state["platform"] in ("linux", "win"):
+                native_icons = m.script("""
+                  const { ICON_VARIANTS } = ChromeUtils.importESModule(
+                    "resource:///modules/HilalIconManager.sys.mjs"
+                  );
+                  const dir = Services.dirsvc.get("AChrom", Ci.nsIFile);
+                  dir.append("icons");
+                  dir.append("default");
+                  const windows = arguments[0] === "win";
+                  return ICON_VARIANTS.every(({ id }) => {
+                    const base = id === "default" ? id : `hilal-${id}`;
+                    const file = dir.clone();
+                    file.append(base + (windows ? ".ico" : "128.png"));
+                    return file.exists() && file.isReadable();
+                  });
+                """, [state["platform"]])
+                check("all native application icons are in the installed package", native_icons)
             if icon_previews:
                 manual_icon = m.script("""
                   const doc = gBrowser.selectedBrowser.contentDocument;
