@@ -2052,12 +2052,25 @@ def main():
             const backOnFullRow = await settle();
             result.pinned2D = !!(onPinned1 && onPinned2 && backOnFullRow);
 
+            const track = document.getElementById('hilal-glass-pill-track');
+            const list = document.getElementById('hilal-tab-list');
             gHilalShell.slideTabList(1);
             gHilalShell.renderTabs();
-            await sleep(450);
-            const trackBox = document.getElementById('hilal-glass-pill-track')?.getBoundingClientRect();
-            const listBox = document.getElementById('hilal-tab-list')?.getBoundingClientRect();
-            result.slideAligned = !!(trackBox && listBox && Math.abs(trackBox.left - listBox.left) < 2 && onRow());
+            const slides = [track, list].map(el => el.getAnimations().find(
+              animation => animation.effect.getKeyframes()[0]?.transform?.startsWith('translateX(')
+            ));
+            const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (!reducedMotion && slides.every(Boolean)) {
+              await Promise.all(slides.map(animation => animation.ready));
+              result.slideStartDelta = Math.abs(slides[0].startTime - slides[1].startTime);
+              await Promise.all(slides.map(animation => animation.finished));
+            }
+            await new Promise(resolve => requestAnimationFrame(resolve));
+            result.slideTrackDelta = Math.abs(
+              track.getBoundingClientRect().left - list.getBoundingClientRect().left
+            );
+            result.slideAligned = (reducedMotion || result.slideStartDelta === 0) &&
+              result.slideTrackDelta < 2 && await settle();
 
             const activeRow = document.querySelector('#hilal-tab-list .hilal-tab-pill.active');
             activeRow?.classList.add('sort-lifted');
