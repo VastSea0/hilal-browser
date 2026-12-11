@@ -1,0 +1,80 @@
+diff --git a/widget/cocoa/nsMacDockSupport.mm b/widget/cocoa/nsMacDockSupport.mm
+index 7f07ace0cdf8..2dfa87488a07 100644
+--- a/widget/cocoa/nsMacDockSupport.mm
++++ b/widget/cocoa/nsMacDockSupport.mm
+@@ -550,3 +550,30 @@ void RefreshDock(NSDictionary* aDockPlist) {
+ 
+   NS_OBJC_END_TRY_BLOCK_RETURN(NS_ERROR_FAILURE);
+ }
++
++NS_IMETHODIMP
++nsMacDockSupport::SetApplicationIcon(imgIContainer* aIconImage) {
++  NS_OBJC_BEGIN_TRY_BLOCK_RETURN;
++
++  NSImage* image = nil;
++  if (aIconImage) {
++    image = [MOZIconHelper iconImageFromImageContainer:aIconImage
++                                              withSize:NSMakeSize(512, 512)
++                                            svgContext:nullptr
++                                           scaleFactor:0.0];
++  }
++  [[NSApplication sharedApplication] setApplicationIconImage:image];
++
++  if (mDockTileWrapperView) {
++    NSView* firstView = mDockTileWrapperView.subviews.firstObject;
++    if ([firstView isKindOfClass:[NSImageView class]]) {
++      ((NSImageView*)firstView).image =
++          image ?: [NSImage imageNamed:@"NSApplicationIcon"];
++    }
++    [NSApp.dockTile display];
++  }
++
++  return NS_OK;
++
++  NS_OBJC_END_TRY_BLOCK_RETURN(NS_ERROR_FAILURE);
++}
+diff --git a/widget/nsIMacDockSupport.idl b/widget/nsIMacDockSupport.idl
+index c7edfb58819a..70e91e2bf0d8 100644
+--- a/widget/nsIMacDockSupport.idl
++++ b/widget/nsIMacDockSupport.idl
+@@ -95,4 +95,10 @@ interface nsIMacDockSupport : nsISupports
+    */
+   void launchAppBundle(in nsIFile aAppBundle, in Array<AString> aArgs,
+                        [optional] in nsIAppBundleLaunchOptions aLaunchOptions);
++
++  /**
++   * Set the macOS Dock / application icon image at runtime. Passing null
++   * restores the bundle's default AppIcon.
++   */
++  void setApplicationIcon(in imgIContainer aIconImage);
+ };
+diff --git a/xpfe/appshell/AppWindow.cpp b/xpfe/appshell/AppWindow.cpp
+index 8ce7a79d6f1d..ddbe6740e1e8 100644
+--- a/xpfe/appshell/AppWindow.cpp
++++ b/xpfe/appshell/AppWindow.cpp
+@@ -3276,4 +3276,11 @@ void AppWindow::WidgetListenerDelegate::WindowDeactivated() {
+   holder->WindowDeactivated();
+ }
+ 
++NS_IMETHODIMP AppWindow::SetIcon(const nsAString& aIconSpec) {
++  if (mWindow) {
++    mWindow->SetIcon(aIconSpec);
++  }
++  return NS_OK;
++}
++
+ }  // namespace mozilla
+diff --git a/xpfe/appshell/nsIAppWindow.idl b/xpfe/appshell/nsIAppWindow.idl
+index f9279b44b8d2..64d9c11bbeb8 100644
+--- a/xpfe/appshell/nsIAppWindow.idl
++++ b/xpfe/appshell/nsIAppWindow.idl
+@@ -157,4 +157,9 @@ interface nsIAppWindow : nsISupports
+    * navigation right now for the initial viewer.
+    */
+   void showInitialViewer();
++
++  /**
++   * Update the native OS window icon at runtime (Windows and Linux/GTK).
++   */
++  void setIcon(in AString aIconSpec);
+ };

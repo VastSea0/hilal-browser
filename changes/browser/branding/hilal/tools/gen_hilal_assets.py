@@ -26,6 +26,18 @@ MIDNIGHT = (18, 24, 38, 255)
 CYAN = (95, 212, 230, 255)
 WHITE = (255, 255, 255, 255)
 
+# Material Design color palettes applied to the Clear Glass AppIcon.icon.
+COLOR_VARIANTS = {
+    "purple": ("#E1BEE7", "#6A1B9A", "#21005D"),
+    "blue": ("#BBDEFB", "#1565C0", "#041E49"),
+    "turquoise": ("#B2DFDB", "#00796B", "#00251A"),
+    "green": ("#C8E6C9", "#2E7D32", "#0A2E0D"),
+    "yellow": ("#FFF9C4", "#F9A825", "#3E2700"),
+    "orange": ("#FFE0B2", "#EF6C00", "#3E1500"),
+    "red": ("#FFCDD2", "#C62828", "#410E0B"),
+    "pink": ("#F8BBD0", "#AD1457", "#3E0421"),
+}
+
 
 def save_doc_ico(path: Path, label: str, sizes: list[int]):
     """A simple document icon: navy page with cyan band + label."""
@@ -302,6 +314,49 @@ def web(master):
     )
 
 
+def hex_to_srgb_str(hex_color):
+    h = hex_color.lstrip("#")
+    r, g, b = (int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+    return f"srgb:{r:.5f},{g:.5f},{b:.5f},1.00000"
+
+
+def variants(master, temp):
+    logos_dir = BRAND_DIR / "content/logos"
+    icons_dir = BRAND_DIR / "icons"
+    logos_dir.mkdir(parents=True, exist_ok=True)
+    icons_dir.mkdir(parents=True, exist_ok=True)
+
+    shutil.copyfile(BRAND_DIR / "firefox.ico", icons_dir / "default.ico")
+    scaled(master, 128).save(logos_dir / "logo-default.png")
+    inset(master, round(512 * 824 / 1024), 512).save(logos_dir / "macos-default.png")
+
+    ico_sizes = (16, 20, 24, 32, 40, 48, 64, 128, 256)
+    gtk_sizes = (16, 32, 48, 64, 128, 256)
+
+    for vid, (crescent_hex, top_hex, bottom_hex) in COLOR_VARIANTS.items():
+        var_doc = temp / f"AppIcon-{vid}.icon"
+        shutil.copytree(SOURCE, var_doc)
+
+        crescent_svg = (var_doc / "Assets/Crescent.svg").read_text()
+        (var_doc / "Assets/Crescent.svg").write_text(
+            crescent_svg.replace("#B1D9F2", crescent_hex)
+        )
+
+        icon_json = json.loads((var_doc / "icon.json").read_text())
+        icon_json["fill"] = {
+            "linear-gradient": [hex_to_srgb_str(top_hex), hex_to_srgb_str(bottom_hex)]
+        }
+        (var_doc / "icon.json").write_text(json.dumps(icon_json, indent=2) + "\n")
+
+        var_master = render(var_doc, temp / f"icon-{vid}.png")
+        scaled(var_master, 128).save(logos_dir / f"logo-{vid}.png")
+        inset(var_master, round(512 * 824 / 1024), 512).save(logos_dir / f"macos-{vid}.png")
+
+        for size in gtk_sizes:
+            inset(var_master, round(size * 0.9), size).save(icons_dir / f"hilal-{vid}{size}.png")
+        save_ico(icons_dir / f"hilal-{vid}.ico", ico_sizes, var_master)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--include-documents", action="store_true", help="also regenerate file-type icons")
@@ -310,6 +365,7 @@ def main():
         temp = Path(directory)
         master = render(SOURCE, temp / "icon.png")
         desktop(master, temp)
+        variants(master, temp)
         mobile(master, temp)
         web(master)
     if args.include_documents:

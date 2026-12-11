@@ -1319,6 +1319,60 @@ html|m3e-button-segment {
   box-shadow: 0 0 0 2px var(--hs-row), 0 0 0 3.5px var(--on-surface);
 }
 
+.hilal-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 10px;
+  padding: 6px 0 4px;
+}
+
+.hilal-icon-grid[data-auto="true"] {
+  opacity: 0.72;
+}
+
+.hilal-icon-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 8px;
+  border-radius: 16px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.hilal-icon-card:not(:disabled):hover {
+  background: var(--md-sys-color-surface-container);
+  transform: translateY(-1px);
+}
+
+.hilal-icon-card[selected="true"] {
+  border-color: var(--icon-swatch, var(--md-sys-color-primary));
+  background: color-mix(in srgb, var(--icon-swatch, var(--md-sys-color-primary)) 12%, var(--md-sys-color-surface-container-low));
+  outline: 2px solid var(--icon-swatch, var(--md-sys-color-primary));
+  outline-offset: -1px;
+}
+
+.hilal-icon-card:disabled {
+  cursor: default;
+}
+
+.hilal-icon-preview {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.hilal-icon-label {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
 .custom-color-input {
   appearance: none;
   width: 26px;
@@ -1477,7 +1531,7 @@ html|m3e-button-segment {
  * 7. Data Tables: Bangs, Keyboard Shortcuts & Inline Filters
  * ------------------------------------------------------------------------- */
 
-groupbox.settings-group-card html|button:not(.m3-swatch-circle, .shortcut-clear-btn, .hilal-layout-card, .hilal-privacy-tier-card) {
+groupbox.settings-group-card html|button:not(.m3-swatch-circle, .shortcut-clear-btn, .hilal-layout-card, .hilal-privacy-tier-card, .hilal-icon-card) {
   min-height: 36px;
   padding-inline: 16px;
   border: none;

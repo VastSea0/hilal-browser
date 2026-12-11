@@ -4217,7 +4217,7 @@ def main():
             # Verify every unified drill-down category shows sticky breadcrumb, 8-pill
             # top switcher, its own moz-page-header, hosted Hilal cards, and merged groups.
             unified_pages = {
-                "paneHilal": (["hilalThemeColorsGroup", "hilalAutoColorsGroup"], ["fonts", "zoom"]),
+                "paneHilal": (["hilalThemeColorsGroup", "hilalAutoColorsGroup", "hilalAppIconGroup"], ["fonts", "zoom"]),
                 "paneHilalTabs": (["hilalSidebarGroup", "hilalCompactGroup"], ["tabs", "pageNavigation"]),
                 "paneHilalWorkspaces": (["hilalWorkspacesGroup"], ["containers"]),
                 "paneSearch": (["hilalBangsGroup"], ["homepage", "home", "defaultEngine"]),
@@ -4313,6 +4313,62 @@ def main():
                 system_logo_and_back,
             )
 
+            m.script("gBrowser.selectedBrowser.contentWindow.gotoPref('paneHilal')")
+            icon_previews = wait_for(m, """
+              const doc = gBrowser.selectedBrowser.contentDocument;
+              const grid = doc.getElementById("hilalIconColorGrid");
+              const previews = [...(grid?.querySelectorAll("img") ?? [])];
+              return grid?.getBoundingClientRect().height > 0 && previews.length === 9 &&
+                previews.every(img => img.complete && img.naturalWidth > 0);
+            """, 10)
+            check("Settings loads all nine application icon previews", icon_previews)
+            if state["platform"] in ("linux", "win"):
+                native_icons = m.script("""
+                  const { ICON_VARIANTS } = ChromeUtils.importESModule(
+                    "resource:///modules/HilalIconManager.sys.mjs"
+                  );
+                  const dir = Services.dirsvc.get("AChrom", Ci.nsIFile);
+                  dir.append("icons");
+                  dir.append("default");
+                  const windows = arguments[0] === "win";
+                  return ICON_VARIANTS.every(({ id }) => {
+                    const base = id === "default" ? id : `hilal-${id}`;
+                    const file = dir.clone();
+                    file.append(base + (windows ? ".ico" : "128.png"));
+                    return file.exists() && file.isReadable();
+                  });
+                """, [state["platform"]])
+                check("all native application icons are in the installed package", native_icons)
+            if icon_previews:
+                manual_icon = m.script("""
+                  const doc = gBrowser.selectedBrowser.contentDocument;
+                  const purple = doc.querySelector('#hilalIconColorGrid img[src$="logo-purple.png"]');
+                  purple.closest("button").click();
+                  const selected = doc.querySelector("#hilalIconColorGrid button[selected] img");
+                  return Services.prefs.getStringPref("hilal.icon.color") === "purple" &&
+                    selected?.src.endsWith("logo-purple.png");
+                """)
+                check("selecting a manual application icon saves and selects it", manual_icon)
+                m.script("""
+                  gBrowser.selectedBrowser.contentDocument.getElementById("hilalAppIconGroup")
+                    .scrollIntoView({ block: "center", behavior: "instant" });
+                """)
+                m.screenshot(out / "10-settings-app-icon.png")
+                os_screenshot(out / "10-settings-app-icon-window.png")
+                try:
+                    automatic_icon = m.script("""
+                      const doc = gBrowser.selectedBrowser.contentDocument;
+                      doc.getElementById("hilalIconModeAuto").click();
+                      const buttons = [...doc.querySelectorAll("#hilalIconColorGrid button")];
+                      return Services.prefs.getStringPref("hilal.icon.mode") === "auto" &&
+                        buttons.length === 9 && buttons.every(button => button.disabled);
+                    """)
+                    check("follow browser color disables manual application icon choices", automatic_icon)
+                finally:
+                    m.script("""
+                      Services.prefs.clearUserPref("hilal.icon.mode");
+                      Services.prefs.clearUserPref("hilal.icon.color");
+                    """)
             # The protection level sits right under Privacy's header; bangs sit at the end of Search.
             m.script("gBrowser.selectedBrowser.contentWindow.gotoPref('panePrivacy')")
             privacy_placed = wait_for(m, """

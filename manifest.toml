@@ -39,6 +39,18 @@ path   = "browser/modules/HilalBangs.sys.mjs"
 reason = "Hilal search bangs utility module"
 
 [[patches]]
+path   = "browser/modules/HilalIconManager.sys.mjs"
+reason = "Hilal dynamic Material Design application icon manager"
+
+[[patches]]
+path   = "browser/installer/dynamic-app-icons.patch"
+reason = "Include native dynamic icon files in Linux and Windows packages"
+
+[[patches]]
+path   = "widget/dynamic-app-icon.patch"
+reason = "Expose nsIAppWindow.setIcon (Windows/Linux) and nsIMacDockSupport.setApplicationIcon (macOS)"
+
+[[patches]]
 path   = "browser/components/urlbar/bangs.patch"
 reason = "Hilal Bangs implementation"
 
@@ -77,6 +89,10 @@ reason = "Disable background Firefox update checks and telemetry"
 [[patches]]
 path   = "browser/bang-customization.patch"
 reason = "Hilal search bang customization interface and backend"
+
+[[patches]]
+path   = "browser/modules/hilal-icon-manager.patch"
+reason = "Register HilalIconManager module in browser/modules/moz.build"
 
 [[patches]]
 path   = "browser/workspace-context-isolation.patch"

@@ -1,0 +1,15 @@
+diff --git a/browser/installer/package-manifest.in b/browser/installer/package-manifest.in
+--- a/browser/installer/package-manifest.in
++++ b/browser/installer/package-manifest.in
+@@ -242,6 +242,11 @@
+ @RESPATH@/browser/chrome/icons/default/default48.png
+ @RESPATH@/browser/chrome/icons/default/default64.png
+ @RESPATH@/browser/chrome/icons/default/default128.png
++@RESPATH@/browser/chrome/icons/default/hilal-*.png
++#endif
++#ifdef XP_WIN
++@RESPATH@/browser/chrome/icons/default/default.ico
++@RESPATH@/browser/chrome/icons/default/hilal-*.ico
+ #endif
+ 
+ ; [DevTools Startup Files]

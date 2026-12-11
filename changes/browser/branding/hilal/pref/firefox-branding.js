@@ -226,6 +226,10 @@ pref("hilal.theme.followSite", false);
 pref("hilal.theme.accentMode", "workspace");
 pref("hilal.theme.globalAccentColor", "#af51f5");
 
+// Application icon mode and manual color choice.
+pref("hilal.icon.mode", "manual");
+pref("hilal.icon.color", "default");
+
 // Mozilla's "Same settings, new look!" banner describes Firefox's settings
 // redesign, not Hilal's.
 pref("browser.settings-redesign.promo.dismissed", true);

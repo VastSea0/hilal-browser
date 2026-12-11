@@ -1,5 +1,4 @@
 diff --git a/browser/components/preferences/config/LegacyPaneMappings.mjs b/browser/components/preferences/config/LegacyPaneMappings.mjs
-index 689281d..cb73cd4 100644
 --- a/browser/components/preferences/config/LegacyPaneMappings.mjs
 +++ b/browser/components/preferences/config/LegacyPaneMappings.mjs
 @@ -10,7 +10,22 @@
@@ -118,7 +117,6 @@ index 689281d..cb73cd4 100644
  
  /**
 diff --git a/browser/components/preferences/config/SettingPaneManager.mjs b/browser/components/preferences/config/SettingPaneManager.mjs
-index 5022fd8..4e0b798 100644
 --- a/browser/components/preferences/config/SettingPaneManager.mjs
 +++ b/browser/components/preferences/config/SettingPaneManager.mjs
 @@ -66,8 +66,9 @@ export const SettingPaneManager = {
@@ -161,7 +159,6 @@ index 5022fd8..4e0b798 100644
  };
  
 diff --git a/browser/components/preferences/findInPage.js b/browser/components/preferences/findInPage.js
-index 533d4db..c0f102b 100644
 --- a/browser/components/preferences/findInPage.js
 +++ b/browser/components/preferences/findInPage.js
 @@ -74,10 +74,8 @@ var gSearchResultsPane = {
@@ -266,7 +263,6 @@ index 533d4db..c0f102b 100644
          return;
        }
 diff --git a/browser/components/preferences/jar.mn b/browser/components/preferences/jar.mn
-index de83282..5e67f72 100644
 --- a/browser/components/preferences/jar.mn
 +++ b/browser/components/preferences/jar.mn
 @@ -8,6 +8,7 @@ browser.jar:
@@ -278,7 +274,6 @@ index de83282..5e67f72 100644
     content/browser/preferences/home.js
     content/browser/preferences/search.js
 diff --git a/browser/components/preferences/main.js b/browser/components/preferences/main.js
-index b3ffca7..73f60e1 100644
 --- a/browser/components/preferences/main.js
 +++ b/browser/components/preferences/main.js
 @@ -13,7 +13,7 @@
@@ -299,7 +294,7 @@ index b3ffca7..73f60e1 100644
    UpdateListener: "resource://gre/modules/UpdateListener.sys.mjs",
    LinkPreview: "moz-src:///browser/components/genai/LinkPreview.sys.mjs",
    MigrationUtils: "resource:///modules/MigrationUtils.sys.mjs",
-@@ -125,6 +127,24 @@ Preferences.addAll([
+@@ -125,6 +127,26 @@ Preferences.addAll([
      id: "privacy.userContext.newTabContainerOnLeftClick.enabled",
      type: "bool",
    },
@@ -320,11 +315,13 @@ index b3ffca7..73f60e1 100644
 +  { id: "hilal.sidebar.footer.settings", type: "bool" },
 +  { id: "hilal.theme.accentMode", type: "string" },
 +  { id: "hilal.theme.globalAccentColor", type: "string" },
++  { id: "hilal.icon.mode", type: "string" },
++  { id: "hilal.icon.color", type: "string" },
 +  { id: "hilal.privacy.level", type: "string" },
  ]);
  
  if (AppConstants.HAVE_SHELL_SERVICE) {
-@@ -641,10 +661,6 @@ function createDefaultBrowserConfig({
+@@ -641,10 +663,6 @@ function createDefaultBrowserConfig({
          },
        },
      ],
@@ -335,7 +332,7 @@ index b3ffca7..73f60e1 100644
    };
  
    const items = includeIsDefaultPane
-@@ -1824,6 +1840,2779 @@ gMainPane.initialized = new Promise(res => {
+@@ -1824,6 +1842,2874 @@ gMainPane.initialized = new Promise(res => {
    gMainPane.setInitialized = res;
  });
  
@@ -1312,6 +1309,100 @@ index b3ffca7..73f60e1 100644
 +    applyPreferencesTheme();
 +    syncOpenSubDialogs();
 +
++    // -- Hilal App Icon Customization ---------------------------------------
++    const { HilalIconManager, ICON_VARIANTS } = ChromeUtils.importESModule(
++      "resource:///modules/HilalIconManager.sys.mjs"
++    );
++    const iconModeGroup = document.getElementById("hilalIconMode");
++    const iconColorGrid = document.getElementById("hilalIconColorGrid");
++    const iconPickerDesc = document.getElementById("hilalIconPickerDesc");
++
++    const refreshAppIconUI = () => {
++      const iconMode = HilalIconManager.getMode();
++      const activeColorId = HilalIconManager.resolveEffectiveColorId();
++
++      if (iconPickerDesc) {
++        document.l10n.setAttributes(
++          iconPickerDesc,
++          iconMode === "auto"
++            ? "hilal-icon-picker-auto-desc"
++            : "hilal-icon-picker-manual-desc"
++        );
++      }
++
++      if (iconModeGroup) {
++        iconModeGroup.value = iconMode;
++        for (const seg of iconModeGroup.querySelectorAll("m3e-button-segment")) {
++          const isSel = seg.getAttribute("value") === iconMode;
++          seg.checked = isSel;
++          seg.selected = isSel;
++          seg.toggleAttribute("selected", isSel);
++          seg.toggleAttribute("checked", isSel);
++        }
++      }
++
++      if (iconColorGrid) {
++        iconColorGrid.toggleAttribute("data-auto", iconMode === "auto");
++        iconColorGrid.textContent = "";
++        for (const variant of ICON_VARIANTS) {
++          const btn = document.createElement("button");
++          btn.type = "button";
++          btn.className = "hilal-icon-card";
++          btn.disabled = iconMode === "auto";
++          btn.style.setProperty("--icon-swatch", variant.hex);
++          if (variant.id === activeColorId) {
++            btn.setAttribute("selected", "true");
++          }
++
++          const img = document.createElement("img");
++          img.className = "hilal-icon-preview";
++          img.src = `chrome://branding/content/logos/logo-${variant.id}.png`;
++          img.alt = variant.label;
++
++          const label = document.createElement("span");
++          label.className = "hilal-icon-label";
++          label.textContent = variant.label;
++
++          btn.appendChild(img);
++          btn.appendChild(label);
++          btn.addEventListener("click", () => {
++            if (HilalIconManager.getMode() !== "manual") {
++              return;
++            }
++            Services.prefs.setStringPref("hilal.icon.color", variant.id);
++            refreshAppIconUI();
++          });
++          iconColorGrid.appendChild(btn);
++        }
++      }
++    };
++
++    if (iconModeGroup) {
++      const onIconModeSelect = val => {
++        if (val !== "manual" && val !== "auto") return;
++        Services.prefs.setStringPref("hilal.icon.mode", val);
++        refreshAppIconUI();
++      };
++      iconModeGroup.addEventListener("change", e => {
++        onIconModeSelect(iconModeGroup.value || e.target?.value);
++      });
++      for (const seg of iconModeGroup.querySelectorAll("m3e-button-segment")) {
++        seg.addEventListener("click", () => {
++          onIconModeSelect(seg.getAttribute("value") || seg.value);
++        });
++      }
++    }
++
++    refreshAppIconUI();
++    Services.prefs.addObserver("hilal.icon.mode", refreshAppIconUI);
++    Services.prefs.addObserver("hilal.icon.color", refreshAppIconUI);
++    Services.obs.addObserver(refreshAppIconUI, "hilal-accent-changed");
++    window.addEventListener("unload", () => {
++      Services.prefs.removeObserver("hilal.icon.mode", refreshAppIconUI);
++      Services.prefs.removeObserver("hilal.icon.color", refreshAppIconUI);
++      Services.obs.removeObserver(refreshAppIconUI, "hilal-accent-changed");
++    });
++
 +    document.getElementById("hubThemePills")?.addEventListener("click", e => {
 +      const btn = e.target.closest("[data-theme-override]");
 +      if (!btn) return;
@@ -2047,6 +2138,7 @@ index b3ffca7..73f60e1 100644
 +  HOSTED_GROUPS: {
 +    hilalThemeColorsGroup: { pane: "paneHilal", afterGroup: "appearance" },
 +    hilalAutoColorsGroup: { pane: "paneHilal", afterId: "hilalThemeColorsGroup" },
++    hilalAppIconGroup: { pane: "paneHilal", afterId: "hilalAutoColorsGroup" },
 +    hilalSidebarGroup: { pane: "paneHilalTabs", at: "top" },
 +    hilalCompactGroup: { pane: "paneHilalTabs", afterId: "hilalSidebarGroup" },
 +    hilalWorkspacesGroup: { pane: "paneHilalWorkspaces", at: "top" },
@@ -3116,7 +3208,6 @@ index b3ffca7..73f60e1 100644
    InternalHandlerInfoWrapper,
    getFileDisplayName,
 diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
-index c76a064..c219b66 100644
 --- a/browser/components/preferences/preferences.js
 +++ b/browser/components/preferences/preferences.js
 @@ -124,15 +124,28 @@ ChromeUtils.defineLazyGetter(this, "gSubDialog", function () {
@@ -3578,7 +3669,6 @@ index c76a064..c219b66 100644
    }
  }
 diff --git a/browser/components/preferences/preferences.xhtml b/browser/components/preferences/preferences.xhtml
-index 1b8c381..9a43940 100644
 --- a/browser/components/preferences/preferences.xhtml
 +++ b/browser/components/preferences/preferences.xhtml
 @@ -20,10 +20,6 @@
@@ -3824,7 +3914,6 @@ index 1b8c381..9a43940 100644
  #include search.inc.xhtml
  #include privacy.inc.xhtml
 diff --git a/browser/components/preferences/widgets/setting-pane/setting-pane.mjs b/browser/components/preferences/widgets/setting-pane/setting-pane.mjs
-index 167b408..c109134 100644
 --- a/browser/components/preferences/widgets/setting-pane/setting-pane.mjs
 +++ b/browser/components/preferences/widgets/setting-pane/setting-pane.mjs
 @@ -187,6 +187,12 @@ export class SettingPane extends MozLitElement {
