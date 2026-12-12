@@ -14,6 +14,8 @@ io.github.VastSea0.hilal-browser
 
 ## Install the public test bundle
 
+For the tested Ubuntu build, see the [one-paste install command and test guide](TEST-FLATPAK-UBUNTU.md).
+
 On an x86-64 Ubuntu desktop, download `Hilal-linux-x86_64.flatpak` and
 `SHA256SUMS` from a Flatpak test prerelease on the
 [GitHub Releases page](https://github.com/VastSea0/hilal-browser/releases).
