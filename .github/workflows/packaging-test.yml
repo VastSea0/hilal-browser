@@ -2,7 +2,7 @@ name: Packaging test
 
 # Installs the newest release through each package manager manifest that
 # scripts/generate-packaging.mjs wrote, the way users will. Runs after a
-# release updates the manifests, or by hand; never on regular pushes.
+# release updates the manifests, on the Flatpak preview branch, or by hand.
 
 on:
   workflow_dispatch:
@@ -26,7 +26,7 @@ on:
         options: [all, linux, macos, windows]
         default: all
   push:
-    branches: [main]
+    branches: [main, codex/flatpak-preview]
     paths:
       - scripts/generate-packaging.mjs
       - io.github.VastSea0.hilal-browser.yml
@@ -204,7 +204,7 @@ jobs:
           '
 
   aur:
-    if: inputs.candidate_run == ''
+    if: inputs.candidate_run == '' && github.ref != 'refs/heads/codex/flatpak-preview'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container: archlinux:base-devel
@@ -233,7 +233,7 @@ jobs:
           test -s /tmp/aur.png
 
   scoop:
-    if: inputs.candidate_run == ''
+    if: inputs.candidate_run == '' && github.ref != 'refs/heads/codex/flatpak-preview'
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -260,7 +260,7 @@ jobs:
           if (-not (Test-Path scoop.png)) { throw "Hilal installed with Scoop did not start." }
 
   winget:
-    if: inputs.candidate_run == ''
+    if: inputs.candidate_run == '' && github.ref != 'refs/heads/codex/flatpak-preview'
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -308,7 +308,7 @@ jobs:
           if (-not (Test-Path winget.png)) { throw "Hilal installed with winget did not start." }
 
   homebrew:
-    if: inputs.candidate_run == ''
+    if: inputs.candidate_run == '' && github.ref != 'refs/heads/codex/flatpak-preview'
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -332,13 +332,17 @@ jobs:
   flathub:
     if: inputs.candidate_run == ''
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
+    env:
+      FLATPAK_ID: io.github.VastSea0.hilal-browser
+    outputs:
+      source_tag: ${{ steps.source.outputs.tag }}
     steps:
       - uses: actions/checkout@v7
       - name: Install Flatpak tooling
         run: |
           set -euo pipefail
-          scripts/ci/apt-install.sh flatpak flatpak-builder xvfb dbus-x11
+          scripts/ci/apt-install.sh flatpak flatpak-builder xvfb dbus-x11 fonts-dejavu-core
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           flatpak install --user -y flathub org.flatpak.Builder
       - name: Validate manifest and flathub.json
@@ -354,8 +358,15 @@ jobs:
             org.freedesktop.Sdk//25.08 \
             org.mozilla.firefox.BaseApp//25.08
           dbus-run-session -- flatpak run --user --command=flathub-build org.flatpak.Builder \
-            --install --disable-rofiles-fuse io.github.VastSea0.hilal-browser.yml
+            --default-branch=stable --disable-rofiles-fuse "$FLATPAK_ID.yml"
           flatpak run --user --command=flatpak-builder-lint org.flatpak.Builder repo repo
+      - name: Export and install the bundle
+        run: |
+          mkdir -p preview
+          flatpak build-bundle --arch=x86_64 \
+            --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
+            repo preview/Hilal-linux-x86_64.flatpak "$FLATPAK_ID" stable
+          dbus-run-session -- flatpak install --user -y --bundle preview/Hilal-linux-x86_64.flatpak
       - name: Check the installed Flatpak
         run: |
           set -euo pipefail
@@ -367,3 +378,89 @@ jobs:
               --headless --no-remote --profile "$PWD/flathub-profile" \
               --screenshot "$PWD/flathub.png" about:blank
           test -s "$PWD/flathub.png"
+
+
+      - name: Read the pinned browser release
+        id: source
+        if: github.ref == 'refs/heads/codex/flatpak-preview'
+        run: |
+          git_source='.modules[].sources[] | select(.type == "git" and .dest == "hilal-browser")'
+          commit="$(yq -e -r "$git_source | .commit" "$FLATPAK_ID.yml")"
+          tag="$(yq -e -r "$git_source | .tag" "$FLATPAK_ID.yml")"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+        if: github.ref == 'refs/heads/codex/flatpak-preview'
+        with:
+          ref: ${{ steps.source.outputs.commit }}
+          path: browser-release
+          persist-credentials: false
+
+      - name: Test the installed bundle in a graphical session
+        if: github.ref == 'refs/heads/codex/flatpak-preview'
+        working-directory: browser-release
+        run: |
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1600x1000x24" \
+            python3 scripts/ci/ui-smoke.py --binary scripts/ci/flatpak-run.sh \
+              --pref browser.tabs.inTitlebar=1 --expect-updates disabled --out ../ui-smoke
+
+      - name: Record the Flatpak test summary
+        if: ${{ !cancelled() && github.ref == 'refs/heads/codex/flatpak-preview' }}
+        run: |
+          if [ -f ui-smoke/summary.md ]; then
+            cat ui-smoke/summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && github.ref == 'refs/heads/codex/flatpak-preview' }}
+        with:
+          name: flatpak-preview-smoke
+          path: ui-smoke/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Prepare public download and evidence
+        if: github.ref == 'refs/heads/codex/flatpak-preview'
+        run: |
+          cp ui-smoke/03-page.png preview/Hilal-flatpak-screenshot.png
+          cp ui-smoke/summary.md preview/Hilal-flatpak-smoke.md
+          cp ui-smoke/report.json preview/Hilal-flatpak-smoke.json
+          cd preview
+          sha256sum Hilal-linux-x86_64.flatpak > SHA256SUMS
+
+      - uses: actions/upload-artifact@v7
+        if: github.ref == 'refs/heads/codex/flatpak-preview'
+        with:
+          name: flatpak-preview-public
+          path: preview/
+          if-no-files-found: error
+
+  publish-flatpak-preview:
+    if: github.ref == 'refs/heads/codex/flatpak-preview'
+    needs: flathub
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: flatpak-preview-public
+          path: preview
+      - name: Publish the tested bundle and evidence
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_TAG: ${{ needs.flathub.outputs.source_tag }}
+        run: |
+          tag="flatpak-preview-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          cat > release-notes.md <<EOF
+          Hilal $SOURCE_TAG for x86-64 Ubuntu and other Flatpak-enabled Linux desktops.
+          This GitHub prerelease is for manual testing ahead of Flathub submission.
+          The runtime is available from Flathub.
+
+          [Install instructions]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/docs/BUILD-FLATPAK.md#install-the-public-test-bundle)
+          [Packaging and smoke test run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)
+          EOF
+          gh release create "$tag" preview/* --target "$GITHUB_SHA" \
+            --prerelease --latest=false --title "Hilal $SOURCE_TAG Flatpak test" --notes-file release-notes.md

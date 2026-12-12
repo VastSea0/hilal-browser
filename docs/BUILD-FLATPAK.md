@@ -12,6 +12,31 @@ The Flatpak app id is:
 io.github.VastSea0.hilal-browser
 ```
 
+## Install the public test bundle
+
+On an x86-64 Ubuntu desktop, download `Hilal-linux-x86_64.flatpak` and
+`SHA256SUMS` from a Flatpak test prerelease on the
+[GitHub Releases page](https://github.com/VastSea0/hilal-browser/releases).
+GitHub serves the bundle and Flathub serves its runtime. Both downloads are
+public.
+
+In the directory containing the downloads, run:
+
+```bash
+sudo apt update
+sudo apt install -y flatpak
+sha256sum -c SHA256SUMS
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --user -y --bundle ./Hilal-linux-x86_64.flatpak
+flatpak run io.github.VastSea0.hilal-browser
+```
+
+For the Flathub application, record the Ubuntu version and whether you tested
+under Wayland or X11. Open an HTTPS site, play audio or video, download a file,
+and restart Hilal to check that the browser reopens and retains its settings.
+Attach any relevant screenshots and link to the test prerelease, which includes
+the CI smoke report and a screenshot from the installed bundle.
+
 ## Prerequisites
 
 Install Flatpak, Flatpak Builder, and the Flathub remote on Linux:
@@ -53,6 +78,9 @@ flatpak run --user io.github.VastSea0.hilal-browser about:blank
 - `.github/workflows/packaging-test.yml` (`flathub`) builds directly from the
   published `io.github.VastSea0.hilal-browser.yml`, runs `flatpak-builder-lint`, and
   verifies the installed sandboxed browser starts cleanly with updates disabled.
+  The `codex/flatpak-preview` branch also runs the graphical smoke suite for
+  the pinned browser release and publishes the tested bundle and evidence as
+  a GitHub prerelease.
 
 ## Flathub Submission Checklist
 
