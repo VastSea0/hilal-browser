@@ -1917,32 +1917,51 @@ def main():
             check(f"{mode} tabs: Enter selects and Delete closes the focused tab",
                   keys.get("enterSelects") and keys.get("enterKeepsFocus") and keys.get("deleteCloses")
                   and keys.get("focusAfterDelete"), keys)
-            click_point = m.script("""
-              const list = document.getElementById(arguments[0]);
+            m.script("""
               const manager = gHilalWorkspaces;
+              const selected = gBrowser.selectedTab;
               const tab = manager._createWorkspaceTab(manager._activeId, { select: false });
-              window.hilalMiddleClickTest = { tab, selected: gBrowser.selectedTab };
+              window.hilalMiddleClickTest = { tab, selected };
               gHilalShell.renderTabs();
-              const row = [...list.children].find(item => item._tab === tab);
-              row.scrollIntoView({ block: "nearest", inline: "nearest" });
-              const icon = row.firstElementChild.getBoundingClientRect();
-              return { x: Math.round(icon.left + icon.width / 2),
-                       y: Math.round(icon.top + icon.height / 2) };
-            """, [list_id])
+            """)
             try:
-                m.send("WebDriver:PerformActions", {"actions": [{
-                    "type": "pointer", "id": "smoke-mouse",
-                    "parameters": {"pointerType": "mouse"},
-                    "actions": [
-                        {"type": "pointerMove", **click_point},
-                        {"type": "pointerDown", "button": 1},
-                        {"type": "pointerUp", "button": 1},
-                    ],
-                }]})
-                closed = wait_for(m, "return window.hilalMiddleClickTest.tab.closing || !window.hilalMiddleClickTest.tab.isConnected", 3)
+                point = m.script("""
+                  const [listId, done] = arguments;
+                  const list = document.getElementById(listId);
+                  const { tab } = window.hilalMiddleClickTest;
+                  const getRow = () => [...list.children].find(el => el._tab === tab);
+                  (async () => {
+                    const animations = [list, ...list.children]
+                      .flatMap(el => el.getAnimations())
+                      .filter(anim => Number.isFinite(anim.effect.getComputedTiming().endTime));
+                    await Promise.allSettled(animations.map(anim => anim.finished));
+                    const row = getRow();
+                    row.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+                    const title = row.querySelector(".hilal-tab-title, .hilal-htab-title");
+                    const rect = title.getBoundingClientRect();
+                    const x = Math.round(rect.left + rect.width / 2);
+                    const y = Math.round(rect.top + rect.height / 2);
+                    return { x, y, onTarget: row.contains(document.elementFromPoint(x, y)) };
+                  })().then(done, error => done({ error: String(error) }));
+                """, [list_id], asynchronous=True)
+                closed = False
+                if point.get("onTarget"):
+                    m.send("WebDriver:PerformActions", {"actions": [{
+                        "type": "pointer", "id": "smoke-mouse",
+                        "parameters": {"pointerType": "mouse"},
+                        "actions": [
+                            {"type": "pointerMove", "x": point["x"], "y": point["y"]},
+                            {"type": "pointerDown", "button": 1},
+                            {"type": "pointerUp", "button": 1},
+                        ],
+                    }]})
+                    closed = wait_for(m, """
+                      const { tab } = window.hilalMiddleClickTest;
+                      return tab.closing || !tab.isConnected;
+                    """, 3)
                 selected = m.script("return gBrowser.selectedTab === window.hilalMiddleClickTest.selected")
                 check(f"{mode} tabs: a middle click closes the target without selecting it",
-                      closed and selected)
+                      closed and selected, {**point, "closed": closed, "selectionKept": selected})
                 m.screenshot(out / f"02-middle-click-{mode}.png")
             finally:
                 m.send("WebDriver:ReleaseActions", {})
