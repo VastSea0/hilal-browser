@@ -108,6 +108,7 @@ export function Footer() {
               <FooterLink to="https://bsky.app/profile/hilalbrowser.bsky.social" external>Bluesky</FooterLink>
               <FooterLink to="https://mastodon.social/@marsstakiuzayliyimm" external>{f.maintainerMastodon}</FooterLink>
               <FooterLink to={REDDIT_URL} external>{f.reddit}</FooterLink>
+              <FooterLink to="https://lemmy.world/c/hilalbrowser" external>Lemmy</FooterLink>
               <FooterLink to="https://www.producthunt.com/products/hilal-browser" external>Product Hunt</FooterLink>
             </FooterColumn>
           </nav>
