@@ -3589,7 +3589,7 @@
           t("appmenuitem-help"),
           group(
             row({ icon: "menu_book", label: t("hilal-app-menu-help"), onClick: () => openTrustedLinkIn("https://hilal-browser.vercel.app/#docs", "tab") }),
-            row({ icon: "bug_report", label: t("hilal-app-menu-report"), onClick: () => openTrustedLinkIn("https://github.com/VastSea0/hilal-browser/issues/new/choose", "tab") }),
+            row({ icon: "bug_report", label: t("hilal-app-menu-report"), onClick: () => openTrustedLinkIn("https://hilal-browser.vercel.app/report", "tab") }),
             row({ icon: "troubleshoot", label: t("appmenu-help-more-troubleshooting-info"), onClick: () => switchToTabHavingURI("about:support", true) })
           ),
           group(row({ icon: "info", label: t("appmenu-about"), onClick: () => openAboutDialog() }))

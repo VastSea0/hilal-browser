@@ -347,13 +347,20 @@ export function isNightlyRelease(release: GithubRelease): boolean {
   return release.tag_name.trim().toLowerCase() === "nightly";
 }
 
+/** Rolling release of Hilal Bug Reporter (reporter/), a separate app, not a browser build. */
+export function isToolRelease(release: GithubRelease): boolean {
+  return release.tag_name.trim().toLowerCase() === "bug-reporter";
+}
+
 /**
  * The release to offer by default on this device: the newest stable APK release on Android,
  * and the newest stable (non-prerelease, non-nightly) desktop release everywhere else.
  * Nightly builds are never returned here so everyday users always get a vetted release.
  */
 export function pickReleaseFor(releases: GithubRelease[], os: DetectionOS): GithubRelease | null {
-  const published = releases.filter(release => !release.draft && !isNightlyRelease(release));
+  const published = releases.filter(
+    release => !release.draft && !isNightlyRelease(release) && !isToolRelease(release)
+  );
   if (os === "android") {
     return (
       published.find(release => !release.prerelease && hasApk(release)) ||
@@ -464,7 +471,7 @@ export function computeDownloadStats(releases: GithubRelease[]): DownloadStats {
   let total = 0;
 
   for (const release of releases) {
-    if (release.draft) continue;
+    if (release.draft || isToolRelease(release)) continue;
     for (const asset of release.assets || []) {
       if (!isBrowserDownload(asset)) continue;
       const count = Math.max(0, Number(asset.download_count || 0));

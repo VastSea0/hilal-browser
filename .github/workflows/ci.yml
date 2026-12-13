@@ -17,6 +17,9 @@ on:
       - "android/**"
       - "scripts/android-ota/**"
       - ".github/workflows/android-*.yml"
+      - "reporter/**"
+      - "scripts/ci/package-reporter.sh"
+      - ".github/workflows/bug-reporter.yml"
       - "playstore/**"
       - "docs/**"
       - "media/**"
@@ -109,7 +112,7 @@ jobs:
               # The compare API lists at most 300 files; build when it may have cut some.
               [ "$(printf '%s\n' "$changed" | wc -l)" -lt 300 ] || changed=""
               build_paths="$(printf '%s\n' "$changed" | grep -v -E \
-                '^(scripts/ci/(ui-smoke\.py|update-test\.py|flatpak-[^/]+|flatpak-run\.sh|esr-bump\.sh)|scripts/(build-appimage|build-flatpak)\.sh|scripts/[^/]+\.mjs|flatpak/.*|io\.github\.VastSea0\.hilal-browser\.yml|flathub\.json|\.github/workflows/(ci|release|esr-watch|verify-patches|android-[^/]+)\.yml|(www|docs|media|android|playstore|scripts/android-ota)/.*|.*\.md)$' || true)"
+                '^(scripts/ci/(ui-smoke\.py|update-test\.py|flatpak-[^/]+|flatpak-run\.sh|esr-bump\.sh)|scripts/(build-appimage|build-flatpak)\.sh|scripts/ci/package-reporter\.sh|scripts/[^/]+\.mjs|flatpak/.*|io\.github\.VastSea0\.hilal-browser\.yml|flathub\.json|\.github/workflows/(ci|release|esr-watch|verify-patches|bug-reporter|android-[^/]+)\.yml|(www|docs|media|android|playstore|reporter|scripts/android-ota)/.*|.*\.md)$' || true)"
               if [ -n "$changed" ] && [ -z "$build_paths" ]; then
                 reuse="$id"
                 echo "::notice::Only test/packaging files changed since run $id; testing its packages."

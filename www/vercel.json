@@ -24,6 +24,10 @@
       "destination": "/api/telemetry"
     },
     {
+      "source": "/api/bug-report",
+      "destination": "/api/bug-report"
+    },
+    {
       "source": "/api/boosts/:id",
       "destination": "/api/boosts?id=:id"
     },

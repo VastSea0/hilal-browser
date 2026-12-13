@@ -13,7 +13,9 @@
     "lint": "tsc --noEmit",
     "test:update": "tsx --test api/update.test.ts",
     "test:boosts": "tsx --test api/boosts.test.ts",
-    "test:telemetry": "tsx --test api/telemetry.test.ts"
+    "test:telemetry": "tsx --test api/telemetry.test.ts",
+    "test:bug-report": "tsx --test api/bug-report.test.ts",
+    "bug-reports": "node scripts/bug-reports.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.14",

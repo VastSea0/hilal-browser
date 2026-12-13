@@ -1,0 +1,40 @@
+[package]
+name = "hilal-bug-reporter"
+version = "0.1.0"
+edition = "2021"
+description = "Collects diagnostics and sends bug reports for the Hilal browser"
+license = "MPL-2.0"
+
+[dependencies]
+aes-gcm = "0.11.1"
+arboard = { version = "3.7.0", default-features = false, features = ["image-data"] }
+base64 = "0.23.1"
+chrono = "0.4.46"
+dirs = "7.0.0"
+eframe = "0.35.0"
+egui_extras = { version = "0.35.0", features = ["image"] }
+getrandom = "0.4.4"
+hkdf = "0.13.0"
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg"] }
+opener = { version = "0.9.0", features = ["reveal"] }
+rfd = "0.18.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+sha2 = "0.11.3"
+sys-locale = "0.3.2"
+sysinfo = "0.38.4"
+ureq = "3.6.0"
+x25519-dalek = { version = "3.0.0", features = ["static_secrets"] }
+zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.56.0"
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1.34"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

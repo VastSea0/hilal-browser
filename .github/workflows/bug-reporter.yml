@@ -1,0 +1,167 @@
+name: Bug Reporter
+
+# Builds Hilal Bug Reporter (reporter/), the separate app people run to send a
+# bug report, on each OS's own free runner, checks the upload endpoint it
+# talks to, and publishes the app from main as the rolling "bug-reporter"
+# pre-release:
+# https://github.com/VastSea0/hilal-browser/releases/tag/bug-reporter
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "reporter/**"
+      - "changes/browser/branding/hilal/default256.png"
+      - "changes/browser/branding/hilal/firefox.ico"
+      - "changes/browser/branding/hilal/firefox.icns"
+      - "scripts/ci/package-reporter.sh"
+      - "www/api/bug-report*.ts"
+      - "www/scripts/bug-reports.mjs"
+      - ".github/workflows/bug-reporter.yml"
+  pull_request:
+    paths:
+      - "reporter/**"
+      - "changes/browser/branding/hilal/default256.png"
+      - "changes/browser/branding/hilal/firefox.ico"
+      - "changes/browser/branding/hilal/firefox.icns"
+      - "scripts/ci/package-reporter.sh"
+      - "www/api/bug-report*.ts"
+      - "www/scripts/bug-reports.mjs"
+      - ".github/workflows/bug-reporter.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: bug-reporter-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  endpoint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: www
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Upload endpoint tests
+        run: npm run test:bug-report
+      - name: Decrypt tool self-test
+        run: npm run bug-reports -- selftest
+
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest supported runner, so the binary runs on older glibc.
+          - { name: linux, os: ubuntu-22.04 }
+          - { name: macos, os: macos-latest }
+          - { name: windows, os: windows-latest }
+    name: build (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            reporter/target
+          key: reporter-${{ matrix.name }}-${{ hashFiles('reporter/Cargo.lock') }}
+          restore-keys: reporter-${{ matrix.name }}-
+
+      # appimagetool checks the .desktop entry with desktop-file-validate.
+      - name: Linux packaging tools
+        if: matrix.name == 'linux'
+        run: sudo apt-get install -y --no-install-recommends desktop-file-utils
+
+      - name: Rust targets
+        if: matrix.name == 'macos'
+        run: rustup target add x86_64-apple-darwin aarch64-apple-darwin
+
+      - name: Test
+        working-directory: reporter
+        run: cargo test --release --locked
+
+      - name: Build
+        working-directory: reporter
+        run: |
+          if [ "${{ matrix.name }}" = macos ]; then
+            cargo build --release --locked --target aarch64-apple-darwin
+            cargo build --release --locked --target x86_64-apple-darwin
+            mkdir -p target/release
+            lipo -create -output target/release/hilal-bug-reporter \
+              target/aarch64-apple-darwin/release/hilal-bug-reporter \
+              target/x86_64-apple-darwin/release/hilal-bug-reporter
+          else
+            cargo build --release --locked
+          fi
+
+      - name: Collect diagnostics without a GUI
+        working-directory: reporter
+        run: |
+          bin=target/release/hilal-bug-reporter
+          [ "${{ matrix.name }}" = windows ] && bin=$bin.exe
+          "$bin" --version
+          "$bin" --collect-json > collect.json
+          python3 -c "import json,sys; d=json.load(open('collect.json')); print(sorted(d)); assert d"
+          "$bin" --make-report report.zip --title "CI check" --note "Made by the Bug Reporter workflow."
+          python3 -c "import zipfile; n=zipfile.ZipFile('report.zip').namelist(); print(n); assert 'report.json' in n and 'report.md' in n"
+
+      - name: Package
+        run: |
+          bin=reporter/target/release/hilal-bug-reporter
+          [ "${{ matrix.name }}" = windows ] && bin=$bin.exe
+          scripts/ci/package-reporter.sh ${{ matrix.name }} "$bin" dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bug-reporter-${{ matrix.name }}
+          path: dist/
+          retention-days: 14
+
+  publish:
+    needs: [endpoint, build]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: bug-reporter-*
+          merge-multiple: true
+          path: out
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          (cd out && sha256sum * > SHA256SUMS)
+          ls -la out
+          cat > notes.md <<'EOF'
+          Hilal Bug Reporter is a small app, separate from the browser, for reporting a problem with Hilal. It looks up your Hilal version, system and profile settings, lets you write what happened and add screenshots, and sends the report encrypted to the Hilal team, or saves it as a file you can send by email, WhatsApp or social media. It never reads your history, bookmarks, cookies, passwords or open pages.
+
+          - **Windows:** `Hilal-Bug-Reporter-windows-x86_64.exe`. Windows may warn that the app is unrecognized: choose *More info*, then *Run anyway*.
+          - **macOS:** `Hilal-Bug-Reporter-macos.zip`, open it and run *Hilal Bug Reporter*. The app is not signed by Apple; if macOS refuses to open it, run `xattr -dr com.apple.quarantine "Hilal Bug Reporter.app"` once.
+          - **Linux:** `Hilal-Bug-Reporter-linux-x86_64.AppImage` (make it executable), or the `.tar.gz`.
+
+          **Türkçe:** Hilal Hata Bildirici, Hilal ile ilgili bir sorunu bildirmek için tarayıcıdan ayrı küçük bir uygulamadır. Hilal sürümünüzü, sisteminizi ve profil ayarlarınızı toplar; ne olduğunu yazıp ekran görüntüsü eklemenizi sağlar ve raporu şifreli olarak Hilal ekibine gönderir ya da e-posta, WhatsApp veya sosyal medyadan gönderebileceğiniz bir dosya olarak kaydeder. Geçmişinizi, yer imlerinizi, çerezlerinizi, parolalarınızı veya açık sayfalarınızı okumaz.
+          EOF
+          if ! gh release view bug-reporter >/dev/null 2>&1; then
+            gh release create bug-reporter --prerelease --title "Hilal Bug Reporter" --notes-file notes.md --target "$GITHUB_SHA"
+          fi
+          gh api -X PATCH "repos/$GH_REPO/git/refs/tags/bug-reporter" -f sha="$GITHUB_SHA" -F force=true >/dev/null || true
+          gh release edit bug-reporter --prerelease --title "Hilal Bug Reporter" --notes-file notes.md
+          gh release upload bug-reporter out/* --clobber

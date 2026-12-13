@@ -13,6 +13,7 @@ export const tr: Messages = {
     changelogTitle: "Sürüm notları · Hilal Browser",
     docsTitle: "Belgeler · Hilal Browser",
     privacyTitle: "Gizlilik politikası · Hilal Browser",
+    reportTitle: "Hata bildir · Hilal Browser",
     boostTitle: "Paylaşılan Boost · Hilal Browser",
     boostGalleryTitle: "Topluluk Boost'ları · Hilal Browser",
     notFoundTitle: "Sayfa bulunamadı · Hilal Browser",
