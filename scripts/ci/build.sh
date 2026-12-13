@@ -40,6 +40,21 @@ fi
 cd "$engine"
 export MOZBUILD_STATE_PATH="${MOZBUILD_STATE_PATH:-$HOME/.mozbuild}"
 
+# Configure bootstraps the toolchains. For Windows that includes the Visual
+# Studio sysroot, which mach downloads from Microsoft file by file and
+# without a timeout: one of those downloads once hung until the job was
+# killed six hours later. Configure normally takes about two minutes.
+for attempt in 1 2 3; do
+  if timeout --kill-after=1m 20m ./mach --no-interactive configure; then
+    break
+  fi
+  if [ "$attempt" = 3 ]; then
+    echo "configure failed three times" >&2
+    exit 1
+  fi
+  echo "::warning::configure did not finish (attempt $attempt), trying again"
+done
+
 ./mach --no-interactive build
 
 # Translations are compiled into the app instead of shipped as langpack
