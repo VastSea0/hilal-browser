@@ -2168,8 +2168,12 @@ def main():
         # appearance liquid-glass.patch draws as NSGlassEffectView. Turning
         # it off puts the solid frame back.
         # On Windows, read the frame right of the page above and below the
-        # middle of a red-over-blue wallpaper, once solid and once as glass:
-        # only Mica makes the two differ.
+        # middle of a red-over-blue wallpaper: solid, then as glass with no
+        # tint, so only what DWM draws behind the window shows. Runners have
+        # no GPU, and there DWM draws Mica's plain fallback color instead of
+        # the blurred wallpaper, so the wallpaper showing through is only
+        # reported; what must hold is that the frame is handed to DWM (not
+        # Gecko's solid frame, not a black hole).
         mica_probe = None
         if windows_split_wallpaper(*m.script("return [screen.width * devicePixelRatio, screen.height * devicePixelRatio]")):
             time.sleep(2)
@@ -2181,18 +2185,27 @@ def main():
         m.script("Services.prefs.setStringPref('hilal.glass.mode', 'glass')")
         time.sleep(1)
         m.screenshot(out / "02-glass.png")
-        if mica_probe:
-            time.sleep(1)
-            mica_probe["glass"] = windows_screen_pixels(mica_probe["points"])
         os_screenshot(out / "02-glass-window.png")
-        if mica_probe and len(mica_probe["solid"]) == 2 and len(mica_probe["glass"]) == 2:
+        if mica_probe:
+            mica_probe["mica"] = m.script("return matchMedia('(-moz-windows-mica)').matches")
+            m.script("Services.prefs.setIntPref('hilal.glass.opacity', 0)")
+            time.sleep(1.5)
+            mica_probe["untinted"] = windows_screen_pixels(mica_probe["points"])
+            os_screenshot(out / "02-glass-untinted-window.png")
+            m.script("Services.prefs.clearUserPref('hilal.glass.opacity')")
+            time.sleep(0.5)
+        if mica_probe and len(mica_probe["solid"]) == 2 and len(mica_probe["untinted"]) == 2:
+            solid, untinted = mica_probe["solid"], mica_probe["untinted"]
+            mica_probe["changed"] = sum(abs(a - b) for s_, u_ in zip(solid, untinted) for a, b in zip(s_, u_))
             # Red minus blue at the top, less the same at the bottom.
             tilt = lambda c: (c[0][0] - c[0][2]) - (c[1][0] - c[1][2])
-            mica_probe["solidTilt"] = tilt(mica_probe["solid"])
-            mica_probe["glassTilt"] = tilt(mica_probe["glass"])
+            mica_probe["wallpaperTilt"] = tilt(untinted) - tilt(solid)
             report["mica_probe"] = mica_probe
-            check("Windows glass shows the wallpaper through Mica (reddish at the top, bluish at the bottom)",
-                  mica_probe["glassTilt"] - mica_probe["solidTilt"] >= 6, mica_probe)
+            check("Windows glass hands the frame to the system's Mica backdrop",
+                  mica_probe["mica"] and mica_probe["changed"] >= 24
+                  and min(min(c) for c in untinted) >= 96, mica_probe)
+            print(f"INFO Mica shows the wallpaper: {mica_probe['wallpaperTilt'] >= 6} "
+                  f"(tilt {mica_probe['wallpaperTilt']}; runners without a GPU draw a plain color)", flush=True)
         glass = m.script(r"""
           const r = arguments[arguments.length - 1];
           (async () => {
