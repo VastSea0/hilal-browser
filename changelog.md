@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Hilal Bug Reporter, a separate app for Windows, macOS and Linux that collects the details needed to fix a problem, takes your notes and screenshots, and sends the report encrypted or as a file you share yourself. Get it from the website's Report a bug page, which Help > Report a Problem now opens.
+
 ### Fixed
 
 - The AppImage keeps one profile when Hilal is the default browser and a link opens it, instead of starting with a new, empty profile.

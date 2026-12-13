@@ -15,6 +15,7 @@ const SwitchPage = lazy(() => import("./pages/SwitchPage"));
 const ChangelogPage = lazy(() => import("./pages/ChangelogPage"));
 const DocsPage = lazy(() => import("./pages/DocsPage"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
+const ReportPage = lazy(() => import("./pages/ReportPage"));
 const BoostSharePage = lazy(() => import("./pages/BoostSharePage"));
 const BoostGalleryPage = lazy(() => import("./pages/BoostGalleryPage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
@@ -42,6 +43,8 @@ function titleFor(route: Route, t: ReturnType<typeof useI18n>["t"]) {
       return t.meta.docsTitle;
     case "privacy":
       return t.meta.privacyTitle;
+    case "report":
+      return t.meta.reportTitle;
     case "boost":
       return t.meta.boostTitle;
     case "boosts":
@@ -67,6 +70,8 @@ function Page({ route }: { route: Route }) {
       return <DocsPage section={route.section} sub={route.sub} />;
     case "privacy":
       return <PrivacyPage />;
+    case "report":
+      return <ReportPage />;
     case "boost":
       return <BoostSharePage id={route.id} />;
     case "boosts":

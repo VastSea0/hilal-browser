@@ -11,6 +11,7 @@ export const en = {
     changelogTitle: "Changelog · Hilal Browser",
     docsTitle: "Docs · Hilal Browser",
     privacyTitle: "Privacy policy · Hilal Browser",
+    reportTitle: "Report a bug · Hilal Browser",
     boostTitle: "Shared Boost · Hilal Browser",
     boostGalleryTitle: "Community Boosts · Hilal Browser",
     notFoundTitle: "Page not found · Hilal Browser",

@@ -182,12 +182,12 @@ The complete patch workflow, including conflict resolution, is documented in [do
 ## Translations
 
 <!-- L10N-STATUS:START -->
-Hilal currently tracks **2 languages** (1 translation(s) plus the English source) across **1676 custom strings** (Desktop: 637, Android: 535, Website: 504).
+Hilal currently tracks **2 languages** (1 translation(s) plus the English source) across **1677 custom strings** (Desktop: 637, Android: 535, Website: 505).
 
 | Language | Code | Status | Desktop | Android | Website | Overall |
 | --- | --- | --- | --- | --- | --- | --- |
-| English (US) | `en-US` | Source | 100% (637/637) | 100% (535/535) | 100% (504/504) | 100% |
-| Turkish (Türkçe) | `tr` | Shipped | 100% (637/637) | 100% (535/535) | 100% (504/504) | 100% |
+| English (US) | `en-US` | Source | 100% (637/637) | 100% (535/535) | 100% (505/505) | 100% |
+| Turkish (Türkçe) | `tr` | Shipped | 100% (637/637) | 100% (535/535) | 100% (505/505) | 100% |
 <!-- L10N-STATUS:END -->
 
 Help translate Hilal into your language without cloning or compiling Firefox.
@@ -201,6 +201,11 @@ to claim a language or report a translation fix.
 Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), and
 report security issues as described in [SECURITY.md](SECURITY.md). Questions
 and discussion happen on [Discord](https://discord.gg/JZJ4tmPHFw).
+
+Found a bug? [Hilal Bug Reporter](https://hilal-browser.vercel.app/report)
+gathers your Hilal version, system and profile details, takes your notes and
+screenshots, and sends them to us encrypted or as a file you can share. See
+[docs/BUG-REPORTER.md](docs/BUG-REPORTER.md).
 
 ## Star History
 
