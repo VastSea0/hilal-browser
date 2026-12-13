@@ -959,6 +959,60 @@ def os_screenshot(path):
     return False
 
 
+def windows_split_wallpaper(width, height):
+    """On a Windows runner, show a wallpaper that is red above and blue below.
+
+    Mica tints the window with the blurred wallpaper behind it, so with this
+    wallpaper the glass frame turns reddish at the top and bluish at the
+    bottom, while a solid frame stays one color. Runners otherwise have a
+    plain wallpaper that hides whether Mica draws at all.
+    """
+    if sys.platform != "win32" or os.environ.get("GITHUB_ACTIONS") != "true":
+        return False
+    width, height = int(width), int(height)
+    path = Path(tempfile.gettempdir()) / "hilal-split-wallpaper.bmp"
+    ps = (
+        "Add-Type -AssemblyName System.Drawing;"
+        f"$i=New-Object System.Drawing.Bitmap {width},{height};"
+        "$g=[System.Drawing.Graphics]::FromImage($i);"
+        f"$g.FillRectangle([System.Drawing.Brushes]::Red,0,0,{width},{height // 2});"
+        f"$g.FillRectangle([System.Drawing.Brushes]::Blue,0,{height // 2},{width},{height - height // 2});"
+        f"$i.Save('{path}',[System.Drawing.Imaging.ImageFormat]::Bmp);"
+        "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize'"
+        " -Name EnableTransparency -Value 1 -Type DWord;"
+        "Add-Type -Namespace W -Name U -MemberDefinition '[DllImport(\"user32.dll\",CharSet=CharSet.Unicode)]"
+        "public static extern bool SystemParametersInfo(int a,int b,string c,int d);';"
+        f"[W.U]::SystemParametersInfo(20,0,'{path}',3) | Out-Null"
+    )
+    try:
+        subprocess.run(["powershell", "-NoProfile", "-Command", ps], check=True, timeout=60)
+        return True
+    except (OSError, subprocess.SubprocessError) as e:
+        print("could not set the wallpaper:", e, flush=True)
+        return False
+
+
+def windows_screen_pixels(points):
+    """Colors of the screen at the given device-pixel points, on Windows."""
+    coords = ";".join(f"{int(x)},{int(y)}" for x, y in points)
+    ps = (
+        "Add-Type -AssemblyName System.Windows.Forms,System.Drawing;"
+        "$b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds;"
+        "$i=New-Object System.Drawing.Bitmap $b.Width,$b.Height;"
+        "$g=[System.Drawing.Graphics]::FromImage($i);"
+        "$g.CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size);"
+        f"'{coords}'.Split(';') | ForEach-Object {{ $p=$_.Split(','); $c=$i.GetPixel([int]$p[0],[int]$p[1]);"
+        " \"$($c.R),$($c.G),$($c.B)\" }"
+    )
+    try:
+        out = subprocess.run(["powershell", "-NoProfile", "-Command", ps], check=True, timeout=60,
+                             capture_output=True, text=True).stdout
+        return [[int(v) for v in line.split(",")] for line in out.split() if line.count(",") == 2]
+    except (OSError, subprocess.SubprocessError, ValueError) as e:
+        print("could not read screen pixels:", e, flush=True)
+        return []
+
+
 def free_port():
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
@@ -1766,6 +1820,7 @@ def main():
         # Where the selected tab ends up relative to the active workspace,
         # to tell which step leaves it outside (see the workspace checks).
         original_rect = m.send("WebDriver:GetWindowRect")
+        was_maximized = m.script("return document.documentElement.getAttribute('sizemode')") == "maximized"
         try:
             m.send("WebDriver:SetWindowRect", {"width": 560, "height": 500})
             reachable = m.script("""
@@ -1778,7 +1833,21 @@ def main():
             check("narrow window keeps the address field and menus visible", reachable)
             m.screenshot(out / "02-narrow-toolbar.png")
         finally:
-            m.send("WebDriver:SetWindowRect", original_rect)
+            # Putting a maximized window's rect back leaves a normal window
+            # that starts above the screen on Windows, which cut off the top
+            # of every later screenshot there.
+            if was_maximized:
+                m.send("WebDriver:MaximizeWindow")
+            else:
+                m.send("WebDriver:SetWindowRect", original_rect)
+        if was_maximized:
+            screen_top = m.script("""
+              return {sizemode: document.documentElement.getAttribute("sizemode"),
+                      top: window.mozInnerScreenY, availTop: screen.availTop};
+            """)
+            check("maximized window is maximized again after the narrow window check and starts at the top of the screen",
+                  screen_top["sizemode"] == "maximized" and screen_top["top"] >= screen_top["availTop"] - 1,
+                  screen_top)
 
         after_welcome_ws = m.script("""
           const mgr = gHilalWorkspaces, t = gBrowser.selectedTab;
@@ -2098,10 +2167,32 @@ def main():
         # macOS turns on the window-sized element whose -moz-sidebar
         # appearance liquid-glass.patch draws as NSGlassEffectView. Turning
         # it off puts the solid frame back.
+        # On Windows, read the frame right of the page above and below the
+        # middle of a red-over-blue wallpaper, once solid and once as glass:
+        # only Mica makes the two differ.
+        mica_probe = None
+        if windows_split_wallpaper(*m.script("return [screen.width * devicePixelRatio, screen.height * devicePixelRatio]")):
+            time.sleep(2)
+            geometry = m.script("""
+              const d = devicePixelRatio, x = (mozInnerScreenX + innerWidth - 4) * d;
+              return [[x, (mozInnerScreenY + innerHeight * 0.2) * d], [x, (mozInnerScreenY + innerHeight * 0.8) * d]];
+            """)
+            mica_probe = {"points": geometry, "solid": windows_screen_pixels(geometry)}
         m.script("Services.prefs.setStringPref('hilal.glass.mode', 'glass')")
         time.sleep(1)
         m.screenshot(out / "02-glass.png")
+        if mica_probe:
+            time.sleep(1)
+            mica_probe["glass"] = windows_screen_pixels(mica_probe["points"])
         os_screenshot(out / "02-glass-window.png")
+        if mica_probe and len(mica_probe["solid"]) == 2 and len(mica_probe["glass"]) == 2:
+            # Red minus blue at the top, less the same at the bottom.
+            tilt = lambda c: (c[0][0] - c[0][2]) - (c[1][0] - c[1][2])
+            mica_probe["solidTilt"] = tilt(mica_probe["solid"])
+            mica_probe["glassTilt"] = tilt(mica_probe["glass"])
+            report["mica_probe"] = mica_probe
+            check("Windows glass shows the wallpaper through Mica (reddish at the top, bluish at the bottom)",
+                  mica_probe["glassTilt"] - mica_probe["solidTilt"] >= 6, mica_probe)
         glass = m.script(r"""
           const r = arguments[arguments.length - 1];
           (async () => {
