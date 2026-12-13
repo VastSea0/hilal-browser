@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- The AppImage keeps one profile when Hilal is the default browser and a link opens it, instead of starting with a new, empty profile.
+
 ---
 
 ## [0.4.0-alpha.5] - 2026-12-05

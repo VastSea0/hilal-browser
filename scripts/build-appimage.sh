@@ -224,6 +224,11 @@ export XDG_DATA_DIRS="$HERE/usr/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/sha
 # AppImage mount paths change on every launch; opt out of Firefox's install-path
 # dedicated profiles so users keep one persistent Hilal profile.
 export MOZ_LEGACY_PROFILES=1
+# Firefox registers this command as the browser when it becomes the default
+# browser and for session restore. Its own binary lives in this launch's
+# mount, which is gone once Hilal quits, and starting it directly would skip
+# the setting above and open a new, empty profile.
+export MOZ_APP_LAUNCHER="${APPIMAGE:-$HERE/AppRun}"
 
 if [ -f "$HERE/usr/firefox" ]; then
   exec "$HERE/usr/firefox" --name io.github.VastSea0.hilal-browser "$@"
