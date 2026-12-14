@@ -354,16 +354,28 @@ jobs:
             org.freedesktop.Sdk//25.08 \
             org.mozilla.firefox.BaseApp//25.08
           dbus-run-session -- flatpak run --user --command=flathub-build org.flatpak.Builder \
-            --install --disable-rofiles-fuse io.github.VastSea0.hilal-browser.yml
+            --default-branch=stable --install --disable-rofiles-fuse io.github.VastSea0.hilal-browser.yml
           flatpak run --user --command=flatpak-builder-lint org.flatpak.Builder repo repo
       - name: Check the installed Flatpak
         run: |
           set -euo pipefail
           flatpak run --user --command=python3 io.github.VastSea0.hilal-browser -c \
-            "import json; p=json.load(open('/app/lib/hilal/distribution/policies.json'))['policies']; assert p.get('DisableAppUpdate') is True, p; assert 'AppUpdateURL' not in p, p"
+            "import json; p=json.load(open('/app/lib/hilal/distribution/policies.json'))['policies']; assert p.get('DisableAppUpdate') is True, p; assert p.get('BrowserDataBackup') is False, p; assert 'AppUpdateURL' not in p, p"
           mkdir -p "$PWD/flathub-profile"
           dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" \
             flatpak run --user --filesystem="$PWD" io.github.VastSea0.hilal-browser \
               --headless --no-remote --profile "$PWD/flathub-profile" \
               --screenshot "$PWD/flathub.png" about:blank
           test -s "$PWD/flathub.png"
+      - name: Export Flatpak test bundle
+        run: |
+          set -euo pipefail
+          mkdir -p flatpak-bundle
+          flatpak build-bundle --arch=x86_64 \
+            --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
+            repo flatpak-bundle/Hilal-linux-x86_64.flatpak io.github.VastSea0.hilal-browser stable
+      - uses: actions/upload-artifact@v7
+        with:
+          name: flatpak-bundle
+          path: flatpak-bundle/
+          retention-days: 14

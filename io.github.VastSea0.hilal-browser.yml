@@ -43,11 +43,13 @@ modules:
     build-commands:
       - mkdir -p "$FLATPAK_DEST/lib"
       - mv firefox "$FLATPAK_DEST/lib/hilal"
-      # Keep Hilal's policies (uBlock, langpacks) and only switch off the
-      # built-in updater; Flathub delivers updates.
+      # Keep Hilal's policies (uBlock, langpacks), switch off the built-in
+      # updater (Flathub delivers updates), and disable Firefox's profile
+      # backup service since the Flatpak sandbox does not expose xdg-documents.
       - >-
         python3 -c "import json,sys; p=sys.argv[1]; d=json.load(open(p));
         d.setdefault('policies', {})['DisableAppUpdate']=True;
+        d['policies']['BrowserDataBackup']=False;
         d['policies'].pop('AppUpdateURL', None); json.dump(d, open(p,'w'), indent=2)"
         "$FLATPAK_DEST/lib/hilal/distribution/policies.json"
       - install -Dm755 hilal-browser/flatpak/hilal "$FLATPAK_DEST/bin/hilal"
