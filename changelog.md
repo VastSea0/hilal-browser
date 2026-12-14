@@ -4,13 +4,32 @@
 
 ## [Unreleased]
 
+---
+
+## [0.5.0] - 2026-12-14
+
+### Security
+
+- Based on Firefox ESR 153.9.0esr.
+
 ### Added
 
+- Liquid Glass window material across browser surfaces with tint opacity, gradients, and macOS vibrancy.
+- Redesigned Settings around a Control Center overview hub.
+- Dynamic Material app icon variants with manual and automatic color modes.
+- Peek: preview links in a card over the current page.
+- Mini Window: open links from external apps in a compact window.
+- Automatic archiving for unused tabs, sidebar media controls for background tabs, and tab previews on hover.
+- Session continuity to pick up where you left off and reopen closed tabs from the sidebar.
+- Widevine DRM defaults and notification bar support on desktop.
 - Hilal Bug Reporter, a separate app for Windows, macOS and Linux that collects the details needed to fix a problem, takes your notes and screenshots, and sends the report encrypted or as a file you share yourself. Get it from the website's Report a bug page, which Help > Report a Problem now opens.
+- Middle-click to close tabs in the Hilal sidebar and hide the toolbar in both Compact Mode layouts.
 
 ### Fixed
 
+- Windows browser process is now branded as `hilal.exe`.
 - The AppImage keeps one profile when Hilal is the default browser and a link opens it, instead of starting with a new, empty profile.
+- Disabled Firefox's profile backup service via policy in the Flatpak package so `BackupService` no longer logs startup errors when `xdg-documents` is not mounted.
 
 ---
 

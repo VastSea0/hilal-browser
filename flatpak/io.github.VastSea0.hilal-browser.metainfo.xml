@@ -27,6 +27,12 @@
   </description>
 
   <releases>
+    <release version="0.5.0" date="2026-12-14">
+      <url type="details">https://github.com/VastSea0/hilal-browser/releases/tag/v0.5.0</url>
+      <description>
+        <p>First stable 0.5 release on Firefox ESR 153.9.0 with Liquid Glass surfaces, redesigned Control Center settings, dynamic app icons, Peek, Mini Window, auto-archiving tabs, sidebar media controls and tab previews, Widevine DRM support, session continuity, Hilal Bug Reporter, and Flatpak fixes.</p>
+      </description>
+    </release>
     <release version="0.4.0-alpha.5" date="2026-12-05" type="development">
       <url type="details">https://github.com/VastSea0/hilal-browser/releases/tag/v0.4.0-alpha.5</url>
       <description>
