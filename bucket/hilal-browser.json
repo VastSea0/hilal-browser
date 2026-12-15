@@ -1,12 +1,12 @@
 {
-  "version": "0.4.0-alpha.5",
+  "version": "0.5.0",
   "description": "Privacy-first web browser built on Firefox ESR",
   "homepage": "https://hilal-browser.vercel.app",
   "license": "MPL-2.0",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/VastSea0/hilal-browser/releases/download/v0.4.0-alpha.5/Hilal-0.4.0-alpha.5-win64.zip",
-      "hash": "903a9cab4ade9ff61f666765397cdec9e2621fa6a2cf7f0990cf85a2f6af4a26",
+      "url": "https://github.com/VastSea0/hilal-browser/releases/download/v0.5.0/Hilal-0.5.0-win64.zip",
+      "hash": "aa4a40b3192b01cf70bfdfb9220a5730eb8703a90e5fede9f67d4202430fb917",
       "extract_dir": "firefox"
     }
   },

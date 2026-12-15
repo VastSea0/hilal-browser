@@ -60,8 +60,8 @@ modules:
     sources:
       # HILAL_ARCHIVE_BEGIN
       - type: archive
-        url: https://github.com/VastSea0/hilal-browser/releases/download/v0.4.0-alpha.5/Hilal-0.4.0-alpha.5-linux-x86_64.tar.xz
-        sha256: ea47e335dbab76717e1c074f7406fff351927787e18c3ac6a4980a80598f7e1d
+        url: https://github.com/VastSea0/hilal-browser/releases/download/v0.5.0/Hilal-0.5.0-linux-x86_64.tar.xz
+        sha256: 492457d1ee50ee5f7d72a0665db023a9d8b68cffd5bca01a8d3d3daa137d8745
         strip-components: 0
         only-arches:
           - x86_64
@@ -78,8 +78,8 @@ modules:
       # HILAL_SOURCE_BEGIN
       - type: git
         url: https://github.com/VastSea0/hilal-browser.git
-        tag: v0.4.0-alpha.5
-        commit: a171bdfd1a8cb41006fa581ab94a7c9f64f37264
+        tag: v0.5.0
+        commit: 161d8f5b5f9a712559a932e118fef13210105e34
         disable-submodules: true
         dest: hilal-browser
       # HILAL_SOURCE_END
