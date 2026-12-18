@@ -30,7 +30,7 @@ const TEXT = {
       "Open Hilal Bug Reporter. It looks up your Hilal installation while you write.",
       "Say what went wrong and how to make it happen again. Add screenshots or paste one from the clipboard.",
       "Review the collected details. Untick any section you do not want to share.",
-      "Send it encrypted to the Hilal team, or save it as a .zip file and send it by email, WhatsApp, Discord or another app.",
+      "Send it encrypted to the Hilal team, or save it as a .zip file and send it by email, Discord or another app.",
     ],
     collectsTitle: "What it reads",
     collects: [
@@ -63,7 +63,7 @@ const TEXT = {
       "Hilal Hata Bildirici'yi açın. Siz yazarken Hilal kurulumunuzu inceler.",
       "Neyin yanlış gittiğini ve nasıl tekrar oluştuğunu yazın. Ekran görüntüsü ekleyin veya panodan yapıştırın.",
       "Toplanan bilgileri gözden geçirin. Paylaşmak istemediğiniz bölümün işaretini kaldırın.",
-      "Raporu şifreli olarak Hilal ekibine gönderin ya da .zip dosyası olarak kaydedip e-posta, WhatsApp, Discord veya başka bir uygulamayla gönderin.",
+      "Raporu şifreli olarak Hilal ekibine gönderin ya da .zip dosyası olarak kaydedip e-posta, Discord veya başka bir uygulamayla gönderin.",
     ],
     collectsTitle: "Neleri okur",
     collects: [

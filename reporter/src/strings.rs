@@ -163,7 +163,6 @@ strings! {
     ShowInFolder => ("Show in folder", "Klasörde göster"),
     SaveFailed => ("Could not save the report:", "Rapor kaydedilemedi:"),
     Email => ("Email", "E-posta"),
-    WhatsApp => ("WhatsApp", "WhatsApp"),
     Discord => ("Discord", "Discord"),
     XPost => ("X", "X"),
     Reddit => ("Reddit", "Reddit"),

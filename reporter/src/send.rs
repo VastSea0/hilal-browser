@@ -71,15 +71,6 @@ pub fn mailto_url(subject: &str, body: &str) -> String {
     )
 }
 
-pub fn whatsapp_url(text: &str) -> String {
-    let number: String = contacts()
-        .whatsapp
-        .chars()
-        .filter(char::is_ascii_digit)
-        .collect();
-    format!("https://wa.me/{number}?text={}", encode(text))
-}
-
 pub fn x_url(title: &str) -> String {
     let handle = &contacts().x;
     let suffix = format!(" @{handle} #HilalBrowser");
@@ -143,11 +134,6 @@ mod tests {
         assert!(url.len() <= MAX_URL_LEN, "{}", url.len());
         assert!(url
             .starts_with("https://github.com/VastSea0/hilal-browser/issues/new?title=Title&body="));
-    }
-
-    #[test]
-    fn whatsapp_without_number() {
-        assert!(whatsapp_url("hi there").starts_with("https://wa.me/?text=hi%20there"));
     }
 
     #[test]

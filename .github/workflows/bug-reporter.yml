@@ -151,13 +151,13 @@ jobs:
           (cd out && sha256sum * > SHA256SUMS)
           ls -la out
           cat > notes.md <<'EOF'
-          Hilal Bug Reporter is a small app, separate from the browser, for reporting a problem with Hilal. It looks up your Hilal version, system and profile settings, lets you write what happened and add screenshots, and sends the report encrypted to the Hilal team, or saves it as a file you can send by email, WhatsApp or social media. It never reads your history, bookmarks, cookies, passwords or open pages.
+          Hilal Bug Reporter is a small app, separate from the browser, for reporting a problem with Hilal. It looks up your Hilal version, system and profile settings, lets you write what happened and add screenshots, and sends the report encrypted to the Hilal team, or saves it as a file you can send by email or social media. It never reads your history, bookmarks, cookies, passwords or open pages.
 
           - **Windows:** `Hilal-Bug-Reporter-windows-x86_64.exe`. Windows may warn that the app is unrecognized: choose *More info*, then *Run anyway*.
           - **macOS:** `Hilal-Bug-Reporter-macos.zip`, open it and run *Hilal Bug Reporter*. The app is not signed by Apple; if macOS refuses to open it, run `xattr -dr com.apple.quarantine "Hilal Bug Reporter.app"` once.
           - **Linux:** `Hilal-Bug-Reporter-linux-x86_64.AppImage` (make it executable), or the `.tar.gz`.
 
-          **Türkçe:** Hilal Hata Bildirici, Hilal ile ilgili bir sorunu bildirmek için tarayıcıdan ayrı küçük bir uygulamadır. Hilal sürümünüzü, sisteminizi ve profil ayarlarınızı toplar; ne olduğunu yazıp ekran görüntüsü eklemenizi sağlar ve raporu şifreli olarak Hilal ekibine gönderir ya da e-posta, WhatsApp veya sosyal medyadan gönderebileceğiniz bir dosya olarak kaydeder. Geçmişinizi, yer imlerinizi, çerezlerinizi, parolalarınızı veya açık sayfalarınızı okumaz.
+          **Türkçe:** Hilal Hata Bildirici, Hilal ile ilgili bir sorunu bildirmek için tarayıcıdan ayrı küçük bir uygulamadır. Hilal sürümünüzü, sisteminizi ve profil ayarlarınızı toplar; ne olduğunu yazıp ekran görüntüsü eklemenizi sağlar ve raporu şifreli olarak Hilal ekibine gönderir ya da e-posta veya sosyal medyadan gönderebileceğiniz bir dosya olarak kaydeder. Geçmişinizi, yer imlerinizi, çerezlerinizi, parolalarınızı veya açık sayfalarınızı okumaz.
           EOF
           if ! gh release view bug-reporter >/dev/null 2>&1; then
             gh release create bug-reporter --prerelease --title "Hilal Bug Reporter" --notes-file notes.md --target "$GITHUB_SHA"
