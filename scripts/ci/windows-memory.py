@@ -91,14 +91,14 @@ def measure(name, prefs, automate=True):
 
 
 xpi = binary.parent / "distribution/extensions/uBlock0@raymondhill.net.xpi"
-stock = (binary.parent / "distribution/policies.json").read_bytes()
+omni = binary.parent / "omni.ja"
+stock = omni.read_bytes()
 measure("released", {})
 subprocess.run([sys.executable, "scripts/ci/stage-overlay.py", str(binary.parent)], check=True)
 measure("patched", {})
-policies = binary.parent / "distribution/policies.json"
-custom = policies.read_bytes()
-policies.write_bytes(stock)
+custom = omni.read_bytes()
+omni.write_bytes(stock)
 measure("stable-default", {})
-policies.write_bytes(custom)
+omni.write_bytes(custom)
 measure("repeat", {})
 measure("turkish", {"intl.locale.requested": "tr"})

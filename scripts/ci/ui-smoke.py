@@ -1321,10 +1321,21 @@ def check_extension_filter(m, site, install=False):
             raise MarionetteError(f"Expected one new filter test tab, found {len(fresh)}")
         m.send("WebDriver:SwitchToWindow", {"handle": fresh.pop()})
         if install:
-            m.send("WebDriver:Navigate", {"url": dashboard.replace("1p-filters", "3p-filters")})
-            wait_for(m, """return !!document.querySelector('[data-key="urlhaus-1"] .leafstats')""", 10)
-            print("URLhaus", m.script("""return document.querySelector('[data-key="urlhaus-1"]')?.innerText"""))
-            print("Leaf", m.script("""return document.querySelector('[data-key="urlhaus-1"] .leafstats')?.textContent"""))
+            lists = dashboard.replace("1p-filters.html", "3p-filters.html")
+            m.send("WebDriver:Navigate", {"url": lists})
+            stats = """return document.querySelector(
+              '#lists .checked[data-key="urlhaus-1"] .leafstats'
+            )?.textContent"""
+            wait_for(m, stats, 15)
+            urlhaus = m.script(stats) or ""
+            print("URLhaus filter counts:", urlhaus, flush=True)
+            # The dashboard localizes the order and thousands separators of
+            # the used and total counts. A six-digit count would indicate
+            # a fallback to the large URL list shipped in the XPI.
+            numbers = re.sub(r"(?<=\d)[.,\u00a0\u202f](?=\d)", "", urlhaus)
+            counts = re.findall(r"\d+", numbers)
+            if len(counts) != 2 or not all(0 < int(count) < 100_000 for count in counts):
+                return {"ok": False, "stage": "load URLhaus rules", "stats": urlhaus}
             m.send("WebDriver:Navigate", {"url": dashboard})
             # uBlock creates an empty one-line editor before its asynchronous
             # read completes. It renders the saved filters with two trailing

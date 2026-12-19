@@ -7,7 +7,6 @@
 # assets under the legacy filenames so we don't need to edit consumers.
 browser.jar:
 % content branding %content/branding/ contentaccessible=yes
-  content/branding/ublock-assets.json
   content/branding/urlhaus-hosts.txt
   content/branding/about.png
   content/branding/about-logo.png
