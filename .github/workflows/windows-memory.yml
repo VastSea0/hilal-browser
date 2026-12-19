@@ -1,0 +1,29 @@
+name: Windows first-run memory
+on:
+  push:
+    branches: [qa/windows-startup-memory]
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install Hilal 0.5.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.5.0 -p Hilal-0.5.0-win64-setup.exe -O setup.exe
+          if ((Get-FileHash setup.exe).Hash -ne 'ec7b581d3825d7706ee4d90ad6ab3eb4d1d7b738181e3c987a5ad4782e0d72c6') { throw "Unexpected installer" }
+          Start-Process -Wait -FilePath "$pwd/setup.exe" -ArgumentList "/S", "/InstallDirectoryPath=$env:RUNNER_TEMP/Hilal"
+          python -m pip install psutil==7.1.3
+      - run: python -u scripts/ci/windows-memory.py "$env:RUNNER_TEMP/Hilal/hilal.exe"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: windows-memory
+          path: measurements/
