@@ -1,0 +1,44 @@
+name: Record Linux Flatpak QA
+on:
+  push:
+    branches: [qa/flatpak-0.5.0-recording]
+    paths:
+      - .github/workflows/flatpak-recording.yml
+      - scripts/ci/record-flatpak.py
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: flatpak-bundle
+          run-id: 49530548830
+          github-token: ${{ github.token }}
+          path: package
+      - name: Install tested release bundle
+        run: |
+          echo '9fe9db860857be784b5e75437d4cf35593f4d66700deaa67a3e5d5cd493b1ca5  package/Hilal-linux-x86_64.flatpak' | sha256sum -c -
+          scripts/ci/apt-install.sh flatpak xvfb xauth dbus-x11 openbox fonts-dejavu-core fonts-noto-color-emoji ffmpeg xdotool
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y --bundle package/Hilal-linux-x86_64.flatpak
+          flatpak info --user io.github.VastSea0.hilal-browser
+      - name: Exercise the installed application on X11
+        run: |
+          mkdir capture
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1440x900x24" python3 scripts/ci/record-flatpak.py
+          ffprobe -v error -show_entries format=duration,size capture/Hilal-0.5.0-Linux.mp4
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: linux-flatpak-recording
+          path: capture/
+          retention-days: 14
