@@ -23,7 +23,6 @@ website explains this to users at <https://hilal-browser.vercel.app/report>.
 | Send to the Hilal team | The report (a zip) is encrypted on the user's computer and uploaded to `/api/bug-report`. The user gets an ID such as `HBR-7K2M9QXA`. |
 | Save as file | A `hilal-bug-report-*.zip` the user sends any way they like. |
 | Email | Saves the file and opens a mail to the address in `reporter/contacts.json`, asking the user to attach it. |
-| WhatsApp | Saves the file and opens WhatsApp with a summary. With no number in `contacts.json` the user picks the chat. |
 | Discord, X, Reddit, GitHub | Copies a summary and opens the community page or a prefilled post or issue. |
 
 Contacts, the upload URL and the public key live in `reporter/contacts.json`
