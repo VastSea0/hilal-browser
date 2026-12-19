@@ -577,13 +577,13 @@ fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<()> {
     Ok(())
 }
 
+const UBO_SHA256: &str = "5ffd52b863d5a02a639423e90252f7a7f8866c5599e360970f4d1f69dfc4b74a";
+
 fn download_ublock(engine_path: &Path) -> Result<()> {
-    let ubo_version = "1.57.2";
+    let ubo_version = "1.77.4";
     let ubo_url = format!(
-        "https://github.com/gorhill/uBlock/releases/download/{}/uBlock0_{}.firefox.signed.xpi",
-        ubo_version, ubo_version
+        "https://addons.mozilla.org/firefox/downloads/file/5316374/ublock_origin-{ubo_version}.xpi"
     );
-    let ubo_sha256 = "9928e79a52cecf7cfa231fdb0699c7d7a427660d94eb10d711ed5a2f10d2eb89";
 
     let ext_dir = engine_path.join("browser/app/distribution/extensions");
     fs::create_dir_all(&ext_dir)?;
@@ -591,7 +591,7 @@ fn download_ublock(engine_path: &Path) -> Result<()> {
 
     if ubo_path.exists() {
         let current_sha = get_file_sha256(&ubo_path)?;
-        if current_sha == ubo_sha256 {
+        if current_sha == UBO_SHA256 {
             println!(
                 "[hil] uBlock Origin v{} is already present and verified.",
                 ubo_version
@@ -622,7 +622,7 @@ fn download_ublock(engine_path: &Path) -> Result<()> {
     }
 
     let new_sha = get_file_sha256(&ubo_path)?;
-    if new_sha != ubo_sha256 {
+    if new_sha != UBO_SHA256 {
         fs::remove_file(&ubo_path)?;
         bail!("CRITICAL: uBlock Origin checksum verification failed! Downloaded file is corrupt.");
     }
@@ -813,6 +813,13 @@ fn append_hilal_content(existing: &str, custom: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bundled_ublock_matches_download_pin() {
+        let xpi = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../changes/browser/app/distribution/extensions/uBlock0@raymondhill.net.xpi");
+        assert_eq!(get_file_sha256(&xpi).unwrap(), UBO_SHA256);
+    }
 
     #[test]
     fn manifest_parses_browser_metadata_and_patch_paths() {

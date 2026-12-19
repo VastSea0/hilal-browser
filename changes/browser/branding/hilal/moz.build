@@ -10,6 +10,8 @@ export("DIST_SUBDIR")
 include("../branding-common.mozbuild")
 FirefoxBranding()
 
+EXTRA_JS_MODULES += ["HilalUBlock.sys.mjs"]
+
 icon_variants = [
     "purple",
     "blue",

@@ -1,0 +1,25 @@
+diff --git a/toolkit/components/extensions/parent/ext-storage.js b/toolkit/components/extensions/parent/ext-storage.js
+--- a/toolkit/components/extensions/parent/ext-storage.js
++++ b/toolkit/components/extensions/parent/ext-storage.js
+@@ -93,6 +93,21 @@
+   );
+   if (info) {
+     return ExtensionStorage._serializableMap(info.manifest.data);
++  }
++  if (
++    extensionId === "uBlock0@raymondhill.net" &&
++    context.extension.version === "1.77.4"
++  ) {
++    try {
++      const { initialSettings } = ChromeUtils.importESModule(
++        "resource:///modules/HilalUBlock.sys.mjs"
++      );
++      return ExtensionStorage._serializableMap(
++        await initialSettings(context.extension)
++      );
++    } catch (error) {
++      console.error("Hilal could not initialize the uBlock catalog", error);
++    }
+   }
+   return null;
+ };
