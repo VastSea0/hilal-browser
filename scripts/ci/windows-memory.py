@@ -91,11 +91,14 @@ def measure(name, prefs, automate=True):
 
 
 xpi = binary.parent / "distribution/extensions/uBlock0@raymondhill.net.xpi"
-old = xpi.read_bytes()
+stock = (binary.parent / "distribution/policies.json").read_bytes()
 measure("released", {})
 subprocess.run([sys.executable, "scripts/ci/stage-overlay.py", str(binary.parent)], check=True)
 measure("patched", {})
-xpi.write_bytes(old)
-measure("old-extension", {})
-xpi.write_bytes(Path("changes/browser/app/distribution/extensions/uBlock0@raymondhill.net.xpi").read_bytes())
+policies = binary.parent / "distribution/policies.json"
+custom = policies.read_bytes()
+policies.write_bytes(stock)
+measure("stable-default", {})
+policies.write_bytes(custom)
 measure("repeat", {})
+measure("turkish", {"intl.locale.requested": "tr"})

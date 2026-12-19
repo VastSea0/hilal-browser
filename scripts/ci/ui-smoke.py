@@ -272,7 +272,7 @@ ADDONS_JS = r"""
 const resolve = arguments[arguments.length - 1];
 const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
 AddonManager.getAllAddons().then(
-  list => resolve(list.map(a => ({ id: a.id, type: a.type, active: a.isActive }))),
+  list => resolve(list.map(a => ({ id: a.id, version: a.version, type: a.type, active: a.isActive }))),
   e => resolve([{ id: "error", type: String(e), active: false }])
 );
 """
@@ -1043,6 +1043,23 @@ def extension_snapshot(m):
     """, asynchronous=True)
 
 
+def windows_startup_memory(m):
+    """Windows reports private committed bytes here, including nonresident pages."""
+    samples = []
+    start = time.monotonic()
+    for second in range(0, 21, 2):
+        time.sleep(max(0, start + second - time.monotonic()))
+        snapshot = extension_snapshot(m)
+        if "error" in snapshot:
+            return {"error": snapshot["error"], "samples": samples}
+        processes = snapshot["processes"]
+        samples.append({"seconds": round(time.monotonic() - start, 2),
+                        "privateBytes": sum(p["memoryBytes"] for p in processes),
+                        "processes": processes})
+    return {"peakMiB": round(max(s["privateBytes"] for s in samples) / 2**20),
+            "samples": samples}
+
+
 def classify_extension_errors(lines, report):
     """Keep unexplained errors fatal, including ones without native process logs."""
     module = "resource://gre/modules/ExtensionContent.sys.mjs"
@@ -1304,6 +1321,10 @@ def check_extension_filter(m, site, install=False):
             raise MarionetteError(f"Expected one new filter test tab, found {len(fresh)}")
         m.send("WebDriver:SwitchToWindow", {"handle": fresh.pop()})
         if install:
+            m.send("WebDriver:Navigate", {"url": dashboard.replace("1p-filters", "3p-filters")})
+            wait_for(m, """return !!document.querySelector('[data-key="urlhaus-1"] .leafstats')""", 10)
+            print("URLhaus", m.script("""return document.querySelector('[data-key="urlhaus-1"]')?.innerText"""))
+            print("Leaf", m.script("""return document.querySelector('[data-key="urlhaus-1"] .leafstats')?.textContent"""))
             m.send("WebDriver:Navigate", {"url": dashboard})
             # uBlock creates an empty one-line editor before its asynchronous
             # read completes. It renders the saved filters with two trailing
@@ -1738,6 +1759,16 @@ def main():
         check("welcome step count is centered", all(w["countOffset"] <= 2 for w in welcome_steps), welcome_steps)
         check("welcome offers no site search (Wikipedia) as the default engine",
               not any(w["siteSearch"] for w in welcome_steps), welcome_steps)
+        if sys.platform == "win32":
+            memory = windows_startup_memory(m)
+            report["after_welcome_memory"] = memory
+            if "peakMiB" in memory:
+                peak = memory["peakMiB"]
+                print(f"Windows private commit after welcome (sampled peak): {peak} MiB", flush=True)
+                if peak >= 1500:
+                    print(f"::warning::Windows private commit after welcome reached {peak} MiB")
+            else:
+                print("Could not measure first-run memory:", memory["error"])
         # People with Arc installed get a first step that brings their Spaces
         # over in one click. The runners have no Arc, so a stand-in migrator
         # shows the step and the wizard call is recorded, not opened.
