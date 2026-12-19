@@ -36,3 +36,58 @@ jobs:
         with:
           name: windows-memory
           path: measurements/
+  smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Windows
+        if: runner.os == 'Windows'
+        run: |
+          gh release download v0.5.0 -p Hilal-0.5.0-win64.zip -O hilal.zip
+          if ((Get-FileHash hilal.zip).Hash -ne 'aa4a40b3192b01cf70bfdfb9220a5730eb8703a90e5fede9f67d4202430fb917') { throw "Unexpected zip" }
+          Expand-Archive hilal.zip -DestinationPath app
+          python scripts/ci/stage-overlay.py app/firefox
+          if ($LASTEXITCODE) { exit 1 }
+          python scripts/ci/ui-smoke.py --binary app/firefox/hilal.exe --out ui-smoke
+      - name: Linux
+        if: runner.os == 'Linux'
+        run: |
+          gh release download v0.5.0 -p Hilal-0.5.0-linux-x86_64.tar.xz -O hilal.tar.xz
+          echo '492457d1ee50ee5f7d72a0665db023a9d8b68cffd5bca01a8d3d3daa137d8745  hilal.tar.xz' | sha256sum -c
+          mkdir app
+          tar -xf hilal.tar.xz -C app
+          python scripts/ci/stage-overlay.py app/firefox
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1600x1000x24" \
+            python scripts/ci/ui-smoke.py --binary app/firefox/firefox --pref browser.tabs.inTitlebar=1 --out ui-smoke
+      - name: macOS
+        if: runner.os == 'macOS'
+        run: |
+          gh release download v0.5.0 -p Hilal-Browser-v0.5.0-macOS.dmg -O hilal.dmg
+          echo '9f7f97881f16e04a13de6113dbf57fa184d2b57c6ee9fe12d12592845595387f  hilal.dmg' | shasum -a 256 -c
+          mnt="$(mktemp -d)"
+          hdiutil attach -nobrowse -readonly -mountpoint "$mnt" hilal.dmg
+          ditto "$mnt"/*.app Hilal.app
+          hdiutil detach "$mnt"
+          python scripts/ci/stage-overlay.py Hilal.app/Contents/Resources
+          codesign --sign - --force --deep --entitlements scripts/macos-entitlements.plist Hilal.app
+          python scripts/ci/ui-smoke.py --binary Hilal.app/Contents/MacOS/firefox --out ui-smoke
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ui-smoke-${{ runner.os }}
+          path: |
+            ui-smoke/report.json
+            ui-smoke/summary.md
+            ui-smoke/01-after-welcome.png
+            ui-smoke/09-workspace-second.png
+            ui-smoke/browser.log

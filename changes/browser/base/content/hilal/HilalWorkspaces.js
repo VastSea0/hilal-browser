@@ -1476,6 +1476,11 @@
     }
 
     create(name, emoji, color, shape) {
+      const workspace = this._createWorkspace(name, emoji, color, shape);
+      this.switchTo(workspace.id);
+    }
+
+    _createWorkspace(name, emoji, color, shape) {
       const index = this._workspaces.length;
       const workspace = {
         id: this._uuid(),
@@ -1494,7 +1499,7 @@
       }
       this._saveData();
       this._updateUI();
-      this.switchTo(workspace.id);
+      return workspace;
     }
 
     ensureWorkspace(name, emoji, color) {
@@ -1505,8 +1510,9 @@
       if (existing) {
         return existing;
       }
-      this.create(normalizedName, emoji, color);
-      return this._workspaces[this._workspaces.length - 1];
+      // Welcome selects the first workspace itself. Switching through the
+      // others here would open a hidden new tab in each one.
+      return this._createWorkspace(normalizedName, emoji, color);
     }
 
     _nearestColor(rgb) {

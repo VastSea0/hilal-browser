@@ -54,7 +54,7 @@ def measure(name, prefs, automate=True):
             m.send("WebDriver:NewSession", {"capabilities": {}})
             m.context("chrome")
             assert smoke["wait_for"](m, "return !!document.getElementById('hilal-welcome-overlay')", 30)
-        for second in [5, 12, 22]:
+        for second in [7]:
             time.sleep(max(0, start + second - time.monotonic()))
             sample(f"welcome-{second}")
         if m:
@@ -71,8 +71,15 @@ def measure(name, prefs, automate=True):
                 m.script("document.querySelector('#hilal-welcome-overlay .hw-primary')?.click()")
                 time.sleep(0.8)
             assert smoke["wait_for"](m, "return !document.getElementById('hilal-welcome-overlay')", 10)
-            time.sleep(10)
-            sample("after")
+            finished = time.monotonic()
+            print(name, m.script('''
+              return {version: WebExtensionPolicy.getByID("uBlock0@raymondhill.net")?.extension?.version,
+                      tabs: gBrowser.tabs.map(t => [t.linkedBrowser.currentURI.spec, t.hidden, t.userContextId]),
+                      workspaces: gHilalWorkspaces._workspaces.length, preload: !!gBrowser.preloadedBrowser};
+            '''))
+            for second in range(1, 47, 2):
+                time.sleep(max(0, finished + second - time.monotonic()))
+                sample(f"after-{second}")
             m.screenshot(out / f"{name}-after.png")
             m.send("Marionette:Quit", {"flags": ["eForceQuit"]})
     finally:
@@ -83,12 +90,12 @@ def measure(name, prefs, automate=True):
         time.sleep(2)
 
 
-no_preload = {"browser.newtab.preload": False}
-one = {**no_preload, "dom.ipc.processPrelaunch.fission.number": 1}
-none = {**no_preload, "dom.ipc.processPrelaunch.enabled": False}
-measure("native", {}, False)
-measure("stock", {})
-measure("one", one)
-measure("none", none)
-measure("stock2", {})
-measure("native-none", none, False)
+xpi = binary.parent / "distribution/extensions/uBlock0@raymondhill.net.xpi"
+old = xpi.read_bytes()
+measure("released", {})
+subprocess.run([sys.executable, "scripts/ci/stage-overlay.py", str(binary.parent)], check=True)
+measure("patched", {})
+xpi.write_bytes(old)
+measure("old-extension", {})
+xpi.write_bytes(Path("changes/browser/app/distribution/extensions/uBlock0@raymondhill.net.xpi").read_bytes())
+measure("repeat", {})
