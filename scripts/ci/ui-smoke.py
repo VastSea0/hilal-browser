@@ -1854,6 +1854,7 @@ def main():
           return {
             active: mgr._activeId, tab: mgr._getTabWorkspace(t), hidden: t.hidden,
             container: t.userContextId, label: t.label,
+            preload: !!gBrowser.preloadedBrowser,
             tabs: gBrowser.tabs.map(x => [mgr._getTabWorkspace(x), x.userContextId, x.hidden, x.selected]),
           };
         """)
@@ -1862,6 +1863,8 @@ def main():
               after_welcome_ws)
         check("welcome leaves only the active workspace's tab open",
               len(after_welcome_ws["tabs"]) == 1, after_welcome_ws)
+        check("no spare new tab is loaded outside the workspace containers",
+              not after_welcome_ws["preload"], after_welcome_ws)
         workspaces = m.script("return gHilalWorkspaces._workspaces.map(w => [w.name, w.emoji])")
         check("welcome makes the three starter workspaces it offers, no extra Default one",
               len(workspaces) == 3 and "Default" not in [w[0] for w in workspaces], workspaces)
