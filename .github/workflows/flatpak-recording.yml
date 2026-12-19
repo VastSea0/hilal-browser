@@ -14,6 +14,8 @@ jobs:
   record:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      QA_RUNTIME: "26.08"
     steps:
       - uses: actions/checkout@v7
         with:
@@ -31,14 +33,21 @@ jobs:
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           flatpak install --user -y --bundle package/Hilal-linux-x86_64.flatpak
           flatpak info --user io.github.VastSea0.hilal-browser
+      - name: Check the new runtime independently of the bundle's default
+        run: |
+          flatpak install --user -y flathub org.freedesktop.Platform//"$QA_RUNTIME"
+          flatpak remote-info --user flathub org.mozilla.firefox.BaseApp//"$QA_RUNTIME"
+          flatpak run --user --runtime-version="$QA_RUNTIME" --command=cat io.github.VastSea0.hilal-browser /usr/lib/os-release | tee platform.txt
+          grep -F "$QA_RUNTIME" platform.txt
       - name: Exercise the installed application on X11
         run: |
           mkdir capture
+          cp platform.txt capture/
           dbus-run-session -- xvfb-run -a -s "-screen 0 1440x900x24" python3 scripts/ci/record-flatpak.py
           ffprobe -v error -show_entries format=duration,size capture/Hilal-0.5.0-Linux.mp4
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: linux-flatpak-recording
+          name: linux-flatpak-recording-26.08
           path: capture/
           retention-days: 14

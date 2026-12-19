@@ -23,7 +23,8 @@ prefs = {**smoke["USER_PREFS"], "marionette.port": port, "browser.tabs.inTitleba
 subprocess.Popen(["openbox", "--sm-disable"])
 time.sleep(1)
 browser = subprocess.Popen([
-    "flatpak", "run", "--user", app, "-no-remote", "-marionette",
+    "flatpak", "run", "--user", "--runtime-version=" + os.environ["QA_RUNTIME"],
+    app, "-no-remote", "-marionette",
     "-remote-allow-system-access", "-profile", str(profile)
 ])
 driver = smoke["Marionette"](port)
