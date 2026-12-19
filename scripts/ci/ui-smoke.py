@@ -1860,6 +1860,8 @@ def main():
         check("after welcome: selected tab is in the active workspace",
               after_welcome_ws["tab"] == after_welcome_ws["active"] and not after_welcome_ws["hidden"],
               after_welcome_ws)
+        check("welcome leaves only the active workspace's tab open",
+              len(after_welcome_ws["tabs"]) == 1, after_welcome_ws)
         workspaces = m.script("return gHilalWorkspaces._workspaces.map(w => [w.name, w.emoji])")
         check("welcome makes the three starter workspaces it offers, no extra Default one",
               len(workspaces) == 3 and "Default" not in [w[0] for w in workspaces], workspaces)
@@ -2414,6 +2416,9 @@ def main():
             for (let i = 0; i < 12; i++) { wheel(25); await sleep(16); }
             await sleep(600);
             out.long = ids.indexOf(m._activeId);
+            const tab = gBrowser.selectedTab;
+            out.inContainer = !tab.hidden && m._getTabWorkspace(tab) == ids[1] &&
+              tab.userContextId == m._workspaces[1].containerId;
             // Vertical scrolling never switches.
             for (let i = 0; i < 12; i++) { wheel(3, 40); await sleep(16); }
             await sleep(400);
@@ -2426,6 +2431,8 @@ def main():
           })().then(resolve, e => resolve({ error: String(e) }));
         """, asynchronous=True) or {}
         report["workspace_swipe"] = swipe
+        check("first visit to a starter workspace opens a tab in its container",
+              swipe.get("inContainer"), swipe)
         check("a swipe across the sidebar follows the fingers and switches workspaces once; vertical scrolling does not",
               swipe.get("count", 0) >= 2 and swipe.get("followed") and swipe.get("short") == {"index": 0, "transform": ""}
               and swipe.get("long") == 1 and swipe.get("vertical") == 1 and swipe.get("back") == 0, swipe)
