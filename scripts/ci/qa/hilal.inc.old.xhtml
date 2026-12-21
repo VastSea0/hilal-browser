@@ -1,0 +1,747 @@
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+
+<!-- Hilal Settings: Control Center Overview Hub (paneHilalHub) and Hilal's
+   - hosted setting cards placed into the 8 unified category panes by
+   - gHilalPane.placeHostedGroups(). -->
+
+<html:template id="template-paneHilal">
+
+<!-- =======================================================================
+   - Control Center Overview Hub (default landing view)
+   - ===================================================================== -->
+<html:section id="hilalHubPane"
+              class="hilal-hub-pane"
+              data-category="paneHilalHub"
+              data-hidden-from-search="true"
+              hidden="true">
+
+  <html:div id="hilalHubDeck" class="hilal-hub-deck">
+    <!-- 1. Window Layout quick tile -->
+    <html:article id="hubTileLayout" class="hilal-hub-tile">
+      <html:div class="hilal-hub-tile-head">
+        <html:div class="hilal-hub-tile-title-wrap">
+          <html:img class="hilal-hub-tile-icon" src="chrome://browser/content/hilal/icons/settings-tabs.svg" alt="" />
+          <html:h2 class="hilal-hub-tile-title" data-l10n-id="hilal-hub-layout-title"/>
+        </html:div>
+        <html:label class="hilal-hub-inline-toggle">
+          <html:span data-l10n-id="hilal-hub-compact-chip"/>
+          <html:m3e-switch id="hubCompactToggle" icons="both"></html:m3e-switch>
+        </html:label>
+      </html:div>
+
+      <html:div id="hubLayoutChoices" class="hilal-layout-cards" role="radiogroup" data-l10n-id="hilal-hub-layout-group">
+        <html:button type="button" class="hilal-layout-card" data-layout-value="vertical" role="radio" aria-checked="true">
+          <svg xmlns="http://www.w3.org/2000/svg" class="hilal-layout-preview" viewBox="0 0 96 60" aria-hidden="true">
+            <rect x="2" y="2" width="92" height="56" rx="9" class="hlp-frame"/>
+            <rect x="7" y="9" width="18" height="4" rx="2" class="hlp-bar"/>
+            <rect x="7" y="17" width="18" height="5" rx="2.5" class="hlp-accent"/>
+            <rect x="7" y="25" width="15" height="4" rx="2" class="hlp-muted"/>
+            <rect x="7" y="32" width="16" height="4" rx="2" class="hlp-muted"/>
+            <rect x="30" y="7" width="59" height="46" rx="6" class="hlp-page"/>
+          </svg>
+          <html:span class="hilal-layout-card-label" data-l10n-id="hilal-tab-layout-vertical"/>
+        </html:button>
+
+        <html:button type="button" class="hilal-layout-card" data-layout-value="dual" role="radio" aria-checked="false">
+          <svg xmlns="http://www.w3.org/2000/svg" class="hilal-layout-preview" viewBox="0 0 96 60" aria-hidden="true">
+            <rect x="2" y="2" width="92" height="56" rx="9" class="hlp-frame"/>
+            <rect x="30" y="7" width="18" height="5" rx="2.5" class="hlp-accent"/>
+            <rect x="51" y="7" width="16" height="5" rx="2.5" class="hlp-muted"/>
+            <rect x="7" y="16" width="18" height="5" rx="2.5" class="hlp-accent"/>
+            <rect x="7" y="24" width="15" height="4" rx="2" class="hlp-muted"/>
+            <rect x="30" y="16" width="59" height="37" rx="6" class="hlp-page"/>
+          </svg>
+          <html:span class="hilal-layout-card-label" data-l10n-id="hilal-tab-layout-dual"/>
+        </html:button>
+
+        <html:button type="button" class="hilal-layout-card" data-layout-value="horizontal" role="radio" aria-checked="false">
+          <svg xmlns="http://www.w3.org/2000/svg" class="hilal-layout-preview" viewBox="0 0 96 60" aria-hidden="true">
+            <rect x="2" y="2" width="92" height="56" rx="9" class="hlp-frame"/>
+            <rect x="8" y="7" width="22" height="5" rx="2.5" class="hlp-accent"/>
+            <rect x="33" y="7" width="20" height="5" rx="2.5" class="hlp-muted"/>
+            <rect x="56" y="7" width="18" height="5" rx="2.5" class="hlp-muted"/>
+            <rect x="7" y="16" width="82" height="37" rx="6" class="hlp-page"/>
+          </svg>
+          <html:span class="hilal-layout-card-label" data-l10n-id="hilal-tab-layout-horizontal"/>
+        </html:button>
+      </html:div>
+    </html:article>
+
+    <!-- 2. Appearance & Workspace Tint quick tile -->
+    <html:article id="hubTileTheme" class="hilal-hub-tile">
+      <html:div class="hilal-hub-tile-head">
+        <html:div class="hilal-hub-tile-title-wrap">
+          <html:img class="hilal-hub-tile-icon" src="chrome://browser/content/hilal/icons/settings-look.svg" alt="" />
+          <html:h2 class="hilal-hub-tile-title" data-l10n-id="hilal-hub-theme-title"/>
+        </html:div>
+        <html:div id="hubThemePills" class="hilal-mini-pills" role="radiogroup" data-l10n-id="hilal-hub-theme-group">
+          <html:button type="button" class="hilal-mini-pill" data-theme-override="2" role="radio" data-l10n-id="hilal-welcome-theme-system"/>
+          <html:button type="button" class="hilal-mini-pill" data-theme-override="1" role="radio" data-l10n-id="hilal-welcome-theme-light"/>
+          <html:button type="button" class="hilal-mini-pill" data-theme-override="0" role="radio" data-l10n-id="hilal-welcome-theme-dark"/>
+        </html:div>
+      </html:div>
+
+      <html:div class="hilal-hub-tint-body">
+        <html:div class="hilal-hub-tint-meta">
+          <html:span id="hubActiveAccentSource" class="hilal-hub-tint-label"/>
+          <html:button type="button" id="hubMoreColorsBtn" class="hilal-text-action" data-goto="paneHilal" data-l10n-id="hilal-hub-customize-colors"/>
+        </html:div>
+        <html:div id="hubAccentSwatches" class="m3-color-swatches hilal-hub-swatches"></html:div>
+      </html:div>
+    </html:article>
+
+    <!-- 3. Tracking Protection Shield quick tile -->
+    <html:article id="hubTilePrivacy" class="hilal-hub-tile">
+      <html:div class="hilal-hub-tile-head">
+        <html:div class="hilal-hub-tile-title-wrap">
+          <html:img class="hilal-hub-tile-icon" src="chrome://browser/content/hilal/icons/settings-privacy.svg" alt="" />
+          <html:h2 class="hilal-hub-tile-title" data-l10n-id="hilal-privacy-level-title"/>
+        </html:div>
+        <html:button type="button" class="hilal-text-action" data-goto="panePrivacy" data-l10n-id="hilal-hub-privacy-details"/>
+      </html:div>
+
+      <html:div id="hubPrivacyPills" class="hilal-tier-pills" role="radiogroup" data-l10n-id="hilal-privacy-group">
+        <html:button type="button" class="hilal-tier-pill" data-privacy-level="standard" role="radio" data-l10n-id="hilal-privacy-level-standard"/>
+        <html:button type="button" class="hilal-tier-pill" data-privacy-level="strict" role="radio" data-l10n-id="hilal-privacy-level-strict"/>
+        <html:button type="button" class="hilal-tier-pill" data-privacy-level="extreme" role="radio" data-l10n-id="hilal-privacy-level-extreme"/>
+      </html:div>
+      <html:p id="hubPrivacySummary" class="hilal-hub-tile-note"/>
+    </html:article>
+
+    <!-- 4. Browser Posture & Quick Tools tile -->
+    <html:article id="hubTileQuickActions" class="hilal-hub-tile">
+      <html:div class="hilal-hub-tile-head">
+        <html:div class="hilal-hub-tile-title-wrap">
+          <html:img class="hilal-hub-brand-mark" src="chrome://branding/content/about-logo.svg" alt="" />
+          <html:h2 class="hilal-hub-tile-title" data-l10n-id="hilal-hub-browser-title"/>
+        </html:div>
+        <html:span id="hubDefaultBadge" class="hilal-status-chip" hidden="hidden" data-l10n-id="hilal-hub-default-active"/>
+        <html:button type="button" id="hubSetDefaultBtn" class="hilal-tonal-chip-btn" hidden="hidden" data-l10n-id="hilal-hub-make-default"/>
+      </html:div>
+
+      <html:p id="hubVersionLine" class="hilal-hub-tile-note hilal-tabular"/>
+
+      <html:div class="hilal-hub-quick-actions">
+        <html:button type="button" id="hubOpenSync" class="hilal-quick-action-btn" data-l10n-id="hilal-hub-action-sync"/>
+        <html:button type="button" id="hubOpenImport" class="hilal-quick-action-btn" data-l10n-id="hilal-hub-action-import"/>
+        <html:button type="button" id="hubOpenAddons" class="hilal-quick-action-btn" data-l10n-id="hilal-hub-action-addons"/>
+        <html:button type="button" id="hubOpenPasswords" class="hilal-quick-action-btn" data-l10n-id="hilal-hub-action-passwords"/>
+      </html:div>
+    </html:article>
+  </html:div>
+
+  <!-- Unified 8-Category Segmented Directory -->
+  <html:h2 class="hilal-hub-section-title" data-l10n-id="hilal-hub-all-categories"/>
+
+  <html:div id="hilalHubDirectory" class="hilal-hub-directory">
+    <html:div class="hilal-hub-col">
+      <html:button type="button" class="hilal-hub-cat-row" data-goto="paneHilal">
+        <html:span class="hilal-hub-cat-icon-box">
+          <html:img src="chrome://browser/content/hilal/icons/settings-look.svg" alt="" />
+        </html:span>
+        <html:span class="hilal-hub-cat-copy">
+          <html:span class="hilal-hub-cat-name" data-l10n-id="hilal-cat-look-title"/>
+          <html:span class="hilal-hub-cat-desc" data-l10n-id="hilal-cat-look-desc"/>
+        </html:span>
+        <html:span id="hubSummaryLook" class="hilal-hub-cat-status"/>
+        <html:img class="hilal-hub-cat-chevron" src="chrome://browser/content/hilal/icons/settings-chevron.svg" alt="" />
+      </html:button>
+
+      <html:button type="button" class="hilal-hub-cat-row" data-goto="paneHilalTabs">
+        <html:span class="hilal-hub-cat-icon-box">
+          <html:img src="chrome://browser/content/hilal/icons/settings-tabs.svg" alt="" />
+        </html:span>
+        <html:span class="hilal-hub-cat-copy">
+          <html:span class="hilal-hub-cat-name" data-l10n-id="hilal-cat-tabs-title"/>
+          <html:span class="hilal-hub-cat-desc" data-l10n-id="hilal-cat-tabs-desc"/>
+        </html:span>
+        <html:span id="hubSummaryTabs" class="hilal-hub-cat-status"/>
+        <html:img class="hilal-hub-cat-chevron" src="chrome://browser/content/hilal/icons/settings-chevron.svg" alt="" />
+      </html:button>
+
+      <html:button type="button" class="hilal-hub-cat-row" data-goto="paneHilalWorkspaces">
+        <html:span class="hilal-hub-cat-icon-box">
+          <html:img src="chrome://browser/content/hilal/icons/settings-workspaces.svg" alt="" />
+        </html:span>
+        <html:span class="hilal-hub-cat-copy">
+          <html:span class="hilal-hub-cat-name" data-l10n-id="hilal-cat-workspaces-title"/>
+          <html:span class="hilal-hub-cat-desc" data-l10n-id="hilal-cat-workspaces-desc"/>
+        </html:span>
+        <html:span id="hubSummaryWorkspaces" class="hilal-hub-cat-status hilal-tabular"/>
+        <html:img class="hilal-hub-cat-chevron" src="chrome://browser/content/hilal/icons/settings-chevron.svg" alt="" />
+      </html:button>
+
+      <html:button type="button" class="hilal-hub-cat-row" data-goto="paneHilalShortcuts">
+        <html:span class="hilal-hub-cat-icon-box">
+          <html:img src="chrome://browser/content/hilal/icons/settings-shortcuts.svg" alt="" />
+        </html:span>
+        <html:span class="hilal-hub-cat-copy">
+          <html:span class="hilal-hub-cat-name" data-l10n-id="hilal-cat-shortcuts-title"/>
+          <html:span class="hilal-hub-cat-desc" data-l10n-id="hilal-cat-shortcuts-desc"/>
+        </html:span>
+        <html:span id="hubSummaryShortcuts" class="hilal-hub-cat-status hilal-tabular"/>
+        <html:img class="hilal-hub-cat-chevron" src="chrome://browser/content/hilal/icons/settings-chevron.svg" alt="" />
+      </html:button>
+    </html:div>
+
+    <html:div class="hilal-hub-col">
+      <html:button type="button" class="hilal-hub-cat-row" data-goto="paneSearch">
+        <html:span class="hilal-hub-cat-icon-box">
+          <html:img src="chrome://browser/content/hilal/icons/settings-search.svg" alt="" />
+        </html:span>
+        <html:span class="hilal-hub-cat-copy">
+          <html:span class="hilal-hub-cat-name" data-l10n-id="hilal-cat-search-title"/>
+          <html:span class="hilal-hub-cat-desc" data-l10n-id="hilal-cat-search-desc"/>
+        </html:span>
+        <html:span id="hubSummarySearch" class="hilal-hub-cat-status hilal-tabular"/>
+        <html:img class="hilal-hub-cat-chevron" src="chrome://browser/content/hilal/icons/settings-chevron.svg" alt="" />
+      </html:button>
+
+      <html:button type="button" class="hilal-hub-cat-row" data-goto="panePrivacy">
+        <html:span class="hilal-hub-cat-icon-box">
+          <html:img src="chrome://browser/content/hilal/icons/settings-privacy.svg" alt="" />
+        </html:span>
+        <html:span class="hilal-hub-cat-copy">
+          <html:span class="hilal-hub-cat-name" data-l10n-id="hilal-cat-privacy-title"/>
+          <html:span class="hilal-hub-cat-desc" data-l10n-id="hilal-cat-privacy-desc"/>
+        </html:span>
+        <html:span id="hubSummaryPrivacy" class="hilal-hub-cat-status"/>
+        <html:img class="hilal-hub-cat-chevron" src="chrome://browser/content/hilal/icons/settings-chevron.svg" alt="" />
+      </html:button>
+
+      <html:button type="button" class="hilal-hub-cat-row" data-goto="paneDownloads">
+        <html:span class="hilal-hub-cat-icon-box">
+          <html:img src="chrome://browser/content/hilal/icons/settings-downloads.svg" alt="" />
+        </html:span>
+        <html:span class="hilal-hub-cat-copy">
+          <html:span class="hilal-hub-cat-name" data-l10n-id="hilal-cat-downloads-title"/>
+          <html:span class="hilal-hub-cat-desc" data-l10n-id="hilal-cat-downloads-desc"/>
+        </html:span>
+        <html:span id="hubSummaryDownloads" class="hilal-hub-cat-status"/>
+        <html:img class="hilal-hub-cat-chevron" src="chrome://browser/content/hilal/icons/settings-chevron.svg" alt="" />
+      </html:button>
+
+      <html:button type="button" class="hilal-hub-cat-row" data-goto="paneSync">
+        <html:span class="hilal-hub-cat-icon-box">
+          <html:img src="chrome://browser/content/hilal/icons/settings-system.svg" alt="" />
+        </html:span>
+        <html:span class="hilal-hub-cat-copy">
+          <html:span class="hilal-hub-cat-name" data-l10n-id="hilal-cat-system-title"/>
+          <html:span class="hilal-hub-cat-desc" data-l10n-id="hilal-cat-system-desc"/>
+        </html:span>
+        <html:span id="hubSummarySystem" class="hilal-hub-cat-status hilal-tabular"/>
+        <html:img class="hilal-hub-cat-chevron" src="chrome://browser/content/hilal/icons/settings-chevron.svg" alt="" />
+      </html:button>
+    </html:div>
+  </html:div>
+</html:section>
+
+<!-- =======================================================================
+   - Hosted Hilal setting cards (placed into the 8 unified <setting-pane>s)
+   - ===================================================================== -->
+
+<!-- 1. Appearance & Boosts (paneHilal) -->
+<groupbox id="hilalThemeColorsGroup" class="settings-group-card" data-category="paneHilalHosted" hidden="true">
+  <div class="settings-group-header">
+    <html:h2 data-l10n-id="hilal-theme-color-header"/>
+  </div>
+
+  <div class="settings-row">
+    <div class="settings-row-text">
+      <span class="settings-row-title" data-l10n-id="hilal-accent-mode-title"/>
+      <span class="settings-row-desc" data-l10n-id="hilal-accent-mode-desc"/>
+    </div>
+    <html:m3e-segmented-button id="hilalAccentMode">
+      <html:m3e-button-segment id="hilalAccentModeWorkspace" value="workspace" checked="">
+        <html:span data-l10n-id="hilal-accent-mode-workspace"/>
+      </html:m3e-button-segment>
+      <html:m3e-button-segment id="hilalAccentModeGlobal" value="global">
+        <html:span data-l10n-id="hilal-accent-mode-global"/>
+      </html:m3e-button-segment>
+    </html:m3e-segmented-button>
+  </div>
+
+  <vbox id="hilalWorkspaceColorsSection">
+    <span class="settings-row-desc hilal-section-desc" data-l10n-id="hilal-workspace-colors-subdesc"/>
+    <html:div id="hilalWorkspaceColorList" class="workspace-color-container">
+    </html:div>
+  </vbox>
+
+  <vbox id="hilalGlobalColorSection" hidden="true">
+    <div class="settings-row">
+      <div class="settings-row-text">
+        <span class="settings-row-title" data-l10n-id="hilal-global-color-title"/>
+        <span class="settings-row-desc" data-l10n-id="hilal-global-color-desc"/>
+      </div>
+      <html:div class="color-picker-wrapper">
+        <html:div id="hilalGlobalColorSwatches" class="m3-color-swatches"></html:div>
+        <html:input type="color" id="hilalGlobalCustomColor" class="custom-color-input" data-l10n-id="hilal-global-custom-color"/>
+      </html:div>
+    </div>
+  </vbox>
+</groupbox>
+
+<groupbox id="hilalAutoColorsGroup" class="settings-group-card" data-category="paneHilalHosted" hidden="true">
+  <div class="settings-group-header">
+    <html:h2 data-l10n-id="hilal-auto-colors-header"/>
+  </div>
+
+  <div class="settings-row">
+    <div class="settings-row-text">
+      <span class="settings-row-title" data-l10n-id="hilal-auto-boost-title"/>
+      <span class="settings-row-desc" data-l10n-id="hilal-auto-boost-desc"/>
+    </div>
+    <html:m3e-segmented-button id="hilalAutoBoostMode">
+      <html:m3e-button-segment value="off">
+        <html:span data-l10n-id="hilal-auto-boost-off"/>
+      </html:m3e-button-segment>
+      <html:m3e-button-segment value="compatible">
+        <html:span data-l10n-id="hilal-auto-boost-compatible"/>
+      </html:m3e-button-segment>
+      <html:m3e-button-segment value="all">
+        <html:span data-l10n-id="hilal-auto-boost-all"/>
+      </html:m3e-button-segment>
+    </html:m3e-segmented-button>
+  </div>
+
+  <div class="settings-row">
+    <div class="settings-row-text">
+      <span class="settings-row-title" data-l10n-id="hilal-auto-boost-darken-title"/>
+      <span class="settings-row-desc" data-l10n-id="hilal-auto-boost-darken-desc"/>
+    </div>
+    <html:m3e-switch id="hilalAutoBoostDarken" icons="both"></html:m3e-switch>
+  </div>
+
+  <div class="settings-row">
+    <div class="settings-row-text">
+      <span class="settings-row-title" data-l10n-id="hilal-follow-site-title"/>
+      <span class="settings-row-desc" data-l10n-id="hilal-follow-site-desc"/>
+    </div>
+    <html:m3e-switch id="hilalFollowSiteColor" icons="both"></html:m3e-switch>
+  </div>
+</groupbox>
+
+<groupbox id="hilalAppIconGroup" class="settings-group-card" data-category="paneHilalHosted" hidden="true">
+  <div class="settings-group-header">
+    <html:h2 data-l10n-id="hilal-app-icon-header"/>
+  </div>
+
+  <div class="settings-row">
+    <div class="settings-row-text">
+      <span class="settings-row-title" data-l10n-id="hilal-icon-mode-title"/>
+      <span class="settings-row-desc" data-l10n-id="hilal-icon-mode-desc"/>
+    </div>
+    <html:m3e-segmented-button id="hilalIconMode">
+      <html:m3e-button-segment id="hilalIconModeManual" value="manual" checked="">
+        <html:span data-l10n-id="hilal-icon-mode-manual"/>
+      </html:m3e-button-segment>
+      <html:m3e-button-segment id="hilalIconModeAuto" value="auto">
+        <html:span data-l10n-id="hilal-icon-mode-auto"/>
+      </html:m3e-button-segment>
+    </html:m3e-segmented-button>
+  </div>
+
+  <vbox id="hilalIconPickerSection">
+    <span id="hilalIconPickerDesc" class="settings-row-desc hilal-section-desc" data-l10n-id="hilal-icon-picker-manual-desc"/>
+    <html:div id="hilalIconColorGrid" class="hilal-icon-grid"></html:div>
+  </vbox>
+</groupbox>
+
+<!-- 2. Layout, Tabs & Browsing (paneHilalTabs) -->
+<groupbox id="hilalSidebarGroup" class="settings-group-card" data-category="paneHilalHosted" hidden="true">
+  <div class="settings-group-header">
+    <html:h2 data-l10n-id="hilal-sidebar-header"/>
+  </div>
+
+  <div class="settings-row">
+    <div class="settings-row-text">
+      <span class="settings-row-title" data-l10n-id="hilal-tab-layout-title"/>
+      <span class="settings-row-desc" data-l10n-id="hilal-tab-layout-desc"/>
+    </div>
+    <html:m3e-segmented-button id="hilalTabLayout" hidden="hidden" data-pref="hilal.tabs.layoutMode" data-default="vertical">
+      <html:m3e-button-segment value="vertical">
+        <html:span data-l10n-id="hilal-tab-layout-vertical"/>
+      </html:m3e-button-segment>
+      <html:m3e-button-segment value="dual">
+        <html:span data-l10n-id="hilal-tab-layout-dual"/>
+      </html:m3e-button-segment>
+      <html:m3e-button-segment value="horizontal">
+        <html:span data-l10n-id="hilal-tab-layout-horizontal"/>
+      </html:m3e-button-segment>
+    </html:m3e-segmented-button>
+  </div>
+
+  <html:div id="hilalPaneLayoutCards" class="hilal-layout-cards hilal-pane-layout-cards" role="radiogroup" data-l10n-id="hilal-hub-layout-group">
+    <html:button type="button" class="hilal-layout-card" data-layout-value="vertical" role="radio" aria-checked="true">
+      <svg xmlns="http://www.w3.org/2000/svg" class="hilal-layout-preview" viewBox="0 0 96 60" aria-hidden="true">
+        <rect x="2" y="2" width="92" height="56" rx="9" class="hlp-frame"/>
+        <rect x="7" y="9" width="18" height="4" rx="2" class="hlp-bar"/>
+        <rect x="7" y="17" width="18" height="5" rx="2.5" class="hlp-accent"/>
+        <rect x="7" y="25" width="15" height="4" rx="2" class="hlp-muted"/>
+        <rect x="7" y="32" width="16" height="4" rx="2" class="hlp-muted"/>
+        <rect x="30" y="7" width="59" height="46" rx="6" class="hlp-page"/>
+      </svg>
+      <html:span class="hilal-layout-card-label" data-l10n-id="hilal-tab-layout-vertical"/>
+    </html:button>
+
+    <html:button type="button" class="hilal-layout-card" data-layout-value="dual" role="radio" aria-checked="false">
+      <svg xmlns="http://www.w3.org/2000/svg" class="hilal-layout-preview" viewBox="0 0 96 60" aria-hidden="true">
+        <rect x="2" y="2" width="92" height="56" rx="9" class="hlp-frame"/>
+        <rect x="30" y="7" width="18" height="5" rx="2.5" class="hlp-accent"/>
+        <rect x="51" y="7" width="16" height="5" rx="2.5" class="hlp-muted"/>
+        <rect x="7" y="16" width="18" height="5" rx="2.5" class="hlp-accent"/>
+        <rect x="7" y="24" width="15" height="4" rx="2" class="hlp-muted"/>
+        <rect x="30" y="16" width="59" height="37" rx="6" class="hlp-page"/>
+      </svg>
+      <html:span class="hilal-layout-card-label" data-l10n-id="hilal-tab-layout-dual"/>
+    </html:button>
+
+    <html:button type="button" class="hilal-layout-card" data-layout-value="horizontal" role="radio" aria-checked="false">
+      <svg xmlns="http://www.w3.org/2000/svg" class="hilal-layout-preview" viewBox="0 0 96 60" aria-hidden="true">
+        <rect x="2" y="2" width="92" height="56" rx="9" class="hlp-frame"/>
+        <rect x="8" y="7" width="22" height="5" rx="2.5" class="hlp-accent"/>
+        <rect x="33" y="7" width="20" height="5" rx="2.5" class="hlp-muted"/>
+        <rect x="56" y="7" width="18" height="5" rx="2.5" class="hlp-muted"/>
+        <rect x="7" y="16" width="82" height="37" rx="6" class="hlp-page"/>
+      </svg>
+      <html:span class="hilal-layout-card-label" data-l10n-id="hilal-tab-layout-horizontal"/>
+    </html:button>
+  </html:div>
+
+  <div class="settings-row">
+    <div class="settings-row-text">
+      <span class="settings-row-title" data-l10n-id="hilal-toolbar-position-title"/>
+      <span class="settings-row-desc" data-l10n-id="hilal-toolbar-position-desc"/>
+    </div>
+    <html:m3e-segmented-button id="hilalToolbarPosition" data-pref="hilal.toolbar.position" data-default="top">
+      <html:m3e-button-segment value="top">
+        <html:span data-l10n-id="hilal-toolbar-position-top"/>
+      </html:m3e-button-segment>
+      <html:m3e-button-segment value="sidebar">
+        <html:span data-l10n-id="hilal-toolbar-position-sidebar"/>
+      </html:m3e-button-segment>
+    </html:m3e-segmented-button>
+  </div>
+
+  <div class="settings-row">
+    <div class="settings-row-text">
+      <span class="settings-row-title" data-l10n-id="hilal-newtab-mode-title"/>
+      <span class="settings-row-desc" data-l10n-id="hilal-newtab-mode-desc"/>
+    </div>
+    <html:m3e-segmented-button id="hilalNewTabMode" data-pref="hilal.newtab.mode" data-default="page">
+      <html:m3e-button-segment value="page">
+        <html:span data-l10n-id="hilal-newtab-mode-page"/>
+      </html:m3e-button-segment>
+      <html:m3e-button-segment value="commandbar">
+        <html:span data-l10n-id="hilal-newtab-mode-commandbar"/>
+      </html:m3e-button-segment>
+    </html:m3e-segmented-button>
+  </div>
+
+  <div class="settings-row">
+    <div class="settings-row-text">
+      <span class="settings-row-title" data-l10n-id="hilal-sidebar-density-title"/>
+      <span class="settings-row-desc" data-l10n-id="hilal-sidebar-density-desc"/>
+    </div>
+    <html:m3e-segmented-button id="hilalSidebarDensity" data-pref="hilal.sidebar.density" data-default="comfortable">
+      <html:m3e-button-segment value="comfortable">
+        <html:span data-l10n-id="hilal-sidebar-density-comfortable"/>
+      </html:m3e-button-segment>
+      <html:m3e-button-segment value="compact">
+        <html:span data-l10n-id="hilal-sidebar-density-compact"/>
+      </html:m3e-button-segment>
+    </html:m3e-segmented-button>
+  </div>
+
+  <div class="settings-row" id="hilalGlassRow">
+    <div class="settings-row-text">
+      <span class="settings-row-title" data-l10n-id="hilal-glass-title"/>
+      <span class="settings-row-desc" data-l10n-id="hilal-glass-desc"/>
+    </div>
+    <html:m3e-segmented-button id="hilalGlassMode" data-pref="hilal.glass.mode" data-default="off">
+      <html:m3e-button-segment value="off">
+        <html:span data-l10n-id="hilal-glass-off"/>
+      </html:m3e-button-segment>
+      <html:m3e-button-segment value="glass">
+        <html:span data-l10n-id="hilal-glass-glass"/>
+      </html:m3e-button-segment>
+      <html:m3e-button-segment value="clear">
+        <html:span data-l10n-id="hilal-glass-clear"/>
+      </html:m3e-button-segment>
+    </html:m3e-segmented-button>
+  </div>
+
+  <div class="settings-row" id="hilalLinksExternalRow">
+    <div class="settings-row-text">
+      <span class="settings-row-title" data-l10n-id="hilal-links-external-title"/>
+      <span class="settings-row-desc" data-l10n-id="hilal-links-external-desc"/>
+    </div>
+    <html:m3e-segmented-button id="hilalLinksExternal" data-pref="hilal.links.external" data-default="mini">
+      <html:m3e-button-segment value="mini">
+        <html:span data-l10n-id="hilal-links-external-mini"/>
+      </html:m3e-button-segment>
+      <html:m3e-button-segment value="tab">
+        <html:span data-l10n-id="hilal-links-external-tab"/>
+      </html:m3e-button-segment>
+    </html:m3e-segmented-button>
+  </div>
+
+  <div class="settings-row" id="hilalArchiveRow">
+    <div class="settings-row-text">
+      <span class="settings-row-title" data-l10n-id="hilal-archive-title"/>
+      <span class="settings-row-desc" data-l10n-id="hilal-archive-desc"/>
+    </div>
+    <html:m3e-segmented-button id="hilalArchiveAfter" data-pref="hilal.tabs.archiveAfter" data-default="off">
+      <html:m3e-button-segment value="off">
+        <html:span data-l10n-id="hilal-archive-off"/>
+      </html:m3e-button-segment>
+      <html:m3e-button-segment value="12h">
+        <html:span data-l10n-id="hilal-archive-12h"/>
+      </html:m3e-button-segment>
+      <html:m3e-button-segment value="24h">
+        <html:span data-l10n-id="hilal-archive-24h"/>
+      </html:m3e-button-segment>
+      <html:m3e-button-segment value="7d">
+        <html:span data-l10n-id="hilal-archive-7d"/>
+      </html:m3e-button-segment>
+    </html:m3e-segmented-button>
+  </div>
+
+  <div class="settings-row hilal-footer-row">
+    <div class="settings-row-text">
+      <span class="settings-row-title" data-l10n-id="hilal-sidebar-footer-title"/>
+      <span class="settings-row-desc" data-l10n-id="hilal-sidebar-footer-desc"/>
+    </div>
+  </div>
+  <html:div id="hilalSidebarFooterChoices" class="hilal-footer-choices">
+    <html:label class="hilal-footer-choice">
+      <html:m3e-switch id="hilalSidebarFooter-bookmarks" data-pref="hilal.sidebar.footer.bookmarks" icons="both"></html:m3e-switch>
+      <html:span data-l10n-id="hilal-sidebar-footer-bookmarks"/>
+    </html:label>
+    <html:label class="hilal-footer-choice">
+      <html:m3e-switch id="hilalSidebarFooter-history" data-pref="hilal.sidebar.footer.history" icons="both"></html:m3e-switch>
+      <html:span data-l10n-id="hilal-sidebar-footer-history"/>
+    </html:label>
+    <html:label class="hilal-footer-choice">
+      <html:m3e-switch id="hilalSidebarFooter-downloads" data-pref="hilal.sidebar.footer.downloads" icons="both"></html:m3e-switch>
+      <html:span data-l10n-id="hilal-sidebar-footer-downloads"/>
+    </html:label>
+    <html:label class="hilal-footer-choice">
+      <html:m3e-switch id="hilalSidebarFooter-passwords" data-pref="hilal.sidebar.footer.passwords" icons="both"></html:m3e-switch>
+      <html:span data-l10n-id="hilal-sidebar-footer-passwords"/>
+    </html:label>
+    <html:label class="hilal-footer-choice">
+      <html:m3e-switch id="hilalSidebarFooter-privacy" data-pref="hilal.sidebar.footer.privacy" icons="both"></html:m3e-switch>
+      <html:span data-l10n-id="hilal-sidebar-footer-privacy"/>
+    </html:label>
+    <html:label class="hilal-footer-choice">
+      <html:m3e-switch id="hilalSidebarFooter-settings" data-pref="hilal.sidebar.footer.settings" icons="both"></html:m3e-switch>
+      <html:span data-l10n-id="hilal-sidebar-footer-settings"/>
+    </html:label>
+  </html:div>
+</groupbox>
+
+<groupbox id="hilalCompactGroup" class="settings-group-card" data-category="paneHilalHosted" hidden="true">
+  <div class="settings-group-header">
+    <html:h2 data-l10n-id="hilal-compact-header"/>
+  </div>
+
+  <div class="settings-row">
+    <div class="settings-row-text">
+      <span class="settings-row-title" data-l10n-id="hilal-compact-sidebar"/>
+      <span class="settings-row-desc" data-l10n-id="hilal-compact-sidebar-desc"/>
+    </div>
+    <html:m3e-switch id="hilalSidebarCompactEnabled" preference="hilal.compact.enabled" icons="both"></html:m3e-switch>
+  </div>
+
+  <div class="settings-row">
+    <div class="settings-row-text">
+      <span class="settings-row-title" data-l10n-id="hilal-compact-topbar"/>
+      <span class="settings-row-desc" data-l10n-id="hilal-compact-topbar-desc"/>
+    </div>
+    <html:m3e-switch id="hilalSidebarCompactHideToolbar" preference="hilal.compact.hide_toolbox" icons="both"></html:m3e-switch>
+  </div>
+</groupbox>
+
+<!-- 3. Workspaces (paneHilalWorkspaces) -->
+<groupbox id="hilalWorkspacesGroup" class="settings-group-card" data-category="paneHilalHosted" hidden="true">
+  <div class="settings-group-header">
+    <html:h2 data-l10n-id="hilal-workspaces-header"/>
+  </div>
+
+  <html:div id="hilalWorkspacesRoster" class="hilal-workspaces-roster"></html:div>
+
+  <div class="settings-row">
+    <div class="settings-row-text">
+      <span class="settings-row-title" data-l10n-id="hilal-workspaces-enabled"/>
+      <span class="settings-row-desc" data-l10n-id="hilal-workspaces-enabled-desc"/>
+    </div>
+    <html:m3e-switch id="hilalWorkspacesEnabled" preference="hilal.workspaces.enabled" icons="both"></html:m3e-switch>
+  </div>
+
+  <div class="settings-row">
+    <div class="settings-row-text">
+      <span class="settings-row-title" data-l10n-id="hilal-workspaces-pinned-public"/>
+      <span class="settings-row-desc" data-l10n-id="hilal-workspaces-pinned-public-desc"/>
+    </div>
+    <html:m3e-switch id="hilalWorkspacesPinnedPublic" preference="hilal.workspaces.pinned.public" icons="both"></html:m3e-switch>
+  </div>
+
+  <div class="settings-row">
+    <div class="settings-row-text">
+      <span class="settings-row-title" data-l10n-id="hilal-workspaces-groups-public"/>
+      <span class="settings-row-desc" data-l10n-id="hilal-workspaces-groups-public-desc"/>
+    </div>
+    <html:m3e-switch id="hilalWorkspacesGroupsPublic" preference="hilal.workspaces.groups.public" icons="both"></html:m3e-switch>
+  </div>
+
+  <div class="settings-row">
+    <div class="settings-row-text">
+      <span class="settings-row-title" data-l10n-id="hilal-workspaces-reset-button"/>
+      <span class="settings-row-desc" data-l10n-id="hilal-workspaces-reset-description"/>
+    </div>
+    <html:m3e-button id="hilalWorkspacesReset"
+                    variant="tonal"
+                    data-l10n-id="hilal-workspaces-reset-button"/>
+  </div>
+</groupbox>
+
+<!-- 4. Keyboard Shortcuts (paneHilalShortcuts) -->
+<groupbox id="hilalShortcutsGroup" class="settings-group-card" data-category="paneHilalHosted" hidden="true">
+  <div class="settings-group-header">
+    <html:h2 data-l10n-id="hilal-shortcuts-header"/>
+  </div>
+
+  <div class="settings-row hilal-shortcuts-intro">
+    <html:div class="hilal-table-toolbar">
+      <html:input id="hilalShortcutsFilter"
+                  type="search"
+                  class="hilal-inline-filter"
+                  data-l10n-id="hilal-shortcuts-filter-input"/>
+      <html:span id="hilalShortcutsStatusBadge" class="hilal-status-chip hilal-tabular"/>
+      <html:m3e-button id="hilalShortcutsRestoreDefaults" data-l10n-id="hilal-shortcuts-reset" variant="tonal"/>
+    </html:div>
+  </div>
+
+  <html:div class="shortcuts-container" id="hilalShortcutsContainer">
+  </html:div>
+  <html:p id="hilalShortcutsEmpty" class="hilal-filter-empty" hidden="hidden" data-l10n-id="hilal-filter-no-results"/>
+</groupbox>
+
+<!-- 5. Protection Level Shield Stage (panePrivacy) -->
+<groupbox id="hilalPrivacyGroup" class="settings-group-card" data-category="paneHilalHosted" hidden="true">
+  <div class="settings-group-header">
+    <html:h2 data-l10n-id="hilal-privacy-level-title"/>
+  </div>
+
+  <html:p class="hilal-section-desc" data-l10n-id="hilal-privacy-description"/>
+
+  <html:m3e-segmented-button id="hilalPrivacyLevel" hidden="hidden">
+    <html:m3e-button-segment id="hilalPrivacyStandard" value="standard" selected="">
+      <html:span data-l10n-id="hilal-privacy-level-standard"/>
+    </html:m3e-button-segment>
+    <html:m3e-button-segment id="hilalPrivacyStrict" value="strict">
+      <html:span data-l10n-id="hilal-privacy-level-strict"/>
+    </html:m3e-button-segment>
+    <html:m3e-button-segment id="hilalPrivacyExtreme" value="extreme">
+      <html:span data-l10n-id="hilal-privacy-level-extreme"/>
+    </html:m3e-button-segment>
+  </html:m3e-segmented-button>
+
+  <html:div id="hilalPrivacyTierCards" class="hilal-privacy-tier-grid" role="radiogroup" data-l10n-id="hilal-privacy-group">
+    <html:button type="button" class="hilal-privacy-tier-card" data-privacy-level="standard" role="radio">
+      <html:span class="hilal-privacy-tier-name" data-l10n-id="hilal-privacy-level-standard"/>
+      <html:span class="hilal-privacy-tier-desc" data-l10n-id="hilal-privacy-tier-standard-note"/>
+    </html:button>
+    <html:button type="button" class="hilal-privacy-tier-card" data-privacy-level="strict" role="radio">
+      <html:span class="hilal-privacy-tier-name" data-l10n-id="hilal-privacy-level-strict"/>
+      <html:span class="hilal-privacy-tier-desc" data-l10n-id="hilal-privacy-tier-strict-note"/>
+    </html:button>
+    <html:button type="button" class="hilal-privacy-tier-card" data-privacy-level="extreme" role="radio">
+      <html:span class="hilal-privacy-tier-name" data-l10n-id="hilal-privacy-level-extreme"/>
+      <html:span class="hilal-privacy-tier-desc" data-l10n-id="hilal-privacy-tier-extreme-note"/>
+    </html:button>
+  </html:div>
+
+  <html:div class="hilal-privacy-links">
+    <html:button type="button" id="hilalPrivacyAdvancedBtn" class="hilal-quick-action-btn" data-l10n-id="hilal-privacy-advanced-link"/>
+    <html:button type="button" id="hilalPrivacyDashboardBtn" class="hilal-quick-action-btn" data-l10n-id="hilal-privacy-dashboard-link"/>
+  </html:div>
+</groupbox>
+
+<!-- 6. Bangs Table & Sheet (paneSearch) -->
+<groupbox id="hilalBangsGroup" class="settings-group-card" data-category="paneHilalHosted" hidden="true">
+  <div class="settings-group-header hilal-group-header-between">
+    <html:div class="hilal-group-title-cluster">
+      <html:h2 data-l10n-id="hilal-bangs-header"/>
+      <html:span id="hilalBangsCountBadge" class="hilal-status-chip hilal-tabular"/>
+    </html:div>
+    <html:input id="hilalBangsFilter"
+                type="search"
+                class="hilal-inline-filter"
+                data-l10n-id="hilal-bangs-filter-input"/>
+  </div>
+
+  <richlistbox id="hilalBangsList"/>
+  <html:p id="hilalBangsEmpty" class="hilal-filter-empty" hidden="hidden" data-l10n-id="hilal-filter-no-results"/>
+
+  <hbox class="hilal-bangs-actions">
+    <html:m3e-button id="hilalBangsAdd"
+                    variant="filled"
+                    data-l10n-id="hilal-bangs-add-button"/>
+    <html:m3e-button id="hilalBangsRemove"
+                    variant="tonal"
+                    disabled="true"
+                    data-l10n-id="hilal-bangs-remove-button"/>
+  </hbox>
+
+  <vbox id="hilalBangsForm" hidden="true" class="hilal-bangs-form">
+    <html:div class="hilal-bangs-fields">
+      <label control="hilalBangsTrigger" data-l10n-id="hilal-bangs-trigger-label"/>
+      <html:input id="hilalBangsTrigger" type="text" placeholder="g"/>
+      <label control="hilalBangsSearchUrl" data-l10n-id="hilal-bangs-searchurl-label"/>
+      <html:input id="hilalBangsSearchUrl" type="text" placeholder="https://www.google.com/search?q={query}"/>
+      <label control="hilalBangsHomeUrl" data-l10n-id="hilal-bangs-homeurl-label"/>
+      <html:input id="hilalBangsHomeUrl" type="text" placeholder="https://www.google.com"/>
+    </html:div>
+    <html:p id="hilalBangsError" role="alert" hidden="hidden"/>
+    <hbox class="hilal-bangs-actions">
+      <html:m3e-button id="hilalBangsSave"
+                      variant="filled"
+                      data-l10n-id="hilal-bangs-save-button"/>
+      <html:m3e-button id="hilalBangsCancel"
+                      variant="text"
+                      data-l10n-id="hilal-bangs-cancel-button"/>
+    </hbox>
+  </vbox>
+</groupbox>
+
+<!-- 7. Hilal Browser Identity Card (paneSync / System) -->
+<groupbox id="hilalSystemAboutGroup" class="settings-group-card" data-category="paneHilalHosted" hidden="true">
+  <html:div class="hilal-about-banner">
+    <html:div class="hilal-about-identity">
+      <html:img class="hilal-about-crescent" src="chrome://branding/content/about-logo.svg" alt="" />
+      <html:div class="hilal-about-copy">
+        <html:h2 class="hilal-about-title" data-l10n-id="hilal-about-version-title"/>
+        <html:p id="hilalSystemVersionText" class="hilal-about-sub hilal-tabular" data-l10n-id="hilal-about-version-subtitle"/>
+      </html:div>
+    </html:div>
+    <html:div class="hilal-about-actions">
+      <html:m3e-button id="hilalAboutVersionBtn" variant="filled" data-l10n-id="hilal-about-version-button"/>
+      <html:m3e-button id="hilalSystemAddonsBtn" variant="tonal" data-l10n-id="hilal-hub-action-addons"/>
+    </html:div>
+  </html:div>
+
+  <div class="settings-row hilal-system-default-row">
+    <div class="settings-row-text">
+      <span class="settings-row-title" data-l10n-id="hilal-system-default-title"/>
+      <span class="settings-row-desc" data-l10n-id="hilal-system-default-desc"/>
+    </div>
+    <html:span id="hilalSystemDefaultBadge" class="hilal-status-chip" hidden="hidden" data-l10n-id="hilal-hub-default-active"/>
+    <html:button type="button" id="hilalSystemSetDefaultBtn" class="hilal-tonal-chip-btn" hidden="hidden" data-l10n-id="hilal-hub-make-default"/>
+  </div>
+</groupbox>
+
+</html:template>

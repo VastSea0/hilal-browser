@@ -1,0 +1,38 @@
+name: Feedback fixes on Windows
+on:
+  push:
+    branches: [qa/feedback-windows]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { id: before, args: "" }
+          - { id: after-en, args: "" }
+          - { id: after-tr, args: "--locale tr" }
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: |
+          gh release download v0.5.0 -p Hilal-0.5.0-win64.zip -O hilal.zip
+          if ((Get-FileHash hilal.zip).Hash -ne 'aa4a40b3192b01cf70bfdfb9220a5730eb8703a90e5fede9f67d4202430fb917') { throw "Unexpected zip" }
+          Expand-Archive hilal.zip -DestinationPath app
+      - if: matrix.id != 'before'
+        run: python scripts/ci/qa/stage.py app/firefox
+      - run: python scripts/ci/ui-smoke.py --binary app/firefox/hilal.exe ${{ matrix.args }} --out ui-smoke
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: feedback-${{ matrix.id }}
+          path: ui-smoke/
