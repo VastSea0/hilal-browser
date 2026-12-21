@@ -266,7 +266,7 @@ private val OPEN_SOURCE_NOTICES = listOf(
         name = "uBlock Origin",
         license = "GPL-3.0-or-later",
         copyright = "Copyright (C) Raymond Hill and contributors",
-        description = "Bundled wide-spectrum content blocker installed on first launch.",
+        description = "Bundled wide-spectrum content blocker, installed on first launch and kept up to date.",
         url = "https://github.com/gorhill/uBlock",
     ),
     OpenSourceNotice(

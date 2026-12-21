@@ -24,7 +24,7 @@ android/app/src/main/java/com/vastsea/hilal/
 ├── data/                   # Room v2 (history, bookmarks with folders, downloads), Multi-Boost engine, BoostShareClient, SettingsRepository
 ├── search/                 # 25+ desktop-parity !bangs (with queryless homeUrl), custom engines/bangs, omni-search commands/tabs/workspaces
 ├── downloads/              # Streams Gecko responses into MediaStore Downloads
-├── addons/                 # WebExtensions: bundled uBlock Origin, install prompts, action popups
+├── addons/                 # WebExtensions: bundled uBlock Origin, install prompts, daily and manual updates, action popups
 ├── live/                   # Opt-in signed site-fix bundle and local hilal-live WebExtension bridge (Boosts, Multi-Zap, Focus, Auto-Boost, theme-color)
 └── ui/
     ├── HilalApp.kt         # OKLCH workspace tonal theme engine, per-app live localization, predictive-back navigation, Welcome & Boost share dialogs

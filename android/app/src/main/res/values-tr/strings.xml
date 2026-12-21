@@ -176,6 +176,16 @@
     <string name="addon_permission_body">Şunları yapabilecek:</string>
     <string name="addon_permission_sites">%1$s üzerindeki verilerinize erişmek</string>
     <string name="addon_permission_all_sites">Tüm web sitelerindeki verilerinize erişmek</string>
+    <string name="addon_update">Güncelle</string>
+    <string name="addon_update_title">%1$s güncellensin mi?</string>
+    <string name="addon_update_body">Yeni sürüm ayrıca şunları yapabilecek:</string>
+    <string name="addons_check_updates">Güncellemeleri denetle</string>
+    <string name="addons_auto_update">Eklentiler günde bir kez kendiliğinden de güncellenir</string>
+    <string name="addons_checking_updates">Güncellemeler denetleniyor…</string>
+    <string name="addons_up_to_date">Tüm eklentiler güncel</string>
+    <string name="addons_updated">Güncellendi: %1$s</string>
+    <string name="addons_update_waiting">%1$s güncellenmek için izninizi bekliyor. İncelemek için dokunun.</string>
+    <string name="addons_update_failed">Bazı eklentiler güncellenemedi. Bağlantınızı denetleyip yeniden deneyin.</string>
     <string name="add">Ekle</string>
 
     <!-- Settings -->
