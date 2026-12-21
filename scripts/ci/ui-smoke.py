@@ -1331,7 +1331,7 @@ def check_extension_filter(m, site, install=False):
             print("URLhaus filter counts:", urlhaus, flush=True)
             # The dashboard localizes the order and thousands separators of
             # the used and total counts. A six-digit count would indicate
-            # a fallback to the large URL list shipped in the XPI.
+            # the large URL list that uBlock Origin shipped before 1.78.0.
             numbers = re.sub(r"(?<=\d)[.,\u00a0\u202f](?=\d)", "", urlhaus)
             counts = re.findall(r"\d+", numbers)
             if len(counts) != 2 or not all(0 < int(count) < 100_000 for count in counts):

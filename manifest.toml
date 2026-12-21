@@ -63,10 +63,6 @@ path   = "browser/ublock.patch"
 reason = "Ship policies.json and the bundled uBlock Origin in every package"
 
 [[patches]]
-path   = "toolkit/components/extensions/ublock-startup.patch"
-reason = "Seed stable uBlock Origin with the compact URLhaus host list when no managed settings exist"
-
-[[patches]]
 path   = "browser/config/version.patch"
 reason = "Hilal custom version displaying"
 

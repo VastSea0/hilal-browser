@@ -90,15 +90,10 @@ def measure(name, prefs, automate=True):
         time.sleep(2)
 
 
-xpi = binary.parent / "distribution/extensions/uBlock0@raymondhill.net.xpi"
-omni = binary.parent / "omni.ja"
-stock = omni.read_bytes()
-measure("released", {})
-subprocess.run([sys.executable, "scripts/ci/stage-overlay.py", str(binary.parent)], check=True)
-measure("patched", {})
-custom = omni.read_bytes()
-omni.write_bytes(stock)
-measure("stable-default", {})
-omni.write_bytes(custom)
-measure("repeat", {})
-measure("turkish", {"intl.locale.requested": "tr"})
+scenarios = {"released": {}, "patched": {}, "repeat": {}, "turkish": {"intl.locale.requested": "tr"}}
+staged = False
+for name in sys.argv[2:]:
+    if name != "released" and not staged:
+        subprocess.run([sys.executable, "scripts/ci/stage-overlay.py", str(binary.parent)], check=True)
+        staged = True
+    measure(name, scenarios[name])

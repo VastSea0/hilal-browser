@@ -6,6 +6,12 @@ permissions:
   contents: read
 jobs:
   measure:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { id: a, scenarios: released patched }
+          - { id: b, scenarios: released repeat turkish }
     runs-on: windows-latest
     timeout-minutes: 12
     steps:
@@ -30,11 +36,11 @@ jobs:
           }
           "HILAL_DIR=$dir" >> $env:GITHUB_ENV
           python -m pip install psutil==7.1.3
-      - run: python -u scripts/ci/windows-memory.py "$env:HILAL_DIR/hilal.exe"
+      - run: python -u scripts/ci/windows-memory.py "$env:HILAL_DIR/hilal.exe" ${{ matrix.scenarios }}
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: windows-memory
+          name: windows-memory-${{ matrix.id }}
           path: measurements/
   smoke:
     strategy:
