@@ -98,6 +98,7 @@ private fun updateSummary(updates: AddonUpdates): String = when {
     updates.checking -> stringResource(R.string.addons_checking_updates)
     updates.waiting.isNotEmpty() -> stringResource(R.string.addons_update_waiting, updates.waiting.joinToString())
     updates.failed -> stringResource(R.string.addons_update_failed)
+    updates.afterRestart.isNotEmpty() -> stringResource(R.string.addons_update_restart, updates.afterRestart.joinToString())
     updates.updated.isNotEmpty() -> stringResource(R.string.addons_updated, updates.updated.joinToString())
     updates.checked -> stringResource(R.string.addons_up_to_date)
     else -> stringResource(R.string.addons_auto_update)

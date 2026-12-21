@@ -68,6 +68,8 @@ data class AddonUpdates(
     val updated: List<String> = emptyList(),
     /** Updates that ask for new permissions and wait for the user. */
     val waiting: List<String> = emptyList(),
+    /** Downloaded, and in use from the next start of the app. */
+    val afterRestart: List<String> = emptyList(),
     val failed: Boolean = false,
 )
 
@@ -123,6 +125,10 @@ class AddonController(
     /** Only a check the user started may interrupt them with a permission prompt. */
     private var askDuringUpdate = false
     private val declinedUpdates = HashSet<String>()
+
+    // An add-on can hold its update until the next start, as uBlock Origin does
+    // so that it never stops filtering in between.
+    private val heldUpdates = LinkedHashSet<String>()
     private var updateLoop: Job? = null
 
     fun start() {
@@ -249,11 +255,13 @@ class AddonController(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    if (extension.id in declinedUpdates) {
-                        waiting += name
-                    } else {
-                        Log.w(TAG, "Update failed for ${extension.id}", e)
-                        failed = true
+                    when {
+                        extension.id in declinedUpdates -> waiting += name
+                        e.isPostponed() -> heldUpdates += name
+                        else -> {
+                            Log.w(TAG, "Update failed for ${extension.id}", e)
+                            failed = true
+                        }
                     }
                 }
             }
@@ -264,7 +272,13 @@ class AddonController(
             Log.w(TAG, "Update check failed", e)
             failed = true
         } finally {
-            _updates.value = AddonUpdates(checked = true, updated = updated, waiting = waiting, failed = failed)
+            _updates.value = AddonUpdates(
+                checked = true,
+                updated = updated,
+                waiting = waiting,
+                afterRestart = heldUpdates.toList(),
+                failed = failed,
+            )
         }
         refresh()
     }
@@ -522,11 +536,15 @@ class AddonController(
                 attachDelegates(extension)
             }
         } catch (e: Exception) {
-            Log.w(TAG, "Bundled uBlock Origin install failed", e)
+            if (e.isPostponed()) heldUpdates += older?.metaData?.name ?: UBLOCK_ID
+            else Log.w(TAG, "Bundled uBlock Origin install failed", e)
         } finally {
             bundledInstall = false
         }
     }
+
+    private fun Throwable.isPostponed(): Boolean =
+        this is WebExtension.InstallException && code == WebExtension.InstallException.ErrorCodes.ERROR_POSTPONED
 
     companion object {
         private const val TAG = "AddonController"

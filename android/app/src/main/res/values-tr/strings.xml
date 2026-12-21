@@ -185,6 +185,7 @@
     <string name="addons_up_to_date">Tüm eklentiler güncel</string>
     <string name="addons_updated">Güncellendi: %1$s</string>
     <string name="addons_update_waiting">%1$s güncellenmek için izninizi bekliyor. İncelemek için dokunun.</string>
+    <string name="addons_update_restart">Hilal bir sonraki açılışında güncelleyecek: %1$s</string>
     <string name="addons_update_failed">Bazı eklentiler güncellenemedi. Bağlantınızı denetleyip yeniden deneyin.</string>
     <string name="add">Ekle</string>
 

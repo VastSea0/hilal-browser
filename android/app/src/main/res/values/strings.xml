@@ -187,6 +187,7 @@
     <string name="addons_up_to_date">All add-ons are up to date</string>
     <string name="addons_updated">Updated: %1$s</string>
     <string name="addons_update_waiting">%1$s needs your permission to update. Tap to review it.</string>
+    <string name="addons_update_restart">Updates the next time Hilal starts: %1$s</string>
     <string name="addons_update_failed">Couldn\'t update every add-on. Check your connection and try again.</string>
     <string name="add">Add</string>
 
