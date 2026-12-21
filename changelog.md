@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Much lower memory use on the first start. uBlock Origin is updated to 1.78.0, which replaces a very large malicious-site list with a compact one, starter workspaces open their first tab only when you visit them, and the unused preloaded new tab page is off.
+
 ---
 
 ## [0.5.0] - 2026-12-14

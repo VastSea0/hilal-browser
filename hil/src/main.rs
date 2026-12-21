@@ -577,12 +577,12 @@ fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<()> {
     Ok(())
 }
 
-const UBO_SHA256: &str = "5ffd52b863d5a02a639423e90252f7a7f8866c5599e360970f4d1f69dfc4b74a";
+const UBO_SHA256: &str = "47351e2b1a14e7843153a2b8a7dc16d58b9152348abbf81562b631c818d06c2d";
 
 fn download_ublock(engine_path: &Path) -> Result<()> {
-    let ubo_version = "1.77.4";
+    let ubo_version = "1.78.0";
     let ubo_url = format!(
-        "https://addons.mozilla.org/firefox/downloads/file/5316374/ublock_origin-{ubo_version}.xpi"
+        "https://addons.mozilla.org/firefox/downloads/file/5440433/ublock_origin-{ubo_version}.xpi"
     );
 
     let ext_dir = engine_path.join("browser/app/distribution/extensions");
