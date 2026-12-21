@@ -26,6 +26,7 @@
   // Arc users can have hundreds of pinned tabs; the rest stay as bookmarks.
   const ARC_IMPORT_TAB_LIMIT = 300;
 
+  // The dialog also takes any other emoji (_normalizeEmoji).
   const EMOJIS = [
     "\u{1F5C2}",
     "\u{1F3E0}",
@@ -77,18 +78,117 @@
     "\u{1F9EA}",
     "\u{1F9EC}",
     "\u{1F9EE}",
+    "\u{1F600}",
+    "\u{1F60E}",
+    "\u{1F973}",
+    "\u{1F916}",
+    "\u{1F47B}",
+    "\u{1F47E}",
+    "\u{1F4AA}",
+    "\u{1F9E0}",
+    "\u{2764}\u{FE0F}",
+    "\u{1F9E1}",
+    "\u{1F49A}",
+    "\u{1F499}",
+    "\u{1F49C}",
+    "\u{1F5A4}",
+    "\u{1F91D}",
+    "\u{1F44B}",
+    "\u{1F468}\u{200D}\u{1F4BB}",
+    "\u{1F469}\u{200D}\u{1F4BB}",
+    "\u{1F469}\u{200D}\u{1F3A8}",
+    "\u{1F9D1}\u{200D}\u{1F52C}",
+    "\u{1F9D1}\u{200D}\u{1F373}",
+    "\u{1F3E2}",
+    "\u{1F3EB}",
+    "\u{1F3E5}",
+    "\u{1F3E6}",
+    "\u{1F3DD}\u{FE0F}",
+    "\u{1F3D4}\u{FE0F}",
+    "\u{1F5FC}",
+    "\u{2708}\u{FE0F}",
+    "\u{1F697}",
+    "\u{1F6B2}",
+    "\u{1F686}",
+    "\u{26F5}",
+    "\u{1F5FA}\u{FE0F}",
+    "\u{1F9F3}",
+    "\u{1F4B0}",
+    "\u{1F4B3}",
+    "\u{1F4C8}",
+    "\u{1F6D2}",
+    "\u{1F9FE}",
+    "\u{1F4C5}",
+    "\u{2705}",
+    "\u{2709}\u{FE0F}",
+    "\u{1F4AC}",
+    "\u{1F4DE}",
+    "\u{1F4F7}",
+    "\u{1F3AC}",
+    "\u{1F3A7}",
+    "\u{1F3B8}",
+    "\u{1F3B9}",
+    "\u{1F3A4}",
+    "\u{1F4FA}",
+    "\u{1F4F0}",
+    "\u{1F4D6}",
+    "\u{270F}\u{FE0F}",
+    "\u{1F58C}\u{FE0F}",
+    "\u{1F9F5}",
+    "\u{1F4BB}",
+    "\u{1F5A5}\u{FE0F}",
+    "\u{1F4F1}",
+    "\u{1F50B}",
+    "\u{1F41B}",
+    "\u{1F9E9}",
+    "\u{1F3B2}",
+    "\u{265F}\u{FE0F}",
+    "\u{26BD}",
+    "\u{1F3C0}",
+    "\u{1F3BE}",
+    "\u{1F3CB}\u{FE0F}",
+    "\u{1F9D8}",
+    "\u{1F355}",
+    "\u{1F354}",
+    "\u{1F363}",
+    "\u{1F370}",
+    "\u{1F9C1}",
+    "\u{1F375}",
+    "\u{1F377}",
+    "\u{1F951}",
+    "\u{1F353}",
+    "\u{1F34B}",
+    "\u{1F43C}",
+    "\u{1F438}",
+    "\u{1F419}",
+    "\u{1F98B}",
+    "\u{1F41D}",
+    "\u{1F422}",
+    "\u{1F433}",
+    "\u{1F989}",
+    "\u{1F332}",
+    "\u{1F335}",
+    "\u{1F33B}",
+    "\u{1F338}",
+    "\u{1F340}",
+    "\u{1F344}",
+    "\u{2600}\u{FE0F}",
+    "\u{1F30A}",
+    "\u{1FA90}",
+    "\u{1F388}",
+    "\u{1F389}",
+    "\u{1F56F}\u{FE0F}",
+    "\u{1F511}",
+    "\u{1F6E1}\u{FE0F}",
+    "\u{1F9ED}",
   ];
 
-  const WORKSPACE_COLORS = [
-    "purple",
-    "blue",
-    "turquoise",
-    "green",
-    "yellow",
-    "orange",
-    "red",
-    "pink",
-  ];
+  const { HilalPalette } = ChromeUtils.importESModule(
+    "resource:///modules/HilalPalette.sys.mjs"
+  );
+  // Colors stored by name, which containers know as well.
+  const COLOR_VALUES = HilalPalette.named;
+  const WORKSPACE_COLORS = Object.keys(COLOR_VALUES);
 
   // Material 3 Expressive shapes (shapes/*.svg) a workspace's emoji sits on.
   const SHAPES = [
@@ -108,7 +208,39 @@
     "arch",
     "heart",
     "circle",
+    "cookie7",
+    "burst",
+    "hexagon",
+    "square",
+    "slanted",
+    "leaf",
+    "diamond",
+    "triangle",
+    "oval",
+    "pill",
+    "semicircle",
+    "star",
+    "crescent",
+    "cloud",
+    "drop",
+    "shield",
   ];
+
+  // These have a top and a bottom, so they are not tilted like the others.
+  const UPRIGHT_SHAPES = new Set([
+    "heart",
+    "triangle",
+    "semicircle",
+    "star",
+    "crescent",
+    "cloud",
+    "drop",
+    "shield",
+  ]);
+
+  // A shape the user drew is stored as the outline itself, on the same
+  // 100 by 100 grid as shapes/*.svg.
+  const DRAWN_SHAPE = /^path:M[\d. ]{3,20}(Q[\d. ]{7,40}){3,64}Z$/;
 
   // Shapes for workspaces that have not chosen one, in the order new
   // workspaces get them.
@@ -122,17 +254,6 @@
     "soft-burst",
     "gem",
   ];
-
-  const COLOR_VALUES = {
-    blue: "#37adff",
-    turquoise: "#00c79a",
-    green: "#51cd00",
-    yellow: "#ffcb00",
-    orange: "#ff9f00",
-    red: "#ff613d",
-    pink: "#ff4bda",
-    purple: "#af51f5",
-  };
 
   const LIBREWOLF_ALIGNED_PRIVACY_PREFS = {
     "browser.cache.disk.enable": false,
@@ -301,6 +422,38 @@
       return choices.includes(value) ? value : fallback;
     }
 
+    // The last emoji in what was typed or stored, or the fallback.
+    _normalizeEmoji(value, fallback) {
+      if (EMOJIS.includes(value)) {
+        return value;
+      }
+      const emoji = [
+        ...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(
+          String(value || "").slice(-64)
+        ),
+      ]
+        .map(part => part.segment)
+        .findLast(
+          part =>
+            part.length <= 32 &&
+            /\p{Extended_Pictographic}|\p{Regional_Indicator}{2}|^[0-9#*]\uFE0F?\u20E3$/u.test(
+              part
+            )
+        );
+      return emoji || fallback;
+    }
+
+    _isShape(value) {
+      return (
+        SHAPES.includes(value) ||
+        (typeof value == "string" && DRAWN_SHAPE.test(value))
+      );
+    }
+
+    _normalizeShape(value, fallback) {
+      return this._isShape(value) ? value : fallback;
+    }
+
     // A named color, or a custom seed such as one taken from the new tab
     // page's background image ("#rrggbb").
     _normalizeColor(value, fallback) {
@@ -390,20 +543,17 @@
           ? raw.emoji.trim()
           : "";
       if (!emoji && typeof raw.icon === "string" && raw.icon.trim()) {
-        const potentialEmoji = raw.icon.trim();
-        if (EMOJIS.includes(potentialEmoji)) {
-          emoji = potentialEmoji;
-        }
+        emoji = raw.icon.trim();
       }
 
       return {
         id,
         name: this._normalizeName(raw.name, fallbackName),
-        emoji: this._normalizeChoice(emoji, EMOJIS, emojiFallback),
+        emoji: this._normalizeEmoji(emoji, emojiFallback),
         color: this._normalizeColor(raw.color, colorFallback),
         containerId,
         // Optional; without it the workspace has a default shape (shapeOf).
-        ...(SHAPES.includes(raw.shape) && { shape: raw.shape }),
+        ...(this._isShape(raw.shape) && { shape: raw.shape }),
       };
     }
 
@@ -412,7 +562,7 @@
      * from its id, so it stays the same when workspaces move.
      */
     shapeOf(workspace) {
-      if (SHAPES.includes(workspace?.shape)) {
+      if (this._isShape(workspace?.shape)) {
         return workspace.shape;
       }
       const id = String(workspace?.id || "");
@@ -427,7 +577,16 @@
     }
 
     shapeURL(shape) {
+      if (DRAWN_SHAPE.test(shape)) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="${shape.slice(5)}"/></svg>`;
+        return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+      }
       return `url("chrome://browser/content/hilal/shapes/${shape}.svg")`;
+    }
+
+    // How far a shape is turned where it carries a workspace's emoji.
+    shapeTilt(shape) {
+      return UPRIGHT_SHAPES.has(shape) || DRAWN_SHAPE.test(shape) ? 0 : 20;
     }
 
     // The first default shape no workspace has yet, for a new workspace.
@@ -442,7 +601,10 @@
     _defaultWorkspace() {
       return {
         id: DEFAULT_WORKSPACE_ID,
-        name: DEFAULT_WORKSPACE_NAME,
+        name:
+          new Localization(["browser/browser.ftl"], true).formatValueSync(
+            "hilal-newtab-default-workspace"
+          ) || DEFAULT_WORKSPACE_NAME,
         emoji: DEFAULT_EMOJI,
         color: DEFAULT_COLOR,
         containerId: 0,
@@ -1485,10 +1647,10 @@
       const workspace = {
         id: this._uuid(),
         name: this._normalizeName(name, "Workspace"),
-        emoji: this._normalizeChoice(emoji, EMOJIS, this._defaultEmoji(index)),
+        emoji: this._normalizeEmoji(emoji, this._defaultEmoji(index)),
         color: this._normalizeColor(color, this._defaultColor(index)),
         containerId: 0,
-        shape: this._normalizeChoice(shape, SHAPES, this._unusedShape()),
+        shape: this._normalizeShape(shape, this._unusedShape()),
       };
       this._workspaces.push(workspace);
       try {
@@ -1547,11 +1709,7 @@
       workspace = {
         id: this._uuid(),
         name,
-        emoji: this._normalizeChoice(
-          emoji,
-          EMOJIS,
-          this._defaultEmoji(position)
-        ),
+        emoji: this._normalizeEmoji(emoji, this._defaultEmoji(position)),
         color: this._nearestColor(color) || this._defaultColor(position),
         containerId: 0,
       };
@@ -1639,14 +1797,10 @@
         return;
       }
       workspace.name = this._normalizeName(name, workspace.name);
-      workspace.emoji = this._normalizeChoice(emoji, EMOJIS, workspace.emoji);
+      workspace.emoji = this._normalizeEmoji(emoji, workspace.emoji);
       workspace.color = this._normalizeColor(color, workspace.color);
       if (shape !== undefined) {
-        workspace.shape = this._normalizeChoice(
-          shape,
-          SHAPES,
-          this.shapeOf(workspace)
-        );
+        workspace.shape = this._normalizeShape(shape, this.shapeOf(workspace));
       }
       this._ensureWorkspaceContainers();
       this._saveData();
@@ -1880,6 +2034,8 @@
     /**
      * A row or grid of choices that works as one radio group: Tab reaches
      * the chosen one, the arrow keys move and choose, as in any radio group.
+     * A value of the user's own (choose(), or a selected one the list does not
+     * offer) gets one more choice at the end.
      */
     _buildChoiceGroup({ id, labelId, values, selected, render, onSelect }) {
       const group = document.createElement("div");
@@ -1903,7 +2059,7 @@
         onSelect(value);
       };
 
-      for (const value of values) {
+      const add = value => {
         const choice = document.createElement("button");
         choice.type = "button";
         choice.className = "hilal-ws-choice";
@@ -1913,7 +2069,22 @@
         choice.addEventListener("click", () => select(value));
         choices.push(choice);
         group.appendChild(choice);
+      };
+      for (const value of new Set([...values, selected].filter(Boolean))) {
+        add(value);
       }
+      group.choose = value => {
+        if (!choices.some(choice => choice.dataset.value === value)) {
+          if (choices.length > values.length) {
+            choices.pop().remove();
+          }
+          add(value);
+        }
+        select(value);
+        choices
+          .find(choice => choice.dataset.value === value)
+          .scrollIntoView({ block: "nearest" });
+      };
 
       group.addEventListener("keydown", event => {
         const index = choices.indexOf(event.target);
@@ -1941,18 +2112,136 @@
         select(choices[next].dataset.value, { focus: true });
       });
 
-      // Without a match (a value not offered here), Tab still reaches the
-      // group through its first choice.
       for (const choice of choices) {
         const on = choice.dataset.value === selected;
         choice.classList.toggle("hilal-ws-choice-selected", on);
         choice.setAttribute("aria-checked", on ? "true" : "false");
         choice.tabIndex = on ? 0 : -1;
       }
-      if (choices.length && !choices.some(c => c.tabIndex === 0)) {
-        choices[0].tabIndex = 0;
-      }
       return group;
+    }
+
+    /**
+     * The outline a pointer drew, as a soft closed shape on a 100 by 100 grid:
+     * thinned out, centered, scaled to fill the grid and rounded. Null when
+     * there is too little of it to make a shape.
+     */
+    _shapeFromStroke(points) {
+      const xs = points.map(p => p.x);
+      const ys = points.map(p => p.y);
+      const left = Math.min(...xs);
+      const top = Math.min(...ys);
+      const width = Math.max(...xs) - left;
+      const height = Math.max(...ys) - top;
+      const area = Math.abs(
+        points.reduce((sum, p, i) => {
+          const next = points[(i + 1) % points.length];
+          return sum + p.x * next.y - next.x * p.y;
+        }, 0) / 2
+      );
+      if (Math.min(width, height) < 12 || area < 0.15 * width * height) {
+        return null;
+      }
+
+      // Points closer together than this say nothing about the shape; a long
+      // stroke is thinned out more, to 48 points at most.
+      let step = Math.max(width, height) / 40;
+      let kept;
+      do {
+        kept = [points[0]];
+        for (const p of points) {
+          const last = kept.at(-1);
+          if (Math.hypot(p.x - last.x, p.y - last.y) >= step) {
+            kept.push(p);
+          }
+        }
+        step *= 1.25;
+      } while (kept.length > 48);
+
+      const scale = 96 / Math.max(width, height);
+      const at = p => ({
+        x: 50 + (p.x - left - width / 2) * scale,
+        y: 50 + (p.y - top - height / 2) * scale,
+      });
+      const format = p => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+      const outline = kept.map(at);
+      const middle = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+      const start = middle(outline.at(-1), outline[0]);
+      const curves = outline.map((p, i) => {
+        const next = outline[(i + 1) % outline.length];
+        return `Q${format(p)} ${format(middle(p, next))}`;
+      });
+      const shape = `path:M${format(start)}${curves.join("")}Z`;
+      return DRAWN_SHAPE.test(shape) ? shape : null;
+    }
+
+    // A square to draw a workspace's shape in, with one stroke.
+    _buildShapePad(onShape) {
+      const SVG = "http://www.w3.org/2000/svg";
+      const pad = document.createElement("div");
+      pad.id = "hilal-ws-shape-pad";
+      pad.hidden = true;
+      const svg = document.createElementNS(SVG, "svg");
+      svg.setAttribute("viewBox", "0 0 100 100");
+      svg.setAttribute("aria-hidden", "true");
+      const path = document.createElementNS(SVG, "path");
+      svg.appendChild(path);
+      const hint = document.createElement("span");
+      hint.id = "hilal-ws-shape-pad-hint";
+      hint.setAttribute("role", "status");
+      document.l10n.setAttributes(hint, "hilal-ws-dialog-draw-hint");
+      pad.append(svg, hint);
+
+      let points = null;
+      const add = event => {
+        const box = svg.getBoundingClientRect();
+        const clamp = value => Math.min(Math.max(value * 100, 0), 100);
+        points.push({
+          x: clamp((event.clientX - box.left) / box.width),
+          y: clamp((event.clientY - box.top) / box.height),
+        });
+        path.setAttribute(
+          "d",
+          `M${points.map(p => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join("L")}`
+        );
+      };
+      svg.addEventListener("pointerdown", event => {
+        if (event.button !== 0) {
+          return;
+        }
+        event.preventDefault();
+        svg.setPointerCapture(event.pointerId);
+        points = [];
+        pad.removeAttribute("drawn");
+        add(event);
+      });
+      svg.addEventListener("pointermove", event => {
+        if (points) {
+          add(event);
+        }
+      });
+      svg.addEventListener("pointerup", event => {
+        if (!points) {
+          return;
+        }
+        add(event);
+        const shape = this._shapeFromStroke(points);
+        points = null;
+        path.setAttribute("d", shape ? shape.slice(5) : "");
+        pad.toggleAttribute("drawn", !!shape);
+        document.l10n.setAttributes(
+          hint,
+          shape ? "hilal-ws-dialog-draw-done" : "hilal-ws-dialog-draw-retry"
+        );
+        if (shape) {
+          onShape(shape);
+        }
+      });
+      svg.addEventListener("pointercancel", () => {
+        points = null;
+        path.setAttribute("d", "");
+      });
+      return pad;
     }
 
     _buildDialog(titleText, initialWorkspace) {
@@ -2008,98 +2297,150 @@
       // The choices, as one group of segments.
       const choices = document.createElement("div");
       choices.id = "hilal-ws-choices";
-      const addSection = (labelId, l10nId, group) => {
+      const addSection = (labelId, l10nId, group, own, ...rest) => {
         const section = document.createElement("div");
         section.className = "hilal-ws-section";
         const label = document.createElement("span");
         label.id = labelId;
         label.className = "hilal-ws-section-label";
         document.l10n.setAttributes(label, l10nId);
-        section.append(label, group);
+        // Next to the label: the way to something the list does not offer.
+        const heading = document.createElement("div");
+        heading.className = "hilal-ws-section-heading";
+        heading.append(label, own);
+        section.append(heading, group, ...rest);
         choices.appendChild(section);
       };
 
+      const emojiGroup = this._buildChoiceGroup({
+        id: "hilal-ws-emoji-grid",
+        labelId: "hilal-ws-emoji-label",
+        values: EMOJIS,
+        selected: selectedEmoji,
+        render: (choice, emoji) => {
+          choice.classList.add("hilal-ws-emoji-choice");
+          choice.dataset.emoji = emoji;
+          choice.textContent = emoji;
+          choice.setAttribute("aria-label", emoji);
+        },
+        onSelect: emoji => {
+          selectedEmoji = emoji;
+          updatePreview();
+        },
+      });
+      const emojiInput = document.createElement("input");
+      emojiInput.id = "hilal-ws-emoji-input";
+      emojiInput.type = "text";
+      emojiInput.autocomplete = "off";
+      document.l10n.setAttributes(emojiInput, "hilal-ws-dialog-emoji-input");
+      emojiInput.addEventListener("input", () => {
+        const emoji = this._normalizeEmoji(emojiInput.value, "");
+        if (emoji) {
+          emojiGroup.choose(emoji);
+        }
+      });
       addSection(
         "hilal-ws-emoji-label",
         "hilal-ws-dialog-emoji",
-        this._buildChoiceGroup({
-          id: "hilal-ws-emoji-grid",
-          labelId: "hilal-ws-emoji-label",
-          values: EMOJIS,
-          selected: selectedEmoji,
-          render: (choice, emoji) => {
-            choice.classList.add("hilal-ws-emoji-choice");
-            choice.dataset.emoji = emoji;
-            choice.textContent = emoji;
-            choice.setAttribute("aria-label", emoji);
-          },
-          onSelect: emoji => {
-            selectedEmoji = emoji;
-            updatePreview();
-          },
-        })
+        emojiGroup,
+        emojiInput
       );
 
-      // A color the list does not offer (one made elsewhere) stays
-      // choosable, at the end.
-      const colors = WORKSPACE_COLORS.includes(selectedColor)
-        ? WORKSPACE_COLORS
-        : [...WORKSPACE_COLORS, selectedColor];
+      const colorGroup = this._buildChoiceGroup({
+        id: "hilal-ws-color-grid",
+        labelId: "hilal-ws-color-label",
+        values: HilalPalette.choices.map(choice => choice.id),
+        selected: selectedColor,
+        render: (choice, color) => {
+          choice.classList.add("hilal-ws-color-choice");
+          choice.dataset.color = color;
+          choice.style.setProperty(
+            "--hilal-ws-swatch",
+            this._colorValue(color)
+          );
+          document.l10n.setAttributes(
+            choice,
+            "hilal-color-choice",
+            HilalPalette.l10nArgs(color)
+          );
+        },
+        onSelect: color => {
+          selectedColor = color;
+          updatePreview();
+        },
+      });
+      const colorInput = document.createElement("input");
+      colorInput.id = "hilal-ws-color-input";
+      colorInput.type = "color";
+      colorInput.value = this._colorValue(selectedColor);
+      document.l10n.setAttributes(colorInput, "hilal-color-custom");
+      colorInput.addEventListener("input", () =>
+        colorGroup.choose(
+          HilalPalette.find(colorInput.value)?.id || colorInput.value
+        )
+      );
       addSection(
         "hilal-ws-color-label",
         "hilal-ws-dialog-color",
-        this._buildChoiceGroup({
-          id: "hilal-ws-color-grid",
-          labelId: "hilal-ws-color-label",
-          values: colors,
-          selected: selectedColor,
-          render: (choice, color) => {
-            choice.classList.add("hilal-ws-color-choice");
-            choice.dataset.color = color;
-            choice.style.setProperty(
-              "--hilal-ws-swatch",
-              this._colorValue(color)
-            );
-            choice.setAttribute("aria-label", color);
-            choice.title = color;
-          },
-          onSelect: color => {
-            selectedColor = color;
-            updatePreview();
-          },
-        })
+        colorGroup,
+        colorInput
       );
 
-      addSection(
-        "hilal-ws-shape-label",
-        "hilal-ws-dialog-shape",
-        this._buildChoiceGroup({
-          id: "hilal-ws-shape-grid",
-          labelId: "hilal-ws-shape-label",
-          values: SHAPES,
-          selected: selectedShape,
-          render: (choice, shape) => {
-            choice.classList.add("hilal-ws-shape-choice");
-            choice.dataset.shape = shape;
-            choice.style.setProperty(
-              "--hilal-ws-tile-shape",
-              this.shapeURL(shape)
-            );
+      const shapeGroup = this._buildChoiceGroup({
+        id: "hilal-ws-shape-grid",
+        labelId: "hilal-ws-shape-label",
+        values: SHAPES,
+        selected: selectedShape,
+        render: (choice, shape) => {
+          choice.classList.add("hilal-ws-shape-choice");
+          choice.dataset.shape = shape;
+          choice.style.setProperty(
+            "--hilal-ws-tile-shape",
+            this.shapeURL(shape)
+          );
+          choice.style.setProperty(
+            "--hilal-ws-tilt",
+            `${this.shapeTilt(shape)}deg`
+          );
+          if (SHAPES.includes(shape)) {
             document.l10n.setAttributes(
               choice,
               "hilal-ws-dialog-shape-choice",
               { number: SHAPES.indexOf(shape) + 1 }
             );
-          },
-          onSelect: shape => {
-            if (shape !== selectedShape) {
-              // The new shape turns into place.
-              previewTurn += 90;
-            }
-            selectedShape = shape;
-            updatePreview();
-          },
-        })
+          } else {
+            document.l10n.setAttributes(choice, "hilal-ws-dialog-shape-own");
+          }
+        },
+        onSelect: shape => {
+          if (shape !== selectedShape) {
+            // The new shape turns into place.
+            previewTurns++;
+          }
+          selectedShape = shape;
+          updatePreview();
+        },
+      });
+      const shapePad = this._buildShapePad(shape => shapeGroup.choose(shape));
+      const drawButton = document.createElement("button");
+      drawButton.id = "hilal-ws-draw-button";
+      drawButton.type = "button";
+      drawButton.setAttribute("aria-expanded", "false");
+      drawButton.setAttribute("aria-controls", shapePad.id);
+      document.l10n.setAttributes(drawButton, "hilal-ws-dialog-draw");
+      drawButton.addEventListener("click", () => {
+        shapePad.hidden = !shapePad.hidden;
+        drawButton.setAttribute("aria-expanded", String(!shapePad.hidden));
+        if (!shapePad.hidden) {
+          shapePad.scrollIntoView({ block: "nearest" });
+        }
+      });
+      addSection(
+        "hilal-ws-shape-label",
+        "hilal-ws-dialog-shape",
+        shapeGroup,
+        drawButton,
+        shapePad
       );
       box.appendChild(choices);
 
@@ -2127,7 +2468,7 @@
 
       // The dialog takes the chosen color's hue, turning the short way round.
       let previewHue;
-      let previewTurn = 20;
+      let previewTurns = 0;
       const updatePreview = () => {
         const theme = window.MaterialYouTheme;
         const rgb = theme?.hexToRgb(this._colorValue(selectedColor));
@@ -2140,7 +2481,13 @@
           box.style.setProperty("--ws-hue", hue.toFixed(1));
         }
         box.style.setProperty("--ws-shape", this.shapeURL(selectedShape));
-        box.style.setProperty("--ws-shape-turn", `${previewTurn}deg`);
+        // Whole turns bring an upright shape back up; the others also rest on
+        // a quarter turn.
+        const tilt = this.shapeTilt(selectedShape);
+        box.style.setProperty(
+          "--ws-shape-turn",
+          `${tilt + previewTurns * (tilt ? 90 : 360)}deg`
+        );
         previewChip.textContent = selectedEmoji;
         previewName.textContent = getName() || nameInput.placeholder || "";
       };
@@ -2189,6 +2536,7 @@
       document.l10n.formatValue("hilal-ws-dialog-default-name").then(name => {
         if (name && nameInput.value == "Workspace") {
           nameInput.value = name;
+          nameInput.dispatchEvent(new Event("input"));
           nameInput.select();
         }
       });
@@ -2219,6 +2567,14 @@
       updateCreateState();
     }
 
+    async _confirmDelete(workspace) {
+      const [title, message] = await document.l10n.formatValues([
+        { id: "hilal-ws-delete-title" },
+        { id: "hilal-ws-delete-message", args: { name: workspace.name } },
+      ]);
+      return Services.prompt.confirm(window, title, message);
+    }
+
     _showRenameDialog(workspace) {
       const dialog = this._buildDialog("hilal-ws-dialog-edit-title", workspace);
       const { actions, nameInput, close, getName, getEmoji, getColor, getShape } =
@@ -2234,14 +2590,8 @@
         nameInput.toggleAttribute("aria-invalid", !getName());
       };
 
-      deleteBtn.addEventListener("click", () => {
-        if (
-          Services.prompt.confirm(
-            window,
-            "Delete Workspace",
-            `Delete "${workspace.name}" and clear its isolated site data?`
-          )
-        ) {
+      deleteBtn.addEventListener("click", async () => {
+        if (await this._confirmDelete(workspace)) {
           this._removeSafely(workspace.id);
           close();
         }
@@ -2281,9 +2631,9 @@
       const currentTab = gBrowser.selectedTab;
       const currentWorkspace = this._getTabWorkspace(currentTab);
 
-      const addMenuItem = (label, handler, { disabled = false } = {}) => {
+      const addMenuItem = (l10nId, handler, { disabled = false } = {}) => {
         const item = document.createXULElement("menuitem");
-        item.setAttribute("label", label);
+        document.l10n.setAttributes(item, l10nId);
         if (disabled) {
           item.setAttribute("disabled", "true");
         }
@@ -2294,44 +2644,38 @@
         return item;
       };
 
-      addMenuItem("Switch", () => this.switchTo(workspace.id), {
+      addMenuItem("hilal-ws-menu-switch", () => this.switchTo(workspace.id), {
         disabled: workspace.id === this._activeId,
       });
 
       addMenuItem(
-        "Move Current Tab Here",
+        "hilal-ws-menu-move-tab",
         () => this._moveTabSafely(currentTab, workspace.id),
         { disabled: currentWorkspace === workspace.id }
       );
 
-      addMenuItem("Copy Current Tab Here", () =>
+      addMenuItem("hilal-ws-menu-copy-tab", () =>
         this._moveTabSafely(currentTab, workspace.id, { copy: true })
       );
 
       popup.appendChild(document.createXULElement("menuseparator"));
 
       const wsIndex = this._workspaces.findIndex(w => w.id === workspace.id);
-      addMenuItem("Move Up", () => this.moveWorkspaceByIndex(wsIndex, -1), {
+      addMenuItem("hilal-ws-menu-up", () => this.moveWorkspaceByIndex(wsIndex, -1), {
         disabled: wsIndex === 0,
       });
-      addMenuItem("Move Down", () => this.moveWorkspaceByIndex(wsIndex, 1), {
+      addMenuItem("hilal-ws-menu-down", () => this.moveWorkspaceByIndex(wsIndex, 1), {
         disabled: wsIndex === this._workspaces.length - 1,
       });
 
       popup.appendChild(document.createXULElement("menuseparator"));
 
-      addMenuItem("Edit", () => this._showRenameDialog(workspace));
+      addMenuItem("hilal-ws-menu-edit", () => this._showRenameDialog(workspace));
 
       addMenuItem(
-        "Delete",
-        () => {
-          if (
-            Services.prompt.confirm(
-              window,
-              "Delete Workspace",
-              `Delete "${workspace.name}" and clear its isolated site data?`
-            )
-          ) {
+        "hilal-ws-menu-delete",
+        async () => {
+          if (await this._confirmDelete(workspace)) {
             this._removeSafely(workspace.id);
           }
         },

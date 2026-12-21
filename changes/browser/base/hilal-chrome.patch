@@ -1,5 +1,5 @@
 diff --git a/browser/base/content/browser.xhtml b/browser/base/content/browser.xhtml
-index 661a815..c8a4792 100644
+index 661a815..478af43 100644
 --- a/browser/base/content/browser.xhtml
 +++ b/browser/base/content/browser.xhtml
 @@ -39,6 +39,13 @@
@@ -33,10 +33,10 @@ index 661a815..c8a4792 100644
  </html:body>
  </html>
 diff --git a/browser/base/jar.mn b/browser/base/jar.mn
-index 416391b..51d0496 100644
+index 416391b..c1963e9 100644
 --- a/browser/base/jar.mn
 +++ b/browser/base/jar.mn
-@@ -65,6 +65,62 @@ browser.jar:
+@@ -65,6 +65,70 @@ browser.jar:
          content/browser/browser-unified-extensions.js       (content/browser-unified-extensions.js)
          content/browser/browser-graphics-utils.js           (content/browser-graphics-utils.js)
          content/browser/browser-webrtc.js                   (content/browser-webrtc.js)
@@ -72,6 +72,7 @@ index 416391b..51d0496 100644
 +        content/browser/hilal/shapes/arch.svg               (content/hilal/shapes/arch.svg)
 +        content/browser/hilal/shapes/burst.svg              (content/hilal/shapes/burst.svg)
 +        content/browser/hilal/shapes/circle.svg             (content/hilal/shapes/circle.svg)
++        content/browser/hilal/shapes/cloud.svg              (content/hilal/shapes/cloud.svg)
 +        content/browser/hilal/shapes/clover4.svg            (content/hilal/shapes/clover4.svg)
 +        content/browser/hilal/shapes/clover8.svg            (content/hilal/shapes/clover8.svg)
 +        content/browser/hilal/shapes/cookie12.svg           (content/hilal/shapes/cookie12.svg)
@@ -79,17 +80,24 @@ index 416391b..51d0496 100644
 +        content/browser/hilal/shapes/cookie6.svg            (content/hilal/shapes/cookie6.svg)
 +        content/browser/hilal/shapes/cookie7.svg            (content/hilal/shapes/cookie7.svg)
 +        content/browser/hilal/shapes/cookie9.svg            (content/hilal/shapes/cookie9.svg)
++        content/browser/hilal/shapes/crescent.svg           (content/hilal/shapes/crescent.svg)
 +        content/browser/hilal/shapes/diamond.svg            (content/hilal/shapes/diamond.svg)
++        content/browser/hilal/shapes/drop.svg               (content/hilal/shapes/drop.svg)
 +        content/browser/hilal/shapes/flower.svg             (content/hilal/shapes/flower.svg)
 +        content/browser/hilal/shapes/gem.svg                (content/hilal/shapes/gem.svg)
 +        content/browser/hilal/shapes/heart.svg              (content/hilal/shapes/heart.svg)
++        content/browser/hilal/shapes/hexagon.svg            (content/hilal/shapes/hexagon.svg)
++        content/browser/hilal/shapes/leaf.svg               (content/hilal/shapes/leaf.svg)
 +        content/browser/hilal/shapes/oval.svg               (content/hilal/shapes/oval.svg)
 +        content/browser/hilal/shapes/pentagon.svg           (content/hilal/shapes/pentagon.svg)
 +        content/browser/hilal/shapes/pill.svg               (content/hilal/shapes/pill.svg)
 +        content/browser/hilal/shapes/puffy.svg              (content/hilal/shapes/puffy.svg)
 +        content/browser/hilal/shapes/semicircle.svg         (content/hilal/shapes/semicircle.svg)
++        content/browser/hilal/shapes/shield.svg             (content/hilal/shapes/shield.svg)
++        content/browser/hilal/shapes/slanted.svg            (content/hilal/shapes/slanted.svg)
 +        content/browser/hilal/shapes/soft-burst.svg         (content/hilal/shapes/soft-burst.svg)
 +        content/browser/hilal/shapes/square.svg             (content/hilal/shapes/square.svg)
++        content/browser/hilal/shapes/star.svg               (content/hilal/shapes/star.svg)
 +        content/browser/hilal/shapes/sunny.svg              (content/hilal/shapes/sunny.svg)
 +        content/browser/hilal/shapes/triangle.svg           (content/hilal/shapes/triangle.svg)
 +        content/browser/hilal/shapes/very-sunny.svg         (content/hilal/shapes/very-sunny.svg)

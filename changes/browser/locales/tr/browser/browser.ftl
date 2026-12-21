@@ -30,7 +30,7 @@ hilal-welcome-privacy-standard-desc = Sıkı izleyici koruması, yalnızca HTTPS
 hilal-welcome-privacy-strict = Sıkı
 hilal-welcome-privacy-strict-desc = Ayrıca siteleri birbirinden yalıtır ve WebRTC'yi kapatır. Bazı görüntülü aramalar çalışmayabilir.
 hilal-welcome-privacy-extreme = Maksimum
-hilal-welcome-privacy-extreme-desc = Ayrıca parmak izine karşı direnir; JavaScript, kamera, mikrofon ve konumu engeller. Geçmiş kaydedilmez. Birçok site çalışmaz.
+hilal-welcome-privacy-extreme-desc = Ayrıca parmak izi çıkarılmasını zorlaştırır; JavaScript'i, kamerayı, mikrofonu ve konumu engeller. Geçmiş kaydedilmez. Birçok site çalışmaz.
 hilal-welcome-search-label = Arama motoru
 
 hilal-welcome-ready-title = Neredeyse bitti
@@ -65,7 +65,7 @@ hilal-toolbar-back =
 hilal-toolbar-forward =
     .title = İleri
 hilal-toolbar-reload =
-    .title = Yeniden yükle
+    .title = Yenile
 hilal-toolbar-close-tab =
     .title = Sekmeyi kapat
     .aria-label = Sekmeyi kapat
@@ -86,7 +86,7 @@ hilal-shell-search = Ara
 hilal-shell-search-suggestion = Arama önerisi
 hilal-shell-visit-website = Siteye git
 hilal-shell-layout-vertical = Kenar çubuğunda dikey sekmeler
-hilal-shell-layout-dual = Kenar çubuğu ve sekme şeridi
+hilal-shell-layout-dual = Klasörler kenar çubuğunda, sekmeler üstte
 hilal-shell-layout-horizontal = Yatay sekmeler
 
 ## Hilal About dialog
@@ -209,12 +209,12 @@ hilal-media-unmute =
 hilal-media-dismiss =
     .title = Gizle
     .aria-label = Gizle
-hilal-mini-open = Hilal'da aç
+hilal-mini-open = Hilal'de aç
 hilal-mini-copy =
     .title = Bağlantıyı kopyala
     .aria-label = Bağlantıyı kopyala
 hilal-peek-context =
-    .label = Bağlantıya Göz At ile aç
+    .label = Bağlantıya göz at
     .accesskey = G
 hilal-peek-close =
     .title = Kapat
@@ -312,7 +312,7 @@ hilal-customize-urlbar-center = Ortada
 hilal-customize-urlbar-fill = Tam genişlik
 hilal-customize-buttons = Düğmeler
 hilal-customize-buttons-comfortable = Rahat
-hilal-customize-buttons-compact = Sıkı
+hilal-customize-buttons-compact = Kompakt
 hilal-customize-area-start =
     .aria-label = Adres çubuğundan önce
 hilal-customize-area-url =
@@ -364,7 +364,7 @@ hilal-welcome-arc-title = Arc'tan mı geliyorsunuz?
 hilal-welcome-arc-sub = Alanlarınızı, sabitlenmiş sekmelerinizi ve Favorilerinizi getirin. Her Alan, kendi rengi ve oturumlarıyla bir çalışma alanı olur.
 hilal-welcome-arc-import = Arc'tan içe aktar
 hilal-welcome-arc-done = İçe aktarılıyor. Alanlarınız kenar çubuğunda çalışma alanı olarak görünecek.
-hilal-shell-recent-tabs = Son sekmeler
+hilal-shell-open-tabs = Açık sekmeler
 
 ## Hilal New Tab customization
 
@@ -384,7 +384,7 @@ hilal-newtab-bg-lavender = Lavanta
 hilal-newtab-bg-rose = Gül
 hilal-newtab-bg-sand = Kum
 hilal-newtab-bg-slate = Kurşuni
-hilal-newtab-bg-image = Kendi görselin
+hilal-newtab-bg-image = Kendi görseliniz
 hilal-newtab-bg-choose-image = Görsel seç…
 hilal-newtab-bg-change-image = Görseli değiştir…
 hilal-newtab-sheet-clock = Saat
@@ -398,9 +398,68 @@ hilal-newtab-rows-one = Tek satır
 hilal-newtab-rows-two = İki satır
 hilal-newtab-chips = Yer imleri, geçmiş ve diğerleri
 hilal-newtab-sheet-reset = Sıfırla
-hilal-newtab-seeds-title = Görselindeki renkler
+hilal-newtab-seeds-title = Görselinizdeki renkler
 hilal-newtab-seed =
     .aria-label = { $number }. renk
     .title = { $number }. renk
 hilal-newtab-seeds-apply = Bu çalışma alanında kullan
 hilal-newtab-seeds-in-use = Bu çalışma alanının rengi
+
+## Hilal colors and workspace menu
+
+# Variables:
+#   $name (String) - the color, or "custom" for one the user mixed
+hilal-color-name =
+    { $name ->
+        [purple] Mor
+        [blue] Mavi
+        [turquoise] Turkuaz
+        [green] Yeşil
+        [yellow] Sarı
+        [orange] Turuncu
+        [red] Kırmızı
+        [pink] Pembe
+        [lavender] Lavanta
+        [indigo] Çivit mavisi
+        [cyan] Camgöbeği
+        [teal] Petrol yeşili
+        [olive] Zeytin yeşili
+        [brown] Kahverengi
+        [crimson] Kızıl
+        [slate] Arduvaz grisi
+       *[custom] Özel renk
+    }
+hilal-color-choice =
+    .title = { hilal-color-name }
+    .aria-label = { hilal-color-name }
+hilal-color-custom =
+    .title = Özel renk
+    .aria-label = Özel renk
+hilal-ws-dialog-emoji-input =
+    .placeholder = Başka bir emoji
+    .aria-label = Başka bir emoji
+hilal-ws-dialog-shape-own =
+    .aria-label = Kendi şekliniz
+hilal-ws-dialog-draw = Kendiniz çizin
+hilal-ws-dialog-draw-hint = Dış hattı elinizi kaldırmadan, tek çizgiyle çizin.
+hilal-ws-dialog-draw-done = Şekliniz kullanılıyor. Değiştirmek için yeniden çizin.
+hilal-ws-dialog-draw-retry = Daha büyük, kapalı bir dış hat çizin.
+hilal-ws-delete-title = Çalışma alanını sil
+# Variables:
+#   $name (String) - the workspace name
+hilal-ws-delete-message = “{ $name }” çalışma alanı, çerezleri ve site verileriyle birlikte silinsin mi?
+hilal-ws-menu-switch =
+    .label = Bu çalışma alanına geç
+hilal-ws-menu-move-tab =
+    .label = Geçerli sekmeyi buraya taşı
+hilal-ws-menu-copy-tab =
+    .label = Geçerli sekmeyi buraya kopyala
+hilal-ws-menu-up =
+    .label = Yukarı taşı
+hilal-ws-menu-down =
+    .label = Aşağı taşı
+hilal-ws-menu-edit =
+    .label = Düzenle…
+hilal-ws-menu-delete =
+    .label = Sil…
+hilal-shell-kept-hint = Sabitlenmiş sekmeler ve klasörler burada durur. Sabitlemek için bir sekmeyi buraya sürükleyin.
