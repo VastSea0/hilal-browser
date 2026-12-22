@@ -1015,7 +1015,8 @@ def windows_screen_pixels(points):
 
 def windows_hit_test(m, points):
     """What Windows says is at each point of the window: "client" takes clicks,
-    "caption" moves the window instead (and a double click maximizes it)."""
+    "caption" moves the window instead (and a double click maximizes it).
+    The window buttons have codes of their own, which Snap Layouts needs."""
     import ctypes
     from ctypes import wintypes
 
@@ -1030,7 +1031,7 @@ def windows_hit_test(m, points):
     send = ctypes.windll.user32.SendMessageW
     send.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
     send.restype = ctypes.c_ssize_t
-    names = {1: "client", 2: "caption"}
+    names = {1: "client", 2: "caption", 8: "minimize", 9: "maximize", 20: "close"}
     WM_NCHITTEST = 0x84
     result = {}
     for name, x, y in points:
@@ -1038,6 +1039,14 @@ def windows_hit_test(m, points):
         hit = send(int(window["handle"], 16), WM_NCHITTEST, 0, (sy << 16) | sx)
         result[name] = names.get(hit, hit)
     return result
+
+
+def expected_window_hit(name):
+    """What windows_hit_test should say for a control of the browser window."""
+    for button, hit in (("min", "minimize"), ("max", "maximize"), ("restore", "maximize"), ("close", "close")):
+        if f"titlebar-{button}" in name.split():
+            return hit
+    return "client"
 
 
 def click_on(m, selector):
@@ -1546,10 +1555,11 @@ def check_extension_filter(m, site, install=False):
                 return {"ok": False, "stage": "save personal rule"}
         m.send("WebDriver:Navigate", {"url": site + "filter-probe.html"})
         ok = wait_for(m, """
-          const result = JSON.parse(document.documentElement.dataset.result || "{}");
+          // The new document may not have its root element yet.
+          const result = JSON.parse(document.documentElement?.dataset.result || "{}");
           return result.allowed === true && result.blocked === false;
         """, 10)
-        return {"ok": ok, "stage": "page requests", "result": m.script("return document.documentElement.dataset.result")}
+        return {"ok": ok, "stage": "page requests", "result": m.script("return document.documentElement?.dataset.result")}
     finally:
         m.context("chrome")
         m.send("WebDriver:SwitchToWindow", {"handle": chrome})
@@ -2288,7 +2298,7 @@ def main():
             if sys.platform == "win32":
                 hits = windows_hit_test(m, [c[:3] for c in controls if c[4]])
                 report[f"window_hits_{mode}"] = hits
-                wrong = {name: hit for name, hit in hits.items() if hit != "client"}
+                wrong = {name: hit for name, hit in hits.items() if hit != expected_window_hit(name)}
                 check(f"{mode} layout: Windows sends the first click to every button",
                       len(hits) > 8 and not wrong, wrong or len(hits))
             button, opened = ((".hilal-ws-add", "#hilal-ws-dialog-overlay") if mode != "horizontal"
