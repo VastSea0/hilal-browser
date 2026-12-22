@@ -1,0 +1,36 @@
+name: QA Android update
+on:
+  push:
+    branches: ['qa/android-ublock-update']
+permissions:
+  contents: read
+jobs:
+  # Both versions under another package name, to test the update on a phone
+  # that has the real app.
+  build:
+    strategy:
+      matrix:
+        include:
+          - { name: old, ref: android-v2.3.1, code: 20301, version: 2.3.1 }
+          - { name: new, ref: f58ba5caac43d09fd6320163dfd330bbef09e794, code: 20302, version: 2.3.2-qa }
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+          fetch-depth: 1
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+      - working-directory: android
+        run: |
+          sed -i 's/applicationId = "com.vastsea.hilal"/applicationId = "com.vastsea.hilal.qa"/' app/build.gradle.kts
+          grep -q 'com.vastsea.hilal.qa' app/build.gradle.kts
+          ./gradlew --no-daemon assembleRelease -Philal.versionCode=${{ matrix.code }} -Philal.versionName=${{ matrix.version }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qa-${{ matrix.name }}
+          path: android/app/build/outputs/apk/release/*.apk
+          retention-days: 3
