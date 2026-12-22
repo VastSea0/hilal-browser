@@ -17,17 +17,10 @@
     return;
   }
 
+  const { HilalPalette } = ChromeUtils.importESModule("resource:///modules/HilalPalette.sys.mjs");
+
   const MaterialYouTheme = {
-    COLOR_MAP: {
-      blue: "#37adff",
-      turquoise: "#00c79a",
-      green: "#51cd00",
-      yellow: "#ffcb00",
-      orange: "#ff9f00",
-      red: "#ff613d",
-      pink: "#ff4bda",
-      purple: "#af51f5",
-    },
+    COLOR_MAP: HilalPalette.named,
 
     hexToRgb(hex) {
       if (!hex) return null;
@@ -116,22 +109,6 @@
         return this._siteColor;
       }
       return this.getBaseColor(colorInput);
-    },
-
-    colorNameFor(value) {
-      if (!value) {
-        return null;
-      }
-      const lower = String(value).trim().toLowerCase();
-      if (Object.hasOwn(this.COLOR_MAP, lower)) {
-        return lower;
-      }
-      for (const [name, hex] of Object.entries(this.COLOR_MAP)) {
-        if (hex.toLowerCase() === lower) {
-          return name;
-        }
-      }
-      return null;
     },
 
     isDarkMode() {
@@ -1143,6 +1120,15 @@
       const downloadsSlot = document.createElement("div");
       downloadsSlot.id = "hilal-downloads-slot";
       downloadsSlot.className = "row tiny-space";
+      // Firefox opens the panel from listeners on #navigator-toolbox, which
+      // the button has left.
+      const openDownloads = event => {
+        if (event.target.closest("#downloads-button")) {
+          DownloadsIndicatorView.onCommand(event);
+        }
+      };
+      downloadsSlot.addEventListener("mousedown", openDownloads);
+      downloadsSlot.addEventListener("keypress", openDownloads);
       rightGroup.appendChild(downloadsSlot);
 
       const nativeSlot = document.createElement("div");
@@ -1170,6 +1156,7 @@
       this.setupTabList(hTabList, "horizontal");
       this.wireListEndDrop(hTabList);
       this.setupPointerSort(hTabList, true);
+      this.wireUnpinDrop(hTabs);
       hTabs.appendChild(hTabList);
 
       // New Tab Button
@@ -1257,6 +1244,12 @@
       this.wireListEndDrop(tabList);
       this.setupPointerSort(tabList);
       sidebar.appendChild(tabList);
+
+      // Shown while the sidebar of the dual layout has nothing to keep.
+      const keptHint = document.createElement("p");
+      keptHint.id = "hilal-kept-hint";
+      document.l10n.setAttributes(keptHint, "hilal-shell-kept-hint");
+      sidebar.appendChild(keptHint);
 
       // Footer: bookmarks, history, downloads, passwords, privacy and
       // settings, each shown when its hilal.sidebar.footer.* pref is on.
@@ -1627,7 +1620,8 @@
           topTrafficSlot.appendChild(trafficLights);
         }
       } else if (mode === "dual") {
-        // Dual (Safari-style): Workspaces moved to topbar, vertical tabs have full sidebar
+        // Dual: pinned tabs and folders in the sidebar, the open tabs on top
+        // with the workspaces
         if (wsBar && topWsSlot) {
           topWsSlot.appendChild(wsBar);
         }
@@ -2023,7 +2017,7 @@
         } catch (e) {}
       } else if (this._commandBar && Services.prefs.getBoolPref("browser.urlbar.suggest.openpage", true)) {
         // An empty search bar offers the tabs used last in this workspace.
-        headerId = "hilal-shell-recent-tabs";
+        headerId = "hilal-shell-open-tabs";
         const recent = window.gBrowser.visibleTabs
           .filter(tab => !tab.selected && !tab.closing)
           .sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0))
@@ -2608,7 +2602,9 @@
         chip.dataset.workspaceId = ws.id;
         // Its emoji sits on its shape, tinted with its color.
         if (manager?.shapeOf) {
-          chip.style.setProperty("--hilal-ws-shape", manager.shapeURL(manager.shapeOf(ws)));
+          const shape = manager.shapeOf(ws);
+          chip.style.setProperty("--hilal-ws-shape", manager.shapeURL(shape));
+          chip.style.setProperty("--hilal-ws-tilt", `${manager.shapeTilt(shape)}deg`);
           chip.style.setProperty("--hilal-ws-color", manager._colorValue(ws.color));
         }
 
@@ -2644,7 +2640,7 @@
         if (manager && typeof manager._showCreateDialog === "function") {
           manager._showCreateDialog();
         } else {
-          const name = prompt("Enter Workspace Name:", "Work");
+          const name = prompt(this.l10nSync("hilal-ws-dialog-new-title"));
           if (name) {
             if (manager && typeof manager.create === "function") {
               manager.create(name);
@@ -2767,7 +2763,7 @@
         if (manager && typeof manager._showCreateDialog === "function") {
           manager._showCreateDialog();
         } else {
-          const name = prompt("Enter Workspace Name:", "Work");
+          const name = prompt(this.l10nSync("hilal-ws-dialog-new-title"));
           if (name) {
             if (manager && typeof manager.create === "function") {
               manager.create(name);
@@ -3094,29 +3090,44 @@
       };
 
       // Accent color
-      const current = MaterialYouTheme.colorNameFor(MaterialYouTheme.getBaseColor());
-      const swatches = html("div", { class: "hcp-swatches", role: "radiogroup" });
-      for (const [name, hex] of Object.entries(MaterialYouTheme.COLOR_MAP)) {
-        swatches.append(
-          html(
-            "button",
-            {
-              class: "hcp-swatch",
-              role: "radio",
-              "aria-checked": name == current ? "true" : "false",
-              title: name,
-              style: `--hcp-swatch: ${hex}`,
-              onclick: () => {
-                this.setWorkspaceAccent(name);
-                for (const b of swatches.children) {
-                  b.setAttribute("aria-checked", b == swatches.querySelector(`[title="${name}"]`));
-                }
-              },
+      const swatches = html("div", { class: "hcp-swatches hcp-accents", role: "radiogroup" });
+      const markSwatch = value => {
+        const id = HilalPalette.find(value)?.id;
+        for (const b of swatches.querySelectorAll(".hcp-swatch")) {
+          b.setAttribute("aria-checked", b.dataset.color == id);
+        }
+      };
+      const currentColor = MaterialYouTheme.getBaseColor();
+      const customColor = html("input", {
+        type: "color",
+        class: "hcp-custom-color",
+        value: HilalPalette.hexOf(currentColor),
+        l10n: "hilal-color-custom",
+        oninput: e => {
+          this.setWorkspaceAccent(HilalPalette.find(e.target.value)?.id || e.target.value);
+          markSwatch(e.target.value);
+        },
+      });
+      for (const { id, hex } of HilalPalette.choices) {
+        const swatch = html(
+          "button",
+          {
+            class: "hcp-swatch",
+            role: "radio",
+            "data-color": id,
+            style: `--hcp-swatch: ${hex}`,
+            onclick: () => {
+              this.setWorkspaceAccent(id);
+              markSwatch(id);
+              customColor.value = hex;
             },
-            html("i", {}, "check")
-          )
+          },
+          html("i", {}, "check")
         );
+        document.l10n.setAttributes(swatch, "hilal-color-choice", HilalPalette.l10nArgs(id));
+        swatches.append(swatch);
       }
+      markSwatch(currentColor);
       const pageColorDot = html("span", { class: "hcp-dot" });
       const pageColorNote = html(
         "p",
@@ -3135,7 +3146,12 @@
       const accentCard = html(
         "section",
         { class: "hcp-card" },
-        html("h3", { class: "hcp-title", l10n: "hilal-color-panel-accent" }),
+        html(
+          "div",
+          { class: "hcp-heading" },
+          html("h3", { class: "hcp-title", l10n: "hilal-color-panel-accent" }),
+          customColor
+        ),
         swatches,
         pageColorNote
       );
@@ -4848,14 +4864,16 @@
         this._lastRenderedWorkspaceId !== activeWsId;
       this._lastRenderedWorkspaceId = activeWsId;
 
-      // 1. Render Vertical Tab List (if vertical or dual mode)
-      if (this.tabMode === "vertical" || this.tabMode === "dual") {
-        this.renderVerticalTabs(items, { animate: !workspaceChanged });
+      // With both a sidebar and a tab strip, every tab shows in one of them:
+      // what is kept (pinned tabs and folders) in the sidebar, the open tabs
+      // on top.
+      const dual = this.tabMode === "dual";
+      const kept = item => item.localName == "tab-group" || item.pinned || !!item.group;
+      if (dual || this.tabMode === "vertical") {
+        this.renderVerticalTabs(dual ? items.filter(kept) : items, { animate: !workspaceChanged });
       }
-
-      // 2. Render Horizontal Tab List (if dual or horizontal mode)
-      if (this.tabMode === "dual" || this.tabMode === "horizontal") {
-        this.renderHorizontalTabs(items, { animate: !workspaceChanged });
+      if (dual || this.tabMode === "horizontal") {
+        this.renderHorizontalTabs(dual ? items.filter(item => !kept(item)) : items, { animate: !workspaceChanged });
       }
 
       this.updateNavButtons();
@@ -5147,10 +5165,44 @@
       return { delta, index, join };
     },
 
+    l10nSync(id) {
+      this._syncL10n ??= new Localization(["browser/browser.ftl"], true);
+      return this._syncL10n.formatValueSync(id);
+    },
+
+    // With both a sidebar and a tab strip, a tab can be let go over the other
+    // one: over a folder it goes in, elsewhere in the sidebar it is pinned,
+    // and over the strip it leaves its folder.
+    sortDestination(s, x, y) {
+      if (this.tabMode !== "dual" || s.group) {
+        return null;
+      }
+      const area = document.getElementById(s.horizontal ? "hilal-sidebar" : "hilal-horizontal-tabs");
+      const under = document.elementFromPoint(x, y);
+      if (!area?.contains(under)) {
+        return null;
+      }
+      if (!s.horizontal) {
+        return { el: area };
+      }
+      const row = under.closest(".hilal-tab-pill, .hilal-tab-group-header");
+      const group = row?._tab?.group || row?._group || null;
+      return { el: group ? row : area, group };
+    },
+
+    markSortDestination(s, destination) {
+      if (s.destination?.el !== destination?.el) {
+        s.destination?.el.removeAttribute("sort-destination");
+        destination?.el.setAttribute("sort-destination", "true");
+      }
+      s.destination = destination;
+    },
+
     updateSort(x, y) {
       const s = this._sort;
       s.x = x;
       s.y = y;
+      this.markSortDestination(s, this.sortDestination(s, x, y));
       const { delta, index, join } = this.sortTarget(s, x, y);
       for (const r of s.block) {
         r.style.transform = `${s.ax.translate}(${delta}px)`;
@@ -5209,6 +5261,8 @@
     endSort(commit) {
       const s = this._sort;
       this._sort = null;
+      const { destination } = s;
+      this.markSortDestination(s, null);
       this._sortJustEnded = true;
       setTimeout(() => (this._sortJustEnded = false), 0);
       const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -5221,7 +5275,11 @@
           o.row.classList.remove("sort-shifting");
           o.row.style.transform = "";
         }
-        this.commitSort(s);
+        if (destination) {
+          this.commitToDestination(s.row._tab, destination, s.horizontal);
+        } else {
+          this.commitSort(s);
+        }
         this.renderTabs();
       } else {
         // Cancelled: the others slide back.
@@ -5250,6 +5308,17 @@
         }
       }
       s.list.removeAttribute("sorting");
+    },
+
+    commitToDestination(tab, { group }, toSidebar) {
+      const gBrowser = window.gBrowser;
+      if (!toSidebar) {
+        gBrowser.ungroupTab(tab);
+      } else if (group) {
+        gBrowser.moveTabToExistingGroup(tab, group);
+      } else {
+        gBrowser.pinTab(tab);
+      }
     },
 
     commitSort(s) {
@@ -5428,6 +5497,39 @@
         this.dropOn(row, zone);
       });
       row.addEventListener("dragend", () => this.endDrag());
+    },
+
+    // Pinned tabs drag the platform's way. In the dual layout they live in the
+    // sidebar, and one dropped on the tab strip is unpinned.
+    wireUnpinDrop(strip) {
+      const pinned = () =>
+        this.tabMode === "dual" && this._draggedTab?.pinned ? this._draggedTab : null;
+      strip.addEventListener(
+        "dragover",
+        e => {
+          if (pinned()) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.dataTransfer.dropEffect = "move";
+            strip.setAttribute("sort-destination", "true");
+          }
+        },
+        true
+      );
+      strip.addEventListener("dragleave", () => strip.removeAttribute("sort-destination"));
+      strip.addEventListener(
+        "drop",
+        e => {
+          strip.removeAttribute("sort-destination");
+          const tab = pinned();
+          if (tab) {
+            e.preventDefault();
+            e.stopPropagation();
+            window.gBrowser.unpinTab(tab);
+          }
+        },
+        true
+      );
     },
 
     // The space after the last row takes a tab or folder to the end of the
@@ -5712,7 +5814,6 @@
         if (splitBadge) {
           splitBadge.style.display = isSplit ? "inline-flex" : "none";
           splitBadge.classList.toggle("active", isSplitActive);
-          splitBadge.title = isSplitActive ? "Split View (Active)" : "Split View";
         }
 
         this.updateTabPillContent(pill, tab);
@@ -5786,7 +5887,6 @@
         if (splitBadge) {
           splitBadge.style.display = isSplit ? "inline-flex" : "none";
           splitBadge.classList.toggle("active", isSplitActive);
-          splitBadge.title = isSplitActive ? "Split View (Active)" : "Split View";
         }
 
         this.updateHorizontalTabContent(htab, tab);

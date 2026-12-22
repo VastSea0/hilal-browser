@@ -4,6 +4,22 @@
 
 ## [Unreleased]
 
+### Added
+
+- More ways to make a workspace yours: 16 colors plus any color you mix, 150 emojis plus any other you type, 32 shapes, and a pad to draw a shape of your own. The new colors are in the color panel and in Appearance too.
+
+### Changed
+
+- With tabs in the sidebar and on top, every tab shows in one place: pinned tabs and folders in the sidebar, open tabs on top. Drag a tab from one to the other to pin it, put it in a folder or take it out.
+- The list under the address bar is now called Open tabs, which is what it shows.
+
+### Fixed
+
+- On Windows, workspace buttons and other buttons in the title bar open with one click, and a double click on them no longer resizes the window.
+- The downloads button in the toolbar opens the downloads panel again.
+- Turkish wording across the browser and Settings, and menus and prompts that were still in English.
+- Much lower memory use on the first start. uBlock Origin is updated to 1.78.0, which replaces a very large malicious-site list with a compact one, starter workspaces open their first tab only when you visit them, and the unused preloaded new tab page is off.
+
 ---
 
 ## [0.5.0] - 2026-12-14

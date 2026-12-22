@@ -43,6 +43,10 @@ path   = "browser/modules/HilalIconManager.sys.mjs"
 reason = "Hilal dynamic Material Design application icon manager"
 
 [[patches]]
+path   = "browser/modules/HilalPalette.sys.mjs"
+reason = "The accent colors shared by workspaces, the color panel and Settings"
+
+[[patches]]
 path   = "browser/installer/dynamic-app-icons.patch"
 reason = "Include native dynamic icon files in Linux and Windows packages"
 
@@ -96,7 +100,7 @@ reason = "Hilal search bang customization interface and backend"
 
 [[patches]]
 path   = "browser/modules/hilal-icon-manager.patch"
-reason = "Register HilalIconManager module in browser/modules/moz.build"
+reason = "Register HilalIconManager and HilalPalette in browser/modules/moz.build"
 
 [[patches]]
 path   = "browser/workspace-context-isolation.patch"

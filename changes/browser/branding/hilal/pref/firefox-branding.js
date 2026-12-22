@@ -139,6 +139,10 @@ pref("browser.formfill.enable", false);
 pref("browser.download.manager.addToRecentDocs", false);
 pref("browser.search.update", false);
 
+// Firefox only reuses the preloaded page for tabs outside containers.
+// Hilal opens new tabs in the active workspace's container.
+pref("browser.newtab.preload", false);
+
 // Speculative loading and prefetching.
 pref("network.http.speculative-parallel-limit", 0);
 pref("network.dns.disablePrefetch", true);
