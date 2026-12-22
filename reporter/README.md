@@ -12,7 +12,7 @@ Diagnostics are collected best-effort and every section can be unticked before s
 
 - Send to the Hilal team: encrypted upload (see below), limited to bundles of 4 MB.
 - Save as file: a `hilal-bug-report-YYYYMMDD-HHMMSS.zip` bundle, to send by hand.
-- Email, WhatsApp, Discord, X, Reddit, GitHub issue: save the bundle, reveal it in the file manager and open a prefilled link. The user attaches the file where the platform allows.
+- Email, Discord, X, Reddit, GitHub issue: save the bundle, reveal it in the file manager and open a prefilled link. The user attaches the file where the platform allows.
 
 Contact points live in `contacts.json` and are compiled in. For testing:
 

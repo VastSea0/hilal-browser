@@ -19,7 +19,7 @@ interface Section {
 const POLICY: Record<"en" | "tr", { title: string; updated: string; summary: { icon: IconName; title: string; body: string }[]; sections: Section[]; contact: string[] }> = {
   en: {
     title: "Privacy policy",
-    updated: "December 7, 2026",
+    updated: "December 18, 2026",
     summary: [
       { icon: "computer", title: "Desktop", body: "Sends no telemetry or usage statistics at all." },
       { icon: "mobile", title: "Android", body: "Sends no telemetry or usage statistics at all." },
@@ -36,28 +36,39 @@ const POLICY: Record<"en" | "tr", { title: string; updated: string; summary: { i
         intro:
           "Neither the desktop nor the Android edition of Hilal Browser sends any telemetry or usage statistics:",
         list: [
-          "No installation IDs, daily usage pings, session counters, or crash reports are generated or transmitted.",
+          "No installation IDs, daily usage pings, session counters, or automatic crash reports are generated or transmitted.",
           "Engine-level Gecko / Mozilla telemetry, health reports, studies (Normandy / Shield), captive-portal probes, and speculative connections are disabled by default.",
           "Search suggestions and signed GitHub live site-fix checks are off by default and run only when you explicitly turn them on in Settings or trigger a manual check.",
+          "**Update checks (desktop):** Hilal asks hilal-browser.vercel.app whether a newer version exists. The request holds only what is needed to pick the right update: the Hilal version and build, platform, language, update channel, operating system version, processor features and memory size. It holds no ID, and Hilal does not store it. Copies installed with a package manager are updated by that package manager instead.",
           "Devices upgrading from older Android releases automatically purge any leftover local telemetry preference keys on first launch.",
         ],
       },
       {
         title: "3. Data We NEVER Collect",
         list: [
-          "**No Browsing History or URLs:** The web pages you browse never leave your device.",
+          "**No Browsing History or URLs:** The web pages you browse never leave your device, unless you share a Boost (section 4).",
           "**No Search Queries:** Searches and Hilal Bangs go straight to the destination website; we do not intercept or log them.",
           "**No Form Inputs or Passwords:** Stored strictly in on-device encrypted storage.",
           "**No Analytics SDKs:** The app contains no Firebase, Google Analytics, Facebook SDK, or similar tracking library.",
         ],
       },
       {
-        title: "4. Local On-Device Storage",
+        title: "4. Data You Choose to Send",
+        intro: "Two features send data to the Hilal project, and only when you use them. Neither runs in the background.",
+        list: [
+          "**Bug reports:** Hilal Bug Reporter is a separate app that you download and run yourself. It collects your Hilal versions, operating system, processor, memory, graphics card and language, Hilal's own settings, your list of add-ons, how your last session ended and recent crash details, plus what you write and the files you attach. It never reads your history, bookmarks, cookies, passwords, form data or open pages, and it removes your user name and home folder from file paths. You see the whole report before it is sent and can leave out any part of it.",
+          "**Sending a report:** If you choose “Send to the Hilal team”, the report is encrypted on your computer before it is uploaded. Only the maintainer's private key, which is kept offline, can open it. We keep a report only until the problem is dealt with; to have yours deleted sooner, send us its ID (it looks like HBR-7K2M9QXA). If you send the report by email, Discord, X, Reddit or GitHub instead, it goes through that service, and that service's privacy policy applies.",
+          "**Shared Boosts:** When you share a Boost, Hilal uploads it so that others can install it from a link: its name, the website it changes, its colors and styles, its icon, the display name you enter, if any, and on desktop a picture of the page, which the share window shows you first. Anyone with the link can see it. A shared Boost stays online until you ask us to remove it.",
+        ],
+        outro: "Uploads and update checks go to hilal-browser.vercel.app. The host, Vercel, sees your IP address, as any website does, and may keep it in short-lived request logs. Hilal does not save IP addresses with reports, Boosts or update checks.",
+      },
+      {
+        title: "5. Local On-Device Storage",
         intro:
           "All bookmarks, workspaces, history, and cookies stay in your device's isolated application sandbox. You can purge everything instantly via Settings > “Clear Browsing Data”. In Private Mode, session state is held strictly in temporary RAM and disappears the moment tabs are closed.",
       },
       {
-        title: "5. Monetization: Community Sponsors Only",
+        title: "6. Monetization: Community Sponsors Only",
         list: [
           "**No Data Brokering:** We never sell, lease, or share data with third parties.",
           "**No In-App Advertising:** Zero ads.",
@@ -65,7 +76,7 @@ const POLICY: Record<"en" | "tr", { title: string; updated: string; summary: { i
         ],
       },
       {
-        title: "6. Permissions",
+        title: "7. Permissions",
         list: [
           "`INTERNET` and `ACCESS_NETWORK_STATE`: To load websites and check connectivity.",
           "`CAMERA`, `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `ACCESS_COARSE_LOCATION`, and `ACCESS_FINE_LOCATION`: Used only when a website asks for the camera, microphone, or location and you allow it. That data goes to the website, not to the project.",
@@ -73,11 +84,11 @@ const POLICY: Record<"en" | "tr", { title: string; updated: string; summary: { i
         outro: "Contacts and file storage permissions are not requested.",
       },
     ],
-    contact: ["7. Contact", "Developer: Egehan Kahraman / VastSea"],
+    contact: ["8. Contact", "Developer: Egehan Kahraman / VastSea · Email: egehankahraman@gmail.com"],
   },
   tr: {
     title: "Gizlilik politikası",
-    updated: "7 Aralık 2026",
+    updated: "18 Aralık 2026",
     summary: [
       { icon: "computer", title: "Masaüstü", body: "Hiçbir telemetri veya kullanım istatistiği göndermez." },
       { icon: "mobile", title: "Android", body: "Hiçbir telemetri veya kullanım istatistiği göndermez." },
@@ -94,28 +105,39 @@ const POLICY: Record<"en" | "tr", { title: string; updated: string; summary: { i
         intro:
           "Hilal Browser'ın masaüstü ve Android sürümlerinin hiçbiri telemetri veya kullanım istatistiği göndermez:",
         list: [
-          "Kurulum kimliği, günlük kullanım bildirimi, oturum sayımı veya çökme raporu üretilmez ve gönderilmez.",
+          "Kurulum kimliği, günlük kullanım bildirimi, oturum sayımı veya otomatik çökme raporu üretilmez ve gönderilmez.",
           "Gecko / Mozilla motor düzeyindeki telemetri, sağlık raporları, deneyler (Normandy / Shield), sabit ağ yoklamaları (captive portal) ve tahmini ön bağlantılar varsayılan olarak kapalıdır.",
           "Arama önerileri ve GitHub üzerindeki imzalı canlı site düzeltme kontrolleri varsayılan olarak kapalıdır; yalnızca siz Ayarlar'dan açtığınızda veya manuel kontrol başlattığınızda çalışır.",
+          "**Güncelleme denetimi (masaüstü):** Hilal, yeni bir sürüm olup olmadığını hilal-browser.vercel.app adresine sorar. Bu istek yalnızca doğru güncellemeyi seçmek için gerekenleri içerir: Hilal sürümü ve derlemesi, platform, dil, güncelleme kanalı, işletim sistemi sürümü, işlemci özellikleri ve bellek miktarı. İstekte hiçbir kimlik yoktur ve Hilal bu isteği saklamaz. Bir paket yöneticisiyle kurulan kopyaları o paket yöneticisi günceller.",
           "Daha önceki Android sürümlerinden yükselten cihazlarda yerel ayarlarda kalmış olabilecek eski telemetri anahtarları ilk açılışta otomatik olarak silinir.",
         ],
       },
       {
         title: "3. Asla Toplanmayan ve İletilmeyen Veriler",
         list: [
-          "**Tarama Geçmişi ve URL'ler:** Ziyaret ettiğiniz hiçbir web sayfası sunucularımıza iletilmez.",
+          "**Tarama Geçmişi ve URL'ler:** Ziyaret ettiğiniz hiçbir web sayfası sunucularımıza iletilmez; tek istisna bir Boost'u paylaşmanızdır (4. bölüm).",
           "**Arama Sorguları:** Adres çubuğuna yazdığınız aramalar ve Hilal Bangs kısayolları doğrudan arama motoruna iletilir; tarafımızca kaydedilmez.",
           "**Form ve Şifre Bilgileri:** Yalnızca cihazınızda yerel tutulur.",
           "**Üçüncü Taraf Analitik SDK'ları:** Uygulamada Firebase, Google Analytics, Facebook SDK veya benzeri takip kütüphaneleri yoktur.",
         ],
       },
       {
-        title: "4. Cihazınızda Yerel Olarak Saklanan Veriler",
+        title: "4. Kendi İsteğinizle Gönderdiğiniz Veriler",
+        intro: "İki özellik Hilal projesine veri gönderir, o da yalnızca siz kullandığınızda. İkisi de arka planda çalışmaz.",
+        list: [
+          "**Hata raporları:** Hilal Hata Bildirici, kendiniz indirip çalıştırdığınız ayrı bir uygulamadır. Hilal sürümlerinizi, işletim sisteminizi, işlemcinizi, belleğinizi, ekran kartınızı ve dilinizi, Hilal'in kendi ayarlarını, eklenti listenizi, son oturumunuzun nasıl kapandığını ve son çökmelerin ayrıntılarını; ayrıca yazdıklarınızı ve eklediğiniz dosyaları toplar. Geçmişinizi, yer imlerinizi, çerezlerinizi, parolalarınızı, form verilerinizi veya açık sayfalarınızı okumaz; dosya yollarından kullanıcı adınızı ve ev klasörünüzü çıkarır. Rapor gönderilmeden önce tamamını görürsünüz ve istediğiniz bölümünü çıkarabilirsiniz.",
+          "**Raporu göndermek:** “Hilal ekibine gönder” seçeneğini seçerseniz rapor, yüklenmeden önce bilgisayarınızda şifrelenir. Onu yalnızca çevrim dışı saklanan geliştirici özel anahtarı açabilir. Bir raporu yalnızca sorun çözülene kadar saklarız; daha önce silinmesini isterseniz bize rapor kimliğini (HBR-7K2M9QXA gibi) gönderin. Raporu bunun yerine e-posta, Discord, X, Reddit veya GitHub ile gönderirseniz rapor o hizmetten geçer ve o hizmetin gizlilik politikası geçerli olur.",
+          "**Paylaşılan Boost'lar:** Bir Boost'u paylaştığınızda Hilal, başkalarının bir bağlantıdan kurabilmesi için onu yükler: adını, değiştirdiği web sitesini, renklerini ve stillerini, simgesini, girdiyseniz görünen adınızı ve masaüstünde, paylaşım penceresinin size önce gösterdiği sayfa görüntüsünü. Bağlantıya sahip olan herkes onu görebilir. Paylaşılan bir Boost, kaldırmamızı isteyene kadar yayında kalır.",
+        ],
+        outro: "Yüklemeler ve güncelleme denetimleri hilal-browser.vercel.app adresine gider. Barındırma hizmeti Vercel, her web sitesi gibi IP adresinizi görür ve kısa süreli istek kayıtlarında tutabilir. Hilal; raporlar, Boost'lar veya güncelleme denetimleriyle birlikte IP adresi kaydetmez.",
+      },
+      {
+        title: "5. Cihazınızda Yerel Olarak Saklanan Veriler",
         intro:
           "Yer imleriniz, geçmişiniz, Çalışma Alanları (Workspaces) ve çerezleriniz sadece kendi cihazınızın korumalı yerel belleğinde barındırılır. Ayarlar menüsündeki “Tarama Verilerini Temizle” butonuyla dilediğiniz an tek tıkla tamamen silebilirsiniz.",
       },
       {
-        title: "5. Para Kazanma Yöntemimiz: Yalnızca Sponsorlar",
+        title: "6. Para Kazanma Yöntemimiz: Yalnızca Sponsorlar",
         intro: "Hilal Browser ticari bir veri madenciliği veya reklam şirketi değildir:",
         list: [
           "**Veri Satışı Yoktur:** Verileriniz hiçbir şirkete satılmaz veya kiralanmaz.",
@@ -124,7 +146,7 @@ const POLICY: Record<"en" | "tr", { title: string; updated: string; summary: { i
         ],
       },
       {
-        title: "6. İzinler",
+        title: "7. İzinler",
         list: [
           "`INTERNET` ve `ACCESS_NETWORK_STATE`: Web sitelerini açmak ve bağlantı durumunu görmek için.",
           "`CAMERA`, `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `ACCESS_COARSE_LOCATION` ve `ACCESS_FINE_LOCATION`: Yalnızca bir web sitesi kamera, mikrofon veya konum istediğinde ve siz izin verdiğinizde kullanılır. Bu veriler o siteye gider, projeye gönderilmez.",
@@ -132,7 +154,7 @@ const POLICY: Record<"en" | "tr", { title: string; updated: string; summary: { i
         outro: "Rehber ve dosya depolama izinleri istenmez.",
       },
     ],
-    contact: ["7. İletişim", "Geliştirici: Egehan Kahraman / VastSea"],
+    contact: ["8. İletişim", "Geliştirici: Egehan Kahraman / VastSea · E-posta: egehankahraman@gmail.com"],
   },
 };
 

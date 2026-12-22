@@ -51,7 +51,6 @@ enum Notice {
 #[derive(Clone, Copy)]
 enum Channel {
     Email,
-    WhatsApp,
     Discord,
     X,
     Reddit,
@@ -383,10 +382,6 @@ impl App {
                     &format!("Hilal bug report: {}", user.title),
                     &format!("{summary}\n\n{attach_line}\n"),
                 ),
-                false,
-            ),
-            Channel::WhatsApp => (
-                send::whatsapp_url(&format!("{summary}\n\n{attach_line}")),
                 false,
             ),
             Channel::Discord => (contacts().discord.clone(), true),
@@ -772,7 +767,6 @@ impl App {
             ui.horizontal_wrapped(|ui| {
                 let channels = [
                     (K::Email, Channel::Email),
-                    (K::WhatsApp, Channel::WhatsApp),
                     (K::Discord, Channel::Discord),
                     (K::XPost, Channel::X),
                     (K::Reddit, Channel::Reddit),

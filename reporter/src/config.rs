@@ -6,7 +6,6 @@ use std::sync::OnceLock;
 #[derive(Debug, Deserialize)]
 pub struct Contacts {
     pub email: String,
-    pub whatsapp: String,
     pub discord: String,
     pub x: String,
     pub reddit: String,
