@@ -18,6 +18,7 @@
 - On Windows, workspace buttons and other buttons in the title bar open with one click, and a double click on them no longer resizes the window.
 - The downloads button in the toolbar opens the downloads panel again.
 - Turkish wording across the browser and Settings, and menus and prompts that were still in English.
+- The workspace dialog keeps its round corners when it scrolls, also where scrollbars always show.
 - Much lower memory use on the first start. uBlock Origin is updated to 1.78.0, which replaces a very large malicious-site list with a compact one, starter workspaces open their first tab only when you visit them, and the unused preloaded new tab page is off.
 
 ---
