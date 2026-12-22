@@ -1013,6 +1013,202 @@ def windows_screen_pixels(points):
         return []
 
 
+def windows_hit_test(m, points):
+    """What Windows says is at each point of the window: "client" takes clicks,
+    "caption" moves the window instead (and a double click maximizes it).
+    The window buttons have codes of their own, which Snap Layouts needs."""
+    import ctypes
+    from ctypes import wintypes
+
+    window = m.script("""
+      return {
+        handle: window.docShell.treeOwner.QueryInterface(Ci.nsIInterfaceRequestor)
+                      .getInterface(Ci.nsIBaseWindow).nativeHandle,
+        x: window.mozInnerScreenX, y: window.mozInnerScreenY, scale: window.devicePixelRatio,
+      };
+    """)
+    ctypes.windll.user32.SetProcessDPIAware()
+    send = ctypes.windll.user32.SendMessageW
+    send.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+    send.restype = ctypes.c_ssize_t
+    names = {1: "client", 2: "caption", 8: "minimize", 9: "maximize", 20: "close"}
+    WM_NCHITTEST = 0x84
+    result = {}
+    for name, x, y in points:
+        sx, sy = (round((window[axis] + v) * window["scale"]) & 0xFFFF for axis, v in (("x", x), ("y", y)))
+        hit = send(int(window["handle"], 16), WM_NCHITTEST, 0, (sy << 16) | sx)
+        result[name] = names.get(hit, hit)
+    return result
+
+
+def expected_window_hit(name):
+    """What windows_hit_test should say for a control of the browser window."""
+    for button, hit in (("min", "minimize"), ("max", "maximize"), ("restore", "maximize"), ("close", "close")):
+        if f"titlebar-{button}" in name.split():
+            return hit
+    return "client"
+
+
+def click_on(m, selector):
+    """A real left click in the middle of an element of the browser window."""
+    point = m.script("""
+      const el = document.querySelector(arguments[0]);
+      if (!el?.checkVisibility()) return null;
+      const r = el.getBoundingClientRect();
+      const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2);
+      return el.contains(document.elementFromPoint(x, y)) ? { x, y } : null;
+    """, [selector])
+    if not point:
+        return False
+    m.send("WebDriver:PerformActions", {"actions": [{
+        "type": "pointer", "id": "smoke-mouse", "parameters": {"pointerType": "mouse"},
+        "actions": [
+            {"type": "pointerMove", "x": point["x"], "y": point["y"]},
+            {"type": "pointerDown", "button": 0},
+            {"type": "pointerUp", "button": 0},
+        ],
+    }]})
+    m.send("WebDriver:ReleaseActions", {})
+    return True
+
+
+# The middle of every visible control, and whether it is part of an area that
+# moves the window. The nearest element that says drag or no-drag decides.
+WINDOW_DRAG_JS = r"""
+const drags = el => {
+  for (; el; el = el.parentElement) {
+    const value = getComputedStyle(el).getPropertyValue('-moz-window-dragging');
+    if (value == 'drag' || value == 'no-drag') return value == 'drag';
+  }
+  return false;
+};
+const roots = arguments[0].flatMap(s => [...document.querySelectorAll(s)]);
+const controls = roots.flatMap(root => [root, ...root.querySelectorAll('*')]).filter(el =>
+  el.matches('button, input, a, toolbarbutton, [role=button], [role=tab]') && el.checkVisibility({ visibilityProperty: true }));
+return controls.map(el => {
+  const r = el.getBoundingClientRect();
+  const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2);
+  const name = el.id || el.dataset.workspaceId || String(el.className).slice(0, 60);
+  return [name, x, y, drags(el), !!r.width && el.contains(document.elementFromPoint(x, y))];
+});
+"""
+
+# Where each tab shows in the layout with a sidebar and a tab strip, before
+# and after a pointer drags a tab onto a folder, back out and onto the sidebar.
+DUAL_LAYOUT_JS = r"""
+const resolve = arguments[arguments.length - 1];
+const [phase] = arguments;
+(async () => {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const rows = id => [...document.getElementById(id).children].filter(r => !r.matches('.hilal-tab-leaving'));
+  const row = (id, tab) => rows(id).find(r => r._tab === tab);
+  const where = () => {
+    gHilalShell.renderTabs();
+    const side = rows('hilal-tab-list').map(r => r._tab).filter(Boolean);
+    const top = rows('hilal-horizontal-tab-list').map(r => r._tab).filter(Boolean);
+    return {
+      once: gBrowser.visibleTabs.every(t => side.includes(t) != top.includes(t)) &&
+            side.length + top.length == gBrowser.visibleTabs.length,
+      sideIsKept: side.every(t => t.pinned || t.group),
+      topIsLoose: top.every(t => !t.pinned && !t.group),
+      folderInSide: rows('hilal-tab-list').some(r => r._group && !r._tab),
+      side: side.length, top: top.length,
+    };
+  };
+  if (phase == 'close') {
+    for (const t of window.hilalDualTest || []) if (t.isConnected && !t.closing) gBrowser.removeTab(t, { animate: false });
+    delete window.hilalDualTest;
+    return true;
+  }
+  const mgr = gHilalWorkspaces;
+  gHilalShell.setTabMode('dual', false);
+  const add = () => mgr._createWorkspaceTab(mgr._activeId, { select: false });
+  const pinned = add(), foldered = add(), loose = add();
+  window.hilalDualTest = [pinned, foldered, loose];
+  gBrowser.pinTab(pinned);
+  const group = gBrowser.addTabGroup([foldered], { label: 'Dual' });
+  await sleep(700);
+  const result = { shown: where() };
+  const drag = async (from, x, y) => {
+    const b = from.getBoundingClientRect();
+    const at = (type, cx, cy, target) => target.dispatchEvent(new PointerEvent(type, {
+      button: type == 'pointermove' ? -1 : 0, buttons: type == 'pointerup' ? 0 : 1,
+      clientX: cx, clientY: cy, pointerId: 1, bubbles: true, cancelable: true }));
+    const sx = b.left + 30, sy = b.top + b.height / 2;
+    at('pointerdown', sx, sy, from);
+    for (let i = 1; i <= 6; i++) {
+      at('pointermove', sx + (x - sx) * i / 6, sy + (y - sy) * i / 6, window);
+      await sleep(30);
+    }
+    const marked = document.querySelectorAll('[sort-destination]').length;
+    at('pointerup', x, y, window);
+    await sleep(700);
+    return marked;
+  };
+  const middle = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  const header = rows('hilal-tab-list').find(r => r._group && !r._tab);
+  result.marked = await drag(row('hilal-horizontal-tab-list', loose), ...middle(header));
+  result.intoFolder = loose.group === group;
+  const strip = document.getElementById('hilal-horizontal-tabs').getBoundingClientRect();
+  await drag(row('hilal-tab-list', loose), strip.left + strip.width * 0.6, strip.top + strip.height / 2);
+  result.outOfFolder = !loose.group && !loose.pinned;
+  const sidebar = document.getElementById('hilal-sidebar').getBoundingClientRect();
+  await drag(row('hilal-horizontal-tab-list', loose), sidebar.left + sidebar.width / 2, sidebar.top + sidebar.height * 0.7);
+  result.pinnedInSidebar = loose.pinned;
+  result.cleared = !document.querySelector('[sort-destination]');
+  result.after = where();
+  return result;
+})().then(resolve, e => resolve({ error: String(e) }));
+"""
+
+# A workspace with a typed emoji, a mixed color and a drawn shape: each is
+# checked, saved and shown.
+WS_CUSTOM_JS = r"""
+const resolve = arguments[arguments.length - 1];
+const [phase] = arguments;
+(async () => {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const mgr = gHilalWorkspaces;
+  const $ = id => document.getElementById(id);
+  const type = (id, value) => {
+    $(id).value = value;
+    $(id).dispatchEvent(new Event('input'));
+  };
+  if (phase == 'open') {
+    window.hilalCustomTest = mgr._activeId;
+    mgr._showCreateDialog();
+    await sleep(500);
+    type('hilal-ws-name-input', 'Custom smoke');
+    type('hilal-ws-emoji-input', 'x\u{1FAA9}');
+    type('hilal-ws-color-input', '#123abc');
+    $('hilal-ws-draw-button').click();
+    await sleep(600);
+    const r = $('hilal-ws-shape-pad').querySelector('svg').getBoundingClientRect();
+    return { x: r.x, y: r.y, w: r.width, h: r.height };
+  }
+  const dialog = $('hilal-ws-dialog'), actions = $('hilal-ws-dialog-actions').getBoundingClientRect();
+  const box = dialog.getBoundingClientRect();
+  const result = {
+    buttonsInReach: actions.top >= box.top && actions.bottom <= box.bottom + 1,
+    drawn: $('hilal-ws-shape-pad').hasAttribute('drawn'),
+  };
+  dialog.querySelector('moz-button[type=primary]').click();
+  await sleep(800);
+  const saved = JSON.parse(Services.prefs.getStringPref('hilal.workspaces.data')).find(w => w.name == 'Custom smoke');
+  Object.assign(result, { emoji: saved?.emoji, color: saved?.color, shape: saved?.shape?.slice(0, 6) });
+  const chip = document.querySelector(`#hilal-workspaces-bar .hilal-ws-chip[data-workspace-id="${saved?.id}"]`);
+  result.chipMask = chip ? getComputedStyle(chip, '::before').maskImage.slice(0, 24) : null;
+  result.rejects = !mgr._isShape('path:M1 1"/><script>Z') && !mgr._isShape('nope') &&
+    mgr._normalizeEmoji('<b>', '-') == '-' && mgr._shapeFromStroke([{ x: 1, y: 1 }, { x: 2, y: 2 }]) === null;
+  mgr.switchTo(window.hilalCustomTest);
+  await sleep(300);
+  await mgr.remove(saved.id);
+  delete window.hilalCustomTest;
+  return result;
+})().then(resolve, e => resolve({ error: String(e) }));
+"""
+
+
 def free_port():
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
@@ -1359,10 +1555,11 @@ def check_extension_filter(m, site, install=False):
                 return {"ok": False, "stage": "save personal rule"}
         m.send("WebDriver:Navigate", {"url": site + "filter-probe.html"})
         ok = wait_for(m, """
-          const result = JSON.parse(document.documentElement.dataset.result || "{}");
+          // The new document may not have its root element yet.
+          const result = JSON.parse(document.documentElement?.dataset.result || "{}");
           return result.allowed === true && result.blocked === false;
         """, 10)
-        return {"ok": ok, "stage": "page requests", "result": m.script("return document.documentElement.dataset.result")}
+        return {"ok": ok, "stage": "page requests", "result": m.script("return document.documentElement?.dataset.result")}
     finally:
         m.context("chrome")
         m.send("WebDriver:SwitchToWindow", {"handle": chrome})
@@ -2088,6 +2285,48 @@ def main():
                   }
                   delete window.hilalMiddleClickTest;
                 """)
+        # Part of the bars moves the window, which on Windows takes the first
+        # click. No control may lie in such a part, in any layout.
+        for mode in ("vertical", "dual", "horizontal"):
+            m.script("gHilalShell.setTabMode(arguments[0], false)", [mode])
+            time.sleep(0.7)
+            controls = m.script(WINDOW_DRAG_JS, [["#hilal-header-shell", "#hilal-sidebar"]])
+            report[f"window_drag_{mode}"] = controls
+            dragged = [c[0] for c in controls if c[3]]
+            check(f"{mode} layout: no button moves the window instead of taking a click",
+                  len(controls) > 8 and not dragged, dragged or len(controls))
+            if sys.platform == "win32":
+                hits = windows_hit_test(m, [c[:3] for c in controls if c[4]])
+                report[f"window_hits_{mode}"] = hits
+                wrong = {name: hit for name, hit in hits.items() if hit != expected_window_hit(name)}
+                check(f"{mode} layout: Windows sends the first click to every button",
+                      len(hits) > 8 and not wrong, wrong or len(hits))
+            button, opened = ((".hilal-ws-add", "#hilal-ws-dialog-overlay") if mode != "horizontal"
+                              else ("#hilal-ws-dropdown-pill", "#hilal-workspaces-dropdown-menu"))
+            clicked = click_on(m, button)
+            check(f"{mode} layout: one click on the workspace button opens it",
+                  clicked and wait_for(m, f"return !!document.querySelector('{opened}')?.checkVisibility()", 5), clicked)
+            surface = m.script(WINDOW_DRAG_JS, [[opened]])
+            check(f"{mode} layout: nothing in what it opened moves the window",
+                  surface and not any(c[3] for c in surface), [c[0] for c in surface if c[3]] or len(surface))
+            m.script("""
+              gHilalWorkspaces._closeOpenSurfaces();
+              const menu = document.getElementById('hilal-workspaces-dropdown-menu');
+              if (menu) menu.style.display = 'none';
+            """)
+            time.sleep(0.3)
+
+        dual = m.script(DUAL_LAYOUT_JS, ["run"], asynchronous=True) or {}
+        report["dual_layout"] = dual
+        m.screenshot(out / "02-dual-layout.png")
+        m.script(DUAL_LAYOUT_JS, ["close"], asynchronous=True)
+        shown = dual.get("shown") or {}
+        check("dual layout: every tab shows once, pinned tabs and folders in the sidebar and the rest on top",
+              shown.get("once") and shown.get("sideIsKept") and shown.get("topIsLoose") and shown.get("folderInSide")
+              and shown.get("side") == 2 and shown.get("top", 0) >= 1 and (dual.get("after") or {}).get("once"), dual)
+        check("dual layout: tabs drag between the tab strip, folders and the sidebar",
+              dual.get("marked") == 1 and dual.get("intoFolder") and dual.get("outOfFolder")
+              and dual.get("pinnedInSidebar") and dual.get("cleared"), dual)
         m.script("gHilalShell.setTabMode(arguments[0], false)", ["vertical"])
 
         # Settings change the layout and density through prefs while the
@@ -2360,7 +2599,7 @@ def main():
             await sleep(400);
             const colorPanel = document.getElementById('hilal-color-panel');
             result.panelCard = !!colorPanel?.querySelector('.hcp-glass-card input[type=range]');
-            colorPanel?.querySelector('.hcp-swatches:not(.hcp-glass-gradients) .hcp-swatch[title="green"]')?.click();
+            colorPanel?.querySelector('.hcp-swatches:not(.hcp-glass-gradients) .hcp-swatch[data-color="green"]')?.click();
             await sleep(200);
             result.globalSwatchWorked =
               Services.prefs.getStringPref('hilal.theme.globalAccentColor') == '#51cd00' &&
@@ -3932,8 +4171,8 @@ def main():
         parts = m.script(WS_DIALOG_PARTS_JS, asynchronous=True) or {}
         report["workspace_dialog_parts"] = parts
         check("workspace dialog is a 28px dialog with a name field, emoji, colors, shapes and pill buttons",
-              parts.get("radius") == "28px" and parts.get("nameFocused") and parts.get("emoji") == 50
-              and parts.get("colors", 0) >= 8 and parts.get("shapes") == 16 and parts.get("labelled")
+              parts.get("radius") == "28px" and parts.get("nameFocused") and parts.get("emoji", 0) >= 150
+              and parts.get("colors") == 16 and parts.get("shapes") == 32 and parts.get("labelled")
               and parts.get("buttons") == ["ghost", "primary"], parts)
         check("workspace dialog choices work with the keyboard and Escape closes it",
               parts.get("oneTabStop") and parts.get("arrowChooses") and parts.get("escapeCloses"), parts)
@@ -3945,6 +4184,26 @@ def main():
               and shape.get("editShows") == "clover8" and shape.get("afterEdit") == "clover8"
               and shape.get("oldDataDefault") and shape.get("cleanedUp"), shape)
         m.screenshot(out / "07-workspace-shapes.png")
+
+        custom = pad = m.script(WS_CUSTOM_JS, ["open"], asynchronous=True) or {}
+        if pad.get("w"):
+            corners = [(0.2, 0.2), (0.8, 0.3), (0.7, 0.8), (0.3, 0.7), (0.2, 0.25)]
+            points = [{"type": "pointerMove", "x": round(pad["x"] + pad["w"] * x),
+                       "y": round(pad["y"] + pad["h"] * y), "duration": 60} for x, y in corners]
+            m.send("WebDriver:PerformActions", {"actions": [{
+                "type": "pointer", "id": "smoke-mouse", "parameters": {"pointerType": "mouse"},
+                "actions": [points[0], {"type": "pointerDown", "button": 0}, *points[1:],
+                            {"type": "pointerUp", "button": 0}],
+            }]})
+            m.send("WebDriver:ReleaseActions", {})
+            time.sleep(0.4)
+            m.screenshot(out / "07-workspace-drawn.png")
+            custom = m.script(WS_CUSTOM_JS, ["create"], asynchronous=True) or {}
+        report["workspace_custom"] = custom
+        check("a workspace takes any emoji, a mixed color and a drawn shape",
+              custom.get("emoji") == "\U0001FAA9" and custom.get("color") == "#123abc" and custom.get("drawn")
+              and custom.get("shape") == "path:M" and (custom.get("chipMask") or "").startswith('url("data:image/svg')
+              and custom.get("rejects") and custom.get("buttonsInReach"), custom)
         probe_workspace("ws dialog")
 
         before_handles = m.send("WebDriver:GetWindowHandles")
@@ -4004,9 +4263,10 @@ def main():
 
         # The downloads panel anchors to an icon the shell hides; it has to
         # open all the same.
-        m.script("DownloadsPanel.showPanel(true)")
-        check("downloads panel opens", wait_for(m, "return DownloadsPanel.panel.state == 'open'", 10),
-              m.script("return DownloadsPanel.panel.state"))
+        clicked = click_on(m, "#downloads-button")
+        check("a click on the downloads button opens the downloads panel",
+              clicked and wait_for(m, "return DownloadsPanel.panel?.state == 'open'", 10),
+              [clicked, m.script("return DownloadsPanel.panel?.state")])
         m.screenshot(out / "07a-downloads.png")
         m.script("DownloadsPanel.hidePanel()")
 

@@ -9,7 +9,7 @@ diff --git a/browser/locales/en-US/browser/browser.ftl b/browser/locales/en-US/b
  fullscreen-exit-button = Exit Full Screen (Esc)
  # "esc" is lowercase on mac keyboards, but uppercase elsewhere.
  fullscreen-exit-mac-button = Exit Full Screen (esc)
-@@ -1676,3 +1675,429 @@ reduced-protection-infobar-reload-button = Reload
+@@ -1676,3 +1675,488 @@ reduced-protection-infobar-reload-button = Reload
    .accesskey = R
  reduced-protection-infobar-never-show-button = Don’t show again
    .accesskey = D
@@ -287,7 +287,7 @@ diff --git a/browser/locales/en-US/browser/browser.ftl b/browser/locales/en-US/b
 +hilal-auto-boost-all = All sites
 +hilal-auto-boost-darken-title = Darken light pages in dark mode
 +hilal-shell-results = Results
-+hilal-shell-recent-tabs = Recent tabs
++hilal-shell-open-tabs = Open tabs
 +hilal-shell-switch-to-tab = Switch to tab
 +hilal-shell-bang = Bang
 +hilal-shell-shortcut = Shortcut
@@ -298,7 +298,7 @@ diff --git a/browser/locales/en-US/browser/browser.ftl b/browser/locales/en-US/b
 +hilal-shell-search-suggestion = Search suggestion
 +hilal-shell-visit-website = Visit website
 +hilal-shell-layout-vertical = Vertical tabs in the sidebar
-+hilal-shell-layout-dual = Sidebar and tab strip
++hilal-shell-layout-dual = Folders in the sidebar, tabs on top
 +hilal-shell-layout-horizontal = Horizontal tabs
 +
 +## Hilal workspace dialog
@@ -439,6 +439,65 @@ diff --git a/browser/locales/en-US/browser/browser.ftl b/browser/locales/en-US/b
 +    .title = Color { $number }
 +hilal-newtab-seeds-apply = Use for this workspace
 +hilal-newtab-seeds-in-use = This workspace’s color
++
++## Hilal colors and workspace menu
++
++# Variables:
++#   $name (String) - the color, or "custom" for one the user mixed
++hilal-color-name =
++    { $name ->
++        [purple] Purple
++        [blue] Blue
++        [turquoise] Turquoise
++        [green] Green
++        [yellow] Yellow
++        [orange] Orange
++        [red] Red
++        [pink] Pink
++        [lavender] Lavender
++        [indigo] Indigo
++        [cyan] Cyan
++        [teal] Teal
++        [olive] Olive
++        [brown] Brown
++        [crimson] Crimson
++        [slate] Slate
++       *[custom] Custom color
++    }
++hilal-color-choice =
++    .title = { hilal-color-name }
++    .aria-label = { hilal-color-name }
++hilal-color-custom =
++    .title = Custom color
++    .aria-label = Custom color
++hilal-ws-dialog-emoji-input =
++    .placeholder = Any other emoji
++    .aria-label = Any other emoji
++hilal-ws-dialog-shape-own =
++    .aria-label = Your own shape
++hilal-ws-dialog-draw = Draw your own
++hilal-ws-dialog-draw-hint = Draw an outline in one stroke.
++hilal-ws-dialog-draw-done = Your shape is in use. Draw again to change it.
++hilal-ws-dialog-draw-retry = Draw a larger, closed outline.
++hilal-ws-delete-title = Delete workspace
++# Variables:
++#   $name (String) - the workspace name
++hilal-ws-delete-message = Delete “{ $name }” with its cookies and site data?
++hilal-ws-menu-switch =
++    .label = Switch to this workspace
++hilal-ws-menu-move-tab =
++    .label = Move current tab here
++hilal-ws-menu-copy-tab =
++    .label = Copy current tab here
++hilal-ws-menu-up =
++    .label = Move up
++hilal-ws-menu-down =
++    .label = Move down
++hilal-ws-menu-edit =
++    .label = Edit…
++hilal-ws-menu-delete =
++    .label = Delete…
++hilal-shell-kept-hint = Pinned tabs and folders stay here. Drag a tab here to pin it.
 diff --git a/browser/locales/en-US/browser/preferences/preferences.ftl b/browser/locales/en-US/browser/preferences/preferences.ftl
 --- a/browser/locales/en-US/browser/preferences/preferences.ftl
 +++ b/browser/locales/en-US/browser/preferences/preferences.ftl
@@ -683,7 +742,7 @@ diff --git a/browser/locales/en-US/browser/preferences/preferences.ftl b/browser
 +
 +hilal-sidebar-header = Layout
 +hilal-tab-layout-title = Tab layout
-+hilal-tab-layout-desc = Where your tabs are shown
++hilal-tab-layout-desc = Where your tabs are shown. With Both, pinned tabs and folders stay in the sidebar and open tabs go on top.
 +hilal-tab-layout-vertical = Sidebar
 +hilal-tab-layout-dual = Both
 +hilal-tab-layout-horizontal = Top

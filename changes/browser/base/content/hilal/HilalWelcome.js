@@ -681,7 +681,7 @@
           // three workspaces this step offered instead of four.
           const existing = this._workspaces._workspaces;
           let reuse =
-            existing?.length == 1 && existing[0].id == "default" && existing[0].name == "Default"
+            existing?.length == 1 && existing[0].id == "default" && existing[0].name == this._workspaces._defaultWorkspace().name
               ? existing[0]
               : null;
           for (const preset of STARTER_WORKSPACES) {

@@ -1267,6 +1267,11 @@ html|m3e-button-segment {
   gap: 12px;
 }
 
+/* Two rows, with the custom color at the end */
+:is(.workspace-color-row, .color-picker-wrapper) .m3-color-swatches {
+  max-width: 310px;
+}
+
 .m3-color-swatches {
   display: inline-flex;
   flex-wrap: wrap;
@@ -1375,14 +1380,22 @@ html|m3e-button-segment {
 
 .custom-color-input {
   appearance: none;
-  width: 26px;
-  height: 26px;
+  box-sizing: border-box;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
   margin: 0 !important;
-  padding: 0 !important;
+  padding: 4px !important;
   border: none !important;
   border-radius: 50% !important;
-  background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
+  background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red) !important;
   cursor: pointer;
+}
+
+.custom-color-input::-moz-color-swatch {
+  border: 2px solid var(--hs-row);
+  border-radius: 50%;
 }
 
 /* 2-column compact grid for Sidebar footer choices */

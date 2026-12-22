@@ -387,7 +387,7 @@
   background: color-mix(in srgb, var(--hilal-ws-color, var(--primary)) 24%, transparent);
   mask-image: var(--hilal-ws-shape, url("chrome://browser/content/hilal/shapes/cookie9.svg"));
   mask-size: 100% 100%;
-  transform: rotate(20deg);
+  transform: rotate(var(--hilal-ws-tilt, 20deg));
   transition:
     transform 1600ms var(--md-sys-motion-easing-emphasized),
     inset 300ms var(--md-sys-motion-easing-emphasized),
@@ -396,7 +396,7 @@
 
 #hilal-workspaces-bar .hilal-ws-chip[data-workspace-id]:hover::before {
   background: color-mix(in srgb, var(--hilal-ws-color, var(--primary)) 40%, transparent);
-  transform: rotate(110deg);
+  transform: rotate(calc(var(--hilal-ws-tilt, 20deg) + 90deg));
 }
 
 #hilal-workspaces-bar .hilal-ws-chip.active::before {
@@ -414,7 +414,7 @@
 
 @keyframes hilal-ws-cookie-in {
   from {
-    transform: rotate(-100deg) scale(0.5);
+    transform: rotate(calc(var(--hilal-ws-tilt, 20deg) - 120deg)) scale(0.5);
   }
 }
 
@@ -425,7 +425,7 @@
   }
 
   #hilal-workspaces-bar .hilal-ws-chip[data-workspace-id]:hover::before {
-    transform: rotate(20deg);
+    transform: rotate(var(--hilal-ws-tilt, 20deg));
   }
 }
 
@@ -948,6 +948,39 @@
 
 :is(#hilal-tab-list, #hilal-horizontal-tab-list) > * img {
   -moz-user-drag: none;
+}
+
+/* Where a tab dragged from the other tab list of the dual layout would go */
+[sort-destination] {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+  border-radius: 12px;
+
+  & button {
+    outline: none;
+  }
+}
+
+#hilal-kept-hint {
+  display: none;
+  margin: 0;
+  padding: 8px 16px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--hilal-on-frame-variant);
+}
+
+/* Takes the room the empty list leaves above the footer */
+[data-tab-mode="dual"] #hilal-sidebar:has(> #hilal-tab-list:empty) {
+  & > #hilal-tab-list {
+    flex: 0 0 auto;
+    min-height: 0;
+  }
+
+  & > #hilal-kept-hint {
+    display: block;
+    flex: 1;
+  }
 }
 
 :is(#hilal-tab-list, #hilal-horizontal-tab-list)[sorting] {

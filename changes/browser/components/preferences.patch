@@ -332,7 +332,7 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
    };
  
    const items = includeIsDefaultPane
-@@ -1824,6 +1842,2874 @@ gMainPane.initialized = new Promise(res => {
+@@ -1824,6 +1842,2847 @@ gMainPane.initialized = new Promise(res => {
    gMainPane.setInitialized = res;
  });
  
@@ -883,16 +883,9 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +    const globalColorSwatches = document.getElementById("hilalGlobalColorSwatches");
 +    const globalCustomColor = document.getElementById("hilalGlobalCustomColor");
 +
-+    const WORKSPACE_COLOR_CHOICES = [
-+      { id: "purple", hex: "#af51f5", label: "Purple" },
-+      { id: "blue", hex: "#37adff", label: "Blue" },
-+      { id: "turquoise", hex: "#00c79a", label: "Turquoise" },
-+      { id: "green", hex: "#51cd00", label: "Green" },
-+      { id: "yellow", hex: "#ffcb00", label: "Yellow" },
-+      { id: "orange", hex: "#ff9f00", label: "Orange" },
-+      { id: "red", hex: "#ff613d", label: "Red" },
-+      { id: "pink", hex: "#ff4bda", label: "Pink" },
-+    ];
++    const { HilalPalette } = ChromeUtils.importESModule(
++      "resource:///modules/HilalPalette.sys.mjs"
++    );
 +
 +    const getWorkspacesData = () => {
 +      try {
@@ -910,11 +903,25 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +      Services.prefs.setStringPref("hilal.workspaces.data", JSON.stringify(data));
 +    };
 +
-+    const resolveWorkspaceHex = colorVal => {
-+      const found = WORKSPACE_COLOR_CHOICES.find(
-+        c => c.id === colorVal || c.hex.toLowerCase() === String(colorVal || "").toLowerCase()
++    const resolveWorkspaceHex = colorVal =>
++      HilalPalette.hexOf(colorVal || "purple");
++
++    const colorSwatch = (choice, current, onPick) => {
++      const swatch = document.createElement("button");
++      swatch.type = "button";
++      swatch.className = "m3-swatch-circle";
++      swatch.style.setProperty("--swatch-color", choice.hex);
++      swatch.style.backgroundColor = choice.hex;
++      document.l10n.setAttributes(
++        swatch,
++        "hilal-color-choice",
++        HilalPalette.l10nArgs(choice.id)
 +      );
-+      return found ? found.hex : colorVal || "#af51f5";
++      if (HilalPalette.find(current) === choice) {
++        swatch.setAttribute("selected", "true");
++      }
++      swatch.addEventListener("click", () => onPick(choice));
++      return swatch;
 +    };
 +
 +    const refreshWorkspacesRosterUI = () => {
@@ -988,34 +995,23 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +        mode === "global"
 +          ? Services.prefs.getStringPref("hilal.theme.globalAccentColor", "#af51f5")
 +          : activeWs?.color || "purple";
-+      for (const choice of WORKSPACE_COLOR_CHOICES) {
-+        const swatch = document.createElement("button");
-+        swatch.type = "button";
-+        swatch.className = "m3-swatch-circle";
-+        swatch.style.setProperty("--swatch-color", choice.hex);
-+        swatch.style.backgroundColor = choice.hex;
-+        swatch.title = choice.label;
-+        swatch.setAttribute("aria-label", choice.label);
-+        if (
-+          String(currentVal).toLowerCase() === choice.hex.toLowerCase() ||
-+          currentVal === choice.id
-+        ) {
-+          swatch.setAttribute("selected", "true");
-+        }
-+        swatch.addEventListener("click", () => {
-+          if (mode === "global") {
-+            Services.prefs.setStringPref("hilal.theme.globalAccentColor", choice.hex);
-+            refreshGlobalColorUI();
-+          } else if (activeWs) {
-+            activeWs.color = choice.id;
-+            setWorkspacesData(workspaces);
-+            refreshWorkspaceColorsUI();
-+          }
-+          refreshHubAccentUI();
-+          refreshWorkspacesRosterUI();
-+          applyPreferencesTheme();
-+        });
-+        hubSwatches.appendChild(swatch);
++      // The tile has room for the first eight; Appearance offers them all.
++      for (const choice of HilalPalette.choices.slice(0, 8)) {
++        hubSwatches.appendChild(
++          colorSwatch(choice, currentVal, () => {
++            if (mode === "global") {
++              Services.prefs.setStringPref("hilal.theme.globalAccentColor", choice.hex);
++              refreshGlobalColorUI();
++            } else if (activeWs) {
++              activeWs.color = choice.id;
++              setWorkspacesData(workspaces);
++              refreshWorkspaceColorsUI();
++            }
++            refreshHubAccentUI();
++            refreshWorkspacesRosterUI();
++            applyPreferencesTheme();
++          })
++        );
 +      }
 +    };
 +
@@ -1059,27 +1055,31 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +        const swatches = document.createElement("div");
 +        swatches.className = "m3-color-swatches";
 +
-+        for (const choice of WORKSPACE_COLOR_CHOICES) {
-+          const swatch = document.createElement("button");
-+          swatch.className = "m3-swatch-circle";
-+          swatch.style.setProperty("--swatch-color", choice.hex);
-+          swatch.style.backgroundColor = choice.hex;
-+          swatch.title = choice.label;
-+          swatch.setAttribute("aria-label", choice.label);
-+
-+          if (ws.color === choice.id || ws.color === choice.hex) {
-+            swatch.setAttribute("selected", "true");
-+          }
-+
-+          swatch.addEventListener("click", () => {
-+            ws.color = choice.id;
-+            setWorkspacesData(workspaces);
-+            refreshWorkspaceColorsUI();
-+            applyPreferencesTheme();
-+          });
-+
-+          swatches.appendChild(swatch);
++        for (const choice of HilalPalette.choices) {
++          swatches.appendChild(
++            colorSwatch(choice, ws.color, () => {
++              ws.color = choice.id;
++              setWorkspacesData(workspaces);
++              refreshWorkspaceColorsUI();
++              applyPreferencesTheme();
++            })
++          );
 +        }
++
++        const custom = document.createElement("input");
++        custom.type = "color";
++        custom.className = "custom-color-input";
++        custom.value = resolveWorkspaceHex(ws.color);
++        document.l10n.setAttributes(custom, "hilal-color-custom");
++        // The row is rebuilt once the color is chosen, not while the system's
++        // color picker is still open on this input.
++        custom.addEventListener("input", () => {
++          ws.color = HilalPalette.find(custom.value)?.id || custom.value;
++          setWorkspacesData(workspaces);
++          applyPreferencesTheme();
++        });
++        custom.addEventListener("change", refreshWorkspaceColorsUI);
++        swatches.appendChild(custom);
 +
 +        row.appendChild(swatches);
 +        workspaceColorList.appendChild(row);
@@ -1091,34 +1091,18 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +      globalColorSwatches.textContent = "";
 +      const currentColor = Services.prefs.getStringPref("hilal.theme.globalAccentColor", "#af51f5");
 +
-+      for (const choice of WORKSPACE_COLOR_CHOICES) {
-+        const swatch = document.createElement("button");
-+        swatch.className = "m3-swatch-circle";
-+        swatch.style.setProperty("--swatch-color", choice.hex);
-+        swatch.style.backgroundColor = choice.hex;
-+        swatch.title = choice.label;
-+        swatch.setAttribute("aria-label", choice.label);
-+
-+        if (currentColor.toLowerCase() === choice.hex.toLowerCase() || currentColor === choice.id) {
-+          swatch.setAttribute("selected", "true");
-+        }
-+
-+        swatch.addEventListener("click", () => {
-+          Services.prefs.setStringPref("hilal.theme.globalAccentColor", choice.hex);
-+          refreshGlobalColorUI();
-+          applyPreferencesTheme();
-+          if (globalCustomColor) {
-+            globalCustomColor.value = choice.hex;
-+          }
-+        });
-+
-+        globalColorSwatches.appendChild(swatch);
++      for (const choice of HilalPalette.choices) {
++        globalColorSwatches.appendChild(
++          colorSwatch(choice, currentColor, () => {
++            Services.prefs.setStringPref("hilal.theme.globalAccentColor", choice.hex);
++            refreshGlobalColorUI();
++            applyPreferencesTheme();
++          })
++        );
 +      }
 +
 +      if (globalCustomColor) {
-+        if (/^#[0-9A-Fa-f]{6}$/.test(currentColor)) {
-+          globalCustomColor.value = currentColor;
-+        }
++        globalCustomColor.value = resolveWorkspaceHex(currentColor);
 +      }
 +    };
 +
@@ -1205,20 +1189,9 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +      // 1. Resolve Accent Color
 +      const mode = Services.prefs.getStringPref("hilal.theme.accentMode", "workspace");
 +      let hex = "#0b57d0";
-+      const colorChoices = {
-+        purple: "#af51f5",
-+        blue: "#37adff",
-+        turquoise: "#00c79a",
-+        green: "#51cd00",
-+        yellow: "#ffcb00",
-+        orange: "#ff9f00",
-+        red: "#ff613d",
-+        pink: "#ff4bda",
-+      };
-+
 +      if (mode === "global") {
 +        const globalHex = Services.prefs.getStringPref("hilal.theme.globalAccentColor", "#af51f5");
-+        hex = colorChoices[globalHex] || globalHex || "#af51f5";
++        hex = resolveWorkspaceHex(globalHex);
 +      } else if (mode === "boosts") {
 +        hex = "#7c5cff";
 +      } else {
@@ -1226,7 +1199,7 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 +          const workspaces = JSON.parse(Services.prefs.getStringPref("hilal.workspaces.data", "[]"));
 +          const activeId = Services.prefs.getStringPref("hilal.workspaces.active", workspaces[0]?.id || "default");
 +          const activeWs = workspaces.find(w => w.id === activeId) || workspaces[0];
-+          hex = colorChoices[activeWs?.color] || activeWs?.color || "#af51f5";
++          hex = resolveWorkspaceHex(activeWs?.color);
 +        } catch (e) {
 +          hex = "#af51f5";
 +        }
