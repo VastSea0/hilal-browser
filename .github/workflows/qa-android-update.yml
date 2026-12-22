@@ -9,6 +9,7 @@ jobs:
   # that has the real app.
   build:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - { name: old, ref: android-v2.3.1, code: 20301, version: 2.3.1 }
@@ -28,6 +29,11 @@ jobs:
         run: |
           sed -i 's/applicationId = "com.vastsea.hilal"/applicationId = "com.vastsea.hilal.qa"/' app/build.gradle.kts
           grep -q 'com.vastsea.hilal.qa' app/build.gradle.kts
+          # Only a debug build creates this key; the APKs are signed again by hand.
+          mkdir -p ~/.android
+          [ -f ~/.android/debug.keystore ] || keytool -genkeypair -keystore ~/.android/debug.keystore \
+            -storepass android -keypass android -alias androiddebugkey -dname "CN=Android Debug,O=Android,C=US" \
+            -keyalg RSA -keysize 2048 -validity 30
           ./gradlew --no-daemon assembleRelease -Philal.versionCode=${{ matrix.code }} -Philal.versionName=${{ matrix.version }}
       - uses: actions/upload-artifact@v4
         with:
