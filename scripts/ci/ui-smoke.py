@@ -272,7 +272,7 @@ ADDONS_JS = r"""
 const resolve = arguments[arguments.length - 1];
 const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
 AddonManager.getAllAddons().then(
-  list => resolve(list.map(a => ({ id: a.id, type: a.type, active: a.isActive }))),
+  list => resolve(list.map(a => ({ id: a.id, version: a.version, type: a.type, active: a.isActive }))),
   e => resolve([{ id: "error", type: String(e), active: false }])
 );
 """
@@ -1043,6 +1043,23 @@ def extension_snapshot(m):
     """, asynchronous=True)
 
 
+def windows_startup_memory(m):
+    """Windows reports private committed bytes here, including nonresident pages."""
+    samples = []
+    start = time.monotonic()
+    for second in range(0, 21, 2):
+        time.sleep(max(0, start + second - time.monotonic()))
+        snapshot = extension_snapshot(m)
+        if "error" in snapshot:
+            return {"error": snapshot["error"], "samples": samples}
+        processes = snapshot["processes"]
+        samples.append({"seconds": round(time.monotonic() - start, 2),
+                        "privateBytes": sum(p["memoryBytes"] for p in processes),
+                        "processes": processes})
+    return {"peakMiB": round(max(s["privateBytes"] for s in samples) / 2**20),
+            "samples": samples}
+
+
 def classify_extension_errors(lines, report):
     """Keep unexplained errors fatal, including ones without native process logs."""
     module = "resource://gre/modules/ExtensionContent.sys.mjs"
@@ -1304,6 +1321,21 @@ def check_extension_filter(m, site, install=False):
             raise MarionetteError(f"Expected one new filter test tab, found {len(fresh)}")
         m.send("WebDriver:SwitchToWindow", {"handle": fresh.pop()})
         if install:
+            lists = dashboard.replace("1p-filters.html", "3p-filters.html")
+            m.send("WebDriver:Navigate", {"url": lists})
+            stats = """return document.querySelector(
+              '#lists .checked[data-key="urlhaus-1"] .leafstats'
+            )?.textContent"""
+            wait_for(m, stats, 15)
+            urlhaus = m.script(stats) or ""
+            print("URLhaus filter counts:", urlhaus, flush=True)
+            # The dashboard localizes the order and thousands separators of
+            # the used and total counts. A six-digit count would indicate
+            # the large URL list that uBlock Origin shipped before 1.78.0.
+            numbers = re.sub(r"(?<=\d)[.,\u00a0\u202f](?=\d)", "", urlhaus)
+            counts = re.findall(r"\d+", numbers)
+            if len(counts) != 2 or not all(0 < int(count) < 100_000 for count in counts):
+                return {"ok": False, "stage": "load URLhaus rules", "stats": urlhaus}
             m.send("WebDriver:Navigate", {"url": dashboard})
             # uBlock creates an empty one-line editor before its asynchronous
             # read completes. It renders the saved filters with two trailing
@@ -1738,6 +1770,16 @@ def main():
         check("welcome step count is centered", all(w["countOffset"] <= 2 for w in welcome_steps), welcome_steps)
         check("welcome offers no site search (Wikipedia) as the default engine",
               not any(w["siteSearch"] for w in welcome_steps), welcome_steps)
+        if sys.platform == "win32":
+            memory = windows_startup_memory(m)
+            report["after_welcome_memory"] = memory
+            if "peakMiB" in memory:
+                peak = memory["peakMiB"]
+                print(f"Windows private commit after welcome (sampled peak): {peak} MiB", flush=True)
+                if peak >= 1500:
+                    print(f"::warning::Windows private commit after welcome reached {peak} MiB")
+            else:
+                print("Could not measure first-run memory:", memory["error"])
         # People with Arc installed get a first step that brings their Spaces
         # over in one click. The runners have no Arc, so a stand-in migrator
         # shows the step and the wizard call is recorded, not opened.
@@ -1854,12 +1896,17 @@ def main():
           return {
             active: mgr._activeId, tab: mgr._getTabWorkspace(t), hidden: t.hidden,
             container: t.userContextId, label: t.label,
+            preload: !!gBrowser.preloadedBrowser,
             tabs: gBrowser.tabs.map(x => [mgr._getTabWorkspace(x), x.userContextId, x.hidden, x.selected]),
           };
         """)
         check("after welcome: selected tab is in the active workspace",
               after_welcome_ws["tab"] == after_welcome_ws["active"] and not after_welcome_ws["hidden"],
               after_welcome_ws)
+        check("welcome leaves only the active workspace's tab open",
+              len(after_welcome_ws["tabs"]) == 1, after_welcome_ws)
+        check("no spare new tab is loaded outside the workspace containers",
+              not after_welcome_ws["preload"], after_welcome_ws)
         workspaces = m.script("return gHilalWorkspaces._workspaces.map(w => [w.name, w.emoji])")
         check("welcome makes the three starter workspaces it offers, no extra Default one",
               len(workspaces) == 3 and "Default" not in [w[0] for w in workspaces], workspaces)
@@ -2414,6 +2461,9 @@ def main():
             for (let i = 0; i < 12; i++) { wheel(25); await sleep(16); }
             await sleep(600);
             out.long = ids.indexOf(m._activeId);
+            const tab = gBrowser.selectedTab;
+            out.inContainer = !tab.hidden && m._getTabWorkspace(tab) == ids[1] &&
+              tab.userContextId == m._workspaces[1].containerId;
             // Vertical scrolling never switches.
             for (let i = 0; i < 12; i++) { wheel(3, 40); await sleep(16); }
             await sleep(400);
@@ -2426,6 +2476,8 @@ def main():
           })().then(resolve, e => resolve({ error: String(e) }));
         """, asynchronous=True) or {}
         report["workspace_swipe"] = swipe
+        check("first visit to a starter workspace opens a tab in its container",
+              swipe.get("inContainer"), swipe)
         check("a swipe across the sidebar follows the fingers and switches workspaces once; vertical scrolling does not",
               swipe.get("count", 0) >= 2 and swipe.get("followed") and swipe.get("short") == {"index": 0, "transform": ""}
               and swipe.get("long") == 1 and swipe.get("vertical") == 1 and swipe.get("back") == 0, swipe)
