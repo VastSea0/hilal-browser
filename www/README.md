@@ -19,11 +19,10 @@ Vercel.
 The site is built from the browser's own design, so the two look the same:
 
 - **Colors.** `src/index.css` builds every Material token from the accent's
-  OKLCH hue and chroma with the tones of `MaterialYouTheme.applyTheme` in
-  `changes/browser/components/hilal/content/HilalShell.js`. The accent colors are
-  the workspace colors of `HilalWorkspaces.js` (`src/lib/theme.ts`). Change
-  them together. In Hilal Browser the site takes the browser's accent from
-  `data-hilal-accent`.
+  OKLCH hue and chroma with the tones of the browser's `theme/tokens.css`. The
+  accent colors in `src/lib/theme.ts` are those of `HilalColors.sys.mjs`. Both
+  are in `changes/browser/components/hilal`; change them together. In Hilal
+  Browser the site takes the browser's accent from `data-hilal-accent`.
 - **Shapes.** `scripts/gen-shapes.mjs` turns the browser's Material 3
   Expressive shapes (`changes/browser/components/hilal/content/shapes`) into
   `src/ui/shapeData.ts`; `src/ui/Shape.tsx` draws and morphs them.

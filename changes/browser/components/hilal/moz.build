@@ -14,10 +14,13 @@ JAR_MANIFESTS += ["jar.mn"]
 MOZ_SRC_FILES += [
     "actors/HilalNewTabChild.sys.mjs",
     "actors/HilalNewTabParent.sys.mjs",
+    "actors/HilalThemeChild.sys.mjs",
     "HilalActorRegistry.sys.mjs",
+    "HilalAppIcon.sys.mjs",
     "HilalArcSidebar.sys.mjs",
     "HilalBangs.sys.mjs",
-    "HilalIconManager.sys.mjs",
-    "HilalPalette.sys.mjs",
+    "HilalColors.sys.mjs",
+    "HilalMigration.sys.mjs",
     "HilalPrivacy.sys.mjs",
+    "HilalTheme.sys.mjs",
 ]

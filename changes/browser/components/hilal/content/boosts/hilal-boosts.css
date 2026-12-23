@@ -5,10 +5,8 @@
  */
 
 /* The Boost editor, a small Material 3 Expressive tool palette: its sections
-   are one segmented column of tonal cards. The color tokens (--primary,
-   --surface-container, ...) and --font are copied from the browser window by
-   gHilalBoostsManager.applyShellTheme(); the fallbacks only show before that
-   runs. The window is sized to its content by HilalBoostsEditor.mjs. */
+   are one segmented column of tonal cards. The window is sized to its content
+   by HilalBoostsEditor.mjs. */
 
 @font-face {
   font-family: "Hilal Symbols";
@@ -17,28 +15,28 @@
 }
 
 #hilalBoostWindow {
-  --hb-primary: var(--primary, #6750a4);
-  --hb-on-primary: var(--on-primary, #fff);
-  --hb-primary-container: var(--primary-container, #eaddff);
-  --hb-on-primary-container: var(--on-primary-container, #21005d);
-  --hb-secondary-container: var(--secondary-container, #e8def8);
-  --hb-on-secondary-container: var(--on-secondary-container, #1d192b);
-  --hb-surface: var(--surface, light-dark(#fef7ff, #141218));
-  --hb-surface-lowest: var(--surface-container-lowest, light-dark(#fff, #0f0d13));
-  --hb-surface-low: var(--surface-container-low, light-dark(#f7f2fa, #1d1b20));
-  --hb-surface-container: var(--surface-container, light-dark(#f3edf7, #211f26));
-  --hb-surface-high: var(--surface-container-high, light-dark(#ece6f0, #2b2930));
-  --hb-surface-highest: var(--surface-container-highest, light-dark(#e6e0e9, #36343b));
-  --hb-on-surface: var(--on-surface, light-dark(#1d1b20, #e6e0e9));
-  --hb-on-surface-variant: var(--hilal-on-popup-variant, var(--on-surface-variant, light-dark(#49454f, #cac4d0)));
-  --hb-outline: var(--outline, #79747e);
-  --hb-outline-variant: var(--outline-variant, light-dark(#cac4d0, #49454f));
+  --hb-primary: var(--primary);
+  --hb-on-primary: var(--on-primary);
+  --hb-primary-container: var(--primary-container);
+  --hb-on-primary-container: var(--on-primary-container);
+  --hb-secondary-container: var(--secondary-container);
+  --hb-on-secondary-container: var(--on-secondary-container);
+  --hb-surface: var(--surface);
+  --hb-surface-lowest: var(--surface-container-lowest);
+  --hb-surface-low: var(--surface-container-low);
+  --hb-surface-container: var(--surface-container);
+  --hb-surface-high: var(--surface-container-high);
+  --hb-surface-highest: var(--surface-container-highest);
+  --hb-on-surface: var(--on-surface);
+  --hb-on-surface-variant: var(--hilal-on-popup-variant);
+  --hb-outline: var(--outline);
+  --hb-outline-variant: var(--outline-variant);
 
   /* Like Hilal's other popups: bright segments on a tinted surface, round
      outer corners and tight inner ones. Controls in a segment take the
      window's tint again. */
-  --hb-background: var(--hilal-popup, var(--hb-surface-container));
-  --hb-card: var(--hilal-segment, var(--hb-surface-lowest));
+  --hb-background: var(--hilal-popup);
+  --hb-card: var(--hilal-segment);
   --hb-control: var(--hb-background);
   --hb-outer-radius: 20px;
   --hb-inner-radius: 6px;
@@ -70,8 +68,8 @@ body {
   margin: 0;
   overflow: clip;
   background: var(--hb-background);
-  color: var(--hilal-on-popup, var(--hb-on-surface));
-  font-family: var(--font, system-ui);
+  color: var(--hilal-on-popup);
+  font-family: var(--font-sans);
   font-size: 13px;
   -moz-osx-font-smoothing: grayscale;
 

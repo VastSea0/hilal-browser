@@ -7,6 +7,7 @@ const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
   AppConstants: "resource://gre/modules/AppConstants.sys.mjs",
   gHilalBoostsManager: "moz-src:///browser/components/hilal/boosts/HilalBoostsManager.sys.mjs",
+  HilalTheme: "moz-src:///browser/components/hilal/HilalTheme.sys.mjs",
 });
 
 const AUTO_MODE_PREF = "hilal.boosts.auto.mode";
@@ -28,6 +29,11 @@ function rememberOwnTheme(domain, ownTheme) {
   if (ownThemeDomains.size > OWN_THEME_DOMAINS_MAX) {
     ownThemeDomains.delete(ownThemeDomains.keys().next().value);
   }
+}
+
+// Colors come from content processes, so anything else may arrive.
+function hexColor(value) {
+  return /^#[0-9a-f]{6}$/i.test(value) ? value : null;
 }
 
 export class HilalBoostsParent extends JSWindowActorParent {
@@ -65,7 +71,7 @@ export class HilalBoostsParent extends JSWindowActorParent {
       autoTheme: true,
       smartInvert:
         Services.prefs.getBoolPref("hilal.boosts.auto.darken", true) &&
-        !!win?.MaterialYouTheme?.isDarkMode?.() &&
+        lazy.HilalTheme.isDark(win) &&
         ownThemeDomains.get(domain) === false,
       changeWasMade: true,
     });
@@ -74,7 +80,7 @@ export class HilalBoostsParent extends JSWindowActorParent {
 
   static OBSERVERS = [
     "hilal-boosts-update",
-    "hilal-accent-changed",
+    "hilal-theme-changed",
     "hilal-boosts-disable-zap",
     "hilal-boosts-disable-picker",
   ];
@@ -201,8 +207,12 @@ export class HilalBoostsParent extends JSWindowActorParent {
    */
   observe(subject, topic) {
     switch (topic) {
+      case "hilal-theme-changed":
+        if (subject != this.browsingContext.topChromeWindow) {
+          break;
+        }
+      // Fall through.
       case "hilal-boosts-update":
-      case "hilal-accent-changed":
       case "nsPref:changed":
         this.sendAsyncMessage("HilalBoost:BoostDataUpdated", {
           unloadStyles: true,
@@ -319,28 +329,13 @@ export class HilalBoostsParent extends JSWindowActorParent {
         break;
       }
       case "HilalBoost:BoostAccent": {
-        const color = message.data?.color;
-        const browser = this.browsingContext.top.embedderElement;
-        browser?.ownerDocument?.defaultView?.gHilalShell?.setBoostAccent?.(
-          browser,
-          /^#[0-9a-f]{6}$/i.test(color ?? "") ? color : null
-        );
+        lazy.HilalTheme.setPageAccent(this.manager, "boost", hexColor(message.data?.color));
         break;
       }
       case "HilalBoost:GetBrowserAccent": {
-        // The site's own color must not feed back into what it is told.
-        const theme = this.browsingContext.topChromeWindow?.MaterialYouTheme;
-        const siteColor = theme?._siteColor;
-        if (theme) {
-          theme._siteColor = null;
-        }
-        const accent = theme?.getThemeData()?.accent;
-        if (theme) {
-          theme._siteColor = siteColor;
-        }
         return {
           version: lazy.AppConstants.MOZ_APP_VERSION_DISPLAY,
-          accent: /^#[0-9a-f]{6}$/i.test(accent ?? "") ? accent : null,
+          accent: lazy.HilalTheme.accentOf(this.browsingContext.topChromeWindow),
         };
       }
       case "HilalBoost:SiteTheme": {
@@ -353,15 +348,7 @@ export class HilalBoostsParent extends JSWindowActorParent {
         if (!boosted) {
           rememberOwnTheme(domain, !!ownTheme);
         }
-        const browser = this.browsingContext.top.embedderElement;
-        // A <browser>'s ownerGlobal is undefined from a window actor parent.
-        const win = browser?.ownerDocument?.defaultView;
-        if (browser && win?.gHilalShell?.setSiteAccent) {
-          win.gHilalShell.setSiteAccent(
-            browser,
-            /^#[0-9a-f]{6}$/i.test(accent ?? "") ? accent : null
-          );
-        }
+        lazy.HilalTheme.setPageAccent(this.manager, "site", hexColor(accent));
         // The first page of a site loads before Hilal knows whether it is
         // dark on its own; apply what follows from that now.
         if (
@@ -403,20 +390,8 @@ export class HilalBoostsParent extends JSWindowActorParent {
         let workspaceGradient = [];
         if (boost.boostEntry.boostData.autoTheme) {
           // The child expects Zen's gradient format: RGB 0-255 channels.
-          const accent =
-            this.browsingContext.topChromeWindow.MaterialYouTheme?.getThemeData()
-              ?.accent;
-          const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(
-            accent ?? ""
-          );
-          if (match) {
-            workspaceGradient = [
-              {
-                c: match.slice(1).map(h => parseInt(h, 16)),
-                isPrimary: true,
-              },
-            ];
-          }
+          const { r, g, b } = InspectorUtils.colorToRGBA(lazy.HilalTheme.accentOf(win));
+          workspaceGradient = [{ c: [r, g, b], isPrimary: true }];
         }
 
         const styleData = boost.automatic

@@ -81,6 +81,7 @@ hilal-icon-mode-manual = Ayarlardan seç
 hilal-icon-mode-auto = Tarayıcı rengini izle
 hilal-icon-picker-manual-desc = İşletim sisteminizdeki tarayıcı simgesi için bir Material Design rengi seçin.
 hilal-icon-picker-auto-desc = Tarayıcının ana rengi otomatik olarak izleniyor ve simge güncelleniyor.
+hilal-icon-original = Özgün
 
 ## Privacy Level
 

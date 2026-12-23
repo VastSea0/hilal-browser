@@ -10,6 +10,9 @@
   const { SearchService } = ChromeUtils.importESModule(
     "moz-src:///toolkit/components/search/SearchService.sys.mjs"
   );
+  const { HilalTheme } = ChromeUtils.importESModule(
+    "moz-src:///browser/components/hilal/HilalTheme.sys.mjs"
+  );
 
   const HTML_NS = "http://www.w3.org/1999/xhtml";
   const CSS_HREF = "chrome://browser/content/hilal/HilalWelcome.css";
@@ -17,18 +20,16 @@
   const TIPPYTOP = "chrome://activity-stream/content/data/content/tippytop/images/";
 
   const PREF_SEEN = "hilal.welcome-screen.seen";
-  const PREF_THEME = "layout.css.prefers-color-scheme.content-override";
   const PREF_TAB_LAYOUT = "hilal.tabs.layoutMode";
   const PREF_TOOLBAR_POSITION = "hilal.toolbar.position";
   const PREF_NEWTAB_MODE = "hilal.newtab.mode";
   const PREF_PRIVACY_LEVEL = "hilal.privacy.level";
   const PREF_WORKSPACES_ENABLED = "hilal.workspaces.enabled";
 
-  // Values of layout.css.prefers-color-scheme.content-override.
   const THEMES = [
-    { value: 2, key: "system", label: "System" },
-    { value: 1, key: "light", label: "Light" },
-    { value: 0, key: "dark", label: "Dark" },
+    { key: "system", label: "System" },
+    { key: "light", label: "Light" },
+    { key: "dark", label: "Dark" },
   ];
 
   const TAB_LAYOUTS = [
@@ -93,7 +94,7 @@
       this._engines = [];
 
       const prefs = Services.prefs;
-      this._theme = prefs.getIntPref(PREF_THEME, 2);
+      this._theme = HilalTheme.mode;
       // A new profile starts with the sidebar layout preselected.
       if (prefs.getStringPref(PREF_TAB_LAYOUT, "vertical") === "horizontal") {
         this._tabLayout = "horizontal";
@@ -125,7 +126,6 @@
       (document.body || document.documentElement).appendChild(this._overlay);
       document.documentElement.setAttribute("hilal-welcome-stage", "true");
 
-      this._applyTheme();
       this._enginesReady = this._loadEngines();
       this._arcReady = this._arcMigrator().then(migrator => {
         if (migrator) {
@@ -354,13 +354,13 @@
             { class: "hw-tiles hw-tiles-3", role: "radiogroup" },
             THEMES.map(theme =>
               this._tile({
-                selected: this._theme === theme.value,
+                selected: this._theme === theme.key,
                 preview: h("span", { class: `hw-preview hw-preview-${theme.key}` }),
                 labelId: `hilal-welcome-theme-${theme.key}`,
                 label: theme.label,
                 onSelect: () => {
-                  this._theme = theme.value;
-                  this._applyTheme();
+                  this._theme = theme.key;
+                  HilalTheme.setMode(theme.key);
                   this._render();
                 },
               })
@@ -574,20 +574,6 @@
       this._render({ focus: true });
     }
 
-    _isDark() {
-      if (this._theme === 0) {
-        return true;
-      }
-      if (this._theme === 1) {
-        return false;
-      }
-      return window.matchMedia("(prefers-color-scheme: dark)").matches;
-    }
-
-    _applyTheme() {
-      this._overlay?.setAttribute("data-theme", this._isDark() ? "dark" : "light");
-    }
-
     async _loadEngines() {
       try {
         const engines = await SearchService.getVisibleEngines();
@@ -644,7 +630,6 @@
     async _finish() {
       const prefs = Services.prefs;
       try {
-        prefs.setIntPref(PREF_THEME, this._theme);
         // The shell reads its layout pref; native sidebar.* prefs stay as the
         // branding sets them so Firefox's own sidebar never comes back.
         // The sidebar layout is vertical tabs with the toolbar in the sidebar,

@@ -269,7 +269,7 @@
   margin-inline-end: 4px;
   border-radius: 9999px;
   background-color: color-mix(in srgb, #8000d7 22%, transparent);
-  color: var(--md-sys-color-on-surface);
+  color: var(--on-surface);
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
@@ -300,13 +300,13 @@
   padding: 0;
   border-radius: 9999px;
   background: transparent;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--on-surface-variant);
   -moz-window-dragging: no-drag;
 }
 
 :is(#hilal-native-slot, #hilal-downloads-slot) > toolbarbutton:hover:not([disabled]) {
-  background-color: var(--md-sys-color-surface-container-high);
-  color: var(--md-sys-color-on-surface);
+  background-color: var(--surface-container-high);
+  color: var(--on-surface);
 }
 
 :is(#hilal-native-slot, #hilal-downloads-slot) > toolbarbutton[hidden] {
@@ -377,7 +377,7 @@
   outline: none !important;
   box-shadow: none !important;
   background: transparent !important;
-  color: var(--md-sys-color-on-surface-variant) !important;
+  color: var(--on-surface-variant) !important;
   cursor: pointer !important;
   padding: 0 !important;
   margin: 0 !important;
@@ -394,16 +394,16 @@
 #hilal-extensions-slot .unified-extensions-item-action-button:hover:not([disabled]),
 #hilal-extensions-slot #unified-extensions-button:hover:not([disabled]),
 #hilal-extensions-slot > toolbarbutton:not(.unified-extensions-item-menu-button):hover:not([disabled]) {
-  background-color: var(--md-sys-color-surface-container-high) !important;
-  color: var(--md-sys-color-on-surface) !important;
+  background-color: var(--surface-container-high) !important;
+  color: var(--on-surface) !important;
   transform: scale(1.06) !important;
 }
 
 #hilal-extensions-slot .unified-extensions-item-action-button:active:not([disabled]),
 #hilal-extensions-slot #unified-extensions-button:active:not([disabled]),
 #hilal-extensions-slot > toolbarbutton:not(.unified-extensions-item-menu-button):active:not([disabled]) {
-  background-color: var(--md-sys-color-surface-container-highest) !important;
-  color: var(--md-sys-color-primary) !important;
+  background-color: var(--surface-container-highest) !important;
+  color: var(--primary) !important;
   transform: scale(0.9) !important;
 }
 
@@ -445,7 +445,7 @@
 
 :is(#hilal-native-slot, #hilal-downloads-slot) > toolbarbutton:focus-visible,
 #hilal-extensions-slot toolbarbutton:focus-visible {
-  outline: 2px solid var(--md-sys-color-primary) !important;
+  outline: 2px solid var(--primary) !important;
   outline-offset: 1px !important;
 }
 
@@ -476,8 +476,8 @@
   line-height: 13px !important;
   text-align: center !important;
   border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
-  background-color: var(--md-sys-color-error, #b3261e) !important;
-  color: var(--md-sys-color-on-error, #ffffff) !important;
+  background-color: var(--error) !important;
+  color: var(--on-error) !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
   display: flex !important;
   align-items: center !important;
@@ -506,15 +506,15 @@
   max-height: 36px !important;
   align-self: center !important;
   padding: 0 12px !important;
-  background-color: var(--surface-container-high, var(--md-sys-color-surface-container-high, #262b32)) !important;
+  background-color: var(--surface-container-high) !important;
   border: none !important;
   -moz-window-dragging: no-drag !important;
   box-sizing: border-box !important;
 }
 
 #hilal-url-container:focus-within {
-  background-color: var(--surface-container-highest, var(--md-sys-color-surface-container-highest, #31363e)) !important;
-  box-shadow: 0 0 0 2px var(--primary, var(--md-sys-color-primary, #a8c7fa)) !important;
+  background-color: var(--surface-container-highest) !important;
+  box-shadow: 0 0 0 2px var(--primary) !important;
 }
 
 #hilal-url-security-icon {
@@ -535,7 +535,7 @@
   border: none !important;
   outline: none !important;
   box-shadow: none !important;
-  color: var(--on-surface, var(--md-sys-color-on-surface, #e1e2e9)) !important;
+  color: var(--on-surface) !important;
   font-family: inherit;
   font-size: 13.5px;
   padding: 0;
@@ -544,7 +544,7 @@
 }
 
 #hilal-url-input::placeholder {
-  color: var(--on-surface-variant, var(--md-sys-color-on-surface-variant, #c3c7cf));
+  color: var(--on-surface-variant);
   opacity: 0.7;
 }
 
@@ -634,7 +634,7 @@
   border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
   border: none !important;
   background: transparent !important;
-  color: var(--md-sys-color-on-surface-variant, #c3c7cf) !important;
+  color: var(--on-surface-variant) !important;
   cursor: pointer !important;
   padding: 0 !important;
   margin: 0 !important;
@@ -647,8 +647,8 @@
 
 #page-action-buttons > .urlbar-page-action:hover,
 #urlbar-zoom-button:hover {
-  background-color: var(--md-sys-color-surface-container-highest, rgba(255, 255, 255, 0.1)) !important;
-  color: var(--md-sys-color-on-surface, #e2e2e9) !important;
+  background-color: var(--surface-container-highest) !important;
+  color: var(--on-surface) !important;
   transform: scale(1.08) !important;
 }
 
@@ -670,14 +670,14 @@
 #star-button-box[starred="true"],
 #star-button-box:has(#star-button[starred]),
 #star-button[starred] {
-  color: var(--md-sys-color-primary, #a8c7fa) !important;
-  fill: var(--md-sys-color-primary, #a8c7fa) !important;
+  color: var(--primary) !important;
+  fill: var(--primary) !important;
 }
 
 /* Reader Mode Active State */
 #reader-mode-button[readeractive="true"] {
-  background-color: var(--md-sys-color-primary-container, rgba(168, 199, 250, 0.2)) !important;
-  color: var(--md-sys-color-on-primary-container, #a8c7fa) !important;
+  background-color: var(--primary-container) !important;
+  color: var(--on-primary-container) !important;
 }
 
 /* Material 3 Theme / Palette Menu */
@@ -714,8 +714,8 @@
   top: calc(100% + 8px);
   left: 0;
   right: 0;
-  background-color: var(--surface-container-high, var(--md-sys-color-surface-container-high, #21252d)) !important;
-  border: 1px solid var(--outline-variant, var(--md-sys-color-outline-variant, rgba(255, 255, 255, 0.1))) !important;
+  background-color: var(--surface-container-high) !important;
+  border: 1px solid var(--outline-variant) !important;
   border-radius: 16px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
   z-index: 100000;
@@ -731,7 +731,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.8px;
-  color: var(--outline, var(--md-sys-color-outline, #8c9199));
+  color: var(--outline);
   padding: 6px 12px 4px 12px;
   user-select: none;
 }
@@ -852,8 +852,8 @@
   max-width: 220px;
   flex: 0 1 200px;
   padding: 0 8px 0 10px !important;
-  background-color: var(--surface-container, var(--md-sys-color-surface-container, #1a1e26));
-  color: var(--on-surface-variant, var(--md-sys-color-on-surface-variant, #c3c7cf));
+  background-color: var(--surface-container);
+  color: var(--on-surface-variant);
   cursor: pointer;
   border: none !important;
   -moz-window-dragging: no-drag;
@@ -865,13 +865,13 @@
 }
 
 .hilal-htab:not(.active):hover {
-  background-color: var(--surface-container-high, var(--md-sys-color-surface-container-high, #242933));
-  color: var(--on-surface, var(--md-sys-color-on-surface, #e1e2e9));
+  background-color: var(--surface-container-high);
+  color: var(--on-surface);
 }
 
 .hilal-htab.active {
-  background-color: var(--secondary-container, var(--md-sys-color-secondary-container, #31363e)) !important;
-  color: var(--on-secondary-container, var(--md-sys-color-primary, #a8c7fa)) !important;
+  background-color: var(--secondary-container) !important;
+  color: var(--on-secondary-container, var(--primary)) !important;
   font-weight: 500;
 }
 
@@ -918,11 +918,11 @@
 }
 
 .hilal-htab.drop-before {
-  box-shadow: inset 2px 0 0 0 var(--primary, var(--md-sys-color-primary, #a8c7fa)) !important;
+  box-shadow: inset 2px 0 0 0 var(--primary) !important;
 }
 
 .hilal-htab.drop-after {
-  box-shadow: inset -2px 0 0 0 var(--primary, var(--md-sys-color-primary, #a8c7fa)) !important;
+  box-shadow: inset -2px 0 0 0 var(--primary) !important;
 }
 
 .hilal-htab-favicon {
@@ -992,7 +992,7 @@
 .hilal-htab-sound-btn:focus-visible,
 .hilal-htab-close-btn:focus-visible,
 .hilal-tab-close-btn:focus-visible {
-  outline: 2px solid var(--primary, var(--md-sys-color-primary, #a8c7fa)) !important;
+  outline: 2px solid var(--primary) !important;
   outline-offset: -2px !important;
 }
 
@@ -1059,7 +1059,7 @@
 
 .split-active .hilal-split-badge,
 .hilal-split-badge.active {
-  color: var(--primary, var(--md-sys-color-primary, #a8c7fa)) !important;
+  color: var(--primary) !important;
   opacity: 1 !important;
 }
 
@@ -1214,7 +1214,7 @@
   align-items: center;
   gap: 8px;
   padding: 2px 2px 10px 2px;
-  border-bottom: 1px solid var(--outline-variant, var(--md-sys-color-outline-variant, rgba(255, 255, 255, 0.08))) !important;
+  border-bottom: 1px solid var(--outline-variant) !important;
   margin-bottom: 6px;
   overflow-x: auto;
   scrollbar-width: none;
@@ -1254,7 +1254,7 @@
   text-transform: uppercase;
   letter-spacing: 0.8px;
   font-weight: 700;
-  color: var(--outline, var(--md-sys-color-outline, #8c9199));
+  color: var(--outline);
   user-select: none;
 }
 
@@ -1341,7 +1341,7 @@
 }
 
 .hilal-tab-pill.split-tab.split-active {
-  border-left-color: var(--primary, var(--md-sys-color-primary, #a8c7fa)) !important;
+  border-left-color: var(--primary) !important;
 }
 
 .hilal-tab-pill.split-tab.split-partner {
@@ -1359,11 +1359,11 @@
 }
 
 .hilal-tab-pill.drop-before {
-  box-shadow: inset 0 2px 0 0 var(--primary, var(--md-sys-color-primary, #a8c7fa)) !important;
+  box-shadow: inset 0 2px 0 0 var(--primary) !important;
 }
 
 .hilal-tab-pill.drop-after {
-  box-shadow: inset 0 -2px 0 0 var(--primary, var(--md-sys-color-primary, #a8c7fa)) !important;
+  box-shadow: inset 0 -2px 0 0 var(--primary) !important;
 }
 
 /* Folders: dragged as a whole, and a tab dropped on one goes into it */
@@ -1509,7 +1509,7 @@
 /* Sidebar Footer */
 #hilal-sidebar-footer {
   padding-top: 6px;
-  border-top: 1px solid var(--outline-variant, var(--md-sys-color-outline-variant, rgba(255, 255, 255, 0.08))) !important;
+  border-top: 1px solid var(--outline-variant) !important;
   margin-top: 4px;
   flex-shrink: 0;
 }
@@ -1572,7 +1572,7 @@
   overflow: clip !important;
   outline: none;
   box-shadow: var(--hilal-page-shadow) !important;
-  background: var(--md-sys-color-surface-container-lowest, #fff);
+  background: var(--surface-container-lowest);
 }
 
 #tabbrowser-tabpanels .browserStack,
@@ -1665,8 +1665,10 @@
   animation: hilal-ws-scrim-in 200ms linear;
 }
 
-:root[data-theme-mode="dark"] #hilal-ws-dialog-overlay {
-  background: oklch(0 0 0 / 0.5);
+@media (prefers-color-scheme: dark) {
+  #hilal-ws-dialog-overlay {
+    background: oklch(0 0 0 / 0.5);
+  }
 }
 
 #hilal-ws-dialog-overlay[closing] {
@@ -1729,18 +1731,20 @@
   animation: hilal-ws-dialog-in 400ms var(--md-sys-motion-easing-decelerate, cubic-bezier(0.05, 0.7, 0.1, 1));
 }
 
-:root[data-theme-mode="dark"] #hilal-ws-dialog {
-  --ws-surface: oklch(0.255 0.022 var(--ws-hue));
-  --ws-segment: oklch(0.31 0.025 var(--ws-hue));
-  --ws-tile: oklch(0.36 0.03 var(--ws-hue));
-  --ws-field: oklch(0.36 0.04 var(--ws-hue));
-  --ws-on: oklch(0.95 0.01 var(--ws-hue));
-  --ws-on-variant: oklch(0.8 0.025 var(--ws-hue));
-  --ws-container: oklch(0.42 0.1 var(--ws-hue));
-  --ws-on-container: oklch(0.94 0.03 var(--ws-hue));
-  --ws-accent: oklch(0.82 0.12 var(--ws-hue));
-  --ws-on-accent: oklch(0.22 0.05 var(--ws-hue));
-  --ws-state: oklch(1 0 0 / 0.08);
+@media (prefers-color-scheme: dark) {
+  #hilal-ws-dialog {
+    --ws-surface: oklch(0.255 0.022 var(--ws-hue));
+    --ws-segment: oklch(0.31 0.025 var(--ws-hue));
+    --ws-tile: oklch(0.36 0.03 var(--ws-hue));
+    --ws-field: oklch(0.36 0.04 var(--ws-hue));
+    --ws-on: oklch(0.95 0.01 var(--ws-hue));
+    --ws-on-variant: oklch(0.8 0.025 var(--ws-hue));
+    --ws-container: oklch(0.42 0.1 var(--ws-hue));
+    --ws-on-container: oklch(0.94 0.03 var(--ws-hue));
+    --ws-accent: oklch(0.82 0.12 var(--ws-hue));
+    --ws-on-accent: oklch(0.22 0.05 var(--ws-hue));
+    --ws-state: oklch(1 0 0 / 0.08);
+  }
 }
 
 #hilal-ws-dialog-overlay[closing] #hilal-ws-dialog {
@@ -2470,8 +2474,8 @@
 }
 
 #hilal-url-boost-btn.hilal-boost-active {
-  background-color: var(--md-sys-color-primary-container) !important;
-  color: var(--md-sys-color-on-primary-container) !important;
+  background-color: var(--primary-container) !important;
+  color: var(--on-primary-container) !important;
 }
 
 /* The Boosts menu: an M3 Expressive card with the site under a bolt on a
@@ -2755,8 +2759,8 @@
   z-index: 100003;
   padding: 10px 18px;
   border-radius: 9999px;
-  background-color: var(--md-sys-color-inverse-surface, #2f3036);
-  color: var(--md-sys-color-inverse-on-surface, #f1f0f7);
+  background-color: var(--inverse-surface);
+  color: var(--inverse-on-surface);
   font-size: 13px;
   font-weight: 500;
   pointer-events: none;

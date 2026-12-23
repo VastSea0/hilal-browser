@@ -91,12 +91,10 @@ function spaceColor(space) {
     return null;
   }
   const channel = value =>
-    Math.round(Math.min(1, Math.max(0, Number(value) || 0)) * 255);
-  return {
-    r: channel(color.red),
-    g: channel(color.green),
-    b: channel(color.blue),
-  };
+    Math.round(Math.min(1, Math.max(0, Number(value) || 0)) * 255)
+      .toString(16)
+      .padStart(2, "0");
+  return `#${channel(color.red)}${channel(color.green)}${channel(color.blue)}`;
 }
 
 // Returns [{ url, title }] for tabs and [{ title, children }] for folders.

@@ -59,12 +59,22 @@
   display: none !important;
 }
 
-:root[data-theme="light"] {
-  color-scheme: light;
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
+:root {
+  /* What the m3e-web widgets take their colors from. */
+  --md-sys-color-primary: var(--primary);
+  --md-sys-color-on-primary: var(--on-primary);
+  --md-sys-color-primary-container: var(--primary-container);
+  --md-sys-color-on-primary-container: var(--on-primary-container);
+  --md-sys-color-secondary-container: var(--secondary-container);
+  --md-sys-color-on-secondary-container: var(--on-secondary-container);
+  --md-sys-color-surface: var(--surface);
+  --md-sys-color-surface-container: var(--surface-container);
+  --md-sys-color-surface-container-low: var(--surface-container-low);
+  --md-sys-color-surface-container-highest: var(--surface-container-highest);
+  --md-sys-color-on-surface: var(--on-surface);
+  --md-sys-color-on-surface-variant: var(--on-surface-variant);
+  --md-sys-color-outline: var(--outline);
+  --md-sys-color-outline-variant: var(--outline-variant);
 }
 
 ::selection {
@@ -1343,22 +1353,22 @@ html|m3e-button-segment {
   gap: 8px;
   padding: 12px 8px;
   border-radius: 16px;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  background: var(--md-sys-color-surface-container-low);
-  color: var(--md-sys-color-on-surface);
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container-low);
+  color: var(--on-surface);
   cursor: pointer;
   transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
 }
 
 .hilal-icon-card:not(:disabled):hover {
-  background: var(--md-sys-color-surface-container);
+  background: var(--surface-container);
   transform: translateY(-1px);
 }
 
 .hilal-icon-card[selected="true"] {
-  border-color: var(--icon-swatch, var(--md-sys-color-primary));
-  background: color-mix(in srgb, var(--icon-swatch, var(--md-sys-color-primary)) 12%, var(--md-sys-color-surface-container-low));
-  outline: 2px solid var(--icon-swatch, var(--md-sys-color-primary));
+  border-color: var(--icon-swatch, var(--primary));
+  background: color-mix(in srgb, var(--icon-swatch, var(--primary)) 12%, var(--surface-container-low));
+  outline: 2px solid var(--icon-swatch, var(--primary));
   outline-offset: -1px;
 }
 

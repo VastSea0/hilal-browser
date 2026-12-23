@@ -2,33 +2,11 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-/*
- * Firefox's in-content pages (Add-ons, "Your tab just crashed" and the other
- * info pages) in Hilal's Material 3 Expressive style, the same language as
- * Settings. Imported by aboutaddons.css and info-pages.css.
- *
- * The colors below are a baseline for the first paint and for pages in the
- * content process. Pages in the parent process get the browser window's
- * accent tokens as inline styles on their root (HilalShell.js), which win.
- */
+/* Add-ons, Passwords, "Your tab just crashed" and Firefox's other info pages in
+   Hilal's Material 3 Expressive style, the same language as Settings. Imported
+   by the pages' own style sheets. */
 
-:root {
-  --primary: light-dark(#6750a4, #d0bcff);
-  --on-primary: light-dark(#ffffff, #381e72);
-  --primary-container: light-dark(#eaddff, #4f378b);
-  --on-primary-container: light-dark(#21005d, #eaddff);
-  --secondary-container: light-dark(#e8def8, #4a4458);
-  --on-secondary-container: light-dark(#1d192b, #e8def8);
-  --surface: light-dark(#fef7ff, #141218);
-  --surface-container-low: light-dark(#f7f2fa, #1d1b20);
-  --surface-container: light-dark(#f3edf7, #211f26);
-  --surface-container-high: light-dark(#ece6f0, #2b2930);
-  --surface-container-highest: light-dark(#e6e0e9, #36343b);
-  --on-surface: light-dark(#1d1b20, #e6e0e9);
-  --on-surface-variant: light-dark(#49454f, #cac4d0);
-  --outline: light-dark(#79747e, #938f99);
-  --outline-variant: light-dark(#cac4d0, #49454f);
-}
+@import url("chrome://browser/content/hilal/theme/tokens.css");
 
 /* Firefox's widgets declare their defaults on :host inside shadow DOM, so
    the tokens are set on the host elements too. */

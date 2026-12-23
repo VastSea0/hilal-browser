@@ -268,7 +268,7 @@ index 533d4db7731b..c0f102bd9f10 100644
          return;
        }
 diff --git a/browser/components/preferences/main.js b/browser/components/preferences/main.js
-index b3ffca79af8f..288d94a8eeab 100644
+index b3ffca79af8f..9a3b1c7eefa3 100644
 --- a/browser/components/preferences/main.js
 +++ b/browser/components/preferences/main.js
 @@ -13,7 +13,7 @@
@@ -327,7 +327,7 @@ index b3ffca79af8f..288d94a8eeab 100644
    };
  
    const items = includeIsDefaultPane
-@@ -1824,6 +1842,2842 @@ gMainPane.initialized = new Promise(res => {
+@@ -1824,6 +1842,2712 @@ gMainPane.initialized = new Promise(res => {
    gMainPane.setInitialized = res;
  });
  
@@ -550,7 +550,7 @@ index b3ffca79af8f..288d94a8eeab 100644
 +        customError.setAttribute("role", "alert");
 +        customError.setAttribute(
 +          "style",
-+          "margin: 10px 0 0; color: var(--md-sys-color-error, #b3261e);"
++          "margin: 10px 0 0; color: var(--error);"
 +        );
 +        customForm.appendChild(customError);
 +      }
@@ -670,7 +670,6 @@ index b3ffca79af8f..288d94a8eeab 100644
 +
 +    refreshHilalSidebarCustomList();
 +
-+    // Follow the browser when its accent changes (workspace, site, boost).
 +    // The search field shows focus by lifting (hilal-settings.css); its
 +    // native focus ring sits inside the widget's shadow DOM, out of reach of
 +    // the stylesheet.
@@ -679,13 +678,6 @@ index b3ffca79af8f..288d94a8eeab 100644
 +      await search?.updateComplete;
 +      search?.shadowRoot?.querySelector("input")?.style.setProperty("outline", "none");
 +    });
-+    const onBrowserAccent = () => applyPreferencesTheme();
-+    Services.obs.addObserver(onBrowserAccent, "hilal-accent-changed");
-+    window.addEventListener(
-+      "unload",
-+      () => Services.obs.removeObserver(onBrowserAccent, "hilal-accent-changed"),
-+      { once: true }
-+    );
 +    // Automatic colors: boosts for unboosted sites and the site's accent.
 +    const hilalAutoBoostMode = document.getElementById("hilalAutoBoostMode");
 +    if (hilalAutoBoostMode) {
@@ -873,8 +865,11 @@ index b3ffca79af8f..288d94a8eeab 100644
 +    const globalColorSwatches = document.getElementById("hilalGlobalColorSwatches");
 +    const globalCustomColor = document.getElementById("hilalGlobalCustomColor");
 +
-+    const { HilalPalette } = ChromeUtils.importESModule(
-+      "moz-src:///browser/components/hilal/HilalPalette.sys.mjs"
++    const { HilalColors } = ChromeUtils.importESModule(
++      "moz-src:///browser/components/hilal/HilalColors.sys.mjs"
++    );
++    const { HilalTheme } = ChromeUtils.importESModule(
++      "moz-src:///browser/components/hilal/HilalTheme.sys.mjs"
 +    );
 +
 +    const getWorkspacesData = () => {
@@ -893,8 +888,7 @@ index b3ffca79af8f..288d94a8eeab 100644
 +      Services.prefs.setStringPref("hilal.workspaces.data", JSON.stringify(data));
 +    };
 +
-+    const resolveWorkspaceHex = colorVal =>
-+      HilalPalette.hexOf(colorVal || "purple");
++    const resolveWorkspaceHex = color => HilalColors.toHex(color || HilalColors.DEFAULT);
 +
 +    const colorSwatch = (choice, current, onPick) => {
 +      const swatch = document.createElement("button");
@@ -905,9 +899,9 @@ index b3ffca79af8f..288d94a8eeab 100644
 +      document.l10n.setAttributes(
 +        swatch,
 +        "hilal-color-choice",
-+        HilalPalette.l10nArgs(choice.id)
++        HilalColors.l10nArgs(choice.id)
 +      );
-+      if (HilalPalette.find(current) === choice) {
++      if (HilalColors.normalize(current) == choice.id) {
 +        swatch.setAttribute("selected", "true");
 +      }
 +      swatch.addEventListener("click", () => onPick(choice));
@@ -953,13 +947,9 @@ index b3ffca79af8f..288d94a8eeab 100644
 +      const hubSwatches = document.getElementById("hubAccentSwatches");
 +      const hubSource = document.getElementById("hubActiveAccentSource");
 +      const hubThemePills = document.getElementById("hubThemePills");
-+      const contentOverride = Services.prefs.getIntPref(
-+        "layout.css.prefers-color-scheme.content-override",
-+        2
-+      );
 +      if (hubThemePills) {
-+        for (const btn of hubThemePills.querySelectorAll("[data-theme-override]")) {
-+          const active = Number(btn.dataset.themeOverride) === contentOverride;
++        for (const btn of hubThemePills.querySelectorAll("[data-theme-mode]")) {
++          const active = btn.dataset.themeMode == HilalTheme.mode;
 +          btn.setAttribute("aria-checked", active ? "true" : "false");
 +          btn.toggleAttribute("data-selected", active);
 +        }
@@ -986,7 +976,7 @@ index b3ffca79af8f..288d94a8eeab 100644
 +          ? Services.prefs.getStringPref("hilal.theme.globalAccentColor", "#af51f5")
 +          : activeWs?.color || "purple";
 +      // The tile has room for the first eight; Appearance offers them all.
-+      for (const choice of HilalPalette.choices.slice(0, 8)) {
++      for (const choice of HilalColors.choices.slice(0, 8)) {
 +        hubSwatches.appendChild(
 +          colorSwatch(choice, currentVal, () => {
 +            if (mode === "global") {
@@ -999,7 +989,6 @@ index b3ffca79af8f..288d94a8eeab 100644
 +            }
 +            refreshHubAccentUI();
 +            refreshWorkspacesRosterUI();
-+            applyPreferencesTheme();
 +          })
 +        );
 +      }
@@ -1045,13 +1034,12 @@ index b3ffca79af8f..288d94a8eeab 100644
 +        const swatches = document.createElement("div");
 +        swatches.className = "m3-color-swatches";
 +
-+        for (const choice of HilalPalette.choices) {
++        for (const choice of HilalColors.choices) {
 +          swatches.appendChild(
 +            colorSwatch(choice, ws.color, () => {
 +              ws.color = choice.id;
 +              setWorkspacesData(workspaces);
 +              refreshWorkspaceColorsUI();
-+              applyPreferencesTheme();
 +            })
 +          );
 +        }
@@ -1064,9 +1052,8 @@ index b3ffca79af8f..288d94a8eeab 100644
 +        // The row is rebuilt once the color is chosen, not while the system's
 +        // color picker is still open on this input.
 +        custom.addEventListener("input", () => {
-+          ws.color = HilalPalette.find(custom.value)?.id || custom.value;
++          ws.color = HilalColors.normalize(custom.value);
 +          setWorkspacesData(workspaces);
-+          applyPreferencesTheme();
 +        });
 +        custom.addEventListener("change", refreshWorkspaceColorsUI);
 +        swatches.appendChild(custom);
@@ -1081,12 +1068,11 @@ index b3ffca79af8f..288d94a8eeab 100644
 +      globalColorSwatches.textContent = "";
 +      const currentColor = Services.prefs.getStringPref("hilal.theme.globalAccentColor", "#af51f5");
 +
-+      for (const choice of HilalPalette.choices) {
++      for (const choice of HilalColors.choices) {
 +        globalColorSwatches.appendChild(
 +          colorSwatch(choice, currentColor, () => {
 +            Services.prefs.setStringPref("hilal.theme.globalAccentColor", choice.hex);
 +            refreshGlobalColorUI();
-+            applyPreferencesTheme();
 +          })
 +        );
 +      }
@@ -1101,7 +1087,6 @@ index b3ffca79af8f..288d94a8eeab 100644
 +        const hex = globalCustomColor.value;
 +        Services.prefs.setStringPref("hilal.theme.globalAccentColor", hex);
 +        refreshGlobalColorUI();
-+        applyPreferencesTheme();
 +      });
 +    }
 +
@@ -1134,102 +1119,6 @@ index b3ffca79af8f..288d94a8eeab 100644
 +      }
 +    };
 +
-+    this.syncSubDialogTheme = subDoc => {
-+      if (!subDoc?.documentElement) return;
-+      const src = document.documentElement;
-+      const dst = subDoc.documentElement;
-+      for (let i = 0; i < src.style.length; i++) {
-+        const prop = src.style[i];
-+        if (prop.startsWith("--")) {
-+          dst.style.setProperty(prop, src.style.getPropertyValue(prop));
-+        }
-+      }
-+      const theme = src.getAttribute("data-theme");
-+      if (theme) {
-+        dst.setAttribute("data-theme", theme);
-+      }
-+    };
-+
-+    const syncOpenSubDialogs = () => {
-+      for (const frame of document.querySelectorAll("#dialogStack .dialogFrame")) {
-+        this.syncSubDialogTheme(frame.contentDocument);
-+      }
-+    };
-+
-+    const applyPreferencesTheme = () => {
-+      // The browser window's Material tokens are the source of truth;
-+      // copying them keeps Settings in the same colors as the browser.
-+      const browserWin = Services.wm.getMostRecentWindow("navigator:browser");
-+      const browserStyle = browserWin?.document.documentElement.style;
-+      if (browserStyle?.getPropertyValue("--primary")) {
-+        const root = document.documentElement;
-+        for (let i = 0; i < browserStyle.length; i++) {
-+          const name = browserStyle[i];
-+          if (name.startsWith("--")) {
-+            root.style.setProperty(name, browserStyle.getPropertyValue(name));
-+          }
-+        }
-+        root.setAttribute(
-+          "data-theme",
-+          browserWin.MaterialYouTheme?.isDarkMode?.() ? "dark" : "light"
-+        );
-+        syncOpenSubDialogs();
-+        return;
-+      }
-+      // 1. Resolve Accent Color
-+      const mode = Services.prefs.getStringPref("hilal.theme.accentMode", "workspace");
-+      let hex = "#0b57d0";
-+      if (mode === "global") {
-+        const globalHex = Services.prefs.getStringPref("hilal.theme.globalAccentColor", "#af51f5");
-+        hex = resolveWorkspaceHex(globalHex);
-+      } else if (mode === "boosts") {
-+        hex = "#7c5cff";
-+      } else {
-+        try {
-+          const workspaces = JSON.parse(Services.prefs.getStringPref("hilal.workspaces.data", "[]"));
-+          const activeId = Services.prefs.getStringPref("hilal.workspaces.active", workspaces[0]?.id || "default");
-+          const activeWs = workspaces.find(w => w.id === activeId) || workspaces[0];
-+          hex = resolveWorkspaceHex(activeWs?.color);
-+        } catch (e) {
-+          hex = "#af51f5";
-+        }
-+      }
-+
-+      // 2. Resolve Dark / Light Mode
-+      const contentOverride = Services.prefs.getIntPref("layout.css.prefers-color-scheme.content-override", 2);
-+      let isDark = false;
-+      if (contentOverride === 0) {
-+        isDark = true;
-+      } else if (contentOverride === 1) {
-+        isDark = false;
-+      } else {
-+        isDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-+      }
-+
-+      document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
-+
-+      // Apply dynamic tokens
-+      document.documentElement.style.setProperty("--primary", hex);
-+      document.documentElement.style.setProperty("--md-sys-color-primary", hex);
-+      document.documentElement.style.setProperty("--color-accent-primary", hex);
-+      if (isDark) {
-+        const container = `color-mix(in srgb, ${hex} 32%, #1b1e25)`;
-+        const onContainer = `color-mix(in srgb, ${hex} 35%, #ffffff)`;
-+        document.documentElement.style.setProperty("--primary-container", container);
-+        document.documentElement.style.setProperty("--on-primary-container", onContainer);
-+        document.documentElement.style.setProperty("--md-sys-color-primary-container", container);
-+        document.documentElement.style.setProperty("--md-sys-color-on-primary-container", onContainer);
-+      } else {
-+        const container = `color-mix(in srgb, ${hex} 20%, #f2f3fa)`;
-+        const onContainer = `color-mix(in srgb, ${hex} 75%, #181c22)`;
-+        document.documentElement.style.setProperty("--primary-container", container);
-+        document.documentElement.style.setProperty("--on-primary-container", onContainer);
-+        document.documentElement.style.setProperty("--md-sys-color-primary-container", container);
-+        document.documentElement.style.setProperty("--md-sys-color-on-primary-container", onContainer);
-+      }
-+      syncOpenSubDialogs();
-+    };
-+
 +    if (accentModeRadioGroup) {
 +      const currentMode = Services.prefs.getStringPref("hilal.theme.accentMode", "workspace");
 +      updateAccentModeUI(currentMode);
@@ -1244,7 +1133,6 @@ index b3ffca79af8f..288d94a8eeab 100644
 +          Services.prefs.setBoolPref("hilal.boosts.enabled", true);
 +        }
 +        updateAccentModeUI(selected);
-+        applyPreferencesTheme();
 +      };
 +
 +      accentModeRadioGroup.addEventListener("command", () => onModeChange());
@@ -1269,20 +1157,18 @@ index b3ffca79af8f..288d94a8eeab 100644
 +    refreshWorkspaceColorsUI();
 +    refreshGlobalColorUI();
 +    refreshHubAccentUI();
-+    applyPreferencesTheme();
-+    syncOpenSubDialogs();
 +
 +    // -- Hilal App Icon Customization ---------------------------------------
-+    const { HilalIconManager, ICON_VARIANTS } = ChromeUtils.importESModule(
-+      "moz-src:///browser/components/hilal/HilalIconManager.sys.mjs"
++    const { HilalAppIcon } = ChromeUtils.importESModule(
++      "moz-src:///browser/components/hilal/HilalAppIcon.sys.mjs"
 +    );
 +    const iconModeGroup = document.getElementById("hilalIconMode");
 +    const iconColorGrid = document.getElementById("hilalIconColorGrid");
 +    const iconPickerDesc = document.getElementById("hilalIconPickerDesc");
 +
 +    const refreshAppIconUI = () => {
-+      const iconMode = HilalIconManager.getMode();
-+      const activeColorId = HilalIconManager.resolveEffectiveColorId();
++      const iconMode = Services.prefs.getStringPref("hilal.icon.mode");
++      const activeColor = HilalAppIcon.colorFor(window.browsingContext.topChromeWindow);
 +
 +      if (iconPickerDesc) {
 +        document.l10n.setAttributes(
@@ -1307,32 +1193,35 @@ index b3ffca79af8f..288d94a8eeab 100644
 +      if (iconColorGrid) {
 +        iconColorGrid.toggleAttribute("data-auto", iconMode === "auto");
 +        iconColorGrid.textContent = "";
-+        for (const variant of ICON_VARIANTS) {
++        for (const color of HilalAppIcon.COLORS) {
 +          const btn = document.createElement("button");
 +          btn.type = "button";
 +          btn.className = "hilal-icon-card";
 +          btn.disabled = iconMode === "auto";
-+          btn.style.setProperty("--icon-swatch", variant.hex);
-+          if (variant.id === activeColorId) {
++          if (color != "default") {
++            btn.style.setProperty("--icon-swatch", HilalColors.toHex(color));
++          }
++          if (color == activeColor) {
 +            btn.setAttribute("selected", "true");
 +          }
 +
 +          const img = document.createElement("img");
 +          img.className = "hilal-icon-preview";
-+          img.src = `chrome://branding/content/logos/logo-${variant.id}.png`;
-+          img.alt = variant.label;
++          img.src = `chrome://branding/content/logos/logo-${color}.png`;
++          img.alt = "";
 +
 +          const label = document.createElement("span");
 +          label.className = "hilal-icon-label";
-+          label.textContent = variant.label;
++          document.l10n.setAttributes(
++            label,
++            color == "default" ? "hilal-icon-original" : "hilal-color-name",
++            { name: color }
++          );
 +
 +          btn.appendChild(img);
 +          btn.appendChild(label);
 +          btn.addEventListener("click", () => {
-+            if (HilalIconManager.getMode() !== "manual") {
-+              return;
-+            }
-+            Services.prefs.setStringPref("hilal.icon.color", variant.id);
++            Services.prefs.setStringPref("hilal.icon.color", color);
 +            refreshAppIconUI();
 +          });
 +          iconColorGrid.appendChild(btn);
@@ -1359,31 +1248,24 @@ index b3ffca79af8f..288d94a8eeab 100644
 +    refreshAppIconUI();
 +    Services.prefs.addObserver("hilal.icon.mode", refreshAppIconUI);
 +    Services.prefs.addObserver("hilal.icon.color", refreshAppIconUI);
-+    Services.obs.addObserver(refreshAppIconUI, "hilal-accent-changed");
++    Services.obs.addObserver(refreshAppIconUI, "hilal-theme-changed");
 +    window.addEventListener("unload", () => {
 +      Services.prefs.removeObserver("hilal.icon.mode", refreshAppIconUI);
 +      Services.prefs.removeObserver("hilal.icon.color", refreshAppIconUI);
-+      Services.obs.removeObserver(refreshAppIconUI, "hilal-accent-changed");
++      Services.obs.removeObserver(refreshAppIconUI, "hilal-theme-changed");
 +    });
 +
 +    document.getElementById("hubThemePills")?.addEventListener("click", e => {
-+      const btn = e.target.closest("[data-theme-override]");
-+      if (!btn) return;
-+      Services.prefs.setIntPref(
-+        "layout.css.prefers-color-scheme.content-override",
-+        Number(btn.dataset.themeOverride)
-+      );
-+      refreshHubAccentUI();
-+      applyPreferencesTheme();
-+      this.refreshControlCenterHub?.();
++      const btn = e.target.closest("[data-theme-mode]");
++      if (btn) {
++        HilalTheme.setMode(btn.dataset.themeMode);
++      }
 +    });
 +
 +    const themePrefObserver = () => {
 +      refreshWorkspaceColorsUI();
 +      refreshGlobalColorUI();
 +      refreshHubAccentUI();
-+      applyPreferencesTheme();
-+      syncOpenSubDialogs();
 +      this.refreshControlCenterHub?.();
 +    };
 +    try {
@@ -1391,7 +1273,7 @@ index b3ffca79af8f..288d94a8eeab 100644
 +      Services.prefs.addObserver("hilal.workspaces.active", themePrefObserver);
 +      Services.prefs.addObserver("hilal.theme.accentMode", themePrefObserver);
 +      Services.prefs.addObserver("hilal.theme.globalAccentColor", themePrefObserver);
-+      Services.prefs.addObserver("layout.css.prefers-color-scheme.content-override", themePrefObserver);
++      Services.prefs.addObserver("extensions.activeThemeID", themePrefObserver);
 +      Services.prefs.addObserver("hilal.tabs.layoutMode", () => {
 +        syncLayoutCards(Services.prefs.getStringPref("hilal.tabs.layoutMode", "vertical"));
 +        this.refreshControlCenterHub?.();
@@ -1411,16 +1293,13 @@ index b3ffca79af8f..288d94a8eeab 100644
 +        syncPrivacyTierUI(Services.prefs.getStringPref("hilal.privacy.level", "standard"));
 +        this.refreshControlCenterHub?.();
 +      });
-+      if (window.matchMedia) {
-+        window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyPreferencesTheme);
-+      }
 +      window.addEventListener("unload", () => {
 +        try {
 +          Services.prefs.removeObserver("hilal.workspaces.data", themePrefObserver);
 +          Services.prefs.removeObserver("hilal.workspaces.active", themePrefObserver);
 +          Services.prefs.removeObserver("hilal.theme.accentMode", themePrefObserver);
 +          Services.prefs.removeObserver("hilal.theme.globalAccentColor", themePrefObserver);
-+          Services.prefs.removeObserver("layout.css.prefers-color-scheme.content-override", themePrefObserver);
++          Services.prefs.removeObserver("extensions.activeThemeID", themePrefObserver);
 +        } catch (e) {}
 +      });
 +    } catch (e) {}
@@ -1909,19 +1788,10 @@ index b3ffca79af8f..288d94a8eeab 100644
 +
 +    this.refreshControlCenterHub = () => {
 +      try {
-+        const contentOverride = Services.prefs.getIntPref(
-+          "layout.css.prefers-color-scheme.content-override",
-+          2
-+        );
-+        const themeKey =
-+          contentOverride === 0
-+            ? "hilal-welcome-theme-dark"
-+            : contentOverride === 1
-+              ? "hilal-welcome-theme-light"
-+              : "hilal-welcome-theme-system";
 +        const lookEl = document.getElementById("hubSummaryLook");
-+        if (lookEl) {
-+          document.l10n.setAttributes(lookEl, themeKey);
++        lookEl.hidden = !HilalTheme.mode;
++        if (HilalTheme.mode) {
++          document.l10n.setAttributes(lookEl, `hilal-welcome-theme-${HilalTheme.mode}`);
 +        }
 +
 +        const layoutMode = Services.prefs.getStringPref(
@@ -3171,27 +3041,10 @@ index b3ffca79af8f..288d94a8eeab 100644
    InternalHandlerInfoWrapper,
    getFileDisplayName,
 diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
-index c76a0647e14b..cbf6bce8456a 100644
+index c76a0647e14b..5b66e28c00b3 100644
 --- a/browser/components/preferences/preferences.js
 +++ b/browser/components/preferences/preferences.js
-@@ -124,15 +124,28 @@ ChromeUtils.defineLazyGetter(this, "gSubDialog", function () {
-   const { SubDialogManager } = ChromeUtils.importESModule(
-     "resource://gre/modules/SubDialog.sys.mjs"
-   );
-+  const dialogStack = document.getElementById("dialogStack");
-+  dialogStack?.addEventListener(
-+    "dialogopen",
-+    e => {
-+      const frame = e.target?.querySelector?.(".dialogFrame");
-+      window.gHilalPane?.syncSubDialogTheme?.(frame?.contentDocument);
-+    },
-+    true
-+  );
-   return new SubDialogManager({
--    dialogStack: document.getElementById("dialogStack"),
-+    dialogStack,
-     dialogTemplate: document.getElementById("dialogTemplate"),
-     dialogOptions: {
+@@ -131,6 +131,9 @@ ChromeUtils.defineLazyGetter(this, "gSubDialog", function () {
        styleSheets: [
          "chrome://browser/skin/preferences/dialog.css",
          "chrome://browser/skin/preferences/preferences.css",
@@ -3200,11 +3053,8 @@ index c76a0647e14b..cbf6bce8456a 100644
 +        "chrome://browser/content/hilal/settings/settings.css",
        ],
        resizeCallback: async ({ title, frame }) => {
-+        window.gHilalPane?.syncSubDialogTheme?.(frame?.contentDocument);
          // Search within main document and highlight matched keyword.
-         await gSearchResultsPane.searchWithinNode(
-           title,
-@@ -222,44 +235,35 @@ var scrollOffsets;
+@@ -222,44 +225,35 @@ var scrollOffsets;
   * @type {Record<string, SettingPaneConfig>}
   */
  const CONFIG_PANES = Object.freeze({
@@ -3270,7 +3120,7 @@ index c76a0647e14b..cbf6bce8456a 100644
      groupIds: ["downloads", "applications"],
      module: "chrome://browser/content/preferences/config/downloads.mjs",
      visible: () =>
-@@ -271,7 +275,6 @@ const CONFIG_PANES = Object.freeze({
+@@ -271,7 +265,6 @@ const CONFIG_PANES = Object.freeze({
      groupIds: [
        "httpsOnly",
        "networkProxy",
@@ -3278,7 +3128,7 @@ index c76a0647e14b..cbf6bce8456a 100644
        "browsingProtection",
        "certificates",
      ],
-@@ -295,12 +298,6 @@ const CONFIG_PANES = Object.freeze({
+@@ -295,12 +288,6 @@ const CONFIG_PANES = Object.freeze({
      groupIds: ["etpCustomize", "etpReset"],
      replaces: "privacy",
    },
@@ -3291,7 +3141,7 @@ index c76a0647e14b..cbf6bce8456a 100644
    general: {
      l10nId: "pane-general-title",
      groupIds: [],
-@@ -312,42 +309,16 @@ const CONFIG_PANES = Object.freeze({
+@@ -312,42 +299,16 @@ const CONFIG_PANES = Object.freeze({
      groupIds: ["historyAdvanced"],
      replaces: "privacy",
    },
@@ -3336,7 +3186,7 @@ index c76a0647e14b..cbf6bce8456a 100644
      l10nId: "autofill-payment-methods-manage-payments-title",
      groupIds: ["managePayments"],
      iconSrc: "chrome://browser/skin/payment-methods-16.svg",
-@@ -359,97 +330,72 @@ const CONFIG_PANES = Object.freeze({
+@@ -359,97 +320,72 @@ const CONFIG_PANES = Object.freeze({
      l10nId: "preferences-profiles-group-header",
      groupIds: ["profilePane"],
    },
@@ -3471,7 +3321,7 @@ index c76a0647e14b..cbf6bce8456a 100644
      l10nId: "settings-translations-subpage-header",
      groupIds: [
        "translationsAutomaticTranslation",
-@@ -459,12 +405,6 @@ const CONFIG_PANES = Object.freeze({
+@@ -459,12 +395,6 @@ const CONFIG_PANES = Object.freeze({
      module: "chrome://browser/content/preferences/config/translations.mjs",
      visible: () => srdSectionEnabled("translations"),
    },
@@ -3484,7 +3334,7 @@ index c76a0647e14b..cbf6bce8456a 100644
  });
  
  var gLastCategory = { category: undefined, subcategory: undefined };
-@@ -482,8 +422,15 @@ function register_module(categoryName, categoryObject) {
+@@ -482,8 +412,15 @@ function register_module(categoryName, categoryObject) {
          return;
        }
        this._initted = true;
@@ -3502,7 +3352,7 @@ index c76a0647e14b..cbf6bce8456a 100644
          // Replace the template element with the nodes inside of it.
          template.replaceWith(template.content);
  
-@@ -494,7 +441,13 @@ function register_module(categoryName, categoryObject) {
+@@ -494,7 +431,13 @@ function register_module(categoryName, categoryObject) {
          Preferences.queueUpdateOfAllElements();
        }
  
@@ -3517,7 +3367,7 @@ index c76a0647e14b..cbf6bce8456a 100644
        ChromeUtils.addProfilerMarker(
          "Preferences",
          { startTime },
-@@ -524,20 +477,13 @@ function init_all() {
+@@ -524,20 +467,13 @@ function init_all() {
      document.getElementById("category-general").hidden = false;
      document.getElementById("nav-separator").hidden = true;
    }
@@ -3545,7 +3395,7 @@ index c76a0647e14b..cbf6bce8456a 100644
    }
  
    // The Sync category needs to be the last of the "real" categories
-@@ -548,8 +494,6 @@ function init_all() {
+@@ -548,8 +484,6 @@ function init_all() {
    );
    let categorySync = document.getElementById("category-sync");
    if (redesignEnabled) {
@@ -3554,7 +3404,7 @@ index c76a0647e14b..cbf6bce8456a 100644
      categorySync.hidden = false;
    } else if (accountsEnabled) {
      categorySync.hidden = false;
-@@ -568,19 +512,12 @@ function init_all() {
+@@ -568,19 +502,12 @@ function init_all() {
    // AboutPreferences.observe(), which only fires in the redesign path.
    if (redesignEnabled) {
      SettingPaneManager.registerPane("customHomepage", {
@@ -3576,7 +3426,7 @@ index c76a0647e14b..cbf6bce8456a 100644
    }
  
    gSearchResultsPane.init();
-@@ -655,10 +592,8 @@ async function gotoPref(
+@@ -655,10 +582,8 @@ async function gotoPref(
  ) {
    let redesignEnabled = srdSectionPrefs.all;
    let categories = document.getElementById("categories");
@@ -3589,7 +3439,7 @@ index c76a0647e14b..cbf6bce8456a 100644
    let hash = document.location.hash;
    let category = aCategory || hash.substring(1) || kDefaultCategoryInternalName;
  
-@@ -890,7 +825,8 @@ function search(aQuery, aAttribute) {
+@@ -890,7 +815,8 @@ function search(aQuery, aAttribute) {
      // element will not get considered during search.
      if (
        element.getAttribute("data-hidden-from-search") != "true" ||
@@ -3599,7 +3449,7 @@ index c76a0647e14b..cbf6bce8456a 100644
      ) {
        let attributeValue = element.getAttribute(aAttribute);
        if (attributeValue == aQuery) {
-@@ -912,7 +848,9 @@ function search(aQuery, aAttribute) {
+@@ -912,7 +838,9 @@ function search(aQuery, aAttribute) {
      // when we leave the search-results pane.
      if (element.localName === "setting-pane") {
        /** @type {SettingPane} */ (element).onSearchPane = false;
@@ -3610,7 +3460,7 @@ index c76a0647e14b..cbf6bce8456a 100644
          group.classList.remove("visually-hidden");
        }
      }
-@@ -1070,8 +1008,18 @@ function appendSearchKeywords(aId, keywords) {
+@@ -1070,8 +998,18 @@ function appendSearchKeywords(aId, keywords) {
  
  function maybeDisplayPoliciesNotice() {
    if (Services.policies.status == Services.policies.ACTIVE) {

@@ -74,24 +74,28 @@
     --hilal-glass-scale: 1.18;
   }
 
-  :root[hilal-glass][data-theme-mode="dark"] {
-    --hilal-glass-scale: 1.25;
-    --hilal-glass-css-base: linear-gradient(
-      160deg,
-      oklch(0.20 calc(0.008 * var(--hilal-tint)) var(--hilal-hue)) 0%,
-      oklch(0.16 calc(0.010 * var(--hilal-tint)) var(--hilal-hue)) 100%
-    );
-    --hilal-glass-rim: oklch(1 0 0 / 0.2);
-    --hilal-glass-rim-soft: oklch(1 0 0 / 0.08);
-    --hilal-glass-sheen: oklch(1 0 0 / 0.07);
-    --hilal-glass-sheen-low: oklch(1 0 0 / 0.03);
-    --hilal-raised: color-mix(in oklch, oklch(0.32 calc(0.025 * var(--hilal-tint)) var(--hilal-hue)) 72%, transparent);
-    --hilal-field: oklch(1 0 0 / 0.08);
-    --hilal-segment: color-mix(in oklch, oklch(0.29 calc(0.022 * var(--hilal-tint)) var(--hilal-hue)) 62%, transparent);
+  @media (prefers-color-scheme: dark) {
+    :root[hilal-glass] {
+      --hilal-glass-scale: 1.25;
+      --hilal-glass-css-base: linear-gradient(
+        160deg,
+        oklch(0.20 calc(0.008 * var(--hilal-tint)) var(--hilal-hue)) 0%,
+        oklch(0.16 calc(0.010 * var(--hilal-tint)) var(--hilal-hue)) 100%
+      );
+      --hilal-glass-rim: oklch(1 0 0 / 0.2);
+      --hilal-glass-rim-soft: oklch(1 0 0 / 0.08);
+      --hilal-glass-sheen: oklch(1 0 0 / 0.07);
+      --hilal-glass-sheen-low: oklch(1 0 0 / 0.03);
+      --hilal-raised: color-mix(in oklch, oklch(0.32 calc(0.025 * var(--hilal-tint)) var(--hilal-hue)) 72%, transparent);
+      --hilal-field: oklch(1 0 0 / 0.08);
+      --hilal-segment: color-mix(in oklch, oklch(0.29 calc(0.022 * var(--hilal-tint)) var(--hilal-hue)) 62%, transparent);
+    }
   }
 
-  :root[hilal-glass="clear"][data-theme-mode="dark"] {
-    --hilal-glass-scale: 1.4;
+  @media (prefers-color-scheme: dark) {
+    :root[hilal-glass="clear"] {
+      --hilal-glass-scale: 1.4;
+    }
   }
 
   /* ---- Gradients (hilal.glass.gradient) ----
@@ -112,17 +116,19 @@
     --hilal-glass-ocean-b: oklch(0.8 0.1 190);
   }
 
-  :root[data-theme-mode="dark"] {
-    --hilal-glass-none-a: oklch(0.29 calc(0.075 * var(--hilal-tint)) var(--hilal-hue));
-    --hilal-glass-none-b: oklch(0.22 calc(0.095 * var(--hilal-tint)) calc(var(--hilal-hue) + 18));
-    --hilal-glass-workspace-a: oklch(0.30 calc(0.085 * var(--hilal-tint)) var(--hilal-hue));
-    --hilal-glass-workspace-b: oklch(0.24 calc(0.105 * var(--hilal-tint)) calc(var(--hilal-hue) + 75));
-    --hilal-glass-aurora-a: oklch(0.30 0.08 170);
-    --hilal-glass-aurora-b: oklch(0.24 0.11 295);
-    --hilal-glass-sunset-a: oklch(0.32 0.09 60);
-    --hilal-glass-sunset-b: oklch(0.24 0.12 10);
-    --hilal-glass-ocean-a: oklch(0.30 0.08 235);
-    --hilal-glass-ocean-b: oklch(0.25 0.08 195);
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --hilal-glass-none-a: oklch(0.29 calc(0.075 * var(--hilal-tint)) var(--hilal-hue));
+      --hilal-glass-none-b: oklch(0.22 calc(0.095 * var(--hilal-tint)) calc(var(--hilal-hue) + 18));
+      --hilal-glass-workspace-a: oklch(0.30 calc(0.085 * var(--hilal-tint)) var(--hilal-hue));
+      --hilal-glass-workspace-b: oklch(0.24 calc(0.105 * var(--hilal-tint)) calc(var(--hilal-hue) + 75));
+      --hilal-glass-aurora-a: oklch(0.30 0.08 170);
+      --hilal-glass-aurora-b: oklch(0.24 0.11 295);
+      --hilal-glass-sunset-a: oklch(0.32 0.09 60);
+      --hilal-glass-sunset-b: oklch(0.24 0.12 10);
+      --hilal-glass-ocean-a: oklch(0.30 0.08 235);
+      --hilal-glass-ocean-b: oklch(0.25 0.08 195);
+    }
   }
 
   :root[hilal-glass-gradient="workspace"] {
@@ -143,13 +149,6 @@
   :root[hilal-glass-gradient="ocean"] {
     --hilal-glass-a: var(--hilal-glass-ocean-a);
     --hilal-glass-b: var(--hilal-glass-ocean-b);
-  }
-
-  /* A Boost or site color explicitly coloring the browser takes priority over
-     fixed gradient presets on that tab while keeping the glass look. */
-  :root[hilal-glass][hilal-site-color]:not([hilal-glass-gradient="workspace"]) {
-    --hilal-glass-a: var(--hilal-glass-none-a);
-    --hilal-glass-b: var(--hilal-glass-none-b);
   }
 
   /* ---- macOS: the window-sized element that owns the glass region ----
@@ -233,7 +232,7 @@
   }
 
   :root[hilal-glass] #hilal-toast {
-    background-color: color-mix(in oklch, var(--md-sys-color-inverse-surface, #2f3036) 78%, transparent) !important;
+    background-color: color-mix(in oklch, var(--inverse-surface) 78%, transparent) !important;
     backdrop-filter: var(--hilal-glass-blur);
   }
 

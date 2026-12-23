@@ -2,13 +2,12 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-/*
- * The Library window (bookmarks, history and downloads) in Hilal's Material
- * 3 Expressive style: a navigation list on a tonal surface and the content
- * on a large rounded card. HilalShell.js adds this sheet, the Material
- * tokens and hilal-m3-firefox.css to the window and copies the browser
- * window's accent tokens onto it.
- */
+/* The Library window (bookmarks, history and downloads) in Hilal's Material 3
+   Expressive style: a navigation list on a tonal surface and the content on a
+   large rounded card. Loaded by HilalThemeChild. */
+
+@import url("chrome://browser/content/hilal/theme/tokens.css");
+@import url("chrome://browser/content/hilal/theme/firefox.css");
 
 @namespace url("http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul");
 @namespace html url("http://www.w3.org/1999/xhtml");

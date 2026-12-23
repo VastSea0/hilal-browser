@@ -21,11 +21,11 @@
   min-width: 0;
   padding: 8px;
 
-  font-family: var(--font, system-ui);
+  font-family: var(--font-sans);
   font-size: 13px;
-  color: var(--on-surface, #1d1b20);
-  background-color: var(--surface-container-high, #ece6f0);
-  border: 1px solid var(--outline-variant, #cac4d0);
+  color: var(--on-surface);
+  background-color: var(--surface-container-high);
+  border: 1px solid var(--outline-variant);
   border-radius: 28px;
   box-shadow:
     0 4px 8px 3px rgb(0 0 0 / 0.15),
@@ -72,8 +72,8 @@ button {
   border: none;
   border-radius: 16px;
 
-  background: var(--secondary-container, #e8def8);
-  color: var(--on-secondary-container, #1d192b);
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
   font: inherit;
   font-weight: 500;
 
@@ -90,7 +90,7 @@ button {
   }
 
   &:focus-visible {
-    outline: 2px solid var(--primary, #6750a4);
+    outline: 2px solid var(--primary);
     outline-offset: 2px;
   }
 }
@@ -115,7 +115,7 @@ button {
 
 .hilal-zap-bar-helper {
   padding-inline-start: 8px;
-  color: var(--on-surface-variant, #49454f);
+  color: var(--on-surface-variant);
   user-select: none;
 }
 
@@ -127,6 +127,6 @@ button {
 
 .hilal-zap-bar-done {
   padding: 0 16px;
-  background: var(--primary, #6750a4);
-  color: var(--on-primary, #fff);
+  background: var(--primary);
+  color: var(--on-primary);
 }

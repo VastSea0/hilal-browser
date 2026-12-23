@@ -3,35 +3,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 import { JSONFile } from "resource://gre/modules/JSONFile.sys.mjs";
+import { HilalTheme } from "moz-src:///browser/components/hilal/HilalTheme.sys.mjs";
 import { nsHilalBoostStyles } from "moz-src:///browser/components/hilal/boosts/HilalBoostStyles.sys.mjs";
-
-const SHELL_THEME_TOKENS = [
-  "--primary",
-  "--on-primary",
-  "--primary-container",
-  "--on-primary-container",
-  "--secondary-container",
-  "--on-secondary-container",
-  "--tertiary",
-  "--on-tertiary",
-  "--tertiary-container",
-  "--on-tertiary-container",
-  "--surface",
-  "--surface-container-lowest",
-  "--surface-container-low",
-  "--surface-container",
-  "--surface-container-high",
-  "--surface-container-highest",
-  "--on-surface",
-  "--on-surface-variant",
-  "--outline",
-  "--outline-variant",
-  "--hilal-popup",
-  "--hilal-segment",
-  "--hilal-on-popup",
-  "--hilal-on-popup-variant",
-  "--font",
-];
 
 class nsHilalBoostsManager {
   registeredDomains = new Map(); // <domain, { boosts: <id, boostEntry>, activeBoostID: null }>
@@ -698,52 +671,6 @@ class nsHilalBoostsManager {
   }
 
   /**
-   * Determines if a boost can be created for the given URI.
-   * Only HTTP and HTTPS schemes are supported for boosting.
-   *
-   * @param {nsIURI} uri - The URI to check for boost eligibility.
-   * @returns {boolean} True if the URI scheme is http or https, false otherwise.
-   */
-  /**
-   * Copies the shell's Material color tokens and font from a browser window
-   * onto a Boosts window, so the editor and dialogs follow Hilal's theme.
-   *
-   * @param {Window} sourceWindow - The browser window to take the theme from.
-   * @param {Document} doc - The Boosts document to theme.
-   */
-  applyShellTheme(sourceWindow, doc) {
-    if (!sourceWindow?.document || !doc?.documentElement) {
-      return;
-    }
-    const rootEl = sourceWindow.document.documentElement;
-    const style = sourceWindow.getComputedStyle(rootEl);
-    const isDark = sourceWindow.MaterialYouTheme?.isDarkMode?.();
-    const isGlass = rootEl.hasAttribute("hilal-glass");
-    for (const name of SHELL_THEME_TOKENS) {
-      if (isGlass && name === "--hilal-segment") {
-        // HilalGlass.css makes --hilal-segment translucent for glass popups;
-        // standalone Boosts dialog windows are opaque and need solid cards.
-        const hue = rootEl.style.getPropertyValue("--hilal-hue").trim() || "255";
-        const tint = rootEl.style.getPropertyValue("--hilal-tint").trim() || "1";
-        doc.documentElement.style.setProperty(
-          name,
-          isDark
-            ? `oklch(0.29 calc(0.022 * ${tint}) ${hue})`
-            : `oklch(0.995 calc(0.004 * ${tint}) ${hue})`
-        );
-        continue;
-      }
-      const value = style.getPropertyValue(name).trim();
-      if (value) {
-        doc.documentElement.style.setProperty(name, value);
-      }
-    }
-    if (isDark !== undefined) {
-      doc.documentElement.style.colorScheme = isDark ? "dark" : "light";
-    }
-  }
-
-  /**
    * Whether a boost should be applied in a browser window right now. Night
    * only boosts sit out while the window is in light mode.
    *
@@ -752,12 +679,16 @@ class nsHilalBoostsManager {
    * @returns {boolean}
    */
   isBoostInEffect(boostData, win) {
-    if (!boostData?.nightOnly) {
-      return true;
-    }
-    return !!win?.MaterialYouTheme?.isDarkMode?.();
+    return !boostData?.nightOnly || HilalTheme.isDark(win);
   }
 
+  /**
+   * Determines if a boost can be created for the given URI.
+   * Only HTTP and HTTPS schemes are supported for boosting.
+   *
+   * @param {nsIURI} uri - The URI to check for boost eligibility.
+   * @returns {boolean} True if the URI scheme is http or https, false otherwise.
+   */
   canBoostSite(uri) {
     if (!uri || !uri.schemeIs) {
       return false;

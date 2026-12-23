@@ -2,17 +2,10 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-/*
- * Firefox design tokens -> Hilal Material 3 tokens.
- *
- * Firefox's own components (moz-button, panels, the app menu, the
- * translations panel, permission prompts, menus, inputs) read the design
- * tokens from toolkit/themes/shared/design-system. Those are declared inside
- * @layer, so these unlayered declarations win and every Firefox component
- * takes the same colors and shapes as the Boosts editor. The --primary,
- * --surface-* and friends come from hilal-m3-tokens.css and follow the
- * workspace accent (MaterialYouTheme in HilalShell.js).
- */
+/* Puts Hilal's colors and shapes into Firefox's own components (panels, menus,
+   buttons, fields, permission prompts). They read the design tokens of
+   toolkit/themes/shared/design-system, which are declared inside @layer, so
+   the unlayered declarations here win. */
 
 /* No @namespace here: a default namespace would also apply to :root, and
  * the browser window's root is an XHTML element. */
@@ -516,13 +509,9 @@
   .tab-group-editor-panel {
     --panel-width: 336px;
     --hilal-folder: light-dark(var(--tab-group-color-gray), var(--tab-group-color-gray-invert));
-    --hilal-folder-field: oklch(0.91 0.035 var(--hilal-hue));
+    --hilal-folder-field: light-dark(oklch(0.91 0.035 var(--hilal-hue)), oklch(0.36 0.04 var(--hilal-hue)));
     font: inherit;
     font-family: var(--font-sans, inherit);
-  }
-
-  :root[data-theme-mode="dark"] .tab-group-editor-panel {
-    --hilal-folder-field: oklch(0.36 0.04 var(--hilal-hue));
   }
 
   .tab-group-editor-panel:has(#tab-group-editor-swatch-blue:checked) { --hilal-folder: light-dark(var(--tab-group-color-blue), var(--tab-group-color-blue-invert)); }

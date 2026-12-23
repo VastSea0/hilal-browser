@@ -28,17 +28,19 @@ You can obtain one at http://mozilla.org/MPL/2.0/. */
   -moz-osx-font-smoothing: grayscale;
 }
 
-#hilal-welcome-overlay[data-theme="dark"] {
-  --hw-bg: #111317;
-  --hw-surface: #1a1c21;
-  --hw-surface-hover: #22252b;
-  --hw-border: #30333a;
-  --hw-text: #e6e8ec;
-  --hw-muted: #9aa1ad;
-  --hw-accent: #a8c7fa;
-  --hw-on-accent: #062e6f;
-  --hw-accent-soft: #1d2a40;
-  color-scheme: dark;
+@media (prefers-color-scheme: dark) {
+  #hilal-welcome-overlay {
+    --hw-bg: #111317;
+    --hw-surface: #1a1c21;
+    --hw-surface-hover: #22252b;
+    --hw-border: #30333a;
+    --hw-text: #e6e8ec;
+    --hw-muted: #9aa1ad;
+    --hw-accent: #a8c7fa;
+    --hw-on-accent: #062e6f;
+    --hw-accent-soft: #1d2a40;
+    color-scheme: dark;
+  }
 }
 
 /* The Material shell loads Beer CSS globally; reset everything inside the
@@ -668,10 +670,12 @@ You can obtain one at http://mozilla.org/MPL/2.0/. */
   animation: hw-hue-drift 18s linear infinite;
 }
 
-#hilal-welcome-overlay[data-theme="dark"]:has(.hw-intro) {
-  background:
-    radial-gradient(120% 75% at 50% -5%, oklch(0.32 0.07 var(--hw-hue)) 0%, transparent 70%),
-    var(--hw-bg);
+@media (prefers-color-scheme: dark) {
+  #hilal-welcome-overlay:has(.hw-intro) {
+    background:
+      radial-gradient(120% 75% at 50% -5%, oklch(0.32 0.07 var(--hw-hue)) 0%, transparent 70%),
+      var(--hw-bg);
+  }
 }
 
 @keyframes hw-hue-drift {
@@ -699,8 +703,10 @@ You can obtain one at http://mozilla.org/MPL/2.0/. */
   animation: hw-cookie-turn 30s linear infinite;
 }
 
-#hilal-welcome-overlay[data-theme="dark"] .hw-intro .hw-logo-wrap::before {
-  background: oklch(0.36 0.09 var(--hw-hue));
+@media (prefers-color-scheme: dark) {
+  #hilal-welcome-overlay .hw-intro .hw-logo-wrap::before {
+    background: oklch(0.36 0.09 var(--hw-hue));
+  }
 }
 
 @keyframes hw-cookie-turn {
@@ -838,9 +844,11 @@ You can obtain one at http://mozilla.org/MPL/2.0/. */
   --hw-tile-hover: #e4e9f2;
 }
 
-#hilal-welcome-overlay[data-theme="dark"] {
-  --hw-tile: #1c1f26;
-  --hw-tile-hover: #242832;
+@media (prefers-color-scheme: dark) {
+  #hilal-welcome-overlay {
+    --hw-tile: #1c1f26;
+    --hw-tile-hover: #242832;
+  }
 }
 
 #hilal-welcome-overlay :is(.hw-tile, .hw-row) {

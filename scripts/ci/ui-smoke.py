@@ -2574,7 +2574,7 @@ def main():
             // the new tab page shown over the window's glass.
             let accentSpam = 0;
             const spamObs = () => { accentSpam++; };
-            Services.obs.addObserver(spamObs, 'hilal-accent-changed');
+            Services.obs.addObserver(spamObs, 'hilal-theme-changed');
             try {
               Services.prefs.setIntPref('hilal.glass.opacity', 0);
               await sleep(100);
@@ -2583,7 +2583,7 @@ def main():
               Services.prefs.setStringPref('hilal.glass.gradient', 'aurora');
               await sleep(200);
             } finally {
-              Services.obs.removeObserver(spamObs, 'hilal-accent-changed');
+              Services.obs.removeObserver(spamObs, 'hilal-theme-changed');
             }
             result.sliderNoAccentSpam = accentSpam === 0;
             result.alpha = root.style.getPropertyValue('--hilal-glass-alpha');
@@ -2597,7 +2597,8 @@ def main():
             Services.prefs.setStringPref('hilal.theme.accentMode', 'global');
             Services.prefs.setStringPref('hilal.theme.globalAccentColor', '#37adff');
             await sleep(150);
-            const tertiaryBefore = root.style.getPropertyValue('--tertiary-container');
+            const hue = () => root.style.getPropertyValue('--hilal-hue');
+            const hueBefore = hue();
             gHilalShell.openThemePicker(document.getElementById('hilal-url-theme-btn') || document.getElementById('hilal-url-container'));
             await sleep(400);
             const colorPanel = document.getElementById('hilal-color-panel');
@@ -2607,45 +2608,36 @@ def main():
             result.globalSwatchWorked =
               Services.prefs.getStringPref('hilal.theme.globalAccentColor') == '#51cd00' &&
               Services.prefs.getStringPref('hilal.glass.gradient') == 'workspace' &&
-              root.style.getPropertyValue('--tertiary-container') != tertiaryBefore;
+              hue() != hueBefore;
             colorPanel?._dismissEvents?.abort();
             colorPanel?.remove();
             Services.prefs.setStringPref('hilal.theme.accentMode', prevAccentMode);
             Services.prefs.setStringPref('hilal.theme.globalAccentColor', prevGlobal);
 
-            // Boost / site accent overrides a fixed gradient while on that tab.
-            Services.prefs.setStringPref('hilal.glass.gradient', 'aurora');
-            await sleep(100);
-            gHilalShell.setBoostAccent(gBrowser.selectedBrowser, '#ff613d');
-            await sleep(150);
-            result.siteColorOverridesGlass = root.hasAttribute('hilal-site-color');
-            gHilalShell.setBoostAccent(gBrowser.selectedBrowser, null);
-            await sleep(100);
-
-            // Boosts standalone dialog theme keeps opaque --hilal-segment in glass mode.
-            const { gHilalBoostsManager } = ChromeUtils.importESModule(
-              'moz-src:///browser/components/hilal/boosts/HilalBoostsManager.sys.mjs'
+            // The page that is open can give the window its color.
+            const { HilalTheme } = ChromeUtils.importESModule(
+              'moz-src:///browser/components/hilal/HilalTheme.sys.mjs'
             );
-            const dummyDoc = document.implementation.createHTMLDocument('');
-            gHilalBoostsManager.applyShellTheme(window, dummyDoc);
-            const boostSeg = dummyDoc.documentElement.style.getPropertyValue('--hilal-segment');
-            const boostTert = dummyDoc.documentElement.style.getPropertyValue('--tertiary-container');
-            result.boostDialogOpaque = !!(boostSeg && !boostSeg.includes('transparent') && boostTert);
+            const page = gBrowser.selectedBrowser.browsingContext.currentWindowGlobal;
+            const ownHue = hue();
+            HilalTheme.setPageAccent(page, 'boost', '#ff613d');
+            const pageHue = hue();
+            HilalTheme.setPageAccent(page, 'boost', null);
+            result.pageAccent = pageHue != ownHue && Math.abs((hue() - ownHue) % 360) < 1;
 
-            // Bookmarks sidebar panel receives glass attribute and live-updates accent & colorScheme.
+            // The bookmarks panel shows the glass and follows the accent.
             await SidebarController.show('viewBookmarksSidebar');
             await sleep(250);
-            const sbDoc = document.getElementById('sidebar')?.contentDocument;
-            const sbBefore = sbDoc?.documentElement?.style.getPropertyValue('--primary');
-            gHilalShell.setWorkspaceAccent('orange');
+            const panel = document.getElementById('sidebar').contentDocument.documentElement;
+            const panelHue = () => panel.style.getPropertyValue('--hilal-hue');
+            const panelBefore = panelHue();
+            HilalTheme.setAccent(window, 'orange');
             await sleep(150);
-            const sbAfter = sbDoc?.documentElement?.style.getPropertyValue('--primary');
-            const sbGlass = sbDoc?.documentElement?.getAttribute('hilal-glass');
-            const sbScheme = sbDoc?.documentElement?.style.colorScheme;
+            result.sidebarPanelLiveSync = panelBefore && panelHue() != panelBefore &&
+              panel.ownerDocument.defaultView.getComputedStyle(panel).backgroundColor == 'rgba(0, 0, 0, 0)';
             SidebarController.hide();
-            gHilalShell.setWorkspaceAccent('blue');
+            HilalTheme.setAccent(window, 'blue');
             await sleep(100);
-            result.sidebarPanelLiveSync = !!(sbBefore && sbAfter && sbBefore != sbAfter && sbGlass == 'glass' && sbScheme);
 
             const newTab = gBrowser.addTrustedTab('about:newtab', { inBackground: false });
             for (let i = 0; i < 30 && !newTab.linkedBrowser.hasAttribute('hilal-glass-page'); i++) await sleep(100);
@@ -2675,8 +2667,8 @@ def main():
               isinstance(glass, dict) and glass.get("alpha") == "70%" and glass.get("gradient") == "aurora"
               and glass.get("panelCard") and glass.get("newTabGlass")
               and glass.get("zeroAlphaClear") and glass.get("sliderNoAccentSpam")
-              and glass.get("globalSwatchWorked") and glass.get("siteColorOverridesGlass")
-              and glass.get("boostDialogOpaque") and glass.get("sidebarPanelLiveSync"), glass)
+              and glass.get("globalSwatchWorked") and glass.get("pageAccent")
+              and glass.get("sidebarPanelLiveSync"), glass)
         check("the selected tab's glass pill sits on its row and springs to a newly selected tab",
               isinstance(glass, dict) and glass.get("onFirstRow") and glass.get("onNewRow")
               and glass.get("pinned2D") and glass.get("slideAligned") and glass.get("dragHidesPill")
@@ -3187,19 +3179,17 @@ def main():
             });
             return { data };
           };
-          const hue = hex => {
-            const n = parseInt(hex.slice(1), 16);
-            return MaterialYouTheme.srgbToOklch(n >> 16, (n >> 8) & 255, n & 255).H;
-          };
+          const { HilalColors } = ChromeUtils.importESModule("moz-src:///browser/components/hilal/HilalColors.sys.mjs");
+          const { HilalTheme } = ChromeUtils.importESModule("moz-src:///browser/components/hilal/HilalTheme.sys.mjs");
           const mixed = extractSeedColors(image([200, 40, 40], [128, 128, 128], [40, 80, 200], [128, 128, 128]));
           const gray = extractSeedColors(image([120, 120, 120], [130, 130, 130]));
           const mgr = gHilalWorkspaces;
           const before = mgr._getWorkspaceById(mgr._activeId).color;
-          gHilalShell.setWorkspaceAccent("#336699");
+          HilalTheme.setAccent(window, "#336699");
           mgr._loadData();
           const kept = mgr._getWorkspaceById(mgr._activeId).color;
-          gHilalShell.setWorkspaceAccent(before);
-          return { mixed, mixedHues: mixed.map(hue).map(Math.round), gray, kept, theme: kept && MaterialYouTheme.hexToRgb(kept) };
+          HilalTheme.setAccent(window, before);
+          return { mixed, mixedHues: mixed.map(color => Math.round(HilalColors.toOklch(color).hue)), gray, kept };
         """)
         report["newtab_seeds"] = seeds
         check("background image seeds prefer vivid colors and a custom seed stays the workspace color",
@@ -3930,9 +3920,12 @@ def main():
         check("local page loads", wait_for(m, "return gBrowser.selectedBrowser.contentTitle == 'Hilal colors'", 30))
         check("automatic boost recolors an unboosted site",
               wait_for(m, "return gBrowser.selectedBrowser.browsingContext.hilalBoostsData != 0", 10))
+        page_accent = """
+          return ChromeUtils.importESModule("moz-src:///browser/components/hilal/HilalTheme.sys.mjs")
+            .HilalTheme.pageAccentOf(window);
+        """
         check("browser takes the site's theme color",
-              wait_for(m, "return MaterialYouTheme._siteColor == '#e8590c'", 10),
-              m.script("return MaterialYouTheme._siteColor"))
+              wait_for(m, page_accent.replace(";", " == '#e8590c';"), 10), m.script(page_accent))
         time.sleep(1)
         m.screenshot(out / "05-site-colors.png")
         m.script("""
@@ -4307,11 +4300,11 @@ def main():
               const css = getComputedStyle(doc.documentElement);
               return {
                 card: css.getPropertyValue("--card-border-radius").trim(),
-                primary: doc.documentElement.style.getPropertyValue("--primary").trim(),
+                hue: doc.documentElement.style.getPropertyValue("--hilal-hue"),
               };
             """)
         m.screenshot(out / "07b-addons.png")
-        check("Add-ons page has the Material look", bool(addons_look and addons_look["card"] == "24px" and addons_look["primary"]), addons_look)
+        check("Add-ons page has the Material look", bool(addons_look and addons_look["card"] == "24px" and addons_look["hue"]), addons_look)
         probe_workspace('addons page')
         m.script("gBrowser.removeTab(gBrowser.selectedTab, {animate: false})")
         probe_workspace("addons closed")
@@ -4364,13 +4357,13 @@ def main():
         accent_events = m.script("""
           let count = 0;
           const observer = () => count++;
-          Services.obs.addObserver(observer, "hilal-accent-changed");
+          Services.obs.addObserver(observer, "hilal-theme-changed");
           try {
             for (let i = 0; i < 3; i++) {
               gHilalShell.renderWorkspaces();
             }
           } finally {
-            Services.obs.removeObserver(observer, "hilal-accent-changed");
+            Services.obs.removeObserver(observer, "hilal-theme-changed");
           }
           return count;
         """)
@@ -4485,7 +4478,7 @@ def main():
                 url: w.gBrowser.currentURI.spec,
                 errors: w.gHilalShell.startupErrors || [],
                 private: PrivateBrowsingUtils.isWindowPrivate(w),
-                theme: w.document.documentElement.getAttribute("data-theme-mode"),
+                dark: w.matchMedia("(prefers-color-scheme: dark)").matches,
                 hue: w.getComputedStyle(w.document.documentElement).getPropertyValue("--hilal-hue").trim(),
               };
             """)
@@ -4502,7 +4495,7 @@ def main():
             check(f"{kind} window: shell started without errors", not first["errors"], first["errors"])
             # The frame is themed in every window; private ones are always dark.
             check(f"{kind} window: frame is themed" + (", dark" if kind == "private" else ""),
-                  first["theme"] in ("light", "dark") and first["hue"] and (kind != "private" or first["theme"] == "dark"), first)
+                  first["hue"] and (kind != "private" or first["dark"]), first)
             privacy = m.script(r"""
               const resolve = arguments[arguments.length - 1];
               (async () => {
@@ -4688,19 +4681,15 @@ def main():
                 check("Control Center shows the policy notice for package-managed updates",
                       hub_state["policiesShown"] == (args.expect_updates == "disabled"), hub_state)
 
-            # Capture dark-mode Control Center Hub & Look drill-down screenshots via the Hub pill, then restore theme override.
-            prev_override = m.script("""
-              const pref = 'layout.css.prefers-color-scheme.content-override';
-              const has = Services.prefs.prefHasUserValue(pref);
-              const val = has ? Services.prefs.getIntPref(pref) : null;
-              const doc = gBrowser.selectedBrowser.contentDocument;
-              doc.querySelector('#hubThemePills .hilal-mini-pill[data-theme-override="0"]')?.click();
-              return val;
+            # Dark is one of Firefox's own themes: the window and its pages turn dark together.
+            m.script("""
+              gBrowser.selectedBrowser.contentDocument.querySelector('#hubThemePills [data-theme-mode="dark"]').click();
             """)
-            wait_for(m, """
-              const doc = gBrowser.selectedBrowser.contentDocument;
-              return doc?.documentElement?.getAttribute('data-theme') == 'dark';
-            """, 8)
+            check("Settings turn the browser dark", wait_for(m, """
+              const dark = win => win.matchMedia('(prefers-color-scheme: dark)').matches;
+              const pill = gBrowser.selectedBrowser.contentDocument.querySelector('#hubThemePills [data-theme-mode="dark"]');
+              return dark(window) && dark(gBrowser.selectedBrowser.contentWindow) && pill.getAttribute('aria-checked') == 'true';
+            """, 8))
             time.sleep(0.5)
             m.screenshot(out / "10-settings-hub-dark.png")
             m.script("""
@@ -4714,13 +4703,8 @@ def main():
             time.sleep(0.5)
             m.screenshot(out / "10-settings-look-dark.png")
             m.script("""
-              const pref = 'layout.css.prefers-color-scheme.content-override';
-              if (arguments[0] === null) {
-                Services.prefs.clearUserPref(pref);
-              } else {
-                Services.prefs.setIntPref(pref, arguments[0]);
-              }
-            """, [prev_override])
+              ChromeUtils.importESModule('moz-src:///browser/components/hilal/HilalTheme.sys.mjs').HilalTheme.setMode('system');
+            """)
             time.sleep(0.5)
 
             # Verify every unified drill-down category shows sticky breadcrumb, 8-pill
@@ -4833,15 +4817,15 @@ def main():
             check("Settings loads all nine application icon previews", icon_previews)
             if state["platform"] in ("linux", "win"):
                 native_icons = m.script("""
-                  const { ICON_VARIANTS } = ChromeUtils.importESModule(
-                    "moz-src:///browser/components/hilal/HilalIconManager.sys.mjs"
+                  const { HilalAppIcon } = ChromeUtils.importESModule(
+                    "moz-src:///browser/components/hilal/HilalAppIcon.sys.mjs"
                   );
                   const dir = Services.dirsvc.get("AChrom", Ci.nsIFile);
                   dir.append("icons");
                   dir.append("default");
                   const windows = arguments[0] === "win";
-                  return ICON_VARIANTS.every(({ id }) => {
-                    const base = id === "default" ? id : `hilal-${id}`;
+                  return HilalAppIcon.COLORS.every(color => {
+                    const base = color == "default" ? color : `hilal-${color}`;
                     const file = dir.clone();
                     file.append(base + (windows ? ".ico" : "128.png"));
                     return file.exists() && file.isReadable();
@@ -5078,8 +5062,7 @@ def main():
                 ready: !!fdoc,
                 hasHilalSettingsSheet: sheets.some(h => h.includes('hilal/settings/settings.css')),
                 hasHilalTokensSheet: sheets.some(h => h.includes('hilal/theme/tokens.css')),
-                syncedPrimary: fdoc?.documentElement?.style?.getPropertyValue('--primary')?.trim() ||
-                  (fdoc ? win.getComputedStyle(fdoc.documentElement).getPropertyValue('--primary').trim() : ''),
+                hue: fdoc?.documentElement.style.getPropertyValue('--hilal-hue'),
                 boxRadius: box ? parseFloat(win.getComputedStyle(box).borderTopLeftRadius) : 0,
               };
               win.gSubDialog?.close();
@@ -5091,7 +5074,7 @@ def main():
                 subdialog_ready
                 and subdialog_info.get("hasHilalSettingsSheet")
                 and subdialog_info.get("hasHilalTokensSheet")
-                and bool(subdialog_info.get("syncedPrimary"))
+                and bool(subdialog_info.get("hue"))
                 and subdialog_info.get("boxRadius", 0) >= 24,
                 subdialog_info,
             )

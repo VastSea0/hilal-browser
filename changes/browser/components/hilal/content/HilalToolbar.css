@@ -634,8 +634,10 @@
   animation: hilal-scrim-in 180ms linear;
 }
 
-:root[data-theme-mode="dark"] #hilal-command-bar {
-  background: oklch(0 0 0 / 0.38);
+@media (prefers-color-scheme: dark) {
+  #hilal-command-bar {
+    background: oklch(0 0 0 / 0.38);
+  }
 }
 
 #hilal-command-panel {

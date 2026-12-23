@@ -7,69 +7,6 @@
 // HilalNewTabChild answers the HilalNewTab:* events this page dispatches. They
 // must bubble to reach the actor, which listens above the window.
 (function () {
-  // Theme
-
-  const THEME_VARS = {
-    accent: "--accent",
-    primary: "--primary",
-    bg: "--bg",
-    surface: "--surface",
-    surfaceHover: "--surface-high",
-    border: "--outline",
-    text: "--on-surface",
-    textMuted: "--on-surface-variant",
-  };
-
-  function applyTheme(theme) {
-    if (!theme) {
-      return;
-    }
-    const root = document.documentElement;
-    for (const [key, cssVar] of Object.entries(THEME_VARS)) {
-      if (theme[key]) {
-        root.style.setProperty(cssVar, theme[key]);
-      }
-    }
-    // The browser's Material tokens (--primary, --surface-container, ...)
-    // win over the older summary values above.
-    for (const [name, value] of Object.entries(theme.tokens ?? {})) {
-      if (name.startsWith("--")) {
-        root.style.setProperty(name, value);
-      }
-    }
-    // Glass window material: the browser shows this page over the window's
-    // glass, so the page drops its own background (newtab.css).
-    const glass = theme.tokens?.["--hilal-glass-mode"]?.trim();
-    if (glass == "glass" || glass == "clear") {
-      root.dataset.glass = glass;
-    } else {
-      delete root.dataset.glass;
-    }
-    if (typeof theme.isDark == "boolean") {
-      root.style.colorScheme = theme.isDark ? "dark" : "light";
-    }
-    try {
-      localStorage.setItem("hilal_newtab_theme", JSON.stringify(theme));
-    } catch (e) {}
-  }
-
-  // Apply the last theme right away so the page does not flash.
-  try {
-    applyTheme(JSON.parse(localStorage.getItem("hilal_newtab_theme")));
-  } catch (e) {}
-
-  // The browser's accent, to tell whether one of the image's colors is in use.
-  let themeColor = null;
-  let onThemeColor = null;
-  window.addEventListener("HilalNewTab:Theme", event => {
-    applyTheme(event.detail);
-    themeColor = event.detail?.color ?? null;
-    onThemeColor?.();
-  });
-  window.dispatchEvent(
-    new CustomEvent("HilalNewTab:GetTheme", { bubbles: true })
-  );
-
   // Navigation goes through the shell so that bangs, address fixup and the
   // user's default search engine work the same as in the address bar.
   function navigate(input) {
@@ -94,6 +31,7 @@
     rows: 2,
     chips: true,
     seeds: [],
+    accent: null,
   };
   const BACKGROUND_COLORS = ["sage", "sky", "lavender", "rose", "sand", "slate"];
   let settings = { ...DEFAULT_SETTINGS };
@@ -521,7 +459,7 @@
     const seeds = settings.imageURL ? settings.seeds : [];
     seedsBox.hidden = !seeds.length;
     if (!seeds.includes(chosenSeed)) {
-      chosenSeed = seeds.includes(themeColor) ? themeColor : (seeds[0] ?? null);
+      chosenSeed = seeds.includes(settings.accent) ? settings.accent : (seeds[0] ?? null);
     }
     if (seedSwatches.dataset.seeds != seeds.join()) {
       seedSwatches.dataset.seeds = seeds.join();
@@ -551,19 +489,13 @@
     for (const input of seedSwatches.querySelectorAll("input")) {
       input.checked = input.value == chosenSeed;
     }
-    const inUse = !!chosenSeed && chosenSeed == themeColor;
+    const inUse = !!chosenSeed && chosenSeed == settings.accent;
     useSeedButton.disabled = inUse;
     document.l10n.setAttributes(
       useSeedLabel,
       inUse ? "hilal-newtab-seeds-in-use" : "hilal-newtab-seeds-apply"
     );
   }
-  onThemeColor = () => {
-    if (sheet.open) {
-      renderSeeds();
-    }
-  };
-
   useSeedButton.addEventListener("click", () => {
     if (chosenSeed) {
       window.dispatchEvent(

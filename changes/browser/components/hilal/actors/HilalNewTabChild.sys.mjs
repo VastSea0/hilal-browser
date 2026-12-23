@@ -18,24 +18,14 @@ const USER_ACTION_EVENTS = new Set([
   "HilalNewTab:Navigate",
 ]);
 
-// Connects Hilal's new tab page to the browser window that shows it: the
-// page gets that window's theme and its own settings, and sends typed input
-// and changed settings back.
+// Connects Hilal's new tab page to the browser window that shows it: the page
+// gets its settings, and sends typed input and changed settings back.
 export class HilalNewTabChild extends JSWindowActorChild {
   // The background image as a blob: URL for this page, by file name.
   #image = { name: "", url: null };
 
-  #onSharedDataChange = event => {
-    if (
-      event.changedKeys.includes("hilal:activeTheme") ||
-      event.changedKeys.includes("hilal:activePrivateTheme")
-    ) {
-      this.#sendTheme().catch(reportError);
-    }
-  };
-
   // Settings changed here, in another tab or in Settings.
-  #onPrefChange = () => {
+  #onChange = () => {
     if (!this.#settingsQueued) {
       this.#settingsQueued = true;
       Promise.resolve().then(() => {
@@ -45,21 +35,14 @@ export class HilalNewTabChild extends JSWindowActorChild {
     }
   };
   #settingsQueued = false;
-  #watchingPrefs = false;
+  #watching = false;
   #settingsGeneration = 0;
-
-  actorCreated() {
-    Services.cpmm.sharedData.addEventListener("change", this.#onSharedDataChange);
-  }
 
   didDestroy() {
     this.#settingsGeneration++;
-    Services.cpmm.sharedData.removeEventListener(
-      "change",
-      this.#onSharedDataChange
-    );
-    if (this.#watchingPrefs) {
-      Services.prefs.removeObserver(SETTINGS_BRANCH, this.#onPrefChange);
+    if (this.#watching) {
+      Services.prefs.removeObserver(SETTINGS_BRANCH, this.#onChange);
+      Services.cpmm.sharedData.removeEventListener("change", this);
     }
   }
 
@@ -69,13 +52,17 @@ export class HilalNewTabChild extends JSWindowActorChild {
       return;
     }
     switch (event.type) {
-      case "HilalNewTab:GetTheme":
-        this.#sendTheme().catch(reportError);
+      case "change":
+        // The settings tell which of the image's colors is the accent.
+        if (event.changedKeys.some(key => key.startsWith("hilal-theme/"))) {
+          this.#onChange();
+        }
         break;
       case "HilalNewTab:GetSettings":
-        if (!this.#watchingPrefs) {
-          this.#watchingPrefs = true;
-          Services.prefs.addObserver(SETTINGS_BRANCH, this.#onPrefChange);
+        if (!this.#watching) {
+          this.#watching = true;
+          Services.prefs.addObserver(SETTINGS_BRANCH, this.#onChange);
+          Services.cpmm.sharedData.addEventListener("change", this);
         }
         this.#sendSettings().catch(reportError);
         break;
@@ -163,17 +150,5 @@ export class HilalNewTabChild extends JSWindowActorChild {
         detail: Cu.cloneInto(icons, win),
       })
     );
-  }
-
-  async #sendTheme() {
-    const theme = await this.sendQuery("GetTheme");
-    const win = this.contentWindow;
-    if (theme && win) {
-      win.dispatchEvent(
-        new win.CustomEvent("HilalNewTab:Theme", {
-          detail: Cu.cloneInto(theme, win),
-        })
-      );
-    }
   }
 }

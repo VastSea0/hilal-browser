@@ -18,7 +18,6 @@ export class nsHilalBoostEditor {
     "zap-state-update",
     "selector-picker-state-update",
     "hilal-boosts-active-change",
-    "hilal-accent-changed",
   ];
 
   /**
@@ -56,12 +55,7 @@ export class nsHilalBoostEditor {
     this.initColorPicker();
     this.initFonts();
     this.loadBoost(domain);
-    this.updateColorScheme();
     this.fitWindowToContent();
-  }
-
-  get isDarkMode() {
-    return this.openerWindow.MaterialYouTheme?.isDarkMode() ?? false;
   }
 
   /**
@@ -238,25 +232,6 @@ export class nsHilalBoostEditor {
       case "hilal-boosts-active-change":
         this.editorWindow.close();
         break;
-      case "hilal-accent-changed":
-        this.updateColorScheme();
-        break;
-    }
-  }
-
-  /**
-   * Updates the color scheme of the editor window based on the current theme (dark or light mode)
-   */
-  updateColorScheme() {
-    const colorScheme = this.isDarkMode ? "dark" : "light";
-    this.doc.documentElement.style.colorScheme = colorScheme;
-    gHilalBoostsManager.applyShellTheme(this.openerWindow, this.doc);
-
-    if (this.codeEditorReady) {
-      const container = this.doc.getElementById("hilal-boost-code-editor");
-      const editorEl =
-        container.querySelector("iframe").contentDocument.documentElement;
-      editorEl.className = "theme-" + colorScheme;
     }
   }
 
@@ -293,7 +268,13 @@ export class nsHilalBoostEditor {
     this.editorWindow._editor = editor;
     this.codeEditorReady = true;
 
-    this.updateColorScheme();
+    const codeRoot = container.querySelector("iframe").contentDocument.documentElement;
+    const darkScheme = this.editorWindow.matchMedia("(prefers-color-scheme: dark)");
+    const updateTheme = () => {
+      codeRoot.className = darkScheme.matches ? "theme-dark" : "theme-light";
+    };
+    darkScheme.addEventListener("change", updateTheme);
+    updateTheme();
   }
 
   /**

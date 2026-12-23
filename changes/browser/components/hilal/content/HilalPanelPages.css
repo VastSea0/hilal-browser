@@ -2,24 +2,19 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-/*
- * Firefox's bookmarks and history sidebar panels in Hilal's Material style.
- * HilalShell.js adds this sheet, hilal-m3-tokens.css and hilal-m3-firefox.css
- * to each panel document and copies the window's accent tokens onto it.
- */
+/* Firefox's bookmarks and history sidebar panels in Hilal's Material style,
+   loaded by HilalThemeChild. */
+
+@import url("chrome://browser/content/hilal/theme/tokens.css");
+@import url("chrome://browser/content/hilal/theme/firefox.css");
 
 @namespace url("http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul");
 @namespace html url("http://www.w3.org/1999/xhtml");
 
-/* Selectors below that start with :root match the panel's XUL root. */
 :root {
   background-color: var(--surface-container-low) !important;
   color: var(--on-surface) !important;
   font-family: var(--font-sans);
-}
-
-:root[hilal-glass] {
-  background-color: transparent !important;
 }
 
 /* Search: a filled pill, no focus ring */
@@ -33,8 +28,14 @@ html|moz-input-search {
   margin: 4px 10px 8px !important;
 }
 
-:root[hilal-glass] html|moz-input-search {
-  --input-text-background-color: color-mix(in oklch, var(--surface-container-high) 65%, transparent);
+@media not (-moz-pref("hilal.glass.mode", "off")) {
+  :root {
+    background-color: transparent !important;
+  }
+
+  html|moz-input-search {
+    --input-text-background-color: color-mix(in oklch, var(--surface-container-high) 65%, transparent);
+  }
 }
 
 /* Bookmarks and history lists: pill rows like the tab list */

@@ -2,11 +2,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-/*
- * Hilal's new tab page in Material 3 Expressive. The colors are the browser's
- * Material tokens, sent by HilalNewTabParent; the values here only cover the
- * first paint before they arrive. Shapes are clip paths in newtab.html.
- */
+/* Hilal's new tab page in Material 3 Expressive. The colors are those of the
+   window (theme/tokens.css); shapes are clip paths in newtab.html. */
 
 @font-face {
   font-family: "Material Symbols Outlined";
@@ -17,31 +14,11 @@
 
 :root {
   color-scheme: light dark;
-  --primary: light-dark(#6750a4, #d0bcff);
-  --on-primary: light-dark(#ffffff, #381e72);
-  --primary-container: light-dark(#eaddff, #4f378b);
-  --on-primary-container: light-dark(#21005d, #eaddff);
-  --secondary-container: light-dark(#e8def8, #4a4458);
-  --on-secondary-container: light-dark(#1d192b, #e8def8);
-  --tertiary-container: light-dark(#ffd8e4, #633b48);
-  --on-tertiary-container: light-dark(#31111d, #ffd8e4);
-  --surface: light-dark(#fef7ff, #141218);
-  --surface-container-low: light-dark(#f7f2fa, #1d1b20);
-  --surface-container: light-dark(#f3edf7, #211f26);
-  --surface-container-high: light-dark(#ece6f0, #2b2930);
-  --surface-container-highest: light-dark(#e6e0e9, #36343b);
-  --on-surface: light-dark(#1d1b20, #e6e0e9);
-  --on-surface-variant: light-dark(#49454f, #cac4d0);
-  --outline-variant: light-dark(#cac4d0, #49454f);
-  --error: light-dark(#b3261e, #f2b8b5);
-
   --emphasized: cubic-bezier(0.2, 0, 0, 1);
   --spring: cubic-bezier(0.42, 1.67, 0.21, 0.9);
 
-  /* The browser sends its frame hue; the page sits just above the frame,
-     like the browser's menus, instead of on its darkest surface. */
-  --hilal-hue: 255;
-  --hilal-tint: 1;
+  /* The page sits just above the frame, like the browser's menus, instead of
+     on its darkest surface. */
   --page-default: light-dark(
     oklch(0.99 calc(0.006 * var(--hilal-tint)) var(--hilal-hue)),
     oklch(0.235 calc(0.022 * var(--hilal-tint)) var(--hilal-hue))
@@ -943,7 +920,7 @@ i {
   margin-top: 16px;
   padding: 16px;
   border-radius: 20px;
-  background: light-dark(var(--surface-container-lowest, #fff), var(--surface-container-high));
+  background: light-dark(var(--surface-container-lowest), var(--surface-container-high));
 }
 
 .seeds[hidden] {
@@ -1033,7 +1010,7 @@ i {
   min-height: 56px;
   padding: 8px 16px;
   border-radius: 4px;
-  background: light-dark(var(--surface-container-lowest, #fff), var(--surface-container-high));
+  background: light-dark(var(--surface-container-lowest), var(--surface-container-high));
   font-size: 15px;
 }
 
@@ -1196,60 +1173,65 @@ label.segment-row {
 }
 
 /* ---------------------------------------------------------------------------
- * Glass window material (hilal.glass.mode): the window's glass shows through
- * the default page, while Tint and curated colors lay a translucent wash over
- * the glass so New Tab customization keeps working. A photo still wins.
+ * Glass window material: the window's glass shows through the default page,
+ * and the tint and the curated colors become a translucent wash over it. A
+ * photo still covers it.
  * ------------------------------------------------------------------------- */
 
-:root[data-glass]:is(:not([data-background]), [data-background="none"]) body {
-  background: transparent;
-}
+@media not (-moz-pref("hilal.glass.mode", "off")) {
+  :root {
+    --glass-rim:
+      inset 0 1px 0 light-dark(oklch(1 0 0 / 0.6), oklch(1 0 0 / 0.16)),
+      inset 0 0 0 0.5px light-dark(oklch(1 0 0 / 0.3), oklch(1 0 0 / 0.08));
+  }
 
-:root[data-glass][data-background="tint"] body {
-  background: color-mix(
-    in oklch,
-    light-dark(
-      oklch(0.88 calc(0.095 * var(--hilal-tint)) var(--hilal-hue)),
-      oklch(0.32 calc(0.085 * var(--hilal-tint)) var(--hilal-hue))
-    ) 58%,
-    transparent
-  );
-}
+  :root:is(:not([data-background]), [data-background="none"]) body {
+    background: transparent;
+  }
 
-:root[data-glass][data-background="color"] body {
-  background: color-mix(
-    in oklch,
-    light-dark(
-      oklch(0.88 calc(var(--bg-chroma) * 1.9) var(--bg-hue)),
-      oklch(0.32 calc(var(--bg-chroma) * 1.7) var(--bg-hue))
-    ) 60%,
-    transparent
-  );
-}
+  :root[data-background="tint"] body {
+    background: color-mix(
+      in oklch,
+      light-dark(
+        oklch(0.88 calc(0.095 * var(--hilal-tint)) var(--hilal-hue)),
+        oklch(0.32 calc(0.085 * var(--hilal-tint)) var(--hilal-hue))
+      ) 58%,
+      transparent
+    );
+  }
 
-:root[data-glass] {
-  --glass-rim:
-    inset 0 1px 0 light-dark(oklch(1 0 0 / 0.6), oklch(1 0 0 / 0.16)),
-    inset 0 0 0 0.5px light-dark(oklch(1 0 0 / 0.3), oklch(1 0 0 / 0.08));
-}
+  :root[data-background="color"] body {
+    background: color-mix(
+      in oklch,
+      light-dark(
+        oklch(0.88 calc(var(--bg-chroma) * 1.9) var(--bg-hue)),
+        oklch(0.32 calc(var(--bg-chroma) * 1.7) var(--bg-hue))
+      ) 60%,
+      transparent
+    );
+  }
 
-:root[data-glass] :is(.clock-date, .search:not(:focus-within), .chip:not(:hover)) {
-  background: color-mix(in oklch, var(--surface-container-high) 58%, transparent);
-  box-shadow: var(--glass-rim);
-}
+  .clock-date,
+  .search:not(:focus-within),
+  .chip:not(:hover) {
+    background: color-mix(in oklch, var(--surface-container-high) 58%, transparent);
+    box-shadow: var(--glass-rim);
+  }
 
-/* Shapes use clip-path, so an inset box-shadow would clip into a square rim. */
-:root[data-glass] .tile:not(:hover) .tile-shape {
-  background: color-mix(in oklch, var(--surface-container-high) 62%, transparent);
-}
+  /* Shapes use clip-path, which would cut a rim into a square one. */
+  .tile:not(:hover) .tile-shape {
+    background: color-mix(in oklch, var(--surface-container-high) 62%, transparent);
+  }
 
-:root[data-glass] .search:focus-within {
-  background: color-mix(in oklch, var(--surface-container-highest) 78%, transparent);
-  box-shadow: var(--glass-rim);
-}
+  .search:focus-within {
+    background: color-mix(in oklch, var(--surface-container-highest) 78%, transparent);
+    box-shadow: var(--glass-rim);
+  }
 
-:root[data-glass] :is(.dialog, .sheet) {
-  background: color-mix(in oklch, var(--surface-container-high) 82%, transparent);
-  backdrop-filter: blur(24px) saturate(1.6);
-  box-shadow: var(--glass-rim);
+  .dialog,
+  .sheet {
+    background: color-mix(in oklch, var(--surface-container-high) 82%, transparent);
+    backdrop-filter: blur(24px) saturate(1.6);
+    box-shadow: var(--glass-rim);
+  }
 }

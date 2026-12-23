@@ -2,6 +2,9 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+import { HilalColors } from "moz-src:///browser/components/hilal/HilalColors.sys.mjs";
+import { HilalTheme } from "moz-src:///browser/components/hilal/HilalTheme.sys.mjs";
+
 // Firefox ships large icons for popular sites with its own new tab page.
 const TIPPYTOP_PATH = "chrome://activity-stream/content/data/content/tippytop/";
 let gTippyTopIcons = null;
@@ -104,21 +107,6 @@ function seedColors() {
     .filter(color => /^#[0-9a-f]{6}$/.test(color));
 }
 
-function toOklch(r, g, b) {
-  const linear = c => {
-    c /= 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  };
-  const [lr, lg, lb] = [linear(r), linear(g), linear(b)];
-  const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
-  const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
-  const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
-  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
-  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
-  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
-  return [L, Math.hypot(A, B), ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360];
-}
-
 const toHex = rgb =>
   "#" + rgb.map(c => Math.round(c).toString(16).padStart(2, "0")).join("");
 
@@ -141,12 +129,12 @@ export function extractSeedColors({ data }) {
     all[1] += g;
     all[2] += b;
     count++;
-    const [L, C, H] = toOklch(r, g, b);
-    if (C < 0.04 || L < 0.25 || L > 0.92) {
+    const { lightness, chroma, hue } = HilalColors.toOklch(`rgb(${r}, ${g}, ${b})`);
+    if (chroma < 0.04 || lightness < 0.25 || lightness > 0.92) {
       continue;
     }
-    const weight = Math.min(C, 0.25) * (1 - Math.abs(L - 0.62));
-    const key = Math.floor(H / HUE_STEP);
+    const weight = Math.min(chroma, 0.25) * (1 - Math.abs(lightness - 0.62));
+    const key = Math.floor(hue / HUE_STEP);
     const group = groups.get(key) ?? { key, n: 0, score: 0, rgb: [0, 0, 0] };
     group.n++;
     group.score += weight;
@@ -266,21 +254,6 @@ async function saveBackgroundImage(win, path) {
   }
 }
 
-// The image's color becomes the active workspace's, as when it is picked
-// from the workspace's colors; with one color for everything, that one.
-function useSeedColor(win, color) {
-  if (!seedColors().includes(color)) {
-    return;
-  }
-  win.gHilalGlass?.onAccentPicked?.();
-  const mode = Services.prefs.getStringPref("hilal.theme.accentMode", "workspace");
-  if (mode == "global") {
-    Services.prefs.setStringPref("hilal.theme.globalAccentColor", color);
-  } else {
-    win.gHilalShell?.setWorkspaceAccent(color);
-  }
-}
-
 async function pickBackgroundImage(win, isActive) {
   const picker = Cc["@mozilla.org/filepicker;1"].createInstance(
     Ci.nsIFilePicker
@@ -335,6 +308,7 @@ export class HilalNewTabParent extends JSWindowActorParent {
         }
         settings.image = imageName();
         settings.seeds = settings.image ? seedColors() : [];
+        settings.accent = HilalTheme.accentOf(context.topChromeWindow);
         if (settings.background == "image" && !settings.image) {
           settings.background = "none";
         }
@@ -367,18 +341,6 @@ export class HilalNewTabParent extends JSWindowActorParent {
     const isActive = () =>
       global.isCurrentGlobal && browser === win.gBrowser?.selectedBrowser;
     switch (message.name) {
-      case "GetTheme": {
-        // The page uses the same Material tokens as the browser chrome.
-        const theme = win.MaterialYouTheme?.getThemeData() ?? {};
-        const style = win.document.documentElement.style;
-        const tokens = {};
-        for (let i = 0; i < style.length; i++) {
-          if (style[i].startsWith("--") && !style[i].startsWith("--md-sys-")) {
-            tokens[style[i]] = style.getPropertyValue(style[i]);
-          }
-        }
-        return { ...theme, tokens };
-      }
       case "GetSiteIcons": {
         if (!Array.isArray(message.data?.urls)) {
           return null;
@@ -411,7 +373,9 @@ export class HilalNewTabParent extends JSWindowActorParent {
       case "PickImage":
         return pickBackgroundImage(win, isActive);
       case "UseSeedColor":
-        useSeedColor(win, message.data?.color);
+        if (seedColors().includes(message.data?.color)) {
+          HilalTheme.setAccent(win, message.data.color);
+        }
         return null;
       case "Navigate": {
         const input = message.data?.input;

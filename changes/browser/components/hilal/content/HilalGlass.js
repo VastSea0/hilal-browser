@@ -140,11 +140,6 @@
       if (!startup) {
         this.watchNewTabs();
         this.syncPanelCard();
-        // Open new tab pages pick up the mode, tint and gradient without
-        // triggering Boost reloads on every tint slider move.
-        window.MaterialYouTheme?.broadcastTheme?.({ force: true, glassOnly: true });
-      } else if (on) {
-        window.MaterialYouTheme?.broadcastTheme?.({ force: true, glassOnly: true });
       }
     },
 

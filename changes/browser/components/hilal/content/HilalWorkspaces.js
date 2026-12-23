@@ -182,12 +182,9 @@
     "\u{1F9ED}",
   ];
 
-  const { HilalPalette } = ChromeUtils.importESModule(
-    "moz-src:///browser/components/hilal/HilalPalette.sys.mjs"
+  const { HilalColors } = ChromeUtils.importESModule(
+    "moz-src:///browser/components/hilal/HilalColors.sys.mjs"
   );
-  // Colors stored by name, which containers know as well.
-  const COLOR_VALUES = HilalPalette.named;
-  const WORKSPACE_COLORS = Object.keys(COLOR_VALUES);
 
   // Material 3 Expressive shapes (shapes/*.svg) a workspace's emoji sits on.
   const SHAPES = [
@@ -370,28 +367,13 @@
       return this._isShape(value) ? value : fallback;
     }
 
-    // A named color, or a custom seed such as one taken from the new tab
-    // page's background image ("#rrggbb").
     _normalizeColor(value, fallback) {
-      if (typeof value == "string" && /^#[0-9a-f]{6}$/i.test(value)) {
-        return value.toLowerCase();
-      }
-      return this._normalizeChoice(value, WORKSPACE_COLORS, fallback);
+      return HilalColors.normalize(value) ?? fallback;
     }
 
-    // Containers only take named colors; a custom one uses the nearest.
+    // Containers only take named colors.
     _containerColor(color) {
-      if (!color.startsWith("#")) {
-        return color;
-      }
-      const value = Number.parseInt(color.slice(1), 16);
-      return (
-        this._nearestColor({
-          r: value >> 16,
-          g: (value >> 8) & 0xff,
-          b: value & 0xff,
-        }) || DEFAULT_COLOR
-      );
+      return HilalColors.closestName(color) ?? HilalColors.DEFAULT;
     }
 
     _defaultEmoji(index) {
@@ -399,7 +381,7 @@
     }
 
     _defaultColor(index) {
-      return WORKSPACE_COLORS[index % WORKSPACE_COLORS.length];
+      return HilalColors.NAMES[index % HilalColors.NAMES.length];
     }
 
     _normalizeWorkspace(raw, index, seenIds) {
@@ -1460,26 +1442,6 @@
       return this._createWorkspace(normalizedName, emoji, color);
     }
 
-    _nearestColor(rgb) {
-      if (!rgb) {
-        return "";
-      }
-      let best = "";
-      let bestDistance = Infinity;
-      for (const [name, hex] of Object.entries(COLOR_VALUES)) {
-        const value = Number.parseInt(hex.slice(1), 16);
-        const distance =
-          (rgb.r - (value >> 16)) ** 2 +
-          (rgb.g - ((value >> 8) & 0xff)) ** 2 +
-          (rgb.b - (value & 0xff)) ** 2;
-        if (distance < bestDistance) {
-          best = name;
-          bestDistance = distance;
-        }
-      }
-      return best;
-    }
-
     _workspaceForImport({ title, emoji, color }, index) {
       const name = this._normalizeName(title, `Space ${index + 1}`);
       let workspace = this._workspaces.find(
@@ -1493,7 +1455,7 @@
         id: this._uuid(),
         name,
         emoji: this._normalizeEmoji(emoji, this._defaultEmoji(position)),
-        color: this._nearestColor(color) || this._defaultColor(position),
+        color: this._normalizeColor(color, this._defaultColor(position)),
         containerId: 0,
       };
       this._workspaces.push(workspace);
@@ -1588,6 +1550,11 @@
       this._ensureWorkspaceContainers();
       this._saveData();
       this._updateUI();
+    }
+
+    setActiveColor(color) {
+      const { id, name, emoji, shape } = this._getWorkspaceById(this._activeId);
+      this.rename(id, name, emoji, color, shape);
     }
 
     reorderWorkspaces(sourceId, targetId) {
@@ -1767,15 +1734,9 @@
       }
     }
 
-    // A workspace's color as CSS: a named color, or a color value stored as
-    // it is (such as a hex seed).
+    // A workspace's color as CSS.
     _colorValue(color) {
-      if (COLOR_VALUES[color]) {
-        return COLOR_VALUES[color];
-      }
-      return typeof color === "string" && /^#[0-9a-f]{3,8}$/i.test(color)
-        ? color
-        : COLOR_VALUES[DEFAULT_COLOR];
+      return HilalColors.toHex(color);
     }
 
     /**
@@ -2101,7 +2062,7 @@
       const colorGroup = this._buildChoiceGroup({
         id: "hilal-ws-color-grid",
         labelId: "hilal-ws-color-label",
-        values: HilalPalette.choices.map(choice => choice.id),
+        values: HilalColors.choices.map(choice => choice.id),
         selected: selectedColor,
         render: (choice, color) => {
           choice.classList.add("hilal-ws-color-choice");
@@ -2113,7 +2074,7 @@
           document.l10n.setAttributes(
             choice,
             "hilal-color-choice",
-            HilalPalette.l10nArgs(color)
+            HilalColors.l10nArgs(color)
           );
         },
         onSelect: color => {
@@ -2127,9 +2088,7 @@
       colorInput.value = this._colorValue(selectedColor);
       document.l10n.setAttributes(colorInput, "hilal-color-custom");
       colorInput.addEventListener("input", () =>
-        colorGroup.choose(
-          HilalPalette.find(colorInput.value)?.id || colorInput.value
-        )
+        colorGroup.choose(HilalColors.normalize(colorInput.value))
       );
       addSection(
         "hilal-ws-color-label",
@@ -2222,16 +2181,12 @@
       let previewHue;
       let previewTurns = 0;
       const updatePreview = () => {
-        const theme = window.MaterialYouTheme;
-        const rgb = theme?.hexToRgb(this._colorValue(selectedColor));
-        if (rgb) {
-          let hue = theme.srgbToOklch(...rgb).H;
-          if (previewHue !== undefined) {
-            hue += Math.round((previewHue - hue) / 360) * 360;
-          }
-          previewHue = hue;
-          box.style.setProperty("--ws-hue", hue.toFixed(1));
+        let { hue } = HilalColors.toOklch(HilalColors.toHex(selectedColor));
+        if (previewHue !== undefined) {
+          hue += Math.round((previewHue - hue) / 360) * 360;
         }
+        previewHue = hue;
+        box.style.setProperty("--ws-hue", hue.toFixed(1));
         box.style.setProperty("--ws-shape", this.shapeURL(selectedShape));
         // Whole turns bring an upright shape back up; the others also rest on
         // a quarter turn.
@@ -2446,12 +2401,10 @@
     }
 
     _getColorCSS() {
-      return Object.entries(COLOR_VALUES)
-        .map(
-          ([color, value]) =>
-            `.hilal-ws-color-${color} { --hilal-ws-accent: ${value}; }`
-        )
-        .join("\n");
+      return HilalColors.NAMES.map(
+        color =>
+          `.hilal-ws-color-${color} { --hilal-ws-accent: ${HilalColors.toHex(color)}; }`
+      ).join("\n");
     }
 
     _getCSS() {

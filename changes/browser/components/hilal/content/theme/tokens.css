@@ -2,318 +2,202 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-/*
- * Hilal M3 Token Bridge
- *
- * Populates Beer CSS standard color tokens with Hilal's brand palette.
- * Beer CSS reads these standard names (--primary, --surface, etc.) from
- * :root to drive all its components.
- *
- * The --md-sys-color-* aliases at the bottom ensure backward compatibility
- * with any code that still references the old namespace.
- */
+/* Hilal's colors, for browser windows and for the pages that wear their
+   colors. All of them follow from the hue and chroma of the window's accent.
+   HilalTheme sets both on windows and HilalThemeChild on pages; the values
+   below belong to the default accent. */
 
-/* ------------------------------------------------------------
- * Light scheme (Beer CSS default when no .dark class is set)
- * ---------------------------------------------------------- */
 :root {
-  /* Primary — Hilal Blue */
-  --primary: #0b57d0;
-  --on-primary: #ffffff;
-  --primary-container: #d3e3fd;
-  --on-primary-container: #041e49;
+  --hilal-hue: 307.1;
+  --hilal-chroma: 0.237;
 
-  /* Secondary */
-  --secondary: #555f6f;
-  --on-secondary: #ffffff;
-  --secondary-container: #d9e3f5;
-  --on-secondary-container: #121c2a;
+  /* 0 for a gray accent, 1 for a colorful one */
+  --hilal-tint: min(1, var(--hilal-chroma) / 0.1);
+  /* Buttons and links stay easy to tell from text. */
+  --hilal-accent-chroma: max(var(--hilal-chroma), 0.14 * var(--hilal-tint));
 
-  /* Tertiary */
-  --tertiary: #6f5575;
-  --on-tertiary: #ffffff;
-  --tertiary-container: #f9d8fe;
-  --on-tertiary-container: #28132f;
+  /* Material 3 color roles */
+  --primary: light-dark(
+    oklch(0.42 var(--hilal-accent-chroma) var(--hilal-hue)),
+    oklch(0.82 var(--hilal-accent-chroma) var(--hilal-hue))
+  );
+  --on-primary: light-dark(
+    oklch(0.98 0.005 var(--hilal-hue)),
+    oklch(0.2 var(--hilal-accent-chroma) var(--hilal-hue))
+  );
+  --primary-container: light-dark(
+    oklch(0.88 calc(0.65 * var(--hilal-accent-chroma)) var(--hilal-hue)),
+    oklch(0.32 calc(0.85 * var(--hilal-accent-chroma)) var(--hilal-hue))
+  );
+  --on-primary-container: light-dark(
+    oklch(0.18 calc(0.85 * var(--hilal-accent-chroma)) var(--hilal-hue)),
+    oklch(0.92 calc(0.35 * var(--hilal-accent-chroma)) var(--hilal-hue))
+  );
+  --secondary-container: light-dark(
+    oklch(0.88 calc(0.04 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.3 calc(0.05 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --on-secondary-container: light-dark(
+    oklch(0.15 calc(0.06 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.92 calc(0.03 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --tertiary-container: light-dark(
+    oklch(0.88 calc(0.55 * var(--hilal-accent-chroma)) calc(var(--hilal-hue) + 60)),
+    oklch(0.32 calc(0.72 * var(--hilal-accent-chroma)) calc(var(--hilal-hue) + 60))
+  );
+  --on-tertiary-container: light-dark(
+    oklch(0.18 calc(0.72 * var(--hilal-accent-chroma)) calc(var(--hilal-hue) + 60)),
+    oklch(0.92 calc(0.3 * var(--hilal-accent-chroma)) calc(var(--hilal-hue) + 60))
+  );
+  --error: light-dark(#b3261e, #f2b8b5);
+  --on-error: light-dark(#ffffff, #601410);
+  --error-container: light-dark(#f9dedc, #8c1d18);
+  --on-error-container: light-dark(#410e0b, #f9dedc);
 
-  /* Error */
-  --error: #b3261e;
-  --on-error: #ffffff;
-  --error-container: #f9dedc;
-  --on-error-container: #410e0b;
+  --surface: light-dark(
+    oklch(0.98 calc(0.008 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.12 calc(0.015 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --surface-container-lowest: light-dark(
+    oklch(1 0 0),
+    oklch(0.08 calc(0.01 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --surface-container-low: light-dark(
+    oklch(0.96 calc(0.01 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.14 calc(0.014 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --surface-container: light-dark(
+    oklch(0.93 calc(0.014 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.17 calc(0.018 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --surface-container-high: light-dark(
+    oklch(0.89 calc(0.018 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.21 calc(0.022 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --surface-container-highest: light-dark(
+    oklch(0.85 calc(0.022 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.25 calc(0.026 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --on-surface: light-dark(
+    oklch(0.18 calc(0.015 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.92 calc(0.008 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --on-surface-variant: light-dark(
+    oklch(0.38 calc(0.022 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.8 calc(0.015 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --outline: light-dark(
+    oklch(0.52 calc(0.025 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.58 calc(0.022 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --outline-variant: light-dark(
+    oklch(0.8 calc(0.018 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.32 calc(0.02 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --inverse-surface: light-dark(
+    oklch(0.31 calc(0.012 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.92 calc(0.008 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --inverse-on-surface: light-dark(
+    oklch(0.96 calc(0.006 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.31 calc(0.012 * var(--hilal-tint)) var(--hilal-hue))
+  );
 
-  /* Background / Surface */
-  --background: #f8f9ff;
-  --on-background: #181c22;
-  --surface: #f8f9ff;
-  --on-surface: #181c22;
-  --surface-variant: #e1e2e9;
-  --on-surface-variant: #43474e;
-  --surface-dim: #d9dae1;
-  --surface-bright: #f8f9ff;
-  --surface-container-lowest: #ffffff;
-  --surface-container-low: #f2f3fa;
-  --surface-container: #eceef5;
-  --surface-container-high: #e6e8ef;
-  --surface-container-highest: #e0e2e9;
+  /* The window's frame, which pages float on */
+  --hilal-frame: light-dark(
+    oklch(0.935 calc(0.03 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.215 calc(0.025 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --hilal-frame-end: light-dark(
+    oklch(0.91 calc(0.045 * var(--hilal-tint)) calc(var(--hilal-hue) + 20)),
+    oklch(0.18 calc(0.035 * var(--hilal-tint)) calc(var(--hilal-hue) + 20))
+  );
+  --hilal-frame-bg: linear-gradient(160deg, var(--hilal-frame), var(--hilal-frame-end));
+  --hilal-on-frame: light-dark(
+    oklch(0.22 calc(0.02 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.95 calc(0.01 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --hilal-on-frame-variant: light-dark(
+    oklch(0.42 calc(0.03 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.8 calc(0.02 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --hilal-on-frame-faint: color-mix(in oklch, var(--hilal-on-frame-variant) 58%, transparent);
+  --hilal-frame-hover: light-dark(oklch(1 0 0 / 0.42), oklch(1 0 0 / 0.06));
+  --hilal-frame-press: light-dark(oklch(1 0 0 / 0.62), oklch(1 0 0 / 0.1));
+  --hilal-frame-line: light-dark(
+    oklch(0.3 calc(0.04 * var(--hilal-tint)) var(--hilal-hue) / 0.1),
+    oklch(1 0 0 / 0.08)
+  );
+  --hilal-field: light-dark(oklch(1 0 0 / 0.5), oklch(1 0 0 / 0.07));
 
-  /* Outline */
-  --outline: #73777f;
-  --outline-variant: #c3c7cf;
+  /* The selected tab, and other things picked out on the frame */
+  --hilal-tonal: light-dark(
+    oklch(0.86 calc(0.075 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.36 calc(0.06 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --hilal-on-tonal: light-dark(
+    oklch(0.2 calc(0.05 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.94 calc(0.025 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --hilal-raised: light-dark(
+    oklch(0.995 calc(0.004 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.32 calc(0.025 * var(--hilal-tint)) var(--hilal-hue))
+  );
 
-  /* Inverse */
-  --inverse-surface: #2e3038;
-  --inverse-on-surface: #f0f0f7;
-  --inverse-primary: #a8c7fa;
+  /* Menus and panels: a container with its rows in groups of segments */
+  --hilal-popup: light-dark(
+    oklch(0.955 calc(0.014 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.235 calc(0.02 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --hilal-segment: light-dark(
+    oklch(0.995 calc(0.004 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.29 calc(0.022 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --hilal-on-popup: var(--hilal-on-frame);
+  --hilal-on-popup-variant: light-dark(
+    oklch(0.45 calc(0.025 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.78 calc(0.02 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --hilal-popup-hover: light-dark(
+    oklch(0.3 calc(0.04 * var(--hilal-tint)) var(--hilal-hue) / 0.07),
+    oklch(1 0 0 / 0.07)
+  );
+  --hilal-popup-press: light-dark(
+    oklch(0.3 calc(0.04 * var(--hilal-tint)) var(--hilal-hue) / 0.12),
+    oklch(1 0 0 / 0.12)
+  );
+  --hilal-popup-line: var(--hilal-frame-line);
 
-  /* Typography (Beer CSS uses --font for base font family) */
-  --font: "Roboto Flex", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-icon: "Material Symbols Outlined";
-
-  /* Aliases for other Hilal files that use the old namespaced names */
-  --font-sans: var(--font);
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-
-/* ------------------------------------------------------------
- * Dark scheme — system prefers-color-scheme
- * ---------------------------------------------------------- */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --primary: #a8c7fa;
-    --on-primary: #042f66;
-    --primary-container: #0842a0;
-    --on-primary-container: #d3e3fd;
-
-    --secondary: #bec7d8;
-    --on-secondary: #28313e;
-    --secondary-container: #3e4756;
-    --on-secondary-container: #dae3f5;
-
-    --tertiary: #dcbce1;
-    --on-tertiary: #3e2845;
-    --tertiary-container: #563e5d;
-    --on-tertiary-container: #f9d8fe;
-
-    --error: #f2b8b5;
-    --on-error: #601410;
-    --error-container: #8c1d18;
-    --on-error-container: #f9dedc;
-
-    --background: #101319;
-    --on-background: #e1e2e9;
-    --surface: #101319;
-    --on-surface: #e1e2e9;
-    --surface-variant: #43474e;
-    --on-surface-variant: #c3c7cf;
-    --surface-dim: #0a0d13;
-    --surface-bright: #363940;
-    --surface-container-lowest: #0b0e14;
-    --surface-container-low: #181c22;
-    --surface-container: #1c2027;
-    --surface-container-high: #262b32;
-    --surface-container-highest: #31363e;
-
-    --outline: #8c9199;
-    --outline-variant: #43474e;
-
-    --inverse-surface: #e1e2e9;
-    --inverse-on-surface: #2e3038;
-    --inverse-primary: #0b57d0;
-  }
-}
-
-/* ------------------------------------------------------------
- * Firefox brighttext attribute (XUL dark mode fallback)
- * ---------------------------------------------------------- */
-:root[brighttext="true"] {
-  --primary: #a8c7fa;
-  --on-primary: #042f66;
-  --primary-container: #0842a0;
-  --on-primary-container: #d3e3fd;
-
-  --secondary: #bec7d8;
-  --on-secondary: #28313e;
-  --secondary-container: #3e4756;
-  --on-secondary-container: #dae3f5;
-
-  --tertiary: #dcbce1;
-  --on-tertiary: #3e2845;
-  --tertiary-container: #563e5d;
-  --on-tertiary-container: #f9d8fe;
-
-  --background: #101319;
-  --on-background: #e1e2e9;
-  --surface: #101319;
-  --on-surface: #e1e2e9;
-  --surface-variant: #43474e;
-  --on-surface-variant: #c3c7cf;
-  --surface-dim: #0a0d13;
-  --surface-bright: #363940;
-  --surface-container-lowest: #0b0e14;
-  --surface-container-low: #181c22;
-  --surface-container: #1c2027;
-  --surface-container-high: #262b32;
-  --surface-container-highest: #31363e;
-
-  --outline: #8c9199;
-  --outline-variant: #43474e;
-}
-
-/* ------------------------------------------------------------
- * The window frame: top bar and sidebar on one surface tinted by
- * the workspace. MaterialYouTheme.applyTheme sets --hilal-hue to
- * the accent's OKLCH hue and --hilal-tint from 0 (a gray site
- * color, no tint) to 1. Pages float on the frame.
- * ---------------------------------------------------------- */
-:root {
-  --hilal-hue: 255;
-  --hilal-tint: 1;
-
-  --hilal-frame: oklch(0.935 calc(0.03 * var(--hilal-tint)) var(--hilal-hue));
-  --hilal-frame-end: oklch(0.91 calc(0.045 * var(--hilal-tint)) calc(var(--hilal-hue) + 20));
-  --hilal-frame-bg: linear-gradient(160deg, var(--hilal-frame) 0%, var(--hilal-frame-end) 100%);
-  --hilal-on-frame: oklch(0.22 calc(0.02 * var(--hilal-tint)) var(--hilal-hue));
-  --hilal-on-frame-variant: oklch(0.42 calc(0.03 * var(--hilal-tint)) var(--hilal-hue));
-  --hilal-on-frame-faint: oklch(0.42 calc(0.03 * var(--hilal-tint)) var(--hilal-hue) / 0.6);
-
-  /* State layers drawn on the frame */
-  --hilal-frame-hover: oklch(1 0 0 / 0.42);
-  --hilal-frame-press: oklch(1 0 0 / 0.62);
-  --hilal-frame-line: oklch(0.3 calc(0.04 * var(--hilal-tint)) var(--hilal-hue) / 0.1);
-
-  /* Things lifted off the frame: the selected tab, a focused field */
-  --hilal-raised: oklch(0.995 calc(0.004 * var(--hilal-tint)) var(--hilal-hue));
+  /* Shadows, each with a hairline that keeps edges visible in the dark */
+  --hilal-shadow-edge: 0 0 0 1px
+    light-dark(oklch(0.25 0.04 var(--hilal-hue) / 0.07), oklch(1 0 0 / 0.08));
   --hilal-raised-shadow:
-    0 0 0 0.5px oklch(0.25 0.03 var(--hilal-hue) / 0.1),
-    0 1px 2px oklch(0.25 0.03 var(--hilal-hue) / 0.1),
-    0 2px 8px -2px oklch(0.25 0.03 var(--hilal-hue) / 0.1);
-  --hilal-field: oklch(1 0 0 / 0.5);
-
-  /* Material 3 Expressive: the selected tab is a tonal pill in the
-     workspace's color, and shapes morph when pressed. */
-  --hilal-tonal: oklch(0.86 calc(0.075 * var(--hilal-tint)) var(--hilal-hue));
-  --hilal-on-tonal: oklch(0.2 calc(0.05 * var(--hilal-tint)) var(--hilal-hue));
-  --hilal-pill: 9999px;
-
-  /* Menus and panels the shell opens over the page: an M3 container with
-     its rows as segments, brighter than the container, in groups. */
-  --hilal-popup: oklch(0.955 calc(0.014 * var(--hilal-tint)) var(--hilal-hue));
-  --hilal-segment: oklch(0.995 calc(0.004 * var(--hilal-tint)) var(--hilal-hue));
-  --hilal-on-popup: oklch(0.22 calc(0.02 * var(--hilal-tint)) var(--hilal-hue));
-  --hilal-on-popup-variant: oklch(0.45 calc(0.025 * var(--hilal-tint)) var(--hilal-hue));
-  --hilal-popup-hover: oklch(0.3 calc(0.04 * var(--hilal-tint)) var(--hilal-hue) / 0.07);
-  --hilal-popup-press: oklch(0.3 calc(0.04 * var(--hilal-tint)) var(--hilal-hue) / 0.12);
-  --hilal-popup-line: oklch(0.3 calc(0.04 * var(--hilal-tint)) var(--hilal-hue) / 0.1);
-  --hilal-popup-radius: 24px;
+    var(--hilal-shadow-edge),
+    0 1px 2px light-dark(oklch(0.25 0.03 var(--hilal-hue) / 0.1), oklch(0 0 0 / 0.3)),
+    0 2px 8px -2px light-dark(oklch(0.25 0.03 var(--hilal-hue) / 0.1), oklch(0 0 0 / 0.3));
+  --hilal-page-shadow:
+    var(--hilal-shadow-edge),
+    0 1px 3px light-dark(oklch(0.25 0.04 var(--hilal-hue) / 0.08), oklch(0 0 0 / 0.25)),
+    0 8px 28px -8px light-dark(oklch(0.25 0.04 var(--hilal-hue) / 0.18), oklch(0 0 0 / 0.5));
   --hilal-popup-shadow:
-    0 0 0 0.5px oklch(0.25 0.03 var(--hilal-hue) / 0.12),
-    0 4px 10px -4px oklch(0.25 0.03 var(--hilal-hue) / 0.14),
-    0 16px 36px -8px oklch(0.25 0.03 var(--hilal-hue) / 0.24);
+    var(--hilal-shadow-edge),
+    0 4px 10px -4px light-dark(oklch(0.25 0.03 var(--hilal-hue) / 0.14), oklch(0 0 0 / 0.4)),
+    0 16px 36px -8px light-dark(oklch(0.25 0.03 var(--hilal-hue) / 0.24), oklch(0 0 0 / 0.6));
 
-  /* The page */
+  /* Shapes and sizes */
   --hilal-gap: 8px;
   --hilal-page-radius: 14px;
-  --hilal-page-shadow:
-    0 0 0 1px oklch(0.25 0.04 var(--hilal-hue) / 0.07),
-    0 1px 3px oklch(0.25 0.04 var(--hilal-hue) / 0.08),
-    0 8px 28px -8px oklch(0.25 0.04 var(--hilal-hue) / 0.18);
-}
-
-:root[data-theme-mode="light"] {
-  color-scheme: light;
-}
-
-:root[data-theme-mode="dark"] {
-  color-scheme: dark;
-  --hilal-frame: oklch(0.215 calc(0.025 * var(--hilal-tint)) var(--hilal-hue));
-  --hilal-frame-end: oklch(0.18 calc(0.035 * var(--hilal-tint)) calc(var(--hilal-hue) + 20));
-  --hilal-on-frame: oklch(0.95 calc(0.01 * var(--hilal-tint)) var(--hilal-hue));
-  --hilal-on-frame-variant: oklch(0.8 calc(0.02 * var(--hilal-tint)) var(--hilal-hue));
-  --hilal-on-frame-faint: oklch(0.8 calc(0.02 * var(--hilal-tint)) var(--hilal-hue) / 0.55);
-
-  --hilal-frame-hover: oklch(1 0 0 / 0.06);
-  --hilal-frame-press: oklch(1 0 0 / 0.1);
-  --hilal-frame-line: oklch(1 0 0 / 0.08);
-
-  --hilal-raised: oklch(0.32 calc(0.025 * var(--hilal-tint)) var(--hilal-hue));
-  --hilal-raised-shadow:
-    0 0 0 0.5px oklch(1 0 0 / 0.08),
-    0 1px 2px oklch(0 0 0 / 0.3),
-    0 2px 8px -2px oklch(0 0 0 / 0.3);
-  --hilal-field: oklch(1 0 0 / 0.07);
-
-  --hilal-page-shadow:
-    0 0 0 1px oklch(1 0 0 / 0.07),
-    0 2px 4px oklch(0 0 0 / 0.25),
-    0 10px 30px -8px oklch(0 0 0 / 0.5);
-
-  --hilal-tonal: oklch(0.36 calc(0.06 * var(--hilal-tint)) var(--hilal-hue));
-  --hilal-on-tonal: oklch(0.94 calc(0.025 * var(--hilal-tint)) var(--hilal-hue));
-
-  --hilal-popup: oklch(0.235 calc(0.02 * var(--hilal-tint)) var(--hilal-hue));
-  --hilal-segment: oklch(0.29 calc(0.022 * var(--hilal-tint)) var(--hilal-hue));
-  --hilal-on-popup: oklch(0.95 calc(0.01 * var(--hilal-tint)) var(--hilal-hue));
-  --hilal-on-popup-variant: oklch(0.78 calc(0.02 * var(--hilal-tint)) var(--hilal-hue));
-  --hilal-popup-hover: oklch(1 0 0 / 0.07);
-  --hilal-popup-press: oklch(1 0 0 / 0.12);
-  --hilal-popup-line: oklch(1 0 0 / 0.08);
-  --hilal-popup-shadow:
-    0 0 0 1px oklch(1 0 0 / 0.08),
-    0 4px 10px -4px oklch(0 0 0 / 0.4),
-    0 18px 40px -8px oklch(0 0 0 / 0.6);
-}
-
-/* ------------------------------------------------------------
- * Material 3 Shape & Motion tokens
- * (used by HilalShell.css)
- * ---------------------------------------------------------- */
-:root {
-  --md-sys-shape-corner-none: 0px;
-  --md-sys-shape-corner-extra-small: 4px;
+  --hilal-popup-radius: 24px;
+  --hilal-pill: 9999px;
   --md-sys-shape-corner-small: 8px;
   --md-sys-shape-corner-medium: 12px;
   --md-sys-shape-corner-large: 16px;
-  --md-sys-shape-corner-large-increased: 20px;
-  --md-sys-shape-corner-extra-large: 28px;
-  --md-sys-shape-corner-extra-large-increased: 32px;
-  --md-sys-shape-corner-extra-extra-large: 48px;
   --md-sys-shape-corner-full: 9999px;
 
+  /* Motion */
   --md-sys-motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
-  --md-sys-motion-easing-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
   --md-sys-motion-duration-short: 150ms;
-  --md-sys-motion-duration-medium: 250ms;
-  --md-sys-motion-duration-long: 400ms;
 
-  /* Elevation shadows */
-  --md-sys-elevation-1: 0 1px 3px 1px rgba(0,0,0,.12), 0 1px 2px 0 rgba(0,0,0,.24);
-  --md-sys-elevation-2: 0 2px 6px 2px rgba(0,0,0,.12), 0 1px 2px 0 rgba(0,0,0,.24);
-  --md-sys-elevation-3: 0 4px 12px 3px rgba(0,0,0,.12), 0 1px 3px 0 rgba(0,0,0,.24);
-
-  /* Backward-compat color aliases pointing at Beer CSS tokens */
-  --md-sys-color-surface: var(--surface);
-  --md-sys-color-surface-dim: var(--surface-dim);
-  --md-sys-color-surface-bright: var(--surface-bright);
-  --md-sys-color-surface-container-lowest: var(--surface-container-lowest);
-  --md-sys-color-surface-container-low: var(--surface-container-low);
-  --md-sys-color-surface-container: var(--surface-container);
-  --md-sys-color-surface-container-high: var(--surface-container-high);
-  --md-sys-color-surface-container-highest: var(--surface-container-highest);
-  --md-sys-color-on-surface: var(--on-surface);
-  --md-sys-color-on-surface-variant: var(--on-surface-variant);
-  --md-sys-color-primary: var(--primary);
-  --md-sys-color-on-primary: var(--on-primary);
-  --md-sys-color-primary-container: var(--primary-container);
-  --md-sys-color-on-primary-container: var(--on-primary-container);
-  --md-sys-color-secondary: var(--secondary);
-  --md-sys-color-on-secondary: var(--on-secondary);
-  --md-sys-color-secondary-container: var(--secondary-container);
-  --md-sys-color-on-secondary-container: var(--on-secondary-container);
-  --md-sys-color-tertiary: var(--tertiary);
-  --md-sys-color-on-tertiary: var(--on-tertiary);
-  --md-sys-color-tertiary-container: var(--tertiary-container);
-  --md-sys-color-on-tertiary-container: var(--on-tertiary-container);
-  --md-sys-color-outline: var(--outline);
-  --md-sys-color-outline-variant: var(--outline-variant);
+  --font-sans: "Roboto Flex", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
-

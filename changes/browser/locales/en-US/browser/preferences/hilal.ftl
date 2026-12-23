@@ -81,6 +81,7 @@ hilal-icon-mode-manual = Choose in settings
 hilal-icon-mode-auto = Follow browser color
 hilal-icon-picker-manual-desc = Pick a Material Design color for the browser icon across your OS.
 hilal-icon-picker-auto-desc = Automatically watching the browser's main color and updating the icon.
+hilal-icon-original = Original
 
 ## Privacy Level
 
