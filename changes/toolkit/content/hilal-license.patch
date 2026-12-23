@@ -1,7 +1,7 @@
 List the open source components Hilal adds in about:license.
 
 diff --git a/toolkit/content/license.html b/toolkit/content/license.html
-index ef7188422060..7ba39338d81c 100644
+index ef7188422060..9fb39982c618 100644
 --- a/toolkit/content/license.html
 +++ b/toolkit/content/license.html
 @@ -56,6 +56,9 @@
@@ -37,7 +37,7 @@ index ef7188422060..7ba39338d81c 100644
 +              <li><b>Menu and panel icons</b> from
 +              <a href="https://github.com/black7375/Firefox-UI-Fix">Firefox-UI-Fix (Lepton)</a>
 +              by black7375
-+              (<code>browser/components/hilal/content/lepton</code>), under the
++              (<code>browser/components/hilal/content/icons/menu</code>), under the
 +              <a href="about:license#mpl">Mozilla Public License 2.0</a>.</li>
 +              <li><b>Beer CSS</b>, the Material Design CSS framework of the
 +              browser shell

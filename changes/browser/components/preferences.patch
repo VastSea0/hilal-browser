@@ -268,7 +268,7 @@ index 533d4db7731b..c0f102bd9f10 100644
          return;
        }
 diff --git a/browser/components/preferences/main.js b/browser/components/preferences/main.js
-index b3ffca79af8f..9a3b1c7eefa3 100644
+index b3ffca79af8f..c3ca75f56cfd 100644
 --- a/browser/components/preferences/main.js
 +++ b/browser/components/preferences/main.js
 @@ -13,7 +13,7 @@
@@ -327,7 +327,7 @@ index b3ffca79af8f..9a3b1c7eefa3 100644
    };
  
    const items = includeIsDefaultPane
-@@ -1824,6 +1842,2712 @@ gMainPane.initialized = new Promise(res => {
+@@ -1824,6 +1842,2700 @@ gMainPane.initialized = new Promise(res => {
    gMainPane.setInitialized = res;
  });
  
@@ -2015,18 +2015,6 @@ index b3ffca79af8f..9a3b1c7eefa3 100644
 +      }
 +      group.hidden = false;
 +    }
-+    try {
-+      let updatesCfg = SettingGroupManager.get("updates");
-+      if (updatesCfg && updatesCfg.iconSrc !== "chrome://browser/content/hilal/lepton/icons/refresh-cw.svg") {
-+        updatesCfg.iconSrc = "chrome://browser/content/hilal/lepton/icons/refresh-cw.svg";
-+      }
-+      let updatesFieldset = document.querySelector(
-+        'setting-group[groupid="updates"] moz-fieldset'
-+      );
-+      if (updatesFieldset) {
-+        updatesFieldset.iconSrc = "chrome://browser/content/hilal/lepton/icons/refresh-cw.svg";
-+      }
-+    } catch (e) {}
 +  },
 +};
 +
