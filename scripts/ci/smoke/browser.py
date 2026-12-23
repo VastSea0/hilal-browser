@@ -1,0 +1,258 @@
+"""A packaged browser with its own profile, and real mouse and keyboard input."""
+
+import base64
+import contextlib
+import json
+import os
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+from .marionette import Marionette, MarionetteError
+
+PREFS = {
+    "app.update.disabledForTesting": True,
+    "browser.aboutwelcome.enabled": False,
+    "browser.sessionstore.resume_from_crash": False,
+    "browser.shell.checkDefaultBrowser": False,
+    "browser.startup.homepage_override.mstone": "ignore",
+    "datareporting.policy.dataSubmissionEnabled": False,
+    "dom.disable_open_during_load": False,
+    "hilal.welcome-screen.seen": True,
+    "toolkit.startup.max_resumed_crashes": -1,
+}
+
+ACCEL = "Meta" if sys.platform == "darwin" else "Control"
+
+# https://www.w3.org/TR/webdriver2/#keyboard-actions
+KEYS = {
+    "Accel": {"Meta": "\ue03d", "Control": "\ue009"}[ACCEL],
+    "Alt": "\ue00a",
+    "Backspace": "\ue003",
+    "Control": "\ue009",
+    "Delete": "\ue017",
+    "Down": "\ue015",
+    "End": "\ue010",
+    "Enter": "\ue007",
+    "Escape": "\ue00c",
+    "F11": "\ue03b",
+    "Home": "\ue011",
+    "Left": "\ue012",
+    "PageDown": "\ue00f",
+    "PageUp": "\ue00e",
+    "Right": "\ue014",
+    "Shift": "\ue008",
+    "Tab": "\ue004",
+    "Up": "\ue013",
+}
+
+ELEMENT = "element-6066-11e4-a52e-4f735466cecf"
+
+
+def free_port():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+class Browser:
+    def __init__(self, binary, out, prefs=None, profile=None):
+        self.binary = str(binary)
+        self.out = Path(out)
+        self.profile = Path(profile or tempfile.mkdtemp(prefix="hilal-smoke-"))
+        self.prefs = {**PREFS, **(prefs or {}), "marionette.port": free_port()}
+        self.process = None
+
+    def start(self):
+        (self.profile / "user.js").write_text(
+            "".join(f"user_pref({json.dumps(k)}, {json.dumps(v)});\n" for k, v in self.prefs.items())
+        )
+        with open(self.out / "browser.log", "a") as log:
+            self.process = subprocess.Popen(
+                [
+                    self.binary,
+                    "-no-remote",
+                    "-marionette",
+                    "-remote-allow-system-access",
+                    "-purgecaches",
+                    "-profile",
+                    str(self.profile),
+                ],
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                env={**os.environ, "MOZ_CRASHREPORTER_DISABLE": "1", "MOZ_DISABLE_AUTO_SAFE_MODE": "1"},
+            )
+        self.marionette = Marionette(self.prefs["marionette.port"])
+        self.marionette.send("WebDriver:NewSession")
+        self.marionette.send("Marionette:SetContext", value="chrome")
+        self.wait("return window.gBrowserInit?.delayedStartupFinished", timeout=60)
+        # With this mark, Firefox paints its address bar in stripes.
+        self.js("document.documentElement.removeAttribute('remotecontrol')")
+        return self
+
+    def quit(self):
+        """Quits the way a user does, so that the profile and session are saved."""
+        self.js("window.setTimeout(() => Services.startup.quit(Services.startup.eAttemptQuit))")
+        self.process.wait(60)
+        self.marionette.close()
+
+    def restart(self):
+        self.quit()
+        self.start()
+
+    def kill(self):
+        if self.process and self.process.poll() is None:
+            self.process.kill()
+            self.process.wait(30)
+
+    def js(self, source, *args):
+        """Runs the body of an async function in the browser window."""
+        result = self.marionette.send(
+            "WebDriver:ExecuteAsyncScript",
+            script="const done = arguments[arguments.length - 1];"
+            f"(async (...args) => {{ {source}\n }})(...[...arguments].slice(0, -1))"
+            ".then(value => done({ value }), e => done({ error: `${e}\\n${e?.stack}` }));",
+            args=args,
+        )
+        if "error" in result:
+            raise MarionetteError(result["error"])
+        return result.get("value")
+
+    @contextlib.contextmanager
+    def in_page(self):
+        """Scripts and input go to the selected tab's page, not to the window."""
+        page, window = self.js("""
+          const { NavigableManager } = ChromeUtils.importESModule(
+            "chrome://remote/content/shared/NavigableManager.sys.mjs"
+          );
+          return [
+            NavigableManager.getIdForBrowser(gBrowser.selectedBrowser),
+            NavigableManager.getIdForBrowsingContext(window.browsingContext),
+          ];
+        """)
+        self.marionette.send("Marionette:SetContext", value="content")
+        self.marionette.send("WebDriver:SwitchToWindow", handle=page, focus=False)
+        try:
+            yield
+        finally:
+            self.marionette.send("Marionette:SetContext", value="chrome")
+            self.marionette.send("WebDriver:SwitchToWindow", handle=window, focus=False)
+
+    def wait(self, source, *args, timeout=10):
+        """Waits until the script returns something true, and returns that."""
+        deadline = time.monotonic() + timeout
+        while True:
+            result = self.js(source, *args)
+            if result:
+                return result
+            if time.monotonic() > deadline:
+                raise AssertionError(f"Still {result!r} after {timeout} s: {source.strip()}")
+            time.sleep(0.05)
+
+    def accept_question(self, timeout=10):
+        """Waits for a question to the user, answers with OK, and returns its text."""
+        deadline = time.monotonic() + timeout
+        while True:
+            try:
+                text = self.marionette.send("WebDriver:GetAlertText")
+                break
+            except MarionetteError:
+                if time.monotonic() > deadline:
+                    raise
+                time.sleep(0.05)
+        self.marionette.send("WebDriver:AcceptAlert")
+        return text
+
+    def screenshot(self, name):
+        data = self.marionette.send("WebDriver:TakeScreenshot", full=False, hash=False)
+        (self.out / f"{name}.png").write_bytes(base64.b64decode(data))
+
+    # Real input. Elements are given by a selector, or by a script that finds one.
+
+    def _find(self, target):
+        found = self.marionette.send(
+            "WebDriver:ExecuteScript",
+            script=target if target.startswith("return ") else "return document.querySelector(arguments[0])",
+            args=[target],
+        )
+        if not found:
+            raise AssertionError(f"There is no {target}")
+        return {ELEMENT: found[ELEMENT]}
+
+    def _point(self, *actions):
+        self.marionette.send(
+            "WebDriver:PerformActions",
+            actions=[{"type": "pointer", "id": "mouse", "parameters": {"pointerType": "mouse"}, "actions": actions}],
+        )
+
+    def hover(self, target, x=0, y=0):
+        self._point({"type": "pointerMove", "origin": self._find(target), "x": x, "y": y})
+
+    def click(self, target, button=0, x=0, y=0):
+        self._point(
+            {"type": "pointerMove", "origin": self._find(target), "x": x, "y": y},
+            {"type": "pointerDown", "button": button},
+            {"type": "pointerUp", "button": button},
+        )
+
+    def drag(self, source, target, x=0, y=0):
+        """Drops one element on another, x and y pixels from its middle."""
+        self.js(
+            """
+              const [source, target, x, y] = args;
+              const start = source.getBoundingClientRect();
+              const end = target.getBoundingClientRect();
+              const events = { window, parent: window, _EU_Ci: Ci, _EU_Cc: Cc };
+              Services.scriptloader.loadSubScript("chrome://remote/content/external/EventUtils.js", events);
+              await events.synthesizePlainDragAndDrop({
+                srcElement: source,
+                srcX: start.width / 2,
+                srcY: start.height / 2,
+                srcWindow: window,
+                stepX: 5,
+                stepY: 5,
+                destElement: target,
+                destWindow: window,
+                dragEvent: {
+                  clientX: end.left + end.width / 2 + x,
+                  clientY: end.top + end.height / 2 + y,
+                },
+              });
+            """,
+            self._find(source),
+            self._find(target),
+            x,
+            y,
+        )
+
+    def scroll(self, target, x=0, y=0):
+        self.marionette.send(
+            "WebDriver:PerformActions",
+            actions=[
+                {
+                    "type": "wheel",
+                    "id": "wheel",
+                    "actions": [
+                        {"type": "scroll", "origin": self._find(target), "x": 0, "y": 0, "deltaX": x, "deltaY": y}
+                    ],
+                }
+            ],
+        )
+
+    def _press(self, strokes):
+        self.marionette.send("WebDriver:PerformActions", actions=[{"type": "key", "id": "keys", "actions": strokes}])
+
+    def press(self, *shortcuts):
+        """Presses keys such as "Accel+Alt+W" or "Enter"."""
+        for shortcut in shortcuts:
+            keys = [KEYS.get(key, key.lower() if len(key) == 1 else key) for key in shortcut.split("+")]
+            self._press(
+                [{"type": "keyDown", "value": key} for key in keys]
+                + [{"type": "keyUp", "value": key} for key in reversed(keys)]
+            )
+
+    def type(self, text):
+        self._press([{"type": kind, "value": char} for char in text for kind in ("keyDown", "keyUp")])
