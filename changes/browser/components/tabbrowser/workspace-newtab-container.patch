@@ -1,34 +1,15 @@
 Open new tabs in the container of the current workspace.
 
 diff --git a/browser/components/tabbrowser/content/tabbrowser.js b/browser/components/tabbrowser/content/tabbrowser.js
-index c42b1a1a8df6..9684c95ba9d3 100644
+index c42b1a1a8df6..b12cdc223dc7 100644
 --- a/browser/components/tabbrowser/content/tabbrowser.js
 +++ b/browser/components/tabbrowser/content/tabbrowser.js
-@@ -4159,8 +4159,12 @@
- 
-       // Related tab inherits current tab's user context unless a different
-       // usercontextid is specified
--      if (userContextId == null && openerTab) {
-+      if (userContextId == null) {
-+        if (openerTab) {
+@@ -4162,6 +4162,8 @@
+       if (userContextId == null && openerTab) {
          userContextId = openerTab.getAttribute("usercontextid") || 0;
-+        } else if (window.gHilalWorkspaces) {
-+          userContextId = window.gHilalWorkspaces.activeContainerId || 0;
-+        }
        }
++      // Any other new tab opens in the container of the current workspace.
++      userContextId ??= window.gHilalWorkspaces?.activeContainerId;
  
        if (!noInitialLabel) {
-@@ -8346,11 +8350,11 @@
-     }
- 
-     on_activate() {
--      this.selectedTab.updateLastSeenActive();
-+      this.selectedTab?.updateLastSeenActive();
-     }
- 
-     on_deactivate() {
--      this.selectedTab.updateLastSeenActive();
-+      this.selectedTab?.updateLastSeenActive();
-     }
- 
-     on_change() {
+         if (isBlankPageURL(uriString)) {
