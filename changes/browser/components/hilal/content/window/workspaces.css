@@ -1,0 +1,212 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* What Hilal adds to the sidebar: the row of workspaces, and the heading above
+   the tabs. */
+
+/* A workspace's emoji on its shape, in its color: see HilalShapes.draw. The
+   shape is twice as large as the emoji. */
+.hilal-workspace-emoji {
+  appearance: none;
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  width: 2em;
+  height: 2em;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--hilal-pill);
+  background: none;
+  line-height: 2em;
+  text-align: center;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: color-mix(in srgb, var(--hilal-workspace-color) 24%, transparent);
+    mask: var(--hilal-workspace-shape) center / 100% 100% no-repeat;
+    rotate: var(--hilal-workspace-tilt);
+  }
+}
+
+#hilal-workspaces,
+#hilal-tabs-heading {
+  @media not -moz-pref("sidebar.verticalTabs") {
+    display: none;
+  }
+}
+
+#hilal-workspaces {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px var(--hilal-gap);
+
+  @media not -moz-pref("hilal.workspaces.enabled") {
+    display: none;
+  }
+
+  :root[privatebrowsingmode] & {
+    display: none;
+  }
+
+  /* In the layout with one column, they are at the bottom. */
+  @media -moz-pref("hilal.toolbar.inSidebar") {
+    order: 1;
+  }
+
+  > .hilal-workspace-emoji {
+    font-size: 17px;
+    transition: scale 300ms var(--md-sys-motion-easing-emphasized);
+
+    > .toolbarbutton-icon {
+      display: none;
+    }
+
+    &::before {
+      inset: 3px;
+      transition:
+        rotate 1600ms var(--md-sys-motion-easing-emphasized),
+        inset 300ms var(--md-sys-motion-easing-emphasized),
+        background-color 150ms;
+    }
+
+    &:hover::before {
+      background-color: color-mix(in srgb, var(--hilal-workspace-color) 40%, transparent);
+      rotate: calc(var(--hilal-workspace-tilt) + 90deg);
+    }
+
+    &:active {
+      scale: 0.92;
+    }
+
+    &[aria-current="true"]::before {
+      inset: 0;
+      background-color: var(--primary-container);
+      animation: hilal-workspace-arrive 700ms var(--md-sys-motion-easing-spring);
+    }
+
+    &[dragover] {
+      scale: 1.15;
+    }
+
+    &:focus-visible {
+      outline: var(--focus-outline);
+    }
+  }
+}
+
+@keyframes hilal-workspace-arrive {
+  from {
+    rotate: calc(var(--hilal-workspace-tilt) - 120deg);
+    scale: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hilal-workspaces > .hilal-workspace-emoji,
+  #hilal-workspaces > .hilal-workspace-emoji::before {
+    animation: none !important;
+    transition: none;
+  }
+}
+
+#hilal-tabs-heading {
+  gap: 2px;
+  min-height: 36px;
+  padding-inline: 20px var(--hilal-gap);
+
+  #sidebar-container:not([sidebar-launcher-expanded]) & {
+    display: none;
+  }
+}
+
+#hilal-tabs-label {
+  flex: 1;
+  min-width: 0;
+  overflow: clip;
+  overflow-clip-margin: 2px;
+  font-size: 0.85em;
+  font-weight: var(--font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#hilal-tabs-heading > toolbarbutton,
+#hilal-new-workspace-button {
+  appearance: none;
+  margin: 0;
+  padding: 6px;
+  border-radius: var(--hilal-pill);
+  color: inherit;
+  -moz-context-properties: fill;
+  fill: currentColor;
+
+  &:hover {
+    background-color: var(--toolbarbutton-background-color-hover);
+  }
+
+  &:is(:active, [open]) {
+    background-color: var(--toolbarbutton-background-color-active);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-outline);
+    outline-offset: var(--focus-outline-inset);
+  }
+
+  > .toolbarbutton-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  > .toolbarbutton-text {
+    display: none;
+  }
+}
+
+#hilal-new-workspace-button {
+  padding: 9px;
+}
+
+:root:not([lwtheme]) :is(#hilal-tabs-heading, #hilal-new-workspace-button) {
+  color: var(--hilal-on-frame-variant);
+}
+
+#hilal-closed-tabs-button {
+  list-style-image: url("chrome://browser/content/hilal/icons/recently-closed.svg");
+}
+
+#hilal-new-tab-group-button {
+  list-style-image: url("chrome://browser/content/hilal/icons/new-folder.svg");
+}
+
+#hilal-new-tab-button,
+#hilal-new-workspace-button {
+  list-style-image: url("chrome://global/skin/icons/plus.svg");
+}
+
+/* The menu that takes the row's place when the tabs are at the top */
+
+#hilal-workspaces-button {
+  @media -moz-pref("sidebar.verticalTabs") or (not -moz-pref("hilal.workspaces.enabled")) {
+    display: none;
+  }
+
+  :root[privatebrowsingmode] & {
+    display: none;
+  }
+
+  > .toolbarbutton-icon {
+    display: none;
+  }
+
+  > .toolbarbutton-text {
+    display: flex;
+    max-width: 16em;
+  }
+}

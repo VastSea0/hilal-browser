@@ -1,0 +1,186 @@
+Put Hilal's style sheet, commands, menus and workspaces into Firefox's window.
+
+What the include lines bring in is in browser/components/hilal/window.
+
+diff --git a/browser/base/content/browser-box.inc.xhtml b/browser/base/content/browser-box.inc.xhtml
+index 4a16fe93daee..6b47f3c1a90a 100644
+--- a/browser/base/content/browser-box.inc.xhtml
++++ b/browser/base/content/browser-box.inc.xhtml
+@@ -5,6 +5,7 @@
+ <hbox flex="1" id="browser">
+   <box context="sidebar-context-menu" id="sidebar-container" class="chrome-block" hidden="true">
+     <html:sidebar-main flex="1">
++#include ../../components/hilal/window/sidebar.inc.xhtml
+       <box id="vertical-tabs" slot="tabstrip" customizable="true" contextmenu="toolbar-context-menu"></box>
+     </html:sidebar-main>
+   </box>
+diff --git a/browser/base/content/browser-menubar.inc.xhtml b/browser/base/content/browser-menubar.inc.xhtml
+index d6df5932dc5a..c749bcde6632 100644
+--- a/browser/base/content/browser-menubar.inc.xhtml
++++ b/browser/base/content/browser-menubar.inc.xhtml
+@@ -139,6 +139,11 @@
+                   <menupopup id="viewSidebarMenu"/>
+                 </menu>
+                 <menuseparator/>
++                <menuitem type="checkbox"
++                          command="Hilal:ToggleHiddenToolbars"
++                          observes="Hilal:ToggleHiddenToolbars"
++                          key="key_hilalToggleHiddenToolbars"
++                          data-l10n-id="hilal-menu-hide-toolbars"/>
+                 <menu id="viewFullZoomMenu" data-l10n-id="menu-view-full-zoom">
+                   <menupopup>
+                     <menuitem id="menu_zoomEnlarge"
+@@ -275,6 +280,8 @@
+               </menupopup>
+             </menu>
+ 
++#include ../../components/hilal/window/menubar.inc.xhtml
++
+   <menu id="bookmarksMenu"
+         data-l10n-id="menu-bookmarks-menu">
+     <menupopup id="bookmarksMenuPopup"
+diff --git a/browser/base/content/browser-sets.inc.xhtml b/browser/base/content/browser-sets.inc.xhtml
+index 7543a6726a54..7bd6f810aa33 100644
+--- a/browser/base/content/browser-sets.inc.xhtml
++++ b/browser/base/content/browser-sets.inc.xhtml
+@@ -432,3 +432,5 @@
+          internal="true"/>
+ #endif
+   </keyset>
++
++#include ../../components/hilal/window/commands.inc.xhtml
+diff --git a/browser/base/content/browser.xhtml b/browser/base/content/browser.xhtml
+index 661a81551967..ee0bdd087735 100644
+--- a/browser/base/content/browser.xhtml
++++ b/browser/base/content/browser.xhtml
+@@ -53,6 +53,7 @@
+     rel="stylesheet"
+     href="chrome://global/content/resistfingerprinting/letterboxing.css"
+   />
++  <link rel="stylesheet" href="chrome://browser/content/hilal/window/window.css" />
+ 
+   <link rel="localization" href="branding/brand.ftl"/>
+   <link rel="localization" href="browser/allTabsMenu.ftl"/>
+@@ -63,6 +64,7 @@
+   <link rel="localization" href="browser/firefoxRelay.ftl"/>
+   <link rel="localization" href="browser/firefoxView.ftl"/>
+   <link rel="localization" href="browser/genai.ftl"/>
++  <link rel="localization" href="browser/hilal.ftl"/>
+   <link rel="localization" href="browser/identityCredentialNotification.ftl" />
+   <link rel="localization" href="browser/ipProtection.ftl"/>
+   <link rel="localization" href="browser/menubar.ftl"/>
+@@ -110,6 +112,7 @@
+ #include browser-sets.inc.xhtml
+ 
+ #include main-popupset.inc.xhtml
++#include ../../components/hilal/window/popups.inc.xhtml
+ 
+ #include appmenu-viewcache.inc.xhtml
+ #include unified-extensions-viewcache.inc.xhtml
+diff --git a/browser/base/content/macWindow.inc.xhtml b/browser/base/content/macWindow.inc.xhtml
+index 3fd7860e210f..258d7aad14b1 100644
+--- a/browser/base/content/macWindow.inc.xhtml
++++ b/browser/base/content/macWindow.inc.xhtml
+@@ -12,6 +12,7 @@
+   <html:link rel="localization" href="branding/brand.ftl"/>
+   <html:link rel="localization" href="browser/browserSets.ftl"/>
+   <html:link rel="localization" href="browser/firefoxView.ftl"/>
++  <html:link rel="localization" href="browser/hilal.ftl"/>
+   <html:link rel="localization" href="browser/menubar.ftl"/>
+   <html:link rel="localization" href="browser/reportBrokenSite.ftl"/>
+   <html:link rel="localization" href="browser/screenshots.ftl"/>
+diff --git a/browser/base/content/main-popupset.inc.xhtml b/browser/base/content/main-popupset.inc.xhtml
+index 2338bac0003a..b40a73f05801 100644
+--- a/browser/base/content/main-popupset.inc.xhtml
++++ b/browser/base/content/main-popupset.inc.xhtml
+@@ -545,6 +545,10 @@
+               data-l10n-id="toolbar-context-customize-sidebar"/>
+     <menuitem id="toolbar-context-toggle-vertical-tabs"
+               data-l10n-id="toolbar-context-turn-on-vertical-tabs"/>
++    <menuitem type="checkbox"
++              command="Hilal:ToggleToolbarInSidebar"
++              observes="Hilal:ToggleToolbarInSidebar"
++              data-l10n-id="hilal-menu-toolbar-in-sidebar"/>
+     <menuseparator id="sidebarRevampSeparator"/>
+     <menuitem id="toolbar-context-move-to-panel"
+               data-lazy-l10n-id="toolbar-context-menu-pin-to-overflow-menu"
+diff --git a/browser/base/content/navigator-toolbox.inc.xhtml b/browser/base/content/navigator-toolbox.inc.xhtml
+index 7b2ac0dc179b..6f5639197671 100644
+--- a/browser/base/content/navigator-toolbox.inc.xhtml
++++ b/browser/base/content/navigator-toolbox.inc.xhtml
+@@ -36,14 +36,6 @@
+     <hbox flex="1" align="end" class="toolbar-items">
+       <toolbartabstop/>
+       <hbox id="TabsToolbar-customization-target" flex="1">
+-        <toolbarbutton id="firefox-view-button"
+-                       class="toolbarbutton-1 chromeclass-toolbar-additional"
+-                       data-l10n-id="toolbar-button-firefox-view-2"
+-                       role="button"
+-                       aria-pressed="false"
+-                       cui-areatype="toolbar"
+-                       removable="true"/>
+-
+         <tabs id="tabbrowser-tabs"
+               is="tabbrowser-tabs"
+               aria-multiselectable="true"
+@@ -90,14 +82,6 @@
+                        tooltip="dynamic-shortcut-tooltip"
+                        cui-areatype="toolbar"
+                        removable="true"/>
+-
+-        <toolbarbutton id="alltabs-button"
+-                       class="toolbarbutton-1 chromeclass-toolbar-additional tabs-alltabs-button"
+-                       delegatesanchor="true"
+-                       badged="true"
+-                       data-l10n-id="tabs-toolbar-list-all-tabs"
+-                       closemenu="none"
+-                       removable="true"/>
+       </hbox>
+     </hbox>
+ 
+@@ -178,6 +162,7 @@
+                    id="vertical-spacer"
+                    removable="false"
+                    overflows="false"/>
++#include ../../components/hilal/window/workspaces-button.inc.xhtml
+       <toolbaritem id="urlbar-container"
+                    class="urlbar-container"
+                    removable="false"
+@@ -610,6 +595,22 @@
+     </html:template>
+   </toolbar>
+   <html:template id="BrowserToolbarPalette">
++    <toolbarbutton id="firefox-view-button"
++                   class="toolbarbutton-1 chromeclass-toolbar-additional"
++                   data-l10n-id="toolbar-button-firefox-view-2"
++                   role="button"
++                   aria-pressed="false"
++                   cui-areatype="toolbar"
++                   removable="true"/>
++
++    <toolbarbutton id="alltabs-button"
++                   class="toolbarbutton-1 chromeclass-toolbar-additional tabs-alltabs-button"
++                   delegatesanchor="true"
++                   badged="true"
++                   data-l10n-id="tabs-toolbar-list-all-tabs"
++                   closemenu="none"
++                   removable="true"/>
++
+     <toolbarbutton id="import-button"
+                    class="toolbarbutton-1 chromeclass-toolbar-additional"
+                    data-l10n-id="browser-import-button2"/>
+diff --git a/browser/components/sidebar/sidebar-main.mjs b/browser/components/sidebar/sidebar-main.mjs
+index 46b602611d68..865af61fda4b 100644
+--- a/browser/components/sidebar/sidebar-main.mjs
++++ b/browser/components/sidebar/sidebar-main.mjs
+@@ -810,6 +810,10 @@ export default class SidebarMain extends MozLitElement {
+         rel="stylesheet"
+         href="chrome://browser/content/sidebar/sidebar-main.css"
+       />
++      <link
++        rel="stylesheet"
++        href="chrome://browser/content/hilal/window/sidebar-main.css"
++      />
+       <div class="wrapper">
+         <slot name="tabstrip"></slot>
+         ${when(

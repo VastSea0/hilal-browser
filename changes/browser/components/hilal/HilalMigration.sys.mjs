@@ -2,7 +2,9 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+import { HilalShapes } from "moz-src:///browser/components/hilal/workspaces/HilalShapes.sys.mjs";
 import { HilalTheme } from "moz-src:///browser/components/hilal/HilalTheme.sys.mjs";
+import { HilalWorkspaces } from "moz-src:///browser/components/hilal/workspaces/HilalWorkspaces.sys.mjs";
 
 const VERSION_PREF = "hilal.migration.version";
 
@@ -18,13 +20,84 @@ const STEPS = [
       Services.prefs.clearUserPref(pref);
     }
   },
+
+  // The window is made of Firefox's own toolbars and sidebar, no longer of
+  // copies of them.
+  function useFirefoxWindow() {
+    const { prefs } = Services;
+    if (prefs.getStringPref("hilal.tabs.layoutMode", "") == "horizontal") {
+      prefs.setBoolPref("sidebar.verticalTabs", false);
+    }
+    if (prefs.getStringPref("hilal.toolbar.position", "") == "sidebar") {
+      prefs.setBoolPref("hilal.toolbar.inSidebar", true);
+    }
+    if (prefs.getBoolPref("hilal.compact.hide_toolbox", false)) {
+      prefs.setBoolPref("hilal.toolbar.autohide", true);
+    }
+    const verticalTabs = prefs.getBoolPref("sidebar.verticalTabs");
+    const sidebar = {
+      launcherExpanded: verticalTabs,
+      launcherVisible: verticalTabs && !prefs.getBoolPref("hilal.compact.enabled", false),
+      expandedLauncherWidth: prefs.getIntPref("hilal.sidebar.width", 0) || undefined,
+    };
+    prefs.setStringPref("sidebar.backupState", JSON.stringify(sidebar));
+    for (const branch of [
+      "hilal.compact.",
+      "hilal.sidebar.",
+      "hilal.tabs.layoutMode",
+      "hilal.toolbar.layout",
+      "hilal.toolbar.position",
+    ]) {
+      prefs.deleteBranch(branch);
+    }
+
+    // Firefox's toolbars were hidden, so all that the user changed there is
+    // which extensions have a button next to the address bar.
+    const toolbars = "browser.uiCustomization.state";
+    if (prefs.prefHasUserValue(toolbars)) {
+      const { placements, ...state } = JSON.parse(prefs.getStringPref(toolbars));
+      delete placements.TabsToolbar;
+      const buttons = placements["nav-bar"];
+      buttons?.splice(buttons.indexOf("urlbar-container"), 0, "hilal-workspaces-button");
+      prefs.setStringPref(toolbars, JSON.stringify({ placements, ...state }));
+    }
+
+    // The windows of the last session had Firefox's sidebar hidden.
+    const topic = "sessionstore-state-read";
+    Services.obs.addObserver(function showSidebars(file) {
+      Services.obs.removeObserver(showSidebars, topic);
+      if (file.data) {
+        const session = JSON.parse(file.data);
+        for (const win of [...session.windows, ...(session._closedWindows ?? [])]) {
+          win.sidebar = sidebar;
+        }
+        file.data = JSON.stringify(session);
+      }
+    }, topic);
+  },
+
+  // Every workspace has its shape stored. Those without one had a shape that
+  // followed from their id.
+  function storeWorkspaceShapes() {
+    const { DEFAULTS } = HilalShapes;
+    for (const { id, shape } of HilalWorkspaces.list) {
+      if (!shape) {
+        const hash = [...id].reduce((sum, c) => (sum * 31 + c.codePointAt(0)) >>> 0, 0);
+        HilalWorkspaces.change(id, {
+          shape: DEFAULTS[id == "default" ? 0 : hash % DEFAULTS.length],
+        });
+      }
+    }
+  },
 ];
 
 export const HilalMigration = {
+  // Firefox has not read the session and the toolbars yet: modules start in
+  // alphabetical order.
   run() {
-    for (const step of STEPS.slice(Services.prefs.getIntPref(VERSION_PREF, 0))) {
-      step();
+    for (let i = Services.prefs.getIntPref(VERSION_PREF, 0); i < STEPS.length; i++) {
+      STEPS[i]();
+      Services.prefs.setIntPref(VERSION_PREF, i + 1);
     }
-    Services.prefs.setIntPref(VERSION_PREF, STEPS.length);
   },
 };

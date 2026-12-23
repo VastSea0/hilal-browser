@@ -1,0 +1,19 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Everything Hilal adds to the look of the browser window. */
+
+@import url("chrome://browser/content/hilal/theme/tokens.css");
+@import url("chrome://browser/content/hilal/theme/shapes.css");
+@import url("chrome://browser/content/hilal/theme/firefox.css");
+
+@import url("chrome://browser/content/hilal/window/icons.css");
+@import url("chrome://browser/content/hilal/window/panels.css");
+@import url("chrome://browser/content/hilal/window/frame.css");
+@import url("chrome://browser/content/hilal/window/toolbar.css");
+@import url("chrome://browser/content/hilal/window/tabs.css");
+@import url("chrome://browser/content/hilal/window/workspaces.css");
+@import url("chrome://browser/content/hilal/window/workspace-dialog.css");
+@import url("chrome://browser/content/hilal/window/sidebar-toolbar.css");
+@import url("chrome://browser/content/hilal/window/autohide.css");

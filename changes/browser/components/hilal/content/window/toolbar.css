@@ -1,0 +1,48 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Round buttons and a pill for the address. */
+
+:root {
+  --toolbarbutton-border-radius: var(--hilal-pill);
+  --urlbar-min-height: 36px;
+  --urlbar-border-radius: 18px;
+  --urlbarview-border-radius: 18px;
+  --urlbar-inner-border-radius: 15px;
+
+  &:not([lwtheme]) {
+    --toolbarbutton-icon-fill: var(--hilal-on-frame-variant);
+    --toolbarbutton-background-color-hover: var(--hilal-frame-hover);
+    --toolbarbutton-background-color-active: var(--hilal-frame-press);
+    --toolbar-field-background-color: var(--hilal-field);
+    --toolbar-field-text-color: var(--hilal-on-frame);
+    --toolbar-field-border-color: transparent;
+    --toolbar-field-background-color-focus: var(--hilal-raised);
+    --toolbar-field-text-color-focus: var(--hilal-on-frame);
+    --toolbar-field-border-color-focus: var(--primary);
+  }
+
+  /* Firefox puts the buttons closer together in narrow windows. */
+  @media (width > 900px) {
+    --toolbarbutton-padding-outer: 1px;
+  }
+
+  @media (width > 800px) {
+    --toolbarbutton-padding-inner: 9px;
+  }
+}
+
+#nav-bar {
+  border-top-style: none;
+}
+
+/* Its icon shows whether the sidebar is open. */
+#sidebar-button[checked]:not(:hover) > .toolbarbutton-badge-stack {
+  background-color: transparent;
+}
+
+/* The app menu has the way to sign in. */
+:root[fxastatus="not_configured"]:not([customizing]) #fxa-toolbar-menu-button {
+  display: none;
+}

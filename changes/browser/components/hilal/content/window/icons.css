@@ -1,0 +1,935 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Icons for menu items and for the rows of panels. Firefox fills the image of
+   a menu item only for bookmarks, containers and the like. The images in
+   icons/menu/ and the idea come from Firefox-UI-Fix (Lepton), also under the
+   MPL 2.0: https://github.com/black7375/Firefox-UI-Fix */
+
+/* The menus of macOS had no icons before macOS 26. */
+@media not (-moz-platform: macos), (-moz-mac-tahoe-theme) {
+  /* Items without an icon keep the space for one, so that all labels line up.
+     Check marks and radio buttons are drawn in the same place. */
+  :where(
+    #tabContextMenu,
+    #contentAreaContextMenu,
+    #toolbar-context-menu,
+    #customizationPanelItemContextMenu,
+    #customizationPaletteItemContextMenu,
+    #downloadsContextMenu,
+    #pageActionContextMenu,
+    #placesContext,
+    #split-view-menu,
+    #unified-extensions-context-menu,
+    #urlbarView-context-menu,
+    [id^="sidebar-"],
+    .textbox-contextmenu,
+    #hilal-workspace-context-menu,
+    menubar > menu > menupopup
+  ) > :is(menu, menuitem) {
+    --menuitem-icon: linear-gradient(transparent, transparent);
+
+    &:not([type="checkbox"], [type="radio"], [checked]) > .menu-icon {
+      display: revert;
+      visibility: inherit;
+
+      &:not([srcset]) {
+        content: var(--menuitem-icon);
+      }
+    }
+  }
+}
+
+/* Tabs, windows and containers */
+
+#context_openANewTab,
+#toolbar-context-openANewTab,
+#context-openframeintab,
+#context-openlinkincontainertab,
+#context-openlinkintab,
+#menu_newNavigatorTab,
+#placesContext_open\:newtab,
+#placesContext_openContainer\:tabs,
+#placesContext_openLinks\:tabs,
+#placesContext_openBookmarkContainer\:tabs,
+#placesContext_openBookmarkLinks\:tabs,
+menuitem[id$="-open-in-tab"] {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/new-tab.svg");
+}
+
+#context_openTabInWindow,
+#context-openframe,
+#context-openlink,
+#menu_newNavigator,
+#historyUndoWindowMenu,
+#placesContext_open\:newwindow,
+menuitem[id$="-open-in-window"] {
+  --menuitem-icon: url("chrome://browser/skin/window.svg");
+}
+
+#context-openlinkprivate,
+#menu_newPrivateWindow,
+#placesContext_open\:newprivatewindow,
+menuitem[id$="-open-in-private-window"] {
+  --menuitem-icon: url("chrome://browser/skin/privateBrowsing.svg");
+}
+
+#context_reopenInContainer,
+#context-openlinkinusercontext-menu,
+#menu_newUserContext,
+#placesContext_open\:newcontainertab,
+menu[id$="-container-tab"] {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/container.svg");
+}
+
+#context-openlinkincurrent,
+#context-showonlythisframe,
+#placesContext_open,
+.downloadOpenReferrerMenuItem {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/open.svg");
+}
+
+#context_moveTabToNewGroup,
+#context_moveSplitViewToNewGroup {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/new-folder.svg");
+}
+
+#context_moveTabToGroup,
+#menu_mobileBookmarks,
+#placesContext_new\:folder,
+#placesContext_showInFolder,
+#sidebar-bookmarks-context-add-folder,
+#sidebar-bookmarks-context-show-in-folder,
+.downloadShowMenuItem {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/folder-outline.svg");
+}
+
+#context_ungroupTab,
+#context_ungroupSplitView {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/folder-off.svg");
+}
+
+#context_moveTabToSplitView,
+#context-openlinkinsplitview {
+  --menuitem-icon: url("chrome://browser/skin/split-view-right-16.svg");
+}
+
+#context_separateSplitView,
+#split-view-menu > [data-l10n-id="split-view-menuitem-separate-tabs"],
+#context_selectAllTabs,
+#toolbar-context-selectAllTabs,
+#menu_showAllTabs,
+#historyUndoMenu {
+  --menuitem-icon: url("chrome://browser/skin/tabs.svg");
+}
+
+#context_reverseSplitView,
+#split-view-menu > [data-l10n-id="split-view-menuitem-reverse-tabs"] {
+  --menuitem-icon: url("chrome://global/skin/icons/swap-horizontal-20.svg");
+}
+
+#context_reloadTab,
+#context_reloadSelectedTabs,
+#toolbar-context-reloadSelectedTab,
+#toolbar-context-reloadSelectedTabs,
+#context-reloadframe,
+#context-reloadimage {
+  --menuitem-icon: url("chrome://global/skin/icons/reload.svg");
+}
+
+#context_playTab,
+#context_playSelectedTabs,
+#context-media-play,
+.downloadResumeMenuItem {
+  --menuitem-icon: url("chrome://global/skin/media/play-fill.svg");
+}
+
+#context-media-pause,
+.downloadPauseMenuItem {
+  --menuitem-icon: url("chrome://global/skin/media/pause-fill.svg");
+}
+
+#context_toggleMuteTab,
+#context_toggleMuteSelectedTabs,
+#context-media-mute {
+  --menuitem-icon: url("chrome://global/skin/media/audio-muted.svg");
+}
+
+#context_toggleMuteTab[muted],
+#context_toggleMuteSelectedTabs[muted],
+#context-media-unmute,
+#context-saveaudio {
+  --menuitem-icon: url("chrome://global/skin/media/audio.svg");
+}
+
+#context_pinTab,
+#context_pinSelectedTabs,
+#customizationPanelItemContextMenuPin,
+#toolbar-context-move-to-panel {
+  --menuitem-icon: url("chrome://browser/skin/pin.svg");
+}
+
+#context_unpinTab,
+#context_unpinSelectedTabs,
+#customizationPanelItemContextMenuUnpin,
+#sidebar-context-menu-unpin-extension {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/unpin.svg");
+}
+
+#context_unloadTab {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/unload-tab.svg");
+}
+
+#context_duplicateTab,
+#context_duplicateTabs {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/duplicate-tab.svg");
+}
+
+#context_addNote,
+#context_editNote {
+  --menuitem-icon: url("chrome://global/skin/icons/tab-notes.svg");
+}
+
+#context_moveTabOptions {
+  --menuitem-icon: url("chrome://global/skin/icons/arrows-updown.svg");
+}
+
+#context_closeTab,
+#menu_close,
+#sidebar-context-menu-close-remote-tab,
+#sidebar-menu-close,
+#split-view-menu > [data-l10n-id="split-view-menuitem-close-both-tabs"] {
+  --menuitem-icon: url("chrome://global/skin/icons/close.svg");
+}
+
+#context_closeDuplicateTabs {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/close-duplicates.svg");
+}
+
+#context_closeTabOptions {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/close-several.svg");
+}
+
+#menu_closeWindow {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/close-window.svg");
+}
+
+/* Links, pages and media */
+
+#context-copylink,
+#context-copyimage,
+#context-copyvideourl,
+#context-copyaudiourl,
+#context-copy-link-to-highlight,
+.downloadCopyLocationMenuItem,
+menuitem[id$="-copy-link"] {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/link.svg");
+}
+
+#context-stripOnShareLink,
+#context-copy-clean-link-to-highlight,
+#strip-on-share {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/clean-link.svg");
+}
+
+#context-savelink,
+#context-savepage,
+#context-saveframe,
+#context-saveimage,
+#context-savevideo,
+#context-pdfjs-save-page,
+#menu_savePage {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/save.svg");
+}
+
+#context-copyemail,
+#context-sendimage,
+#context-sendvideo,
+#context-sendaudio,
+#menu_sendLink {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/mail.svg");
+}
+
+#context-copyphone {
+  --menuitem-icon: url("chrome://browser/skin/device-phone.svg");
+}
+
+#context_shareSelectedTabs,
+#contentsharing_sharefolder,
+.share-tab-url-item {
+  --menuitem-icon: url("chrome://browser/skin/share.svg");
+}
+
+#context_sendTabToDevice,
+#context-sendlinktodevice,
+#context-sendpagetodevice {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/send-to-device.svg");
+}
+
+#context-previewlink {
+  --menuitem-icon: url("chrome://global/skin/icons/eye.svg");
+}
+
+#context-searchselect,
+#context-searchselect-private,
+#context-visual-search,
+#context-add-engine,
+#menu_find,
+#menu_findAgain,
+#menu_searchBookmarks,
+#menu_searchHistory {
+  --menuitem-icon: url("chrome://global/skin/icons/search-glass.svg");
+}
+
+#context-translate-selection {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/translate.svg");
+}
+
+#context_askChat,
+#context-ask-chat {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/ask-ai.svg");
+}
+
+#context-take-screenshot {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/screenshot.svg");
+}
+
+#context-pdfjs-highlight-selection {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/highlight.svg");
+}
+
+#context-print-selection,
+#context-printframe,
+#menu_print {
+  --menuitem-icon: url("chrome://global/skin/icons/print.svg");
+}
+
+#frame {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/frame.svg");
+}
+
+#context-viewpartialsource-selection,
+#context-viewsource,
+#context-viewframesource,
+#menu_pageSource {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/page-source.svg");
+}
+
+#context-inspect {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/inspect.svg");
+}
+
+#context-inspect-a11y {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/accessibility.svg");
+}
+
+#context-viewimage {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/open-image.svg");
+}
+
+#context-copyimage-contents {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/copy-image.svg");
+}
+
+#context-viewimagedesc {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/image-description.svg");
+}
+
+#context-setDesktopBackground {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/desktop-background.svg");
+}
+
+#context-viewimageinfo,
+#context-viewframeinfo,
+#menu_pageInfo,
+#aboutName {
+  --menuitem-icon: url("chrome://global/skin/icons/info.svg");
+}
+
+#context-media-playbackrate {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/speed.svg");
+}
+
+#context-video-fullscreen {
+  --menuitem-icon: url("chrome://global/skin/media/fullscreenEnterButton.svg");
+}
+
+#context-leave-dom-fullscreen {
+  --menuitem-icon: url("chrome://global/skin/media/fullscreenExitButton.svg");
+}
+
+#context_fullscreenExit,
+#toolbar-context-full-screen-exit {
+  --menuitem-icon: url("chrome://browser/skin/fullscreen-exit.svg");
+}
+
+#context-media-showcontrols {
+  --menuitem-icon: url("chrome://global/skin/icons/eye.svg");
+}
+
+#context-media-hidecontrols,
+#hiddenTabsMenu,
+#sidebar-context-menu-hide-sidebar {
+  --menuitem-icon: url("chrome://global/skin/icons/eye-slash.svg");
+}
+
+#context-viewvideo {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/video.svg");
+}
+
+#context-video-saveimage {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/video-frame.svg");
+}
+
+/* Text */
+
+#context_undoCloseTab,
+#toolbar-context-undoCloseTab,
+#context-undo,
+#context-pdfjs-undo,
+#menu_undo,
+#spell-undo-add-to-dictionary,
+.textbox-contextmenu > [data-l10n-id="text-action-undo"] {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/undo.svg");
+}
+
+#context-redo,
+#context-pdfjs-redo,
+#menu_redo,
+.textbox-contextmenu > [data-l10n-id="text-action-redo"] {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/redo.svg");
+}
+
+#context-cut,
+#context-pdfjs-cut,
+#context-pdfjs-cut-page,
+#menu_cut,
+#placesContext_cut,
+#sidebar-bookmarks-context-cut,
+.textbox-contextmenu > [data-l10n-id="text-action-cut"] {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/cut.svg");
+}
+
+#context-copy,
+#context-pdfjs-copy,
+#context-pdfjs-copy-page,
+#menu_copy,
+#placesContext_copy,
+#sidebar-bookmarks-context-copy,
+.textbox-contextmenu > [data-l10n-id="text-action-copy"] {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/copy.svg");
+}
+
+#context-paste,
+#context-paste-no-formatting,
+#context-pdfjs-paste,
+#menu_paste,
+#placesContext_paste,
+#placesContext_paste_group,
+#sidebar-bookmarks-context-paste,
+.textbox-contextmenu > [data-l10n-id="text-action-paste"] {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/paste.svg");
+}
+
+#paste-and-go {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/paste-and-go.svg");
+}
+
+#context-delete,
+#context-pdfjs-delete,
+#context-pdfjs-delete-page,
+#menu_delete,
+#placesContext_delete,
+#placesContext_delete_history,
+#placesContext_deleteBookmark,
+#placesContext_deleteFolder,
+#placesContext_deleteHost,
+#pageActionContextMenuRemoveExtension,
+#customizationPanelItemContextMenuRemove,
+#customizationPanelItemContextMenuRemoveExtension,
+#sidebar-bookmarks-context-delete-bookmark,
+#sidebar-context-menu-remove-extension,
+#sidebar-history-context-delete-page,
+#sidebar-history-context-delete-pages,
+#sidebar-history-context-forget-site,
+#toolbar-context-remove-extension,
+#toolbar-context-remove-from-toolbar,
+#unified-extensions-context-menu-remove-extension,
+.downloadDeleteFileMenuItem,
+.textbox-contextmenu > [data-l10n-id="text-action-delete"] {
+  --menuitem-icon: url("chrome://global/skin/icons/delete.svg");
+}
+
+#context-selectall,
+#context-pdfjs-select-all,
+#menu_selectAll,
+.textbox-contextmenu > [data-l10n-id="text-action-select-all"] {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/select-all.svg");
+}
+
+#spell-no-suggestions {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/spelling.svg");
+}
+
+#spell-add-to-dictionary,
+#spell-add-dictionaries,
+#spell-add-dictionaries-main {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/add-dictionary.svg");
+}
+
+#spell-dictionaries {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/dictionary.svg");
+}
+
+#context-bidi-text-direction-toggle,
+#textfieldDirection-swap,
+#documentDirection-swap {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/text-direction.svg");
+}
+
+#context-bidi-page-direction-toggle {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/page-direction.svg");
+}
+
+#context-viewsource-goToLine {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/go-to-line.svg");
+}
+
+#fill-login,
+#menu_logins {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/password.svg");
+}
+
+#fill-login-generated-password {
+  --menuitem-icon: url("chrome://browser/skin/login.svg");
+}
+
+#manage-saved-logins {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/passwords.svg");
+}
+
+/* Bookmarks, history and downloads */
+
+#context_bookmarkTab,
+#context_bookmarkSelectedTabs,
+#toolbar-context-bookmarkSelectedTab,
+#toolbar-context-bookmarkSelectedTabs,
+#context-bookmarkframe,
+#context-bookmarklink,
+#menu_bookmarkAllTabs,
+#menu_bookmarkThisPage,
+#placesContext_createBookmark,
+#placesContext_new\:bookmark,
+#sidebar-bookmarks-context-add-bookmark,
+#sidebar-history-context-bookmark-page,
+#sidebar-synced-tabs-context-bookmark-tab {
+  --menuitem-icon: url("chrome://browser/skin/bookmark-hollow.svg");
+}
+
+#bookmarksShowAll,
+#placesContext_showAllBookmarks {
+  --menuitem-icon: url("chrome://browser/skin/bookmark-star-on-tray.svg");
+}
+
+#placesContext_show\:info,
+#placesContext_show_bookmark\:info,
+#placesContext_show_folder\:info,
+#sidebar-bookmarks-context-edit-bookmark {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/edit.svg");
+}
+
+#placesContext_sortBy\:name,
+#sidebar-bookmarks-context-sort-by-name {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/sort-by-name.svg");
+}
+
+#placesContext_new\:separator,
+#sidebar-bookmarks-context-add-separator {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/separator.svg");
+}
+
+#menu_showAllHistory {
+  --menuitem-icon: url("chrome://browser/skin/history.svg");
+}
+
+#sanitizeItem,
+#sidebar-history-clear {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/forget.svg");
+}
+
+#historyRestoreLastSession {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/restore-session.svg");
+}
+
+#menu_openDownloads {
+  --menuitem-icon: url("chrome://browser/skin/downloads/downloads.svg");
+}
+
+.downloadUnblockMenuItem {
+  --menuitem-icon: url("chrome://global/skin/icons/check.svg");
+}
+
+#menu_openFile,
+.downloadUseSystemDefaultMenuItem {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/open-file.svg");
+}
+
+.downloadRemoveFromHistoryMenuItem {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/remove-from-list.svg");
+}
+
+#downloadsContextMenu > :is([data-l10n-id="downloads-cmd-clear-list"], [data-l10n-id="downloads-cmd-clear-downloads"]) {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/clear-list.svg");
+}
+
+/* The browser: toolbars, extensions, settings and help */
+
+#menu_preferences,
+#menu_manageProfiles,
+#customizationPanelItemContextMenuManageExtension,
+#pageActionContextMenuManageExtension,
+#sidebar-context-menu-manage-extension,
+#toolbar-context-manage-extension,
+#unified-extensions-context-menu-manage-extension {
+  --menuitem-icon: url("chrome://global/skin/icons/settings.svg");
+}
+
+#customizationPanelItemContextMenuReportExtension,
+#feedbackPage,
+#sidebar-context-menu-report-extension,
+#toolbar-context-report-extension,
+#unified-extensions-context-menu-report-extension {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/report.svg");
+}
+
+#unified-extensions-context-menu-move-widget-up {
+  --menuitem-icon: url("chrome://global/skin/icons/arrow-up.svg");
+}
+
+#unified-extensions-context-menu-move-widget-down {
+  --menuitem-icon: url("chrome://global/skin/icons/arrow-down.svg");
+}
+
+.viewCustomizeToolbar,
+#menu_customizeToolbars,
+#sidebar-context-menu-customize-sidebar,
+#toolbar-context-customize-sidebar {
+  --menuitem-icon: url("chrome://browser/skin/customize.svg");
+}
+
+#sidebar-context-menu-enable-vertical-tabs,
+#toolbar-context-toggle-vertical-tabs,
+#viewSidebarMenuMenu {
+  --menuitem-icon: url("chrome://browser/skin/sidebar-collapsed.svg");
+}
+
+#viewToolbarsMenu {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/toolbars.svg");
+}
+
+#viewFullZoomMenu {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/zoom.svg");
+}
+
+#pageStyleMenu {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/page-style.svg");
+}
+
+#repair-text-encoding {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/encoding.svg");
+}
+
+#menu_readerModeItem {
+  --menuitem-icon: url("chrome://browser/skin/reader-mode.svg");
+}
+
+#menu_openAddons {
+  --menuitem-icon: url("chrome://mozapps/skin/extensions/extension.svg");
+}
+
+#sync-setup {
+  --menuitem-icon: url("chrome://browser/skin/fxa/avatar-empty.svg");
+}
+
+#sync-syncnowitem,
+#sync-tabs-menuitem {
+  --menuitem-icon: url("chrome://browser/skin/sync.svg");
+}
+
+#menu_openFirefoxView {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/tab-overview.svg");
+}
+
+#browserToolsMenu {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/developer.svg");
+}
+
+#menu_importFromAnotherBrowser {
+  --menuitem-icon: url("chrome://browser/skin/import.svg");
+}
+
+#menu_FileQuitItem {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/quit.svg");
+}
+
+#menu_openHelp {
+  --menuitem-icon: url("chrome://global/skin/icons/help.svg");
+}
+
+#help_reportBrokenSite {
+  --menuitem-icon: url("chrome://global/skin/icons/lightbulb.svg");
+}
+
+#troubleShooting {
+  --menuitem-icon: url("chrome://global/skin/icons/more.svg");
+}
+
+#helpSafeMode {
+  --menuitem-icon: url("chrome://devtools/skin/images/debugging-workers.svg");
+}
+
+#menu_HelpPopup_reportPhishingtoolmenu {
+  --menuitem-icon: url("chrome://global/skin/icons/warning.svg");
+}
+
+#helpSwitchDevice {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/add-device.svg");
+}
+
+/* Hilal's own menus */
+
+#hilal-context-move-tab {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/open-all.svg");
+}
+
+#hilal-context-copy-tab {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/duplicate-tab.svg");
+}
+
+#hilal-context-move-up,
+[command="Hilal:PreviousWorkspace"] {
+  --menuitem-icon: url("chrome://global/skin/icons/arrow-up.svg");
+}
+
+#hilal-context-move-down,
+[command="Hilal:NextWorkspace"] {
+  --menuitem-icon: url("chrome://global/skin/icons/arrow-down.svg");
+}
+
+#hilal-context-edit,
+[command="Hilal:EditWorkspace"] {
+  --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/edit.svg");
+}
+
+#hilal-context-delete {
+  --menuitem-icon: url("chrome://global/skin/icons/delete.svg");
+}
+
+[command="Hilal:NewWorkspace"] {
+  --menuitem-icon: url("chrome://global/skin/icons/plus.svg");
+}
+
+/* Rows of panels */
+
+:is(
+  #appMenu-mainView,
+  #appmenu-moreTools,
+  #appMenu-libraryView,
+  #allTabsMenu-allTabsView,
+  #PanelUI-bookmarks,
+  #PanelUI-fxa,
+  #PanelUI-helpView,
+  #PanelUI-history,
+  #unified-extensions-view
+) :is(.panel-subview-body .subviewbutton, .panel-subview-footer-button):not(.toolbaritem-combined-buttons > *) {
+  -moz-context-properties: fill, fill-opacity;
+  fill: currentColor;
+
+  > .toolbarbutton-icon {
+    width: var(--icon-size);
+    height: var(--icon-size);
+  }
+
+  > .toolbarbutton-text {
+    padding-inline-start: 8px;
+  }
+}
+
+#appMenu-fxa-status2:not([fxastatus])::before,
+#appMenu-zoom-controls::before {
+  content: url("chrome://browser/skin/fxa/avatar-empty.svg");
+  height: var(--icon-size);
+}
+
+#appMenu-fxa-text {
+  margin-inline-start: 8px;
+}
+
+#appMenu-zoom-controls::before {
+  content: url("chrome://browser/content/hilal/icons/menu/zoom.svg");
+}
+
+#appMenu-new-tab-button2 {
+  list-style-image: url("chrome://browser/content/hilal/icons/menu/new-tab.svg");
+}
+
+#appMenu-new-window-button2,
+#appMenuRecentlyClosedWindows {
+  list-style-image: url("chrome://browser/skin/window.svg");
+}
+
+#appMenu-new-private-window-button2 {
+  list-style-image: url("chrome://browser/skin/privateBrowsing.svg");
+}
+
+#appMenu-bookmarks-button,
+#appMenu-library-bookmarks-button,
+#panelMenuBookmarkThisPage {
+  list-style-image: url("chrome://browser/skin/bookmark-hollow.svg");
+}
+
+#panelMenu_showAllBookmarks {
+  list-style-image: url("chrome://browser/skin/bookmark-star-on-tray.svg");
+}
+
+#panelMenu_viewBookmarksToolbar {
+  list-style-image: url("chrome://browser/content/hilal/icons/menu/bookmarks-toolbar.svg");
+}
+
+#appMenu-history-button,
+#appMenu-library-history-button,
+#PanelUI-historyMore {
+  list-style-image: url("chrome://browser/skin/history.svg");
+}
+
+#appMenuRecentlyClosedTabs {
+  list-style-image: url("chrome://browser/skin/tabs.svg");
+}
+
+#appMenu-restoreSession {
+  list-style-image: url("chrome://browser/content/hilal/icons/menu/restore-session.svg");
+}
+
+#appMenuClearRecentHistory {
+  list-style-image: url("chrome://browser/content/hilal/icons/menu/forget.svg");
+}
+
+#appMenu-tab-groups-button {
+  list-style-image: url("chrome://browser/content/hilal/icons/menu/folder-outline.svg");
+}
+
+#appMenu-downloads-button,
+#appMenu-library-downloads-button {
+  list-style-image: url("chrome://browser/skin/downloads/downloads.svg");
+}
+
+#appMenu-passwords-button {
+  list-style-image: url("chrome://browser/skin/login.svg");
+}
+
+#appMenu-extensions-themes-button,
+#appMenu-unified-extensions-button,
+#unified-extensions-manage-extensions {
+  list-style-image: url("chrome://mozapps/skin/extensions/extension.svg");
+}
+
+#appMenu-print-button2 {
+  list-style-image: url("chrome://global/skin/icons/print.svg");
+}
+
+#appMenu-save-file-button2 {
+  list-style-image: url("chrome://browser/content/hilal/icons/menu/save.svg");
+}
+
+#appMenu-find-button2,
+#appMenuSearchHistory,
+#panelMenu_searchBookmarks,
+#allTabsMenu-searchTabs {
+  list-style-image: url("chrome://global/skin/icons/search-glass.svg");
+}
+
+#appMenu-translate-button,
+#appmenu-abouttranslations-button {
+  list-style-image: url("chrome://browser/content/hilal/icons/menu/translate.svg");
+}
+
+#appMenu-settings-button,
+#PanelUI-fxa-menu-sync-prefs-button {
+  list-style-image: url("chrome://global/skin/icons/settings.svg");
+}
+
+#appMenu-more-button2 {
+  list-style-image: url("chrome://browser/content/hilal/icons/menu/more-tools.svg");
+}
+
+#appmenu-moreTools-button {
+  list-style-image: url("chrome://browser/skin/customize.svg");
+}
+
+#appMenu-help-button2,
+#appMenu_menu_openHelp {
+  list-style-image: url("chrome://global/skin/icons/help.svg");
+}
+
+#appMenu-quit-button2 {
+  list-style-image: url("chrome://browser/content/hilal/icons/menu/quit.svg");
+}
+
+#appMenu-report-broken-site-button,
+#appMenu_help_reportBrokenSite {
+  list-style-image: url("chrome://global/skin/icons/lightbulb.svg");
+}
+
+#appMenu_feedbackPage {
+  list-style-image: url("chrome://browser/content/hilal/icons/menu/report.svg");
+}
+
+#appMenu_helpSafeMode {
+  list-style-image: url("chrome://devtools/skin/images/debugging-workers.svg");
+}
+
+#appMenu_troubleShooting {
+  list-style-image: url("chrome://global/skin/icons/more.svg");
+}
+
+#appMenu_menu_HelpPopup_reportPhishingtoolmenu {
+  list-style-image: url("chrome://global/skin/icons/warning.svg");
+}
+
+#appMenu_helpSwitchDevice,
+#PanelUI-fxa-menu-connect-device-button {
+  list-style-image: url("chrome://browser/content/hilal/icons/menu/add-device.svg");
+}
+
+#appMenu_aboutName {
+  list-style-image: url("chrome://global/skin/icons/info.svg");
+}
+
+#allTabsMenu-syncedTabs {
+  list-style-image: url("chrome://browser/content/hilal/icons/menu/synced-tabs.svg");
+}
+
+#allTabsMenu-closeDuplicateTabs {
+  list-style-image: url("chrome://browser/content/hilal/icons/menu/close-duplicates.svg");
+}
+
+#allTabsMenu-containerTabsButton {
+  list-style-image: url("chrome://browser/content/hilal/icons/menu/container.svg");
+}
+
+#allTabsMenu-hiddenTabsButton {
+  list-style-image: url("chrome://global/skin/icons/eye-slash.svg");
+}
+
+#PanelUI-fxa-menu-setup-sync-button {
+  list-style-image: url("chrome://browser/skin/sync.svg");
+}
+
+#PanelUI-fxa-menu-sendtab-button {
+  list-style-image: url("chrome://browser/content/hilal/icons/menu/send-to-device.svg");
+}
+
+#PanelUI-fxa-menu-account-signout-button {
+  list-style-image: url("chrome://browser/content/hilal/icons/menu/sign-out.svg");
+}

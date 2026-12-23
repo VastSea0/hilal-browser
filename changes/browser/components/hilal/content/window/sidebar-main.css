@@ -1,0 +1,39 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* The inside of Firefox's sidebar element, which links this sheet. The layout
+   with one column sets the --hilal-tool* variables: see sidebar-toolbar.css. */
+
+:host([expanded]) {
+  .wrapper {
+    width: 100%;
+  }
+
+  #sidebar-tools-and-extensions-splitter {
+    display: none;
+  }
+
+  .buttons-wrapper {
+    /* The workspaces may come after the tabs: see workspaces.css. */
+    order: 2;
+    align-items: center;
+    height: 48px;
+    min-height: 0;
+
+    /* Firefox moves the buttons that do not fit into a menu. */
+    max-width: var(--hilal-tools-width, none);
+  }
+
+  .tools-and-extensions[orientation="horizontal"] {
+    gap: 0;
+    padding: 0;
+    padding-inline-start: 6px;
+  }
+}
+
+.actions-list > moz-button {
+  --button-border-radius: var(--hilal-pill);
+  --button-size-icon: var(--hilal-tool, 36px);
+  --button-min-height: var(--hilal-tool, 36px);
+}

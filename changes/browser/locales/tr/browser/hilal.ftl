@@ -123,6 +123,43 @@ hilal-toolbar-split-view =
 hilal-toolbar-new-workspace =
     .title = Yeni çalışma alanı
 
+## Hilal's part of the browser window
+
+hilal-workspaces =
+    .aria-label = Çalışma alanları
+hilal-new-workspace-button =
+    .tooltiptext = Yeni çalışma alanı
+hilal-workspaces-button =
+    .tooltiptext = Çalışma alanları
+hilal-closed-tabs-button =
+    .tooltiptext = Son kapatılan sekmeler
+hilal-new-tab-group-button =
+    .tooltiptext = Yeni sekme grubu
+hilal-new-tab-button =
+    .tooltiptext = Yeni sekme
+
+hilal-menu-workspaces =
+    .label = Çalışma alanları
+    .accesskey = Ç
+hilal-menu-new-workspace =
+    .label = Yeni çalışma alanı…
+    .accesskey = Y
+hilal-menu-edit-workspace =
+    .label = Çalışma alanını düzenle…
+    .accesskey = d
+hilal-menu-previous-workspace =
+    .label = Önceki çalışma alanı
+    .accesskey = Ö
+hilal-menu-next-workspace =
+    .label = Sonraki çalışma alanı
+    .accesskey = S
+hilal-menu-hide-toolbars =
+    .label = Araç çubuklarını gizle
+    .accesskey = g
+hilal-menu-toolbar-in-sidebar =
+    .label = Araç çubuğu kenar çubuğunda
+    .accesskey = r
+
 ## Hilal shell
 
 hilal-shell-workspaces = Çalışma alanları
@@ -187,9 +224,6 @@ hilal-peek-expand =
 hilal-peek-split =
     .title = Bölünmüş görünümde tut
     .aria-label = Bölünmüş görünümde tut
-hilal-closed-tabs-button =
-    .title = Son kapatılanlar
-    .aria-label = Son kapatılanlar
 hilal-closed-tabs-title = Son kapatılanlar
 hilal-closed-tabs-search =
     .placeholder = Kapatılan sekmelerde ara
@@ -262,15 +296,10 @@ hilal-ws-dialog-shape-choice =
 hilal-ws-dialog-name = Ad
 hilal-ws-dialog-name-input =
     .placeholder = Çalışma alanı adı
-hilal-ws-dialog-default-name = Çalışma alanı
-hilal-ws-dialog-cancel =
-    .label = Vazgeç
-hilal-ws-dialog-create =
-    .label = Oluştur
-hilal-ws-dialog-save =
-    .label = Kaydet
-hilal-ws-dialog-delete =
-    .label = Sil
+hilal-ws-dialog-cancel = Vazgeç
+hilal-ws-dialog-create = Oluştur
+hilal-ws-dialog-save = Kaydet
+hilal-ws-dialog-delete = Sil
 
 ## Hilal About dialog
 
@@ -423,9 +452,7 @@ hilal-ws-dialog-draw-hint = Dış hattı elinizi kaldırmadan, tek çizgiyle çi
 hilal-ws-dialog-draw-done = Şekliniz kullanılıyor. Değiştirmek için yeniden çizin.
 hilal-ws-dialog-draw-retry = Daha büyük, kapalı bir dış hat çizin.
 hilal-ws-delete-title = Çalışma alanını sil
-hilal-ws-delete-message = “{ $name }” çalışma alanı, çerezleri ve site verileriyle birlikte silinsin mi?
-hilal-ws-menu-switch =
-    .label = Bu çalışma alanına geç
+hilal-ws-delete-message = “{ $name }” çalışma alanı, çerezleri ve site verileriyle birlikte silinsin mi? Sekmeleri başka bir çalışma alanına taşınır.
 hilal-ws-menu-move-tab =
     .label = Geçerli sekmeyi buraya taşı
 hilal-ws-menu-copy-tab =

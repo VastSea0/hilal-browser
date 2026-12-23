@@ -23,4 +23,10 @@ MOZ_SRC_FILES += [
     "HilalMigration.sys.mjs",
     "HilalPrivacy.sys.mjs",
     "HilalTheme.sys.mjs",
+    "HilalWindow.sys.mjs",
+    "workspaces/HilalShapes.sys.mjs",
+    "workspaces/HilalWorkspaceBar.sys.mjs",
+    "workspaces/HilalWorkspaceDialog.sys.mjs",
+    "workspaces/HilalWorkspaces.sys.mjs",
+    "workspaces/HilalWorkspaceTabs.sys.mjs",
 ]

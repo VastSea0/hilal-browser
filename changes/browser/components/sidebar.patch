@@ -1,0 +1,53 @@
+Vertical tabs start in an open sidebar that its button hides as a whole.
+
+Firefox would keep a column of icons, and would leave the sidebar folded when it
+comes back.
+
+diff --git a/browser/components/sidebar/SidebarManager.sys.mjs b/browser/components/sidebar/SidebarManager.sys.mjs
+index 3d1b64ba6a78..3a9e35e430db 100644
+--- a/browser/components/sidebar/SidebarManager.sys.mjs
++++ b/browser/components/sidebar/SidebarManager.sys.mjs
+@@ -240,7 +240,7 @@ class SidebarManager extends EventTarget {
+         );
+         this.#savedVisibility = null;
+       } else {
+-        Services.prefs.setStringPref(VISIBILITY_SETTING_PREF, "always-show");
++        Services.prefs.setStringPref(VISIBILITY_SETTING_PREF, "hide-sidebar");
+       }
+     }
+   }
+diff --git a/browser/components/sidebar/SidebarState.sys.mjs b/browser/components/sidebar/SidebarState.sys.mjs
+index 15c466af31de..d8127f785c1a 100644
+--- a/browser/components/sidebar/SidebarState.sys.mjs
++++ b/browser/components/sidebar/SidebarState.sys.mjs
+@@ -478,7 +478,7 @@ export class SidebarState {
+     switch (this.revampVisibility) {
+       case "hide-sidebar":
+         if (lazy.verticalTabsEnabled) {
+-          forceExpandValue = visible;
++          forceExpandValue = true;
+         }
+         this.launcherVisible = visible;
+         break;
+diff --git a/browser/components/sidebar/browser-sidebar.js b/browser/components/sidebar/browser-sidebar.js
+index 947f026af920..90786f496575 100644
+--- a/browser/components/sidebar/browser-sidebar.js
++++ b/browser/components/sidebar/browser-sidebar.js
+@@ -2401,13 +2401,10 @@ var SidebarController = {
+     // Re-render sidebar-main so that templating is updated
+     // for proper keyboard navigation for Tools
+     this.sidebarMain.requestUpdate();
+-    if (
+-      !this.verticalTabsEnabled &&
+-      this.sidebarRevampVisibility == "hide-sidebar"
+-    ) {
+-      // the sidebar.visibility pref didn't change so launcherExpanded hasn't
+-      // been updated; we need to set it here to un-expand the launcher
+-      this._state.launcherExpanded = false;
++    if (this.sidebarRevampVisibility == "hide-sidebar") {
++      // the sidebar.visibility pref didn't change so the launcher hasn't been
++      // updated; it has to show with vertical tabs and go with horizontal ones
++      this._state.updateVisibility(toVerticalTabs, toVerticalTabs);
+     }
+   },
+ 

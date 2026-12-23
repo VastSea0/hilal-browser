@@ -18,6 +18,7 @@
  */
 
 import { HilalColors } from "moz-src:///browser/components/hilal/HilalColors.sys.mjs";
+import { HilalWorkspaces } from "moz-src:///browser/components/hilal/workspaces/HilalWorkspaces.sys.mjs";
 import { PrivateBrowsingUtils } from "resource://gre/modules/PrivateBrowsingUtils.sys.mjs";
 
 const lazy = {};
@@ -33,7 +34,6 @@ const MODES = {
   dark: "firefox-compact-dark@mozilla.org",
 };
 
-const PREF_BRANCHES = ["hilal.theme.", "hilal.workspaces."];
 const PRIVATE_ACCENT = "#8000d7";
 
 const themes = new Map();
@@ -82,7 +82,8 @@ class WindowTheme {
       return this.#privateAccent;
     }
     if (HilalTheme.usesWorkspaceColors) {
-      return workspaceColor(this.win);
+      const { color } = this.win.gHilalWorkspaces?.active ?? HilalWorkspaces.lastActive;
+      return HilalColors.toHex(color);
     }
     return HilalColors.toHex(Services.prefs.getStringPref("hilal.theme.globalAccentColor"));
   }
@@ -110,24 +111,10 @@ class WindowTheme {
   }
 }
 
-function workspaceColor(win) {
-  let workspaces = [];
-  try {
-    workspaces = JSON.parse(Services.prefs.getStringPref("hilal.workspaces.data"));
-  } catch {
-    // Not valid JSON. HilalWorkspaces starts over then.
-  }
-  const id =
-    win.gHilalWorkspaces?._activeId || Services.prefs.getStringPref("hilal.workspaces.active");
-  const workspace = workspaces.find(w => w.id == id) ?? workspaces[0];
-  return HilalColors.toHex(HilalColors.normalize(workspace?.color) ?? HilalColors.DEFAULT);
-}
-
 export const HilalTheme = {
   init() {
-    for (const branch of PREF_BRANCHES) {
-      Services.prefs.addObserver(branch, this);
-    }
+    Services.prefs.addObserver("hilal.theme.", this);
+    Services.obs.addObserver(this, HilalWorkspaces.TOPIC);
   },
 
   observe() {
@@ -157,8 +144,7 @@ export const HilalTheme = {
 
   get usesWorkspaceColors() {
     return (
-      Services.prefs.getStringPref("hilal.theme.accentMode") != "global" &&
-      Services.prefs.getBoolPref("hilal.workspaces.enabled")
+      Services.prefs.getStringPref("hilal.theme.accentMode") != "global" && HilalWorkspaces.enabled
     );
   },
 
@@ -210,12 +196,11 @@ export const HilalTheme = {
    * @param {string} color A color as HilalColors stores it.
    */
   setAccent(win, color) {
-    win.gHilalGlass.onAccentPicked();
     const theme = themes.get(win);
     if (theme.isPrivate) {
       theme.privateAccent = HilalColors.toHex(color);
     } else if (this.usesWorkspaceColors) {
-      win.gHilalWorkspaces.setActiveColor(color);
+      HilalWorkspaces.change(win.gHilalWorkspaces.active.id, { color });
     } else {
       Services.prefs.setStringPref("hilal.theme.globalAccentColor", HilalColors.toHex(color));
     }

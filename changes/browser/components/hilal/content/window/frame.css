@@ -1,0 +1,110 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* One tinted frame holds the toolbars, the sidebar and the tabs. The page is a
+   card on it. A theme from addons.mozilla.org replaces the colors only. */
+
+@property --hilal-frame-top {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+@property --hilal-frame-bottom {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+:root:not([lwtheme]) {
+  --toolbox-background-color: transparent;
+  --toolbox-background-color-inactive: transparent;
+  --toolbox-text-color: var(--hilal-on-frame);
+  --toolbox-text-color-inactive: var(--hilal-on-frame);
+  --toolbar-background-color: transparent;
+  --toolbar-text-color: var(--hilal-on-frame);
+  --tabpanel-background-color: var(--surface);
+  --sidebar-background-color: var(--surface);
+  --sidebar-text-color: var(--on-surface);
+  --chrome-content-separator-color: transparent;
+
+  body {
+    /* On the body alone, so that a new accent fades in without styling the
+       whole window again in every frame. */
+    --hilal-frame-top: var(--hilal-frame);
+    --hilal-frame-bottom: var(--hilal-frame-end);
+    background-image: linear-gradient(160deg, var(--hilal-frame-top), var(--hilal-frame-bottom));
+
+    @media not (prefers-reduced-motion) {
+      transition:
+        --hilal-frame-top 400ms,
+        --hilal-frame-bottom 400ms;
+    }
+  }
+
+  @media (-moz-platform: macos) {
+    &[customtitlebar] body::after {
+      /* macOS would paint the material of its title bars over the frame. */
+      appearance: none;
+    }
+  }
+}
+
+.browser-titlebar:-moz-window-inactive {
+  /* The frame does not fade in the background, so the toolbar should not. */
+  opacity: 1 !important;
+}
+
+#navigator-toolbox {
+  border-bottom-style: none;
+}
+
+/* The page */
+
+#tabbrowser-tabbox {
+  margin: 0 var(--hilal-gap) var(--hilal-gap);
+  border-radius: var(--hilal-page-radius);
+  box-shadow: var(--hilal-page-shadow);
+  overflow: clip;
+
+  &:is([sidebar-shown], [sidebar-panel-open]) {
+    margin-inline-start: 0;
+
+    &[sidebar-positionend] {
+      margin-inline: var(--hilal-gap) 0;
+    }
+  }
+
+  /* Firefox rounds the corner next to its sidebar. */
+  &[sidebar-shown] .browserContainer:not(.split-view-panel *) {
+    border-radius: 0 !important;
+  }
+
+  :root[inDOMFullscreen] & {
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+.browserContainer {
+  outline: none;
+  box-shadow: none;
+}
+
+/* The sidebar */
+
+#sidebar-container[sidebar-launcher-expanded] {
+  width: 268px;
+}
+
+#sidebar {
+  border-radius: var(--hilal-page-radius);
+  box-shadow: var(--hilal-page-shadow);
+  outline: none;
+}
+
+#sidebar-box {
+  padding-block-end: var(--hilal-gap);
+}

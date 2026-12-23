@@ -1,0 +1,57 @@
+Hilal's default toolbars: the same buttons with vertical and horizontal tabs, a
+button for the workspaces, and no buttons for Firefox View and the list of all
+tabs until the user adds them.
+
+diff --git a/browser/components/customizableui/CustomizableUI.sys.mjs b/browser/components/customizableui/CustomizableUI.sys.mjs
+index 5009406c82ed..1c708f584c0e 100644
+--- a/browser/components/customizableui/CustomizableUI.sys.mjs
++++ b/browser/components/customizableui/CustomizableUI.sys.mjs
+@@ -362,6 +362,7 @@ var CustomizableUIInternal = {
+         : "home-button",
+       "spring",
+       "vertical-spacer",
++      "hilal-workspaces-button",
+       "urlbar-container",
+       "spring",
+       "downloads-button",
+@@ -377,10 +378,7 @@ var CustomizableUIInternal = {
+         type: CustomizableUI.TYPE_TOOLBAR,
+         overflowable: true,
+         defaultPlacements: navbarPlacements,
+-        verticalTabsDefaultPlacements: [
+-          "firefox-view-button",
+-          "alltabs-button",
+-        ],
++        verticalTabsDefaultPlacements: navbarPlacements,
+         defaultCollapsed: false,
+       },
+       true
+@@ -402,12 +400,7 @@ var CustomizableUIInternal = {
+       CustomizableUI.AREA_TABSTRIP,
+       {
+         type: CustomizableUI.TYPE_TOOLBAR,
+-        defaultPlacements: [
+-          "firefox-view-button",
+-          "tabbrowser-tabs",
+-          "new-tab-button",
+-          "alltabs-button",
+-        ],
++        defaultPlacements: ["tabbrowser-tabs", "new-tab-button"],
+         verticalTabsDefaultPlacements: [],
+         defaultCollapsed: null,
+       },
+@@ -4462,10 +4455,10 @@ var CustomizableUIInternal = {
+    */
+   reset() {
+     gResetting = true;
+-    // CUI reset also implies resetting verticalTabs back to false.
+-    // We do this before the rest of the reset so widgets are reset to their non-vertical
+-    // positions.
+-    Services.prefs.setBoolPref("sidebar.verticalTabs", false);
++    // CUI reset also implies resetting verticalTabs back to its default.
++    // We do this before the rest of the reset so widgets are reset to their
++    // positions there.
++    Services.prefs.clearUserPref("sidebar.verticalTabs");
+     this._resetUIState();
+ 
+     // Rebuild each registered area (across windows) to reflect the state that

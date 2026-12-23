@@ -126,6 +126,43 @@ hilal-toolbar-split-view =
 hilal-toolbar-new-workspace =
     .title = New workspace
 
+## Hilal's part of the browser window
+
+hilal-workspaces =
+    .aria-label = Workspaces
+hilal-new-workspace-button =
+    .tooltiptext = New workspace
+hilal-workspaces-button =
+    .tooltiptext = Workspaces
+hilal-closed-tabs-button =
+    .tooltiptext = Recently closed tabs
+hilal-new-tab-group-button =
+    .tooltiptext = New tab group
+hilal-new-tab-button =
+    .tooltiptext = New tab
+
+hilal-menu-workspaces =
+    .label = Workspaces
+    .accesskey = W
+hilal-menu-new-workspace =
+    .label = New Workspace…
+    .accesskey = N
+hilal-menu-edit-workspace =
+    .label = Edit Workspace…
+    .accesskey = E
+hilal-menu-previous-workspace =
+    .label = Previous Workspace
+    .accesskey = P
+hilal-menu-next-workspace =
+    .label = Next Workspace
+    .accesskey = x
+hilal-menu-hide-toolbars =
+    .label = Hide Toolbars
+    .accesskey = H
+hilal-menu-toolbar-in-sidebar =
+    .label = Toolbar in Sidebar
+    .accesskey = b
+
 ## Hilal shell
 
 hilal-shell-workspaces = Workspaces
@@ -194,9 +231,6 @@ hilal-peek-expand =
 hilal-peek-split =
     .title = Keep in split view
     .aria-label = Keep in split view
-hilal-closed-tabs-button =
-    .title = Recently closed
-    .aria-label = Recently closed
 hilal-closed-tabs-title = Recently closed
 hilal-closed-tabs-search =
     .placeholder = Search closed tabs
@@ -295,15 +329,10 @@ hilal-ws-dialog-shape-choice =
 hilal-ws-dialog-name = Name
 hilal-ws-dialog-name-input =
     .placeholder = Workspace name
-hilal-ws-dialog-default-name = Workspace
-hilal-ws-dialog-cancel =
-    .label = Cancel
-hilal-ws-dialog-create =
-    .label = Create
-hilal-ws-dialog-save =
-    .label = Save
-hilal-ws-dialog-delete =
-    .label = Delete
+hilal-ws-dialog-cancel = Cancel
+hilal-ws-dialog-create = Create
+hilal-ws-dialog-save = Save
+hilal-ws-dialog-delete = Delete
 
 ## Hilal About dialog
 
@@ -462,9 +491,7 @@ hilal-ws-dialog-draw-retry = Draw a larger, closed outline.
 hilal-ws-delete-title = Delete workspace
 # Variables:
 #   $name (String) - the workspace name
-hilal-ws-delete-message = Delete “{ $name }” with its cookies and site data?
-hilal-ws-menu-switch =
-    .label = Switch to this workspace
+hilal-ws-delete-message = Delete “{ $name }” with its cookies and site data? Its tabs move to another workspace.
 hilal-ws-menu-move-tab =
     .label = Move current tab here
 hilal-ws-menu-copy-tab =

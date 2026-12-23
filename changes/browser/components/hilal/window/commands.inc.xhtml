@@ -1,0 +1,44 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+  <!-- HilalWindow.sys.mjs and HilalWorkspaceBar.sys.mjs handle these, and
+       enable them in browser windows. On macOS, all other windows have the menu
+       bar and its commands too. -->
+  <commandset id="hilalCommandSet">
+    <command id="Hilal:NewTabGroup" disabled="true"/>
+    <command id="Hilal:ToggleHiddenToolbars" disabled="true"/>
+    <command id="Hilal:ToggleToolbarInSidebar" disabled="true"/>
+  </commandset>
+  <commandset id="hilalWorkspaceCommandSet">
+    <command id="Hilal:NewWorkspace" disabled="true"/>
+    <command id="Hilal:EditWorkspace" disabled="true"/>
+    <command id="Hilal:PreviousWorkspace" disabled="true"/>
+    <command id="Hilal:NextWorkspace" disabled="true"/>
+  </commandset>
+
+  <keyset id="hilalKeyset">
+    <key id="key_hilalToggleSidebar" key="M" modifiers="accel,alt"/>
+    <key id="key_hilalToggleHiddenToolbars" command="Hilal:ToggleHiddenToolbars" key="B" modifiers="accel,alt"/>
+  </keyset>
+  <keyset id="hilalWorkspaceKeyset" disabled="true">
+    <key id="key_hilalNewWorkspace" command="Hilal:NewWorkspace" key="W" modifiers="accel,alt"/>
+    <key id="key_hilalPreviousWorkspace" command="Hilal:PreviousWorkspace" keycode="VK_PAGE_UP" modifiers="accel,alt"/>
+    <key id="key_hilalNextWorkspace" command="Hilal:NextWorkspace" keycode="VK_PAGE_DOWN" modifiers="accel,alt"/>
+
+    <!-- Tabs have the other one of these two. -->
+#ifdef XP_WIN
+#define SELECT_WORKSPACE_MODIFIER alt
+#else
+#define SELECT_WORKSPACE_MODIFIER control
+#endif
+#expand    <key id="key_hilalWorkspace1" key="1" modifiers="__SELECT_WORKSPACE_MODIFIER__"/>
+#expand    <key id="key_hilalWorkspace2" key="2" modifiers="__SELECT_WORKSPACE_MODIFIER__"/>
+#expand    <key id="key_hilalWorkspace3" key="3" modifiers="__SELECT_WORKSPACE_MODIFIER__"/>
+#expand    <key id="key_hilalWorkspace4" key="4" modifiers="__SELECT_WORKSPACE_MODIFIER__"/>
+#expand    <key id="key_hilalWorkspace5" key="5" modifiers="__SELECT_WORKSPACE_MODIFIER__"/>
+#expand    <key id="key_hilalWorkspace6" key="6" modifiers="__SELECT_WORKSPACE_MODIFIER__"/>
+#expand    <key id="key_hilalWorkspace7" key="7" modifiers="__SELECT_WORKSPACE_MODIFIER__"/>
+#expand    <key id="key_hilalWorkspace8" key="8" modifiers="__SELECT_WORKSPACE_MODIFIER__"/>
+#expand    <key id="key_hilalWorkspace9" key="9" modifiers="__SELECT_WORKSPACE_MODIFIER__"/>
+  </keyset>

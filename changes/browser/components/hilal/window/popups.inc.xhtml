@@ -1,0 +1,57 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+<popupset id="hilalPopupSet">
+  <menupopup id="hilal-workspace-context-menu">
+    <menuitem id="hilal-context-move-tab" data-l10n-id="hilal-ws-menu-move-tab"/>
+    <menuitem id="hilal-context-copy-tab" data-l10n-id="hilal-ws-menu-copy-tab"/>
+    <menuseparator/>
+    <menuitem id="hilal-context-move-up" data-l10n-id="hilal-ws-menu-up"/>
+    <menuitem id="hilal-context-move-down" data-l10n-id="hilal-ws-menu-down"/>
+    <menuseparator/>
+    <menuitem id="hilal-context-edit" data-l10n-id="hilal-ws-menu-edit"/>
+    <menuitem id="hilal-context-delete" data-l10n-id="hilal-ws-menu-delete"/>
+  </menupopup>
+</popupset>
+
+<!-- HilalWorkspaceDialog.sys.mjs adds the choices. -->
+<html:dialog id="hilal-workspace-dialog" class="hilal-accent" closedby="any" aria-labelledby="hilal-workspace-title" xmlns="http://www.w3.org/1999/xhtml">
+  <form method="dialog">
+    <header>
+      <span id="hilal-workspace-preview" class="hilal-workspace-emoji" aria-hidden="true"></span>
+      <h1 id="hilal-workspace-title"></h1>
+    </header>
+
+    <div id="hilal-workspace-look">
+      <label for="hilal-workspace-name" data-l10n-id="hilal-ws-dialog-name"></label>
+      <input id="hilal-workspace-name" name="name" required="" pattern=".*\S.*" maxlength="64" autocomplete="off" data-l10n-id="hilal-ws-dialog-name-input"/>
+
+      <fieldset>
+        <legend data-l10n-id="hilal-ws-dialog-emoji"></legend>
+        <input id="hilal-workspace-any-emoji" autocomplete="off" data-l10n-id="hilal-ws-dialog-emoji-input"/>
+        <div class="hilal-workspace-choices" data-name="emoji"></div>
+      </fieldset>
+      <fieldset>
+        <legend data-l10n-id="hilal-ws-dialog-color"></legend>
+        <input id="hilal-workspace-any-color" type="color" data-l10n-id="hilal-color-custom"/>
+        <div class="hilal-workspace-choices" data-name="color"></div>
+      </fieldset>
+      <fieldset>
+        <legend data-l10n-id="hilal-ws-dialog-shape"></legend>
+        <button id="hilal-workspace-draw" type="button" aria-expanded="false" aria-controls="hilal-workspace-pad" data-l10n-id="hilal-ws-dialog-draw"></button>
+        <div class="hilal-workspace-choices" data-name="shape"></div>
+        <div id="hilal-workspace-pad" hidden="hidden">
+          <svg viewBox="0 0 100 100" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path/></svg>
+          <span role="status"></span>
+        </div>
+      </fieldset>
+    </div>
+
+    <footer>
+      <button id="hilal-workspace-delete" type="button" command="close" commandfor="hilal-workspace-dialog" data-l10n-id="hilal-ws-dialog-delete"></button>
+      <button type="button" command="close" commandfor="hilal-workspace-dialog" data-l10n-id="hilal-ws-dialog-cancel"></button>
+      <button id="hilal-workspace-save"></button>
+    </footer>
+  </form>
+</html:dialog>

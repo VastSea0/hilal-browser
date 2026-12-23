@@ -1,0 +1,135 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Tabs are pills. In the sidebar, tab groups are folders and pinned tabs are
+   tiles. */
+
+:root {
+  --tab-min-height: max(36px, calc(var(--tab-label-line-height) * 1em));
+  --tab-border-radius: 18px;
+  --tab-box-shadow: none;
+
+  &:not([lwtheme]) {
+    --tab-background-color-selected: var(--hilal-tonal);
+    --tab-selected-textcolor: var(--hilal-on-tonal);
+    --tab-background-color-hover: var(--hilal-frame-hover);
+    --tab-attention-dot-color: var(--primary);
+    --tab-loading-fill: var(--primary);
+    --tabstrip-inner-border: none;
+  }
+
+  @media -moz-pref("sidebar.verticalTabs") {
+    --tab-inner-inline-margin: var(--hilal-gap);
+    --tab-vertical-block-margin: 1px;
+    --tab-height-with-margin-padding: calc(var(--tab-min-height) + 2 * var(--tab-block-margin));
+    --tab-pinned-expanded-background-width: 56px;
+    --tab-pinned-margin-inline-expanded: 3px;
+    --tab-pinned-container-margin-inline-expanded: 5px;
+  }
+}
+
+#drag-to-pin-promo-card {
+  display: none;
+}
+
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab {
+  padding-block: 0 !important;
+}
+
+#tabbrowser-tabs[orient="vertical"][expanded] {
+  --hilal-group-indent: 27px;
+
+  gap: 2px;
+
+  /* Pinned tabs */
+
+  > #pinned-tabs-container {
+    --tab-min-height: 44px;
+    --tab-border-radius: 14px;
+    --tab-height-with-margin-padding: 50px;
+
+    &::part(items-wrapper) {
+      grid-template-columns: repeat(auto-fill, minmax(var(--tab-pinned-min-width-expanded), 1fr));
+    }
+
+    :root:not([lwtheme]) & .tabbrowser-tab:not(:hover) > .tab-stack > .tab-background:not([selected], [multiselected]) {
+      background-color: var(--hilal-field);
+    }
+  }
+
+  /* The heading above the tabs has the button for new tabs. */
+  > #vertical-tabs-newtab-button,
+  > #tabbrowser-arrowscrollbox > #tabbrowser-arrowscrollbox-periphery > #tabs-newtab-button {
+    display: none;
+  }
+
+  /* Tab groups */
+
+  tab-group > .tab-group-label-container {
+    margin: 0;
+    padding: 0;
+  }
+
+  .tab-group-label-hover-highlight {
+    margin: var(--tab-block-margin) var(--tab-inner-inline-margin);
+    border-radius: var(--tab-border-radius);
+    background: none;
+    box-shadow: none;
+  }
+
+  .tab-group-label {
+    align-self: stretch;
+    height: var(--tab-min-height);
+    margin: 0;
+    padding-inline: 38px 12px;
+    border-radius: var(--tab-border-radius);
+    background: url("chrome://browser/content/hilal/icons/folder-open.svg") left 12px center / 18px no-repeat;
+    -moz-context-properties: fill;
+    fill: var(--tab-group-line-color);
+    color: inherit;
+    line-height: var(--tab-min-height);
+    outline: none;
+    text-align: start;
+
+    &:-moz-locale-dir(rtl) {
+      background-position-x: right 12px;
+    }
+
+    &:hover {
+      background-color: var(--tab-background-color-hover);
+    }
+
+    tab-group[collapsed] & {
+      background-image: url("chrome://browser/content/hilal/icons/folder.svg");
+    }
+  }
+
+  tab-group > .tabbrowser-tab,
+  tab-group > .tab-group-overflow-count-container {
+    margin-inline-start: var(--hilal-group-indent);
+  }
+
+  tab-group > tab-split-view-wrapper {
+    margin-inline-start: calc(var(--hilal-group-indent) + var(--tab-inner-inline-margin) - var(--space-xsmall));
+  }
+
+  &[movingtab][movingtab-addToGroup]:not([movingtab-group], [movingtab-ungroup]) .tabbrowser-tab:is(:active, [multiselected]) {
+    margin-inline-start: var(--hilal-group-indent);
+  }
+}
+
+#tabbrowser-tabs[tablist-has-focus] .tab-group-label.tablist-keyboard-focus {
+  outline: var(--focus-outline) !important;
+}
+
+/* A workspace keeps its tabs in a container, which needs no mark. */
+.tabbrowser-tab[hilal-workspace-container] .tab-context-line,
+:root:has(.tabbrowser-tab[selected][hilal-workspace-container]) #userContext-icons {
+  display: none;
+}
+
+/* A group whose tabs are all in other workspaces */
+tab-group:not(:has(.tabbrowser-tab:not([hidden]))) {
+  display: none;
+}

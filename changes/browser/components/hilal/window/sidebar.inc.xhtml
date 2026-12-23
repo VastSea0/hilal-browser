@@ -1,0 +1,16 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+      <!-- HilalWorkspaceBar.sys.mjs adds the workspaces. -->
+      <hbox id="hilal-workspaces" slot="tabstrip" role="group" data-l10n-id="hilal-workspaces">
+        <toolbarbutton id="hilal-new-workspace-button" class="tabbable" command="Hilal:NewWorkspace" data-l10n-id="hilal-new-workspace-button"/>
+      </hbox>
+      <hbox id="hilal-tabs-heading" slot="tabstrip" align="center">
+        <html:span id="hilal-tabs-label" data-l10n-id="urlbar-search-mode-tabs"/>
+        <toolbarbutton id="hilal-closed-tabs-button" class="tabbable" type="menu" data-l10n-id="hilal-closed-tabs-button">
+          <menupopup id="hilal-closed-tabs-popup" position="after_end"/>
+        </toolbarbutton>
+        <toolbarbutton id="hilal-new-tab-group-button" class="tabbable" command="Hilal:NewTabGroup" data-l10n-id="hilal-new-tab-group-button"/>
+        <toolbarbutton id="hilal-new-tab-button" class="tabbable" command="cmd_newNavigatorTab" data-l10n-id="hilal-new-tab-button"/>
+      </hbox>

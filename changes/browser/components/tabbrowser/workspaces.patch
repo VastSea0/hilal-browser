@@ -1,0 +1,53 @@
+Open new tabs and links from other apps in the container of the window's
+workspace, and keep the window open while another workspace has tabs.
+
+diff --git a/browser/components/tabbrowser/content/tabbrowser.js b/browser/components/tabbrowser/content/tabbrowser.js
+index c42b1a1a8df6..e84d452f053a 100644
+--- a/browser/components/tabbrowser/content/tabbrowser.js
++++ b/browser/components/tabbrowser/content/tabbrowser.js
+@@ -666,6 +666,11 @@
+         userContextId = openWindowInfo.originAttributes.userContextId;
+       }
+ 
++      // Any other window opens in the container of the last used workspace.
++      if (!tabArgument) {
++        userContextId ??= window.gHilalWorkspaces?.activeContainerId;
++      }
++
+       let remoteTypeOptions = { window, userContextId };
+       if (triggeringRemoteType) {
+         // NOTE: We intentionally don't allow setting preferredRemoteType to
+@@ -4162,6 +4167,8 @@
+       if (userContextId == null && openerTab) {
+         userContextId = openerTab.getAttribute("usercontextid") || 0;
+       }
++      // Any other new tab opens in the container of the current workspace.
++      userContextId ??= window.gHilalWorkspaces?.activeContainerId;
+ 
+       if (!noInitialLabel) {
+         if (isBlankPageURL(uriString)) {
+@@ -5837,7 +5844,11 @@
+           closeWindowWithLastTab != null
+             ? closeWindowWithLastTab
+             : !window.toolbar.visible ||
+-              Services.prefs.getBoolPref("browser.tabs.closeWindowWithLastTab");
++              // The other workspaces of the window may still have tabs.
++              (!window.gHilalWorkspaces?.hasTabsElsewhere &&
++                Services.prefs.getBoolPref(
++                  "browser.tabs.closeWindowWithLastTab"
++                ));
+ 
+         if (closeWindow) {
+           // We've already called beforeunload on all the relevant tabs if we get here,
+diff --git a/browser/modules/BrowserDOMWindow.sys.mjs b/browser/modules/BrowserDOMWindow.sys.mjs
+index 29c5b1510696..68cfa5a17e35 100644
+--- a/browser/modules/BrowserDOMWindow.sys.mjs
++++ b/browser/modules/BrowserDOMWindow.sys.mjs
+@@ -250,6 +250,7 @@ export class BrowserDOMWindow {
+     var openingUserContextId =
+       (guessUserContextIdEnabled &&
+         lazy.URILoadingHelper.guessUserContextId(aURI)) ||
++      (isExternal && this.win.gHilalWorkspaces?.activeContainerId) ||
+       Ci.nsIScriptSecurityManager.DEFAULT_USER_CONTEXT_ID;
+ 
+     if (aOpenWindowInfo && isExternal) {

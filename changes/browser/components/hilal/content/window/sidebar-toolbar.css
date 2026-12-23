@@ -1,0 +1,182 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* The layout with everything in one column: Firefox's toolbox lies over the
+   sidebar and spreads out. The navigation and window buttons are the first
+   row and the address is the second. The remaining buttons are the last row,
+   next to the sidebar's own.
+
+   It needs the open sidebar with vertical tabs. When the sidebar is folded to
+   icons, and while toolbars are being customized, the toolbox is at the top as
+   in Firefox. */
+
+@media -moz-pref("hilal.toolbar.inSidebar") and -moz-pref("sidebar.verticalTabs") {
+  :root:not([customizing], [sidebar-expand-on-hover], [chromehidden~="toolbar"], [taskbartab]):has(#sidebar-container[sidebar-launcher-expanded]) {
+    --hilal-row: 46px;
+    --hilal-footer: 48px;
+    /* The last row's buttons. The first three are the sidebar's own. */
+    --hilal-tool: 32px;
+    --hilal-tools-width: calc(3 * var(--hilal-tool) + 6px);
+    /* Where the navigation buttons start in the first row, and the insets of
+       the window buttons */
+    --hilal-navigation-start: var(--hilal-gap);
+    --hilal-window-buttons: auto 0;
+
+    @media (-moz-gtk-csd-reversed-placement) or ((-moz-platform: macos) and (not (-moz-mac-rtl))) {
+      &:-moz-locale-dir(ltr) {
+        --hilal-navigation-start: calc(100% - var(--hilal-gap) - 3 * 36px);
+        --hilal-window-buttons: 0 auto;
+      }
+    }
+
+    @media (-moz-gtk-csd-reversed-placement) or (-moz-mac-rtl) {
+      &:-moz-locale-dir(rtl) {
+        --hilal-navigation-start: calc(100% - var(--hilal-gap) - 3 * 36px);
+        --hilal-window-buttons: 0 auto;
+      }
+    }
+
+    #tabbrowser-tabbox {
+      margin-top: var(--hilal-gap);
+    }
+
+    #sidebar-container {
+      min-width: 232px;
+      anchor-name: --hilal-column;
+      padding-top: calc(2 * var(--hilal-row) - 4px);
+    }
+
+    &:has(#PersonalToolbar:not([collapsed])) #sidebar-container {
+      padding-top: calc(2 * var(--hilal-row) + 26px);
+    }
+
+    #navigator-toolbox {
+      position: absolute;
+      position-anchor: --hilal-column;
+      inset: anchor(top) auto auto anchor(left);
+      z-index: calc(var(--browser-area-z-index-sidebar) + 1);
+      display: flex;
+      flex-direction: column;
+      justify-content: end;
+      width: anchor-size(width);
+      height: anchor-size(height);
+      /* Firefox hides the toolbox in full screen with a margin. */
+      margin: 0 !important;
+      /* Between the rows, the pointer reaches the sidebar below. */
+      pointer-events: none;
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        height: var(--hilal-row);
+        -moz-window-dragging: drag;
+        pointer-events: auto;
+      }
+    }
+
+    #nav-bar {
+      position: static;
+      flex: none;
+      min-width: 0;
+      height: var(--hilal-footer);
+      margin-inline-start: var(--hilal-tools-width);
+      padding-inline-end: 6px;
+      pointer-events: auto;
+      --toolbarbutton-padding-inner: calc((var(--hilal-tool) - 16px) / 2);
+      --toolbarbutton-padding-outer: 0px;
+      -moz-window-dragging: no-drag;
+
+      > .titlebar-buttonbox-container {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline: var(--hilal-window-buttons);
+        height: var(--hilal-row);
+      }
+    }
+
+    #nav-bar-customization-target {
+      justify-content: end;
+    }
+
+    #back-button,
+    #forward-button,
+    #stop-reload-button {
+      position: absolute;
+      inset-block-start: calc((var(--hilal-row) - 34px) / 2);
+      padding-inline: 1px;
+      --toolbarbutton-padding-inner: 9px;
+    }
+
+    #back-button {
+      inset-inline-start: var(--hilal-navigation-start);
+    }
+
+    #forward-button {
+      inset-inline-start: calc(var(--hilal-navigation-start) + 36px);
+    }
+
+    #stop-reload-button {
+      inset-inline-start: calc(var(--hilal-navigation-start) + 72px);
+    }
+
+    #urlbar-container {
+      position: absolute;
+      inset-block-start: calc(var(--hilal-row) - 4px);
+      inset-inline: var(--hilal-gap);
+      width: auto !important;
+      min-width: 0;
+      margin: 0;
+    }
+
+    .urlbar[breakout-extend] {
+      width: max(var(--urlbar-width), min(560px, 90vw));
+    }
+
+    #nav-bar toolbarspring {
+      display: none;
+    }
+
+    #PanelUI-menu-button {
+      padding-inline-end: var(--toolbarbutton-padding-outer);
+    }
+
+    #PersonalToolbar {
+      position: absolute;
+      inset-block-start: calc(2 * var(--hilal-row) - 6px);
+      inset-inline: 0;
+      pointer-events: auto;
+    }
+
+    /* The menu bar is wider than the column. It comes over the page with the
+       Alt key, or stays above it. */
+    #toolbar-menubar {
+      position: absolute;
+      inset-block-start: 6px;
+      inset-inline-start: calc(100% + var(--hilal-gap));
+      min-height: 0;
+      border-radius: var(--hilal-pill);
+      padding-inline: 6px;
+      pointer-events: auto;
+
+      > :is(spacer, .titlebar-buttonbox-container) {
+        display: none;
+      }
+    }
+
+    #toolbar-menubar[autohide]:not([inactive]) {
+      background: var(--hilal-popup);
+      box-shadow: var(--hilal-popup-shadow);
+    }
+
+    #nav-bar > .titlebar-buttonbox-container {
+      display: flex !important;
+      visibility: visible !important;
+    }
+
+    &:not([chromehidden~="menubar"]):has(#toolbar-menubar:not([autohide], [collapsed])) #tabbrowser-tabbox {
+      margin-top: 40px;
+    }
+  }
+}

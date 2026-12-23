@@ -1,0 +1,101 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Firefox's panels: rows are bright segments on the tinted panel. The rows
+   between two separators form a group with large outer corners. */
+
+:root {
+  --panel-subview-body-padding-inline: 8px;
+  --trustpanel-highlight-bg: var(--hilal-tonal);
+}
+
+panel,
+menupopup {
+  --button-text-color-ghost: var(--panel-text-color);
+}
+
+/* Lists inside a panel (bookmarks, history, account) are groups as well. */
+:is(.panel-subview-body, .panel-subview-body :is(toolbaritem, vbox, div)):not(.subviewbutton, .subviewbutton *) {
+  gap: 2px;
+
+  > :is(
+      :nth-child(1 of :not([hidden])),
+      :is(
+          toolbarseparator,
+          toolbarseparator + [hidden],
+          toolbarseparator + [hidden] + [hidden],
+          .subview-subheader
+        )
+        + *,
+      #appMenu-fxa-status2
+    ) {
+    border-start-start-radius: 18px;
+    border-start-end-radius: 18px;
+  }
+
+  > :is(
+      :nth-last-child(1 of :not([hidden])),
+      :has(
+          + toolbarseparator,
+          + [hidden] + toolbarseparator,
+          + [hidden] + [hidden] + toolbarseparator
+        )
+    ) {
+    border-end-start-radius: 18px;
+    border-end-end-radius: 18px;
+  }
+}
+
+.panel-subview-body {
+  --panel-menuitem-margin: 0;
+  --panel-menuitem-padding: 10px 12px;
+  --panel-menuitem-border-radius: 4px;
+  --panel-separator-padding: 2px 0;
+  --panel-separator-color: transparent;
+  --panel-separator-zap-gradient: none;
+  --button-background-color-ghost: var(--hilal-segment);
+  --button-background-color-ghost-disabled: var(--hilal-segment);
+  --button-background-color-ghost-hover: color-mix(in srgb, var(--panel-text-color) 6%, var(--hilal-segment));
+  --button-background-color-ghost-active: color-mix(in srgb, var(--panel-text-color) 10%, var(--hilal-segment));
+
+  > .toolbaritem-combined-buttons {
+    min-height: 40px;
+    background-color: var(--hilal-segment);
+
+    > .subviewbutton {
+      --panel-menuitem-border-radius: var(--hilal-pill);
+      --button-background-color-ghost: transparent;
+    }
+  }
+
+  .toolbarbutton-icon,
+  .subviewbutton-nav::after {
+    fill: var(--hilal-on-popup-variant);
+  }
+}
+
+/* Room for the icons of the rows */
+#appMenu-popup panelview {
+  width: 24em;
+}
+
+.panel-header {
+  --panel-menuitem-border-radius: var(--hilal-pill);
+
+  > h1 {
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  + toolbarseparator {
+    display: none;
+  }
+}
+
+/* Site information shows Firefox's shields instead of its mascot. */
+#trustpanel-graphic-image-legacy {
+  width: 48px;
+  height: 48px;
+  background-image: var(--trustpanel-image-nova);
+}

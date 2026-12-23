@@ -5,6 +5,12 @@ category browser-before-ui-startup moz-src:///browser/components/hilal/HilalPriv
 category browser-before-ui-startup moz-src:///browser/components/hilal/HilalTheme.sys.mjs HilalTheme.init
 
 category browser-window-before-initial-xul-layout moz-src:///browser/components/hilal/HilalTheme.sys.mjs HilalTheme.initWindow
+category browser-window-domcontentloaded-before-tabbrowser moz-src:///browser/components/hilal/workspaces/HilalWorkspaceTabs.sys.mjs HilalWorkspaceTabs.initWindow
+category browser-window-domcontentloaded moz-src:///browser/components/hilal/workspaces/HilalWorkspaceTabs.sys.mjs HilalWorkspaceTabs.startWindow
 category browser-window-load moz-src:///browser/components/hilal/HilalAppIcon.sys.mjs HilalAppIcon.initWindow
+category browser-window-load moz-src:///browser/components/hilal/HilalWindow.sys.mjs HilalWindow.initWindow
+category browser-window-load moz-src:///browser/components/hilal/workspaces/HilalWorkspaceBar.sys.mjs HilalWorkspaceBar.initWindow
 category browser-window-location-change moz-src:///browser/components/hilal/HilalTheme.sys.mjs HilalTheme.update
 category browser-window-unload moz-src:///browser/components/hilal/HilalTheme.sys.mjs HilalTheme.uninitWindow
+category browser-window-unload moz-src:///browser/components/hilal/workspaces/HilalWorkspaceBar.sys.mjs HilalWorkspaceBar.uninitWindow
+category browser-window-unload moz-src:///browser/components/hilal/workspaces/HilalWorkspaceTabs.sys.mjs HilalWorkspaceTabs.uninitWindow

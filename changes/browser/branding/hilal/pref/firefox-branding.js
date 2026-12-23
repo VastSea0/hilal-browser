@@ -117,10 +117,13 @@ pref("browser.privatebrowsing.forceMediaMemoryCache", true);
 pref("media.eme.enabled", true);
 pref("media.eme.mfcdm.origin-filter.enabled", 3);
 
-// The window. Hilal's sidebar takes the place of Firefox's.
-pref("sidebar.revamp", false);
-pref("sidebar.verticalTabs", false);
+// The window: tabs in Firefox's sidebar, which its button hides as a whole.
+pref("sidebar.revamp", true);
+pref("sidebar.verticalTabs", true);
+pref("sidebar.verticalTabs.dragToPinPromo.dismissed", true);
 pref("sidebar.visibility", "hide-sidebar");
+pref("sidebar.main.tools", "bookmarks,history");
+pref("browser.toolbars.bookmarks.visibility", "never");
 pref("browser.urlbar.groupLabels.enabled", false);
 // The preloaded page is in no container, but new tabs open in the workspace's.
 pref("browser.newtab.preload", false);
@@ -129,21 +132,13 @@ pref("browser.sessionstore.max_tabs_undo", 50);
 // Links from other apps open in a new window, which HilalMini.js makes small.
 pref("browser.link.open_newwindow.override.external", 2);
 
-// The icon rules of Lepton in hilal-icons.css.
-pref("userChrome.icon.library", true);
-pref("userChrome.icon.panel", true);
-pref("userChrome.icon.panel_full", true);
-pref("userChrome.icon.menu", true);
-pref("userChrome.icon.context_menu", true);
-pref("userChrome.icon.global_menu", true);
-pref("userChrome.icon.global_menubar", true);
-pref("userChrome.icon.1-25px_stroke", true);
-
 // Hilal's own preferences.
-pref("hilal.material3.enabled", true);
 pref("hilal.welcome-screen.seen", false);
 pref("hilal.privacy.level", "standard"); // or "strict", "extreme"
 pref("hilal.bangs.fallback_to_ddg", false);
+
+pref("hilal.toolbar.inSidebar", false); // Needs sidebar.verticalTabs.
+pref("hilal.toolbar.autohide", false); // For toolbars at the top.
 
 pref("hilal.workspaces.enabled", true);
 pref("hilal.workspaces.data", "[]");
