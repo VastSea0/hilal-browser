@@ -2256,6 +2256,11 @@
       box.setAttribute("role", "dialog");
       box.setAttribute("aria-modal", "true");
       box.setAttribute("aria-labelledby", "hilal-ws-dialog-title");
+      // The body scrolls inside the box, which clips its scrollbar to the
+      // rounded corners.
+      const body = document.createElement("div");
+      body.id = "hilal-ws-dialog-body";
+      box.appendChild(body);
 
       let selectedEmoji = initialWorkspace.emoji;
       let selectedColor = initialWorkspace.color;
@@ -2278,7 +2283,7 @@
       previewName.setAttribute("aria-hidden", "true");
       headings.append(title, previewName);
       header.append(previewChip, headings);
-      box.appendChild(header);
+      body.appendChild(header);
 
       const nameField = document.createElement("div");
       nameField.id = "hilal-ws-name-field";
@@ -2292,7 +2297,7 @@
       document.l10n.setAttributes(nameInput, "hilal-ws-dialog-name-input");
       nameInput.value = initialWorkspace.name;
       nameField.append(nameLabel, nameInput);
-      box.appendChild(nameField);
+      body.appendChild(nameField);
 
       // The choices, as one group of segments.
       const choices = document.createElement("div");
@@ -2442,7 +2447,7 @@
         drawButton,
         shapePad
       );
-      box.appendChild(choices);
+      body.appendChild(choices);
 
       const actions = document.createElement("div");
       actions.id = "hilal-ws-dialog-actions";

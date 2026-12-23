@@ -710,6 +710,9 @@ const resolve = arguments[arguments.length - 1];
   const groups = [...d.querySelectorAll('[role=radiogroup]')];
   const result = {
     radius: getComputedStyle(d).borderTopLeftRadius,
+    // A scrollbar on the dialog itself would paint over its round corners.
+    scrollbarClipped: getComputedStyle(d).overflowY == 'hidden' && d.scrollHeight <= d.clientHeight
+      && getComputedStyle(document.getElementById('hilal-ws-dialog-body')).overflowY == 'auto',
     nameFocused: document.activeElement?.id == 'hilal-ws-name-input',
     emoji: d.querySelectorAll('#hilal-ws-emoji-grid [role=radio]').length,
     colors: d.querySelectorAll('#hilal-ws-color-grid [role=radio]').length,
@@ -4174,6 +4177,7 @@ def main():
               parts.get("radius") == "28px" and parts.get("nameFocused") and parts.get("emoji", 0) >= 150
               and parts.get("colors") == 16 and parts.get("shapes") == 32 and parts.get("labelled")
               and parts.get("buttons") == ["ghost", "primary"], parts)
+        check("workspace dialog keeps its scrollbar inside the round corners", parts.get("scrollbarClipped"), parts)
         check("workspace dialog choices work with the keyboard and Escape closes it",
               parts.get("oneTabStop") and parts.get("arrowChooses") and parts.get("escapeCloses"), parts)
         shape = m.script(WS_SHAPE_JS, asynchronous=True) or {}

@@ -1715,16 +1715,11 @@
 
   display: flex;
   flex-direction: column;
-  gap: 16px;
   width: 448px;
   max-width: 100%;
   max-height: 100%;
   box-sizing: border-box;
-  padding: 24px var(--ws-pad);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scroll-padding-bottom: 80px;
-  scrollbar-width: thin;
+  overflow: hidden;
   border-radius: 28px;
   background: var(--ws-surface);
   color: var(--ws-on);
@@ -1767,6 +1762,18 @@
 
 @keyframes hilal-ws-dialog-out {
   to { opacity: 0; transform: translateY(12px) scale(0.95); }
+}
+
+#hilal-ws-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  padding: 24px var(--ws-pad) 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, currentColor 28%, transparent) transparent;
 }
 
 /* Headline, with the workspace as it will look */
@@ -2157,13 +2164,8 @@
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
-  /* In reach while the choices scroll behind them */
-  position: sticky;
-  bottom: -24px;
-  z-index: 1;
-  margin: 0 calc(-1 * var(--ws-pad)) -24px;
+  flex-shrink: 0;
   padding: 8px var(--ws-pad) 24px;
-  background: var(--ws-surface);
 }
 
 #hilal-ws-dialog-actions moz-button::part(button) {
