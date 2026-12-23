@@ -1,11 +1,5 @@
-Hilal Browser: initialize clean new tabs in active workspace container
+Open new tabs in the container of the current workspace.
 
-Intercepts clean new tab creation in browser/components/tabbrowser/content/tabbrowser.js
-so they automatically initialize in the container ID of the active workspace,
-avoiding the need for immediate container retargeting which causes session state
-loss and page reloads.
-
----
 diff --git a/browser/components/tabbrowser/content/tabbrowser.js b/browser/components/tabbrowser/content/tabbrowser.js
 index c42b1a1a8df6..9684c95ba9d3 100644
 --- a/browser/components/tabbrowser/content/tabbrowser.js

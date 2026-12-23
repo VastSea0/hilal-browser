@@ -141,43 +141,21 @@ brew install --cask vastsea0/hilal/hilal-browser
 
 ## Build from source
 
-Install the [Firefox build prerequisites](https://firefox-source-docs.mozilla.org/setup/index.html) for your platform first. Rust is also required to compile the `hil` patch manager.
-
 ```bash
 git clone https://github.com/VastSea0/hilal-browser.git
 cd hilal-browser
-
-cargo build --release --manifest-path hil/Cargo.toml
-mkdir -p bin
-cp hil/target/release/hil bin/hil
-
-./bin/hil setup
-./bin/hil apply
+bin/hil setup
+bin/hil apply
+cd engine
+./mach bootstrap
+./mach build
+./mach run
 ```
 
-Then run the build script for your platform:
-
-```bash
-scripts/build-macos.sh
-scripts/build-linux.sh
-```
-
-On Windows, use `.\scripts\build-windows.ps1`. See [docs/BUILD-WINDOWS.md](docs/BUILD-WINDOWS.md) for the required environment and setup steps.
-
-## Development
-
-This repository contains the Hilal-specific patches, overlays, and build tooling. The Firefox source checkout is created in the gitignored `engine/` directory.
-
-```text
-changes/        patches and overlay files
-manifest.toml   patch and overlay order
-upstream.lock   pinned Firefox revision
-engine/         local Firefox checkout
-```
-
-Source changes are made in `engine/`. Run `./bin/hil refresh` afterward to regenerate the files under `changes/`, then review and commit those files in this repository.
-
-The complete patch workflow, including conflict resolution, is documented in [docs/WORKFLOW.md](docs/WORKFLOW.md). Other build, release, localization, and upstream sync notes live in [`docs/`](docs/).
+`changes/` holds everything that makes Hilal different from Firefox. The Firefox
+source it is applied to goes into `engine/`. [docs/WORKFLOW.md](docs/WORKFLOW.md)
+explains what you need to install, how to change something and how to move to a
+new Firefox release.
 
 ## Translations
 

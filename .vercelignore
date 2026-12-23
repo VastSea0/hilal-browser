@@ -8,7 +8,6 @@ changes/
 flatpak/
 flathub/
 third_party/
-hil/
 .git/
 node_modules/
 !www/

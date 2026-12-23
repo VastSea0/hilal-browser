@@ -1,3 +1,5 @@
+List the open source components Hilal adds in about:license.
+
 diff --git a/toolkit/content/license.html b/toolkit/content/license.html
 index ef7188422060..480c05317e7f 100644
 --- a/toolkit/content/license.html

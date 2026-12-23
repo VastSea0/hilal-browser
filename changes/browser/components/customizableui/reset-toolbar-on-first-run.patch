@@ -1,3 +1,5 @@
+Forget the toolbar layout of an earlier Firefox on the first run.
+
 diff --git a/browser/components/customizableui/CustomizableUI.sys.mjs b/browser/components/customizableui/CustomizableUI.sys.mjs
 index 5009406c82ed..e2c4c5b17e6a 100644
 --- a/browser/components/customizableui/CustomizableUI.sys.mjs

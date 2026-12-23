@@ -9,37 +9,28 @@ ac_add_options --disable-tests
 ac_add_options --disable-crashreporter
 ac_add_options --disable-lto
 
-# HILAL_DEV_BUILD=1 trades runtime speed for a much shorter first build when
-# trying out changes locally. Never use it for builds that are shipped.
-if [ "${HILAL_DEV_BUILD:-0}" = "1" ]; then
-  HILAL_DISABLE_UPDATER=1
-  ac_add_options --enable-optimize=-O1
-  ac_add_options --disable-debug-symbols
-  export RUSTC_OPT_LEVEL=1
-  ac_add_options --without-wasm-sandboxed-libraries
-fi
-
 # Google Safe Browsing (phishing and malware warnings) needs an API key. The key
 # is free for non-commercial use; CI writes it to this file from a secret.
 if [ -n "${HILAL_SAFEBROWSING_KEY_FILE:-}" ] && [ -s "$HILAL_SAFEBROWSING_KEY_FILE" ]; then
   ac_add_options --with-google-safebrowsing-api-keyfile="$HILAL_SAFEBROWSING_KEY_FILE"
 fi
 
-# Use sccache for compiler caching if installed
-if which sccache >/dev/null 2>&1; then
+if command -v sccache >/dev/null 2>&1; then
   ac_add_options --with-ccache=sccache
 fi
 
-# Hilal desktop builds ship Firefox's application updater. The update server is
-# selected through the bundled enterprise policy in patches/0014.
-if [ "${HILAL_DISABLE_UPDATER:-0}" = "1" ]; then
+# HILAL_DEV_BUILD=1 trades runtime speed for a much shorter first build when
+# trying out changes locally. Never use it for builds that are shipped.
+if [ "${HILAL_DEV_BUILD:-0}" = "1" ]; then
+  ac_add_options --enable-optimize=-O1
+  ac_add_options --disable-debug-symbols
   ac_add_options --disable-updater
+  ac_add_options --without-wasm-sandboxed-libraries
+  export RUSTC_OPT_LEVEL=1
 else
-  : "${MOZ_UPDATE_CHANNEL:=hilal-release}"
-  : "${MAR_CHANNEL_ID:=hilal-release}"
-  : "${ACCEPTED_MAR_CHANNEL_IDS:=hilal-release}"
-  export MOZ_UPDATE_CHANNEL MAR_CHANNEL_ID ACCEPTED_MAR_CHANNEL_IDS
-
+  export MOZ_UPDATE_CHANNEL=hilal-release
+  export MAR_CHANNEL_ID=hilal-release
+  export ACCEPTED_MAR_CHANNEL_IDS=hilal-release
   ac_add_options --enable-updater
-  ac_add_options --enable-update-channel="$MOZ_UPDATE_CHANNEL"
+  ac_add_options --enable-update-channel=hilal-release
 fi

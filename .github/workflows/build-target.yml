@@ -78,21 +78,6 @@ jobs:
           sudo swapon /mnt/swapfile
           free -h
 
-      - name: Cache hil
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/.cargo/registry/index/
-            ~/.cargo/registry/cache/
-            hil/target/
-          key: hil-${{ runner.os }}-${{ hashFiles('hil/Cargo.toml', 'hil/Cargo.lock', 'hil/src/**') }}
-
-      - name: Build hil
-        run: |
-          cargo build --release --manifest-path hil/Cargo.toml
-          mkdir -p bin
-          cp hil/target/release/hil bin/hil
-
       - name: Add Rust cross targets
         if: inputs.target != 'linux'
         run: |
@@ -102,10 +87,9 @@ jobs:
           esac
 
       - name: Set up Firefox source
-        run: ./bin/hil setup
-
-      - name: Apply Hilal patches
-        run: ./bin/hil apply --force
+        run: |
+          bin/hil setup
+          bin/hil apply
 
       - name: Install sccache
         run: |

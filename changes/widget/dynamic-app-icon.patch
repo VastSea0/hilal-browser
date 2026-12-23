@@ -1,8 +1,11 @@
+Let the browser change its own icon while it runs: nsIAppWindow.setIcon on
+Windows and Linux, nsIMacDockSupport.setApplicationIcon on macOS.
+
 diff --git a/widget/cocoa/nsMacDockSupport.mm b/widget/cocoa/nsMacDockSupport.mm
 index 7f07ace0cdf8..2dfa87488a07 100644
 --- a/widget/cocoa/nsMacDockSupport.mm
 +++ b/widget/cocoa/nsMacDockSupport.mm
-@@ -550,3 +550,30 @@ void RefreshDock(NSDictionary* aDockPlist) {
+@@ -550,3 +550,30 @@ nsresult nsMacDockSupport::LaunchAppBundle(
  
    NS_OBJC_END_TRY_BLOCK_RETURN(NS_ERROR_FAILURE);
  }

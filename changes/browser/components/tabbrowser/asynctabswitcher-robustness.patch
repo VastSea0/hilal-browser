@@ -1,3 +1,5 @@
+Ignore tab switch events for tabs that are gone.
+
 diff --git a/browser/components/tabbrowser/AsyncTabSwitcher.sys.mjs b/browser/components/tabbrowser/AsyncTabSwitcher.sys.mjs
 index 577e27598597..98eb956aa761 100644
 --- a/browser/components/tabbrowser/AsyncTabSwitcher.sys.mjs

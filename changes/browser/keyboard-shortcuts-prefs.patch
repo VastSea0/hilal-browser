@@ -1,3 +1,5 @@
+Hilal's keyboard shortcuts and the prefs that change them.
+
 diff --git a/browser/base/content/browser-sets.inc.xhtml b/browser/base/content/browser-sets.inc.xhtml
 index 7543a6726a54..3000795249a5 100644
 --- a/browser/base/content/browser-sets.inc.xhtml

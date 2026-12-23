@@ -1,3 +1,5 @@
+Use Hilal's branding, vendor name and bundle identifiers.
+
 diff --git a/browser/confvars.sh b/browser/confvars.sh
 index 6c27951bfaf5..f861aacae082 100755
 --- a/browser/confvars.sh

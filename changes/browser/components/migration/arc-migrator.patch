@@ -1,3 +1,5 @@
+Import bookmarks, history and spaces from Arc.
+
 diff --git a/browser/components/migration/ChromeMigrationUtils.sys.mjs b/browser/components/migration/ChromeMigrationUtils.sys.mjs
 index 8815f8324648..8e2a9bd68c7b 100644
 --- a/browser/components/migration/ChromeMigrationUtils.sys.mjs

@@ -33,36 +33,3 @@ Hint: set HILAL_FIREFOX_SRC, or run ./bin/hil setup first."
     die "$HILAL_FIREFOX_SRC does not look like a Firefox source tree (no ./mach)."
   fi
 }
-
-read_series() {
-  local manifest_file="$HILAL_REPO_ROOT/manifest.toml"
-  [ -f "$manifest_file" ] || die "Missing manifest.toml file."
-  # shellcheck disable=SC2034
-  SERIES=()
-  
-  local patches_list
-  patches_list=$(python3 -c "
-import re
-patches = []
-current = {}
-with open('$manifest_file', 'r') as f:
-    for line in f:
-        line = line.strip()
-        if line == '[[patches]]':
-            if 'path' in current and current['path'].endswith('.patch'):
-                patches.append(current['path'])
-            current = {}
-        elif line.startswith('path'):
-            m = re.match(r'path\s*=\s*\"([^\"]+)\"', line)
-            if m:
-                current['path'] = m.group(1)
-if 'path' in current and current['path'].endswith('.patch'):
-    patches.append(current['path'])
-print('\n'.join(patches))
-")
-  
-  while IFS= read -r line; do
-    [ -z "$line" ] && continue
-    SERIES+=("$line")
-  done <<< "$patches_list"
-}

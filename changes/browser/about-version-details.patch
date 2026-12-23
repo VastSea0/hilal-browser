@@ -1,5 +1,7 @@
+Show the channel, commit and Firefox version in the About dialog.
+
 diff --git a/browser/base/content/aboutDialog.js b/browser/base/content/aboutDialog.js
-index f6e1391..4bb36a9 100644
+index f6e1391baf12..4bb36a9595ed 100644
 --- a/browser/base/content/aboutDialog.js
 +++ b/browser/base/content/aboutDialog.js
 @@ -52,7 +52,7 @@ function init() {

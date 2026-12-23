@@ -1,3 +1,5 @@
+Point the links in the About dialog and Help at Hilal's pages.
+
 diff --git a/browser/base/content/aboutDialog.xhtml b/browser/base/content/aboutDialog.xhtml
 index 3ffd464b960a..3f2db0e60f34 100644
 --- a/browser/base/content/aboutDialog.xhtml

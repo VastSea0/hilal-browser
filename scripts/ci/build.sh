@@ -3,7 +3,7 @@
 #
 #   scripts/ci/build.sh linux|macos|windows
 #
-# Expects engine/ to be set up and patched (hil setup && hil apply --force).
+# Expects engine/ to be ready (bin/hil setup && bin/hil apply).
 # Linux builds natively. macOS and Windows are cross-compiled on Linux, the way
 # Mozilla and Zen build them; configure bootstraps the macOS SDK and the
 # Windows sysroot from Mozilla's public toolchain index.
@@ -21,9 +21,9 @@ case "$target" in
   *) echo "Unknown target: $target" >&2; exit 2 ;;
 esac
 
-cp "$repo/mozconfigs/ci-$target" "$engine/mozconfig"
+printf 'HILAL="%s"\n. "$HILAL/mozconfigs/ci-%s"\n' "$repo" "$target" > "$engine/mozconfig"
 echo "=== mozconfig ($target)"
-cat "$engine/mozconfig"
+cat "$repo/mozconfigs/ci-$target"
 
 # The About dialog reads these to tell nightly builds from releases.
 if [ -n "${HILAL_CHANNEL:-}" ]; then

@@ -1,5 +1,7 @@
+Scan the system-wide add-on folders at startup.
+
 diff --git a/browser/app/profile/firefox.js b/browser/app/profile/firefox.js
-index 838ce4cd8481..174252872681 100644
+index d55a5b052a92..b371a99a577d 100644
 --- a/browser/app/profile/firefox.js
 +++ b/browser/app/profile/firefox.js
 @@ -59,7 +59,7 @@ pref("extensions.systemAddon.update.enabled", true);

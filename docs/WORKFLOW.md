@@ -1,96 +1,105 @@
-# Workflow
+# Building and changing Hilal
 
-Day-to-day work on Hilal Browser.
+Hilal is a set of changes on top of Firefox ESR. This repository holds only
+those changes, in `changes/`. The Firefox source goes into `engine/`, which has
+its own Git history and is ignored here.
 
-## Mental Model
+## Build it
 
-There are exactly two trees:
+You need Git, Python 3 and about 60 GB of free disk space. On macOS install
+Xcode, on Windows [MozillaBuild](https://wiki.mozilla.org/MozillaBuild) and use
+its shell for the commands below. Some paths in Firefox are longer than Windows
+allows by default, so run this once in PowerShell as administrator:
 
-1. **`hilal-browser/`** (this repo) — small, text-only, version-controlled. Holds the declarative configurations, patches, assets, scripts, and docs.
-2. **`hilal-browser/engine/`** — the full Firefox source checkout. Gitignored from this repo. It has its own git history pointing at `mozilla-firefox/firefox`.
-
-The Hilal changes live in `hilal-browser/`. Apply them to `engine/` with
-`./bin/hil apply`. After source edits in `engine/`, commit there and run
-`./bin/hil refresh` from this repo.
-
-```
-                    ./bin/hil apply
-hilal-browser/  ─────────────►  engine/         (build & run from here)
-   ▲                              │
-   │           ./bin/hil refresh  │
-   └──────────────────────────────┘
+```powershell
+New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name LongPathsEnabled -Value 1 -PropertyType DWORD -Force
+git config --global core.longpaths true
 ```
 
-## First-time Setup
-
-Because the `hil` patch manager is a custom Rust helper tool, it is not distributed as pre-compiled binaries and must be compiled from source first:
+Then:
 
 ```bash
-# 1. Clone repository
 git clone https://github.com/VastSea0/hilal-browser.git
 cd hilal-browser
-
-# 2. Build the hil manager tool (requires Rust compiler)
-cargo build --release --manifest-path hil/Cargo.toml
-mkdir -p bin
-cp hil/target/release/hil bin/hil  # on Windows: copy hil\target\release\hil.exe bin\hil.exe
-
-# 3. Setup workspace and apply patches
-./bin/hil setup            # Clones Firefox into ./engine and checks out the pinned commit
-./bin/hil apply            # Stamps Hilal changes onto ./engine
-
-# 4. Compile the browser
-scripts/build-macos.sh      # Delegates to ./mach build
+bin/hil setup          # downloads the Firefox commit named in upstream.lock
+bin/hil apply          # puts changes/ on top of it
+cd engine
+./mach bootstrap       # once per machine; choose "Firefox for Desktop"
+./mach build
+./mach run
 ```
 
-`upstream.lock` pins the checkout to the exact commit hash. Run `./bin/hil setup` again whenever that file changes. `./bin/hil apply` also checks the pin before applying patches.
+The first build takes between half an hour and a few hours.
+`HILAL_DEV_BUILD=1 ./mach build` makes it shorter by optimizing less and leaving
+out the updater. Never ship such a build.
 
-## Editing Source Code
+`bin/hil setup` writes `engine/mozconfig`, which loads `mozconfigs/local`. Put
+your own build options at the end of `engine/mozconfig`. If you have `sccache`
+installed, the build uses it.
 
-Edit files inside `engine/` directly. Use `./mach build`, `./mach run`, `./mach test --auto`, etc.
-
-When a change is ready to be synchronized back to the repository:
-
-1. Stage and commit (or amend) your change in the `engine/` Git history corresponding to the target patch sequence.
-2. From the root directory, run:
-```bash
-./bin/hil refresh
-```
-
-This compares the `engine/` commit stack against `upstream-base`, maps changes
-to `manifest.toml`, and regenerates patch files such as
-`changes/browser/transparent-macos-chrome.patch`.
-
-## Branding, Prefs & Locale Changes
-
-Branding, preference configurations, and locales are **overlays**, not patches:
-
-- Edit them in `changes/` directly (e.g., real PNGs/ICOs/Fluent files), and run `./bin/hil apply` to push them to the `engine/` tree.
-- Or edit them inside `engine/` and run `./bin/hil refresh` to sync the changes back.
-
-Preferences and locales use the same copy model. A file at
-`changes/browser/app/profile/firefox.js` is copied to
-`engine/browser/app/profile/firefox.js` on apply. Turkish strings under
-`changes/browser/locales/tr/` are merged into the target locale files.
-
-## When a Patch Fails to Apply
-
-If a patch fails to apply, `./bin/hil apply` halts and prints the failed step.
-Reset to the pinned base:
+`./mach package` makes the package for your system in `engine/obj-*/dist/`.
+To include Turkish, run this instead:
 
 ```bash
-./bin/hil apply --force
+scripts/setup-locales.sh tr
+cd engine && ./mach package-multi-locale --locales en-US tr
 ```
 
-If it still fails:
+For anything else that goes wrong while building, Mozilla's guides for
+[Linux](https://firefox-source-docs.mozilla.org/setup/linux_build.html),
+[macOS](https://firefox-source-docs.mozilla.org/setup/macos_build.html) and
+[Windows](https://firefox-source-docs.mozilla.org/setup/windows_build.html)
+apply to Hilal too.
 
-1. **Manual Git Conflict Resolution**:
-   Run `git apply --3way ../changes/<failing-patch>.patch` inside the `engine/` directory to get conflict markers, resolve them by hand, commit/amend the commit in the `engine/` Git history, and run `./bin/hil refresh` from the root directory.
-2. **Drop the patch**:
-   If upstream Firefox has incorporated the change, remove the patch file from `changes/` and delete its entry from `manifest.toml`.
+## Change something
 
-## Conventions
+Edit files in `engine/`, then build only what you changed:
 
-- Patch files use plain unified diff format without noisy `index` lines.
-- The sequencing of all patches and overlays is declared in `manifest.toml`.
-- Commit one logical change per commit in this repository (never commit the `engine/` directory).
+| Changed | Command in `engine/` |
+| --- | --- |
+| JavaScript, CSS, XHTML, FTL | `./mach build faster` |
+| C++, Rust | `./mach build binaries` |
+| Both, or you are not sure | `./mach build` |
+
+When it works, write the edits back to this repository and commit them here:
+
+```bash
+bin/hil refresh
+git add -A
+git diff --cached
+git commit
+```
+
+`git diff` in `engine/` shows the edits that are not written back yet.
+`bin/hil apply` stops while there are any, so it cannot throw your work away;
+`bin/hil apply --force` does discard them.
+
+## How changes are stored
+
+A `.patch` file in `changes/` edits files that Firefox already has. Every other
+file is copied to the same path in `engine/`. Whenever you can, put new code in
+a file of its own: it never conflicts when Firefox changes.
+
+Each Firefox file belongs to one patch, and the text above the first `diff` line
+says why the patch exists. When you edit a Firefox file that no patch holds yet,
+`bin/hil refresh` tells you to start one. To drop a change, delete its patch or
+file and run `bin/hil apply`.
+
+Translations are the exception. The files in `changes/browser/locales/` other
+than `en-US` hold only Hilal's own strings, and `scripts/setup-locales.sh` adds
+them to Mozilla's translations. See [TRANSLATING.md](TRANSLATING.md).
+
+## Move to a new Firefox ESR release
+
+ESR point releases carry Mozilla's security fixes, so Hilal should move to each
+one as soon as it is out. Every day `.github/workflows/esr-watch.yml` looks for
+one. When there is one, it pushes an `esr/<version>` branch, tests it and opens
+an issue. By hand:
+
+1. Set `firefox_version` and `commit` in `upstream.lock` to the new release tag.
+2. Run `bin/hil setup`, then `bin/hil apply`.
+3. If a patch conflicts, `apply` leaves conflict markers in the files. Resolve
+   them in `engine/` and run `bin/hil refresh`.
+4. Do a full build and check that Hilal still works before you commit.
+
+Do not move to Firefox's Nightly or Release versions.

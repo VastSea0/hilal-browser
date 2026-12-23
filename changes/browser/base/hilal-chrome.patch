@@ -1,5 +1,7 @@
+Load Hilal's shell, workspaces and welcome screen in the browser window.
+
 diff --git a/browser/base/content/browser.xhtml b/browser/base/content/browser.xhtml
-index 661a815..478af43 100644
+index 661a81551967..478af43ea6ab 100644
 --- a/browser/base/content/browser.xhtml
 +++ b/browser/base/content/browser.xhtml
 @@ -39,6 +39,13 @@
@@ -33,7 +35,7 @@ index 661a815..478af43 100644
  </html:body>
  </html>
 diff --git a/browser/base/jar.mn b/browser/base/jar.mn
-index 416391b..c1963e9 100644
+index 416391b3ecf2..c1963e9efc44 100644
 --- a/browser/base/jar.mn
 +++ b/browser/base/jar.mn
 @@ -65,6 +65,70 @@ browser.jar:

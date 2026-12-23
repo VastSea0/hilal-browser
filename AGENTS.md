@@ -1,71 +1,71 @@
 # Hilal Browser — Agent Instructions
 
-This repository is a **patch and overlay layer** on top of upstream Firefox, not a fork. We stay as close to upstream as possible.
+Hilal is a set of changes on top of Firefox ESR, not a fork. Stay as close to
+upstream as possible.
 
 ## Project Structure
 
-There are two distinct trees:
+There are two trees:
 
-1. **`hilal-browser/`** (this repo) — the source of truth. Small, text-only, version-controlled. Holds the declarative configs, patches, scripts, and docs.
-2. **`hilal-browser/engine/`** — the full Firefox source checkout. **Gitignored** from this repo. It has its own git history pointing at `mozilla-firefox/firefox`.
+1. **This repository** is the source of truth. `changes/` holds everything that
+   makes Hilal different from Firefox.
+2. **`engine/`** is the full Firefox checkout with `changes/` applied. It is
+   gitignored here and has its own Git history.
 
 ```
 hilal-browser/
-├── changes/          # Unified patches (*.patch) and overlays mirroring the Firefox source layout
-├── manifest.toml     # Centralized, declarative build manifest mapping all patches and overlays
-├── upstream.lock     # Pinned upstream Firefox commit hash and metadata
-├── scripts/          # Workflow wrappers and platform build scripts
-├── bin/hil           # Compiled Rust patch manager utility
-└── engine/           # (gitignored) full Firefox checkout
+├── changes/       # .patch files edit Firefox files; every other file is copied
+│                  # to the same path in engine/
+├── upstream.lock  # the Firefox ESR commit that changes/ belongs to
+├── bin/hil        # moves changes between changes/ and engine/
+├── mozconfigs/    # build options: local builds and one file per CI target
+├── scripts/       # localization, packaging, release and CI scripts
+├── android/       # the Android app
+├── reporter/      # the bug reporter app
+├── www/           # the website, update server and Boost sharing
+└── engine/        # (gitignored) Firefox
 ```
 
 ## Editing Source Code
 
-**Always edit inside `engine/`**, then bring changes back into this repo.
+**Always edit inside `engine/`**, then bring changes back into this repo:
 
 ```bash
-# 1. Edit files inside engine/ directly
-# 2. Build and test inside engine/
-# 3. When ready, regenerate patches:
-./bin/hil refresh
-# 4. Review and commit the resulting changes in changes/
+# 1. Edit files in engine/, then build and test there.
+# 2. Write the edits back and review them:
+bin/hil refresh
+git diff
 ```
-
-## The Core Operations
 
 | Goal | Command |
 |------|---------|
-| Setup workspace (clone/checkout) | `./bin/hil setup` |
-| Apply all patches + overlays | `./bin/hil apply` |
-| Reset & force-apply patches | `./bin/hil apply --force` |
-| Regenerate patches from edits | `./bin/hil refresh` |
-| Show current workspace status | `./bin/hil status` |
-| Verify upstream checksum | `./bin/hil verify` |
-| Build on macOS | `scripts/build-macos.sh` |
+| Check out the pinned Firefox | `bin/hil setup` |
+| Put `changes/` on top of it | `bin/hil apply` |
+| The same, discarding edits in `engine/` | `bin/hil apply --force` |
+| Write edits in `engine/` back to `changes/` | `bin/hil refresh` |
 
-## Patch Workflow
+- Prefer a new file over a patch, and a small patch over a copy of an upstream
+  file. A new file never conflicts when Firefox changes.
+- Each Firefox file belongs to exactly one patch. The text above the first
+  `diff` line of a patch says why it exists; `bin/hil refresh` keeps it.
+- Files in `changes/browser/locales/` other than `en-US` hold only Hilal's own
+  strings. `scripts/setup-locales.sh` merges them into Mozilla's translations.
 
-- Patches and overlays are declared in `manifest.toml` and applied in the exact sequence specified.
-- Patches are located under `changes/` relative to their target path (e.g. `changes/browser/base/workspaces.patch`).
-- Commit messages and headers at the top of patch files are automatically preserved when running `./bin/hil refresh`.
-
-## Branding & Prefs Workflow
-
-Branding and preferences are **overlays**, not patches:
-
-- Edit files in `changes/` directly, OR
-- Edit them inside `engine/` and run `./bin/hil refresh` to pull changes back.
-- `./bin/hil apply` syncs overlays into the `engine/` tree.
+[docs/WORKFLOW.md](docs/WORKFLOW.md) has the details, including how to resolve
+conflicts after moving to a new Firefox release.
 
 ## Build & Test
 
-- CI build of one target: `scripts/ci/build.sh linux|macos|windows`
-- Build: `scripts/build-macos.sh`
-- Front-end only (faster): `scripts/build-macos.sh faster`
-- C++/Rust only: `scripts/build-macos.sh binaries`
-- Run: `(cd engine && ./mach run)`
-- Tests: `(cd engine && ./mach test --auto)`
-- Format modified files: `(cd engine && ./mach format)`
+Run these in `engine/`:
+
+- Build: `./mach build`
+- Front-end only (faster): `./mach build faster`
+- C++/Rust only: `./mach build binaries`
+- Run: `./mach run`
+- Tests: `./mach test --auto`
+- Format modified files: `./mach format`
+
+CI builds one target with `scripts/ci/build.sh linux|macos|windows`.
 
 ## Zero-Cost Rule
 
@@ -116,11 +116,6 @@ screenshots as artifacts. When you change browser chrome:
 - Never commit the `engine/` directory or build artifacts.
 - Review regenerated patches with `git diff` before committing.
 - Do **not** append "Generated with Devin" or automated "Co-Authored-By" trailers to commits.
-
-## If a Patch Fails to Apply
-
-1. Run `./bin/hil apply --force` to reset and retry.
-2. Or run `git apply --3way changes/<path>.patch` inside the `engine/` folder to resolve conflict markers, fix by hand, commit/amend the commit in `engine/`, and then run `./bin/hil refresh`.
 
 ## Searching the Firefox Tree
 

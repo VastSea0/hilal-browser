@@ -12,74 +12,23 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  HILAL_FIREFOX_UPSTREAM: https://github.com/mozilla-firefox/firefox.git
-
 jobs:
-  repo-guardrails:
+  metadata:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-
+    timeout-minutes: 10
     steps:
-      - name: Checkout Hilal Browser
-        uses: actions/checkout@v7
-
-      - name: Cache cargo
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/.cargo/bin/
-            ~/.cargo/registry/index/
-            ~/.cargo/registry/cache/
-            ~/.cargo/git/db/
-            hil/target/
-          key: ${{ runner.os }}-cargo-${{ hashFiles('hil/Cargo.toml') }}
-
-      - name: Test hil tool
-        run: cargo test --manifest-path hil/Cargo.toml
-
-      - name: Compile hil tool
-        run: |
-          cargo build --release --manifest-path hil/Cargo.toml
-          mkdir -p bin
-          cp hil/target/release/hil bin/hil
-          strip bin/hil
-
-      - name: Validate repository manifest
-        run: ./bin/hil validate
-
-      - name: Check repo guardrails
-        run: node scripts/check-release-metadata.mjs --hil-bin ./bin/hil
+      - uses: actions/checkout@v7
 
       - name: Check translations cover Hilal's English strings
         run: |
           python3 scripts/check-locales.py --android
           python3 scripts/l10n-stats.py --check-docs
 
-      - name: Upload hil tool
-        uses: actions/upload-artifact@v7
-        with:
-          name: hil-cli
-          path: bin/hil
-          if-no-files-found: error
-
-  verify-patches:
-    needs: repo-guardrails
+  patches:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-
+    timeout-minutes: 30
     steps:
-      - name: Checkout Hilal Browser
-        uses: actions/checkout@v7
-
-      - name: Download hil tool
-        uses: actions/download-artifact@v8
-        with:
-          name: hil-cli
-          path: bin
-
-      - name: Prepare hil tool
-        run: chmod +x bin/hil
+      - uses: actions/checkout@v7
 
       - name: Cache Firefox source checkout
         uses: actions/cache@v5
@@ -89,8 +38,13 @@ jobs:
           restore-keys: |
             firefox-
 
-      - name: Set up Firefox source tree
-        run: ./bin/hil setup
+      - name: Apply changes/ to Firefox
+        run: |
+          bin/hil setup --force
+          bin/hil apply
 
-      - name: Apply Hilal patches
-        run: ./bin/hil apply --force
+      # What refresh writes must be what is committed.
+      - name: Check that refresh changes nothing
+        run: |
+          bin/hil refresh
+          git diff --exit-code

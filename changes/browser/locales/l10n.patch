@@ -1,4 +1,7 @@
+English strings for Hilal's windows, menus and settings.
+
 diff --git a/browser/locales/en-US/browser/browser.ftl b/browser/locales/en-US/browser/browser.ftl
+index 759a6d2638c3..264080784a36 100644
 --- a/browser/locales/en-US/browser/browser.ftl
 +++ b/browser/locales/en-US/browser/browser.ftl
 @@ -1022,7 +1022,6 @@ picture-in-picture-enable-toggle =
@@ -499,6 +502,7 @@ diff --git a/browser/locales/en-US/browser/browser.ftl b/browser/locales/en-US/b
 +    .label = Delete…
 +hilal-shell-kept-hint = Pinned tabs and folders stay here. Drag a tab here to pin it.
 diff --git a/browser/locales/en-US/browser/preferences/preferences.ftl b/browser/locales/en-US/browser/preferences/preferences.ftl
+index a890aeb558f8..1bb604299230 100644
 --- a/browser/locales/en-US/browser/preferences/preferences.ftl
 +++ b/browser/locales/en-US/browser/preferences/preferences.ftl
 @@ -2686,3 +2686,427 @@ security-privacy-issue-warning-ech =

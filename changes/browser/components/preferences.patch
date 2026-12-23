@@ -1,4 +1,7 @@
+Add Hilal's pages to Settings and give the rest its Material look.
+
 diff --git a/browser/components/preferences/config/LegacyPaneMappings.mjs b/browser/components/preferences/config/LegacyPaneMappings.mjs
+index 689281d696a8..cb73cd4cd4db 100644
 --- a/browser/components/preferences/config/LegacyPaneMappings.mjs
 +++ b/browser/components/preferences/config/LegacyPaneMappings.mjs
 @@ -10,7 +10,22 @@
@@ -117,6 +120,7 @@ diff --git a/browser/components/preferences/config/LegacyPaneMappings.mjs b/brow
  
  /**
 diff --git a/browser/components/preferences/config/SettingPaneManager.mjs b/browser/components/preferences/config/SettingPaneManager.mjs
+index 5022fd84eae9..4e0b798203c0 100644
 --- a/browser/components/preferences/config/SettingPaneManager.mjs
 +++ b/browser/components/preferences/config/SettingPaneManager.mjs
 @@ -66,8 +66,9 @@ export const SettingPaneManager = {
@@ -159,6 +163,7 @@ diff --git a/browser/components/preferences/config/SettingPaneManager.mjs b/brow
  };
  
 diff --git a/browser/components/preferences/findInPage.js b/browser/components/preferences/findInPage.js
+index 533d4db7731b..c0f102bd9f10 100644
 --- a/browser/components/preferences/findInPage.js
 +++ b/browser/components/preferences/findInPage.js
 @@ -74,10 +74,8 @@ var gSearchResultsPane = {
@@ -263,6 +268,7 @@ diff --git a/browser/components/preferences/findInPage.js b/browser/components/p
          return;
        }
 diff --git a/browser/components/preferences/jar.mn b/browser/components/preferences/jar.mn
+index de83282c2c8a..5e67f723b792 100644
 --- a/browser/components/preferences/jar.mn
 +++ b/browser/components/preferences/jar.mn
 @@ -8,6 +8,7 @@ browser.jar:
@@ -274,6 +280,7 @@ diff --git a/browser/components/preferences/jar.mn b/browser/components/preferen
     content/browser/preferences/home.js
     content/browser/preferences/search.js
 diff --git a/browser/components/preferences/main.js b/browser/components/preferences/main.js
+index b3ffca79af8f..abe6b35176af 100644
 --- a/browser/components/preferences/main.js
 +++ b/browser/components/preferences/main.js
 @@ -13,7 +13,7 @@
@@ -3181,6 +3188,7 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
    InternalHandlerInfoWrapper,
    getFileDisplayName,
 diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
+index c76a0647e14b..c219b66a48d6 100644
 --- a/browser/components/preferences/preferences.js
 +++ b/browser/components/preferences/preferences.js
 @@ -124,15 +124,28 @@ ChromeUtils.defineLazyGetter(this, "gSubDialog", function () {
@@ -3642,6 +3650,7 @@ diff --git a/browser/components/preferences/preferences.js b/browser/components/
    }
  }
 diff --git a/browser/components/preferences/preferences.xhtml b/browser/components/preferences/preferences.xhtml
+index 1b8c38159314..9a43940a6abf 100644
 --- a/browser/components/preferences/preferences.xhtml
 +++ b/browser/components/preferences/preferences.xhtml
 @@ -20,10 +20,6 @@
@@ -3887,6 +3896,7 @@ diff --git a/browser/components/preferences/preferences.xhtml b/browser/componen
  #include search.inc.xhtml
  #include privacy.inc.xhtml
 diff --git a/browser/components/preferences/widgets/setting-pane/setting-pane.mjs b/browser/components/preferences/widgets/setting-pane/setting-pane.mjs
+index 167b4089ef5a..c10913455128 100644
 --- a/browser/components/preferences/widgets/setting-pane/setting-pane.mjs
 +++ b/browser/components/preferences/widgets/setting-pane/setting-pane.mjs
 @@ -187,6 +187,12 @@ export class SettingPane extends MozLitElement {

@@ -1,5 +1,5 @@
 # CI build for Linux x86_64 (scripts/ci/build.sh linux).
-. "$topsrcdir/../mozconfigs/base"
+. "$HILAL/mozconfigs/base"
 
 # Mozilla's pinned clang, sysroot and Rust tools instead of the runner's, so
 # the binaries run on the same distros as Firefox.

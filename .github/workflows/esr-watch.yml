@@ -60,6 +60,6 @@ jobs:
           The branch \`$branch\` moves \`upstream.lock\` to it. Its build and UI tests run in [CI](https://github.com/$GITHUB_REPOSITORY/actions/workflows/ci.yml?query=branch%3A${branch//\//%2F}).
 
           - If CI is green, merge it: \`git fetch origin && git merge --ff-only origin/$branch && git push\`, then delete the branch.
-          - If a patch no longer applies, follow docs/UPSTREAM-SYNC.md on that branch.
+          - If a patch no longer applies, resolve the conflict on that branch as docs/WORKFLOW.md describes.
           EOF
           )"

@@ -4,7 +4,7 @@
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")/../.." && pwd)"
-upstream="${HILAL_FIREFOX_UPSTREAM:-https://github.com/mozilla-firefox/firefox.git}"
+upstream=https://github.com/mozilla-firefox/firefox.git
 
 current="$(sed -n 's/^firefox_version *= *"\(.*\)"/\1/p' "$repo/upstream.lock")"
 major="${current%%.*}"
@@ -21,11 +21,8 @@ if [ -z "$latest_line" ] || [ "$latest" = "$current" ]; then
   exit 0
 fi
 
-sed -i.bak -E \
+sed -i -E \
   -e "s/^(firefox_version *= *)\".*\"/\1\"$latest\"/" \
   -e "s/^(commit *= *)\".*\"/\1\"$commit\"/" "$repo/upstream.lock"
-echo "$commit" > "$repo/FIREFOX_COMMIT"
-sed -i.bak -E "s/^-[0-9.]+esr$/-$latest/" "$repo/changes/browser/config/version.patch"
-rm -f "$repo/upstream.lock.bak" "$repo/changes/browser/config/version.patch.bak"
 
 echo "$latest"

@@ -1,3 +1,5 @@
+Open Hilal's new tab page at about:newtab and about:home.
+
 diff --git a/browser/components/newtab/AboutNewTabRedirector.sys.mjs b/browser/components/newtab/AboutNewTabRedirector.sys.mjs
 index 33ebe5111a15..6359e1796343 100644
 --- a/browser/components/newtab/AboutNewTabRedirector.sys.mjs

@@ -7,25 +7,17 @@ and clear bug reports go a long way.
 
 | Part | Directory | Docs |
 | --- | --- | --- |
-| Desktop browser (patches and overlays on Firefox ESR) | `changes/`, `manifest.toml` | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
+| Desktop browser (changes on top of Firefox ESR) | `changes/` | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
 | Android app (GeckoView, Jetpack Compose) | `android/` | [docs/MOBILE.md](docs/MOBILE.md) |
 | Website | `www/` | [www/README.md](www/README.md) |
 | Translations | `changes/browser/locales/`, `android/app/src/main/res/values-*`, `www/src/i18n/` | [docs/TRANSLATING.md](docs/TRANSLATING.md) |
 
 ## Desktop changes
 
-The desktop browser is not a fork. This repository holds patches and files that
-are applied on top of a pinned Firefox ESR checkout in the gitignored `engine/`
-directory.
-
-1. Build the `hil` tool and set up `engine/` as described in
-   [docs/WORKFLOW.md](docs/WORKFLOW.md).
-2. Edit files inside `engine/` and build there. For a quicker first build while
-   you are trying things out, use `HILAL_DEV_BUILD=1` (see
-   [docs/BUILD-MACOS.md](docs/BUILD-MACOS.md)).
-3. Run `./bin/hil refresh` to bring your edits back into `changes/`.
-4. Check `git diff` so that the patch only contains your change, then commit in
-   this repository, never in `engine/`.
+[docs/WORKFLOW.md](docs/WORKFLOW.md) explains how to build Hilal and how to
+change it: you edit and build in `engine/`, then `bin/hil refresh` writes your
+edits to `changes/`. Check `git diff` before you commit, so that the commit
+contains only your change.
 
 Keep as close to upstream Firefox as possible. Prefer a small patch over copying
 a whole upstream file, and do not add a feature that duplicates something

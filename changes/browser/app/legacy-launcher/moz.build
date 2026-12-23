@@ -1,0 +1,23 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# Forward older shortcuts and updater callbacks to the renamed browser.
+Program("firefox")
+SOURCES += ["../pbproxy/pbproxy.cpp"]
+LOCAL_INCLUDES += ["/toolkit/xre"]
+
+if CONFIG["CC_TYPE"] in ("gcc", "clang"):
+    LDFLAGS += ["-municode"]
+
+DEFINES["UNICODE"] = 1
+DEFINES["HILAL_LEGACY_WINDOWS_LAUNCHER"] = 1
+DEFINES["MOZ_APP_NAME"] = 'L"{}"'.format(CONFIG["MOZ_APP_NAME"])
+DEFINES["PBMODE_ICO"] = '"{}/{}/firefox.ico"'.format(
+    TOPSRCDIR, CONFIG["MOZ_BRANDING_DIRECTORY"]
+)
+
+RCINCLUDE = "../pbproxy/pbproxy.rc"
+OS_LIBS += ["shlwapi", "user32"]
+WINCONSOLE = False
+DisableStlWrapping()

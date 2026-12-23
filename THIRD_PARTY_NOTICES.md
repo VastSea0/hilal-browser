@@ -47,7 +47,6 @@ components and, under "Hilal Browser Components", the components Hilal adds.
 
 | Project | What it is used for | License |
 |---------|---------------------|---------|
-| clap, toml, serde, sha2, flate2, tar, anyhow | The `hil` patch manager in `hil/` | MIT or Apache 2.0 |
 
 ## Updating this file
 

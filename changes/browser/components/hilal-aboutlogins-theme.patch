@@ -1,3 +1,5 @@
+Give the passwords page the browser's accent colors.
+
 diff --git a/browser/components/aboutlogins/AboutLoginsChild.sys.mjs b/browser/components/aboutlogins/AboutLoginsChild.sys.mjs
 index 967023b4e8ba..bf84b363b818 100644
 --- a/browser/components/aboutlogins/AboutLoginsChild.sys.mjs

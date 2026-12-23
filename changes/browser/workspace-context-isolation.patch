@@ -1,3 +1,5 @@
+Hide address bar results that belong to another workspace.
+
 diff --git a/browser/base/content/browser-places.js b/browser/base/content/browser-places.js
 index 6531738de028..7e60e3f5c832 100644
 --- a/browser/base/content/browser-places.js

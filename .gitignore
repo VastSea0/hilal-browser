@@ -1,28 +1,11 @@
-# Hüma Browser patch-layer .gitignore
-#
-# This repo MUST NOT contain the Firefox source tree, build artifacts,
-# or any other large generated content. It only holds patches, overlays,
-# and scripts.
-
-# === Engine, Legacy Firefox & Binary (NEVER commit) ==========================
-# The Firefox checkout (engine/ or legacy firefox/) lives here.
-/engine/
-engine/
-# engine may be a symlink to a checkout on another disk
+# The Firefox checkout, which may be a symlink to one on another disk.
 /engine
-/firefox/
-firefox/
-/bin/
-bin/
 
 # === Build outputs ==========================================================
 obj-*/
 dist/
-package-stage/
 repo/
-flatpak-build/
 .flatpak-builder/
-.packages/
 *.dmg
 *.flatpak
 *.flatpakref
@@ -35,20 +18,8 @@ flatpak-build/
 *.apk
 *.aab
 
-# === Mach / Mozilla state ===================================================
-.mozbuild/
-.mozconfig
-.config/
-mozinfo.json
-config.cache
-config.status
-config.log
-configure
-configure.lineno
-
 # === Rust / Cargo ===========================================================
 target/
-Cargo.lock.bak
 
 # === Editor / IDE noise =====================================================
 .vscode/

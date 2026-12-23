@@ -1,3 +1,5 @@
+Leave out WebRTC's GoogCcScreamNetworkController.
+
 diff --git a/third_party/libwebrtc/api/transport/goog_cc_factory.cc b/third_party/libwebrtc/api/transport/goog_cc_factory.cc
 index 97ace33d8836..218c9a4f7a6a 100644
 --- a/third_party/libwebrtc/api/transport/goog_cc_factory.cc
@@ -26,10 +28,10 @@ index 97ace33d8836..218c9a4f7a6a 100644
                                                     std::move(goog_cc_config));
  }
 diff --git a/third_party/libwebrtc/moz.build b/third_party/libwebrtc/moz.build
-index dd7816f701a1..143b74d8ae93 100644
+index ab13d9f16e62..06544b9449a3 100644
 --- a/third_party/libwebrtc/moz.build
 +++ b/third_party/libwebrtc/moz.build
-@@ -294,7 +294,6 @@ DIRS += [
+@@ -295,7 +295,6 @@ DIRS += [
      "/third_party/libwebrtc/modules/congestion_controller/goog_cc/probe_controller_gn",
      "/third_party/libwebrtc/modules/congestion_controller/goog_cc/pushback_controller_gn",
      "/third_party/libwebrtc/modules/congestion_controller/goog_cc/send_side_bwe_gn",

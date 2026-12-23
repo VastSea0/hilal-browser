@@ -114,10 +114,6 @@ python3 scripts/check-locales.py --android
 scripts/setup-locales.sh
 ```
 
-If `./bin/hil apply --force` warns that a target locale directory does not
-exist, run `scripts/setup-locales.sh <locale>` first. The Firefox l10n files are
-large and are intentionally not stored directly in this overlay repo.
-
 ## Notes
 
 - The app name stays Hilal. Product branding lives under

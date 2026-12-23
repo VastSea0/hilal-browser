@@ -1,5 +1,7 @@
+Register Hilal's stylesheets and adjust the sidebar, tab and toolbar styles.
+
 diff --git a/browser/themes/shared/browser-shared.css b/browser/themes/shared/browser-shared.css
-index 12d5982b1244..fd5b3a02ddb2 100644
+index 12d5982b1244..f6b45b91d932 100644
 --- a/browser/themes/shared/browser-shared.css
 +++ b/browser/themes/shared/browser-shared.css
 @@ -4,6 +4,7 @@
@@ -22,7 +24,7 @@ index 12d5982b1244..fd5b3a02ddb2 100644
  
  :root,
  body {
-@@ -59,7 +64,7 @@ body {
+@@ -59,7 +65,7 @@ body {
  
    user-select: none;
    color-scheme: light dark;
@@ -32,7 +34,7 @@ index 12d5982b1244..fd5b3a02ddb2 100644
     * values for different scenarios that don't lend themselves to design tokens. */
    /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
 diff --git a/browser/themes/shared/jar.inc.mn b/browser/themes/shared/jar.inc.mn
-index 7892988bd599..e018c738e99b 100644
+index 7892988bd599..2718b98a8217 100644
 --- a/browser/themes/shared/jar.inc.mn
 +++ b/browser/themes/shared/jar.inc.mn
 @@ -357,3 +357,177 @@
