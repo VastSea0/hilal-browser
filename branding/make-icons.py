@@ -1,24 +1,30 @@
 #!/usr/bin/env python3
-"""Export the selected Hilal Icon Composer document to the checked-in packages."""
-from __future__ import annotations
+"""Draws the app icon for the browser, the Android app, the Play Store and the website.
+
+    branding/make-icons.py [--documents]
+
+Edit AppIcon.icon in Apple's Icon Composer, then run this on macOS with Xcode 27
+and Pillow installed. The results are checked in, because the builds run on Linux.
+--documents also draws the icons of web page and PDF files.
+"""
 
 import argparse
 import base64
 import io
 import json
-from pathlib import Path
 import re
 import shutil
 import struct
 import subprocess
 import tempfile
+from pathlib import Path
 from xml.etree import ElementTree
 
 from PIL import Image, ImageChops, ImageCms, ImageDraw, ImageFilter, ImageFont, ImageOps
 
-BRAND_DIR = Path(__file__).resolve().parents[1]
-SOURCE = BRAND_DIR / "tools/AppIcon.icon"
-ROOT = BRAND_DIR.parents[3]
+ROOT = Path(__file__).resolve().parent.parent
+SOURCE = ROOT / "branding/AppIcon.icon"
+BRAND_DIR = ROOT / "changes/browser/branding/hilal"
 RES = ROOT / "android/app/src/main/res"
 WEB = ROOT / "www/public"
 STORE = ROOT / "playstore/graphics/app_icon"
@@ -26,7 +32,7 @@ MIDNIGHT = (18, 24, 38, 255)
 CYAN = (95, 212, 230, 255)
 WHITE = (255, 255, 255, 255)
 
-# Material Design color palettes applied to the Clear Glass AppIcon.icon.
+# The crescent and the two ends of the gradient behind it.
 COLOR_VARIANTS = {
     "purple": ("#E1BEE7", "#6A1B9A", "#21005D"),
     "blue": ("#BBDEFB", "#1565C0", "#041E49"),
@@ -37,50 +43,6 @@ COLOR_VARIANTS = {
     "red": ("#FFCDD2", "#C62828", "#410E0B"),
     "pink": ("#F8BBD0", "#AD1457", "#3E0421"),
 }
-
-
-def save_doc_ico(path: Path, label: str, sizes: list[int]):
-    """A simple document icon: navy page with cyan band + label."""
-    imgs = []
-    for s in sizes:
-        img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
-        d = ImageDraw.Draw(img)
-        margin = max(1, s // 16)
-        # Page
-        d.rounded_rectangle(
-            [margin, margin, s - margin, s - margin],
-            radius=max(2, s // 16), fill=(240, 243, 248, 255),
-            outline=MIDNIGHT[:3] + (255,), width=max(1, s // 32))
-        # Folded corner
-        fc = s // 4
-        d.polygon([(s - margin - fc, margin), (s - margin, margin + fc),
-                   (s - margin - fc, margin + fc)],
-                  fill=(200, 210, 225, 255))
-        # Cyan band with label
-        band_h = max(4, s // 6)
-        band_y = s // 2 - band_h // 2
-        d.rounded_rectangle(
-            [s // 5, band_y, 4 * s // 5, band_y + band_h],
-            radius=max(2, s // 32), fill=CYAN[:3] + (255,))
-        # Draw label if size is large enough
-        if s >= 32:
-            try:
-                font = ImageFont.truetype(
-                    "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
-                    max(8, band_h - max(2, s // 20)))
-                bbox = d.textbbox((0, 0), label, font=font)
-                tw = bbox[2] - bbox[0]
-                th = bbox[3] - bbox[1]
-                d.text(((s - tw) // 2, band_y + (band_h - th) // 2 - bbox[1]),
-                       label, fill=WHITE, font=font)
-            except Exception:
-                pass
-        imgs.append(img)
-    # Save largest first; Pillow stores append_images at their own sizes.
-    imgs_sorted = sorted(imgs, key=lambda im: -im.size[0])
-    imgs_sorted[0].save(path, format="ICO",
-                        sizes=[im.size for im in imgs_sorted],
-                        append_images=imgs_sorted[1:])
 
 
 def save_icns_macos(path: Path, source_png_for_size):
@@ -102,44 +64,37 @@ def save_icns_macos(path: Path, source_png_for_size):
                         "-o", str(path)], check=True)
 
 
+def document_icon(size, label):
+    """A page with a folded corner and a label on a cyan band."""
+    image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    margin = max(1, size // 16)
+    far = size - margin
+    draw.rounded_rectangle([margin, margin, far, far], radius=max(2, size // 16),
+                           fill=(240, 243, 248, 255), outline=MIDNIGHT, width=max(1, size // 32))
+    fold = size // 4
+    draw.polygon([(far - fold, margin), (far, margin + fold), (far - fold, margin + fold)],
+                 fill=(200, 210, 225, 255))
+    band_height = max(4, size // 6)
+    top = size // 2 - band_height // 2
+    draw.rounded_rectangle([size // 5, top, 4 * size // 5, top + band_height],
+                           radius=max(2, size // 32), fill=CYAN)
+    if size >= 32:
+        font = ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+                                  max(8, band_height - max(2, size // 20)))
+        left, upper, right, lower = draw.textbbox((0, 0), label, font=font)
+        position = ((size - (right - left)) // 2,
+                    top + (band_height - (lower - upper)) // 2 - upper)
+        draw.text(position, label, fill=WHITE, font=font)
+    return image
+
+
 def save_document_icons():
-    def doc_icon_for_size(size, label="DOC"):
-        img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-        d = ImageDraw.Draw(img)
-        m = max(1, size // 16)
-        d.rounded_rectangle([m, m, size - m, size - m],
-                            radius=max(2, size // 16),
-                            fill=(240, 243, 248, 255),
-                            outline=MIDNIGHT[:3] + (255,),
-                            width=max(1, size // 32))
-        fc = size // 4
-        d.polygon([(size - m - fc, m), (size - m, m + fc),
-                   (size - m - fc, m + fc)], fill=(200, 210, 225, 255))
-        band_h = max(4, size // 6)
-        band_y = size // 2 - band_h // 2
-        d.rounded_rectangle(
-            [size // 5, band_y, 4 * size // 5, band_y + band_h],
-            radius=max(2, size // 32), fill=CYAN[:3] + (255,))
-        if size >= 32:
-            try:
-                font = ImageFont.truetype(
-                    "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
-                    max(8, band_h - max(2, size // 20)))
-                bbox = d.textbbox((0, 0), label, font=font)
-                tw = bbox[2] - bbox[0]
-                th = bbox[3] - bbox[1]
-                d.text(((size - tw) // 2,
-                        band_y + (band_h - th) // 2 - bbox[1]),
-                       label, fill=WHITE, font=font)
-            except Exception:
-                pass
-        return img
-
-    save_icns_macos(BRAND_DIR / "document.icns",
-                    lambda s: doc_icon_for_size(s, "DOC"))
-
-    save_doc_ico(BRAND_DIR / "document.ico", "DOC", [16, 24, 32, 48, 64])
-    save_doc_ico(BRAND_DIR / "document_pdf.ico", "PDF", [16, 24, 32, 48, 64])
+    save_icns_macos(BRAND_DIR / "document.icns", lambda size: document_icon(size, "DOC"))
+    for name, label in (("document", "DOC"), ("document_pdf", "PDF")):
+        largest, *others = [document_icon(size, label) for size in (64, 48, 32, 24, 16)]
+        largest.save(BRAND_DIR / f"{name}.ico", append_images=others,
+                     sizes=[(size, size) for size in (64, 48, 32, 24, 16)])
 
 
 def render(document, destination):
@@ -358,8 +313,10 @@ def variants(master, temp):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--include-documents", action="store_true", help="also regenerate file-type icons")
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("--documents", action="store_true")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as directory:
         temp = Path(directory)
@@ -368,7 +325,7 @@ def main():
         variants(master, temp)
         mobile(master, temp)
         web(master)
-    if args.include_documents:
+    if args.documents:
         save_document_icons()
 
 
