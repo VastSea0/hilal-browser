@@ -6,7 +6,6 @@ scratch/
 bin/
 changes/
 flatpak/
-third_party/
 .git/
 node_modules/
 !www/
