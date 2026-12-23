@@ -1,62 +1,42 @@
-# Hilal Privacy Levels
+# Protection levels
 
-Hilal privacy levels are hardening profiles, not anonymity promises. They are
-designed to move Hilal toward LibreWolf-style defaults while keeping the tradeoffs
-visible to users.
+Hilal has three protection levels. You pick one in the welcome screen or under
+Settings > Privacy, and you can still change every setting on its own. The levels
+are defined in `changes/browser/components/hilal/HilalPrivacy.sys.mjs`, and the
+defaults they build on in `changes/browser/branding/hilal/pref/firefox-branding.js`.
 
-## What Hilal Does Not Claim
-
-- Hilal does not hide your public IP address.
-- Hilal does not replace Tor Browser.
-- Hilal does not make every website anonymous.
-- Hilal does not guarantee that all fingerprinting is impossible.
-- Hilal does not guarantee site compatibility at stricter levels.
+No level hides your IP address. If you need anonymity, use Tor Browser.
 
 ## Balanced
 
-The default profile enables strict tracking protection, HTTPS-only mode and
-tracking-parameter removal. Search suggestions and form autofill are disabled.
-Sites can handle clipboard events, the browser can remember passwords and HTTP
-disk caching is enabled. The profile allows OCSP soft failures.
+The default, made for everyday browsing:
 
-WebGL and WebRTC are enabled. Local WebRTC host candidates are restricted.
-Resist Fingerprinting and automatic shutdown cleanup are off.
+- Firefox's strict tracking protection, which also isolates cookies per site and
+  removes tracking parameters from links, and uBlock Origin
+- HTTPS-only mode
+- no search suggestions, no search and form history
+- no telemetry, no studies and no connections to pages you did not open
+
+Sites ask before they get your location, camera, microphone or notifications.
 
 ## Strict
 
-Strict includes Balanced and additionally enables First Party Isolation and
-disables WebRTC, DOM clipboard events, password saving and the HTTP disk cache.
+Everything in Balanced, and also:
 
-Expected breakage:
-- Video calls and peer-to-peer web apps may fail.
-- Some login and embedded flows may break because of stronger isolation.
+- WebRTC is off, so most video calls do not work
+- pages do not learn which other site you came from; some embedded videos and
+  sign-ins need that
+- pages cannot react to copy and paste, which online editors do
+- passwords are not saved and the disk cache is off
+- your location comes from BeaconDB and not from the operating system
+- international domain names are shown in their encoded form (`xn--...`), and
+  servers with an outdated TLS setup are refused
 
-## Maximum Local Hardening
+## Maximum
 
-Maximum includes Strict and additionally disables JavaScript, blocks camera,
-microphone, and location by default, disables browsing history, and enables Resist
-Fingerprinting and letterboxing.
+Everything in Strict, and also:
 
-Expected breakage:
-- Many modern websites will not work.
-- Account dashboards, checkout flows, maps, media sites, and web apps may fail.
-
-## LibreWolf Alignment Notes
-
-LibreWolf documents these relevant defaults and goals:
-
-- Strict Tracking Protection and uBlock Origin.
-- Native URL tracking parameter stripping.
-- dFPI / Total Cookie Protection.
-- Resist Fingerprinting.
-- WebGL disabled as a fingerprinting vector.
-- Referrer trimming.
-- Search and form history disabled.
-- Link prefetching and speculative connections disabled.
-- HTTPS-only mode.
-- PDF scripting disabled.
-- Telemetry disabled.
-- No claim that the browser hides public IP; Tor Browser is recommended when
-  anonymity is the goal.
-
-Hilal should use the same style of public language: clear, limited, and specific.
+- JavaScript is off, so many sites do not work
+- camera, microphone and location are blocked without asking
+- history is not saved
+- Firefox's fingerprinting resistance is on, with letterboxing

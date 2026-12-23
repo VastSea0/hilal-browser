@@ -322,7 +322,7 @@ export const en = {
         name: "Strict",
         note: "Everything in Balanced, plus:",
         items: [
-          "First-party isolation",
+          "Pages don't learn which site you came from",
           "WebRTC off",
           "No password saving",
           "No disk cache",

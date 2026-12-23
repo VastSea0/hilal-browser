@@ -39,9 +39,9 @@ hilal-welcome-privacy-label = Koruma seviyesi
 hilal-welcome-privacy-standard = Dengeli
 hilal-welcome-privacy-standard-desc = Sıkı izleyici koruması, yalnızca HTTPS ve izleme bağlantısı temizliği. Arama önerileri kapalı.
 hilal-welcome-privacy-strict = Sıkı
-hilal-welcome-privacy-strict-desc = Ayrıca siteleri birbirinden yalıtır ve WebRTC'yi kapatır. Bazı görüntülü aramalar çalışmayabilir.
+hilal-welcome-privacy-strict-desc = Ayrıca WebRTC'yi ve parola kaydetmeyi kapatır, hangi siteden geldiğinizi gizler. Çoğu görüntülü arama çalışmaz.
 hilal-welcome-privacy-extreme = Maksimum
-hilal-welcome-privacy-extreme-desc = Ayrıca parmak izi çıkarılmasını zorlaştırır; JavaScript'i, kamerayı, mikrofonu ve konumu engeller. Geçmiş kaydedilmez. Birçok site çalışmaz.
+hilal-welcome-privacy-extreme-desc = Ayrıca JavaScript'i kapatır, kamerayı, mikrofonu ve konumu engeller, parmak izi çıkarmayı zorlaştırır ve geçmişi kaydetmez. Birçok site çalışmaz.
 hilal-welcome-search-label = Arama motoru
 
 hilal-welcome-ready-title = Neredeyse bitti

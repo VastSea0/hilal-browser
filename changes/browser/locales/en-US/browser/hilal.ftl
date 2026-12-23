@@ -42,9 +42,9 @@ hilal-welcome-privacy-label = Protection level
 hilal-welcome-privacy-standard = Balanced
 hilal-welcome-privacy-standard-desc = Strict tracking protection, HTTPS-only and tracking-link cleanup. Search suggestions are off.
 hilal-welcome-privacy-strict = Strict
-hilal-welcome-privacy-strict-desc = Also isolates sites from each other and turns off WebRTC. Some video calls may not work.
+hilal-welcome-privacy-strict-desc = Also turns off WebRTC and password saving, and hides which site you came from. Most video calls will not work.
 hilal-welcome-privacy-extreme = Maximum
-hilal-welcome-privacy-extreme-desc = Also resists fingerprinting and blocks JavaScript, camera, microphone and location. History is not saved. Many sites will not work.
+hilal-welcome-privacy-extreme-desc = Also turns off JavaScript, blocks camera, microphone and location, resists fingerprinting and saves no history. Many sites will not work.
 hilal-welcome-search-label = Search engine
 
 hilal-welcome-ready-title = Almost done

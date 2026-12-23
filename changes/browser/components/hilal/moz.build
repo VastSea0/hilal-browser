@@ -1,0 +1,16 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# Everything that is Hilal's own and not a change to a Firefox file.
+
+DIRS += ["boosts"]
+
+EXTRA_COMPONENTS += ["Hilal.manifest"]
+
+MOZ_SRC_FILES += [
+    "HilalPrivacy.sys.mjs",
+]
+
+with Files("**"):
+    BUG_COMPONENT = ("Firefox", "General")

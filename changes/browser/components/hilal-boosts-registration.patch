@@ -1,14 +1,14 @@
 Build the Boosts component.
 
 diff --git a/browser/components/moz.build b/browser/components/moz.build
-index d1d769ab0911..fe92ad7ace8b 100644
+index d1d769ab0911..1821014cad5f 100644
 --- a/browser/components/moz.build
 +++ b/browser/components/moz.build
 @@ -43,6 +43,7 @@ DIRS += [
      "extensions",
      "firefoxview",
      "genai",
-+    "hilal/boosts",
++    "hilal",
      "ipprotection",
      "messagepreview",
      "migration",

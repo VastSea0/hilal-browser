@@ -84,7 +84,7 @@ hilal-icon-picker-auto-desc = Tarayıcının ana rengi otomatik olarak izleniyor
 
 ## Privacy Level
 
-hilal-privacy-description = İzleyici korumasını, yalnızca HTTPS modunu, bağlantı temizliğini ve site izolasyonunu yönetir. Daha sıkı düzeyler bazı siteleri bozabilir ve hiçbiri IP adresini gizlemez.
+hilal-privacy-description = Düzey, izleyici korumasını ve sitelerin neleri görüp yapabileceğini belirler. Daha sıkı düzeyler siteleri bozabilir ve hiçbiri IP adresinizi gizlemez.
 hilal-privacy-level-title = Koruma seviyesi
 hilal-privacy-level-standard = Dengeli
 hilal-privacy-level-strict = Sıkı
@@ -328,9 +328,9 @@ hilal-page-system =
 
 hilal-privacy-group =
     .aria-label = Koruma düzeyi
-hilal-privacy-tier-standard-note = Günlük site uyumluluğunu koruyarak sıkı takipçi koruması, yalnızca HTTPS ve bağlantı temizliği.
-hilal-privacy-tier-strict-note = Siteleri birbirinden izole eder ve WebRTC'yi kapatır. Görüntülü aramaları ve bazı girişleri etkileyebilir.
-hilal-privacy-tier-extreme-note = JavaScript'i kapatır, kamera, mikrofon ve konumu engeller ve kapanışta geçmişi siler.
+hilal-privacy-tier-standard-note = Günlük siteler için sıkı izleyici koruması, yalnızca HTTPS modu ve temiz bağlantılar.
+hilal-privacy-tier-strict-note = Ayrıca WebRTC'yi ve parola kaydetmeyi kapatır, hangi siteden geldiğinizi gizler. Çoğu görüntülü arama çalışmaz.
+hilal-privacy-tier-extreme-note = Ayrıca JavaScript'i kapatır, kamerayı, mikrofonu ve konumu engeller ve geçmişi kaydetmez. Birçok site çalışmaz.
 
 hilal-shortcuts-filter-input =
     .placeholder = Kısayolları filtrele…

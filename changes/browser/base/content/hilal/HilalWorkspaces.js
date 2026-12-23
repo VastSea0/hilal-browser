@@ -11,7 +11,6 @@
   const PREF_DATA = "hilal.workspaces.data";
   const PREF_ACTIVE = "hilal.workspaces.active";
   const PREF_ENABLED = "hilal.workspaces.enabled";
-  const PREF_PRIVACY_LEVEL = "hilal.privacy.level";
   const STORE_KEY = "hilalWorkspace";
   const PINNED_KEY = "hilalWorkspacePinned";
   const HIDDEN_BY = "hilal-workspace";
@@ -255,88 +254,6 @@
     "gem",
   ];
 
-  const LIBREWOLF_ALIGNED_PRIVACY_PREFS = {
-    "browser.cache.disk.enable": false,
-    "browser.contentblocking.category": "strict",
-    "browser.formfill.enable": false,
-    "browser.privatebrowsing.forceMediaMemoryCache": true,
-    "browser.search.suggest.enabled": false,
-    "browser.urlbar.suggest.searches": false,
-    "dom.event.clipboardevents.enabled": false,
-    "dom.security.https_only_mode": true,
-    "dom.security.https_only_mode_pbm": true,
-    "media.peerconnection.enabled": true,
-    "media.peerconnection.ice.default_address_only": true,
-    "media.peerconnection.ice.no_host": true,
-    "media.peerconnection.ice.proxy_only_if_behind_proxy": true,
-    "network.IDN_show_punycode": true,
-    "network.dns.disablePrefetch": true,
-    "network.http.referer.XOriginPolicy": 2,
-    "network.http.referer.XOriginTrimmingPolicy": 2,
-    "network.http.speculative-parallel-limit": 0,
-    "network.prefetch-next": false,
-    "pdfjs.enableScripting": false,
-    "privacy.clearOnShutdown_v2.cache": true,
-    "privacy.clearOnShutdown_v2.cookiesAndStorage": true,
-    "privacy.firstparty.isolate": false,
-    "privacy.firstparty.isolate.restrict_opener_access": true,
-    "privacy.query_stripping.enabled": true,
-    "privacy.query_stripping.enabled.pbmode": true,
-    "privacy.resistFingerprinting": false,
-    "privacy.resistFingerprinting.pbmode": false,
-    "privacy.resistFingerprinting.letterboxing": false,
-    "privacy.sanitize.sanitizeOnShutdown": false,
-    "security.OCSP.require": false,
-    "security.ssl.require_safe_negotiation": true,
-    "signon.rememberSignons": false,
-    "webgl.disabled": false,
-    "webgl.enable-debug-renderer-info": false,
-  };
-
-  const PRIVACY_LEVEL_PREFS = {
-    standard: {
-      ...LIBREWOLF_ALIGNED_PRIVACY_PREFS,
-      "browser.cache.disk.enable": true,
-      "dom.event.clipboardevents.enabled": true,
-      "signon.rememberSignons": true,
-      "javascript.enabled": true,
-      "permissions.default.camera": 0,
-      "permissions.default.geo": 0,
-      "permissions.default.microphone": 0,
-      "places.history.enabled": true,
-      "privacy.clearOnShutdown_v2.browsingHistoryAndDownloads": false,
-    },
-    strict: {
-      ...LIBREWOLF_ALIGNED_PRIVACY_PREFS,
-      "browser.contentblocking.category": "strict",
-      "javascript.enabled": true,
-      "privacy.firstparty.isolate": true,
-      "privacy.firstparty.isolate.restrict_opener_access": true,
-      "media.peerconnection.enabled": false,
-      "permissions.default.camera": 0,
-      "permissions.default.geo": 0,
-      "permissions.default.microphone": 0,
-      "places.history.enabled": true,
-      "privacy.clearOnShutdown_v2.browsingHistoryAndDownloads": false,
-    },
-    extreme: {
-      ...LIBREWOLF_ALIGNED_PRIVACY_PREFS,
-      "browser.contentblocking.category": "strict",
-      "javascript.enabled": false,
-      "privacy.firstparty.isolate": true,
-      "privacy.firstparty.isolate.restrict_opener_access": true,
-      "media.peerconnection.enabled": false,
-      "permissions.default.camera": 2,
-      "permissions.default.geo": 2,
-      "permissions.default.microphone": 2,
-      "places.history.enabled": false,
-      "privacy.clearOnShutdown_v2.browsingHistoryAndDownloads": true,
-      "privacy.resistFingerprinting": true,
-      "privacy.resistFingerprinting.pbmode": true,
-      "privacy.resistFingerprinting.letterboxing": true,
-    },
-  };
-
   class HilalWorkspaces {
     constructor() {
       this._workspaces = [];
@@ -352,7 +269,6 @@
       this._prefDataObserver = null;
       this._prefActiveObserver = null;
       this._prefEnabledObserver = null;
-      this._prefPrivacyLevelObserver = null;
       this._savingData = false;
       this._savingActive = false;
       this._retargetingTabs = new WeakSet();
@@ -476,36 +392,6 @@
           b: value & 0xff,
         }) || DEFAULT_COLOR
       );
-    }
-
-    _normalizePrivacyLevel(value) {
-      return Object.hasOwn(PRIVACY_LEVEL_PREFS, value) ? value : "standard";
-    }
-
-    _setPrivacyPref(pref, value) {
-      switch (typeof value) {
-        case "boolean":
-          Services.prefs.setBoolPref(pref, value);
-          break;
-        case "number":
-          Services.prefs.setIntPref(pref, value);
-          break;
-        case "string":
-          Services.prefs.setStringPref(pref, value);
-          break;
-      }
-    }
-
-    _applyPrivacyLevel() {
-      const level = this._normalizePrivacyLevel(
-        Services.prefs.getStringPref(PREF_PRIVACY_LEVEL, "standard")
-      );
-      if (level !== Services.prefs.getStringPref(PREF_PRIVACY_LEVEL, "")) {
-        Services.prefs.setStringPref(PREF_PRIVACY_LEVEL, level);
-      }
-      for (const [pref, value] of Object.entries(PRIVACY_LEVEL_PREFS[level])) {
-        this._setPrivacyPref(pref, value);
-      }
     }
 
     _defaultEmoji(index) {
@@ -758,12 +644,6 @@
       this._loadData();
       this._enabled = Services.prefs.getBoolPref(PREF_ENABLED, true);
 
-      const initializedPref = "hilal.privacy.initialized";
-      if (!Services.prefs.getBoolPref(initializedPref, false)) {
-        this._applyPrivacyLevel();
-        Services.prefs.setBoolPref(initializedPref, true);
-      }
-
       this._hookEvents();
       this._apply();
 
@@ -1006,14 +886,6 @@
       };
       Services.prefs.addObserver(PREF_ENABLED, this._prefEnabledObserver);
 
-      this._prefPrivacyLevelObserver = () => {
-        this._applyPrivacyLevel();
-      };
-      Services.prefs.addObserver(
-        PREF_PRIVACY_LEVEL,
-        this._prefPrivacyLevelObserver
-      );
-
       this._prefPinnedPublicObserver = () => {
         this._apply();
       };
@@ -1090,12 +962,6 @@
       }
       if (this._prefEnabledObserver) {
         Services.prefs.removeObserver(PREF_ENABLED, this._prefEnabledObserver);
-      }
-      if (this._prefPrivacyLevelObserver) {
-        Services.prefs.removeObserver(
-          PREF_PRIVACY_LEVEL,
-          this._prefPrivacyLevelObserver
-        );
       }
       if (this._prefPinnedPublicObserver) {
         Services.prefs.removeObserver(

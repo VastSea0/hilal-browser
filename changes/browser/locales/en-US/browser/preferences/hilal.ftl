@@ -84,7 +84,7 @@ hilal-icon-picker-auto-desc = Automatically watching the browser's main color an
 
 ## Privacy Level
 
-hilal-privacy-description = Controls tracking protection, HTTPS-only mode, link cleanup, and site isolation. Stricter levels can break some sites, and none hide your IP address.
+hilal-privacy-description = A level sets tracking protection and what sites can see and do. Stricter levels can break sites, and none hides your IP address.
 hilal-privacy-level-title = Protection level
 hilal-privacy-level-standard = Balanced
 hilal-privacy-level-strict = Strict
@@ -344,9 +344,9 @@ hilal-page-system =
 
 hilal-privacy-group =
     .aria-label = Protection level
-hilal-privacy-tier-standard-note = Strict tracking protection, HTTPS-only, and link cleanup with everyday site compatibility.
-hilal-privacy-tier-strict-note = Isolates sites from each other and disables WebRTC. May affect video calls and some sign-ins.
-hilal-privacy-tier-extreme-note = Disables JavaScript, blocks camera, microphone, and location, and clears history on close.
+hilal-privacy-tier-standard-note = Strict tracking protection, HTTPS-only mode and clean links, for everyday sites.
+hilal-privacy-tier-strict-note = Also turns off WebRTC and password saving, and hides which site you came from. Most video calls will not work.
+hilal-privacy-tier-extreme-note = Also turns off JavaScript, blocks camera, microphone and location, and saves no history. Many sites will not work.
 
 hilal-shortcuts-filter-input =
     .placeholder = Filter shortcuts…

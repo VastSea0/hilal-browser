@@ -323,7 +323,7 @@ export const tr: Messages = {
         name: "Sıkı",
         note: "Dengeli'deki her şey, ek olarak:",
         items: [
-          "Birinci taraf yalıtımı",
+          "Sayfalar hangi siteden geldiğinizi öğrenemez",
           "WebRTC kapalı",
           "Parola kaydedilmez",
           "Disk önbelleği kapalı",

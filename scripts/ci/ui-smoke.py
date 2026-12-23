@@ -3745,21 +3745,27 @@ def main():
             check("Google accepts the Safe Browsing key",
                   api["status"] == 200 and api["lists"] > 0, api)
 
-        rfp = {}
+        levels = {}
         for level in ("extreme", "standard"):
-            m.script(f"Services.prefs.setStringPref('hilal.privacy.level', '{level}')")
-            wait_for(m, f"return Services.prefs.getBoolPref('privacy.resistFingerprinting') == {str(level == 'extreme').lower()}", 10)
-            rfp[level] = m.script("return Services.prefs.getBoolPref('privacy.resistFingerprinting')")
-        report["resist_fingerprinting"] = rfp
-        check("Extreme privacy turns fingerprinting resistance on", rfp["extreme"] is True, rfp)
-        check("Standard privacy leaves it off", rfp["standard"] is False, rfp)
-        balanced = m.script("""
-          return ["browser.cache.disk.enable", "dom.event.clipboardevents.enabled",
-                  "signon.rememberSignons", "security.OCSP.require"]
-            .map(name => Services.prefs.getBoolPref(name));
-        """)
-        check("Balanced restores clipboard events, password saving, disk cache and soft-fail OCSP",
-              balanced == [True, True, True, False], balanced)
+            levels[level] = m.script("""
+              Services.prefs.setStringPref("hilal.privacy.level", arguments[0]);
+              return {
+                strict: Services.prefs.getStringPref("browser.contentblocking.category") == "strict" &&
+                  Services.prefs.getBoolPref("privacy.trackingprotection.enabled"),
+                everyday: ["browser.cache.disk.enable", "dom.event.clipboardevents.enabled",
+                  "javascript.enabled", "media.peerconnection.enabled", "places.history.enabled",
+                  "signon.rememberSignons"].filter(name => Services.prefs.getBoolPref(name)),
+                resistFingerprinting: Services.prefs.getBoolPref("privacy.resistFingerprinting"),
+              };
+            """, [level])
+        report["privacy_levels"] = levels
+        check("every protection level uses strict tracking protection",
+              all(level["strict"] for level in levels.values()), levels)
+        check("Maximum resists fingerprinting and turns off what could identify the user",
+              levels["extreme"]["resistFingerprinting"] and not levels["extreme"]["everyday"], levels)
+        check("Balanced goes back to the defaults for everyday sites",
+              not levels["standard"]["resistFingerprinting"] and
+              len(levels["standard"]["everyday"]) == 6, levels)
         probe_workspace("privacy")
 
         # Automatic colors, against a local page that declares a theme color.
