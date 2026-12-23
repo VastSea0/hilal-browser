@@ -10,7 +10,11 @@
 :root {
   --hilal-hue: 307.1;
   --hilal-chroma: 0.237;
+}
 
+/* An element with this class can have an accent of its own. */
+:root,
+.hilal-accent {
   /* 0 for a gray accent, 1 for a colorful one */
   --hilal-tint: min(1, var(--hilal-chroma) / 0.1);
   /* Buttons and links stay easy to tell from text. */
@@ -63,20 +67,20 @@
     oklch(0.08 calc(0.01 * var(--hilal-tint)) var(--hilal-hue))
   );
   --surface-container-low: light-dark(
-    oklch(0.96 calc(0.01 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.965 calc(0.01 * var(--hilal-tint)) var(--hilal-hue)),
     oklch(0.14 calc(0.014 * var(--hilal-tint)) var(--hilal-hue))
   );
   --surface-container: light-dark(
-    oklch(0.93 calc(0.014 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.95 calc(0.014 * var(--hilal-tint)) var(--hilal-hue)),
     oklch(0.17 calc(0.018 * var(--hilal-tint)) var(--hilal-hue))
   );
   --surface-container-high: light-dark(
-    oklch(0.89 calc(0.018 * var(--hilal-tint)) var(--hilal-hue)),
-    oklch(0.21 calc(0.022 * var(--hilal-tint)) var(--hilal-hue))
+    oklch(0.93 calc(0.018 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.24 calc(0.022 * var(--hilal-tint)) var(--hilal-hue))
   );
   --surface-container-highest: light-dark(
-    oklch(0.85 calc(0.022 * var(--hilal-tint)) var(--hilal-hue)),
-    oklch(0.25 calc(0.026 * var(--hilal-tint)) var(--hilal-hue))
+    oklch(0.91 calc(0.022 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.29 calc(0.026 * var(--hilal-tint)) var(--hilal-hue))
   );
   --on-surface: light-dark(
     oklch(0.18 calc(0.015 * var(--hilal-tint)) var(--hilal-hue)),
@@ -196,6 +200,7 @@
 
   /* Motion */
   --md-sys-motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-easing-spring: cubic-bezier(0.38, 1.21, 0.22, 1);
   --md-sys-motion-duration-short: 150ms;
 
   --font-sans: "Roboto Flex", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;

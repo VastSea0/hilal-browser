@@ -74,10 +74,10 @@
   --md-sys-color-surface: oklch(0.98 0.008 var(--accent-h));
   --md-sys-color-surface-dim: oklch(0.93 0.012 var(--accent-h));
   --md-sys-color-surface-container-lowest: oklch(1 0 var(--accent-h));
-  --md-sys-color-surface-container-low: oklch(0.96 0.01 var(--accent-h));
-  --md-sys-color-surface-container: oklch(0.93 0.014 var(--accent-h));
-  --md-sys-color-surface-container-high: oklch(0.89 0.018 var(--accent-h));
-  --md-sys-color-surface-container-highest: oklch(0.85 0.022 var(--accent-h));
+  --md-sys-color-surface-container-low: oklch(0.965 0.01 var(--accent-h));
+  --md-sys-color-surface-container: oklch(0.95 0.014 var(--accent-h));
+  --md-sys-color-surface-container-high: oklch(0.93 0.018 var(--accent-h));
+  --md-sys-color-surface-container-highest: oklch(0.91 0.022 var(--accent-h));
   --md-sys-color-on-surface: oklch(0.18 0.015 var(--accent-h));
   --md-sys-color-on-surface-variant: oklch(0.38 0.022 var(--accent-h));
   --md-sys-color-outline: oklch(0.52 0.025 var(--accent-h));
@@ -115,8 +115,8 @@
   --md-sys-color-surface-container-lowest: oklch(0.08 0.01 var(--accent-h));
   --md-sys-color-surface-container-low: oklch(0.14 0.014 var(--accent-h));
   --md-sys-color-surface-container: oklch(0.17 0.018 var(--accent-h));
-  --md-sys-color-surface-container-high: oklch(0.21 0.022 var(--accent-h));
-  --md-sys-color-surface-container-highest: oklch(0.25 0.026 var(--accent-h));
+  --md-sys-color-surface-container-high: oklch(0.24 0.022 var(--accent-h));
+  --md-sys-color-surface-container-highest: oklch(0.29 0.026 var(--accent-h));
   --md-sys-color-on-surface: oklch(0.92 0.008 var(--accent-h));
   --md-sys-color-on-surface-variant: oklch(0.8 0.015 var(--accent-h));
   --md-sys-color-outline: oklch(0.58 0.022 var(--accent-h));
