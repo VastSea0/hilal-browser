@@ -160,7 +160,6 @@ hilal-shortcut-overwrite = Use it here
 hilal-shortcut-cancel = Cancel
 hilal-shortcuts-reset-confirm-title = Restore defaults
 hilal-shortcuts-reset-confirm-message = Set every keyboard shortcut back to its default?
-    .label = Restore Defaults
 
 ## Hilal About
 

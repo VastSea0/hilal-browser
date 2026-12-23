@@ -16,6 +16,8 @@ is copied to the same path in engine/.
 """
 
 import argparse
+import hashlib
+import json
 import re
 import shutil
 import subprocess
@@ -35,7 +37,7 @@ APPLIED = "hil-applied"
 TRANSLATIONS = re.compile(r"browser/locales/(?!en-US/)")
 
 
-def git(*args, cwd=ENGINE, check=True, stdin=None):
+def git(*args, cwd=ENGINE, check=True, stdin=b""):
     result = subprocess.run(
         ["git", *args], cwd=cwd, input=stdin, capture_output=True, check=False
     )
@@ -81,8 +83,28 @@ def copy(name, source, target):
     shutil.copy(source / name, target / name)
 
 
-def edited():
-    return git("diff", "--quiet", APPLIED, check=False).returncode != 0
+def diff_start(patch):
+    """A patch starts with the reason for it, then come the diffs."""
+    return patch.index(b"diff --git ")
+
+
+def digests():
+    """A hash of every change, leaving out the reasons in the patches."""
+    patches, copies = changes()
+    data = {name: (CHANGES / name).read_bytes() for name in patches + copies}
+    for patch in patches:
+        data[patch] = data[patch][diff_start(data[patch]) :]
+    return {name: hashlib.sha1(content).hexdigest() for name, content in data.items()}
+
+
+def edits():
+    """The files edited in engine/ since the last apply or refresh."""
+    return lines(git("diff", "--name-only", "--no-renames", APPLIED))
+
+
+def applied_digests():
+    """The file with the digests of the changes that are in engine/."""
+    return ENGINE / git("rev-parse", "--git-path", "hil-applied.json").decode().strip()
 
 
 def record(new_files):
@@ -103,7 +125,7 @@ def setup(args):
         ENGINE.mkdir(exist_ok=True)
         git("init", "--quiet")
         git("remote", "add", "origin", UPSTREAM)
-    elif edited() and not args.force:
+    elif edits() and not args.force:
         sys.exit("hil: engine/ has edits; run 'hil refresh' to keep them, or add --force")
     if git("cat-file", "-e", f"{commit}^{{commit}}", check=False).returncode:
         print(f"Fetching Firefox at {commit}")
@@ -111,6 +133,7 @@ def setup(args):
     git("checkout", "--quiet", "--force", "-B", "hilal", commit)
     git("tag", "--force", BASE)
     git("tag", "--force", APPLIED)
+    applied_digests().unlink(missing_ok=True)
     mozconfig = ENGINE / "mozconfig"
     if not mozconfig.exists():
         mozconfig.write_text(f'HILAL="{ROOT.as_posix()}"\n. "$HILAL/mozconfigs/local"\n')
@@ -129,9 +152,10 @@ def apply(args):
     owners(patches)
     if args.force:
         git("clean", "--quiet", "-d", "--force")
-    elif edited():
+    elif edits():
         sys.exit("hil: engine/ has edits; run 'hil refresh' to keep them, or add --force")
     git("reset", "--quiet", "--hard", BASE)
+    applied_digests().write_text(json.dumps(digests()))
     for name in copies:
         copy(name, CHANGES, ENGINE)
     result = git(
@@ -148,14 +172,24 @@ def apply(args):
 
 def refresh(_args):
     require_setup()
+    if not applied_digests().exists():
+        sys.exit("hil: changes/ is not in engine/ yet; run 'hil apply'")
     unmerged = lines(git("diff", "--name-only", "--diff-filter=U"))
     conflicts = [n for n in unmerged if b"<<<<<<< ours" in (ENGINE / n).read_bytes()]
     if conflicts:
         sys.exit("hil: these files still have conflicts\n" + "\n".join(conflicts))
     patches, copies = changes()
     owner = owners(patches)
+    applied, current = json.loads(applied_digests().read_text()), digests()
+    edited = set(edits())
+    in_engine = {owner.get(name, name) for name in edited}
+    in_changes = {n for n in applied.keys() | current.keys() if applied.get(n) != current.get(n)}
+    both = in_engine & in_changes & applied.keys()
+    newer = in_changes - in_engine
+    if both:
+        sys.exit("hil: edited in changes/ and in engine/\n" + "\n".join(sorted(both)))
 
-    sections = {patch: b"" for patch in patches}
+    sections = {patch: b"" for patch in patches if patch not in newer}
     if owner:
         diff = git(
             *("diff", "--no-color", "--no-ext-diff", "--no-renames", "--abbrev=12"),
@@ -163,10 +197,11 @@ def refresh(_args):
         )
         for section in re.split(rb"^(?=diff --git )", diff, flags=re.M)[1:]:
             name = re.match(rb"diff --git a/(\S+)", section).group(1).decode()
-            sections[owner[name]] += section
+            if owner[name] in sections:
+                sections[owner[name]] += section
     for patch, body in sections.items():
         old = (CHANGES / patch).read_bytes()
-        new = old[: old.index(b"diff --git ")] + body
+        new = old[: diff_start(old)] + body
         if not body:
             (CHANGES / patch).unlink()
             print(f"removed changes/{patch}")
@@ -174,33 +209,35 @@ def refresh(_args):
             (CHANGES / patch).write_bytes(new)
             print(f"wrote changes/{patch}")
 
-    changed = {}
-    for line in lines(git("diff", "--name-status", "--no-renames", BASE)):
-        letter, name = line.split("\t")
-        changed[name] = letter
-    for name in lines(git("ls-files", "--others", "--exclude-standard")):
-        if not TRANSLATIONS.match(name):
-            changed[name] = "A"
+    new_files = lines(git("diff", "--name-only", "--diff-filter=A", "--no-renames", BASE))
+    new_files += filter(
+        lambda name: not TRANSLATIONS.match(name),
+        lines(git("ls-files", "--others", "--exclude-standard")),
+    )
     unowned = []
-    for name, letter in changed.items():
-        if name in owner:
-            continue
-        if letter != "A" and name not in copies:
+    for name in sorted(edited.union(new_files) - newer - owner.keys()):
+        if not (ENGINE / name).exists():
+            if name in copies:
+                (CHANGES / name).unlink()
+                print(f"removed changes/{name}")
+        elif name not in copies and name not in new_files:
             unowned.append(name)
         elif name not in copies or (ENGINE / name).read_bytes() != (CHANGES / name).read_bytes():
             copy(name, ENGINE, CHANGES)
             print(f"wrote changes/{name}")
-    for name in copies:
-        if not (ENGINE / name).exists():
-            (CHANGES / name).unlink()
-            print(f"removed changes/{name}")
 
     if unowned:
         print("These Firefox files are edited, but no patch holds them yet:", file=sys.stderr)
         print(*unowned, sep="\n", file=sys.stderr)
         print("Start a patch for each and run 'hil refresh' again:", file=sys.stderr)
         sys.exit("  git -C engine diff upstream-base -- <file> > changes/<name>.patch")
-    record([name for name, letter in changed.items() if letter == "A"])
+    old = {name: applied[name] for name in newer if name in applied}
+    applied_digests().write_text(
+        json.dumps(old | {n: digest for n, digest in digests().items() if n not in newer})
+    )
+    record(new_files)
+    if newer:
+        print("Not in engine/ yet, run 'hil apply':", *sorted(newer), sep="\n")
 
 
 def main():
