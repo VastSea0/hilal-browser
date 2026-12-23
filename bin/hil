@@ -189,6 +189,19 @@ def refresh(_args):
     if both:
         sys.exit("hil: edited in changes/ and in engine/\n" + "\n".join(sorted(both)))
 
+    new_files = lines(git("diff", "--name-only", "--diff-filter=A", "--no-renames", BASE))
+    new_files += filter(
+        lambda name: not TRANSLATIONS.match(name),
+        lines(git("ls-files", "--others", "--exclude-standard")),
+    )
+    patched = lines(git("diff", "--name-only", "--diff-filter=a", "--no-renames", BASE))
+    unowned = edited.intersection(patched) - owner.keys() - newer - set(copies)
+    if unowned:
+        print("These Firefox files are edited, but no patch holds them yet:", file=sys.stderr)
+        print(*sorted(unowned), sep="\n", file=sys.stderr)
+        print("Start a patch for each and run 'hil refresh' again:", file=sys.stderr)
+        sys.exit("  git -C engine diff upstream-base -- <file> > changes/<name>.patch")
+
     sections = {patch: b"" for patch in patches if patch not in newer}
     if owner:
         diff = git(
@@ -209,28 +222,17 @@ def refresh(_args):
             (CHANGES / patch).write_bytes(new)
             print(f"wrote changes/{patch}")
 
-    new_files = lines(git("diff", "--name-only", "--diff-filter=A", "--no-renames", BASE))
-    new_files += filter(
-        lambda name: not TRANSLATIONS.match(name),
-        lines(git("ls-files", "--others", "--exclude-standard")),
-    )
-    unowned = []
     for name in sorted(edited.union(new_files) - newer - owner.keys()):
         if not (ENGINE / name).exists():
             if name in copies:
                 (CHANGES / name).unlink()
                 print(f"removed changes/{name}")
-        elif name not in copies and name not in new_files:
-            unowned.append(name)
+        elif name not in new_files and name not in copies:
+            continue  # back to Firefox's own version
         elif name not in copies or (ENGINE / name).read_bytes() != (CHANGES / name).read_bytes():
             copy(name, ENGINE, CHANGES)
             print(f"wrote changes/{name}")
 
-    if unowned:
-        print("These Firefox files are edited, but no patch holds them yet:", file=sys.stderr)
-        print(*unowned, sep="\n", file=sys.stderr)
-        print("Start a patch for each and run 'hil refresh' again:", file=sys.stderr)
-        sys.exit("  git -C engine diff upstream-base -- <file> > changes/<name>.patch")
     old = {name: applied[name] for name in newer if name in applied}
     applied_digests().write_text(
         json.dumps(old | {n: digest for n, digest in digests().items() if n not in newer})
