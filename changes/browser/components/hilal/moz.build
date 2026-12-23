@@ -2,15 +2,22 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-# Everything that is Hilal's own and not a change to a Firefox file.
+with Files("**"):
+    BUG_COMPONENT = ("Firefox", "General")
 
 DIRS += ["boosts"]
 
 EXTRA_COMPONENTS += ["Hilal.manifest"]
 
+JAR_MANIFESTS += ["jar.mn"]
+
 MOZ_SRC_FILES += [
+    "actors/HilalNewTabChild.sys.mjs",
+    "actors/HilalNewTabParent.sys.mjs",
+    "HilalActorRegistry.sys.mjs",
+    "HilalArcSidebar.sys.mjs",
+    "HilalBangs.sys.mjs",
+    "HilalIconManager.sys.mjs",
+    "HilalPalette.sys.mjs",
     "HilalPrivacy.sys.mjs",
 ]
-
-with Files("**"):
-    BUG_COMPONENT = ("Firefox", "General")

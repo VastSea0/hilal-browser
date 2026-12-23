@@ -3,7 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 const { nsHilalBoostEditor } = ChromeUtils.importESModule(
-  "resource:///modules/hilal/boosts/HilalBoostsEditor.mjs"
+  "chrome://browser/content/hilal/boosts/HilalBoostsEditor.mjs"
 );
 
 window.boostEditor = new nsHilalBoostEditor(

@@ -3,7 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 const { gHilalBoostsManager } = ChromeUtils.importESModule(
-  "resource:///modules/hilal/boosts/HilalBoostsManager.sys.mjs"
+  "moz-src:///browser/components/hilal/boosts/HilalBoostsManager.sys.mjs"
 );
 
 export class nsHilalBoostEditor {

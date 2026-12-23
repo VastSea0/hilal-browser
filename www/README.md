@@ -20,12 +20,12 @@ The site is built from the browser's own design, so the two look the same:
 
 - **Colors.** `src/index.css` builds every Material token from the accent's
   OKLCH hue and chroma with the tones of `MaterialYouTheme.applyTheme` in
-  `changes/browser/base/content/hilal/HilalShell.js`. The accent colors are
+  `changes/browser/components/hilal/content/HilalShell.js`. The accent colors are
   the workspace colors of `HilalWorkspaces.js` (`src/lib/theme.ts`). Change
   them together. In Hilal Browser the site takes the browser's accent from
   `data-hilal-accent`.
 - **Shapes.** `scripts/gen-shapes.mjs` turns the browser's Material 3
-  Expressive shapes (`changes/browser/base/content/hilal/shapes`) into
+  Expressive shapes (`changes/browser/components/hilal/content/shapes`) into
   `src/ui/shapeData.ts`; `src/ui/Shape.tsx` draws and morphs them.
 - **Motion.** The easings in `src/index.css` are Material 3 Expressive
   springs, printed by `scripts/gen-springs.mjs`.

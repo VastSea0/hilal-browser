@@ -1,66 +1,52 @@
 Load Hilal's Material styles on error pages, info pages, Add-ons and Passwords.
 
 diff --git a/browser/components/aboutlogins/content/common.css b/browser/components/aboutlogins/content/common.css
-index 2771a6b03e0c..89a39fee3d2d 100644
+index 2771a6b03e0c..94f3c668d0d7 100644
 --- a/browser/components/aboutlogins/content/common.css
 +++ b/browser/components/aboutlogins/content/common.css
 @@ -2,6 +2,8 @@
   * License, v. 2.0. If a copy of the MPL was not distributed with this
   * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
  
-+@import url("chrome://global/skin/hilal-in-content.css");
++@import url("chrome://browser/content/hilal/theme/in-content.css");
 +
  /* [hidden] isn't applying to elements in Shadow DOM. */
  :host([hidden]),
  [hidden] {
 diff --git a/toolkit/mozapps/extensions/content/aboutaddons.css b/toolkit/mozapps/extensions/content/aboutaddons.css
-index d0af33257f01..cb1ffa762920 100644
+index d0af33257f01..1b4122bc664e 100644
 --- a/toolkit/mozapps/extensions/content/aboutaddons.css
 +++ b/toolkit/mozapps/extensions/content/aboutaddons.css
 @@ -2,6 +2,8 @@
   * License, v. 2.0. If a copy of the MPL was not distributed with this
   * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
  
-+@import url("chrome://global/skin/hilal-in-content.css");
++@import url("chrome://browser/content/hilal/theme/in-content.css");
 +
  :root {
    --addon-icon-size: 32px;
    --main-margin-start: 28px;
 diff --git a/toolkit/themes/shared/aboutNetError.css b/toolkit/themes/shared/aboutNetError.css
-index 35fbf23e3d7b..2ae9e509d5ba 100644
+index 35fbf23e3d7b..27b826b6051a 100644
 --- a/toolkit/themes/shared/aboutNetError.css
 +++ b/toolkit/themes/shared/aboutNetError.css
 @@ -3,6 +3,7 @@
   * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
  
  @import url("chrome://global/skin/error-pages.css");
-+@import url("chrome://global/skin/hilal-error-pages.css");
++@import url("chrome://browser/content/hilal/theme/error-pages.css");
  
  body {
    --warning-color: #ffa436;
-diff --git a/toolkit/themes/shared/desktop-jar.inc.mn b/toolkit/themes/shared/desktop-jar.inc.mn
-index 9861375026d3..1a6a0beaa385 100644
---- a/toolkit/themes/shared/desktop-jar.inc.mn
-+++ b/toolkit/themes/shared/desktop-jar.inc.mn
-@@ -15,6 +15,9 @@
-   skin/classic/global/aboutHttpsOnlyError.css              (../../shared/aboutHttpsOnlyError.css)
-   skin/classic/global/aboutMemory.css                      (../../shared/aboutMemory.css)
-   skin/classic/global/aboutNetError.css                    (../../shared/aboutNetError.css)
-+  skin/classic/global/hilal-error-pages.css                (../../shared/hilal-error-pages.css)
-+  skin/classic/global/hilal-shape-cookie9.svg              (../../shared/hilal-shape-cookie9.svg)
-+  skin/classic/global/hilal-in-content.css                 (../../shared/hilal-in-content.css)
-   skin/classic/global/aboutNetworking.css                  (../../shared/aboutNetworking.css)
-   skin/classic/global/aboutReader.css                      (../../shared/aboutReader.css)
-   skin/classic/global/aboutLicense.css                     (../../shared/aboutLicense.css)
 diff --git a/toolkit/themes/shared/in-content/info-pages.css b/toolkit/themes/shared/in-content/info-pages.css
-index 0a59673d6eab..f4ff69f30b11 100644
+index 0a59673d6eab..f85f8effeee1 100644
 --- a/toolkit/themes/shared/in-content/info-pages.css
 +++ b/toolkit/themes/shared/in-content/info-pages.css
 @@ -3,6 +3,7 @@
   * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
  
  @import url("chrome://global/skin/in-content/common.css");
-+@import url("chrome://global/skin/hilal-in-content.css");
++@import url("chrome://browser/content/hilal/theme/in-content.css");
  
  :root {
    --in-content-container-min-width: 13em;

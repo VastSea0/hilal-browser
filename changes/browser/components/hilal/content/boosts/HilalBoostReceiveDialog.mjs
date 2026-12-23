@@ -5,7 +5,7 @@
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  gHilalBoostsManager: "resource:///modules/hilal/boosts/HilalBoostsManager.sys.mjs",
+  gHilalBoostsManager: "moz-src:///browser/components/hilal/boosts/HilalBoostsManager.sys.mjs",
 });
 
 const KILL_TOPIC = "hilal-boosts-kill-share";

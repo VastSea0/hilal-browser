@@ -1,1 +1,2 @@
+category browser-before-ui-startup moz-src:///browser/components/hilal/HilalActorRegistry.sys.mjs HilalActorRegistry.init
 category browser-before-ui-startup moz-src:///browser/components/hilal/HilalPrivacy.sys.mjs HilalPrivacy.init

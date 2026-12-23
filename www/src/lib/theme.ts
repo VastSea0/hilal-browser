@@ -1,7 +1,7 @@
 // The site's colors come from one accent color, the same way Hilal's chrome
 // gets them: index.css builds every Material token from the accent's OKLCH
 // hue and chroma with the tones of MaterialYouTheme.applyTheme in
-// changes/browser/base/content/hilal/HilalShell.js. Keep the two in step.
+// changes/browser/components/hilal/content/HilalShell.js. Keep the two in step.
 
 export type ThemeMode = "light" | "dark";
 

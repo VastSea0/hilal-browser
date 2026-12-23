@@ -267,20 +267,8 @@ index 533d4db7731b..c0f102bd9f10 100644
        if (signal.aborted) {
          return;
        }
-diff --git a/browser/components/preferences/jar.mn b/browser/components/preferences/jar.mn
-index de83282c2c8a..5e67f723b792 100644
---- a/browser/components/preferences/jar.mn
-+++ b/browser/components/preferences/jar.mn
-@@ -8,6 +8,7 @@ browser.jar:
- *  content/browser/preferences/preferences.xhtml
- 
-    content/browser/preferences/main.js
-+   content/browser/preferences/m3e-web.all.min.mjs
-    content/browser/preferences/translations.js
-    content/browser/preferences/home.js
-    content/browser/preferences/search.js
 diff --git a/browser/components/preferences/main.js b/browser/components/preferences/main.js
-index b3ffca79af8f..abe6b35176af 100644
+index b3ffca79af8f..288d94a8eeab 100644
 --- a/browser/components/preferences/main.js
 +++ b/browser/components/preferences/main.js
 @@ -13,7 +13,7 @@
@@ -339,17 +327,12 @@ index b3ffca79af8f..abe6b35176af 100644
    };
  
    const items = includeIsDefaultPane
-@@ -1824,6 +1842,2847 @@ gMainPane.initialized = new Promise(res => {
+@@ -1824,6 +1842,2842 @@ gMainPane.initialized = new Promise(res => {
    gMainPane.setInitialized = res;
  });
  
 +var gHilalPane = {
 +  init() {
-+    import("chrome://browser/content/preferences/m3e-web.all.min.mjs").catch(
-+      err => {
-+        console.error("Failed to load m3e-web.all.min.mjs", err);
-+      }
-+    );
 +    function setEventListener(aId, aEventType, aCallback) {
 +      const el = document.getElementById(aId);
 +      if (el) {
@@ -891,7 +874,7 @@ index b3ffca79af8f..abe6b35176af 100644
 +    const globalCustomColor = document.getElementById("hilalGlobalCustomColor");
 +
 +    const { HilalPalette } = ChromeUtils.importESModule(
-+      "resource:///modules/HilalPalette.sys.mjs"
++      "moz-src:///browser/components/hilal/HilalPalette.sys.mjs"
 +    );
 +
 +    const getWorkspacesData = () => {
@@ -1291,7 +1274,7 @@ index b3ffca79af8f..abe6b35176af 100644
 +
 +    // -- Hilal App Icon Customization ---------------------------------------
 +    const { HilalIconManager, ICON_VARIANTS } = ChromeUtils.importESModule(
-+      "resource:///modules/HilalIconManager.sys.mjs"
++      "moz-src:///browser/components/hilal/HilalIconManager.sys.mjs"
 +    );
 +    const iconModeGroup = document.getElementById("hilalIconMode");
 +    const iconColorGrid = document.getElementById("hilalIconColorGrid");
@@ -1444,7 +1427,7 @@ index b3ffca79af8f..abe6b35176af 100644
 +
 +    // -- Hilal Bangs Customization -------------------------------------------
 +    const { HilalBangs } = ChromeUtils.importESModule(
-+      "resource:///modules/HilalBangs.sys.mjs"
++      "moz-src:///browser/components/hilal/HilalBangs.sys.mjs"
 +    );
 +
 +    const bangsList = document.getElementById("hilalBangsList");
@@ -2164,14 +2147,14 @@ index b3ffca79af8f..abe6b35176af 100644
 +    }
 +    try {
 +      let updatesCfg = SettingGroupManager.get("updates");
-+      if (updatesCfg && updatesCfg.iconSrc !== "chrome://browser/skin/icons/refresh-cw.svg") {
-+        updatesCfg.iconSrc = "chrome://browser/skin/icons/refresh-cw.svg";
++      if (updatesCfg && updatesCfg.iconSrc !== "chrome://browser/content/hilal/lepton/icons/refresh-cw.svg") {
++        updatesCfg.iconSrc = "chrome://browser/content/hilal/lepton/icons/refresh-cw.svg";
 +      }
 +      let updatesFieldset = document.querySelector(
 +        'setting-group[groupid="updates"] moz-fieldset'
 +      );
 +      if (updatesFieldset) {
-+        updatesFieldset.iconSrc = "chrome://browser/skin/icons/refresh-cw.svg";
++        updatesFieldset.iconSrc = "chrome://browser/content/hilal/lepton/icons/refresh-cw.svg";
 +      }
 +    } catch (e) {}
 +  },
@@ -2700,7 +2683,7 @@ index b3ffca79af8f..abe6b35176af 100644
 +      onUserClick: e => {
 +        e.preventDefault();
 +        const { resetSettings } = ChromeUtils.importESModule(
-+          "resource:///actors/HilalNewTabParent.sys.mjs"
++          "moz-src:///browser/components/hilal/actors/HilalNewTabParent.sys.mjs"
 +        );
 +        resetSettings().catch(console.error);
 +      },
@@ -3188,7 +3171,7 @@ index b3ffca79af8f..abe6b35176af 100644
    InternalHandlerInfoWrapper,
    getFileDisplayName,
 diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
-index c76a0647e14b..c219b66a48d6 100644
+index c76a0647e14b..cbf6bce8456a 100644
 --- a/browser/components/preferences/preferences.js
 +++ b/browser/components/preferences/preferences.js
 @@ -124,15 +124,28 @@ ChromeUtils.defineLazyGetter(this, "gSubDialog", function () {
@@ -3212,9 +3195,9 @@ index c76a0647e14b..c219b66a48d6 100644
        styleSheets: [
          "chrome://browser/skin/preferences/dialog.css",
          "chrome://browser/skin/preferences/preferences.css",
-+        "chrome://browser/skin/hilal-m3-tokens.css",
-+        "chrome://browser/skin/hilal-m3-firefox.css",
-+        "chrome://browser/skin/preferences/hilal-settings.css",
++        "chrome://browser/content/hilal/theme/tokens.css",
++        "chrome://browser/content/hilal/theme/firefox.css",
++        "chrome://browser/content/hilal/settings/settings.css",
        ],
        resizeCallback: async ({ title, frame }) => {
 +        window.gHilalPane?.syncSubDialogTheme?.(frame?.contentDocument);
@@ -3650,7 +3633,7 @@ index c76a0647e14b..c219b66a48d6 100644
    }
  }
 diff --git a/browser/components/preferences/preferences.xhtml b/browser/components/preferences/preferences.xhtml
-index 1b8c38159314..80216f59c709 100644
+index 1b8c38159314..5fbaccd20e95 100644
 --- a/browser/components/preferences/preferences.xhtml
 +++ b/browser/components/preferences/preferences.xhtml
 @@ -20,10 +20,6 @@
@@ -3673,9 +3656,9 @@ index 1b8c38159314..80216f59c709 100644
 +    rel="stylesheet"
 +    href="chrome://browser/skin/preferences/preferences.css"
 +  />
-+  <link rel="stylesheet" href="chrome://browser/skin/hilal-m3-tokens.css" />
-+  <link rel="stylesheet" href="chrome://browser/skin/hilal-m3-firefox.css" />
-+  <link rel="stylesheet" href="chrome://browser/skin/preferences/hilal-settings.css" />
++  <link rel="stylesheet" href="chrome://browser/content/hilal/theme/tokens.css" />
++  <link rel="stylesheet" href="chrome://browser/content/hilal/theme/firefox.css" />
++  <link rel="stylesheet" href="chrome://browser/content/hilal/settings/settings.css" />
  
    <link rel="localization" href="branding/brand.ftl"/>
    <link rel="localization" href="browser/browser.ftl"/>
@@ -3688,7 +3671,7 @@ index 1b8c38159314..80216f59c709 100644
    <script type="module" src="chrome://browser/content/preferences/widgets/update-information.mjs"></script>
    <script type="module" src="chrome://browser/content/preferences/widgets/update-state.mjs"></script>
    <script type="module" src="chrome://browser/content/ipprotection/bandwidth-usage.mjs"></script>
-+  <script type="module" src="chrome://browser/content/preferences/m3e-web.all.min.mjs"></script>
++  <script type="module" src="chrome://browser/content/hilal/settings/m3e-web.all.min.mjs"></script>
  </head>
  
  <html:body xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
@@ -3896,7 +3879,7 @@ index 1b8c38159314..80216f59c709 100644
          <vbox id="mainPrefPane">
  #include searchResults.inc.xhtml
  #include main.inc.xhtml
-+#include hilal.inc.xhtml
++#include ../hilal/preferences.inc.xhtml
  #include home.inc.xhtml
  #include search.inc.xhtml
  #include privacy.inc.xhtml

@@ -6,7 +6,7 @@
 
 {
   const { nsHilalBoostShareDialog } = ChromeUtils.importESModule(
-    "resource:///modules/hilal/boosts/HilalBoostShareDialog.mjs"
+    "chrome://browser/content/hilal/boosts/HilalBoostShareDialog.mjs"
   );
   const args = window.arguments?.[0] || {};
   window.addEventListener(

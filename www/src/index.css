@@ -5,7 +5,7 @@
  * Hilal's Material 3 Expressive tokens.
  *
  * Every color comes from the accent's OKLCH hue and chroma, with the tones of
- * MaterialYouTheme.applyTheme in changes/browser/base/content/hilal/HilalShell.js,
+ * MaterialYouTheme.applyTheme in changes/browser/components/hilal/content/HilalShell.js,
  * so the site and the browser chrome are the same color for the same accent.
  * The tertiary colors are the fixed ones of Hilal's new tab page.
  */
@@ -129,7 +129,7 @@
 /*
  * The browser window of the replica (home/BrowserReplica.tsx): one frame
  * tinted by the accent, the page floating on it. Same values as the
- * --hilal-frame* tokens in changes/browser/themes/shared/hilal-m3-tokens.css.
+ * --hilal-frame* tokens in changes/browser/components/hilal/content/theme/tokens.css.
  */
 :root,
 :root[data-theme="light"] {

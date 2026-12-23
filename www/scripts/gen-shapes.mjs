@@ -1,5 +1,5 @@
 // Turns the browser's Material 3 Expressive shapes
-// (changes/browser/base/content/hilal/shapes/*.svg) into polar outlines for
+// (changes/browser/components/hilal/content/shapes/*.svg) into polar outlines for
 // the website, so the site uses the very same shapes and can morph between
 // them: every outline is the distance from the center at the same angles, and
 // a morph is a blend of two such lists.
@@ -11,7 +11,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const shapesDir = path.resolve(here, "../../changes/browser/base/content/hilal/shapes");
+const shapesDir = path.resolve(here, "../../changes/browser/components/hilal/content/shapes");
 const out = path.resolve(here, "../src/ui/shapeData.ts");
 
 const NAMES = [

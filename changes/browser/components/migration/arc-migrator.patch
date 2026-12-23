@@ -33,14 +33,14 @@ index 8815f8324648..8e2a9bd68c7b 100644
            ["ULibDir", "Application Support", "BraveSoftware", "Brave-Browser"],
          ],
 diff --git a/browser/components/migration/ChromeProfileMigrator.sys.mjs b/browser/components/migration/ChromeProfileMigrator.sys.mjs
-index 69b6a9056637..0c247a646e12 100644
+index 69b6a9056637..6844cd5484bf 100644
 --- a/browser/components/migration/ChromeProfileMigrator.sys.mjs
 +++ b/browser/components/migration/ChromeProfileMigrator.sys.mjs
 @@ -17,6 +17,7 @@ const lazy = {};
  ChromeUtils.defineESModuleGetters(lazy, {
    ChromeMigrationUtils: "resource:///modules/ChromeMigrationUtils.sys.mjs",
    FormHistory: "resource://gre/modules/FormHistory.sys.mjs",
-+  HilalArcSidebar: "resource:///modules/HilalArcSidebar.sys.mjs",
++  HilalArcSidebar: "moz-src:///browser/components/hilal/HilalArcSidebar.sys.mjs",
    NetUtil: "resource://gre/modules/NetUtil.sys.mjs",
    PlacesUtils: "resource://gre/modules/PlacesUtils.sys.mjs",
    Qihoo360seMigrationUtils: "resource:///modules/360seMigrationUtils.sys.mjs",
@@ -120,18 +120,6 @@ index bbc1a1ebcf5c..9ba33b96e6ca 100644
        "Internet Explorer": "ie",
        "Microsoft Edge": "edge",
        Safari: "safari",
-diff --git a/browser/components/migration/moz.build b/browser/components/migration/moz.build
-index f1f0587060b7..a689a45d3c16 100644
---- a/browser/components/migration/moz.build
-+++ b/browser/components/migration/moz.build
-@@ -26,6 +26,7 @@ EXTRA_JS_MODULES += [
-     "FileMigrators.sys.mjs",
-     "FirefoxProfileMigrator.sys.mjs",
-     "FirefoxSelectableProfileMigrator.sys.mjs",
-+    "HilalArcSidebar.sys.mjs",
-     "InternalTestingProfileMigrator.sys.mjs",
-     "MigrationUtils.sys.mjs",
-     "MigratorBase.sys.mjs",
 diff --git a/browser/locales/en-US/browser/migrationWizard.ftl b/browser/locales/en-US/browser/migrationWizard.ftl
 index 8341f95a6fe4..0c04b8a37836 100644
 --- a/browser/locales/en-US/browser/migrationWizard.ftl

@@ -5,8 +5,8 @@
 /* The About dialog as a Material 3 Expressive surface. Firefox's markup and
  * update logic stay; everything visual is set here. HilalShell.js copies the
  * browser window's accent tokens onto this document when it opens. */
-@import url("chrome://browser/skin/hilal-m3-tokens.css");
-@import url("chrome://browser/skin/hilal-m3-firefox.css");
+@import url("chrome://browser/content/hilal/theme/tokens.css");
+@import url("chrome://browser/content/hilal/theme/firefox.css");
 
 :root {
   color-scheme: light dark;

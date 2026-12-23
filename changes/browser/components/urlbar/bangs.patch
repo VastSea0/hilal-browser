@@ -1,14 +1,14 @@
 Send searches that start or end with a bang (!w, !yt) to that site.
 
 diff --git a/browser/components/urlbar/UrlbarUtils.sys.mjs b/browser/components/urlbar/UrlbarUtils.sys.mjs
-index e4ef360762ba..4abaea24391c 100644
+index e4ef360762ba..3e7eb1298d60 100644
 --- a/browser/components/urlbar/UrlbarUtils.sys.mjs
 +++ b/browser/components/urlbar/UrlbarUtils.sys.mjs
 @@ -46,6 +46,7 @@ const lazy = XPCOMUtils.declareLazy({
      "moz-src:///browser/components/urlbar/UrlbarProviderOpenTabs.sys.mjs",
    UrlbarProviderSearchTips:
      "moz-src:///browser/components/urlbar/UrlbarProviderSearchTips.sys.mjs",
-+  HilalBangs: "resource:///modules/HilalBangs.sys.mjs",
++  HilalBangs: "moz-src:///browser/components/hilal/HilalBangs.sys.mjs",
    UrlbarSearchUtils:
      "moz-src:///browser/components/urlbar/UrlbarSearchUtils.sys.mjs",
    UrlUtils: "resource://gre/modules/UrlUtils.sys.mjs",

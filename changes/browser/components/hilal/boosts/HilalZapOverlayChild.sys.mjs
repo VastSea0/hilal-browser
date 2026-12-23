@@ -5,9 +5,9 @@
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  ZapDissolve: "resource:///modules/hilal/boosts/HilalZapDissolve.sys.mjs",
+  ZapDissolve: "moz-src:///browser/components/hilal/boosts/HilalZapDissolve.sys.mjs",
   SelectorComponent:
-    "resource:///modules/hilal/boosts/HilalSelectorComponent.sys.mjs",
+    "moz-src:///browser/components/hilal/boosts/HilalSelectorComponent.sys.mjs",
 });
 
 export class ZapOverlay {

@@ -7,9 +7,9 @@ const BOOST_SHEET_TYPE = Ci.nsIStyleSheetService.USER_SHEET;
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  ZapOverlay: "resource:///modules/hilal/boosts/HilalZapOverlayChild.sys.mjs",
+  ZapOverlay: "moz-src:///browser/components/hilal/boosts/HilalZapOverlayChild.sys.mjs",
   SelectorComponent:
-    "resource:///modules/hilal/boosts/HilalSelectorComponent.sys.mjs",
+    "moz-src:///browser/components/hilal/boosts/HilalSelectorComponent.sys.mjs",
 });
 
 export class HilalBoostsChild extends JSWindowActorChild {

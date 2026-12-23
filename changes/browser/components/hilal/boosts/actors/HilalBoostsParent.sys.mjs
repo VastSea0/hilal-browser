@@ -6,7 +6,7 @@ const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
   AppConstants: "resource://gre/modules/AppConstants.sys.mjs",
-  gHilalBoostsManager: "resource:///modules/hilal/boosts/HilalBoostsManager.sys.mjs",
+  gHilalBoostsManager: "moz-src:///browser/components/hilal/boosts/HilalBoostsManager.sys.mjs",
 });
 
 const AUTO_MODE_PREF = "hilal.boosts.auto.mode";

@@ -56,7 +56,7 @@ body {
   padding: 0 !important;
   margin-inline: auto;
   background: light-dark(var(--primary), var(--primary-container));
-  mask: url("chrome://global/skin/hilal-shape-cookie9.svg") center / 100% 100% no-repeat;
+  mask: url("chrome://browser/content/hilal/shapes/cookie9.svg") center / 100% 100% no-repeat;
 }
 
 .img-container > img {

@@ -14,10 +14,10 @@ components and, under "Hilal Browser Components", the components Hilal adds.
 |---------|------------------------|--------------------|---------|
 | [Mozilla Firefox ESR](https://www.mozilla.org/firefox/enterprise/) | The whole browser engine and base UI | Built from source at the commit pinned in `upstream.lock`, with Hilal's patches and overlays from `changes/` applied on top | [MPL 2.0](https://www.mozilla.org/MPL/2.0/), plus the licenses Firefox lists in `about:license` |
 | [Zen Browser](https://github.com/zen-browser/desktop) | Boosts: per-site colors, fonts, Zap, Focus, custom CSS and sharing, including the C++ color backend | Adapted source in `changes/browser/components/hilal/boosts/` and `changes/hilal-boosts-engine.patch`; files keep their MPL headers and say where they came from. The editor UI is Hilal's own design | MPL 2.0 |
-| [Firefox-UI-Fix (Lepton)](https://github.com/black7375/Firefox-UI-Fix) by black7375 | Icons in menus, context menus, panels and the Library window | The `Icons` section and its SVGs, copied by `scripts/sync-lepton-icons.sh` into `changes/browser/themes/shared/`; pin and license in `third_party/firefox-ui-fix/` | MPL 2.0 |
-| [Beer CSS](https://github.com/beercss/beercss) 5.0.3 | Material Design components of the browser shell (address bar, menus, tabs, dialogs) | Vendored as `beer.min.css`, `beer.min.js` and the scoped `hilal-beer.css` in `changes/browser/themes/shared/` | MIT, Copyright (c) 2021 Beer css! |
-| [M3E](https://github.com/matraic/m3e) by matraic | Material 3 Expressive switches, buttons and segmented buttons on the settings page | Vendored bundle `changes/browser/components/preferences/m3e-web.all.min.mjs` | MIT, Copyright (c) 2025-2026 matraic |
-| [Material Symbols](https://github.com/google/material-design-icons) | Icon font of the shell, the new tab page and Boosts; Settings' navigation icons | `changes/browser/themes/shared/material-symbols-outlined.woff2`, loaded from the browser itself, never from the network; `changes/browser/base/content/hilal/icons/*.svg` | Apache 2.0, Copyright Google LLC |
+| [Firefox-UI-Fix (Lepton)](https://github.com/black7375/Firefox-UI-Fix) by black7375 | Icons in menus, context menus, panels and the Library window | Its icon rules and images, copied by `scripts/sync-lepton-icons.py` into `changes/browser/components/hilal/content/lepton/` | MPL 2.0 |
+| [Beer CSS](https://github.com/beercss/beercss) 5.0.3 | Material Design components of the browser shell (address bar, menus, tabs, dialogs) | `changes/browser/components/hilal/content/theme/beer.css`, limited to Hilal's own elements | MIT, Copyright (c) 2021 Beer css! |
+| [M3E](https://github.com/matraic/m3e) by matraic | Material 3 Expressive switches, buttons and segmented buttons on the settings page | Vendored bundle `changes/browser/components/hilal/content/settings/m3e-web.all.min.mjs` | MIT, Copyright (c) 2025-2026 matraic |
+| [Material Symbols](https://github.com/google/material-design-icons) | Icon font of the shell, the new tab page and Boosts; Settings' navigation icons | `changes/browser/components/hilal/content/theme/material-symbols-outlined.woff2`, loaded from the browser itself, never from the network; `changes/browser/components/hilal/content/icons/*.svg` | Apache 2.0, Copyright Google LLC |
 | [uBlock Origin](https://github.com/gorhill/uBlock) by Raymond Hill | Built-in content blocker | [Signed stable release 1.78.0](https://addons.mozilla.org/firefox/downloads/file/5440433/ublock_origin-1.78.0.xpi), unmodified, in `changes/browser/app/distribution/extensions/`; its GPL text ships inside the extension | GPL 3.0 |
 | [Firefox translations](https://github.com/mozilla-l10n/firefox-l10n) | Firefox's own texts in Turkish | Fetched by `scripts/l10n.py setup` and built into the browser together with Hilal's own strings | MPL 2.0 |
 
@@ -42,11 +42,6 @@ components and, under "Hilal Browser Components", the components Hilal adds.
 | [Google Sans Flex](https://fonts.google.com/specimen/Google+Sans+Flex) and [Google Sans Code](https://fonts.google.com/specimen/Google+Sans+Code) | Fonts, Latin subsets served from the site itself (`www/src/fonts/`) | SIL Open Font License 1.1 |
 | [NASA Images](https://images.nasa.gov) (`iss066e086973`, `GSFC_20171208_Archive_e000865`) | Crescent Moon photographs in the interactive Boosts preview (`www/public/media/crescent-horizon.webp`, `crescent-lro.webp`) | Public domain (17 U.S.C. 105) |
 | TypeScript, tsx, esbuild, autoprefixer, @types/react | Development only, not shipped | Apache 2.0 / MIT |
-
-## Tools
-
-| Project | What it is used for | License |
-|---------|---------------------|---------|
 
 ## Updating this file
 

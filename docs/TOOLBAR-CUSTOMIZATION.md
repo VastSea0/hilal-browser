@@ -11,7 +11,7 @@ toolbar customization with one that is built for the shell.
 ## Where we are
 
 - The shell's top bar is built by hand in `createHeaderShell()`
-  (`changes/browser/base/content/hilal/HilalShell.js`). The order of Back,
+  (`changes/browser/components/hilal/content/HilalShell.js`). The order of Back,
   Forward, Reload, the address bar, its action buttons and the right-hand
   controls is fixed in code.
 - `#navigator-toolbox` is hidden (`HilalShell.css`, section 1), so Firefox's

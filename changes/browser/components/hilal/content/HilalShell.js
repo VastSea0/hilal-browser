@@ -17,7 +17,7 @@
     return;
   }
 
-  const { HilalPalette } = ChromeUtils.importESModule("resource:///modules/HilalPalette.sys.mjs");
+  const { HilalPalette } = ChromeUtils.importESModule("moz-src:///browser/components/hilal/HilalPalette.sys.mjs");
 
   const MaterialYouTheme = {
     COLOR_MAP: HilalPalette.named,
@@ -199,7 +199,7 @@
 
       try {
         const { HilalIconManager } = ChromeUtils.importESModule(
-          "resource:///modules/HilalIconManager.sys.mjs"
+          "moz-src:///browser/components/hilal/HilalIconManager.sys.mjs"
         );
         HilalIconManager.onWindowReady(window);
         window.addEventListener("activate", () => {
@@ -424,7 +424,7 @@
     if (!gHilalBangs) {
       try {
         const mod = ChromeUtils.importESModule(
-          "resource:///modules/HilalBangs.sys.mjs"
+          "moz-src:///browser/components/hilal/HilalBangs.sys.mjs"
         );
         gHilalBangs = mod.HilalBangs;
       } catch (e) {
@@ -676,8 +676,8 @@
             if (root?.id == "places") {
               // The Library window takes the Material styles too.
               for (const href of [
-                "chrome://browser/skin/hilal-m3-tokens.css",
-                "chrome://browser/skin/hilal-m3-firefox.css",
+                "chrome://browser/content/hilal/theme/tokens.css",
+                "chrome://browser/content/hilal/theme/firefox.css",
                 "chrome://browser/content/hilal/HilalLibrary.css",
               ]) {
                 doc.insertBefore(
@@ -1536,8 +1536,8 @@
           marker.id = "hilal-panel-sheets";
           doc.documentElement.prepend(marker);
           for (const href of [
-            "chrome://browser/skin/hilal-m3-tokens.css",
-            "chrome://browser/skin/hilal-m3-firefox.css",
+            "chrome://browser/content/hilal/theme/tokens.css",
+            "chrome://browser/content/hilal/theme/firefox.css",
             "chrome://browser/content/hilal/HilalPanelPages.css",
           ]) {
             const pi = doc.createProcessingInstruction(
@@ -2795,7 +2795,7 @@
 
     get boostsManager() {
       return ChromeUtils.importESModule(
-        "resource:///modules/hilal/boosts/HilalBoostsManager.sys.mjs"
+        "moz-src:///browser/components/hilal/boosts/HilalBoostsManager.sys.mjs"
       ).gHilalBoostsManager;
     },
 
@@ -2968,7 +2968,7 @@
         return;
       }
       const { HilalShareClient } = ChromeUtils.importESModule(
-        "resource:///modules/hilal/boosts/HilalShareClient.sys.mjs"
+        "moz-src:///browser/components/hilal/boosts/HilalShareClient.sys.mjs"
       );
       const share = HilalShareClient.parseShareUrl(location.spec);
       if (!share) {

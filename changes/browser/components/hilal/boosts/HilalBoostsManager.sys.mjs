@@ -3,7 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 import { JSONFile } from "resource://gre/modules/JSONFile.sys.mjs";
-import { nsHilalBoostStyles } from "resource:///modules/hilal/boosts/HilalBoostStyles.sys.mjs";
+import { nsHilalBoostStyles } from "moz-src:///browser/components/hilal/boosts/HilalBoostStyles.sys.mjs";
 
 const SHELL_THEME_TOKENS = [
   "--primary",

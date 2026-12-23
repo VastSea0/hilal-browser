@@ -12,7 +12,7 @@
   font-family: "Material Symbols Outlined";
   font-style: normal;
   font-weight: 100 700;
-  src: url("chrome://browser/skin/material-symbols-outlined.woff2") format("woff2");
+  src: url("chrome://browser/content/hilal/theme/material-symbols-outlined.woff2") format("woff2");
 }
 
 :root {

@@ -77,7 +77,7 @@ object SearchEngines {
 }
 
 /**
- * Built-in bangs aligned 1:1 with desktop `changes/browser/modules/HilalBangs.sys.mjs`,
+ * Built-in bangs aligned 1:1 with desktop `changes/browser/components/hilal/HilalBangs.sys.mjs`,
  * plus Turkish Wikipedia (`!wtr`), OpenStreetMap (`!m`), Google Maps (`!gm`), and MDN (`!mdn`).
  */
 object Bangs {

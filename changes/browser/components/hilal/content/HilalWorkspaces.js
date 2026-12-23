@@ -183,7 +183,7 @@
   ];
 
   const { HilalPalette } = ChromeUtils.importESModule(
-    "resource:///modules/HilalPalette.sys.mjs"
+    "moz-src:///browser/components/hilal/HilalPalette.sys.mjs"
   );
   // Colors stored by name, which containers know as well.
   const COLOR_VALUES = HilalPalette.named;

@@ -4,7 +4,7 @@ import { Icon } from "../ui/Icon";
 import { Shape } from "../ui/Shape";
 
 // The bangs Hilal ships with: DEFAULT_BANGS in
-// changes/browser/modules/HilalBangs.sys.mjs. Keep the two lists in step.
+// changes/browser/components/hilal/HilalBangs.sys.mjs. Keep the two lists in step.
 const SITES: Record<string, { name: string; search: string; home: string }> = {
   google: { name: "Google", search: "https://www.google.com/search?q={query}", home: "https://www.google.com" },
   youtube: { name: "YouTube", search: "https://www.youtube.com/results?search_query={query}", home: "https://www.youtube.com" },
