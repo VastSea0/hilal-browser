@@ -20,43 +20,11 @@ export interface ReleaseSummary {
   assets: ReleaseAsset[];
 }
 
-export interface UpdateManifestEntry {
-  platform: string;
-  target?: string | string[];
-  url: string;
-  hashFunction?: string;
-  hashValue: string;
-  size: number;
-  type?: string;
-  displayVersion?: string;
-  firefoxVersion?: string;
-  appVersion?: string;
-  platformVersion?: string;
-  buildID?: string;
-  detailsURL?: string;
-  actions?: string;
-}
-
-export interface UpdateManifest {
-  schema?: number;
-  version?: string;
-  displayVersion?: string;
-  firefoxVersion?: string;
-  appVersion?: string;
-  platformVersion?: string;
-  buildID?: string;
-  channel?: string;
-  detailsURL?: string;
-  actions?: string;
-  updates?: UpdateManifestEntry[];
-  platforms?: Record<string, Omit<UpdateManifestEntry, "platform">>;
-}
-
 const GITHUB_API = "https://api.github.com";
 
-export function getRepository(): string {
-  return process.env.HILAL_UPDATE_REPO || "VastSea0/hilal-browser";
-}
+const owner = "VastSea0";
+const name = "hilal-browser";
+const repo = `${owner}/${name}`;
 
 function githubHeaders(): HeadersInit {
   const headers: HeadersInit = {
@@ -110,7 +78,6 @@ const RELEASES_QUERY = `
 `;
 
 async function fetchGithubReleasesGraphQL(limit: number): Promise<ReleaseSummary[]> {
-  const [owner, name] = getRepository().split("/");
   const response = await fetch(`${GITHUB_API}/graphql`, {
     method: "POST",
     headers: { ...githubHeaders(), "Content-Type": "application/json" },
@@ -158,7 +125,6 @@ async function fetchGithubReleasesGraphQL(limit: number): Promise<ReleaseSummary
 }
 
 async function fetchGithubReleasesRest(limit: number): Promise<ReleaseSummary[]> {
-  const repo = getRepository();
   const response = await fetch(
     `${GITHUB_API}/repos/${repo}/releases?per_page=${limit}`,
     { headers: githubHeaders() }
@@ -181,13 +147,9 @@ export function isAndroidRelease(release: ReleaseSummary): boolean {
 /** Newest desktop release, for the desktop updater. Android releases are skipped. */
 export async function fetchLatestRelease(): Promise<ReleaseSummary | null> {
   const releases = await fetchGithubReleases(30);
-  const includePrerelease = process.env.HILAL_UPDATE_INCLUDE_PRERELEASES === "1";
   return (
     releases.find(
-      release =>
-        !release.draft &&
-        !isAndroidRelease(release) &&
-        (includePrerelease || !release.prerelease)
+      release => !release.draft && !release.prerelease && !isAndroidRelease(release)
     ) || null
   );
 }
@@ -227,28 +189,6 @@ export function normalizeRelease(item: any): ReleaseSummary {
         }))
       : [],
   };
-}
-
-export function findUpdateManifestAsset(
-  release: ReleaseSummary
-): ReleaseAsset | null {
-  const configured = process.env.HILAL_UPDATE_MANIFEST_ASSET;
-  if (configured) {
-    const exact = release.assets.find(asset => asset.name === configured);
-    if (exact) {
-      return exact;
-    }
-  }
-
-  return (
-    release.assets.find(asset =>
-      /(^|[-_.])updates?(-manifest)?\.json$/i.test(asset.name)
-    ) ||
-    release.assets.find(asset =>
-      /(^|[-_.])update-manifest\.json$/i.test(asset.name)
-    ) ||
-    null
-  );
 }
 
 export interface ChangelogCommitSummary {
@@ -349,7 +289,6 @@ async function fetchLiveChangelogGraphQL(
   releaseLimit: number,
   commitLimit: number
 ): Promise<LiveChangelogFeed> {
-  const [owner, name] = getRepository().split("/");
   const response = await fetch(`${GITHUB_API}/graphql`, {
     method: "POST",
     headers: { ...githubHeaders(), "Content-Type": "application/json" },
@@ -414,7 +353,6 @@ async function fetchLiveChangelogRest(
   releaseLimit: number,
   commitLimit: number
 ): Promise<LiveChangelogFeed> {
-  const repo = getRepository();
   const headers = githubHeaders();
   const [relRes, comRes, tagRes] = await Promise.all([
     fetch(`${GITHUB_API}/repos/${repo}/releases?per_page=${Math.min(releaseLimit, 100)}`, { headers }),
@@ -485,17 +423,4 @@ async function fetchLiveChangelogRest(
     releases,
     commits,
   };
-}
-
-export async function fetchJsonAsset<T>(asset: ReleaseAsset): Promise<T> {
-  const response = await fetch(asset.browser_download_url, {
-    headers: {
-      Accept: "application/octet-stream",
-      "User-Agent": "Hilal-Browser-Update-Service",
-    },
-  });
-  if (!response.ok) {
-    throw new Error(`GitHub asset request failed: ${response.status}`);
-  }
-  return response.json() as Promise<T>;
 }
