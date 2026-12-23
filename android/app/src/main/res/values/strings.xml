@@ -178,6 +178,17 @@
     <string name="addon_permission_body">It will be able to:</string>
     <string name="addon_permission_sites">Access your data on %1$s</string>
     <string name="addon_permission_all_sites">Access your data on all websites</string>
+    <string name="addon_update">Update</string>
+    <string name="addon_update_title">Update %1$s?</string>
+    <string name="addon_update_body">The new version will also be able to:</string>
+    <string name="addons_check_updates">Check for updates</string>
+    <string name="addons_auto_update">Add-ons also update on their own once a day</string>
+    <string name="addons_checking_updates">Checking for updates…</string>
+    <string name="addons_up_to_date">All add-ons are up to date</string>
+    <string name="addons_updated">Updated: %1$s</string>
+    <string name="addons_update_waiting">%1$s needs your permission to update. Tap to review it.</string>
+    <string name="addons_update_restart">Updates the next time Hilal starts: %1$s</string>
+    <string name="addons_update_failed">Couldn\'t update every add-on. Check your connection and try again.</string>
     <string name="add">Add</string>
 
     <!-- Settings -->

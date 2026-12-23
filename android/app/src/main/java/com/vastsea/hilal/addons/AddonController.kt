@@ -7,10 +7,13 @@ import androidx.compose.runtime.Immutable
 import com.vastsea.hilal.live.LiveApplier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -23,6 +26,7 @@ import org.mozilla.geckoview.WebExtension
 import org.mozilla.geckoview.WebExtensionController
 import java.io.File
 import java.util.WeakHashMap
+import java.util.concurrent.CancellationException
 import kotlin.coroutines.resume
 
 @Immutable
@@ -56,9 +60,23 @@ class AddonPopup(
     val session: GeckoSession,
 )
 
+/** What the last check for add-on updates came to; add-ons are given by name. */
+@Immutable
+data class AddonUpdates(
+    val checking: Boolean = false,
+    val checked: Boolean = false,
+    val updated: List<String> = emptyList(),
+    /** Updates that ask for new permissions and wait for the user. */
+    val waiting: List<String> = emptyList(),
+    /** Downloaded, and in use from the next start of the app. */
+    val afterRestart: List<String> = emptyList(),
+    val failed: Boolean = false,
+)
+
 /** An install or update that needs the user's consent for the listed permissions. */
 class PermissionRequest(
     val addonName: String,
+    val isUpdate: Boolean,
     val permissions: List<String>,
     val origins: List<String>,
     private val onAnswer: (Boolean) -> Unit,
@@ -82,6 +100,9 @@ class AddonController(
     private val _activePopup = MutableStateFlow<AddonPopup?>(null)
     val activePopup: StateFlow<AddonPopup?> = _activePopup.asStateFlow()
 
+    private val _updates = MutableStateFlow(AddonUpdates())
+    val updates: StateFlow<AddonUpdates> = _updates.asStateFlow()
+
     private val _actionRevision = MutableStateFlow(0)
     val actionRevision: StateFlow<Int> = _actionRevision.asStateFlow()
 
@@ -96,7 +117,19 @@ class AddonController(
     private val sessionActions = WeakHashMap<GeckoSession, MutableMap<String, WebExtension.Action>>()
     private val boundSessions = WeakHashMap<GeckoSession, Boolean>()
 
+    private val prefs = context.getSharedPreferences("hilal_addons", Context.MODE_PRIVATE)
+
     private var bundledInstall = false
+    private var bundledInPrivateTabs = true
+
+    /** Only a check the user started may interrupt them with a permission prompt. */
+    private var askDuringUpdate = false
+    private val declinedUpdates = HashSet<String>()
+
+    // An add-on can hold its update until the next start, as uBlock Origin does
+    // so that it never stops filtering in between.
+    private val heldUpdates = LinkedHashSet<String>()
+    private var updateLoop: Job? = null
 
     fun start() {
         controller.setPromptDelegate(object : WebExtensionController.PromptDelegate {
@@ -107,7 +140,7 @@ class AddonController(
                 dataCollectionPermissions: Array<out String>,
             ): GeckoResult<WebExtension.PermissionPromptResponse> {
                 if (bundledInstall) {
-                    return GeckoResult.fromValue(WebExtension.PermissionPromptResponse(true, true, false))
+                    return GeckoResult.fromValue(WebExtension.PermissionPromptResponse(true, bundledInPrivateTabs, false))
                 }
                 val result = GeckoResult<WebExtension.PermissionPromptResponse>()
                 ask(extension, permissions, origins) { allow ->
@@ -122,8 +155,16 @@ class AddonController(
                 newOrigins: Array<out String>,
                 newDataCollectionPermissions: Array<out String>,
             ): GeckoResult<AllowOrDeny> {
+                if (bundledInstall) return GeckoResult.fromValue(AllowOrDeny.ALLOW)
+                if (!askDuringUpdate) {
+                    declinedUpdates += extension.id
+                    return GeckoResult.fromValue(AllowOrDeny.DENY)
+                }
                 val result = GeckoResult<AllowOrDeny>()
-                ask(extension, newPermissions, newOrigins) { result.complete(if (it) AllowOrDeny.ALLOW else AllowOrDeny.DENY) }
+                ask(extension, newPermissions, newOrigins, isUpdate = true) { allow ->
+                    if (!allow) declinedUpdates += extension.id
+                    result.complete(if (allow) AllowOrDeny.ALLOW else AllowOrDeny.DENY)
+                }
                 return result
             }
 
@@ -171,9 +212,75 @@ class AddonController(
         scope.launch {
             val installed = controller.list().await().orEmpty()
             installed.forEach(::attachDelegates)
-            if (installed.none { it.id == UBLOCK_ID }) installBundledUblock()
+            val ublock = installed.firstOrNull { it.id == UBLOCK_ID }
+            if (ublock == null || compareVersions(ublock.metaData.version, UBLOCK_VERSION) < 0) {
+                installBundledUblock(ublock)
+            }
             refresh()
         }
+        if (updateLoop == null) {
+            updateLoop = scope.launch {
+                delay(FIRST_UPDATE_CHECK_DELAY_MS)
+                while (isActive) {
+                    val last = prefs.getLong(PREF_LAST_UPDATE_CHECK, 0)
+                    if (isUpdateCheckDue(last, System.currentTimeMillis())) checkForUpdates(ask = false)
+                    delay(UPDATE_LOOP_INTERVAL_MS)
+                }
+            }
+        }
+    }
+
+    /** Updates every add-on from the place it came from, one after another. */
+    fun updateAll() {
+        scope.launch { checkForUpdates(ask = true) }
+    }
+
+    private suspend fun checkForUpdates(ask: Boolean) {
+        if (_updates.value.checking) return
+        _updates.value = AddonUpdates(checking = true)
+        askDuringUpdate = ask
+        declinedUpdates.clear()
+        val updated = mutableListOf<String>()
+        val waiting = mutableListOf<String>()
+        var failed = false
+        try {
+            val extensions = controller.list().await().orEmpty().filterNot { isInternalAddonId(it.id) }
+            for (extension in extensions) {
+                val name = extension.metaData.name?.ifBlank { null } ?: extension.id
+                try {
+                    controller.update(extension).await()?.let {
+                        attachDelegates(it)
+                        updated += "$name ${it.metaData.version}"
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    when {
+                        extension.id in declinedUpdates -> waiting += name
+                        e.isPostponed() -> heldUpdates += name
+                        else -> {
+                            Log.w(TAG, "Update failed for ${extension.id}", e)
+                            failed = true
+                        }
+                    }
+                }
+            }
+            if (!failed) prefs.edit().putLong(PREF_LAST_UPDATE_CHECK, System.currentTimeMillis()).apply()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Update check failed", e)
+            failed = true
+        } finally {
+            _updates.value = AddonUpdates(
+                checked = true,
+                updated = updated,
+                waiting = waiting,
+                afterRestart = heldUpdates.toList(),
+                failed = failed,
+            )
+        }
+        refresh()
     }
 
     fun bindSession(session: GeckoSession) {
@@ -285,9 +392,16 @@ class AddonController(
         _actionRevision.update { it + 1 }
     }
 
-    private fun ask(extension: WebExtension, permissions: Array<out String>, origins: Array<out String>, done: (Boolean) -> Unit) {
+    private fun ask(
+        extension: WebExtension,
+        permissions: Array<out String>,
+        origins: Array<out String>,
+        isUpdate: Boolean = false,
+        done: (Boolean) -> Unit,
+    ) {
         _permissionRequest.value = PermissionRequest(
             addonName = extension.metaData.name ?: extension.id,
+            isUpdate = isUpdate,
             permissions = permissions.toList(),
             origins = origins.toList(),
         ) { allow ->
@@ -404,7 +518,8 @@ class AddonController(
         return GeckoResult.fromValue(popupSession)
     }
 
-    private suspend fun installBundledUblock() {
+    /** Installs uBlock Origin, or brings an [older] one up to the bundled version with its settings kept. */
+    private suspend fun installBundledUblock(older: WebExtension?) {
         val file = withContext(Dispatchers.IO) {
             File(context.filesDir, "extensions").apply { mkdirs() }.resolve("$UBLOCK_ID.xpi").also { target ->
                 context.assets.open("extensions/$UBLOCK_ID.xpi").use { input ->
@@ -413,22 +528,53 @@ class AddonController(
             }
         }
         bundledInstall = true
+        bundledInPrivateTabs = older?.metaData?.allowedInPrivateBrowsing != false
         try {
             val extension = controller.install("file://${file.absolutePath}").await()
             if (extension != null) {
-                controller.setAllowedInPrivateBrowsing(extension, true).await()
+                if (older == null) controller.setAllowedInPrivateBrowsing(extension, true).await()
                 attachDelegates(extension)
             }
         } catch (e: Exception) {
-            Log.w(TAG, "Bundled uBlock Origin install failed", e)
+            if (e.isPostponed()) heldUpdates += older?.metaData?.name ?: UBLOCK_ID
+            else Log.w(TAG, "Bundled uBlock Origin install failed", e)
         } finally {
             bundledInstall = false
         }
     }
 
+    private fun Throwable.isPostponed(): Boolean =
+        this is WebExtension.InstallException && code == WebExtension.InstallException.ErrorCodes.ERROR_POSTPONED
+
     companion object {
         private const val TAG = "AddonController"
         private const val UBLOCK_ID = "uBlock0@raymondhill.net"
+
+        /** The version in assets/extensions; a unit test keeps the two together. */
+        internal const val UBLOCK_VERSION = "1.78.0"
+
+        private const val PREF_LAST_UPDATE_CHECK = "last_update_check"
+        private const val FIRST_UPDATE_CHECK_DELAY_MS = 60_000L
+        private const val UPDATE_LOOP_INTERVAL_MS = 60 * 60_000L
+        internal const val UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60_000L
+
+        /** Also due when the clock was set back past the last check. */
+        internal fun isUpdateCheckDue(last: Long, now: Long): Boolean =
+            now - last >= UPDATE_CHECK_INTERVAL_MS || now < last
+
+        /** Compares dotted versions number by number; a missing part counts as zero. */
+        internal fun compareVersions(a: String, b: String): Int {
+            val left = versionParts(a)
+            val right = versionParts(b)
+            for (i in 0 until maxOf(left.size, right.size)) {
+                val order = left.getOrElse(i) { 0L }.compareTo(right.getOrElse(i) { 0L })
+                if (order != 0) return order
+            }
+            return 0
+        }
+
+        private fun versionParts(version: String): List<Long> =
+            version.split('.').map { part -> part.takeWhile(Char::isDigit).toLongOrNull() ?: 0L }
 
         internal fun isInternalAddonId(id: String): Boolean = id == LiveApplier.EXTENSION_ID
     }
