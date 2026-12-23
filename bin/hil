@@ -83,6 +83,17 @@ def copy(name, source, target):
     shutil.copy(source / name, target / name)
 
 
+def remove(name):
+    """Deletes a file from changes/ and the folders that are empty without it."""
+    path = CHANGES / name
+    path.unlink()
+    for folder in path.parents:
+        if any(folder.iterdir()):
+            break
+        folder.rmdir()
+    print(f"removed changes/{name}")
+
+
 def diff_start(patch):
     """A patch starts with the reason for it, then come the diffs."""
     return patch.index(b"diff --git ")
@@ -100,6 +111,12 @@ def digests():
 def edits():
     """The files edited in engine/ since the last apply or refresh."""
     return lines(git("diff", "--name-only", "--no-renames", APPLIED))
+
+
+def same_as_in_engine(name, digests):
+    path = ENGINE / name
+    digest = hashlib.sha1(path.read_bytes()).hexdigest() if path.exists() else None
+    return digest == digests.get(name)
 
 
 def applied_digests():
@@ -159,7 +176,7 @@ def apply(args):
     for name in copies:
         copy(name, CHANGES, ENGINE)
     result = git(
-        *("apply", "--3way", "--whitespace=nowarn"),
+        *("apply", "--3way", "--allow-empty", "--whitespace=nowarn"),
         *(str(CHANGES / patch) for patch in patches),
         check=False,
     )
@@ -184,7 +201,11 @@ def refresh(_args):
     edited = set(edits())
     in_engine = {owner.get(name, name) for name in edited}
     in_changes = {n for n in applied.keys() | current.keys() if applied.get(n) != current.get(n)}
-    both = in_engine & in_changes & applied.keys()
+    both = {
+        name
+        for name in in_engine & in_changes & applied.keys()
+        if not same_as_in_engine(name, current)
+    }
     newer = in_changes - in_engine
     if both:
         sys.exit("hil: edited in changes/ and in engine/\n" + "\n".join(sorted(both)))
@@ -216,19 +237,15 @@ def refresh(_args):
         old = (CHANGES / patch).read_bytes()
         new = old[: diff_start(old)] + body
         if not body:
-            (CHANGES / patch).unlink()
-            print(f"removed changes/{patch}")
+            remove(patch)
         elif new != old:
             (CHANGES / patch).write_bytes(new)
             print(f"wrote changes/{patch}")
 
     for name in sorted(edited.union(new_files) - newer - owner.keys()):
-        if not (ENGINE / name).exists():
+        if name not in {*new_files, *patched} or not (ENGINE / name).exists():
             if name in copies:
-                (CHANGES / name).unlink()
-                print(f"removed changes/{name}")
-        elif name not in new_files and name not in copies:
-            continue  # back to Firefox's own version
+                remove(name)
         elif name not in copies or (ENGINE / name).read_bytes() != (CHANGES / name).read_bytes():
             copy(name, ENGINE, CHANGES)
             print(f"wrote changes/{name}")
