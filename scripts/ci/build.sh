@@ -25,16 +25,11 @@ printf 'HILAL="%s"\n. "$HILAL/mozconfigs/ci-%s"\n' "$repo" "$target" > "$engine/
 echo "=== mozconfig ($target)"
 cat "$repo/mozconfigs/ci-$target"
 
-# The About dialog reads these to tell nightly builds from releases.
-if [ -n "${HILAL_CHANNEL:-}" ]; then
+# The About dialog shows the commit of a nightly build.
+if [ "${HILAL_CHANNEL:-}" = nightly ]; then
   prefs="$engine/browser/branding/hilal/pref/firefox-branding.js"
-  sed -i.bak '/^pref("hilal\.build\./d' "$prefs" && rm -f "$prefs.bak"
-  {
-    echo "pref(\"hilal.build.channel\", \"$HILAL_CHANNEL\");"
-    echo "pref(\"hilal.build.commit\", \"$(git -C "$repo" rev-parse --short HEAD)\");"
-  } >> "$prefs"
-  echo "=== channel: $HILAL_CHANNEL"
-  tail -n 2 "$prefs"
+  sed -i.bak '/^pref("hilal\.build\.commit"/d' "$prefs" && rm -f "$prefs.bak"
+  echo "pref(\"hilal.build.commit\", \"$(git -C "$repo" rev-parse --short HEAD)\");" >> "$prefs"
 fi
 
 cd "$engine"

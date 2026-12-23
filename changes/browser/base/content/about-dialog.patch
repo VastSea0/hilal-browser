@@ -1,7 +1,37 @@
-Point the links in the About dialog and Help at Hilal's pages.
+Show the Hilal and the Firefox version in the About dialog and in Settings, and
+point the links of the About dialog at Hilal.
 
+diff --git a/browser/base/content/aboutDialog.js b/browser/base/content/aboutDialog.js
+index f6e1391baf12..51b986302de4 100644
+--- a/browser/base/content/aboutDialog.js
++++ b/browser/base/content/aboutDialog.js
+@@ -51,8 +51,14 @@ function init() {
+     ["base-arch-nightly", "aboutdialog-version-arch-nightly"],
+   ]);
+   let versionIdKey = "base";
++  // scripts/ci/build.sh sets this pref in nightly builds.
++  let nightlyCommit = Services.prefs.getStringPref("hilal.build.commit", "");
++  let hilalVersion = AppConstants.MOZ_APP_VERSION_DISPLAY;
++  if (nightlyCommit) {
++    hilalVersion += ` Nightly ${nightlyCommit}`;
++  }
+   let versionAttributes = {
+-    version: AppConstants.MOZ_APP_VERSION_DISPLAY,
++    version: `${hilalVersion} (Firefox ${Services.appinfo.version})`,
+   };
+ 
+   let arch = Services.sysinfo.get("arch");
+@@ -108,7 +114,7 @@ function init() {
+     let channel = UpdateUtils.UpdateChannel;
+     document.l10n.setAttributes(channelLabel, channelAttrs.id, { channel });
+     if (
+-      /^release($|\-)/.test(channel) ||
++      /^(hilal-)?release($|\-)/.test(channel) ||
+       Services.sysinfo.getProperty("isPackagedApp")
+     ) {
+       channelLabel.hidden = true;
 diff --git a/browser/base/content/aboutDialog.xhtml b/browser/base/content/aboutDialog.xhtml
-index 3ffd464b960a..0809f273d608 100644
+index 3ffd464b960a..2fb340c17d3d 100644
 --- a/browser/base/content/aboutDialog.xhtml
 +++ b/browser/base/content/aboutDialog.xhtml
 @@ -35,6 +35,7 @@
@@ -12,12 +42,7 @@ index 3ffd464b960a..0809f273d608 100644
    </linkset>
  
    <html:div id="aboutDialogContainer">
-@@ -120,17 +121,17 @@
-           <vbox id="experimental" hidden="true">
-             <description class="text-blurb" id="warningDesc" data-l10n-id="warningDesc-version"></description>
-             <description class="text-blurb" id="communityExperimentalDesc" data-l10n-id="community-exp">
--              <label is="text-link" href="https://www.mozilla.org/?utm_source=firefox-browser&#38;utm_medium=firefox-desktop&#38;utm_campaign=about-dialog" data-l10n-name="community-exp-mozillaLink"/>
-+              <label is="text-link" href="https://hilal-browser.vercel.app" data-l10n-name="community-exp-mozillaLink"/>
+@@ -124,13 +125,13 @@
                <label is="text-link" useoriginprincipal="true" href="about:credits" data-l10n-name="community-exp-creditsLink"/>
              </description>
            </vbox>
@@ -48,17 +73,16 @@ index 3ffd464b960a..0809f273d608 100644
        </hbox>
        <description id="trademark" data-l10n-id="trademarkInfo"></description>
      </vbox>
-diff --git a/browser/base/content/utilityOverlay.js b/browser/base/content/utilityOverlay.js
-index bdfabc3f75c7..c80767afb8ab 100644
---- a/browser/base/content/utilityOverlay.js
-+++ b/browser/base/content/utilityOverlay.js
-@@ -536,6 +536,9 @@ function makeURLAbsolute(aBase, aUrl) {
- 
- function getHelpLinkURL(aHelpTopic) {
-   var url = Services.urlFormatter.formatURLPref("app.support.baseURL");
-+  if (url.includes("github.com") || url.includes("hilal-browser.vercel.app")) {
-+    return url;
-+  }
-   return url + aHelpTopic;
- }
- 
+diff --git a/browser/components/preferences/config/about-firefox.mjs b/browser/components/preferences/config/about-firefox.mjs
+index 07ee0aefd244..903606115f34 100644
+--- a/browser/components/preferences/config/about-firefox.mjs
++++ b/browser/components/preferences/config/about-firefox.mjs
+@@ -198,7 +198,7 @@ Preferences.addSetting(
+ Preferences.addSetting({
+   id: "updateAppInfo",
+   getControlConfig(config) {
+-    let version = AppConstants.MOZ_APP_VERSION_DISPLAY;
++    let version = `${AppConstants.MOZ_APP_VERSION_DISPLAY} (Firefox ${Services.appinfo.version})`;
+     let distribution;
+     let distributionId;
+     let releaseNotesURL = "";

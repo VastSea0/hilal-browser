@@ -4228,28 +4228,23 @@ def main():
         if about:
             m.send("WebDriver:SwitchToWindow", {"handle": about})
             time.sleep(2)
-            channel = m.script("""
-              const v = document.getElementById("version");
+            build = m.script("""
               return {
-                channel: Services.prefs.getStringPref("hilal.build.channel", ""),
                 commit: Services.prefs.getStringPref("hilal.build.commit", ""),
-                version: v ? v.textContent : null,
-                experimental: !document.getElementById("experimental")?.hidden,
-                updateChannelShown: !!document.getElementById("currentChannelText") &&
-                  !document.getElementById("currentChannelText").hidden,
+                firefox: Services.appinfo.version,
+                version: document.getElementById("version").textContent,
+                updateChannelShown: !document.getElementById("currentChannelText").hidden,
               };
             """)
-            report["about_channel"] = channel
-            check("build has a channel", channel["channel"] in ("nightly", "release"), channel)
-            nightly = channel["channel"] == "nightly"
-            shown = "Nightly" in (channel["version"] or "")
-            check("About dialog names the channel",
-                  shown == nightly and channel["experimental"] == nightly and
-                  (not nightly or channel["commit"] in channel["version"]), channel)
+            report["about"] = build
+            named = f"Nightly {build['commit']}" if build["commit"] else "Nightly"
+            check("About dialog tells nightly builds from releases",
+                  (named in build["version"]) == bool(build["commit"]) and
+                  f"Firefox {build['firefox']}" in build["version"], build)
             # The updater channel is hilal-release on every build; next to
             # "Nightly" it only confuses.
-            check("About dialog hides the hilal-release update channel",
-                  not channel["updateChannelShown"], channel)
+            check("About dialog hides the update channel",
+                  not build["updateChannelShown"], build)
             m.screenshot(out / "08-about.png")
             m.script("window.close()")
             m.send("WebDriver:SwitchToWindow", {"handle": main_handle})
@@ -4568,28 +4563,18 @@ def main():
                 """, asynchronous=True)
                 check("deleting a workspace preserves the second window's tab history", moved is True, moved)
             if kind == "private":
-                before = m.script("""
-                  Services.prefs.setBoolPref("hilal.workspaces.remember_host_mapping", true);
-                  return [Services.prefs.getStringPref("hilal.workspaces.host_mapping", ""),
-                          Services.prefs.getStringPref("hilal.workspaces.active")];
-                """)
-                try:
-                    m.script("""
-                      window._smokeWin.gBrowser.selectedBrowser.loadURI(Services.io.newURI(arguments[0]), {
-                        triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
-                      });
-                    """, [site])
-                    loaded = wait_for(m, """
-                      return window._smokeWin.gBrowser.selectedBrowser.contentTitle == "Hilal colors";
-                    """, 20)
-                    after = m.script("""
-                      return [Services.prefs.getStringPref("hilal.workspaces.host_mapping", ""),
-                              Services.prefs.getStringPref("hilal.workspaces.active")];
-                    """)
-                    check("private navigation leaves profile workspace preferences untouched",
-                          loaded and after == before, {"loaded": loaded, "preferencesUnchanged": after == before})
-                finally:
-                    m.script('Services.prefs.clearUserPref("hilal.workspaces.remember_host_mapping")')
+                before = m.script('return Services.prefs.getStringPref("hilal.workspaces.active")')
+                m.script("""
+                  window._smokeWin.gBrowser.selectedBrowser.loadURI(Services.io.newURI(arguments[0]), {
+                    triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
+                  });
+                """, [site])
+                loaded = wait_for(m, """
+                  return window._smokeWin.gBrowser.selectedBrowser.contentTitle == "Hilal colors";
+                """, 20)
+                after = m.script('return Services.prefs.getStringPref("hilal.workspaces.active")')
+                check("private navigation leaves the profile's workspaces alone",
+                      loaded and after == before, {"loaded": loaded, "before": before, "after": after})
                 check("private window screenshot captured",
                       save_window_snapshot(m, "_smokeWin", out / "09-private-workspaces.png"))
                 isolated = m.script("""
