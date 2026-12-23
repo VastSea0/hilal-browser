@@ -1,7 +1,7 @@
 Load Hilal's shell, workspaces and welcome screen in the browser window.
 
 diff --git a/browser/base/content/browser.xhtml b/browser/base/content/browser.xhtml
-index 661a81551967..478af43ea6ab 100644
+index 661a81551967..89ac05aa5f5e 100644
 --- a/browser/base/content/browser.xhtml
 +++ b/browser/base/content/browser.xhtml
 @@ -39,6 +39,13 @@
@@ -18,7 +18,15 @@ index 661a81551967..478af43ea6ab 100644
  
    <link rel="stylesheet" href="chrome://browser/skin/controlcenter/panel.css" />
    <link
-@@ -150,5 +157,15 @@
+@@ -63,6 +70,7 @@
+   <link rel="localization" href="browser/firefoxRelay.ftl"/>
+   <link rel="localization" href="browser/firefoxView.ftl"/>
+   <link rel="localization" href="browser/genai.ftl"/>
++  <link rel="localization" href="browser/hilal.ftl"/>
+   <link rel="localization" href="browser/identityCredentialNotification.ftl" />
+   <link rel="localization" href="browser/ipProtection.ftl"/>
+   <link rel="localization" href="browser/menubar.ftl"/>
+@@ -150,5 +158,15 @@
  
    <!-- Put it at the very end to make sure it's not covered by anything. -->
    <html:div id="fullscr-toggler" hidden="hidden"/>

@@ -5166,7 +5166,7 @@
     },
 
     l10nSync(id) {
-      this._syncL10n ??= new Localization(["browser/browser.ftl"], true);
+      this._syncL10n ??= new Localization(["browser/hilal.ftl"], true);
       return this._syncL10n.formatValueSync(id);
     },
 

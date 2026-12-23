@@ -1,14 +1,14 @@
 Point the links in the About dialog and Help at Hilal's pages.
 
 diff --git a/browser/base/content/aboutDialog.xhtml b/browser/base/content/aboutDialog.xhtml
-index 3ffd464b960a..3f2db0e60f34 100644
+index 3ffd464b960a..0809f273d608 100644
 --- a/browser/base/content/aboutDialog.xhtml
 +++ b/browser/base/content/aboutDialog.xhtml
 @@ -35,6 +35,7 @@
  
      <html:link rel="localization" href="branding/brand.ftl"/>
      <html:link rel="localization" href="browser/aboutDialog.ftl"/>
-+    <html:link rel="localization" href="browser/browser.ftl"/>
++    <html:link rel="localization" href="browser/hilal.ftl"/>
    </linkset>
  
    <html:div id="aboutDialogContainer">

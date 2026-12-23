@@ -35,25 +35,8 @@ attached to the workflow run.
 
 ## Translations
 
-You do not need to clone or build Firefox to translate Hilal. Firefox's base
-strings come from Mozilla's official `firefox-l10n` repository; this repository
-only carries Hilal's custom strings for Desktop, Android, and the website.
-
-```bash
-# Scaffold a new language from English (for example, German)
-python3 scripts/init-locale.py de
-
-# Check coverage and placeholders
-python3 scripts/check-locales.py --android de
-
-# Update language counts and percentages in docs/TRANSLATING.md and README.md
-python3 scripts/l10n-stats.py --update-docs
-```
-
-See [docs/TRANSLATING.md](docs/TRANSLATING.md) for the full guide and current
-translation status, or open a
-[Translation issue](https://github.com/VastSea0/hilal-browser/issues/new?template=translation.yml)
-to coordinate a new language.
+You do not have to build anything to translate Hilal or to correct a translation.
+See [docs/TRANSLATING.md](docs/TRANSLATING.md).
 
 ## Pull requests
 

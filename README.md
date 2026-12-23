@@ -7,9 +7,6 @@
 <p align="center">
   <a href="https://github.com/VastSea0/hilal-browser/releases"><img src="https://img.shields.io/github/v/release/VastSea0/hilal-browser?style=flat-square&label=release" alt="Latest release" /></a>
   <a href="https://github.com/VastSea0/hilal-browser/actions/workflows/verify-patches.yml"><img src="https://img.shields.io/github/actions/workflow/status/VastSea0/hilal-browser/verify-patches.yml?branch=main&style=flat-square&label=patches" alt="Patch verification" /></a>
-  <!-- L10N-BADGE:START -->
-  <a href="docs/TRANSLATING.md"><img src="https://img.shields.io/badge/languages-2-2ea44f?style=flat-square" alt="Supported languages: 2" /></a>
-  <!-- L10N-BADGE:END -->
   <a href="https://discord.gg/JZJ4tmPHFw"><img src="https://img.shields.io/badge/Discord-5865F2?style=flat-square&logo=discord&logoColor=white" alt="Discord" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/VastSea0/hilal-browser?style=flat-square" alt="License" /></a>
 </p>
@@ -159,20 +156,8 @@ new Firefox release.
 
 ## Translations
 
-<!-- L10N-STATUS:START -->
-Hilal currently tracks **2 languages** (1 translation(s) plus the English source) across **1707 custom strings** (Desktop: 656, Android: 546, Website: 505).
-
-| Language | Code | Status | Desktop | Android | Website | Overall |
-| --- | --- | --- | --- | --- | --- | --- |
-| English (US) | `en-US` | Source | 100% (656/656) | 100% (546/546) | 100% (505/505) | 100% |
-| Turkish (Türkçe) | `tr` | Shipped | 100% (656/656) | 100% (546/546) | 100% (505/505) | 100% |
-<!-- L10N-STATUS:END -->
-
-Help translate Hilal into your language without cloning or compiling Firefox.
-See the [Translator Guide](docs/TRANSLATING.md) to scaffold a new locale from
-English, or open a
-[Translation issue](https://github.com/VastSea0/hilal-browser/issues/new?template=translation.yml)
-to claim a language or report a translation fix.
+Hilal speaks English and Turkish. [docs/TRANSLATING.md](docs/TRANSLATING.md) says
+how to add your language; you do not have to build the browser for it.
 
 ## Contributing
 

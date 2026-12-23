@@ -10,5 +10,5 @@
 
 - [ ] The pull request does one thing.
 - [ ] Desktop: I ran `bin/hil refresh`, and `git diff` shows only my change.
-- [ ] Translations: `python3 scripts/check-locales.py --android` passes.
+- [ ] Translations: `python3 scripts/l10n.py check` passes.
 - [ ] If it changes what leaves the user's device, the privacy policy says so.

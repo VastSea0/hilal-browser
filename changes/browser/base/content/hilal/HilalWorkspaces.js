@@ -602,7 +602,7 @@
       return {
         id: DEFAULT_WORKSPACE_ID,
         name:
-          new Localization(["browser/browser.ftl"], true).formatValueSync(
+          new Localization(["browser/hilal.ftl"], true).formatValueSync(
             "hilal-newtab-default-workspace"
           ) || DEFAULT_WORKSPACE_NAME,
         emoji: DEFAULT_EMOJI,

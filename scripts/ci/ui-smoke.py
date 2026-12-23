@@ -1911,7 +1911,7 @@ def main():
         if args.locale == "tr":
             # Hilal's own strings, one per feature, must not fall back to English.
             english = {
-                "browser/browser.ftl": {
+                "browser/hilal.ftl": {
                     "hilal-welcome-start": "Get started",
                     "hilal-newtab-add-shortcut": "Add shortcut",
                     "hilal-shell-workspaces": "Workspaces",
@@ -1919,7 +1919,7 @@ def main():
                     "hilal-app-menu-report": "Report a Problem",
                     "hilal-auto-boost-title": "Automatic boosts",
                 },
-                "browser/preferences/preferences.ftl": {
+                "browser/preferences/hilal.ftl": {
                     "hilal-auto-colors-header": None,
                 },
             }

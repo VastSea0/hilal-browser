@@ -22,10 +22,8 @@ jobs:
       - name: Check that the version is the same everywhere
         run: python3 scripts/release.py check
 
-      - name: Check translations cover Hilal's English strings
-        run: |
-          python3 scripts/check-locales.py --android
-          python3 scripts/l10n-stats.py --check-docs
+      - name: Check that the translations are complete
+        run: python3 scripts/l10n.py check
 
   patches:
     runs-on: ubuntu-latest

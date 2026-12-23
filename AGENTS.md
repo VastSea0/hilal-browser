@@ -48,8 +48,8 @@ git diff
   file. A new file never conflicts when Firefox changes.
 - Each Firefox file belongs to exactly one patch. The text above the first
   `diff` line of a patch says why it exists; `bin/hil refresh` keeps it.
-- Files in `changes/browser/locales/` other than `en-US` hold only Hilal's own
-  strings. `scripts/setup-locales.sh` merges them into Mozilla's translations.
+- Every English string needs a translation in the other folders of
+  `changes/browser/locales/`; `scripts/l10n.py check` finds missing ones.
 
 [docs/WORKFLOW.md](docs/WORKFLOW.md) has the details, including how to resolve
 conflicts after moving to a new Firefox release.

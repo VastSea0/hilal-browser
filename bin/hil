@@ -31,7 +31,7 @@ UPSTREAM = "https://github.com/mozilla-firefox/firefox.git"
 BASE = "upstream-base"
 APPLIED = "hil-applied"
 
-# Translations are merged into Mozilla's own by scripts/setup-locales.sh.
+# scripts/l10n.py adds the translations to Mozilla's own.
 TRANSLATIONS = re.compile(r"browser/locales/(?!en-US/)")
 
 

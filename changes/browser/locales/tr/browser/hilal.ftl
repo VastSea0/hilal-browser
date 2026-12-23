@@ -1,3 +1,6 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 ## Hilal welcome screen
 
@@ -10,6 +13,10 @@ hilal-welcome-start = Başlayın
 hilal-welcome-intro-title = { -brand-short-name }'e hoş geldiniz
 hilal-welcome-intro-sub = Birkaç seçimden sonra gezinmeye hazırsınız.
 
+hilal-welcome-arc-title = Arc'tan mı geliyorsunuz?
+hilal-welcome-arc-sub = Alanlarınızı, sabitlenmiş sekmelerinizi ve Favorilerinizi getirin. Her Alan, kendi rengi ve oturumlarıyla bir çalışma alanı olur.
+hilal-welcome-arc-import = Arc'tan içe aktar
+
 hilal-welcome-look-title = Görünümü seçin
 hilal-welcome-look-sub = Bunları daha sonra Ayarlar'dan değiştirebilirsiniz.
 hilal-welcome-theme-label = Tema
@@ -17,6 +24,10 @@ hilal-welcome-theme-system = Sistem
 hilal-welcome-theme-light = Açık
 hilal-welcome-theme-dark = Koyu
 hilal-welcome-tabs-label = Sekmeler
+hilal-command-bar =
+    .aria-label = Yeni sekme
+hilal-welcome-tabs-sidebar = Kenar çubuğu
+hilal-welcome-tabs-sidebar-desc = Her şey kenar çubuğunda; sayfalar tam yükseklikte, yeni sekmeler için arama çubuğu
 hilal-welcome-tabs-vertical = Dikey
 hilal-welcome-tabs-vertical-desc = Sekmeler solda kenar çubuğunda
 hilal-welcome-tabs-horizontal = Yatay
@@ -46,7 +57,43 @@ hilal-welcome-workspace-label-personal = Kişisel
 hilal-welcome-workspace-label-work = İş
 hilal-welcome-workspace-label-social = Sosyal
 
-## Hilal toolbar and shell
+## Hilal New Tab
+
+hilal-newtab-title = Yeni Sekme
+hilal-newtab-default-workspace = Varsayılan
+hilal-newtab-search-input =
+    .placeholder = Web'de arayın veya adres yazın…
+    .title = Web'de arayın veya adres yazın
+    .aria-label = Web'de arayın veya adres yazın
+hilal-newtab-search-clear =
+    .title = Temizle
+    .aria-label = Temizle
+hilal-newtab-search-submit =
+    .title = Ara
+    .aria-label = Ara
+hilal-newtab-bookmarks = Yer imleri
+hilal-newtab-history = Geçmiş
+hilal-newtab-downloads = İndirilenler
+hilal-newtab-settings-chip = Ayarlar
+hilal-newtab-add-shortcut = Kısayol ekle
+hilal-newtab-edit-shortcut =
+    .title = Diğer işlemler
+    .aria-label = Diğer işlemler
+hilal-newtab-dialog-title = Kısayol ekle
+hilal-newtab-dialog-edit-title = Kısayolu düzenle
+hilal-newtab-field-name = Ad
+hilal-newtab-field-name-input =
+    .placeholder = ör. GitHub
+    .aria-label = Kısayol adı
+hilal-newtab-field-url = Adres
+hilal-newtab-field-url-input =
+    .placeholder = https://…
+    .aria-label = Kısayol adresi
+hilal-newtab-dialog-cancel = Vazgeç
+hilal-newtab-dialog-save = Kaydet
+hilal-newtab-dialog-delete = Kaldır
+
+## Hilal Toolbar
 
 hilal-toolbar-clear =
     .title = Temizle
@@ -66,6 +113,8 @@ hilal-toolbar-forward =
     .title = İleri
 hilal-toolbar-reload =
     .title = Yenile
+hilal-toolbar-stop =
+    .title = Durdur
 hilal-toolbar-close-tab =
     .title = Sekmeyi kapat
     .aria-label = Sekmeyi kapat
@@ -74,95 +123,14 @@ hilal-toolbar-split-view =
 hilal-toolbar-new-workspace =
     .title = Yeni çalışma alanı
 
-hilal-shell-new-workspace = Yeni çalışma alanı
+## Hilal shell
+
 hilal-shell-workspaces = Çalışma alanları
-hilal-shell-accent-color = Vurgu rengi
-hilal-shell-results = Sonuçlar
-hilal-shell-switch-to-tab = Sekmeye geç
-hilal-shell-bang = Bang
-hilal-shell-shortcut = Kısayol
-hilal-shell-search-with = { $engine } ile ara
-hilal-shell-search = Ara
-hilal-shell-search-suggestion = Arama önerisi
-hilal-shell-visit-website = Siteye git
-hilal-shell-layout-vertical = Kenar çubuğunda dikey sekmeler
-hilal-shell-layout-dual = Klasörler kenar çubuğunda, sekmeler üstte
-hilal-shell-layout-horizontal = Yatay sekmeler
-
-## Hilal About dialog
-
-hilal-about-community = { -brand-short-name }, gönüllülerin <label data-l10n-name="hilal-about-firefox-link">Firefox</label> üzerine geliştirdiği özgür ve açık kaynaklı bir tarayıcıdır. <label data-l10n-name="hilal-about-contributors-link">Geliştirenleri görün</label>.
-hilal-about-helpus = Yardım etmek ister misiniz? <label data-l10n-name="hilal-about-contribute-link">GitHub'da katkıda bulunun</label> ya da <label data-l10n-name="hilal-about-issue-link">bir sorun bildirin</label>.
-hilal-about-source-link = Kaynak kodu
-
-## Hilal workspace dialog
-
-hilal-ws-dialog-new-title = Yeni çalışma alanı
-hilal-ws-dialog-edit-title = Çalışma alanını düzenle
-hilal-ws-dialog-emoji = Emoji
-hilal-ws-dialog-color = Renk
-hilal-ws-dialog-shape = Şekil
-# Variables:
-#   $number (Number) - the shape's place in the list of shapes
-hilal-ws-dialog-shape-choice =
-    .aria-label = Şekil { $number }
-hilal-ws-dialog-name = Ad
-hilal-ws-dialog-name-input =
-    .placeholder = Çalışma alanı adı
-hilal-ws-dialog-default-name = Çalışma alanı
-hilal-ws-dialog-cancel =
-    .label = Vazgeç
-hilal-ws-dialog-create =
-    .label = Oluştur
-hilal-ws-dialog-save =
-    .label = Kaydet
-hilal-ws-dialog-delete =
-    .label = Sil
-
-## Hilal New Tab
-
-hilal-newtab-title = Yeni Sekme
-hilal-newtab-active-workspace =
-    .title = Etkin çalışma alanı
-hilal-newtab-default-workspace = Varsayılan
-hilal-newtab-search-input =
-    .placeholder = Web'de arayın veya adres yazın…
-    .title = Web'de arayın veya adres yazın
-    .aria-label = Web'de arayın veya adres yazın
-hilal-newtab-search-clear =
-    .title = Temizle
-    .aria-label = Temizle
-hilal-newtab-search-submit =
-    .title = Ara
-    .aria-label = Ara
-hilal-newtab-bookmarks = Yer imleri
-hilal-newtab-history = Geçmiş
-hilal-newtab-downloads = İndirilenler
-hilal-newtab-settings-chip = Ayarlar
-hilal-newtab-customize = Özelleştir
-hilal-newtab-add-shortcut = Kısayol ekle
-hilal-newtab-remove-shortcut =
-    .title = Kaldır
-    .aria-label = Kaldır
-hilal-newtab-edit-shortcut =
-    .title = Diğer işlemler
-    .aria-label = Diğer işlemler
-hilal-newtab-dialog-title = Kısayol ekle
-hilal-newtab-dialog-edit-title = Kısayolu düzenle
-hilal-newtab-field-name = Ad
-hilal-newtab-field-name-input =
-    .placeholder = ör. GitHub
-    .aria-label = Kısayol adı
-hilal-newtab-field-url = Adres
-hilal-newtab-field-url-input =
-    .placeholder = https://…
-    .aria-label = Kısayol adresi
-hilal-newtab-dialog-cancel = Vazgeç
-hilal-newtab-dialog-save = Kaydet
-hilal-newtab-dialog-delete = Kaldır
-
-## Hilal sidebar footer
-
+hilal-shell-new-workspace = Yeni çalışma alanı
+hilal-ws-chip =
+    .title = { $name } (düzenlemek için sağ tıklayın)
+hilal-ws-pill =
+    .title = Çalışma alanı: { $name }. Değiştirmek için tıklayın, düzenlemek için sağ tıklayın.
 hilal-sidebar-bookmarks =
     .title = Yer imleri
 hilal-sidebar-history =
@@ -173,16 +141,10 @@ hilal-sidebar-passwords =
     .title = Parolalar
 hilal-sidebar-privacy =
     .title = Gizlilik ve güvenlik
-
-## Hilal menu
-
 hilal-app-menu-devtools = Web geliştirici araçları
 hilal-app-menu-task-manager = Görev yöneticisi
 hilal-app-menu-help = Hilal yardımı
 hilal-app-menu-report = Sorun bildir
-
-## Hilal color panel
-
 hilal-color-panel-accent = Vurgu rengi
 hilal-color-panel-page-color = Bu sayfa tarayıcıyı renklendiriyor
 hilal-media-show =
@@ -269,27 +231,54 @@ hilal-glass-gradient-ocean =
 hilal-color-panel-follow-site = Sitenin rengini kullan
 hilal-color-panel-follow-site-desc = Tarayıcı bulunduğunuz sayfanın rengini alır
 hilal-color-panel-this-site = Bu sitede
-# Variables:
-#   $host (String) - the site's host name
 hilal-color-panel-this-site-desc = { $host } için otomatik Boost
 hilal-auto-boost-title = Otomatik Boost
 hilal-auto-boost-off = Kapalı
 hilal-auto-boost-compatible = Uyumlu
 hilal-auto-boost-all = Tüm siteler
 hilal-auto-boost-darken-title = Koyu modda açık sayfaları koyulaştır
+hilal-shell-results = Sonuçlar
+hilal-shell-open-tabs = Açık sekmeler
+hilal-shell-switch-to-tab = Sekmeye geç
+hilal-shell-bang = Bang
+hilal-shell-shortcut = Kısayol
+hilal-shell-search-with = { $engine } ile ara
+hilal-shell-search = Ara
+hilal-shell-search-suggestion = Arama önerisi
+hilal-shell-visit-website = Siteye git
+hilal-shell-layout-vertical = Kenar çubuğunda dikey sekmeler
+hilal-shell-layout-dual = Klasörler kenar çubuğunda, sekmeler üstte
+hilal-shell-layout-horizontal = Yatay sekmeler
 
-hilal-toolbar-stop =
-    .title = Durdur
-# Variables:
-#   $name (String) - the workspace name
-hilal-ws-chip =
-    .title = { $name } (düzenlemek için sağ tıklayın)
-# Variables:
-#   $name (String) - the workspace name
-hilal-ws-pill =
-    .title = Çalışma alanı: { $name }. Değiştirmek için tıklayın, düzenlemek için sağ tıklayın.
+## Hilal workspace dialog
 
-## Araç çubuğunu özelleştirme
+hilal-ws-dialog-new-title = Yeni çalışma alanı
+hilal-ws-dialog-edit-title = Çalışma alanını düzenle
+hilal-ws-dialog-emoji = Emoji
+hilal-ws-dialog-color = Renk
+hilal-ws-dialog-shape = Şekil
+hilal-ws-dialog-shape-choice =
+    .aria-label = Şekil { $number }
+hilal-ws-dialog-name = Ad
+hilal-ws-dialog-name-input =
+    .placeholder = Çalışma alanı adı
+hilal-ws-dialog-default-name = Çalışma alanı
+hilal-ws-dialog-cancel =
+    .label = Vazgeç
+hilal-ws-dialog-create =
+    .label = Oluştur
+hilal-ws-dialog-save =
+    .label = Kaydet
+hilal-ws-dialog-delete =
+    .label = Sil
+
+## Hilal About dialog
+
+hilal-about-community = { -brand-short-name }, gönüllülerin <label data-l10n-name="hilal-about-firefox-link">Firefox</label> üzerine geliştirdiği özgür ve açık kaynaklı bir tarayıcıdır. <label data-l10n-name="hilal-about-contributors-link">Geliştirenleri görün</label>.
+hilal-about-helpus = Yardım etmek ister misiniz? <label data-l10n-name="hilal-about-contribute-link">GitHub'da katkıda bulunun</label> ya da <label data-l10n-name="hilal-about-issue-link">bir sorun bildirin</label>.
+hilal-about-source-link = Kaynak kodu
+
+## Toolbar customization
 
 hilal-customize-open = Araç çubuğunu özelleştir…
 hilal-customize-title = Araç çubuğunu özelleştir
@@ -356,15 +345,6 @@ hilal-tbitem-mode-switch = Sekme düzeni
 hilal-tbitem-sidebar-toggle = Kenar çubuğu
 hilal-tbitem-menu = Menü
 hilal-tbitem-spacer = Esnek boşluk
-hilal-welcome-tabs-sidebar = Kenar çubuğu
-hilal-welcome-tabs-sidebar-desc = Her şey kenar çubuğunda; sayfalar tam yükseklikte, yeni sekmeler için arama çubuğu
-hilal-command-bar =
-    .aria-label = Yeni sekme
-hilal-welcome-arc-title = Arc'tan mı geliyorsunuz?
-hilal-welcome-arc-sub = Alanlarınızı, sabitlenmiş sekmelerinizi ve Favorilerinizi getirin. Her Alan, kendi rengi ve oturumlarıyla bir çalışma alanı olur.
-hilal-welcome-arc-import = Arc'tan içe aktar
-hilal-welcome-arc-done = İçe aktarılıyor. Alanlarınız kenar çubuğunda çalışma alanı olarak görünecek.
-hilal-shell-open-tabs = Açık sekmeler
 
 ## Hilal New Tab customization
 
@@ -407,8 +387,6 @@ hilal-newtab-seeds-in-use = Bu çalışma alanının rengi
 
 ## Hilal colors and workspace menu
 
-# Variables:
-#   $name (String) - the color, or "custom" for one the user mixed
 hilal-color-name =
     { $name ->
         [purple] Mor
@@ -445,8 +423,6 @@ hilal-ws-dialog-draw-hint = Dış hattı elinizi kaldırmadan, tek çizgiyle çi
 hilal-ws-dialog-draw-done = Şekliniz kullanılıyor. Değiştirmek için yeniden çizin.
 hilal-ws-dialog-draw-retry = Daha büyük, kapalı bir dış hat çizin.
 hilal-ws-delete-title = Çalışma alanını sil
-# Variables:
-#   $name (String) - the workspace name
 hilal-ws-delete-message = “{ $name }” çalışma alanı, çerezleri ve site verileriyle birlikte silinsin mi?
 hilal-ws-menu-switch =
     .label = Bu çalışma alanına geç

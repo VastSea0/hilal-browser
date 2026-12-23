@@ -1,6 +1,25 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
 ## Hilal Browser Settings
 
-hilal-settings-header = Hilal Tarayıcı
+hilal-settings-nav-look = Görünüm
+hilal-settings-nav-tabs = Kenar çubuğu ve sekmeler
+hilal-settings-nav-workspaces = Çalışma alanları
+hilal-settings-nav-shortcuts = Klavye kısayolları
+hilal-page-look =
+    .heading = Görünüm ve Boost'lar
+    .description = Her çalışma alanına ayrı bir renk ya da hepsine tek renk; isterseniz siteler de bu renklere bürünür.
+hilal-page-tabs =
+    .heading = Yerleşim, Sekmeler ve Gezinme
+    .description = Sekmelerin ve araç çubuğunun yeri, yeni sekmenin açtığı şey ve gerekene dek gizlenenler.
+hilal-page-workspaces =
+    .heading = Çalışma alanları
+    .description = Hayatınızın her parçası için kendi sekmeleri ve rengi olan bir alan. Geçiş yapmak için kenar çubuğunda yana kaydırın.
+hilal-page-shortcuts =
+    .heading = Klavye kısayolları
+    .description = Hilal'deki eylemlerin kısayolları. Düzenle'yi seçin, sonra yeni tuşlara basın.
 
 ## Workspaces
 
@@ -25,61 +44,51 @@ hilal-compact-topbar-desc = Araç çubuğunu göstermek için imleci pencerenin 
         [macos] ⌘⌥T
        *[other] Ctrl+Alt+T
     } ile açıp kapatabilirsiniz.
-hilal-urlbar-show-workspace-name =
-    .label = Çalışma alanı ismini adres çubuğunda göster
 hilal-workspaces-reset-description = Her çalışma alanını ve ayarlarını siler. Geri alınamaz.
 hilal-workspaces-reset-button = Çalışma alanlarını sıfırla
     .label = Çalışma Alanlarını Sıfırla
 hilal-workspaces-reset-confirm-title = Çalışma alanlarını sıfırla
 hilal-workspaces-reset-confirm-message = Bu işlem tüm çalışma alanı verilerini silecek ve geri alınamaz. Devam edilsin mi?
 
-hilal-sidebar-custom-shortcuts-label = Özel Kenar Çubuğu Kısayolları:
-hilal-sidebar-custom-shortcuts-desc = Kenar çubuğu alt bilgisine özel sayfalar, yer imleri veya harici bağlantılar ekleyin. Hilal, web bağlantıları için Firefox'un önbelleğindeki simgeleri gösterir; simge almak için siteye bağlanmaz.
-hilal-sidebar-custom-add =
-    .label = Kısayol Ekle
-hilal-sidebar-custom-remove =
-    .label = Seçileni Kaldır
-hilal-sidebar-custom-name-label = İsim:
-hilal-sidebar-custom-name-placeholder =
-    .placeholder = örn. Çalışma Alanım veya Hacker News
-hilal-sidebar-custom-url-label = URL:
-hilal-sidebar-custom-url-placeholder =
-    .placeholder = örn. https://news.ycombinator.com veya about:logins
-hilal-sidebar-custom-icon-label = Simge:
-hilal-sidebar-custom-icon-link = Dünya/Bağlantı (Varsayılan)
-hilal-sidebar-custom-icon-bookmark = Yer İmi
-hilal-sidebar-custom-icon-history = Geçmiş
-hilal-sidebar-custom-icon-key = Anahtar (Parola)
-hilal-sidebar-custom-icon-downloads = İndirme
-hilal-sidebar-custom-icon-shield = Kalkan (Gizlilik)
-hilal-sidebar-custom-icon-settings = Ayarlar
-hilal-sidebar-custom-save =
-    .label = Kaydet
-hilal-sidebar-custom-cancel =
-    .label = İptal
+## Theme & Accent Color
+
+hilal-theme-color-header = Renkler
+hilal-accent-mode-title = Vurgu rengi
+hilal-accent-mode-desc = Her çalışma alanına bir renk ya da her yerde tek renk
+hilal-auto-colors-header = Siteler sizin renklerinizde
+hilal-auto-boost-desc = Boost yapmadığınız siteleri tarayıcının vurgu rengiyle yeniden boyar. "Uyumlu" seçeneği zaten koyu teması olan siteleri olduğu gibi bırakır.
+hilal-auto-boost-darken-desc = Hilal koyu moddayken otomatik Boost açık renkli sayfaları koyu yapar.
+hilal-follow-site-title = Tarayıcıda sitenin rengini kullan
+hilal-follow-site-desc = Bulunduğunuz sayfanın vurgu rengini kullanır. Renk, sitenin tema renginden alınır ya da tasarımından tahmin edilir.
+hilal-accent-mode-workspace = Çalışma alanı başına
+    .label = Çalışma Alanları
+hilal-accent-mode-global = Tek renk
+    .label = Genel Vurgu
+hilal-workspace-colors-subdesc = Bir çalışma alanına geçtiğinizde tarayıcı onun rengine bürünür.
+hilal-workspace-active-badge = Etkin
+    .label = Etkin
+hilal-global-color-title = Renk
+hilal-global-color-desc = Her çalışma alanında ve tüm tarayıcıda kullanılır
+hilal-global-custom-color =
+    .title = Özel renk
+
+## App Icon
+
+hilal-app-icon-header = Uygulama simgesi
+hilal-icon-mode-title = Simge renk modu
+hilal-icon-mode-desc = Ayarlardan seçilen simge rengini koru ya da tarayıcının ana rengini otomatik izle
+hilal-icon-mode-manual = Ayarlardan seç
+hilal-icon-mode-auto = Tarayıcı rengini izle
+hilal-icon-picker-manual-desc = İşletim sisteminizdeki tarayıcı simgesi için bir Material Design rengi seçin.
+hilal-icon-picker-auto-desc = Tarayıcının ana rengi otomatik olarak izleniyor ve simge güncelleniyor.
 
 ## Privacy Level
 
-hilal-privacy-header = Hilal koruma seviyesi
 hilal-privacy-description = İzleyici korumasını, yalnızca HTTPS modunu, bağlantı temizliğini ve site izolasyonunu yönetir. Daha sıkı düzeyler bazı siteleri bozabilir ve hiçbiri IP adresini gizlemez.
 hilal-privacy-level-title = Koruma seviyesi
 hilal-privacy-level-standard = Dengeli
 hilal-privacy-level-strict = Sıkı
 hilal-privacy-level-extreme = Maksimum
-hilal-privacy-standard =
-    .label = Dengeli (LibreWolf benzeri): sıkı takipçi koruması, RFP, sadece HTTPS, URL temizleme, WebGL kapalı, azaltılmış WebRTC sızıntısı, kapanışta çerez/önbellek temizliği.
-hilal-privacy-strict =
-    .label = Sıkı: Dengeli seviyeye ek olarak Birinci Taraf İzolasyonu ve WebRTC devre dışı. Gizlilik için daha güvenlidir, görüntülü aramaları ve giriş akışlarını bozma olasılığı daha yüksektir.
-hilal-privacy-extreme =
-    .label = Maksimum yerel sıkılaştırma (Tor değil): Sıkı seviyeye ek olarak JavaScript kapalı, kamera/mikrofon/konum engelli ve kapanışta tarama geçmişi temizliği.
-
-## Site Customizer & Dynamic Coloring
-
-hilal-boosts-header = Site Özelleştirici ve Dinamik Renklendirme
-hilal-boosts-auto-palette =
-    .label = Web sitesinin renk paletini otomatik olarak ayıkla ve tarayıcı arayüzüne uygula
-hilal-boosts-browser-ui =
-    .label = Site özelleştirici renklerini varsayılan olarak tarayıcı arayüzüne uygula
 
 ## Bangs
 
@@ -96,133 +105,15 @@ hilal-bangs-trigger-label = Tetikleyici:
 hilal-bangs-searchurl-label = Arama URL'si:
 hilal-bangs-homeurl-label = Ana Sayfa URL'si (isteğe bağlı):
 hilal-bangs-default-label = (varsayılan)
-
-## Language Selection
-
-hilal-language-header = Hilal'in dili
-hilal-language-description = Menülerin, ayarların ve iletilerin dili. Değiştirmek için Hilal yeniden başlar.
-hilal-language-apply-button = Uygula ve yeniden başlat
-    .label = Uygula ve Yeniden Başlat
+hilal-bangs-custom-label = (özel)
+hilal-bangs-error-required = Bir tetikleyici ve arama URL'si girin.
+hilal-bangs-error-query = Arama URL'sinde, arama sözcüklerinin geleceği yere {"{query}"} yazılmalı.
+hilal-bangs-error-reserved = !{ $trigger } yerleşik bir bang. Başka bir tetikleyici seçin.
 
 ## Keyboard Shortcuts
 
 hilal-shortcuts-header = Klavye kısayolları
-hilal-shortcuts-description = Hilal'in ve Firefox'un bazı eylemlerinin kısayolları.
 hilal-shortcuts-reset = Varsayılanlara dön
-    .label = Varsayılana Dön
-
-hilal-about-header = Hilal Browser hakkında
-hilal-about-version-button = Sürüm Ayrıntıları
-    .label = Sürüm Ayrıntıları
-hilal-about-version-subtitle = Firefox ESR tabanlı
-hilal-about-version-title = { -brand-full-name }
-hilal-accent-mode-desc = Her çalışma alanına bir renk ya da her yerde tek renk
-hilal-accent-mode-global = Tek renk
-    .label = Genel Vurgu
-hilal-accent-mode-title = Vurgu rengi
-hilal-accent-mode-workspace = Çalışma alanı başına
-    .label = Çalışma Alanları
-hilal-global-color-desc = Her çalışma alanında ve tüm tarayıcıda kullanılır
-hilal-global-color-title = Renk
-hilal-theme-color-header = Renkler
-hilal-workspace-colors-subdesc = Bir çalışma alanına geçtiğinizde tarayıcı onun rengine bürünür.
-
-hilal-accent-mode-boosts = Dinamik Boost
-    .label = Dinamik Boost
-hilal-workspace-active-badge = Etkin
-    .label = Etkin
-hilal-boosts-mode-title = Hilal Boost etkin rengi
-hilal-boosts-mode-desc = Ziyaret ettiğiniz sitenin baskın vurgu rengini otomatik olarak bulur ve tüm tarayıcıya uygular
-hilal-boosts-live-status = Canlı web renklendirmesi etkin
-    .label = Canlı web renklendirmesi etkin
-hilal-app-icon-header = Uygulama simgesi
-hilal-icon-mode-title = Simge renk modu
-hilal-icon-mode-desc = Ayarlardan seçilen simge rengini koru ya da tarayıcının ana rengini otomatik izle
-hilal-icon-mode-manual = Ayarlardan seç
-hilal-icon-mode-auto = Tarayıcı rengini izle
-hilal-icon-picker-manual-desc = İşletim sisteminizdeki tarayıcı simgesi için bir Material Design rengi seçin.
-hilal-icon-picker-auto-desc = Tarayıcının ana rengi otomatik olarak izleniyor ve simge güncelleniyor.
-hilal-bangs-custom-label = (özel)
-
-## Automatic colors
-
-hilal-auto-colors-header = Siteler sizin renklerinizde
-hilal-auto-boost-title = Otomatik Boost
-hilal-auto-boost-desc = Boost yapmadığınız siteleri tarayıcının vurgu rengiyle yeniden boyar. "Uyumlu" seçeneği zaten koyu teması olan siteleri olduğu gibi bırakır.
-hilal-auto-boost-off = Kapalı
-hilal-auto-boost-compatible = Uyumlu
-hilal-auto-boost-all = Tüm siteler
-hilal-auto-boost-darken-title = Koyu modda açık sayfaları koyulaştır
-hilal-auto-boost-darken-desc = Hilal koyu moddayken otomatik Boost açık renkli sayfaları koyu yapar.
-hilal-follow-site-title = Tarayıcıda sitenin rengini kullan
-hilal-follow-site-desc = Bulunduğunuz sayfanın vurgu rengini kullanır. Renk, sitenin tema renginden alınır ya da tasarımından tahmin edilir.
-
-## Hilal sidebar and tabs
-
-hilal-sidebar-header = Düzen
-hilal-tab-layout-title = Sekme düzeni
-hilal-tab-layout-desc = Sekmelerin gösterileceği yer. İkisi de seçiliyken sabitlenmiş sekmeler ve klasörler kenar çubuğunda, açık sekmeler üstte durur.
-hilal-tab-layout-vertical = Kenar çubuğu
-hilal-tab-layout-dual = İkisi de
-hilal-tab-layout-horizontal = Üst
-hilal-sidebar-density-title = Yoğunluk
-hilal-sidebar-density-desc = Kompakt düzen kenar çubuğuna daha çok sekme sığdırır
-hilal-sidebar-density-comfortable = Rahat
-hilal-sidebar-density-compact = Kompakt
-hilal-glass-title = Pencere malzemesi
-hilal-glass-desc = Cam, kenar çubuğunun ve üst çubuğun ardındaki masaüstünü gösterir. macOS 26 ve sonrasında Liquid Glass kullanılır.
-hilal-glass-off = Düz
-hilal-glass-glass = Cam
-hilal-glass-clear = Şeffaf
-hilal-links-external-title = Diğer uygulamalardan gelen bağlantılar
-hilal-links-external-desc = Mini pencere yalnızca sayfayı gösterir ve onu Hilal'e taşıyan bir düğmesi vardır; Arc'taki Little Arc gibi
-hilal-links-external-mini = Mini pencere
-hilal-links-external-tab = Yeni sekme
-hilal-archive-title = Kullanılmayan sekmeleri arşivle
-hilal-archive-desc = Bakmadığınız sekmeler Son kapatılanlar'a gider. Sabitlenmiş sekmeler ve klasörler kalır.
-hilal-archive-off = Asla
-hilal-archive-12h = 12 saat
-hilal-archive-24h = 1 gün
-hilal-archive-7d = 1 hafta
-hilal-sidebar-footer-title = Kenar çubuğu düğmeleri
-hilal-sidebar-footer-desc = Kenar çubuğunun altında gösterilen kısayollar
-hilal-sidebar-footer-bookmarks = Yer imleri
-hilal-sidebar-footer-history = Geçmiş
-hilal-sidebar-footer-downloads = İndirilenler
-hilal-sidebar-footer-passwords = Parolalar
-hilal-sidebar-footer-privacy = Gizlilik ve güvenlik
-hilal-sidebar-footer-settings = Ayarlar
-
-hilal-bangs-error-required = Bir tetikleyici ve arama URL'si girin.
-hilal-bangs-error-query = Arama URL'sinde, arama sözcüklerinin geleceği yere {"{query}"} yazılmalı.
-# Variables:
-#   $trigger (String) - the trigger the user typed, without the !
-hilal-bangs-error-reserved = !{ $trigger } yerleşik bir bang. Başka bir tetikleyici seçin.
-hilal-sidebar-custom-error-required = Bir ad ve URL girin.
-hilal-toolbar-position-title = Araç çubuğu
-hilal-toolbar-position-desc = Sekmeler kenar çubuğundayken Geri, İleri ve adres çubuğu onun içine taşınabilir; sayfalar pencerenin tüm yüksekliğini kullanır
-hilal-toolbar-position-top = Üstte
-hilal-toolbar-position-sidebar = Kenar çubuğunda
-hilal-newtab-mode-title = Yeni sekme
-hilal-newtab-mode-desc = Yeni sekme, yeni sekme sayfasını ya da bulunduğunuz sayfanın üstünde bir arama çubuğunu açar
-hilal-newtab-mode-page = Sayfa
-hilal-newtab-mode-commandbar = Arama çubuğu
-hilal-settings-nav-look = Görünüm
-hilal-settings-nav-tabs = Kenar çubuğu ve sekmeler
-hilal-settings-nav-workspaces = Çalışma alanları
-hilal-settings-nav-shortcuts = Klavye kısayolları
-hilal-page-look =
-    .heading = Görünüm ve Boost'lar
-    .description = Her çalışma alanına ayrı bir renk ya da hepsine tek renk; isterseniz siteler de bu renklere bürünür.
-hilal-page-tabs =
-    .heading = Yerleşim, Sekmeler ve Gezinme
-    .description = Sekmelerin ve araç çubuğunun yeri, yeni sekmenin açtığı şey ve gerekene dek gizlenenler.
-hilal-page-workspaces =
-    .heading = Çalışma alanları
-    .description = Hayatınızın her parçası için kendi sekmeleri ve rengi olan bir alan. Geçiş yapmak için kenar çubuğunda yana kaydırın.
-hilal-page-shortcuts =
-    .heading = Klavye kısayolları
-    .description = Hilal'deki eylemlerin kısayolları. Düzenle'yi seçin, sonra yeni tuşlara basın.
 hilal-shortcuts-cat-workspaces = Çalışma alanları
 hilal-shortcuts-cat-sidebar = Kenar çubuğu
 hilal-shortcuts-cat-tabs = Sekmeler ve pencereler
@@ -267,8 +158,57 @@ hilal-shortcut-overwrite = Burada kullan
 hilal-shortcut-cancel = Vazgeç
 hilal-shortcuts-reset-confirm-title = Varsayılanlara dön
 hilal-shortcuts-reset-confirm-message = Tüm klavye kısayolları varsayılanlarına dönsün mü?
-hilal-global-custom-color =
-    .title = Özel renk
+
+## Hilal About
+
+hilal-about-version-title = { -brand-full-name }
+hilal-about-version-subtitle = Firefox ESR tabanlı
+hilal-about-version-button = Sürüm Ayrıntıları
+    .label = Sürüm Ayrıntıları
+
+## Hilal sidebar and tabs
+
+hilal-sidebar-header = Düzen
+hilal-tab-layout-title = Sekme düzeni
+hilal-tab-layout-desc = Sekmelerin gösterileceği yer. İkisi de seçiliyken sabitlenmiş sekmeler ve klasörler kenar çubuğunda, açık sekmeler üstte durur.
+hilal-tab-layout-vertical = Kenar çubuğu
+hilal-tab-layout-dual = İkisi de
+hilal-tab-layout-horizontal = Üst
+hilal-toolbar-position-title = Araç çubuğu
+hilal-toolbar-position-desc = Sekmeler kenar çubuğundayken Geri, İleri ve adres çubuğu onun içine taşınabilir; sayfalar pencerenin tüm yüksekliğini kullanır
+hilal-toolbar-position-top = Üstte
+hilal-toolbar-position-sidebar = Kenar çubuğunda
+hilal-newtab-mode-title = Yeni sekme
+hilal-newtab-mode-desc = Yeni sekme, yeni sekme sayfasını ya da bulunduğunuz sayfanın üstünde bir arama çubuğunu açar
+hilal-newtab-mode-page = Sayfa
+hilal-newtab-mode-commandbar = Arama çubuğu
+hilal-sidebar-density-title = Yoğunluk
+hilal-sidebar-density-desc = Kompakt düzen kenar çubuğuna daha çok sekme sığdırır
+hilal-sidebar-density-comfortable = Rahat
+hilal-sidebar-density-compact = Kompakt
+hilal-glass-title = Pencere malzemesi
+hilal-glass-desc = Cam, kenar çubuğunun ve üst çubuğun ardındaki masaüstünü gösterir. macOS 26 ve sonrasında Liquid Glass kullanılır.
+hilal-glass-off = Düz
+hilal-glass-glass = Cam
+hilal-glass-clear = Şeffaf
+hilal-links-external-title = Diğer uygulamalardan gelen bağlantılar
+hilal-links-external-desc = Mini pencere yalnızca sayfayı gösterir ve onu Hilal'e taşıyan bir düğmesi vardır; Arc'taki Little Arc gibi
+hilal-links-external-mini = Mini pencere
+hilal-links-external-tab = Yeni sekme
+hilal-archive-title = Kullanılmayan sekmeleri arşivle
+hilal-archive-desc = Bakmadığınız sekmeler Son kapatılanlar'a gider. Sabitlenmiş sekmeler ve klasörler kalır.
+hilal-archive-off = Asla
+hilal-archive-12h = 12 saat
+hilal-archive-24h = 1 gün
+hilal-archive-7d = 1 hafta
+hilal-sidebar-footer-title = Kenar çubuğu düğmeleri
+hilal-sidebar-footer-desc = Kenar çubuğunun altında gösterilen kısayollar
+hilal-sidebar-footer-bookmarks = Yer imleri
+hilal-sidebar-footer-history = Geçmiş
+hilal-sidebar-footer-downloads = İndirilenler
+hilal-sidebar-footer-passwords = Parolalar
+hilal-sidebar-footer-privacy = Gizlilik ve güvenlik
+hilal-sidebar-footer-settings = Ayarlar
 
 ## Hilal Home and startup page
 
@@ -342,8 +282,6 @@ hilal-hub-privacy-details = Yönet
 hilal-hub-browser-title = { -brand-short-name } Tarayıcı
 hilal-hub-default-active = Varsayılan tarayıcı
 hilal-hub-make-default = Varsayılan yap
-# Variables:
-#   $version (String) - browser display version
 hilal-hub-version-line = Sürüm { $version } · Firefox ESR tabanlı
 hilal-hub-action-sync = Eşitleme ve hesap
 hilal-hub-action-import = Veri içe aktar
@@ -368,17 +306,9 @@ hilal-cat-downloads-desc = Kayıt klasörü, sorma tercihi, dosya türleri
 hilal-cat-system-title = Sistem, Diller ve Eşitleme
 hilal-cat-system-desc = Güncellemeler, eşitleme, dil, hakkında
 
-# Variables:
-#   $count (Number) - number of active workspaces
 hilal-hub-workspaces-count = { $count } alan
-# Variables:
-#   $count (Number) - number of keyboard shortcuts
 hilal-hub-shortcuts-count = { $count } kısayol
-# Variables:
-#   $count (Number) - number of customized keyboard shortcuts
 hilal-shortcuts-custom-count = { $count } özel
-# Variables:
-#   $count (Number) - number of configured bangs
 hilal-hub-bangs-count = { $count } !bang
 hilal-hub-downloads-auto = Otomatik kaydet
 hilal-hub-downloads-ask = Her zaman sor

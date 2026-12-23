@@ -41,7 +41,7 @@ installed, the build uses it.
 To include Turkish, run this instead:
 
 ```bash
-scripts/setup-locales.sh tr
+scripts/l10n.py setup
 cd engine && ./mach package-multi-locale --locales en-US tr
 ```
 
@@ -86,8 +86,8 @@ says why the patch exists. When you edit a Firefox file that no patch holds yet,
 file and run `bin/hil apply`.
 
 Translations are the exception. The files in `changes/browser/locales/` other
-than `en-US` hold only Hilal's own strings, and `scripts/setup-locales.sh` adds
-them to Mozilla's translations. See [TRANSLATING.md](TRANSLATING.md).
+than `en-US` are not applied, because Firefox's source has no translations.
+`scripts/l10n.py setup` fetches Mozilla's and adds Hilal's to them. See [TRANSLATING.md](TRANSLATING.md).
 
 ## Move to a new Firefox ESR release
 

@@ -19,7 +19,7 @@ components and, under "Hilal Browser Components", the components Hilal adds.
 | [M3E](https://github.com/matraic/m3e) by matraic | Material 3 Expressive switches, buttons and segmented buttons on the settings page | Vendored bundle `changes/browser/components/preferences/m3e-web.all.min.mjs` | MIT, Copyright (c) 2025-2026 matraic |
 | [Material Symbols](https://github.com/google/material-design-icons) | Icon font of the shell, the new tab page and Boosts; Settings' navigation icons | `changes/browser/themes/shared/material-symbols-outlined.woff2`, loaded from the browser itself, never from the network; `changes/browser/base/content/hilal/icons/*.svg` | Apache 2.0, Copyright Google LLC |
 | [uBlock Origin](https://github.com/gorhill/uBlock) by Raymond Hill | Built-in content blocker | [Signed stable release 1.78.0](https://addons.mozilla.org/firefox/downloads/file/5440433/ublock_origin-1.78.0.xpi), unmodified, in `changes/browser/app/distribution/extensions/`; its GPL text ships inside the extension | GPL 3.0 |
-| [Firefox translations](https://github.com/mozilla-l10n/firefox-l10n) | Turkish and other language packs | Fetched by `scripts/setup-locales.sh`, merged with Hilal's strings and built into language packs | MPL 2.0 |
+| [Firefox translations](https://github.com/mozilla-l10n/firefox-l10n) | Firefox's own texts in Turkish | Fetched by `scripts/l10n.py setup` and built into the browser together with Hilal's own strings | MPL 2.0 |
 
 ## Android app
 
