@@ -211,7 +211,6 @@ pref("app.feedback.baseURL", "https://github.com/vastsea0/hilal-browser/issues")
 
 // Privacy-first opt-in overrides
 pref("hilal.bangs.fallback_to_ddg", false);
-pref("hilal.workspaces.remember_host_mapping", false);
 
 // Automatic boosts for sites without a boost of their own:
 // "off", "all", or "compatible" (skips pages that style themselves dark).

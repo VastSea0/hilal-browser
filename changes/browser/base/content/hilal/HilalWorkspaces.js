@@ -754,77 +754,6 @@
       }
     }
 
-    _obfuscate(str) {
-      if (typeof window !== "undefined" && window.btoa) {
-        return window.btoa(
-          str
-            .split("")
-            .map(c => String.fromCharCode(c.charCodeAt(0) ^ 42))
-            .join("")
-        );
-      }
-      return str;
-    }
-
-    _deobfuscate(str) {
-      try {
-        if (typeof window !== "undefined" && window.atob) {
-          return window
-            .atob(str)
-            .split("")
-            .map(c => String.fromCharCode(c.charCodeAt(0) ^ 42))
-            .join("");
-        }
-      } catch (e) {
-        // ignore
-      }
-      return str;
-    }
-
-    _recordVisitedHost(workspaceId, host) {
-      if (!workspaceId || !host) {
-        return;
-      }
-      try {
-        if (
-          !Services.prefs.getBoolPref(
-            "hilal.workspaces.remember_host_mapping",
-            false
-          )
-        ) {
-          return;
-        }
-        const prefName = "hilal.workspaces.host_mapping";
-        let mapping = {};
-        try {
-          const raw = Services.prefs.getStringPref(prefName, "{}");
-          const parsed = JSON.parse(raw);
-          for (let obfHost of Object.keys(parsed)) {
-            const deobfHost = this._deobfuscate(obfHost);
-            if (deobfHost) {
-              mapping[deobfHost] = parsed[obfHost];
-            }
-          }
-        } catch (e) {
-          // ignore
-        }
-        if (!mapping[host]) {
-          mapping[host] = [];
-        }
-        if (!mapping[host].includes(workspaceId)) {
-          mapping[host].push(workspaceId);
-          const obfMapping = {};
-          for (let plainHost of Object.keys(mapping)) {
-            const obfHost = this._obfuscate(plainHost);
-            obfMapping[obfHost] = mapping[plainHost];
-          }
-          Services.prefs.setStringPref(prefName, JSON.stringify(obfMapping));
-        }
-      } catch (e) {
-        this._warn("failed to record visited host", e);
-      }
-    }
-
     init() {
       this._loadData();
       this._enabled = Services.prefs.getBoolPref(PREF_ENABLED, true);
@@ -1025,18 +954,6 @@
           if (tab) {
             let workspaceId = this._getTabWorkspace(tab);
             this._scheduleContainerRetarget(tab, workspaceId, locationURI);
-          }
-
-          if (
-            locationURI &&
-            (locationURI.scheme === "http" || locationURI.scheme === "https")
-          ) {
-            if (tab) {
-              let workspaceId = this._getTabWorkspace(tab);
-              if (workspaceId && locationURI.host) {
-                this._recordVisitedHost(workspaceId, locationURI.host);
-              }
-            }
           }
         },
       };
@@ -1878,42 +1795,6 @@
       if (this._activeId === id) {
         this._activeId = fallbackId;
         this._saveActive();
-      }
-
-      // Clean up host mappings from preference
-      try {
-        const prefName = "hilal.workspaces.host_mapping";
-        const raw = Services.prefs.getStringPref(prefName, "{}");
-        const parsed = JSON.parse(raw);
-        let mapping = {};
-        for (let obfHost of Object.keys(parsed)) {
-          const deobfHost = this._deobfuscate(obfHost);
-          if (deobfHost) {
-            mapping[deobfHost] = parsed[obfHost];
-          }
-        }
-        let mappingChanged = false;
-        for (let host of Object.keys(mapping)) {
-          let idx = mapping[host].indexOf(id);
-          if (idx !== -1) {
-            mapping[host].splice(idx, 1);
-            mappingChanged = true;
-          }
-          if (mapping[host].length === 0) {
-            delete mapping[host];
-            mappingChanged = true;
-          }
-        }
-        if (mappingChanged) {
-          const obfMapping = {};
-          for (let plainHost of Object.keys(mapping)) {
-            const obfHost = this._obfuscate(plainHost);
-            obfMapping[obfHost] = mapping[plainHost];
-          }
-          Services.prefs.setStringPref(prefName, JSON.stringify(obfMapping));
-        }
-      } catch (e) {
-        this._warn("failed to clean up host mapping on deletion", e);
       }
 
       this._saveData();
