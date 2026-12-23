@@ -55,12 +55,7 @@ npm run lint
 
 ## Release endpoints
 
-- `/releases.json` proxies GitHub Releases and feeds the download page and
-  the changelog.
-- `/update/6/.../update.xml` is rewritten to `/api/update` and returns
-  Firefox application update XML only when a valid MAR manifest exists for
-  the requesting platform and channel.
-
-The update endpoint intentionally returns an empty `<updates>` document when a
-release has no complete MAR metadata. See `../docs/UPDATES.md` for the release
-manifest and signing flow.
+- `/releases.json` lists the GitHub releases for the download page and the
+  release notes.
+- `/update/6/.../update.xml` answers the update checks of installed browsers.
+  See `../docs/RELEASING.md`.

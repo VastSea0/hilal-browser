@@ -1,13 +1,6 @@
-#!/usr/bin/env bash
-set -euo pipefail
-
-export TMPDIR="${XDG_CACHE_HOME:-$HOME/.cache}/tmp"
+#!/bin/sh
+# Other apps cannot see the sandbox's /tmp, so files opened with them must not
+# be there.
+export TMPDIR="$XDG_CACHE_HOME/tmp"
 mkdir -p "$TMPDIR"
-
-if [ -x /app/lib/hilal/firefox ]; then
-    exec /app/lib/hilal/firefox --name io.github.VastSea0.hilal-browser "$@"
-elif [ -x /app/lib/Hilal/firefox ]; then
-    exec /app/lib/Hilal/firefox --name io.github.VastSea0.hilal-browser "$@"
-else
-    exec /app/lib/firefox/firefox --name io.github.VastSea0.hilal-browser "$@"
-fi
+exec /app/lib/hilal/firefox --name io.github.VastSea0.hilal-browser "$@"

@@ -140,19 +140,8 @@ jobs:
         env:
           MAR_KEY: ${{ secrets.HILAL_MAR_SIGNING_KEY }}
         run: |
-          if [ -z "$MAR_KEY" ]; then
-            echo "::warning::HILAL_MAR_SIGNING_KEY is not set, so no signed update was made."
-            exit 0
-          fi
-          python3 -m venv "$RUNNER_TEMP/build-mar"
-          "$RUNNER_TEMP/build-mar"/bin/pip install -q mar==3.2.1
-          (umask 077; printf '%s\n' "$MAR_KEY" > "$RUNNER_TEMP/mar-key.pem")
-          # The MAR carries the Firefox app version: the updater refuses one
-          # that is lower than the installed version.
-          version="$(sed -n 's/^version=//p' dist/BUILD_INFO)"
-          HILAL_MAR_SIGNING_KEY="$RUNNER_TEMP/mar-key.pem" HILAL_BUILD_MAR="$RUNNER_TEMP/build-mar"/bin/mar \
-            scripts/make-full-update.sh "$version" "dist/hilal-${{ inputs.target }}.complete.mar"
-          rm -f "$RUNNER_TEMP/mar-key.pem"
+          app="$(echo "$PWD"/engine/obj-*/dist/firefox)"
+          scripts/make-full-update.sh "$app" "$PWD/dist/hilal-${{ inputs.target }}.complete.mar"
 
       - name: Compiler cache stats
         if: always()

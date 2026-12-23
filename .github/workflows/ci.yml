@@ -112,7 +112,7 @@ jobs:
               # The compare API lists at most 300 files; build when it may have cut some.
               [ "$(printf '%s\n' "$changed" | wc -l)" -lt 300 ] || changed=""
               build_paths="$(printf '%s\n' "$changed" | grep -v -E \
-                '^(scripts/ci/(ui-smoke\.py|update-test\.py|flatpak-[^/]+|flatpak-run\.sh|esr-bump\.sh)|scripts/(build-appimage|build-flatpak)\.sh|scripts/ci/package-reporter\.sh|scripts/[^/]+\.mjs|flatpak/.*|io\.github\.VastSea0\.hilal-browser\.yml|flathub\.json|\.github/workflows/(ci|release|esr-watch|verify-patches|bug-reporter|android-[^/]+)\.yml|(www|docs|media|android|playstore|reporter|scripts/android-ota)/.*|.*\.md)$' || true)"
+                '^(scripts/ci/(ui-smoke\.py|update-test\.py|flatpak-[^/]+|flatpak-run\.sh|esr-bump\.sh)|scripts/(build-appimage\.sh|release\.py|[^/]+\.mjs)|scripts/ci/package-reporter\.sh|flatpak/.*|io\.github\.VastSea0\.hilal-browser\.yml|flathub\.json|\.github/workflows/(ci|release|esr-watch|verify-patches|bug-reporter|android-[^/]+)\.yml|(www|docs|media|android|playstore|reporter|scripts/android-ota)/.*|.*\.md)$' || true)"
               if [ -n "$changed" ] && [ -z "$build_paths" ]; then
                 reuse="$id"
                 echo "::notice::Only test/packaging files changed since run $id; testing its packages."
@@ -204,13 +204,11 @@ jobs:
       - name: Build the AppImage
         if: matrix.session == 'x11'
         run: |
-          mkdir -p .appimagetool dist
-          curl -fsSL -o .appimagetool/appimagetool \
+          curl -fsSL -o /tmp/appimagetool \
             https://github.com/AppImage/appimagetool/releases/download/1.9.0/appimagetool-x86_64.AppImage
-          chmod +x .appimagetool/appimagetool
-          cp package/*.linux-*.tar.* dist/
-          HILAL_FIREFOX_SRC=/nonexistent APPIMAGE_EXTRACT_AND_RUN=1 scripts/build-appimage.sh build
-          mkdir appimage && mv dist/*.AppImage appimage/Hilal-x86_64.AppImage
+          sudo install /tmp/appimagetool /usr/local/bin/appimagetool
+          mkdir appimage
+          scripts/build-appimage.sh package/*.linux-*.tar.* appimage/Hilal-x86_64.AppImage
           cp package/BUILD_INFO appimage/
 
       - uses: actions/upload-artifact@v7
@@ -445,28 +443,7 @@ jobs:
       - name: Create signed update (MAR)
         env:
           MAR_KEY: ${{ secrets.HILAL_MAR_SIGNING_KEY }}
-        run: |
-          if [ -z "$MAR_KEY" ]; then
-            echo "::warning::HILAL_MAR_SIGNING_KEY is not set, so no signed update was made."
-            exit 0
-          fi
-          # Firefox's update packaging scripts at the pinned commit; they are
-          # plain shell and need no build tree.
-          commit="$(sed -n 's/^commit *= *"\(.*\)"/\1/p' upstream.lock)"
-          mkdir -p /tmp/update-packaging
-          for f in make_full_update.sh common.sh; do
-            curl -fsSL "https://raw.githubusercontent.com/mozilla-firefox/firefox/$commit/tools/update-packaging/$f" -o "/tmp/update-packaging/$f"
-          done
-          chmod +x /tmp/update-packaging/*.sh
-          python3 -m venv /tmp/build-mar
-          /tmp/build-mar/bin/pip install -q mar==3.2.1
-          key="$(mktemp)"
-          printf '%s\n' "$MAR_KEY" > "$key"
-          version="$(sed -n 's/^version=//p' package/BUILD_INFO)"
-          HILAL_UPDATE_ROOT="$PWD/app/Hilal Browser.app" HILAL_UPDATE_PACKAGING_DIR=/tmp/update-packaging \
-          HILAL_MAR_SIGNING_KEY="$key" HILAL_BUILD_MAR=/tmp/build-mar/bin/mar \
-            scripts/make-full-update.sh "$version" signed/hilal-macos.complete.mar
-          rm -f "$key"
+        run: scripts/make-full-update.sh "$PWD/app/Hilal Browser.app" "$PWD/signed/hilal-macos.complete.mar"
 
       - name: UI smoke
         run: |

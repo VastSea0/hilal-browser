@@ -193,5 +193,4 @@ Selection, choose your language, and restart when prompted.
    to `shipped` in `changes/browser/locales/locales.json` so CI includes it in
    nightly and release builds.
 3. For maintainer build and release steps, see
-   [docs/LOCALIZATION.md](LOCALIZATION.md) and
-   [docs/LOCALIZATION-RELEASE-CHECKLIST.md](LOCALIZATION-RELEASE-CHECKLIST.md).
+   [docs/LOCALIZATION.md](LOCALIZATION.md).

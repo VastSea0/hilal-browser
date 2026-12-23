@@ -77,7 +77,7 @@ servers. Every proposal must keep it that way:
   macOS and Windows are cross-compiled on Linux, as Mozilla and Zen do.
 - Downloads are hosted on GitHub Releases; the update endpoint runs on the
   Vercel free tier (`www/api/update.ts`).
-- Updates are signed with self-made keys (`docs/UPDATES.md`).
+- Updates are signed with self-made keys (`docs/RELEASING.md`).
 - macOS builds are ad-hoc signed. Windows signing may only come from a free
   program such as SignPath Foundation.
 - Do not add a dependency on a paid service, a self-hosted server or a
