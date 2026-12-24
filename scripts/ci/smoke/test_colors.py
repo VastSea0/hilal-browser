@@ -66,8 +66,7 @@ class ColorsPanelTest(BrowserTest):
     def test_keyboard(self):
         """Tab goes from one group of choices to the next, and the arrow keys choose."""
         focus = "return document.activeElement[args[0]]"
-        self.browser.press("Accel+L", "Tab")
-        self.assertEqual(self.browser.js(focus, "id"), "hilal-colors-button")
+        self.browser.js("ToolbarKeyboardNavigator._focusButton(document.querySelector('#hilal-colors-button'))")
         self.browser.press("Enter")
         self.browser.wait("return document.activeElement.type == 'color'")
         self.browser.press("Tab")

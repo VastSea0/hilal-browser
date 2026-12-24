@@ -103,24 +103,27 @@ hilal-boost-save =
 hilal-boost-load =
     .label = Import Boost
 hilal-panel-ui-boosts-exported-message = Boost exported!
-hilal-site-data-boosts = Boosts
 hilal-boost-rename-boost-prompt = Rename Boost?
 ## Address bar
 
 hilal-boosts-button =
-    .title = Boost this site
-    .aria-label = Boost this site
+    .label = Boost this site
+    .tooltiptext = { hilal-boosts-button.label }
+# Variables:
+#   $site (String) - The domain of the open page, such as example.com
+hilal-boosts-of-site = Boosts for { $site }
+# Shown below the name of a Boost.
+hilal-boosts-only-dark =
+    .description = Only in dark mode
 hilal-boosts-edit =
     .title = Edit Boost
-    .aria-label = Edit Boost
+    .aria-label = { hilal-boosts-edit.title }
 hilal-boosts-new = New Boost
 hilal-boost-share-error-toast = Couldn't share this Boost. Try again later.
 
 hilal-boost-night-only =
     .label = Only in Dark Mode
 hilal-boost-night-only-toast = This Boost will apply when Hilal is in dark mode
-hilal-boosts-night-only-badge =
-    .title = Only in dark mode
 
 ## Editor
 

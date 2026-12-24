@@ -9,10 +9,12 @@ MOZ_SRC_FILES += [
     "actors/HilalBoostsChild.sys.mjs",
     "actors/HilalBoostsParent.sys.mjs",
     "HilalAutomaticBoosts.sys.mjs",
+    "HilalBoostsButton.sys.mjs",
     "HilalBoostsManager.sys.mjs",
     "HilalBoostStyles.sys.mjs",
     "HilalSelectorComponent.sys.mjs",
     "HilalShareClient.sys.mjs",
+    "HilalSharedBoosts.sys.mjs",
     "HilalZapDissolve.sys.mjs",
     "HilalZapOverlayChild.sys.mjs",
 ]

@@ -101,25 +101,25 @@ hilal-boost-save =
 hilal-boost-load =
     .label = Boost'u içe aktar
 hilal-panel-ui-boosts-exported-message = Boost dışa aktarıldı!
-hilal-site-data-boosts = Boost'lar
 hilal-boost-rename-boost-prompt = Boost için yeni bir ad girin
 
 ## Address bar
 
 hilal-boosts-button =
-    .title = Bu siteye Boost uygula
-    .aria-label = Bu siteye Boost uygula
+    .label = Bu siteye Boost uygula
+    .tooltiptext = { hilal-boosts-button.label }
+hilal-boosts-of-site = { $site } için Boost'lar
+hilal-boosts-only-dark =
+    .description = Yalnızca karanlık modda
 hilal-boosts-edit =
     .title = Boost'u düzenle
-    .aria-label = Boost'u düzenle
+    .aria-label = { hilal-boosts-edit.title }
 hilal-boosts-new = Yeni Boost
 hilal-boost-share-error-toast = Bu Boost paylaşılamadı. Daha sonra tekrar deneyin.
 
 hilal-boost-night-only =
     .label = Yalnızca Karanlık Modda
 hilal-boost-night-only-toast = Bu Boost, Hilal karanlık moddayken uygulanacak
-hilal-boosts-night-only-badge =
-    .title = Yalnızca karanlık modda
 
 ## Editor
 

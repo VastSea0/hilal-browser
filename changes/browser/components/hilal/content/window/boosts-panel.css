@@ -1,0 +1,33 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* The panel of the Boosts button */
+
+#PanelUI-hilal-boosts {
+  width: 300px;
+}
+
+#hilal-boosts-list {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+
+  /* The Boost's color */
+  > span {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--hilal-on-popup-variant);
+  }
+
+  > button {
+    width: 32px;
+    height: 32px;
+    background: url("chrome://global/skin/icons/edit-outline.svg") center / 16px no-repeat;
+    -moz-context-properties: fill;
+    fill: currentColor;
+  }
+}

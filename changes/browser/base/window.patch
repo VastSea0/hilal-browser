@@ -75,7 +75,7 @@ index 7543a6726a54..7bd6f810aa33 100644
 +
 +#include ../../components/hilal/window/commands.inc.xhtml
 diff --git a/browser/base/content/browser.xhtml b/browser/base/content/browser.xhtml
-index 661a81551967..ee0bdd087735 100644
+index 661a81551967..c839fa269a3c 100644
 --- a/browser/base/content/browser.xhtml
 +++ b/browser/base/content/browser.xhtml
 @@ -53,6 +53,7 @@
@@ -86,15 +86,16 @@ index 661a81551967..ee0bdd087735 100644
  
    <link rel="localization" href="branding/brand.ftl"/>
    <link rel="localization" href="browser/allTabsMenu.ftl"/>
-@@ -63,6 +64,7 @@
+@@ -63,6 +64,8 @@
    <link rel="localization" href="browser/firefoxRelay.ftl"/>
    <link rel="localization" href="browser/firefoxView.ftl"/>
    <link rel="localization" href="browser/genai.ftl"/>
 +  <link rel="localization" href="browser/hilal.ftl"/>
++  <link rel="localization" href="browser/hilal-boosts.ftl"/>
    <link rel="localization" href="browser/identityCredentialNotification.ftl" />
    <link rel="localization" href="browser/ipProtection.ftl"/>
    <link rel="localization" href="browser/menubar.ftl"/>
-@@ -110,6 +112,7 @@
+@@ -110,6 +113,7 @@
  #include browser-sets.inc.xhtml
  
  #include main-popupset.inc.xhtml
@@ -130,7 +131,7 @@ index 2338bac0003a..b40a73f05801 100644
      <menuitem id="toolbar-context-move-to-panel"
                data-lazy-l10n-id="toolbar-context-menu-pin-to-overflow-menu"
 diff --git a/browser/base/content/navigator-toolbox.inc.xhtml b/browser/base/content/navigator-toolbox.inc.xhtml
-index 7b2ac0dc179b..90208c848e15 100644
+index 7b2ac0dc179b..0229d8c6677b 100644
 --- a/browser/base/content/navigator-toolbox.inc.xhtml
 +++ b/browser/base/content/navigator-toolbox.inc.xhtml
 @@ -36,14 +36,6 @@
@@ -171,7 +172,15 @@ index 7b2ac0dc179b..90208c848e15 100644
        <toolbaritem id="urlbar-container"
                     class="urlbar-container"
                     removable="false"
-@@ -451,6 +436,7 @@
+@@ -427,6 +412,7 @@
+                   hidden="true">
+               <image class="urlbar-icon" id="split-view-button-icon" />
+             </hbox>
++#include ../../components/hilal/window/address-bar-buttons.inc.xhtml
+             <hbox id="pageActionButton"
+                   class="urlbar-page-action"
+                   role="button"
+@@ -451,6 +437,7 @@
  
        <toolbarspring cui-areatype="toolbar" class="chromeclass-toolbar-additional"/>
  
@@ -179,7 +188,7 @@ index 7b2ac0dc179b..90208c848e15 100644
        <toolbarbutton id="downloads-button"
                       class="toolbarbutton-1 chromeclass-toolbar-additional"
                       delegatesanchor="true"
-@@ -502,6 +488,9 @@
+@@ -502,6 +489,9 @@
                       removable="false"/>
      </hbox>
  
@@ -189,7 +198,7 @@ index 7b2ac0dc179b..90208c848e15 100644
      <toolbarbutton id="document-pip-return-to-opener-button" class="toolbarbutton-1"
                      data-l10n-id="browser-window-return-to-opener"
                      command="cmd_returnToOpener"/>
-@@ -610,6 +599,22 @@
+@@ -610,6 +600,22 @@
      </html:template>
    </toolbar>
    <html:template id="BrowserToolbarPalette">

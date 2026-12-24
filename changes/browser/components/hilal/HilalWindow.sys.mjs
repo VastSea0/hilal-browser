@@ -4,12 +4,14 @@
 
 /**
  * What a browser window needs besides its style sheets in content/window: the
- * commands that are not about workspaces, and the menu of closed tabs.
+ * commands that are not about workspaces, the menu of closed tabs and the
+ * address bar's button that copies the link.
  */
 
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
+  BrowserUtils: "resource://gre/modules/BrowserUtils.sys.mjs",
   RecentlyClosedTabsAndWindowsMenuUtils:
     "resource:///modules/sessionstore/RecentlyClosedTabsAndWindowsMenuUtils.sys.mjs",
 });
@@ -31,6 +33,7 @@ class BrowserWindow {
     for (const id of ["hilalCommandSet", "hilalKeyset"]) {
       document.getElementById(id).addEventListener("command", this);
     }
+    document.getElementById("hilal-copy-link-button").addEventListener("command", this);
     for (const type of ["popupshowing", "popupshown", "popuphidden"]) {
       win.addEventListener(type, this);
     }
@@ -42,7 +45,7 @@ class BrowserWindow {
   handleEvent({ type, target }) {
     switch (type) {
       case "command":
-        this.#command(target.id);
+        this.#command(target);
         break;
       case "popupshowing":
         this.#prepare(target);
@@ -61,9 +64,9 @@ class BrowserWindow {
     return this.#win.CustomizableUI.verticalTabsEnabled && isOn(IN_SIDEBAR_PREF);
   }
 
-  #command(id) {
+  #command(target) {
     const { SidebarController } = this.#win;
-    switch (id) {
+    switch (target.id) {
       case "Hilal:NewTabGroup":
         this.#openTabGroup();
         break;
@@ -80,7 +83,17 @@ class BrowserWindow {
       case "key_hilalToggleSidebar":
         SidebarController.handleToolbarButtonClick();
         break;
+      case "hilal-copy-link-button":
+        this.#copyLink(target);
+        break;
     }
+  }
+
+  #copyLink(button) {
+    const { ConfirmationHint, gBrowser, gURLBar } = this.#win;
+    const { displaySpec } = gURLBar.makeURIReadable(gBrowser.currentURI);
+    lazy.BrowserUtils.copyLink(displaySpec, gBrowser.contentTitle);
+    ConfirmationHint.show(button, "hilal-link-copied");
   }
 
   #openTabGroup() {

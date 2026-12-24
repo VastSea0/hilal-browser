@@ -100,8 +100,14 @@ hilal-newtab-dialog-delete = Remove
 
 hilal-toolbar-clear =
     .title = Clear
-hilal-toolbar-copy-url =
-    .title = Copy Page URL
+hilal-copy-link-button =
+    .label = Copy link
+    .tooltiptext = { hilal-copy-link-button.label }
+hilal-link-copied = Link copied
+# A button in the list of address bar suggestions
+# Variables:
+#   $workspace (String) - The name of the workspace to switch to
+hilal-switch-to-workspace = Switch to { $workspace }
 hilal-toolbar-theme =
     .title = Page Theme & Tone
 hilal-toolbar-sidebar-toggle =

@@ -80,11 +80,28 @@
   }
 }
 
-/* Small windows have it: see HilalMiniWindow.sys.mjs. */
+.urlbar-page-action.hilal-icon-button {
+  padding: 0;
+}
+
+#hilal-copy-link-button {
+  list-style-image: url("chrome://global/skin/icons/link.svg");
+}
+
+#hilal-boosts-button {
+  list-style-image: url("chrome://browser/content/hilal/icons/boost.svg");
+
+  /* A Boost is on. */
+  &[active] {
+    color: var(--primary);
+  }
+}
+
 #hilal-colors-button {
   list-style-image: url("chrome://browser/content/hilal/icons/palette.svg");
 }
 
+/* Small windows have it: see HilalMiniWindow.sys.mjs. */
 #hilal-open-as-tab-button {
   list-style-image: url("chrome://global/skin/icons/open-in-new.svg");
 

@@ -175,6 +175,7 @@ pref("hilal.sidebar.footer.passwords", false);
 pref("hilal.sidebar.footer.privacy", false);
 pref("hilal.sidebar.footer.settings", true);
 
+pref("hilal.newtab.mode", "page"); // or "commandbar"
 pref("hilal.newtab.background", "none"); // or "tint", "color", "image"
 pref("hilal.newtab.background.color", "sage"); // or "sky", "lavender", "rose", "sand", "slate"
 pref("hilal.newtab.background.image", ""); // A file in the profile's hilal-newtab folder.

@@ -97,8 +97,11 @@ hilal-newtab-dialog-delete = Kaldır
 
 hilal-toolbar-clear =
     .title = Temizle
-hilal-toolbar-copy-url =
-    .title = Sayfa adresini kopyala
+hilal-copy-link-button =
+    .label = Bağlantıyı kopyala
+    .tooltiptext = { hilal-copy-link-button.label }
+hilal-link-copied = Bağlantı kopyalandı
+hilal-switch-to-workspace = { $workspace } çalışma alanına geç
 hilal-toolbar-theme =
     .title = Sayfa teması
 hilal-toolbar-sidebar-toggle =

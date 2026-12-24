@@ -119,9 +119,9 @@ class ColorsPanel {
 export const HilalColorsPanel = {
   initWindow(win) {
     const button = lazy.CustomizableUI.getWidget("hilal-colors-button").forWindow(win).node;
-    const open = event => win.PanelUI.showSubView(VIEW_ID, button, event);
-    button.addEventListener("command", open);
-    button.addEventListener("keypress", open);
+    button.addEventListener("command", event => {
+      win.PanelUI.showSubView(VIEW_ID, button, event);
+    });
 
     const view = lazy.PanelMultiView.getViewNode(win.document, VIEW_ID);
     let panel;

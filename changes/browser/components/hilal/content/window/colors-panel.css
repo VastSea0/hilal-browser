@@ -7,11 +7,6 @@
 #PanelUI-hilal-colors {
   width: 340px;
 
-  > .hilal-form {
-    overflow-y: auto;
-    padding: 6px 8px 8px;
-  }
-
   [type="range"] {
     width: 180px;
     margin: 0;

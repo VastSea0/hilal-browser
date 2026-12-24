@@ -1,0 +1,34 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* The address bar while it is a command bar: see HilalCommandBar.sys.mjs. */
+
+#urlbar[hilal-command-bar] {
+  position: fixed;
+  /* Firefox keeps the address bar's place in the toolbar in a style attribute. */
+  top: 20vh !important;
+  inset-inline: 0;
+  width: min(640px, 90vw);
+  height: auto;
+  margin: 0 auto;
+  opacity: 1;
+  translate: 0;
+  font-size: 15px;
+
+  &::backdrop {
+    background: rgb(0 0 0 / 0.2);
+    pointer-events: auto;
+  }
+
+  > .urlbar-background {
+    border-radius: 24px;
+    background: var(--hilal-popup);
+    box-shadow: var(--hilal-popup-shadow);
+  }
+
+  > .urlbar-input-container {
+    height: 48px;
+    padding-inline: 8px;
+  }
+}

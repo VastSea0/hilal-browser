@@ -6,6 +6,7 @@ const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
   gHilalBoostsManager: "moz-src:///browser/components/hilal/boosts/HilalBoostsManager.sys.mjs",
+  HilalBoostsButton: "moz-src:///browser/components/hilal/boosts/HilalBoostsButton.sys.mjs",
 });
 
 const KILL_TOPIC = "hilal-boosts-kill-share";
@@ -134,7 +135,7 @@ export class nsHilalBoostReceiveDialog {
     manager.saveBoostToStore(boost);
     manager.makeBoostActiveForDomain(domain, boost.id);
 
-    this.openerWindow.gHilalShell?.showToast("hilal-boost-received-toast");
+    lazy.HilalBoostsButton.showMessage(this.openerWindow, "hilal-boost-received-toast");
     this.args.added = true;
   }
 

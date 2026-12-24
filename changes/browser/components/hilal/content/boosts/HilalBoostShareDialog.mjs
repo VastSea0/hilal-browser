@@ -7,6 +7,7 @@ const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
   PlacesUtils: "resource://gre/modules/PlacesUtils.sys.mjs",
   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
+  HilalBoostsButton: "moz-src:///browser/components/hilal/boosts/HilalBoostsButton.sys.mjs",
   HilalShareClient: "moz-src:///browser/components/hilal/boosts/HilalShareClient.sys.mjs",
 });
 
@@ -359,7 +360,7 @@ export class nsHilalBoostShareDialog {
     } catch (e) {
       animation.removeAttribute("showing");
       console.error("Hilal Boosts: could not share", e);
-      this.openerWindow.gHilalShell?.showToast("hilal-boost-share-error-toast");
+      lazy.HilalBoostsButton.showMessage(this.openerWindow, "hilal-boost-share-error-toast");
       dialog.getButton("accept").disabled = false;
       this.isSharing = false;
     }

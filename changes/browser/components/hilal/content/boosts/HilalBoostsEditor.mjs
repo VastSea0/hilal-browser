@@ -5,6 +5,9 @@
 const { gHilalBoostsManager } = ChromeUtils.importESModule(
   "moz-src:///browser/components/hilal/boosts/HilalBoostsManager.sys.mjs"
 );
+const { HilalBoostsButton } = ChromeUtils.importESModule(
+  "moz-src:///browser/components/hilal/boosts/HilalBoostsButton.sys.mjs"
+);
 
 export class nsHilalBoostEditor {
   doc = null;
@@ -568,9 +571,7 @@ export class nsHilalBoostEditor {
 
   onShareBoostPressed() {
     if (!this.currentBoostData?.changeWasMade) {
-      this.openerWindow.gHilalShell?.showToast(
-        "hilal-boost-share-nothing-toast"
-      );
+      HilalBoostsButton.showMessage(this.openerWindow, "hilal-boost-share-nothing-toast");
       return;
     }
     this.saveBoost();
@@ -1266,7 +1267,7 @@ ${cssSelector} {
         this.openerWindow
       )
     ) {
-      this.openerWindow.gHilalShell?.showToast("hilal-boost-night-only-toast");
+      HilalBoostsButton.showMessage(this.openerWindow, "hilal-boost-night-only-toast");
     }
   }
 
@@ -1575,9 +1576,7 @@ ${cssSelector} {
     );
 
     if (success) {
-      this.openerWindow.gHilalShell?.showToast(
-        "hilal-panel-ui-boosts-exported-message"
-      );
+      HilalBoostsButton.showMessage(this.openerWindow, "hilal-panel-ui-boosts-exported-message");
     }
   }
 

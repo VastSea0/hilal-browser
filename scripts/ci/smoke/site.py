@@ -8,6 +8,7 @@ import threading
 import time
 import wave
 
+# HTML, or the type and the bytes of anything else
 PAGES = {
     "/": "<title>Home</title><h1>Home</h1><a id=link href=/two>Two</a> <a id=blank href=/two target=_blank>New tab</a>",
     "/two": "<title>Two</title><h1>Two</h1>",
@@ -35,8 +36,7 @@ def tone():
 class Site(http.server.ThreadingHTTPServer):
     def __init__(self):
         super().__init__(("127.0.0.1", 0), Handler)
-        self.pages = dict(PAGES)
-        self.tone = tone()
+        self.pages = {**PAGES, "/tone.wav": ("audio/wav", tone())}
         self.requests = []
         threading.Thread(target=self.serve_forever, daemon=True).start()
 
@@ -51,11 +51,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             time.sleep(3)
         if self.path != "/favicon.ico":
             self.server.requests.append(self.path)
-        if self.path == "/tone.wav":
-            kind, body = "audio/wav", self.server.tone
+        if isinstance(page, tuple):
+            kind, body = page
         else:
             kind, body = "text/html", f"<!doctype html><meta charset=utf-8>{page or 'Not found'}".encode()
-        self.send_response(200 if page or body is self.server.tone else 404)
+        self.send_response(200 if page else 404)
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()

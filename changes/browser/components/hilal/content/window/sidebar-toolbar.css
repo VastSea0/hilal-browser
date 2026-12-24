@@ -131,7 +131,12 @@
       margin: 0;
     }
 
-    .urlbar[breakout-extend] {
+    /* The address needs the space. */
+    #urlbar:not(:hover, :focus-within) #hilal-copy-link-button {
+      display: none;
+    }
+
+    .urlbar[breakout-extend]:not([hilal-command-bar]) {
       width: max(var(--urlbar-width), min(560px, 90vw));
     }
 
