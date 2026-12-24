@@ -55,7 +55,8 @@
       position: absolute;
       position-anchor: --hilal-column;
       inset: anchor(top) auto auto anchor(left);
-      z-index: calc(var(--browser-area-z-index-sidebar) + 1);
+      /* Over the sidebar, also when that slides over the page */
+      z-index: calc(var(--browser-area-z-index-sidebar-expand-on-hover) + 1);
       display: flex;
       flex-direction: column;
       justify-content: end;

@@ -2,150 +2,163 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-/* A hidden sidebar and a hidden top toolbar wait at the window's edge. They
-   slide over the page when the pointer reaches the edge or the keyboard focus
-   goes into them, and stay while a menu that belongs to them is open:
-   HilalWindow sets hilal-bar-popup for that. */
+/* A hidden sidebar and hidden toolbars wait at the window's edge. They slide
+   over the page when the pointer reaches the edge or the keyboard focus goes
+   into them, and stay while a menu that belongs to them is open: HilalWindow
+   sets hilal-bar-popup for that. */
 
-/* The sidebar, hidden by its button or by full screen. In the layout with one
-   column the toolbox moves with it. The address bar is in the top layer, where
-   the toolbox does not carry it along, so it moves by the same distance. */
+:root:not([customizing], [inDOMFullscreen], [chromehidden~="toolbar"], [taskbartab]) {
+  /* How much of them stays in the window, to feel the pointer */
+  --hilal-strip: 8px;
+  /* The side that the sidebar slides to: -1 is left, 1 is right. */
+  --hilal-away: -1;
 
-@media -moz-pref("sidebar.verticalTabs") {
-  :root:not([customizing], [inDOMFullscreen], [chromehidden~="toolbar"], [taskbartab]):is([inFullscreen], :has(#sidebar-container[hidden])) {
-    --hilal-strip: 8px;
-    --hilal-away: -1;
+  &:has(#sidebar-container[sidebar-positionend]) {
+    --hilal-away: 1;
+  }
 
-    &[inFullscreen] {
-      --hilal-strip: 2px;
-
-      #tabbrowser-tabbox {
-        margin: 0;
-        border-radius: 0;
-      }
-    }
+  &:-moz-locale-dir(rtl) {
+    --hilal-away: 1;
 
     &:has(#sidebar-container[sidebar-positionend]) {
-      --hilal-away: 1;
+      --hilal-away: -1;
     }
+  }
 
-    &:-moz-locale-dir(rtl) {
-      --hilal-away: 1;
-
-      &:has(#sidebar-container[sidebar-positionend]) {
-        --hilal-away: -1;
-      }
+  /* The sidebar's button hides it. In a kiosk there is no sidebar at all. */
+  @media -moz-pref("sidebar.verticalTabs") {
+    &:has(#sidebar-container[hidden] > sidebar-main:defined) {
+      --hilal-sidebar: hides;
     }
+  }
 
-    #sidebar-container {
-      display: flex;
-      position: absolute;
-      inset-block: 0;
-      inset-inline: 0 auto;
-      z-index: var(--browser-area-z-index-sidebar-expand-on-hover);
-      background: var(--hilal-frame-bg);
-      box-shadow: var(--hilal-popup-shadow);
-
-      &[sidebar-positionend] {
-        inset-inline: auto 0;
-      }
-
-      :root[lwtheme] & {
-        background: image(var(--toolbox-background-color)) var(--lwt-accent-color);
-      }
+  @media -moz-pref("hilal.toolbar.autohide") {
+    @media (not -moz-pref("hilal.toolbar.inSidebar")) or (not -moz-pref("sidebar.verticalTabs")) {
+      --hilal-toolbox: hides;
     }
+  }
 
-    #sidebar-launcher-splitter {
-      display: none;
-    }
+  /* Full screen shows the page alone. Firefox has its own way to hide the
+     toolbars there. */
+  @media -moz-pref("browser.fullscreen.autohide") {
+    &[inFullscreen] {
+      --hilal-strip: 2px;
+      --hilal-toolbox: shows;
 
-    #sidebar-container,
-    #navigator-toolbox {
-      --hilal-shift: calc(var(--hilal-away) * (100% - var(--hilal-strip)));
-    }
-
-    .urlbar {
-      --hilal-shift: calc(var(--hilal-away) * (100% + 2 * var(--hilal-gap) - var(--hilal-strip)));
-    }
-
-    #sidebar-container {
-      opacity: 0;
-      translate: var(--hilal-shift);
-      transition:
-        translate 250ms var(--md-sys-motion-easing-emphasized) 350ms,
-        opacity 100ms linear 500ms;
-    }
-
-    &:is([hilal-bar-popup], :has(#sidebar-container:is(:hover, :focus-within))) #sidebar-container {
-      opacity: 1;
-      translate: 0;
-      transition-delay: 0s;
-    }
-
-    @media -moz-pref("hilal.toolbar.inSidebar") {
-      &:has(#sidebar-container[sidebar-launcher-expanded]) {
-        #navigator-toolbox {
-          z-index: calc(var(--browser-area-z-index-sidebar-expand-on-hover) + 1);
+      @media -moz-pref("sidebar.verticalTabs") {
+        &:has(sidebar-main:defined) {
+          --hilal-sidebar: hides;
         }
+      }
 
-        #navigator-toolbox,
-        .urlbar {
-          opacity: 0;
-          translate: var(--hilal-shift);
-          transition:
-            translate 250ms var(--md-sys-motion-easing-emphasized) 350ms,
-            opacity 100ms linear 500ms;
-        }
-
-        &:is([hilal-bar-popup], :has(:is(#navigator-toolbox, #sidebar-container):is(:hover, :focus-within))) :is(#navigator-toolbox, #sidebar-container, .urlbar) {
-          opacity: 1;
-          translate: 0;
-          transition-delay: 0s;
-        }
+      #tabbrowser-tabbox {
+        margin: 0 !important;
+        border-radius: 0;
       }
     }
   }
 }
 
-/* The toolbars at the top. Full screen has Firefox's own way to hide them. */
+/* The sidebar. In the layout with one column the toolbox moves with it. The
+   address bar is in the top layer, where the toolbox does not carry it along,
+   so it moves by the same distance. */
 
-@media -moz-pref("hilal.toolbar.autohide") {
-  :root:not([customizing], [inFullscreen], [inDOMFullscreen], [chromehidden~="toolbar"], [taskbartab]) {
-    @media (not -moz-pref("hilal.toolbar.inSidebar")) or (not -moz-pref("sidebar.verticalTabs")) {
+@container style(--hilal-sidebar: hides) {
+  #sidebar-container {
+    --hilal-shift: calc(var(--hilal-away) * (100% - var(--hilal-strip)));
+
+    display: flex;
+    position: absolute;
+    inset-block: 0;
+    inset-inline: 0 auto;
+    z-index: var(--browser-area-z-index-sidebar-expand-on-hover);
+    background: var(--hilal-frame-bg);
+    box-shadow: var(--hilal-popup-shadow);
+    opacity: 0;
+    translate: var(--hilal-shift);
+    transition:
+      translate 250ms var(--md-sys-motion-easing-emphasized) 350ms,
+      opacity 100ms linear 500ms;
+
+    &[sidebar-positionend] {
+      inset-inline: auto 0;
+    }
+
+    :root[lwtheme] & {
+      background: image(var(--toolbox-background-color)) var(--lwt-accent-color);
+    }
+
+    &:is(:hover, :focus-within, :root[hilal-bar-popup] *) {
+      opacity: 1;
+      translate: 0;
+      transition-delay: 0s;
+    }
+  }
+
+  #sidebar-launcher-splitter {
+    display: none;
+  }
+
+  @media -moz-pref("hilal.toolbar.inSidebar") {
+    :root:has(#sidebar-container[sidebar-launcher-expanded]) {
       #navigator-toolbox {
-        position: absolute;
-        inset: 0 0 auto;
-        z-index: var(--browser-area-z-index-sidebar-expand-on-hover);
-        background: var(--hilal-frame-bg);
-        box-shadow: var(--hilal-popup-shadow);
+        --hilal-shift: calc(var(--hilal-away) * (100% - var(--hilal-strip)));
+      }
 
-        :root[lwtheme] & {
-          background: image(var(--toolbox-background-color)) var(--lwt-accent-color);
-        }
+      .urlbar {
+        --hilal-shift: calc(var(--hilal-away) * (100% + 2 * var(--hilal-gap) - var(--hilal-strip)));
       }
 
       #navigator-toolbox,
       .urlbar {
         opacity: 0;
+        translate: var(--hilal-shift);
         transition:
           translate 250ms var(--md-sys-motion-easing-emphasized) 350ms,
           opacity 100ms linear 500ms;
       }
 
-      #navigator-toolbox {
-        translate: 0 calc(8px - 100%);
-      }
-
-      &:is([hilal-bar-popup], :has(#navigator-toolbox:is(:hover, :focus-within))) :is(#navigator-toolbox, .urlbar) {
+      &:is([hilal-bar-popup], :has(:is(#navigator-toolbox, #sidebar-container):is(:hover, :focus-within))) :is(#navigator-toolbox, #sidebar-container, .urlbar) {
         opacity: 1;
         translate: 0;
         transition-delay: 0s;
       }
-
-      #browser {
-        padding-top: var(--hilal-gap);
-      }
     }
+  }
+}
+
+/* The toolbars at the top */
+
+@container style(--hilal-toolbox: hides) {
+  #navigator-toolbox {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: var(--browser-area-z-index-sidebar-expand-on-hover);
+    background: var(--hilal-frame-bg);
+    box-shadow: var(--hilal-popup-shadow);
+    translate: 0 calc(var(--hilal-strip) - 100%);
+
+    :root[lwtheme] & {
+      background: image(var(--toolbox-background-color)) var(--lwt-accent-color);
+    }
+  }
+
+  #navigator-toolbox,
+  .urlbar {
+    opacity: 0;
+    transition:
+      translate 250ms var(--md-sys-motion-easing-emphasized) 350ms,
+      opacity 100ms linear 500ms;
+  }
+
+  :root:is([hilal-bar-popup], :has(#navigator-toolbox:is(:hover, :focus-within))) :is(#navigator-toolbox, .urlbar) {
+    opacity: 1;
+    translate: 0;
+    transition-delay: 0s;
+  }
+
+  #browser {
+    padding-top: var(--hilal-gap);
   }
 }
 

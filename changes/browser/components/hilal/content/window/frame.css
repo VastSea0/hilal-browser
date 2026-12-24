@@ -99,6 +99,11 @@
   width: 268px;
 }
 
+:root[sidebar-expand-on-hover]:not([lwtheme]) #sidebar-container {
+  background: var(--hilal-frame-bg);
+  box-shadow: var(--hilal-popup-shadow);
+}
+
 #sidebar {
   border-radius: var(--hilal-page-radius);
   box-shadow: var(--hilal-page-shadow);

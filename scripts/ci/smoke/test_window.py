@@ -1,6 +1,7 @@
 """The parts of the browser window: toolbar, sidebar, menus, and how they are arranged."""
 
 import sys
+import unittest
 
 from .case import BrowserTest
 
@@ -80,3 +81,32 @@ class WindowTest(BrowserTest):
                 self.browser.hover("#tabbrowser-tabbox")
                 self.assertEqual(self.box("#sidebar-container"), sidebar)
                 self.assertEqual(self.box("#tabbrowser-tabbox"), page)
+
+    @unittest.skipIf(IS_MAC, "On macOS, toolbars stay in full screen")
+    def test_full_screen_leaves_only_the_page(self):
+        for prefs in ({}, COLUMN, TABS_AT_THE_TOP):
+            with self.subTest(prefs):
+                self.set_prefs(prefs)
+                self.browser.press("F11")
+                self.browser.hover("#tabbrowser-tabbox")
+                self.browser.wait(
+                    """
+                      const { left, top, right, bottom } = document.getElementById("tabbrowser-tabbox").getBoundingClientRect();
+                      return window.fullScreen && !left && !top && right == innerWidth && bottom == innerHeight;
+                    """
+                )
+                self.wait_until_hidden("#sidebar-container")
+                self.wait_until_hidden("#back-button")
+
+                if prefs != TABS_AT_THE_TOP:
+                    self.browser.hover("#tabbrowser-tabbox", x=self.browser.js("return 1 - Math.floor(innerWidth / 2)"))
+                    self.browser.wait(
+                        "return document.getElementById('sidebar-container').getBoundingClientRect().left == 0"
+                    )
+                if prefs != COLUMN:
+                    self.browser.hover("#tabbrowser-tabbox", y=self.browser.js("return -Math.floor(innerHeight / 2)"))
+                self.browser.wait("return document.getElementById('back-button').getBoundingClientRect().top >= 0")
+                self.browser.screenshot(f"full-screen{'-'.join(['', *prefs])}")
+                self.browser.press("F11")
+                self.browser.wait("return !window.fullScreen")
+                self.assertIsNotNone(self.box("#back-button"))
