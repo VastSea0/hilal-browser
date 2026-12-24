@@ -92,8 +92,14 @@ class BrowserTest(SmokeTest):
 
     def setUp(self):
         super().setUp()
-        self.addCleanup(self.browser.js, RESET)
+        self.addCleanup(self.reset)
         self.addCleanup(self.browser.release)
+
+    def reset(self):
+        self.browser.js(RESET)
+        # The page gets all keys first, and loses them while its process starts.
+        with self.browser.in_page():
+            self.browser.js("")
 
 
 class NewProfileTest(SmokeTest):

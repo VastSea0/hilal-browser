@@ -9,6 +9,9 @@ from .case import BrowserTest
 # Linux has no glass of its own, so the frame stays opaque there.
 SYSTEM_DRAWS_GLASS = sys.platform in ("darwin", "win32")
 
+# Drawing the page's shadow over the frame rounds the opacity down, 254 for example.
+OPAQUE = 250
+
 
 def difference(one, other):
     return sum(abs(a - b) for a, b in zip(one, other, strict=True))
@@ -40,7 +43,7 @@ class GlassTest(BrowserTest):
 
     def test_tint_covers_the_glass(self):
         solid = self.frame()
-        self.assertEqual(solid[3], 255)
+        self.assertGreater(solid[3], OPAQUE)
         self.set_prefs({"hilal.glass.mode": "glass", "hilal.glass.gradient": "sunset", "hilal.glass.opacity": 0})
         self.wait_until(lambda: difference(self.frame(), solid) > 9)
         # The page has a shadow.
@@ -49,13 +52,15 @@ class GlassTest(BrowserTest):
 
         def is_covered():
             red, _, blue, alpha = self.frame()
-            return red > blue + 20 and alpha == 255
+            return red > blue + 20 and alpha > OPAQUE
 
         self.wait_until(is_covered)
 
     def test_only_the_new_tab_page_lets_the_glass_through(self):
         self.browser.js("BrowserCommands.openTab()")
-        self.browser.wait("return gBrowser.selectedBrowser.currentURI.spec == 'about:newtab'")
+        self.browser.wait(
+            "const { currentURI, contentTitle } = gBrowser.selectedBrowser; return currentURI.spec == 'about:newtab' && contentTitle"
+        )
         plain = self.page()
         self.set_prefs({"hilal.glass.mode": "clear", "hilal.glass.gradient": "ocean", "hilal.glass.opacity": 80})
 
