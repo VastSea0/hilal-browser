@@ -64,14 +64,17 @@ def changes():
     return patches, copies
 
 
+def sections(diff):
+    """The parts of a diff, by the file that each edits."""
+    parts = re.split(rb"^(?=diff --git a/(\S+) )", diff, flags=re.M)
+    return {name.decode(): part for name, part in zip(parts[1::2], parts[2::2])}
+
+
 def owners(patches):
     """Maps each Firefox file that a patch edits to that patch."""
     owner = {}
     for patch in patches:
-        for name in re.findall(
-            rb"^diff --git a/(\S+) b/\1$", (CHANGES / patch).read_bytes(), re.M
-        ):
-            name = name.decode()
+        for name in sections((CHANGES / patch).read_bytes()):
             if name in owner:
                 sys.exit(f"hil: {name} is edited by {owner[name]} and by {patch}")
             owner[name] = patch
@@ -94,29 +97,27 @@ def remove(name):
     print(f"removed changes/{name}")
 
 
-def diff_start(patch):
-    """A patch starts with the reason for it, then come the diffs."""
-    return patch.index(b"diff --git ")
+def digest(content):
+    """A hash of a file, or of the part of a diff that edits one."""
+    if content.startswith(b"diff --git "):
+        # Git writes the ids of the two versions in different lengths.
+        content = re.sub(rb"^index .*\n", b"", content, flags=re.M)
+    return hashlib.sha1(content).hexdigest()
 
 
 def digests():
-    """A hash of every change, leaving out the reasons in the patches."""
+    """What changes/ does to each file in engine/, as hashes."""
     patches, copies = changes()
-    data = {name: (CHANGES / name).read_bytes() for name in patches + copies}
+    found = {name: digest((CHANGES / name).read_bytes()) for name in copies}
     for patch in patches:
-        data[patch] = data[patch][diff_start(data[patch]) :]
-    return {name: hashlib.sha1(content).hexdigest() for name, content in data.items()}
+        for name, section in sections((CHANGES / patch).read_bytes()).items():
+            found[name] = digest(section)
+    return found
 
 
 def edits():
     """The files edited in engine/ since the last apply or refresh."""
     return lines(git("diff", "--name-only", "--no-renames", APPLIED))
-
-
-def same_as_in_engine(name, digests):
-    path = ENGINE / name
-    digest = hashlib.sha1(path.read_bytes()).hexdigest() if path.exists() else None
-    return digest == digests.get(name)
 
 
 def applied_digests():
@@ -198,15 +199,26 @@ def refresh(_args):
     patches, copies = changes()
     owner = owners(patches)
     applied, current = json.loads(applied_digests().read_text()), digests()
+    diffs = sections(
+        git(
+            *("diff", "--no-color", "--no-ext-diff", "--no-renames", "--abbrev=12"),
+            *("--src-prefix=a/", "--dst-prefix=b/", BASE),
+        )
+    )
+    # The same as in digests(), going by what is in engine/
+    in_engine = {name: digest(section) for name, section in diffs.items()}
+    for name in copies:
+        if (ENGINE / name).exists():
+            in_engine[name] = digest((ENGINE / name).read_bytes())
+
     edited = set(edits())
-    in_engine = {owner.get(name, name) for name in edited}
     in_changes = {n for n in applied.keys() | current.keys() if applied.get(n) != current.get(n)}
+    newer = in_changes - edited
     both = {
         name
-        for name in in_engine & in_changes & applied.keys()
-        if not same_as_in_engine(name, current)
+        for name in in_changes & edited & applied.keys()
+        if in_engine.get(name) != current.get(name)
     }
-    newer = in_changes - in_engine
     if both:
         sys.exit("hil: edited in changes/ and in engine/\n" + "\n".join(sorted(both)))
 
@@ -220,22 +232,17 @@ def refresh(_args):
     if unowned:
         print("These Firefox files are edited, but no patch holds them yet:", file=sys.stderr)
         print(*sorted(unowned), sep="\n", file=sys.stderr)
-        print("Start a patch for each and run 'hil refresh' again:", file=sys.stderr)
-        sys.exit("  git -C engine diff upstream-base -- <file> > changes/<name>.patch")
+        print("Add each to a new or an existing patch, then run 'hil refresh' again:", file=sys.stderr)
+        sys.exit("  git -C engine diff upstream-base -- <file> >> changes/<name>.patch")
 
-    sections = {patch: b"" for patch in patches if patch not in newer}
-    if owner:
-        diff = git(
-            *("diff", "--no-color", "--no-ext-diff", "--no-renames", "--abbrev=12"),
-            *("--src-prefix=a/", "--dst-prefix=b/", BASE, "--", *owner),
-        )
-        for section in re.split(rb"^(?=diff --git )", diff, flags=re.M)[1:]:
-            name = re.match(rb"diff --git a/(\S+)", section).group(1).decode()
-            if owner[name] in sections:
-                sections[owner[name]] += section
-    for patch, body in sections.items():
+    for patch in patches:
         old = (CHANGES / patch).read_bytes()
-        new = old[: diff_start(old)] + body
+        kept = sections(old)
+        body = b"".join(
+            kept[name] if name in newer else diffs.get(name, b"") for name in sorted(kept)
+        )
+        # A patch starts with the reason for it.
+        new = old[: old.index(b"diff --git ")] + body
         if not body:
             remove(patch)
         elif new != old:

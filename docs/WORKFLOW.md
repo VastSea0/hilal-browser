@@ -82,8 +82,8 @@ a file of its own: it never conflicts when Firefox changes.
 
 Each Firefox file belongs to one patch, and the text above the first `diff` line
 says why the patch exists. When you edit a Firefox file that no patch holds yet,
-`bin/hil refresh` tells you to start one. To drop a change, delete its patch or
-file and run `bin/hil apply`.
+`bin/hil refresh` tells you how to add it to one. To drop a change, delete its
+patch or file and run `bin/hil apply`.
 
 Translations are the exception. The files in `changes/browser/locales/` other
 than `en-US` are not applied, because Firefox's source has no translations.
