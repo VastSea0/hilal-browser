@@ -42,12 +42,12 @@ export class HilalThemeChild extends JSWindowActorChild {
     }
   }
 
+  // Pages and windows that are closing have already lost their docShell.
   get #key() {
     if (Services.appinfo.processType != Services.appinfo.PROCESS_TYPE_DEFAULT) {
-      return `hilal-theme/${this.docShell.browserChild.chromeOuterWindowID}`;
+      return `hilal-theme/${this.docShell?.browserChild.chromeOuterWindowID}`;
     }
     // Windows of their own, such as the Library, follow the last browser window.
-    // A window that is closing has already lost its docShell.
     const top = this.browsingContext.topChromeWindow;
     const win = top?.gBrowser ? top : Services.wm.getMostRecentBrowserWindow();
     return `hilal-theme/${win?.docShell?.outerWindowID}`;
