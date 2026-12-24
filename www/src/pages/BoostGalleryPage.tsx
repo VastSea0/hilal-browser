@@ -1,10 +1,9 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { GALLERY_BOOSTS } from "../data/boostGallery";
+import { useEffect, useState } from "react";
+import { GALLERY_BOOSTS } from "./boostGallery";
 import { useI18n } from "../i18n";
 import type { Messages } from "../i18n/en";
-import { useAppearance } from "../lib/appearance";
 import { fetchSharedBoost, type BoostChanges, type SharedBoost } from "../lib/boosts";
-import { REPO_URL } from "../lib/releases";
+import { REPO_URL } from "../lib/links";
 import { Link } from "../lib/router";
 import { GithubMark, Icon } from "../ui/Icon";
 import { Shape } from "../ui/Shape";
@@ -25,26 +24,11 @@ function describe(changes: BoostChanges, s: Messages["boostGallery"]["changes"])
   return parts;
 }
 
-function CardLink({ id, inHilal, children }: { id: string; inHilal: boolean; children: ReactNode }) {
-  const className = "state flex h-full flex-col rounded-[28px] bg-surface-container p-2 text-on-surface";
-  // Hilal offers the Boost when a share link opens and closes the tab that
-  // opened it, so in Hilal the link gets its own tab and this page stays.
-  return inHilal ? (
-    <a href={`/boost/${id}`} target="_blank" className={className}>
-      {children}
-    </a>
-  ) : (
-    <Link to={`/boost/${id}`} className={className}>
-      {children}
-    </Link>
-  );
-}
-
-function BoostCard({ boost, inHilal }: { boost: SharedBoost; inHilal: boolean }) {
+function BoostCard({ boost }: { boost: SharedBoost }) {
   const { t } = useI18n();
   const changes = describe(boost.changes, t.boostGallery.changes);
   return (
-    <CardLink id={boost.id} inHilal={inHilal}>
+    <Link to={`/boost/${boost.id}`} className="state flex h-full flex-col rounded-[28px] bg-surface-container p-2 text-on-surface">
       <div className="aspect-[16/10] overflow-hidden rounded-[20px] bg-surface-high">
         {boost.preview ? (
           <img src={boost.preview} alt="" className="h-full w-full object-cover object-top" />
@@ -72,7 +56,7 @@ function BoostCard({ boost, inHilal }: { boost: SharedBoost; inHilal: boolean })
         {boost.author && <p className="truncate text-body-md text-on-surface-variant">{t.boostShare.by(boost.author)}</p>}
         {changes.length > 0 && <p className="mt-auto pt-3 text-body-md text-on-surface-variant">{changes.join(" · ")}</p>}
       </div>
-    </CardLink>
+    </Link>
   );
 }
 
@@ -90,7 +74,6 @@ function CardPlaceholder() {
 
 export default function BoostGalleryPage() {
   const { t } = useI18n();
-  const { hilal } = useAppearance();
   const g = t.boostGallery;
   // A missing key is still loading; null means the Boost could not be read.
   const [boosts, setBoosts] = useState<Record<string, SharedBoost | null>>({});
@@ -121,7 +104,7 @@ export default function BoostGalleryPage() {
         <ul className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy={loading}>
           {listed.map(id => {
             const boost = boosts[id];
-            return <li key={id}>{boost ? <BoostCard boost={boost} inHilal={Boolean(hilal)} /> : <CardPlaceholder />}</li>;
+            return <li key={id}>{boost ? <BoostCard boost={boost} /> : <CardPlaceholder />}</li>;
           })}
         </ul>
       ) : (

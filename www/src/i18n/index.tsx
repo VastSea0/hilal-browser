@@ -3,7 +3,7 @@ import { en, type Messages } from "./en";
 import { tr } from "./tr";
 
 // To add a language: copy en.ts, translate it, and list it here. Pages with
-// their own data (docs, changelog, privacy policy) fall back to English.
+// their own texts (docs, bug reports, changelog, privacy policy) need them, too.
 export const LANGUAGES = {
   en: { messages: en, locale: "en-US" },
   tr: { messages: tr, locale: "tr-TR" },
@@ -41,6 +41,7 @@ interface I18n {
   setLang: (lang: Lang) => void;
   formatNumber: (n: number) => string;
   formatDate: (iso: string) => string;
+  formatSize: (bytes: number) => string;
 }
 
 const I18nContext = createContext<I18n | null>(null);
@@ -56,6 +57,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     const { messages, locale } = LANGUAGES[lang];
     const numberFormat = new Intl.NumberFormat(locale);
     const dateFormat = new Intl.DateTimeFormat(locale, { year: "numeric", month: "long", day: "numeric" });
+    const sizeFormat = new Intl.NumberFormat(locale, { style: "unit", unit: "megabyte", maximumFractionDigits: 0 });
     return {
       lang,
       locale,
@@ -72,10 +74,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
         setLangState(next);
       },
       formatNumber: n => numberFormat.format(n),
-      formatDate: iso => {
-        const date = new Date(iso);
-        return Number.isNaN(date.getTime()) ? "" : dateFormat.format(date);
-      },
+      formatDate: iso => dateFormat.format(new Date(iso)),
+      formatSize: bytes => sizeFormat.format(bytes / 1024 ** 2),
     };
   }, [lang]);
 

@@ -1,28 +1,18 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { fetchLatestAndroidApk } from "../server/github.js";
+import { fetchReleases } from "../server/github.js";
+import { downloadFor } from "../src/lib/downloads.js";
 
-/** Redirects /android/latest.apk to the APK of the newest stable Android release. */
-export default async function handler(
-  _req: IncomingMessage,
-  res: ServerResponse
-) {
+/** Redirects /android/latest.apk to the newest Android app. */
+export default async function handler(_req: IncomingMessage, res: ServerResponse) {
+  let location = "https://github.com/VastSea0/hilal-browser/releases";
   try {
-    const latest = await fetchLatestAndroidApk();
-    if (!latest) {
-      res.statusCode = 404;
-      res.setHeader("Cache-Control", "s-maxage=60");
-      res.end("No Android release with an APK yet.");
-      return;
-    }
-    res.statusCode = 302;
-    res.setHeader("Location", latest.apk.browser_download_url);
-    res.setHeader("X-Hilal-Release", latest.release.tag_name);
+    location = downloadFor(await fetchReleases(), "android")!.asset.browser_download_url;
     res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=900");
-    res.end();
-  } catch {
-    res.statusCode = 302;
-    res.setHeader("Location", "https://github.com/VastSea0/hilal-browser/releases");
+  } catch (error) {
+    console.error(error);
     res.setHeader("Cache-Control", "no-store");
-    res.end();
   }
+  res.statusCode = 302;
+  res.setHeader("Location", location);
+  res.end();
 }

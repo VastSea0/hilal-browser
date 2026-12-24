@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useI18n } from "../i18n";
 import { useAppearance } from "../lib/appearance";
-import { DISCORD_URL, REDDIT_URL, REPO_URL } from "../lib/releases";
+import { DISCORD_URL, REDDIT_URL, REPO_URL } from "../lib/links";
 import { Link } from "../lib/router";
 import { ACCENTS, type AccentName } from "../lib/theme";
 import { Icon } from "../ui/Icon";

@@ -1,0 +1,237 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Hilal's colors, for browser windows and for the pages that wear their
+   colors. All of them follow from the hue and chroma of the window's accent.
+   HilalTheme sets both on windows and HilalThemeChild on pages; the values
+   below belong to the default accent. */
+
+:root {
+  --hilal-hue: 307.1;
+  --hilal-chroma: 0.237;
+}
+
+/* An element with this class can have an accent of its own. */
+:root,
+.hilal-accent {
+  /* 0 for a gray accent, 1 for a colorful one */
+  --hilal-tint: min(1, var(--hilal-chroma) / 0.1);
+  /* Buttons and links stay easy to tell from text. */
+  --hilal-accent-chroma: max(var(--hilal-chroma), 0.14 * var(--hilal-tint));
+
+  /* Material 3 color roles */
+  --primary: light-dark(
+    oklch(0.42 var(--hilal-accent-chroma) var(--hilal-hue)),
+    oklch(0.82 var(--hilal-accent-chroma) var(--hilal-hue))
+  );
+  --on-primary: light-dark(
+    oklch(0.98 0.005 var(--hilal-hue)),
+    oklch(0.2 var(--hilal-accent-chroma) var(--hilal-hue))
+  );
+  --primary-container: light-dark(
+    oklch(0.88 calc(0.65 * var(--hilal-accent-chroma)) var(--hilal-hue)),
+    oklch(0.32 calc(0.85 * var(--hilal-accent-chroma)) var(--hilal-hue))
+  );
+  --on-primary-container: light-dark(
+    oklch(0.18 calc(0.85 * var(--hilal-accent-chroma)) var(--hilal-hue)),
+    oklch(0.92 calc(0.35 * var(--hilal-accent-chroma)) var(--hilal-hue))
+  );
+  --secondary-container: light-dark(
+    oklch(0.88 calc(0.04 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.3 calc(0.05 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --on-secondary-container: light-dark(
+    oklch(0.15 calc(0.06 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.92 calc(0.03 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --tertiary-container: light-dark(
+    oklch(0.88 calc(0.55 * var(--hilal-accent-chroma)) calc(var(--hilal-hue) + 60)),
+    oklch(0.32 calc(0.72 * var(--hilal-accent-chroma)) calc(var(--hilal-hue) + 60))
+  );
+  --on-tertiary-container: light-dark(
+    oklch(0.18 calc(0.72 * var(--hilal-accent-chroma)) calc(var(--hilal-hue) + 60)),
+    oklch(0.92 calc(0.3 * var(--hilal-accent-chroma)) calc(var(--hilal-hue) + 60))
+  );
+  --error: light-dark(#b3261e, #f2b8b5);
+  --on-error: light-dark(#ffffff, #601410);
+
+  /* Pages, which float on the window's frame, and what lies on them */
+  --surface: light-dark(
+    oklch(0.99 calc(0.006 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.235 calc(0.022 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --surface-container-lowest: light-dark(
+    oklch(1 0 0),
+    oklch(0.2 calc(0.02 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --surface-container-low: light-dark(
+    oklch(0.965 calc(0.01 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.265 calc(0.022 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --surface-container: light-dark(
+    oklch(0.95 calc(0.014 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.28 calc(0.023 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --surface-container-high: light-dark(
+    oklch(0.93 calc(0.018 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.305 calc(0.024 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --surface-container-highest: light-dark(
+    oklch(0.91 calc(0.022 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.34 calc(0.026 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --on-surface: light-dark(
+    oklch(0.18 calc(0.015 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.92 calc(0.008 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --on-surface-variant: light-dark(
+    oklch(0.38 calc(0.022 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.8 calc(0.015 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --outline: light-dark(
+    oklch(0.52 calc(0.025 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.64 calc(0.022 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --outline-variant: light-dark(
+    oklch(0.8 calc(0.018 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.42 calc(0.024 * var(--hilal-tint)) var(--hilal-hue))
+  );
+
+  /* The window's frame, which pages float on */
+  --hilal-frame: light-dark(
+    oklch(0.935 calc(0.03 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.215 calc(0.025 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --hilal-frame-end: light-dark(
+    oklch(0.91 calc(0.045 * var(--hilal-tint)) calc(var(--hilal-hue) + 20)),
+    oklch(0.18 calc(0.035 * var(--hilal-tint)) calc(var(--hilal-hue) + 20))
+  );
+  --hilal-frame-bg: linear-gradient(160deg, var(--hilal-frame), var(--hilal-frame-end));
+  --hilal-on-frame: light-dark(
+    oklch(0.22 calc(0.02 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.95 calc(0.01 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --hilal-on-frame-variant: light-dark(
+    oklch(0.42 calc(0.03 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.8 calc(0.02 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --hilal-frame-hover: light-dark(oklch(1 0 0 / 0.42), oklch(1 0 0 / 0.06));
+  --hilal-frame-press: light-dark(oklch(1 0 0 / 0.62), oklch(1 0 0 / 0.1));
+  --hilal-field: light-dark(oklch(1 0 0 / 0.5), oklch(1 0 0 / 0.07));
+
+  /* The selected tab, and other things picked out on the frame */
+  --hilal-tonal: light-dark(
+    oklch(0.86 calc(0.075 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.36 calc(0.06 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --hilal-on-tonal: light-dark(
+    oklch(0.2 calc(0.05 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.94 calc(0.025 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --hilal-raised: light-dark(
+    oklch(0.995 calc(0.004 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.32 calc(0.025 * var(--hilal-tint)) var(--hilal-hue))
+  );
+
+  /* Menus and panels: a container with its rows in groups of segments */
+  --hilal-popup: light-dark(
+    oklch(0.955 calc(0.014 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.235 calc(0.02 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --hilal-segment: light-dark(
+    oklch(0.995 calc(0.004 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.29 calc(0.022 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --hilal-on-popup: var(--hilal-on-frame);
+  --hilal-on-popup-variant: light-dark(
+    oklch(0.45 calc(0.025 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.78 calc(0.02 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --hilal-popup-hover: light-dark(
+    oklch(0.3 calc(0.04 * var(--hilal-tint)) var(--hilal-hue) / 0.07),
+    oklch(1 0 0 / 0.07)
+  );
+  --hilal-popup-press: light-dark(
+    oklch(0.3 calc(0.04 * var(--hilal-tint)) var(--hilal-hue) / 0.12),
+    oklch(1 0 0 / 0.12)
+  );
+  --hilal-popup-line: light-dark(
+    oklch(0.3 calc(0.04 * var(--hilal-tint)) var(--hilal-hue) / 0.1),
+    oklch(1 0 0 / 0.08)
+  );
+
+  /* Shadows, each with a hairline that keeps edges visible in the dark */
+  --hilal-shadow-edge: 0 0 0 1px
+    light-dark(oklch(0.25 0.04 var(--hilal-hue) / 0.07), oklch(1 0 0 / 0.08));
+  --hilal-raised-shadow:
+    var(--hilal-shadow-edge),
+    0 1px 2px light-dark(oklch(0.25 0.03 var(--hilal-hue) / 0.1), oklch(0 0 0 / 0.3)),
+    0 2px 8px -2px light-dark(oklch(0.25 0.03 var(--hilal-hue) / 0.1), oklch(0 0 0 / 0.3));
+  --hilal-page-shadow:
+    var(--hilal-shadow-edge),
+    0 1px 3px light-dark(oklch(0.25 0.04 var(--hilal-hue) / 0.08), oklch(0 0 0 / 0.25)),
+    0 8px 28px -8px light-dark(oklch(0.25 0.04 var(--hilal-hue) / 0.18), oklch(0 0 0 / 0.5));
+  --hilal-popup-shadow:
+    var(--hilal-shadow-edge),
+    0 4px 10px -4px light-dark(oklch(0.25 0.03 var(--hilal-hue) / 0.14), oklch(0 0 0 / 0.4)),
+    0 16px 36px -8px light-dark(oklch(0.25 0.03 var(--hilal-hue) / 0.24), oklch(0 0 0 / 0.6));
+
+  /* Shapes and sizes */
+  --hilal-gap: 8px;
+  --hilal-page-radius: 14px;
+  --hilal-popup-radius: 24px;
+  --hilal-pill: 9999px;
+
+  /* Motion */
+  --md-sys-motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-easing-spring: cubic-bezier(0.38, 1.21, 0.22, 1);
+}
+
+/* High contrast mode: only the colors that the user has chosen in the system */
+@media (forced-colors) {
+  :root,
+  .hilal-accent {
+    --primary: SelectedItem;
+    --on-primary: SelectedItemText;
+    --primary-container: SelectedItem;
+    --on-primary-container: SelectedItemText;
+    --secondary-container: ButtonFace;
+    --on-secondary-container: ButtonText;
+    --tertiary-container: SelectedItem;
+    --on-tertiary-container: SelectedItemText;
+    --error: CanvasText;
+    --on-error: Canvas;
+
+    --surface: Canvas;
+    --surface-container-lowest: Canvas;
+    --surface-container-low: Canvas;
+    --surface-container: Canvas;
+    --surface-container-high: Canvas;
+    --surface-container-highest: Canvas;
+    --on-surface: CanvasText;
+    --on-surface-variant: CanvasText;
+    --outline: CanvasText;
+    --outline-variant: CanvasText;
+
+    --hilal-frame: Canvas;
+    --hilal-frame-end: Canvas;
+    --hilal-on-frame: CanvasText;
+    --hilal-on-frame-variant: CanvasText;
+    --hilal-frame-hover: color-mix(in srgb, CanvasText 15%, Canvas);
+    --hilal-frame-press: color-mix(in srgb, CanvasText 25%, Canvas);
+    --hilal-field: Canvas;
+    --hilal-tonal: SelectedItem;
+    --hilal-on-tonal: SelectedItemText;
+    --hilal-raised: Canvas;
+
+    --hilal-popup: Canvas;
+    --hilal-segment: Canvas;
+    --hilal-on-popup-variant: CanvasText;
+    --hilal-popup-hover: color-mix(in srgb, CanvasText 15%, Canvas);
+    --hilal-popup-press: color-mix(in srgb, CanvasText 25%, Canvas);
+    --hilal-popup-line: CanvasText;
+
+    --hilal-shadow-edge: 0 0 0 1px CanvasText;
+  }
+}

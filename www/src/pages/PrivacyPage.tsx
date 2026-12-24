@@ -1,5 +1,5 @@
 import { useI18n } from "../i18n";
-import { REPO_URL } from "../lib/releases";
+import { REPO_URL } from "../lib/links";
 import { Icon } from "../ui/Icon";
 import type { IconName } from "../ui/icons";
 import { renderInline } from "../ui/inline";

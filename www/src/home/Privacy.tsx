@@ -79,7 +79,7 @@ export function Privacy() {
           </div>
 
           <div className="flex flex-col gap-3">
-            <div className="flex-1 rounded-[32px] bg-surface-container-low p-6 ring-1 ring-outline-variant/70 sm:p-8">
+            <div className="flex-1 rounded-[32px] bg-surface-low p-6 ring-1 ring-outline-variant/70 sm:p-8">
               <h3 className="text-title-lg font-semibold">{p.notClaimsTitle}</h3>
               <ul className="mt-5 space-y-4">
                 {p.notClaims.map(claim => (

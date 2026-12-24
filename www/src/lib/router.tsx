@@ -5,7 +5,7 @@ export type Route =
   | { name: "download"; channel: "stable" | "nightly" }
   | { name: "switch" }
   | { name: "changelog" }
-  | { name: "docs"; section: string | null; sub: string | null }
+  | { name: "docs" }
   | { name: "privacy" }
   | { name: "report" }
   | { name: "boost"; id: string }
@@ -45,9 +45,7 @@ export function parseRoute(pathname: string, search: string): Route {
   if (path === "/privacy") return { name: "privacy" };
   if (path === "/report" || path === "/bug") return { name: "report" };
   if (path === "/boosts") return { name: "boosts" };
-  if (path === "/mobile") return { name: "docs", section: "mobile", sub: null };
-  const docs = /^\/docs(?:\/([\w-]+))?(?:\/([\w-]+))?$/.exec(path);
-  if (docs) return { name: "docs", section: docs[1] ?? null, sub: docs[2] ?? null };
+  if (/^\/(docs|mobile)(\/|$)/.test(path)) return { name: "docs" };
   const boost = /^\/boost\/([0-9A-Za-z-]{19})$/.exec(path);
   if (boost) return { name: "boost", id: boost[1] };
   return { name: "notfound" };
@@ -59,9 +57,7 @@ export function upgradeLegacyHash() {
   const { pathname, hash } = window.location;
   if (pathname !== "/" || !hash) return;
   let target: string | null = null;
-  if (hash === "#docs") target = "/docs";
-  else if (hash.startsWith("#docs/")) target = `/docs/${hash.slice(6)}`;
-  else if (hash === "#mobile") target = "/docs/mobile";
+  if (/^#(docs|mobile)\b/.test(hash)) target = "/docs";
   else if (hash === "#changelog") target = "/changelog";
   else if (/^#v\d/.test(hash)) target = `/changelog${hash}`;
   else if (hash === "#privacy") target = "/privacy";

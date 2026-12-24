@@ -1,12 +1,12 @@
+import { useAppearance } from "../lib/appearance";
 import type { AccentName } from "../lib/theme";
 import type { IconName } from "../ui/icons";
 import type { ShapeName } from "../ui/Shape";
 
 export type WorkspaceId = "personal" | "work" | "study" | "art";
 
-// The starter workspaces of the hero. Each one has an accent from the
-// browser's palette; the active one is drawn on a cookie shape, like the
-// active workspace chip in Hilal's sidebar.
+// The workspaces to try on the home page. Each has one of the browser's
+// accent colors, and its shape is drawn behind its icon while it is active.
 export const WORKSPACES: { id: WorkspaceId; accent: AccentName; icon: IconName; activeIcon: IconName; shape: ShapeName }[] = [
   { id: "personal", accent: "blue", icon: "home", activeIcon: "home-fill", shape: "cookie9" },
   { id: "work", accent: "orange", icon: "work", activeIcon: "work-fill", shape: "cookie12" },
@@ -14,6 +14,11 @@ export const WORKSPACES: { id: WorkspaceId; accent: AccentName; icon: IconName; 
   { id: "art", accent: "pink", icon: "palette", activeIcon: "palette-fill", shape: "flower" },
 ];
 
-export function workspaceForAccent(accent: AccentName): WorkspaceId | null {
-  return WORKSPACES.find(w => w.accent === accent)?.id ?? null;
+// The active workspace is the one with the site's accent color.
+export function useActiveWorkspace(): [WorkspaceId, (id: WorkspaceId) => void] {
+  const { accent, setAccent } = useAppearance();
+  return [
+    WORKSPACES.find(workspace => workspace.accent === accent)?.id ?? "personal",
+    id => setAccent(WORKSPACES.find(workspace => workspace.id === id)!.accent),
+  ];
 }

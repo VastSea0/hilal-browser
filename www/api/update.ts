@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { fetchLatestRelease } from "../server/github.js";
+import { fetchReleases } from "../server/github.js";
+import { isDesktopRelease } from "../src/lib/downloads.js";
 
 // Answers the update checks of Firefox's updater:
 //   /update/6/<product>/<version>/<build id>/<build target>/<locale>/<channel>/...
@@ -38,7 +39,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 }
 
 async function fetchManifest(): Promise<UpdateManifest | null> {
-  const release = await fetchLatestRelease();
+  const release = (await fetchReleases()).find(isDesktopRelease);
   const asset = release?.assets.find(({ name }) => name === MANIFEST);
   if (!asset) {
     return null;

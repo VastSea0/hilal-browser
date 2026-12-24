@@ -55,11 +55,10 @@
             theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
           }
           root.dataset.theme = theme;
-          root.style.colorScheme = theme;
           var hc = (localStorage.getItem("hilal-accent-hc") || "").split(" ");
           if (hc.length === 2 && isFinite(hc[0]) && isFinite(hc[1])) {
-            root.style.setProperty("--accent-h", hc[0]);
-            root.style.setProperty("--accent-c", hc[1]);
+            root.style.setProperty("--hilal-hue", hc[0]);
+            root.style.setProperty("--hilal-chroma", hc[1]);
           }
           var lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("hilal-lang");
           if (lang !== "en" && lang !== "tr") {

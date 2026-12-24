@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useI18n } from "../i18n";
 import { useAppearance } from "../lib/appearance";
-import { useReleases, versionOf } from "../lib/releases";
+import { downloadFor } from "../lib/downloads";
+import { useReleases } from "../lib/releases";
 import { Link } from "../lib/router";
 import { Icon } from "../ui/Icon";
 import type { IconName } from "../ui/icons";
 import { Shape } from "../ui/Shape";
-import { formatBytes, getRecommendedAsset } from "../utils/github";
 import { AssetLink } from "./DownloadCta";
 
 function Phone({ src, alt }: { src: string; alt: string }) {
@@ -19,18 +19,18 @@ function Phone({ src, alt }: { src: string; alt: string }) {
 }
 
 export function Android() {
-  const { t } = useI18n();
+  const { t, formatSize } = useI18n();
   const { theme } = useAppearance();
-  const { android } = useReleases();
+  const releases = useReleases();
+  const download = releases && downloadFor(releases, "android");
   const [index, setIndex] = useState(0);
   const items = t.android.items;
-  const asset = android ? getRecommendedAsset(android.assets, "android") : null;
   const current = items[index];
 
   return (
     <section id="android" className="py-16 sm:py-24" aria-labelledby="android-title">
       <div className="page">
-        <div className="relative overflow-hidden rounded-[32px] bg-surface-container-low px-5 py-12 sm:rounded-[48px] sm:px-12 sm:py-16">
+        <div className="relative overflow-hidden rounded-[32px] bg-surface-low px-5 py-12 sm:rounded-[48px] sm:px-12 sm:py-16">
           <Shape name="sunny" spin="reverse" className="pointer-events-none absolute -bottom-24 -end-24 h-96 w-96 text-primary-container opacity-60" />
           <div className="relative grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16">
             <div>
@@ -40,8 +40,8 @@ export function Android() {
                 </h2>
                 <p className="text-lead text-on-surface-variant">{t.android.lead}</p>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
-                  {asset && android ? (
-                    <AssetLink asset={asset} className="btn btn-filled btn-m state">
+                  {download ? (
+                    <AssetLink asset={download.asset} platform="android" className="btn btn-filled btn-m state">
                       <Icon name="android" />
                       {t.android.download}
                     </AssetLink>
@@ -51,9 +51,9 @@ export function Android() {
                       {t.android.download}
                     </Link>
                   )}
-                  {asset && android && (
+                  {download && (
                     <span className="font-mono text-[12.5px] text-on-surface-variant">
-                      {t.android.version(versionOf(android.tag_name))} · {formatBytes(asset.size)}
+                      {t.android.version(download.version)} · {formatSize(download.asset.size)}
                     </span>
                   )}
                 </div>
@@ -61,7 +61,7 @@ export function Android() {
                   {t.android.highlights.map((badge) => (
                     <span
                       key={badge}
-                      className="rounded-full bg-surface-container-high px-3.5 py-1.5 text-label-md font-medium text-on-surface"
+                      className="rounded-full bg-surface-high px-3.5 py-1.5 text-label-md font-medium text-on-surface"
                     >
                       {badge}
                     </span>

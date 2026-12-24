@@ -5,8 +5,7 @@ import { Link } from "../lib/router";
 import { Icon } from "../ui/Icon";
 import { LoadingIndicator, Shape } from "../ui/Shape";
 
-// Shown when a shared Boost link is opened outside Hilal. Inside Hilal the
-// browser catches the link and offers the Boost itself.
+// The page of a shared Boost. Hilal offers to add the Boost while it is open.
 export default function BoostSharePage({ id }: { id: string }) {
   const { t } = useI18n();
   const b = t.boostShare;

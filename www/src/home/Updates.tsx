@@ -1,16 +1,41 @@
+import { useEffect, useState } from "react";
 import { useI18n } from "../i18n";
-import { useContributors } from "../lib/live";
-import { REPO_URL } from "../lib/releases";
-import { GithubMark } from "../ui/Icon";
+import { REPO_URL } from "../lib/links";
 import { Command } from "../ui/Copy";
+import { GithubMark } from "../ui/Icon";
 import { Shape, type ShapeName } from "../ui/Shape";
-import { EsrStatusLine } from "./Hero";
+import { EsrStatus } from "./EsrStatus";
 
 const STEP_SHAPES: ShapeName[] = ["circle", "cookie4", "cookie9", "sunny"];
 const AVATAR_SHAPES: ShapeName[] = ["cookie9", "clover4", "sunny", "puffy", "flower", "gem", "pentagon", "soft-burst"];
 
+interface Contributor {
+  login: string;
+  type: string;
+  contributions?: number;
+}
+
+// GitHub's list has only account names.
+const NAMES: Record<string, string> = {
+  VastSea0: "Egehan KAHRAMAN",
+  GreenKod: "GreenKod",
+  AtaberkCelil: "Ataberk Celil",
+  mmapro12: "Muhammed Beshir",
+};
+
+function useContributors(): Contributor[] {
+  const [contributors, setContributors] = useState<Contributor[]>(() => Object.keys(NAMES).map(login => ({ login, type: "User" })));
+  useEffect(() => {
+    fetch("https://api.github.com/repos/VastSea0/hilal-browser/contributors")
+      .then(response => (response.ok ? response.json() : Promise.reject()))
+      .then(setContributors)
+      .catch(() => {});
+  }, []);
+  return contributors.filter(({ type }) => type === "User");
+}
+
 export function Updates() {
-  const { t, formatNumber } = useI18n();
+  const { t } = useI18n();
   const u = t.updates;
   const contributors = useContributors();
 
@@ -36,9 +61,7 @@ export function Updates() {
             </li>
           ))}
         </ol>
-        <div className="mt-6 rounded-full">
-          <EsrStatusLine className="ps-2" />
-        </div>
+        <EsrStatus className="mt-6 ps-2" />
 
         <div className="mt-16 grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-6 rounded-[32px] bg-inverse-surface p-6 text-inverse-on-surface sm:p-10">
@@ -51,7 +74,7 @@ export function Updates() {
               <Command text="git clone https://github.com/VastSea0/hilal-browser.git && cd hilal-browser && ./bin/hil setup" className="!bg-surface !text-on-surface" />
             </div>
             <div className="mt-auto flex flex-wrap items-center gap-3">
-              <a href={REPO_URL} target="_blank" rel="noreferrer" className="btn btn-m state bg-inverse-primary text-on-primary-container">
+              <a href={REPO_URL} target="_blank" rel="noreferrer" className="btn btn-m state bg-primary-container text-on-primary-container">
                 <GithubMark size={22} />
                 {u.viewSource}
               </a>
@@ -59,33 +82,28 @@ export function Updates() {
             </div>
           </div>
 
-          <div className="rounded-[32px] bg-surface-container-low p-6 ring-1 ring-outline-variant/70 sm:p-10">
+          <div className="rounded-[32px] bg-surface-low p-6 ring-1 ring-outline-variant/70 sm:p-10">
             <h3 className="text-title-lg font-semibold">{u.contributors}</h3>
             <ul className="mt-6 grid gap-2">
-              {contributors.slice(0, 8).map((person, i) => (
-                <li key={person.username}>
-                  <a
-                    href={person.githubUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="state flex items-center gap-4 rounded-[18px] p-2 pe-4"
-                  >
+              {contributors.slice(0, 8).map(({ login, contributions }, i) => (
+                <li key={login}>
+                  <a href={`https://github.com/${login}`} target="_blank" rel="noreferrer" className="state flex items-center gap-4 rounded-[18px] p-2 pe-4">
                     <img
-                      src={`${person.avatarUrl}${person.avatarUrl.includes("?") ? "&" : "?"}size=96`}
+                      src={`https://github.com/${login}.png?size=96`}
                       alt=""
                       width={48}
                       height={48}
                       loading="lazy"
                       className="h-12 w-12 shrink-0 bg-surface-high object-cover"
-                      style={{ clipPath: `url(#shape-${AVATAR_SHAPES[i % AVATAR_SHAPES.length]})` }}
+                      style={{ clipPath: `url(#shape-${AVATAR_SHAPES[i]})` }}
                     />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-title-md font-medium text-on-surface">{person.name}</span>
-                      <span className="block truncate text-body-md text-on-surface-variant">@{person.username}</span>
+                      <span className="block truncate text-title-md font-medium text-on-surface">{NAMES[login] ?? login}</span>
+                      <span className="block truncate text-body-md text-on-surface-variant">@{login}</span>
                     </span>
-                    <span className="shrink-0 font-mono text-[12.5px] tabular-nums text-on-surface-variant">
-                      {u.commits(person.contributions).replace(String(person.contributions), formatNumber(person.contributions))}
-                    </span>
+                    {contributions && (
+                      <span className="shrink-0 font-mono text-[12.5px] tabular-nums text-on-surface-variant">{u.commits(contributions)}</span>
+                    )}
                   </a>
                 </li>
               ))}

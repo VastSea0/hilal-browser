@@ -1,7 +1,7 @@
-// The site's colors come from one accent color, the same way Hilal's chrome
-// gets them: index.css builds every Material token from the accent's OKLCH
-// hue and chroma with the tones of
-// changes/browser/components/hilal/content/theme/tokens.css. Keep the two in step.
+import { parseHex, toOklab } from "./color";
+
+// The site's colors come from one accent color, as in the browser: tokens.css,
+// a copy of the browser's, builds all of them from the accent's hue and chroma.
 
 export type ThemeMode = "light" | "dark";
 
@@ -31,31 +31,12 @@ export function isAccentName(value: unknown): value is AccentName {
   return typeof value === "string" && value in ACCENTS;
 }
 
-export function hexToOklch(hex: string): { l: number; c: number; h: number } {
-  const n = parseInt(hex.replace("#", ""), 16);
-  const lin = (v: number) => {
-    const c = v / 255;
-    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-  };
-  const r = lin((n >> 16) & 255);
-  const g = lin((n >> 8) & 255);
-  const b = lin(n & 255);
-  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
-  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
-  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
-  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
-  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
-  let h = (Math.atan2(B, A) * 180) / Math.PI;
-  if (h < 0) h += 360;
-  return { l: L, c: Math.sqrt(A * A + B * B), h };
-}
-
-// Hue and chroma the tokens are built from. Like the browser, chroma never
-// drops below 0.14, so grayish accents still give a tinted theme.
+// Hue and chroma the tokens are built from. Chroma never drops below 0.14, so
+// grayish accents still give a tinted theme.
 export function accentHueChroma(hex: string): { h: number; c: number } {
-  const { c, h } = hexToOklch(hex);
-  return { h, c: Math.max(c, 0.14) };
+  const [, a, b] = toOklab(parseHex(hex));
+  const h = (Math.atan2(b, a) * 180) / Math.PI;
+  return { h: h < 0 ? h + 360 : h, c: Math.max(Math.hypot(a, b), 0.14) };
 }
 
 export function storedTheme(): ThemeMode | null {
@@ -81,9 +62,7 @@ export function saveTheme(mode: ThemeMode) {
 }
 
 export function applyTheme(mode: ThemeMode) {
-  const root = document.documentElement;
-  root.dataset.theme = mode;
-  root.style.colorScheme = mode;
+  document.documentElement.dataset.theme = mode;
 }
 
 // The browser's own toolbar color on mobile: the surface token, final value.
@@ -93,7 +72,7 @@ export function syncThemeColor(mode: ThemeMode, hex: string) {
   const { h } = accentHueChroma(hex);
   meta.setAttribute(
     "content",
-    mode === "dark" ? `oklch(0.12 0.015 ${h.toFixed(1)})` : `oklch(0.98 0.008 ${h.toFixed(1)})`
+    mode === "dark" ? `oklch(0.235 0.022 ${h.toFixed(1)})` : `oklch(0.99 0.006 ${h.toFixed(1)})`
   );
 }
 
@@ -114,17 +93,17 @@ export function saveAccent(name: AccentName) {
   } catch {}
 }
 
-// Sets the accent. index.css animates --accent-h, so the hue is moved to the
+// Sets the accent. index.css animates the hue, so it is moved to the
 // equivalent angle nearest the current one: the colors then glide the short
 // way round the wheel instead of through every hue in between.
 export function applyAccent(hex: string) {
   const root = document.documentElement;
   const { h, c } = accentHueChroma(hex);
-  const current = parseFloat(getComputedStyle(root).getPropertyValue("--accent-h"));
+  const current = parseFloat(getComputedStyle(root).getPropertyValue("--hilal-hue"));
   let next = h;
   if (Number.isFinite(current)) {
     next = h + 360 * Math.round((current - h) / 360);
   }
-  root.style.setProperty("--accent-h", next.toFixed(2));
-  root.style.setProperty("--accent-c", c.toFixed(3));
+  root.style.setProperty("--hilal-hue", next.toFixed(2));
+  root.style.setProperty("--hilal-chroma", c.toFixed(3));
 }

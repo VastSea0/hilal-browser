@@ -1,5 +1,5 @@
 import { useI18n } from "../i18n";
-import { ISSUES_URL } from "../lib/releases";
+import { ISSUES_URL } from "../lib/links";
 import { Link } from "../lib/router";
 import { Icon } from "../ui/Icon";
 
@@ -37,7 +37,7 @@ export default function SwitchPage() {
             const browser = guide[id];
             const steps = id === "arc" ? browser.steps : [...browser.steps, guide.htmlStep];
             return (
-              <section key={id} id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 space-y-4 rounded-[28px] bg-surface-container-low p-5 sm:p-8">
+              <section key={id} id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 space-y-4 rounded-[28px] bg-surface-low p-5 sm:p-8">
                 <h2 id={`${id}-title`} className="text-headline-md font-semibold">{name}</h2>
                 <p className="text-body-lg text-on-surface-variant">{browser.intro}</p>
                 <ol className="list-decimal space-y-2 ps-6 text-body-lg marker:font-semibold marker:text-primary">

@@ -1,31 +1,31 @@
 @import "tailwindcss";
 @import "./fonts/fonts.css";
 
-/*
- * Hilal's Material 3 Expressive tokens.
- *
- * Every color comes from the accent's OKLCH hue and chroma, with the tones of
- * changes/browser/components/hilal/content/theme/tokens.css, so the site and the
- * browser chrome are the same color for the same accent.
- * The tertiary colors are the fixed ones of Hilal's new tab page.
- */
+/* The colors of the browser: a copy of
+   changes/browser/components/hilal/content/theme/tokens.css. */
+@import "./tokens.css";
 
-@property --accent-h {
+@property --hilal-hue {
   syntax: "<number>";
   inherits: true;
   initial-value: 244.1;
 }
 
-@property --accent-c {
+@property --hilal-chroma {
   syntax: "<number>";
   inherits: true;
   initial-value: 0.157;
 }
 
 :root {
+  color-scheme: light;
+
   /* Blue, the color of a new profile's first workspace. */
-  --accent-h: 244.1;
-  --accent-c: 0.157;
+  --hilal-hue: 244.1;
+  --hilal-chroma: 0.157;
+
+  --inverse-surface: light-dark(oklch(0.31 0.012 var(--hilal-hue)), oklch(0.92 0.008 var(--hilal-hue)));
+  --inverse-on-surface: light-dark(oklch(0.96 0.006 var(--hilal-hue)), oklch(0.31 0.012 var(--hilal-hue)));
 
   /*
    * Material 3 Expressive springs (mass 1), sampled into CSS easings by
@@ -41,169 +41,50 @@
   --m3-spring-fast-effects-duration: 140ms;
   --m3-spring-default-effects-duration: 210ms;
   --m3-spring-slow-effects-duration: 300ms;
-
-  transition:
-    --accent-h 900ms var(--m3-spring-default-spatial),
-    --accent-c 900ms var(--m3-spring-default-spatial);
-}
-
-:root,
-:root[data-theme="light"] {
-  color-scheme: light;
-
-  --md-sys-color-primary: oklch(0.42 var(--accent-c) var(--accent-h));
-  --md-sys-color-on-primary: oklch(0.98 0.005 var(--accent-h));
-  --md-sys-color-primary-container: oklch(0.88 calc(var(--accent-c) * 0.65) var(--accent-h));
-  --md-sys-color-on-primary-container: oklch(0.18 calc(var(--accent-c) * 0.85) var(--accent-h));
-
-  --md-sys-color-secondary: oklch(0.45 0.06 var(--accent-h));
-  --md-sys-color-on-secondary: oklch(0.98 0.005 var(--accent-h));
-  --md-sys-color-secondary-container: oklch(0.88 0.04 var(--accent-h));
-  --md-sys-color-on-secondary-container: oklch(0.15 0.06 var(--accent-h));
-
-  --md-sys-color-tertiary: #7d5260;
-  --md-sys-color-on-tertiary: #ffffff;
-  --md-sys-color-tertiary-container: #ffd8e4;
-  --md-sys-color-on-tertiary-container: #31111d;
-
-  --md-sys-color-error: #b3261e;
-  --md-sys-color-on-error: #ffffff;
-  --md-sys-color-error-container: #f9dedc;
-  --md-sys-color-on-error-container: #410e0b;
-
-  --md-sys-color-surface: oklch(0.98 0.008 var(--accent-h));
-  --md-sys-color-surface-dim: oklch(0.93 0.012 var(--accent-h));
-  --md-sys-color-surface-container-lowest: oklch(1 0 var(--accent-h));
-  --md-sys-color-surface-container-low: oklch(0.965 0.01 var(--accent-h));
-  --md-sys-color-surface-container: oklch(0.95 0.014 var(--accent-h));
-  --md-sys-color-surface-container-high: oklch(0.93 0.018 var(--accent-h));
-  --md-sys-color-surface-container-highest: oklch(0.91 0.022 var(--accent-h));
-  --md-sys-color-on-surface: oklch(0.18 0.015 var(--accent-h));
-  --md-sys-color-on-surface-variant: oklch(0.38 0.022 var(--accent-h));
-  --md-sys-color-outline: oklch(0.52 0.025 var(--accent-h));
-  --md-sys-color-outline-variant: oklch(0.8 0.018 var(--accent-h));
-  --md-sys-color-inverse-surface: oklch(0.28 0.015 var(--accent-h));
-  --md-sys-color-inverse-on-surface: oklch(0.95 0.008 var(--accent-h));
-  --md-sys-color-inverse-primary: oklch(0.82 var(--accent-c) var(--accent-h));
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-
-  --md-sys-color-primary: oklch(0.82 var(--accent-c) var(--accent-h));
-  --md-sys-color-on-primary: oklch(0.2 var(--accent-c) var(--accent-h));
-  --md-sys-color-primary-container: oklch(0.32 calc(var(--accent-c) * 0.85) var(--accent-h));
-  --md-sys-color-on-primary-container: oklch(0.92 calc(var(--accent-c) * 0.35) var(--accent-h));
-
-  --md-sys-color-secondary: oklch(0.8 0.05 var(--accent-h));
-  --md-sys-color-on-secondary: oklch(0.2 0.03 var(--accent-h));
-  --md-sys-color-secondary-container: oklch(0.3 0.05 var(--accent-h));
-  --md-sys-color-on-secondary-container: oklch(0.92 0.03 var(--accent-h));
-
-  --md-sys-color-tertiary: #efb8c8;
-  --md-sys-color-on-tertiary: #492532;
-  --md-sys-color-tertiary-container: #633b48;
-  --md-sys-color-on-tertiary-container: #ffd8e4;
-
-  --md-sys-color-error: #f2b8b5;
-  --md-sys-color-on-error: #601410;
-  --md-sys-color-error-container: #8c1d18;
-  --md-sys-color-on-error-container: #f9dedc;
-
-  --md-sys-color-surface: oklch(0.12 0.015 var(--accent-h));
-  --md-sys-color-surface-dim: oklch(0.09 0.012 var(--accent-h));
-  --md-sys-color-surface-container-lowest: oklch(0.08 0.01 var(--accent-h));
-  --md-sys-color-surface-container-low: oklch(0.14 0.014 var(--accent-h));
-  --md-sys-color-surface-container: oklch(0.17 0.018 var(--accent-h));
-  --md-sys-color-surface-container-high: oklch(0.24 0.022 var(--accent-h));
-  --md-sys-color-surface-container-highest: oklch(0.29 0.026 var(--accent-h));
-  --md-sys-color-on-surface: oklch(0.92 0.008 var(--accent-h));
-  --md-sys-color-on-surface-variant: oklch(0.8 0.015 var(--accent-h));
-  --md-sys-color-outline: oklch(0.58 0.022 var(--accent-h));
-  --md-sys-color-outline-variant: oklch(0.32 0.02 var(--accent-h));
-  --md-sys-color-inverse-surface: oklch(0.92 0.008 var(--accent-h));
-  --md-sys-color-inverse-on-surface: oklch(0.22 0.015 var(--accent-h));
-  --md-sys-color-inverse-primary: oklch(0.42 var(--accent-c) var(--accent-h));
 }
 
-/*
- * The browser window of the replica (home/BrowserReplica.tsx): one frame
- * tinted by the accent, the page floating on it. Same values as the
- * --hilal-frame* tokens in changes/browser/components/hilal/content/theme/tokens.css.
- */
 :root,
-:root[data-theme="light"] {
-  --frame: oklch(0.935 0.03 var(--accent-h));
-  --frame-end: oklch(0.91 0.045 calc(var(--accent-h) + 20));
-  --on-frame: oklch(0.22 0.02 var(--accent-h));
-  --on-frame-variant: oklch(0.42 0.03 var(--accent-h));
-  --on-frame-faint: oklch(0.42 0.03 var(--accent-h) / 0.6);
-  --frame-hover: oklch(1 0 0 / 0.42);
-  --raised: oklch(0.995 0.004 var(--accent-h));
-  --raised-shadow: 0 0 0 0.5px oklch(0.25 0.03 var(--accent-h) / 0.1), 0 1px 2px oklch(0.25 0.03 var(--accent-h) / 0.1),
-    0 2px 8px -2px oklch(0.25 0.03 var(--accent-h) / 0.1);
-  --field: oklch(1 0 0 / 0.5);
-  --page: oklch(0.99 0.006 var(--accent-h));
-  --page-shadow: 0 0 0 1px oklch(0.25 0.04 var(--accent-h) / 0.07), 0 1px 3px oklch(0.25 0.04 var(--accent-h) / 0.08),
-    0 8px 28px -8px oklch(0.25 0.04 var(--accent-h) / 0.18);
-}
-
-:root[data-theme="dark"] {
-  --frame: oklch(0.215 0.025 var(--accent-h));
-  --frame-end: oklch(0.18 0.035 calc(var(--accent-h) + 20));
-  --on-frame: oklch(0.95 0.01 var(--accent-h));
-  --on-frame-variant: oklch(0.8 0.02 var(--accent-h));
-  --on-frame-faint: oklch(0.8 0.02 var(--accent-h) / 0.55);
-  --frame-hover: oklch(1 0 0 / 0.06);
-  --raised: oklch(0.32 0.025 var(--accent-h));
-  --raised-shadow: 0 0 0 0.5px oklch(1 0 0 / 0.08), 0 1px 2px oklch(0 0 0 / 0.3), 0 2px 8px -2px oklch(0 0 0 / 0.3);
-  --field: oklch(1 0 0 / 0.07);
-  --page: oklch(0.235 0.022 var(--accent-h));
-  --page-shadow: 0 0 0 1px oklch(1 0 0 / 0.07), 0 2px 4px oklch(0 0 0 / 0.25), 0 10px 30px -8px oklch(0 0 0 / 0.5);
+.hilal-accent {
+  transition:
+    --hilal-hue 900ms var(--m3-spring-default-spatial),
+    --hilal-chroma 900ms var(--m3-spring-default-spatial);
 }
 
 @theme inline {
   --font-sans: "Google Sans Flex Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "Google Sans Code Variable", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  --color-primary: var(--md-sys-color-primary);
-  --color-on-primary: var(--md-sys-color-on-primary);
-  --color-primary-container: var(--md-sys-color-primary-container);
-  --color-on-primary-container: var(--md-sys-color-on-primary-container);
-  --color-secondary: var(--md-sys-color-secondary);
-  --color-on-secondary: var(--md-sys-color-on-secondary);
-  --color-secondary-container: var(--md-sys-color-secondary-container);
-  --color-on-secondary-container: var(--md-sys-color-on-secondary-container);
-  --color-tertiary: var(--md-sys-color-tertiary);
-  --color-on-tertiary: var(--md-sys-color-on-tertiary);
-  --color-tertiary-container: var(--md-sys-color-tertiary-container);
-  --color-on-tertiary-container: var(--md-sys-color-on-tertiary-container);
-  --color-error: var(--md-sys-color-error);
-  --color-on-error: var(--md-sys-color-on-error);
-  --color-error-container: var(--md-sys-color-error-container);
-  --color-on-error-container: var(--md-sys-color-on-error-container);
-  --color-surface: var(--md-sys-color-surface);
-  --color-surface-dim: var(--md-sys-color-surface-dim);
-  --color-surface-lowest: var(--md-sys-color-surface-container-lowest);
-  --color-surface-low: var(--md-sys-color-surface-container-low);
-  --color-surface-container: var(--md-sys-color-surface-container);
-  --color-surface-high: var(--md-sys-color-surface-container-high);
-  --color-surface-highest: var(--md-sys-color-surface-container-highest);
-  --color-on-surface: var(--md-sys-color-on-surface);
-  --color-on-surface-variant: var(--md-sys-color-on-surface-variant);
-  --color-outline: var(--md-sys-color-outline);
-  --color-outline-variant: var(--md-sys-color-outline-variant);
-  --color-inverse-surface: var(--md-sys-color-inverse-surface);
-  --color-inverse-on-surface: var(--md-sys-color-inverse-on-surface);
-  --color-inverse-primary: var(--md-sys-color-inverse-primary);
-  --color-frame: var(--frame);
-  --color-on-frame: var(--on-frame);
-  --color-on-frame-variant: var(--on-frame-variant);
-  --color-on-frame-faint: var(--on-frame-faint);
-  --color-frame-hover: var(--frame-hover);
-  --color-raised: var(--raised);
-  --color-field: var(--field);
-  --color-page: var(--page);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary-container: var(--on-primary-container);
+  --color-secondary-container: var(--secondary-container);
+  --color-on-secondary-container: var(--on-secondary-container);
+  --color-tertiary-container: var(--tertiary-container);
+  --color-on-tertiary-container: var(--on-tertiary-container);
+  --color-surface: var(--surface);
+  --color-surface-lowest: var(--surface-container-lowest);
+  --color-surface-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-high: var(--surface-container-high);
+  --color-surface-highest: var(--surface-container-highest);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+  --color-inverse-surface: var(--inverse-surface);
+  --color-inverse-on-surface: var(--inverse-on-surface);
+  --color-on-frame: var(--hilal-on-frame);
+  --color-on-frame-variant: var(--hilal-on-frame-variant);
+  --color-field: var(--hilal-field);
+  --color-tonal: var(--hilal-tonal);
+  --color-on-tonal: var(--hilal-on-tonal);
+  --color-popup: var(--hilal-popup);
+  --color-segment: var(--hilal-segment);
 
   /* Material 3 Expressive corner scale. */
   --radius-xs: 4px;
@@ -272,8 +153,8 @@
 
 @layer base {
   html {
-    background: var(--md-sys-color-surface);
-    color: var(--md-sys-color-on-surface);
+    background: var(--surface);
+    color: var(--on-surface);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -284,7 +165,7 @@
   body {
     min-height: 100dvh;
     overflow-x: clip;
-    background: var(--md-sys-color-surface);
+    background: var(--surface);
   }
 
   h1,
@@ -300,12 +181,12 @@
   }
 
   ::selection {
-    background: var(--md-sys-color-primary-container);
-    color: var(--md-sys-color-on-primary-container);
+    background: var(--primary-container);
+    color: var(--on-primary-container);
   }
 
   :focus-visible {
-    outline: 3px solid var(--md-sys-color-secondary);
+    outline: 3px solid var(--primary);
     outline-offset: 2px;
   }
 
@@ -330,10 +211,6 @@
       animation-iteration-count: 1 !important;
       transition-duration: 1ms !important;
       scroll-behavior: auto !important;
-    }
-
-    :root {
-      transition: none;
     }
   }
 }
@@ -441,30 +318,30 @@
 
 
   .btn-filled {
-    background: var(--md-sys-color-primary);
-    color: var(--md-sys-color-on-primary);
+    background: var(--primary);
+    color: var(--on-primary);
   }
 
   .btn-tonal {
-    background: var(--md-sys-color-secondary-container);
-    color: var(--md-sys-color-on-secondary-container);
+    background: var(--secondary-container);
+    color: var(--on-secondary-container);
   }
 
   .btn-outlined {
     background: transparent;
-    color: var(--md-sys-color-on-surface-variant);
-    box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
+    color: var(--on-surface-variant);
+    box-shadow: inset 0 0 0 1px var(--outline-variant);
   }
 
   .btn-text {
     --btn-px: 12px;
     background: transparent;
-    color: var(--md-sys-color-primary);
+    color: var(--primary);
   }
 
   .btn:disabled {
-    background: color-mix(in oklab, var(--md-sys-color-on-surface) 10%, transparent);
-    color: color-mix(in oklab, var(--md-sys-color-on-surface) 38%, transparent);
+    background: color-mix(in oklab, var(--on-surface) 10%, transparent);
+    color: color-mix(in oklab, var(--on-surface) 38%, transparent);
     box-shadow: none;
   }
 
@@ -479,7 +356,7 @@
     border: 0;
     border-radius: calc(var(--ib-size) / 2);
     background: transparent;
-    color: var(--md-sys-color-on-surface-variant);
+    color: var(--on-surface-variant);
     transition:
       border-radius var(--m3-spring-fast-spatial-duration) var(--m3-spring-fast-spatial),
       background-color var(--m3-spring-default-effects-duration) var(--m3-spring-effects),
@@ -505,13 +382,13 @@
   }
 
   .icon-btn-tonal {
-    background: var(--md-sys-color-secondary-container);
-    color: var(--md-sys-color-on-secondary-container);
+    background: var(--secondary-container);
+    color: var(--on-secondary-container);
   }
 
   .icon-btn-filled {
-    background: var(--md-sys-color-primary);
-    color: var(--md-sys-color-on-primary);
+    background: var(--primary);
+    color: var(--on-primary);
   }
 
   /*
@@ -536,8 +413,8 @@
     padding-inline: 16px;
     border: 0;
     border-radius: var(--cg-inner);
-    background: var(--md-sys-color-surface-container-high);
-    color: var(--md-sys-color-on-surface-variant);
+    background: var(--surface-container-high);
+    color: var(--on-surface-variant);
     font: inherit;
     font-size: var(--text-label-lg);
     font-weight: 560;
@@ -562,8 +439,8 @@
   .cgroup > [aria-checked="true"],
   .cgroup > [aria-selected="true"] {
     border-radius: calc(var(--cg-h) / 2);
-    background: var(--md-sys-color-primary);
-    color: var(--md-sys-color-on-primary);
+    background: var(--primary);
+    color: var(--on-primary);
   }
 
   .cgroup > :active {
@@ -605,8 +482,8 @@
     border-radius: 8px;
     border: 0;
     background: transparent;
-    box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
-    color: var(--md-sys-color-on-surface-variant);
+    box-shadow: inset 0 0 0 1px var(--outline-variant);
+    color: var(--on-surface-variant);
     font: inherit;
     font-size: var(--text-label-lg);
     font-weight: 540;
@@ -624,15 +501,15 @@
   }
 
   .chip[aria-pressed="true"] {
-    background: var(--md-sys-color-secondary-container);
-    color: var(--md-sys-color-on-secondary-container);
+    background: var(--secondary-container);
+    color: var(--on-secondary-container);
     box-shadow: none;
   }
 
   .chip-tonal {
-    background: var(--md-sys-color-surface-container-high);
+    background: var(--surface-container-high);
     box-shadow: none;
-    color: var(--md-sys-color-on-surface);
+    color: var(--on-surface);
   }
 
   /* Switch with icons in the handle, as in Hilal's settings. */
@@ -646,8 +523,8 @@
     padding: 0;
     border: 0;
     border-radius: 16px;
-    background: var(--md-sys-color-surface-container-highest);
-    box-shadow: inset 0 0 0 2px var(--md-sys-color-outline);
+    background: var(--surface-container-highest);
+    box-shadow: inset 0 0 0 2px var(--outline);
     transition:
       background-color var(--m3-spring-default-effects-duration) var(--m3-spring-effects),
       box-shadow var(--m3-spring-default-effects-duration) var(--m3-spring-effects);
@@ -661,8 +538,8 @@
     width: 24px;
     height: 24px;
     border-radius: 12px;
-    background: var(--md-sys-color-outline);
-    color: var(--md-sys-color-surface-container-highest);
+    background: var(--outline);
+    color: var(--surface-container-highest);
     transition:
       transform var(--m3-spring-fast-spatial-duration) var(--m3-spring-fast-spatial),
       background-color var(--m3-spring-default-effects-duration) var(--m3-spring-effects),
@@ -675,14 +552,14 @@
   }
 
   .switch[aria-checked="true"] {
-    background: var(--md-sys-color-primary);
+    background: var(--primary);
     box-shadow: none;
   }
 
   .switch[aria-checked="true"] > span {
     transform: translateX(20px);
-    background: var(--md-sys-color-on-primary);
-    color: var(--md-sys-color-primary);
+    background: var(--on-primary);
+    color: var(--primary);
   }
 
   /*
@@ -697,7 +574,7 @@
 
   .seglist > * {
     border-radius: 4px;
-    background: var(--md-sys-color-surface-container-high);
+    background: var(--surface-container-high);
   }
 
   .seglist > :first-child {
@@ -711,7 +588,7 @@
   }
 
   .seglist-low > * {
-    background: var(--md-sys-color-surface-container);
+    background: var(--surface-container);
   }
 
   .kbd {
@@ -722,21 +599,21 @@
     height: 28px;
     padding-inline: 8px;
     border-radius: 8px;
-    background: var(--md-sys-color-surface-container-highest);
-    box-shadow: inset 0 -2px 0 color-mix(in oklab, var(--md-sys-color-on-surface) 14%, transparent);
-    color: var(--md-sys-color-on-surface);
+    background: var(--surface-container-highest);
+    box-shadow: inset 0 -2px 0 color-mix(in oklab, var(--on-surface) 14%, transparent);
+    color: var(--on-surface);
     font-family: var(--font-mono);
     font-size: 12.5px;
     font-weight: 500;
   }
 
   .link {
-    color: var(--md-sys-color-primary);
+    color: var(--primary);
     font-weight: 560;
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 3px;
-    text-decoration-color: color-mix(in oklab, var(--md-sys-color-primary) 45%, transparent);
+    text-decoration-color: color-mix(in oklab, var(--primary) 45%, transparent);
     transition: text-decoration-color var(--m3-spring-default-effects-duration) var(--m3-spring-effects);
   }
 
@@ -747,8 +624,8 @@
   .code-inline {
     padding: 0.1em 0.4em;
     border-radius: 6px;
-    background: var(--md-sys-color-surface-container-high);
-    color: var(--md-sys-color-on-surface);
+    background: var(--surface-container-high);
+    color: var(--on-surface);
     font-family: var(--font-mono);
     font-size: 0.88em;
     overflow-wrap: anywhere;
@@ -762,11 +639,11 @@
     min-width: 0;
     padding: 6px 6px 6px 16px;
     border-radius: 16px;
-    background: var(--md-sys-color-surface-container-lowest);
-    box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
+    background: var(--surface-container-lowest);
+    box-shadow: inset 0 0 0 1px var(--outline-variant);
     font-family: var(--font-mono);
     font-size: 13px;
-    color: var(--md-sys-color-on-surface);
+    color: var(--on-surface);
   }
 
   .command > code {
@@ -788,6 +665,57 @@
 
   .spin-slow-reverse {
     animation: hilal-turn 60s linear infinite reverse;
+  }
+
+  /* The color wheel of a Boost, as in the browser's window/boost-editor.css. */
+  .boost-wheel {
+    position: relative;
+    flex: none;
+    width: 128px;
+    height: 128px;
+    border-radius: 50%;
+    background:
+      radial-gradient(closest-side, hsl(0 0 55), transparent),
+      conic-gradient(in hsl longer hue, hsl(0 90 55), hsl(0 90 55));
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  /* The keyboard and screen readers use these, and the pointer the wheel. */
+  .boost-wheel > input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .boost-wheel > span {
+    --distance: calc(var(--vividness) * 51px);
+
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 24px;
+    height: 24px;
+    margin: -12px;
+    border: 2px solid white;
+    border-radius: 50%;
+    background: hsl(var(--hue) calc(100 * var(--vividness)) 50);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+    translate: calc(sin(1deg * var(--hue)) * var(--distance)) calc(cos(1deg * var(--hue)) * -1 * var(--distance));
+  }
+
+  .boost-wheel > .light {
+    --hue: var(--light-hue);
+
+    width: 14px;
+    height: 14px;
+    margin: -7px;
+  }
+
+  .boost-wheel > :focus-visible ~ span:last-child {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
   }
 }
 
