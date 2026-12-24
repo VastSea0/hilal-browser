@@ -1,10 +1,8 @@
 """The new tab page, and the settings for it."""
 
 import json
-import unittest
 
-from .browser import Browser
-from .case import BrowserTest
+from .case import BrowserTest, NewProfileTest
 
 SITES_PREF = "hilal.newtab.sites"
 
@@ -155,16 +153,9 @@ class NewTabPageTest(BrowserTest):
         self.wait("return page?.documentURI == 'about:newtab' && !page.getElementById('clock')")
 
 
-class HomeSettingsTest(unittest.TestCase):
-    """The test tool's own preferences switch off the parts of Firefox that this is about."""
-
-    def setUp(self):
-        shared = BrowserTest.browser
-        self.browser = Browser(shared.binary, shared.out, {"remote.prefs.recommended": False})
-        self.addCleanup(self.browser.kill)
-        self.browser.start()
-
+class HomeSettingsTest(NewProfileTest):
     def test_home_page_and_link_to_the_page(self):
+        self.browser.start()
         self.browser.js("gBrowser.selectedTab = gBrowser.addTrustedTab('about:preferences#home')")
         choice = """
           const page = gBrowser.contentDocument;

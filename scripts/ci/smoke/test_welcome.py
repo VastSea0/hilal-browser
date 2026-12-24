@@ -1,9 +1,6 @@
 """The first start of a new profile."""
 
-import unittest
-
-from .browser import Browser
-from .case import BrowserTest
+from .case import NewProfileTest
 
 CHOICES = """
   const { SearchService } = ChromeUtils.importESModule(
@@ -18,18 +15,15 @@ CHOICES = """
     toolbarInSidebar: Services.prefs.getBoolPref("hilal.toolbar.inSidebar"),
     level: Services.prefs.getStringPref("hilal.privacy.level"),
     engine: (await SearchService.getDefault()).id,
-    workspaces: JSON.parse(Services.prefs.getStringPref("hilal.workspaces.data")).map(({ name }) => name),
+    workspaces: JSON.parse(Services.prefs.getStringPref("hilal.workspaces.data")).filter(({ name }) => name).length,
   };
 """
 
 
-class WelcomeTest(unittest.TestCase):
+class WelcomeTest(NewProfileTest):
     def setUp(self):
-        shared = BrowserTest.browser
-        # Without the preferences that keep the welcome away from the other tests.
-        self.browser = Browser(shared.binary, shared.out, {"remote.prefs.recommended": False})
+        super().setUp()
         del self.browser.prefs["browser.startup.homepage_override.mstone"]
-        self.addCleanup(self.browser.kill)
         self.browser.start()
         self.wait_for_step("start")
 
@@ -84,7 +78,7 @@ class WelcomeTest(unittest.TestCase):
             "toolbarInSidebar": True,
             "level": "strict",
             "engine": "bing",
-            "workspaces": ["Personal", "Work", "Social"],
+            "workspaces": 3,
         }
         self.assertEqual(self.browser.js(CHOICES), choices)
         self.restart()

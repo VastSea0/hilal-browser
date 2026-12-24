@@ -4,6 +4,7 @@ import base64
 import contextlib
 import json
 import os
+import signal
 import socket
 import subprocess
 import sys
@@ -15,12 +16,8 @@ from .marionette import Marionette, MarionetteError
 
 PREFS = {
     "app.update.disabledForTesting": True,
-    "browser.sessionstore.resume_from_crash": False,
-    "browser.shell.checkDefaultBrowser": False,
+    # Not the first start, so there is no welcome.
     "browser.startup.homepage_override.mstone": "ignore",
-    "datareporting.policy.dataSubmissionEnabled": False,
-    "dom.disable_open_during_load": False,
-    "toolkit.startup.max_resumed_crashes": -1,
 }
 
 ACCEL = "Meta" if sys.platform == "darwin" else "Control"
@@ -57,14 +54,23 @@ def free_port():
 
 
 class Browser:
-    def __init__(self, binary, out, prefs=None, profile=None):
+    def __init__(self, binary, out, options):
+        """The options are preferences."""
         self.binary = str(binary)
         self.out = Path(out)
-        if not profile:
-            self.folder = tempfile.TemporaryDirectory(prefix="hilal-smoke-", ignore_cleanup_errors=True)
-        self.profile = Path(profile or self.folder.name)
-        self.prefs = {**PREFS, **(prefs or {}), "marionette.port": free_port()}
+        self.options = options
+        self.folder = tempfile.TemporaryDirectory(prefix="hilal-smoke-", ignore_cleanup_errors=True)
+        self.profile = Path(self.folder.name)
+        self.prefs = {**PREFS, **options, "marionette.port": free_port()}
+        self.command = [self.binary, "-no-remote", "-profile", str(self.profile)]
+        self.environment = {**os.environ, "MOZ_CRASHREPORTER_DISABLE": "1", "MOZ_DISABLE_AUTO_SAFE_MODE": "1"}
+        if self.binary.endswith(".AppImage"):
+            # It unpacks itself there, and deletes that when it quits.
+            self.environment["TMPDIR"] = self.folder.name
         self.process = None
+
+    def is_running(self):
+        return self.process is not None and self.process.poll() is None
 
     def start(self):
         (self.profile / "user.js").write_text(
@@ -72,18 +78,11 @@ class Browser:
         )
         with open(self.out / "browser.log", "a") as log:
             self.process = subprocess.Popen(
-                [
-                    self.binary,
-                    "-no-remote",
-                    "-marionette",
-                    "-remote-allow-system-access",
-                    "-purgecaches",
-                    "-profile",
-                    str(self.profile),
-                ],
+                [*self.command, "-marionette", "-remote-allow-system-access", "-purgecaches"],
                 stdout=log,
                 stderr=subprocess.STDOUT,
-                env={**os.environ, "MOZ_CRASHREPORTER_DISABLE": "1", "MOZ_DISABLE_AUTO_SAFE_MODE": "1"},
+                env=self.environment,
+                start_new_session=True,
             )
         self.marionette = Marionette(self.prefs["marionette.port"])
         self.marionette.send("WebDriver:NewSession")
@@ -104,8 +103,13 @@ class Browser:
         self.start()
 
     def kill(self):
-        if self.process and self.process.poll() is None:
-            self.process.kill()
+        """Ends the browser like a crash does."""
+        if self.is_running():
+            # A launcher, an AppImage or a Flatpak runs the browser as another process.
+            if sys.platform == "win32":
+                subprocess.run(["taskkill", "/F", "/T", "/PID", str(self.process.pid)], check=True)
+            else:
+                os.killpg(self.process.pid, signal.SIGKILL)
             self.process.wait(30)
 
     def js(self, source, *args):
@@ -216,13 +220,25 @@ class Browser:
             modifier=modifier,
         )
 
+    def flip(self, selector):
+        """Clicks the button inside a moz-toggle."""
+        self.click(f"return document.querySelector('{selector}').shadowRoot.querySelector('button')")
+
     def draw(self, target, *points):
-        """Moves the mouse with its button held through points, in pixels from the middle of an element."""
+        """Moves the mouse with its button held through points, in pixels from the middle of an element.
+
+        An element that follows the mouse does not move the points."""
+        left, top = self.js(
+            "const { x, y, width, height } = args[0].getBoundingClientRect(); return [x + width / 2, y + height / 2]",
+            self._find(target),
+        )
         start, *moves = [
-            {"type": "pointerMove", "origin": self._find(target), "x": x, "y": y, "duration": 20} for x, y in points
+            {"type": "pointerMove", "x": round(left + x), "y": round(top + y), "duration": 20} for x, y in points
         ]
-        button = {"button": 0}
-        self._point(start, {"type": "pointerDown", **button}, *moves, {"type": "pointerUp", **button})
+        self._point(start, {"type": "pointerDown", "button": 0}, *moves)
+        # A hand stops before it lets go.
+        self.js("for (let i = 0; i < 3; i++) await new Promise(resolve => requestAnimationFrame(resolve))")
+        self._point({"type": "pointerUp", "button": 0})
 
     def drag(self, source, target, x=0, y=0):
         """Drops one element on another, x and y pixels from its middle."""
@@ -252,20 +268,6 @@ class Browser:
             self._find(target),
             x,
             y,
-        )
-
-    def scroll(self, target, x=0, y=0):
-        self.marionette.send(
-            "WebDriver:PerformActions",
-            actions=[
-                {
-                    "type": "wheel",
-                    "id": "wheel",
-                    "actions": [
-                        {"type": "scroll", "origin": self._find(target), "x": 0, "y": 0, "deltaX": x, "deltaY": y}
-                    ],
-                }
-            ],
         )
 
     def _press(self, strokes):

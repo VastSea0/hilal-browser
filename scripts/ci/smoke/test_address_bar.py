@@ -1,5 +1,7 @@
 """What Hilal adds to the address bar."""
 
+import json
+
 from .case import BrowserTest
 
 
@@ -55,7 +57,7 @@ class CommandBarTest(BrowserTest):
         self.browser.wait("return gBrowser.selectedTab.label == 'Two'")
         self.assertEqual(self.tab_count(), self.count + 1)
         self.assertFalse(self.browser.js("return gURLBar.hasAttribute('hilal-command-bar')"))
-        self.assertTrue(self.browser.js("return gURLBar.value.endsWith('/two')"))
+        self.browser.wait("return gURLBar.value.endsWith('/two')")
 
     def test_click_next_to_it_closes_it(self):
         self.open_bar()
@@ -70,13 +72,51 @@ class CommandBarTest(BrowserTest):
         self.assertFalse(self.browser.js("return gURLBar.hasAttribute('hilal-command-bar')"))
 
 
-class WorkspaceActionsTest(BrowserTest):
-    def search(self, text):
+class AddressBarTest(BrowserTest):
+    def type(self, text):
         self.browser.press("Accel+L")
         # The page gets the keys first.
         self.browser.wait("return gURLBar.focused")
         self.browser.type(text)
 
+
+class BangsTest(AddressBarTest):
+    def setUp(self):
+        super().setUp()
+        self.browser.js(
+            """
+              const { SearchService } = ChromeUtils.importESModule(
+                "moz-src:///toolkit/components/search/SearchService.sys.mjs"
+              );
+              const engine = await SearchService.addUserEngine({ name: "Test", url: args[0] });
+              const before = await SearchService.getDefault();
+              await SearchService.setDefault(engine, SearchService.CHANGE_REASON.USER);
+              window.removeEngine = async () => {
+                await SearchService.setDefault(before, SearchService.CHANGE_REASON.USER);
+                await SearchService.removeEngine(engine, SearchService.CHANGE_REASON.USER);
+              };
+            """,
+            self.site.url("/two?words={searchTerms}"),
+        )
+        self.addCleanup(self.browser.js, "await removeEngine()")
+        self.set_prefs(
+            {"hilal.bangs.custom": json.dumps([{"trigger": "!story", "search": self.site.url("/long?words={query}")}])}
+        )
+
+    def test_a_bang_goes_to_its_site_and_other_words_stay(self):
+        for text, address in {
+            "!story red kite": "/long?words=red%20kite",
+            "red kite !story": "/long?words=red%20kite",
+            "!important css": "/two?words=%21important+css",
+        }.items():
+            with self.subTest(text):
+                self.open_tab("/")
+                self.type(text)
+                self.browser.press("Enter")
+                self.browser.wait("return gBrowser.currentURI.spec == args[0]", self.site.url(address))
+
+
+class WorkspaceActionsTest(AddressBarTest):
     def test_name_of_a_workspace_switches_to_it(self):
         workspace = self.browser.js(
             """
@@ -86,11 +126,11 @@ class WorkspaceActionsTest(BrowserTest):
               return HilalWorkspaces.add({ ...HilalWorkspaces.nextLook, name: "Garden plans" });
             """
         )
-        self.search("garden")
+        self.type("garden")
         button = ".urlbarView-action-btn[data-action^=hilal-workspace]"
         self.browser.wait("return document.querySelector(args[0])?.textContent.includes('Garden plans')", button)
         self.browser.click(button)
         self.browser.wait("return gHilalWorkspaces.active.id == args[0]", workspace)
-        self.search("garden")
+        self.type("garden")
         self.browser.wait("return gURLBar.view.isOpen")
         self.assertFalse(self.browser.js("return !!document.querySelector(args[0])", button))

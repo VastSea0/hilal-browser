@@ -8,7 +8,7 @@ The project started as Huma Browser and has been under active development since 
 
 Most of Hilal's code, including many of the `.patch` files under `changes/`, is written by AI coding agents (Claude and Codex) working in this repository. The maintainer decides what gets built, reviews the changes and approves every release.
 
-Because no one can review everything by eye, every change is also checked by machines: each push is built for Linux, macOS and Windows on GitHub Actions, and the packages are launched on their own OS and checked by a UI smoke test (`scripts/ci/ui-smoke.py`), an update test and patch verification against the pinned Firefox ESR.
+Because no one can review everything by eye, every change is also checked by machines: each push is built for Linux, macOS and Windows on GitHub Actions, and the packages are used on their own OS by automated tests (`scripts/ci/smoke/`) that click and type like a person would. An older release has to update itself to the new build, and the patches have to apply to the pinned Firefox ESR.
 
 ## What is not AI-generated
 

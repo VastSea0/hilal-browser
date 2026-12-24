@@ -71,14 +71,14 @@ class BoostsButtonTest(BrowserTest):
         self.browser.wait("return document.querySelector('#hilal-boosts-list moz-toggle')?.shadowRoot?.querySelector('button')")
         self.browser.screenshot("boosts-panel")
         for number, boost in enumerate(ids, 1):
-            self.browser.click(f"#hilal-boosts-list moz-toggle:nth-of-type({number})", x=80)
+            self.browser.flip(f"#hilal-boosts-list moz-toggle:nth-of-type({number})")
             self.assertEqual(self.active_boost(), boost)
             self.assertEqual(
                 self.browser.js("return [...document.querySelectorAll('#hilal-boosts-list [pressed]')].map(t => t.value)"),
                 [boost],
             )
         self.assertTrue(self.browser.js("return document.querySelector('#hilal-boosts-button').hasAttribute('active')"))
-        self.browser.click("#hilal-boosts-list moz-toggle:nth-of-type(2)", x=80)
+        self.browser.flip("#hilal-boosts-list moz-toggle:nth-of-type(2)")
         self.assertIsNone(self.active_boost())
         self.browser.click("#hilal-boosts-list button")
         self.wait_for_editor()

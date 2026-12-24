@@ -67,6 +67,7 @@ class GlassTest(BrowserTest):
         self.browser.js("gBrowser.selectedBrowser.fixupAndLoadURIString(args[0], {"
                         " triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() })",
                         self.site.url("/two"))
+        self.browser.wait("return gBrowser.selectedTab.label == 'Two'")
         self.wait_until(lambda: self.page() == [255, 255, 255, 255])
 
         self.browser.js("Services.prefs.clearUserPref('hilal.glass.mode'); BrowserCommands.openTab()")

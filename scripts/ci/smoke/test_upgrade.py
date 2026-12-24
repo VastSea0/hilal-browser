@@ -1,10 +1,8 @@
 """The first start with a profile from Hilal 0.5.0 or older."""
 
 import json
-import unittest
 
-from .browser import Browser
-from .case import BrowserTest
+from .case import NewProfileTest
 
 TOOLBARS = {
     "placements": {
@@ -23,16 +21,13 @@ WORKSPACES = [
 ]
 
 
-class UpgradeTest(unittest.TestCase):
+class UpgradeTest(NewProfileTest):
     def start(self, prefs):
-        shared = BrowserTest.browser
-        self.browser = Browser(shared.binary, shared.out, {"remote.prefs.recommended": False})
         del self.browser.prefs["browser.startup.homepage_override.mstone"]
         prefs = {"hilal.welcome-screen.seen": True, **prefs}
         (self.browser.profile / "prefs.js").write_text(
             "".join(f"user_pref({json.dumps(name)}, {json.dumps(value)});\n" for name, value in prefs.items())
         )
-        self.addCleanup(self.browser.kill)
         self.browser.start()
         self.assertEqual(
             self.browser.js("return gBrowser.tabs.map(tab => tab.linkedBrowser.currentURI.spec)"), ["about:home"]

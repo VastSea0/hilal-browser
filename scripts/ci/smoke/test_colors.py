@@ -60,7 +60,7 @@ class ColorsPanelTest(BrowserTest):
         self.choose("hilal.boosts.auto.mode", "all")
         self.browser.wait("return document.querySelector('#hilal-colors-this-site').checkVisibility()")
         for excluded in ("other.example,127.0.0.1", "other.example"):
-            self.browser.click("#hilal-colors-this-site", x=140)
+            self.browser.flip("#hilal-colors-this-site")
             self.assertEqual(self.pref("hilal.boosts.auto.excluded"), excluded)
 
     def test_keyboard(self):

@@ -6,6 +6,7 @@ import unittest
 from .case import BrowserTest
 
 IS_MAC = sys.platform == "darwin"
+IS_WINDOWS = sys.platform == "win32"
 
 BOX = """
   const element = document.querySelector(args[0]);
@@ -38,26 +39,147 @@ class WindowTest(BrowserTest):
     def wait_until_hidden(self, selector):
         self.browser.wait(f"return !(await (async () => {{ {BOX} }})())", selector)
 
+    def hidden(self, *selectors):
+        """Those that are not in the window, or that something covers."""
+        return self.browser.js(
+            """
+              return args.filter(selector => {
+                const isVisible = element => element.checkVisibility() && element.getBoundingClientRect().height;
+                const element = [...document.querySelectorAll(selector)].find(isVisible);
+                const { left, top, width, height } = element?.getBoundingClientRect() ?? new DOMRect();
+                return !document.elementsFromPoint(left + width / 2, top + height / 2)
+                  .slice(0, 6).some(found => element?.contains(found));
+              });
+            """,
+            *selectors,
+        )
+
     def test_nothing_covers_or_cuts_off_the_main_controls(self):
+        always = ["#back-button", "#reload-button", "#urlbar", "#PanelUI-menu-button", ".tabbrowser-tab[selected]"]
+        with_room = ["#forward-button", "#sidebar-button", "#unified-extensions-button"]
+        if not IS_MAC and self.browser.js("return document.documentElement.hasAttribute('customtitlebar')"):
+            always.append(".titlebar-close")
+            # GNOME shows only the button that closes the window.
+            if IS_WINDOWS or self.browser.js("return matchMedia('(-moz-gtk-csd-minimize-button)').matches"):
+                always.append(".titlebar-min")
+        size = self.browser.js("return [outerWidth, outerHeight]")
+        self.addCleanup(self.browser.js, "resizeTo(...args)", *size)
+        for prefs in ({}, COLUMN, TABS_AT_THE_TOP):
+            for name, (width, height), controls in (("window", size, always + with_room), ("small", (0, 450), always)):
+                with self.subTest(name, **prefs):
+                    self.set_prefs(prefs)
+                    self.browser.js(
+                        """
+                          resizeTo(...args);
+                          for (let width = 0; width != outerWidth; ) {
+                            width = outerWidth;
+                            await new Promise(resolve => setTimeout(resolve, 300));
+                          }
+                        """,
+                        width,
+                        height,
+                    )
+                    self.browser.screenshot("-".join([name, *prefs]))
+                    self.assertEqual(self.hidden(*controls), [])
+
+    def test_every_button_has_a_name(self):
         for prefs in ({}, COLUMN, TABS_AT_THE_TOP):
             with self.subTest(prefs):
                 self.set_prefs(prefs)
-                self.browser.screenshot(f"window{'-'.join(['', *prefs])}")
-                hidden = self.browser.js(
-                    """
-                      const selectors = [
-                        "#back-button", "#forward-button", "#reload-button", "#urlbar", "#sidebar-button",
-                        "#unified-extensions-button", "#PanelUI-menu-button", ".tabbrowser-tab[selected]",
-                      ];
-                      return selectors.filter(selector => {
-                        const element = document.querySelector(selector);
-                        const { left, top, width, height } = element.getBoundingClientRect();
-                        return !document.elementsFromPoint(left + width / 2, top + height / 2)
-                          .slice(0, 6).some(e => element.contains(e));
-                      });
-                    """
+                self.assertEqual(
+                    self.browser.js(
+                        """
+                          return [...document.querySelectorAll("toolbarbutton, button, [role=button]")]
+                            .filter(button => button.checkVisibility({ visibilityProperty: true }))
+                            .filter(button => !(button.label || button.tooltipText || button.ariaLabel || button.title ||
+                              button.textContent.trim() || button.ariaLabelledByElements?.length))
+                            .map(button => button.id || button.className);
+                        """
+                    ),
+                    [],
                 )
-                self.assertEqual(hidden, [])
+
+    def test_the_sidebar_can_be_resized(self):
+        for prefs in ({}, COLUMN):
+            with self.subTest(prefs):
+                self.set_prefs(prefs)
+                before = self.box("#sidebar-container")
+                self.browser.draw("#sidebar-launcher-splitter", (0, 0), (30, 0), (60, 0))
+                after = self.box("#sidebar-container")
+                self.assertAlmostEqual(after["right"], before["right"] + 60, delta=10)
+                if prefs == COLUMN:
+                    self.assertLessEqual(self.box("#urlbar-container")["right"], after["right"])
+                self.browser.draw("#sidebar-launcher-splitter", (0, 0), (-30, 0), (-60, 0))
+                self.assertAlmostEqual(self.box("#sidebar-container")["right"], before["right"], delta=10)
+
+    @unittest.skipIf(IS_MAC, "On macOS, the menu bar is not in the window")
+    def test_alt_shows_the_menu_bar(self):
+        height = "document.getElementById('toolbar-menubar').getBoundingClientRect().height"
+        for prefs in ({}, COLUMN, TABS_AT_THE_TOP):
+            with self.subTest(prefs):
+                self.set_prefs(prefs)
+                self.browser.press("Alt")
+                self.browser.wait(f"return {height} > 10")
+                self.browser.screenshot(f"menu-bar{'-'.join(['', *prefs])}")
+                self.assertEqual(self.hidden("#file-menu", "#helpMenu"), [])
+                self.browser.press("Escape")
+                self.browser.wait(f"return !{height}")
+
+    def test_a_question_from_a_page_shows_next_to_its_address(self):
+        for prefs in ({}, COLUMN, TABS_AT_THE_TOP):
+            with self.subTest(prefs):
+                self.set_prefs(prefs)
+                self.open_tab("/questions")
+                with self.browser.in_page():
+                    self.browser.click("#ask")
+                self.browser.wait("return PopupNotifications.panel.state == 'open'")
+                self.assertTrue(self.browser.js("return PopupNotifications.panel.anchorNode.checkVisibility()"))
+                self.assertEqual(self.browser.js("return gBrowser.selectedTab.label"), "Questions")
+                self.browser.js("PopupNotifications.panel.hidePopup()")
+
+    def test_popups_of_pages_have_an_address_and_a_menu(self):
+        self.open_tab("/questions")
+        with self.browser.in_page():
+            self.browser.click("#popup")
+        shown = self.browser.wait(
+            """
+              const popup = Services.wm.getMostRecentWindow("navigator:browser");
+              const isVisible = id => popup.document.getElementById(id).checkVisibility();
+              return popup.gBrowser?.selectedTab.label == "Two" &&
+                Object.fromEntries(["urlbar", "PanelUI-menu-button", "back-button", "sidebar-container"].map(id => [id, isVisible(id)]));
+            """
+        )
+        self.assertEqual(
+            shown, {"urlbar": True, "PanelUI-menu-button": True, "back-button": False, "sidebar-container": False}
+        )
+
+    def test_a_closed_window_leaves_the_memory(self):
+        self.browser.js(
+            """
+              const win = OpenBrowserWindow();
+              await new Promise(resolve => win.addEventListener("load", resolve, { once: true }));
+              while (!win.gBrowserInit.delayedStartupFinished) {
+                await new Promise(resolve => setTimeout(resolve, 50));
+              }
+              window.closedWindow = Cu.getWeakReference(win);
+              win.close();
+            """
+        )
+        self.browser.wait(
+            """
+              // Marionette remembers the window of every page.
+              const { windowManager } = ChromeUtils.importESModule(
+                "chrome://remote/content/shared/WindowManager.sys.mjs"
+              );
+              windowManager.stopTracking();
+              windowManager.startTracking();
+              // Compiled scripts remember objects of the windows they ran for. This drops them.
+              await new Promise(resolve => Cu.schedulePreciseShrinkingGC(resolve));
+              Cu.forceCC();
+              return !closedWindow.get();
+            """,
+            timeout=30,
+        )
 
     def test_a_hidden_sidebar_waits_at_the_edge(self):
         for prefs in ({}, COLUMN):

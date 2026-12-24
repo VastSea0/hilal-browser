@@ -90,11 +90,12 @@ but a change is only done when it works on all three.
 
 The maintainer cannot build or test on their own machines, so CI is the test
 lab. `.github/workflows/ci.yml` builds every push to main for all three
-platforms, launches each package on its own OS (Linux under X11 and Wayland)
-and checks the chrome with `scripts/ci/ui-smoke.py`, which also saves
-screenshots as artifacts. When you change browser chrome:
+platforms and tests each package on its own OS (Linux under X11 and Wayland).
+The tests are in `scripts/ci/smoke/`: they start the browser and use it with
+real clicks and keys. `scripts/ci/ui-smoke.py` runs them, here too if there is
+a built browser. When you change something users see:
 
-- Add or extend a check in `scripts/ci/ui-smoke.py` for what you changed.
+- Add or extend a test for what you changed.
 - Look at the screenshots of the CI run (`gh run download <id> -n ui-smoke-<os>`)
   before saying a change works on an OS.
 - To rerun only the tests against an earlier build, dispatch ci.yml with

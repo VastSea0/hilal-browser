@@ -2,6 +2,8 @@
 
 import unittest
 
+from .browser import Browser
+
 RESET = """
 for (const win of Services.wm.getEnumerator(null)) {
   if (win != window) {
@@ -17,6 +19,9 @@ for (const popup of document.querySelectorAll("menupopup, panel")) {
 const { ContextualIdentityService } = ChromeUtils.importESModule(
   "resource://gre/modules/ContextualIdentityService.sys.mjs"
 );
+const { PlacesUtils } = ChromeUtils.importESModule("resource://gre/modules/PlacesUtils.sys.mjs");
+// The address bar completes addresses from the history.
+await PlacesUtils.history.clear();
 Services.prefs.clearUserPref("hilal.workspaces.data");
 gBrowser.addTrustedTab("about:blank", { inBackground: false, skipAnimation: true, userContextId: 0 });
 for (const tab of [...gBrowser.tabs].filter(tab => !tab.selected)) {
@@ -42,20 +47,19 @@ return errors.map(({ errorMessage, sourceName, lineNumber }) => `${errorMessage}
 """
 
 
-class BrowserTest(unittest.TestCase):
-    """The tests share one browser. Each starts with one window with an empty tab."""
+class SmokeTest(unittest.TestCase):
+    """A test with a browser and a web site. It fails when there are errors in the console."""
 
     browser = None
     site = None
 
     def setUp(self):
-        self.addCleanup(self.check_console)
-        self.addCleanup(self.browser.js, RESET)
         self.site.requests.clear()
+        self.addCleanup(self.check_console)
 
     def check_console(self):
-        errors = self.browser.js(ERRORS)
-        self.assertFalse(errors, "Errors in the console")
+        if self.browser.is_running():
+            self.assertFalse(self.browser.js(ERRORS), "Errors in the console")
 
     def set_prefs(self, prefs):
         set_pref = """
@@ -78,3 +82,21 @@ class BrowserTest(unittest.TestCase):
             "return !lastTab.hasAttribute('busy') && lastTab.linkedBrowser.currentURI.spec == args[0]",
             self.site.url(path),
         )
+
+
+class BrowserTest(SmokeTest):
+    """The tests share one browser. Each starts with one window with an empty tab."""
+
+    def setUp(self):
+        super().setUp()
+        self.addCleanup(self.browser.js, RESET)
+
+
+class NewProfileTest(SmokeTest):
+    """The tests start browsers with new profiles, and without the settings that Marionette recommends for tests."""
+
+    def setUp(self):
+        shared = SmokeTest.browser
+        self.browser = Browser(shared.binary, shared.out, {**shared.options, "remote.prefs.recommended": False})
+        self.addCleanup(self.browser.kill)
+        super().setUp()

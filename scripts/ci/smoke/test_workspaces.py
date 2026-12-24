@@ -97,8 +97,15 @@ class WorkspacesTest(BrowserTest):
         self.create("Work")
         self.create("Play")
         self.browser.click(self.button("Default"))
-        for _ in range(6):
-            self.browser.scroll("#hilal-tabs-heading", x=40)
+        # These events happen at once, however long the browser needs to handle one.
+        self.browser.js(
+            """
+              const target = document.getElementById("hilal-tabs-heading");
+              const step = { deltaX: 40, bubbles: true, cancelable: true };
+              const events = Array.from({ length: 6 }, () => new WheelEvent("wheel", step));
+              events.forEach(event => target.dispatchEvent(event));
+            """
+        )
         self.wait_for_workspace("Work")
 
     def test_links_stay_in_the_workspace_of_their_page(self):
