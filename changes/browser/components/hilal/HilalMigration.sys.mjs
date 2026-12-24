@@ -83,6 +83,19 @@ const STEPS = [
     }, topic);
   },
 
+  // Firefox opens the welcome page in a profile without a note of the version
+  // that used it last, and Hilal did not make one.
+  function skipWelcome() {
+    const seen = "hilal.welcome-screen.seen";
+    if (Services.prefs.getBoolPref(seen, false)) {
+      Services.prefs.setStringPref(
+        "browser.startup.homepage_override.mstone",
+        Services.appinfo.platformVersion
+      );
+      Services.prefs.clearUserPref(seen);
+    }
+  },
+
   // Every workspace has its shape stored. Those without one had a shape that
   // followed from their id.
   function storeWorkspaceShapes() {

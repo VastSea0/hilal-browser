@@ -231,19 +231,6 @@
   color: var(--error);
 }
 
-#hilal-workspace-dialog #hilal-workspace-save {
-  background: var(--primary);
-  color: var(--on-primary);
-
-  &:hover {
-    background: color-mix(in srgb, var(--on-primary) 8%, var(--primary));
-  }
-
-  &:active {
-    background: color-mix(in srgb, var(--on-primary) 12%, var(--primary));
-  }
-}
-
 @media (width < 480px) {
   #hilal-workspace-dialog :is(header, footer),
   #hilal-workspace-look {

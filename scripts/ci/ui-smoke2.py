@@ -32,7 +32,7 @@ class Result(unittest.TextTestResult):
 
     def take_screenshot(self, test):
         try:
-            BrowserTest.browser.screenshot(f"failed-{test.id().rpartition('.')[2]}")
+            test.browser.screenshot(f"failed-{test.id().rpartition('.')[2]}")
         except Exception as error:
             print(f"No screenshot: {error}")
 

@@ -1,0 +1,89 @@
+"""The first start with a profile from Hilal 0.5.0 or older."""
+
+import json
+import unittest
+
+from .browser import Browser
+from .case import BrowserTest
+
+TOOLBARS = {
+    "placements": {
+        "nav-bar": ["back-button", "urlbar-container", "downloads-button", "unified-extensions-button"],
+        "TabsToolbar": ["tabbrowser-tabs"],
+    },
+    "seen": [],
+    "dirtyAreaCache": ["nav-bar"],
+    "currentVersion": 24,
+    "newElementCount": 0,
+}
+
+WORKSPACES = [
+    {"id": "default", "name": "Home", "emoji": "\U0001f3e0", "color": "blue", "containerId": 0},
+    {"id": "ws-1", "name": "Work", "emoji": "\U0001f4bc", "color": "orange", "containerId": 0},
+]
+
+
+class UpgradeTest(unittest.TestCase):
+    def start(self, prefs):
+        shared = BrowserTest.browser
+        self.browser = Browser(shared.binary, shared.out, {"remote.prefs.recommended": False})
+        del self.browser.prefs["browser.startup.homepage_override.mstone"]
+        prefs = {"hilal.welcome-screen.seen": True, **prefs}
+        (self.browser.profile / "prefs.js").write_text(
+            "".join(f"user_pref({json.dumps(name)}, {json.dumps(value)});\n" for name, value in prefs.items())
+        )
+        self.addCleanup(self.browser.kill)
+        self.browser.start()
+        self.assertEqual(
+            self.browser.js("return gBrowser.tabs.map(tab => tab.linkedBrowser.currentURI.spec)"), ["about:home"]
+        )
+
+    def test_tabs_at_the_top(self):
+        self.start(
+            {
+                "hilal.tabs.layoutMode": "horizontal",
+                "hilal.compact.enabled": True,
+                "hilal.compact.hide_toolbox": True,
+                "layout.css.prefers-color-scheme.content-override": 0,
+            }
+        )
+        self.assertEqual(self.browser.js("return gBrowser.tabContainer.getAttribute('orient')"), "horizontal")
+        self.assertTrue(self.browser.js("return Services.prefs.getBoolPref('hilal.toolbar.autohide')"))
+        self.browser.wait("return matchMedia('(prefers-color-scheme: dark)').matches")
+
+    def test_everything_in_the_sidebar(self):
+        self.start(
+            {
+                "hilal.tabs.layoutMode": "vertical",
+                "hilal.toolbar.position": "sidebar",
+                "hilal.sidebar.width": 300,
+            }
+        )
+        self.browser.wait(
+            """
+              const width = id => Math.round(document.getElementById(id).getBoundingClientRect().width);
+              return width("sidebar-container") == 300 && width("nav-bar") <= 300;
+            """
+        )
+
+    def test_hidden_sidebar(self):
+        self.start({"hilal.tabs.layoutMode": "dual", "hilal.compact.enabled": True})
+        self.assertEqual(self.browser.js("return gBrowser.tabContainer.getAttribute('orient')"), "vertical")
+        self.browser.wait("return !SidebarController.getUIState().launcherVisible")
+
+    def test_own_toolbar_and_workspaces(self):
+        self.start(
+            {
+                "browser.uiCustomization.state": json.dumps(TOOLBARS),
+                "hilal.workspaces.data": json.dumps(WORKSPACES),
+            }
+        )
+        buttons = self.browser.js("return CustomizableUI.getWidgetIdsInArea('nav-bar')")
+        self.assertIn("hilal-workspaces-button", buttons)
+        self.assertIn("hilal-colors-button", buttons)
+        self.assertLess(buttons.index("back-button"), buttons.index("hilal-workspaces-button"))
+        workspaces = self.browser.js(
+            "return JSON.parse(Services.prefs.getStringPref('hilal.workspaces.data'))"
+        )
+        self.assertEqual([workspace["name"] for workspace in workspaces], ["Home", "Work"])
+        self.assertTrue(all(workspace["shape"] for workspace in workspaces))

@@ -1,0 +1,275 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* about:welcome. The look of its fields is in window/forms.css. */
+
+:root {
+  background: var(--hilal-popup);
+  color: var(--hilal-on-popup);
+  accent-color: var(--primary);
+  font: 14px/1.45 var(--font-sans);
+}
+
+body {
+  box-sizing: border-box;
+  display: grid;
+  place-items: safe center;
+  min-height: 100vh;
+  margin: 0;
+  padding: 32px;
+}
+
+form {
+  width: min(100%, 580px);
+
+  section {
+    display: flex;
+    flex-direction: column;
+  }
+
+  [hidden] {
+    display: none;
+  }
+
+  button {
+    min-height: 44px;
+    padding: 0 24px;
+    font-size: 14px;
+  }
+}
+
+h1 {
+  margin: 0;
+  outline: none;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+h1 + p {
+  margin: 8px 0 24px;
+  color: var(--hilal-on-popup-variant);
+  font-size: 16px;
+}
+
+#start,
+#arc {
+  align-items: center;
+  text-align: center;
+
+  > button {
+    min-width: 200px;
+    min-height: 56px;
+    margin-top: 8px;
+    font-size: 16px;
+  }
+}
+
+#start > h1 {
+  margin-top: 40px;
+  font-size: 44px;
+}
+
+#logo {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 208px;
+  height: 208px;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--primary-container);
+    mask: url("chrome://browser/content/hilal/shapes/cookie9.svg") center / 100% 100%;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: turn 60s linear infinite;
+    }
+  }
+
+  > img {
+    width: 104px;
+  }
+}
+
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.layouts {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 6px;
+
+  > label {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 10px 14px;
+    border-radius: 14px;
+    transition: border-radius 200ms;
+
+    &:hover {
+      background: var(--hilal-popup-hover);
+    }
+
+    &:has(:checked) {
+      border-radius: 24px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    &:has(:focus-visible) {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+  }
+
+  svg {
+    margin-bottom: 8px;
+    border-radius: 14px;
+  }
+
+  .frame {
+    fill: var(--hilal-frame);
+  }
+
+  .page {
+    fill: var(--surface-container-lowest);
+  }
+
+  .field {
+    fill: var(--hilal-raised);
+  }
+
+  .tab {
+    fill: var(--hilal-tonal);
+  }
+
+  .selected {
+    fill: var(--primary);
+  }
+}
+
+.choices {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 2px;
+
+  > label {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 14px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    transition: border-radius 200ms;
+
+    &:hover {
+      background: var(--hilal-popup-hover);
+    }
+
+    &:has(:checked) {
+      border-radius: 24px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    > input {
+      margin: 0;
+    }
+
+    > span {
+      grid-column: 2;
+    }
+  }
+}
+
+#engines {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+
+  > label {
+    grid-template-columns: auto auto 1fr;
+  }
+
+  img {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+#ready span {
+  display: block;
+}
+
+:is(.layouts, .choices, #ready) span {
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+strong {
+  font-weight: 600;
+}
+
+moz-toggle {
+  grid-column: 1 / -1;
+}
+
+footer {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+
+  > :first-child {
+    justify-self: start;
+  }
+
+  > :last-child {
+    justify-self: end;
+  }
+}
+
+#count {
+  color: var(--hilal-on-popup-variant);
+}
+
+dialog {
+  padding: 24px;
+  border: none;
+  border-radius: 28px;
+  background: var(--hilal-segment);
+  box-shadow: var(--hilal-popup-shadow);
+  color: inherit;
+}
+
+/* The change of steps does not stand in the way of the next click. */
+::view-transition {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}

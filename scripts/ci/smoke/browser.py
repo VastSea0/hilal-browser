@@ -15,13 +15,11 @@ from .marionette import Marionette, MarionetteError
 
 PREFS = {
     "app.update.disabledForTesting": True,
-    "browser.aboutwelcome.enabled": False,
     "browser.sessionstore.resume_from_crash": False,
     "browser.shell.checkDefaultBrowser": False,
     "browser.startup.homepage_override.mstone": "ignore",
     "datareporting.policy.dataSubmissionEnabled": False,
     "dom.disable_open_during_load": False,
-    "hilal.welcome-screen.seen": True,
     "toolkit.startup.max_resumed_crashes": -1,
 }
 
@@ -62,7 +60,9 @@ class Browser:
     def __init__(self, binary, out, prefs=None, profile=None):
         self.binary = str(binary)
         self.out = Path(out)
-        self.profile = Path(profile or tempfile.mkdtemp(prefix="hilal-smoke-"))
+        if not profile:
+            self.folder = tempfile.TemporaryDirectory(prefix="hilal-smoke-", ignore_cleanup_errors=True)
+        self.profile = Path(profile or self.folder.name)
         self.prefs = {**PREFS, **(prefs or {}), "marionette.port": free_port()}
         self.process = None
 

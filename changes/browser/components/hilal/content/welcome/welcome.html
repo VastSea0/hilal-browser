@@ -1,0 +1,185 @@
+<!doctype html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src chrome:; img-src chrome: blob: data: moz-extension: resource:; object-src 'none'"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <title data-l10n-id="hilal-welcome-intro-title"></title>
+    <link rel="icon" href="chrome://branding/content/icon32.png" />
+    <link rel="localization" href="branding/brand.ftl" />
+    <link rel="localization" href="browser/hilal.ftl" />
+    <link rel="localization" href="browser/migrationWizard.ftl" />
+    <link rel="stylesheet" href="chrome://global/skin/design-system/tokens-brand.css" />
+    <link rel="stylesheet" href="chrome://browser/content/hilal/theme/tokens.css" />
+    <link rel="stylesheet" href="chrome://browser/content/hilal/theme/firefox.css" />
+    <link rel="stylesheet" href="chrome://browser/content/hilal/window/forms.css" />
+    <link rel="stylesheet" href="chrome://browser/content/hilal/welcome/welcome.css" />
+    <script type="module" src="chrome://browser/content/hilal/welcome/welcome.mjs"></script>
+  </head>
+  <body>
+    <form class="hilal-form">
+      <section id="start">
+        <div id="logo"><img src="chrome://branding/content/about-logo.svg" alt="" /></div>
+        <h1 data-l10n-id="hilal-welcome-intro-title"></h1>
+        <p data-l10n-id="hilal-welcome-intro-sub"></p>
+        <button type="submit" data-l10n-id="hilal-welcome-start" autofocus></button>
+        <button type="button" id="skip" data-l10n-id="hilal-welcome-skip"></button>
+      </section>
+
+      <section id="arc" hidden>
+        <h1 tabindex="-1" data-l10n-id="hilal-welcome-arc-title"></h1>
+        <p data-l10n-id="hilal-welcome-arc-sub"></p>
+        <button
+          type="button"
+          class="tonal"
+          command="show-modal"
+          commandfor="import"
+          data-l10n-id="hilal-welcome-arc-import"
+        ></button>
+      </section>
+
+      <section id="look" hidden>
+        <h1 tabindex="-1" data-l10n-id="hilal-welcome-look-title"></h1>
+        <p data-l10n-id="hilal-welcome-look-sub"></p>
+        <fieldset>
+          <legend data-l10n-id="hilal-welcome-theme-label"></legend>
+          <div class="hilal-segments">
+            <label>
+              <input type="radio" name="theme" value="system" />
+              <span data-l10n-id="hilal-welcome-theme-system"></span>
+            </label>
+            <label>
+              <input type="radio" name="theme" value="light" />
+              <span data-l10n-id="hilal-welcome-theme-light"></span>
+            </label>
+            <label>
+              <input type="radio" name="theme" value="dark" />
+              <span data-l10n-id="hilal-welcome-theme-dark"></span>
+            </label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend data-l10n-id="hilal-welcome-tabs-label"></legend>
+          <div class="layouts">
+            <label>
+              <input type="radio" name="layout" value="sidebar" />
+              <svg viewBox="0 0 120 76">
+                <rect class="frame" width="120" height="76" rx="8" />
+                <rect class="field" x="6" y="6" width="30" height="7" rx="3.5" />
+                <rect class="selected" x="6" y="19" width="30" height="7" rx="3.5" />
+                <rect class="tab" x="6" y="29" width="30" height="7" rx="3.5" />
+                <rect class="tab" x="6" y="39" width="30" height="7" rx="3.5" />
+                <rect class="page" x="42" y="6" width="72" height="64" rx="5" />
+              </svg>
+              <strong data-l10n-id="hilal-welcome-tabs-sidebar"></strong>
+              <span data-l10n-id="hilal-welcome-tabs-sidebar-desc"></span>
+            </label>
+            <label>
+              <input type="radio" name="layout" value="vertical" />
+              <svg viewBox="0 0 120 76">
+                <rect class="frame" width="120" height="76" rx="8" />
+                <rect class="field" x="42" y="5" width="50" height="7" rx="3.5" />
+                <rect class="selected" x="6" y="17" width="30" height="7" rx="3.5" />
+                <rect class="tab" x="6" y="27" width="30" height="7" rx="3.5" />
+                <rect class="tab" x="6" y="37" width="30" height="7" rx="3.5" />
+                <rect class="page" x="42" y="17" width="72" height="53" rx="5" />
+              </svg>
+              <strong data-l10n-id="hilal-welcome-tabs-vertical"></strong>
+              <span data-l10n-id="hilal-welcome-tabs-vertical-desc"></span>
+            </label>
+            <label>
+              <input type="radio" name="layout" value="horizontal" />
+              <svg viewBox="0 0 120 76">
+                <rect class="frame" width="120" height="76" rx="8" />
+                <rect class="selected" x="6" y="5" width="26" height="7" rx="3.5" />
+                <rect class="tab" x="35" y="5" width="26" height="7" rx="3.5" />
+                <rect class="tab" x="64" y="5" width="26" height="7" rx="3.5" />
+                <rect class="field" x="30" y="16" width="60" height="7" rx="3.5" />
+                <rect class="page" x="6" y="28" width="108" height="42" rx="5" />
+              </svg>
+              <strong data-l10n-id="hilal-welcome-tabs-horizontal"></strong>
+              <span data-l10n-id="hilal-welcome-tabs-horizontal-desc"></span>
+            </label>
+          </div>
+        </fieldset>
+      </section>
+
+      <section id="privacy" hidden>
+        <h1 tabindex="-1" data-l10n-id="hilal-welcome-privacy-title"></h1>
+        <p data-l10n-id="hilal-welcome-privacy-sub"></p>
+        <fieldset>
+          <legend data-l10n-id="hilal-welcome-privacy-label"></legend>
+          <div class="choices">
+            <label>
+              <input type="radio" name="level" value="standard" />
+              <strong data-l10n-id="hilal-welcome-privacy-standard"></strong>
+              <span data-l10n-id="hilal-welcome-privacy-standard-desc"></span>
+            </label>
+            <label>
+              <input type="radio" name="level" value="strict" />
+              <strong data-l10n-id="hilal-welcome-privacy-strict"></strong>
+              <span data-l10n-id="hilal-welcome-privacy-strict-desc"></span>
+            </label>
+            <label>
+              <input type="radio" name="level" value="extreme" />
+              <strong data-l10n-id="hilal-welcome-privacy-extreme"></strong>
+              <span data-l10n-id="hilal-welcome-privacy-extreme-desc"></span>
+            </label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend data-l10n-id="hilal-welcome-search-label"></legend>
+          <div id="engines" class="choices"></div>
+        </fieldset>
+      </section>
+
+      <section id="ready" hidden>
+        <h1 tabindex="-1" data-l10n-id="hilal-welcome-ready-title"></h1>
+        <p data-l10n-id="hilal-welcome-ready-sub"></p>
+        <fieldset id="workspaces">
+          <moz-toggle
+            pressed
+            inputlayout="inline-end"
+            data-l10n-attrs="label, description"
+            data-l10n-id="hilal-welcome-workspaces"
+          ></moz-toggle>
+        </fieldset>
+        <fieldset>
+          <moz-toggle
+            id="default-browser"
+            inputlayout="inline-end"
+            data-l10n-attrs="label, description"
+            data-l10n-id="hilal-welcome-default"
+          ></moz-toggle>
+        </fieldset>
+        <fieldset>
+          <div>
+            <strong data-l10n-id="hilal-welcome-import"></strong>
+            <span data-l10n-id="hilal-welcome-import-desc"></span>
+          </div>
+          <button
+            type="button"
+            class="tonal"
+            command="show-modal"
+            commandfor="import"
+            data-l10n-id="hilal-welcome-import-button"
+          ></button>
+        </fieldset>
+      </section>
+
+      <footer hidden>
+        <button type="button" id="back" data-l10n-id="hilal-welcome-back"></button>
+        <span id="count"></span>
+        <button type="submit" id="next" data-l10n-id="hilal-welcome-next"></button>
+      </footer>
+    </form>
+
+    <dialog id="import"><migration-wizard dialog-mode></migration-wizard></dialog>
+  </body>
+</html>

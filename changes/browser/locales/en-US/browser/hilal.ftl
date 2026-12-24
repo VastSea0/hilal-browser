@@ -19,6 +19,12 @@ hilal-welcome-intro-sub = A few choices and you are ready to browse.
 hilal-welcome-arc-title = Coming from Arc?
 hilal-welcome-arc-sub = Bring your Spaces, pinned tabs and Favorites. Each Space becomes a workspace with its own color and logins.
 hilal-welcome-arc-import = Import from Arc
+# Name of a Space that has none in Arc. Variables:
+#   $number (Number) - its place in the list
+hilal-arc-space = Space { $number }
+# Names of bookmark folders
+hilal-arc-favorites = Favorites
+hilal-arc-folder = Folder
 
 hilal-welcome-look-title = Choose your look
 hilal-welcome-look-sub = You can change these later in Settings.
@@ -27,8 +33,6 @@ hilal-welcome-theme-system = System
 hilal-welcome-theme-light = Light
 hilal-welcome-theme-dark = Dark
 hilal-welcome-tabs-label = Tabs
-hilal-command-bar =
-    .aria-label = New tab
 hilal-welcome-tabs-sidebar = Sidebar
 hilal-welcome-tabs-sidebar-desc = Everything in the sidebar, pages at full height and a search bar for new tabs
 hilal-welcome-tabs-vertical = Vertical
@@ -49,10 +53,12 @@ hilal-welcome-search-label = Search engine
 
 hilal-welcome-ready-title = Almost done
 hilal-welcome-ready-sub = Set these up now or later from Settings.
-hilal-welcome-workspaces = Create starter workspaces
-hilal-welcome-workspaces-desc = Personal, Work and Social, each with its own cookies and logins.
-hilal-welcome-default = Make { -brand-short-name } your default browser
-hilal-welcome-default-desc = Links from other apps will open here.
+hilal-welcome-workspaces =
+    .label = Create starter workspaces
+    .description = Personal, Work and Social, each with its own cookies and logins.
+hilal-welcome-default =
+    .label = Make { -brand-short-name } your default browser
+    .description = Links from other apps will open here.
 hilal-welcome-import = Import from another browser
 hilal-welcome-import-desc = Bookmarks, history and passwords.
 hilal-welcome-import-button = Import

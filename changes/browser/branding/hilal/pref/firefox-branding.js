@@ -4,11 +4,10 @@
 
 // Where Hilal's defaults differ from Firefox's. Users can change all of them.
 
-// Startup and first run. Hilal has its own welcome screen.
+// Startup and first run.
 pref("startup.homepage_override_url", "");
-pref("startup.homepage_welcome_url", "");
+pref("startup.homepage_welcome_url", "about:welcome");
 pref("startup.homepage_welcome_url.additional", "");
-pref("browser.startup.homepage_override.mstone", "ignore");
 pref("browser.startup.page", 3); // Restore the last session.
 pref("browser.shell.checkDefaultBrowser", false);
 pref("browser.uitour.enabled", false);
@@ -133,7 +132,6 @@ pref("browser.sessionstore.max_tabs_undo", 50);
 pref("browser.link.open_newwindow.override.external", 2);
 
 // Hilal's own preferences.
-pref("hilal.welcome-screen.seen", false);
 pref("hilal.privacy.level", "standard"); // or "strict", "extreme"
 pref("hilal.bangs.fallback_to_ddg", false);
 

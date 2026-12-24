@@ -82,6 +82,7 @@ const JSWINDOWACTORS = {
       "about:third-party",
       "about:unloads",
       "about:url-classifier",
+      "about:welcome",
       "about:welcomeback",
       "about:windows-messages",
       "chrome://browser/content/aboutDialog.xhtml",

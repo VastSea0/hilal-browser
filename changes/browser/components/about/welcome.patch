@@ -1,0 +1,46 @@
+Show Hilal's welcome at about:welcome, which Firefox opens in new profiles.
+
+diff --git a/browser/components/about/AboutRedirector.cpp b/browser/components/about/AboutRedirector.cpp
+index d21ebc9cc45e..5dffaa8a7523 100644
+--- a/browser/components/about/AboutRedirector.cpp
++++ b/browser/components/about/AboutRedirector.cpp
+@@ -17,9 +17,6 @@
+ #include "mozilla/browser/NimbusFeatures.h"
+ 
+ #define PROFILES_ENABLED_PREF "browser.profiles.enabled"
+-#define ABOUT_WELCOME_CHROME_URL \
+-  "chrome://browser/content/aboutwelcome/aboutwelcome.html"
+-#define ABOUT_HOME_URL "about:home"
+ 
+ namespace mozilla {
+ namespace browser {
+@@ -108,11 +105,8 @@ static const RedirEntry kRedirMap[] = {
+     {"welcomeback", "chrome://browser/content/aboutWelcomeBack.xhtml",
+      nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::HIDE_FROM_ABOUTABOUT |
+          nsIAboutModule::IS_SECURE_CHROME_UI},
+-    {"welcome", "about:blank",
+-     nsIAboutModule::URI_MUST_LOAD_IN_CHILD |
+-         nsIAboutModule::URI_CAN_LOAD_IN_PRIVILEGEDABOUT_PROCESS |
+-         nsIAboutModule::URI_SAFE_FOR_UNTRUSTED_CONTENT |
+-         nsIAboutModule::ALLOW_SCRIPT},
++    {"welcome", "chrome://browser/content/hilal/welcome/welcome.html",
++     nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI},
+     {"messagepreview",
+      "chrome://browser/content/messagepreview/messagepreview.html",
+      nsIAboutModule::URI_MUST_LOAD_IN_CHILD |
+@@ -219,15 +213,6 @@ AboutRedirector::NewChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo,
+     if (!strcmp(path.get(), redir.id)) {
+       nsAutoCString url;
+ 
+-      if (path.EqualsLiteral("welcome")) {
+-        NimbusFeatures::RecordExposureEvent("aboutwelcome"_ns, true);
+-        if (NimbusFeatures::GetBool("aboutwelcome"_ns, "enabled"_ns, true)) {
+-          url.AssignASCII(ABOUT_WELCOME_CHROME_URL);
+-        } else {
+-          url.AssignASCII(ABOUT_HOME_URL);
+-        }
+-      }
+-
+       // fall back to the specified url in the map
+       if (url.IsEmpty()) {
+         url.AssignASCII(redir.url);

@@ -50,6 +50,32 @@
       outline: 2px solid var(--primary);
       outline-offset: 2px;
     }
+
+    &.tonal {
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+
+      &:hover {
+        background: color-mix(in srgb, currentColor 8%, var(--secondary-container));
+      }
+
+      &:active {
+        background: color-mix(in srgb, currentColor 12%, var(--secondary-container));
+      }
+    }
+
+    &[type="submit"] {
+      background: var(--primary);
+      color: var(--on-primary);
+
+      &:hover {
+        background: color-mix(in srgb, var(--on-primary) 8%, var(--primary));
+      }
+
+      &:active {
+        background: color-mix(in srgb, var(--on-primary) 12%, var(--primary));
+      }
+    }
   }
 
   fieldset {

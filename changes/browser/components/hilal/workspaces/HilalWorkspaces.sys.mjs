@@ -88,7 +88,6 @@ function describeContainer({ name, emoji, color }) {
 
 export const HilalWorkspaces = {
   TOPIC,
-  MAX_NAME_LENGTH: 64,
 
   /** Whether the user has workspaces turned on. */
   get enabled() {

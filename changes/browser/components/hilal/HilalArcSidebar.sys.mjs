@@ -8,6 +8,8 @@
 // undocumented; the layout below follows what open source Arc exporters
 // found in real files.
 
+import { HilalWorkspaces } from "moz-src:///browser/components/hilal/workspaces/HilalWorkspaces.sys.mjs";
+
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
@@ -16,7 +18,9 @@ ChromeUtils.defineESModuleGetters(lazy, {
   PlacesUtils: "resource://gre/modules/PlacesUtils.sys.mjs",
 });
 
-const OPEN_SPACES_PREF = "hilal.migration.arc.openSpaces";
+ChromeUtils.defineLazyGetter(lazy, "l10n", () => new Localization(["browser/hilal.ftl"], true));
+
+const MAX_TABS = 300;
 const MAX_DEPTH = 16;
 const IMPORTABLE_PROTOCOLS = new Set(["http:", "https:", "file:", "ftp:"]);
 
@@ -68,11 +72,9 @@ function profileIdOf(ref) {
   return ref.custom?._0?.directoryBasename || "Default";
 }
 
-function isImportableURL(url) {
-  if (typeof url !== "string" || !URL.canParse(url)) {
-    return false;
-  }
-  return IMPORTABLE_PROTOCOLS.has(new URL(url).protocol);
+function importableURL(address) {
+  const url = typeof address === "string" ? URL.parse(address) : null;
+  return url && IMPORTABLE_PROTOCOLS.has(url.protocol) ? url.href : null;
 }
 
 function spaceEmoji(space) {
@@ -110,14 +112,15 @@ function buildNodes(ids, items, depth = 0) {
       continue;
     }
     if (data.tab) {
-      const url = data.tab.savedURL;
-      if (isImportableURL(url)) {
+      const url = importableURL(data.tab.savedURL);
+      if (url) {
         nodes.push({ url, title: item.title || data.tab.savedTitle || url });
       }
     } else if (data.list) {
       const children = buildNodes(item.childrenIds, items, depth + 1);
       if (children.length) {
-        nodes.push({ title: item.title || "Folder", children });
+        const title = item.title || lazy.l10n.formatValueSync("hilal-arc-folder");
+        nodes.push({ title, children });
       }
     } else {
       // Split views and nested containers hold tabs; keep the tabs.
@@ -177,18 +180,16 @@ export async function readArcSidebar(userDataPath) {
     }
   }
 
-  const spaces = [];
-  for (const space of objectsOf(container.spaces)) {
-    const rootId = pinnedContainerId(space);
-    const root = rootId ? items.get(rootId) : null;
-    spaces.push({
-      title: typeof space.title === "string" ? space.title.trim() : "",
+  const spaces = objectsOf(container.spaces).map((space, index) => {
+    const title = typeof space.title === "string" ? space.title.trim() : "";
+    return {
+      title: title || lazy.l10n.formatValueSync("hilal-arc-space", { number: index + 1 }),
       emoji: spaceEmoji(space),
       color: spaceColor(space),
       profileId: profileIdOf(space.profile),
-      nodes: root ? buildNodes(root.childrenIds, items) : [],
-    });
-  }
+      nodes: buildNodes(items.get(pinnedContainerId(space))?.childrenIds, items),
+    };
+  });
 
   const favorites = new Map();
   const topApps = container.topAppsContainerIDs;
@@ -219,14 +220,52 @@ function toBookmarks(nodes) {
   );
 }
 
-function openInHilal(spaces, favorites) {
-  if (!Services.prefs.getBoolPref(OPEN_SPACES_PREF, true)) {
-    return;
+const tabsIn = nodes => nodes.flatMap(node => (node.children ? tabsIn(node.children) : [node]));
+
+// Every Space becomes a workspace with its pinned tabs, and Favorites become
+// pinned tabs. A tab loads when it is first selected, and one that is open in
+// its workspace already does not open again.
+function openInWindow({ gBrowser, gHilalWorkspaces }, spaces, favorites) {
+  let room = MAX_TABS;
+  const open = (nodes, id) => {
+    const urls = new Set(
+      gBrowser.openTabs
+        .filter(tab => gHilalWorkspaces.of(tab).id == id)
+        .map(tab => tab.linkedBrowser.currentURI.spec)
+    );
+    const tabs = [];
+    for (const { url, title } of tabsIn(nodes)) {
+      if (!room || urls.has(url)) {
+        continue;
+      }
+      room--;
+      urls.add(url);
+      tabs.push(
+        gBrowser.addTrustedTab(url, {
+          createLazyBrowser: true,
+          lazyTabTitle: title,
+          inBackground: true,
+          skipAnimation: true,
+          userContextId: HilalWorkspaces.containerOf(id),
+        })
+      );
+    }
+    return tabs;
+  };
+
+  for (const tab of open(favorites, gHilalWorkspaces.active.id)) {
+    gBrowser.pinTab(tab);
   }
-  const win = lazy.BrowserWindowTracker.getTopWindow({ private: false });
-  const count = win?.gHilalWorkspaces?.importArcSpaces({ spaces, favorites });
-  if (count) {
-    Services.obs.notifyObservers(null, "hilal-arc-spaces-imported", String(count));
+  for (const { title, emoji, color, nodes } of spaces) {
+    const look = { ...HilalWorkspaces.nextLook, name: title };
+    if (emoji) {
+      look.emoji = emoji;
+    }
+    if (color) {
+      look.color = color;
+    }
+    const known = HilalWorkspaces.list.find(({ name }) => name == title);
+    open(nodes, known?.id ?? HilalWorkspaces.add(look));
   }
 }
 
@@ -288,16 +327,11 @@ export async function getArcSidebarResource(userDataPath, profileId) {
 
     migrate(aCallback) {
       (async () => {
-        const children = [];
+        const children = spaces.map(({ title, nodes }) => ({ title, children: nodes }));
         if (favorites.length) {
-          children.push({ title: "Favorites", children: favorites });
+          const title = lazy.l10n.formatValueSync("hilal-arc-favorites");
+          children.unshift({ title, children: favorites });
         }
-        spaces.forEach((space, index) => {
-          children.push({
-            title: space.title || `Space ${index + 1}`,
-            children: space.nodes,
-          });
-        });
         const bookmarks = lazy.PlacesUtils.bookmarks;
         const title = profile === "Default" ? "Arc" : `Arc (${profile})`;
         const matches = await bookmarks.search({ title });
@@ -310,7 +344,10 @@ export async function getArcSidebarResource(userDataPath, profileId) {
             toBookmarks([{ title, children }]), bookmarks.toolbarGuid
           );
         }
-        openInHilal(spaces, favorites);
+        const win = lazy.BrowserWindowTracker.getTopWindow({ private: false });
+        if (win && HilalWorkspaces.enabled) {
+          openInWindow(win, spaces, favorites);
+        }
       })().then(
         () => aCallback(true),
         e => {
