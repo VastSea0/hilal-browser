@@ -10,7 +10,8 @@ managers are covered in [PACKAGING.md](PACKAGING.md), the Android app in
 2. Add it to the top of `<releases>` in
    `flatpak/io.github.VastSea0.hilal-browser.metainfo.xml`. A pre-release such
    as 0.6.0-beta.1 needs `type="development"` there.
-3. Turn "Unreleased" in `changelog.md` into the version and the date.
+3. In `changelog.md`, turn `[Unreleased]` into the version and the date. That
+   section becomes the text of the GitHub release, and the website shows it.
 4. Run `python3 scripts/release.py check`, commit to main and wait until CI is
    green.
 5. Push the tag:
@@ -49,8 +50,8 @@ CI updates the previous release to every new build on Linux, macOS and Windows
 with `scripts/ci/update-test.py`, and checks that the updater refuses an update
 with a wrong signature.
 
-Flatpak and the other package managers bring their own updates, so their
-packages switch Firefox's updater off.
+Flatpak, Scoop and the AUR bring their own updates, so their packages switch
+Firefox's updater off. Copies from Homebrew and winget update themselves.
 
 ## Signing
 

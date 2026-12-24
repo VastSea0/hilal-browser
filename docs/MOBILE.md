@@ -115,8 +115,8 @@ the APK is kept as a workflow artifact for 14 days.
 1. derives `versionName` from the tag and `versionCode` as `MAJOR*10000 + MINOR*100 + PATCH`,
 2. builds a release APK and AAB signed with the upload key, and refuses to publish if the key
    is missing or the APK ends up debug-signed,
-3. publishes a GitHub release with the APK and its SHA-256, using
-   `android/release-notes/<version>.md` as the notes when it exists,
+3. publishes a GitHub release with the APK, its SHA-256 and what `android/changelog.md` says about
+   the version,
 4. keeps the AAB as a workflow artifact for uploading to Google Play.
 
 ```bash

@@ -50,6 +50,9 @@ jobs:
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
           echo "prerelease=$PRERELEASE" >> "$GITHUB_OUTPUT"
 
+      - name: Get what is new from android/changelog.md
+        run: python3 scripts/release.py notes "$TAG" > release-notes.md
+
       - name: Restore signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -107,12 +110,6 @@ jobs:
           echo "apk=$APK" >> "$GITHUB_OUTPUT"
           echo "aab=$AAB" >> "$GITHUB_OUTPUT"
 
-          NOTES="android/release-notes/$VERSION.md"
-          if [ -f "$NOTES" ]; then
-            cp "$NOTES" release-notes.md
-          else
-            echo "Hilal Browser for Android $VERSION." > release-notes.md
-          fi
           {
             echo
             echo "### Install"

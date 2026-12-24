@@ -3,10 +3,11 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-"""The steps of a desktop release that release.yml runs.
+"""The steps of a release that release.yml and android-release.yml run.
 
   release.py check [TAG]     Hilal's version is the same everywhere, and is TAG's
   release.py assemble TAG    collect the packages CI made from artifacts/ in dist/
+  release.py notes TAG       print what the changelog says about a version
   release.py verify FILE     GitHub stores exactly what is in dist/; FILE is the
                              release as GitHub's API returns it
 """
@@ -70,7 +71,21 @@ def check(tag=None):
         sys.exit(f"The newest release in {METAINFO} is not {version}")
     if (newest.get("type") == "development") != ("-" in version):
         sys.exit(f'type="development" in {METAINFO} is for pre-releases like 0.6.0-beta.1')
+    changes("changelog.md", version)
     print(f"Hilal {version}")
+
+
+def changes(changelog, version):
+    text = (ROOT / changelog).read_text(encoding="utf-8")
+    section = re.search(rf"^## \[{re.escape(version)}\].*?\n(.+?)(?=^## |\Z)", text, re.M | re.S)
+    if not section:
+        sys.exit(f"{changelog} has no section for {version}")
+    return section.group(1).strip()
+
+
+def notes(tag):
+    changelog = "android/changelog.md" if tag.startswith("android-") else "changelog.md"
+    print(changes(changelog, version_of(tag.removeprefix("android-"))))
 
 
 def assemble(tag):
@@ -111,7 +126,7 @@ def assemble(tag):
         "appVersion": build["version"],
         "buildID": build["buildid"],
         "channel": "hilal-release",
-        "detailsURL": "https://hilal-browser.vercel.app/#surumler",
+        "detailsURL": f"https://hilal-browser.vercel.app/changelog#{tag}",
         "updates": updates,
     }
     (DIST / "hilal-update-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
@@ -129,7 +144,7 @@ def verify(file):
         sys.exit("The release is marked as a pre-release")
 
 
-COMMANDS = {"check": check, "assemble": assemble, "verify": verify}
+COMMANDS = {"check": check, "assemble": assemble, "notes": notes, "verify": verify}
 
 if __name__ == "__main__":
     if len(sys.argv) < 2 or sys.argv[1] not in COMMANDS:
