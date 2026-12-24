@@ -1,0 +1,156 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Bookmarks, history and downloads: the Library window and the panels next to
+   the tabs. HilalThemeChild loads this sheet. */
+
+@import url("chrome://browser/content/hilal/theme/tokens.css");
+@import url("chrome://browser/content/hilal/theme/firefox.css");
+
+/* Rows like the tabs */
+treechildren {
+  &::-moz-tree-row,
+  &::-moz-tree-row(multicol, odd) {
+    min-height: 32px;
+    border-radius: var(--hilal-pill);
+    background-color: transparent;
+  }
+
+  &::-moz-tree-row(hover) {
+    background-color: var(--background-color-list-item-hover);
+  }
+
+  &::-moz-tree-row(selected) {
+    background-color: var(--hilal-tonal);
+  }
+
+  &::-moz-tree-row(current, focus) {
+    outline-color: var(--primary);
+  }
+
+  &::-moz-tree-row(selected, current, focus) {
+    outline: none;
+  }
+
+  &::-moz-tree-image(hover),
+  &::-moz-tree-twisty(hover),
+  &::-moz-tree-cell-text(hover) {
+    color: inherit;
+  }
+
+  &::-moz-tree-image(selected),
+  &::-moz-tree-twisty(selected),
+  &::-moz-tree-cell-text(selected) {
+    color: var(--hilal-on-tonal);
+  }
+}
+
+.sidebar-placesTree {
+  margin-inline: var(--space-small);
+}
+
+/* The Library: the same frame as in the browser's window, with a list on the
+   left and a page on the right. */
+
+#places {
+  background: var(--hilal-frame-bg);
+  color: var(--hilal-on-frame);
+}
+
+#placesToolbar {
+  padding: var(--space-small);
+  border: none;
+  background: none;
+  color: inherit;
+
+  /* The title bar that macOS draws */
+  &::after {
+    content: none;
+  }
+}
+
+#placesToolbar > toolbarbutton,
+#placesMenu > menu {
+  appearance: none;
+  min-height: 34px;
+  margin: 0;
+  padding: 0 10px;
+  border-radius: var(--hilal-pill);
+  color: inherit;
+
+  &:not([disabled]):is(:hover, [open]) {
+    background-color: var(--hilal-frame-hover);
+    color: inherit;
+  }
+
+  &[disabled] {
+    opacity: 0.4;
+  }
+}
+
+#searchFilter {
+  --input-text-background-color: var(--hilal-field);
+  --input-text-border-radius: var(--hilal-pill);
+  --input-text-min-height: 36px;
+}
+
+#placesView {
+  border: none;
+  background: none;
+
+  > splitter {
+    border: none;
+    background: none;
+  }
+}
+
+#placesList {
+  margin: 0;
+  padding-inline: var(--space-small);
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+#contentView {
+  margin: 0 var(--hilal-gap) var(--hilal-gap) 0;
+  border-radius: var(--hilal-page-radius);
+  box-shadow: var(--hilal-page-shadow);
+  background: var(--surface);
+  color: var(--on-surface);
+  overflow: clip;
+}
+
+#placeContent,
+#downloadsListBox {
+  margin: 0;
+  padding: var(--space-small);
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+#placeContent :is(treecol, .tree-columnpicker-button) {
+  border: none;
+  box-shadow: none;
+  background: none;
+  color: var(--on-surface-variant);
+}
+
+#downloadsListBox > richlistitem {
+  border: none;
+  border-radius: var(--border-radius-medium);
+
+  &[selected] {
+    background-color: var(--hilal-tonal);
+    color: var(--hilal-on-tonal);
+  }
+}
+
+#detailsPane {
+  padding: var(--space-large);
+  border-top: 1px solid var(--outline-variant);
+  background: none;
+  color: inherit;
+}

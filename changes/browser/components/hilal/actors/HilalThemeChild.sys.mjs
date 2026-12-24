@@ -2,15 +2,16 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-const CONTENT = "chrome://browser/content/hilal/";
-
-// Firefox's own pages that get a Hilal style sheet from here. The others link
-// to theirs.
-const SHEETS = {
-  "chrome://browser/content/places/places.xhtml": CONTENT + "HilalLibrary.css",
-  "chrome://browser/content/places/bookmarksSidebar.xhtml": CONTENT + "HilalPanelPages.css",
-  "chrome://browser/content/places/historySidebar.xhtml": CONTENT + "HilalPanelPages.css",
-};
+// Firefox's pages with bookmarks and history get their style sheet from here.
+// The others link to theirs.
+const PLACES_SHEET = "chrome://browser/content/hilal/theme/places.css";
+const PLACES_PAGES = [
+  "chrome://browser/content/places/bookmarksSidebar.xhtml",
+  "chrome://browser/content/places/places.xhtml",
+  "chrome://browser/content/sidebar/sidebar-customize.html",
+  "chrome://browser/content/sidebar/sidebar-history.html",
+  "chrome://browser/content/sidebar/sidebar-syncedtabs.html",
+];
 
 /**
  * Gives a page the accent color of the browser window it belongs to: the two
@@ -27,10 +28,13 @@ export class HilalThemeChild extends JSWindowActorChild {
 
   handleEvent(event) {
     if (event.type == "DOMDocElementInserted") {
-      const sheet = SHEETS[this.document.documentURI];
-      if (sheet) {
+      if (this.document.documentElement.getAttribute("windowtype") == "navigator:browser") {
+        // HilalTheme colors these.
+        return;
+      }
+      if (PLACES_PAGES.includes(this.document.documentURI)) {
         const { windowUtils } = this.contentWindow;
-        windowUtils.loadSheetUsingURIString(sheet, windowUtils.AUTHOR_SHEET);
+        windowUtils.loadSheetUsingURIString(PLACES_SHEET, windowUtils.AUTHOR_SHEET);
       }
       this.#update();
     } else if (event.changedKeys.includes(this.#key)) {
@@ -52,9 +56,13 @@ export class HilalThemeChild extends JSWindowActorChild {
   #update() {
     const numbers = Services.cpmm.sharedData.get(this.#key);
     const root = this.document?.documentElement;
-    if (numbers && root) {
+    // XML documents without a namespace have no styles.
+    if (numbers && root?.style) {
       root.style.setProperty("--hilal-hue", numbers.hue);
       root.style.setProperty("--hilal-chroma", numbers.chroma);
     }
   }
 }
+
+// The other name that HilalActorRegistry registers it with.
+export class HilalErrorPageThemeChild extends HilalThemeChild {}

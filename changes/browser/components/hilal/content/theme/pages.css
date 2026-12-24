@@ -1,0 +1,66 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Hilal's look for Firefox's own pages: Settings, Add-ons, Passwords, error
+   pages and the like. The sheet that all of them share, in-content/common.css,
+   imports this one, also into their shadow roots. */
+
+@import url("chrome://browser/content/hilal/theme/tokens.css");
+@import url("chrome://browser/content/hilal/theme/firefox.css");
+
+:root {
+  font-family: var(--font-sans);
+
+  --card-border-color: transparent;
+  --card-box-shadow: none;
+  --card-box-shadow-hover: none;
+
+  --table-background-color: var(--surface-container-low);
+  --table-row-background-color: var(--surface);
+  --table-row-background-color-alternate: var(--surface-container-low);
+  --table-header-background-color: var(--surface-container-high);
+  --table-header-text-color: var(--on-surface);
+  --table-border-color: var(--outline-variant);
+}
+
+/* The list of pages at the side: the selected one is a filled pill. */
+moz-page-nav-button {
+  --page-nav-button-text-color: var(--on-surface-variant);
+  --page-nav-button-text-color-hover: var(--on-surface);
+  --page-nav-button-text-color-active: var(--on-surface);
+  --page-nav-button-background-color-selected: var(--hilal-tonal);
+  --page-nav-button-indicator-width: 0;
+}
+
+/* Hilal's logo on a shape, where Firefox shows its fox */
+.img-container > img,
+img.illustration[src$="cpm-fox-illustration.svg"] {
+  box-sizing: border-box;
+  width: 200px;
+  height: 200px;
+  padding: 52px;
+  content: url("chrome://branding/content/about-logo.png");
+  background-color: light-dark(var(--primary), var(--primary-container));
+  mask: url("chrome://browser/content/hilal/shapes/cookie9.svg") center / 100% 100% no-repeat;
+}
+
+/* Add-ons: a list is one group of rows, like in Hilal's menus. */
+addon-list section > addon-card:not([expanded]) > .addon.card {
+  margin-bottom: 2px;
+  border-radius: var(--border-radius-xsmall);
+
+  &:hover {
+    background-color: var(--surface-container-high);
+  }
+
+  addon-card:first-of-type > & {
+    border-start-start-radius: var(--border-radius-large);
+    border-start-end-radius: var(--border-radius-large);
+  }
+
+  addon-card:last-of-type > & {
+    border-end-start-radius: var(--border-radius-large);
+    border-end-end-radius: var(--border-radius-large);
+  }
+}

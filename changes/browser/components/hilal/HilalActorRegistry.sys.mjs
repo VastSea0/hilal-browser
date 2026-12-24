@@ -4,6 +4,18 @@
 
 import { ActorManagerParent } from "resource://gre/modules/ActorManagerParent.sys.mjs";
 
+const THEME_ACTOR = {
+  child: {
+    esModuleURI:
+      "moz-src:///browser/components/hilal/actors/HilalThemeChild.sys.mjs",
+    events: {
+      DOMDocElementInserted: {},
+    },
+  },
+  allFrames: true,
+  includeChrome: true,
+};
+
 const JSWINDOWACTORS = {
   // Adapted from Zen Browser's Boosts.
   HilalBoosts: {
@@ -23,49 +35,20 @@ const JSWINDOWACTORS = {
     enablePreference: "hilal.boosts.enabled",
   },
 
-  // The pages that wear the colors of the window they are in.
+  // The browser's own pages wear the colors of the window that they are in.
   HilalTheme: {
-    child: {
-      esModuleURI:
-        "moz-src:///browser/components/hilal/actors/HilalThemeChild.sys.mjs",
-      events: {
-        DOMDocElementInserted: {},
-      },
-    },
-    allFrames: true,
-    includeChrome: true,
+    ...THEME_ACTOR,
+    matches: ["about:*", "chrome://*/*"],
+    remoteTypes: ["parent", "privilegedabout"],
+  },
+
+  // The same for the pages that Firefox shows in place of a web page.
+  HilalErrorPageTheme: {
+    ...THEME_ACTOR,
     matches: [
-      "about:about",
-      "about:addons*",
-      "about:buildconfig*",
       "about:certerror*",
-      "about:config*",
-      "about:framecrashed*",
-      "about:home*",
       "about:httpsonlyerror*",
-      "about:license*",
-      "about:logins*",
       "about:neterror*",
-      "about:newtab*",
-      "about:preferences*",
-      "about:privatebrowsing*",
-      "about:profiles",
-      "about:robots",
-      "about:serviceworkers",
-      "about:sessionrestore",
-      "about:settings*",
-      "about:support*",
-      "about:tabcrashed*",
-      "about:third-party",
-      "about:unloads",
-      "about:url-classifier",
-      "about:welcome",
-      "about:welcomeback",
-      "about:windows-messages",
-      "chrome://browser/content/aboutDialog.xhtml",
-      "chrome://browser/content/hilal/*",
-      "chrome://browser/content/places/*",
-      "chrome://browser/content/preferences/*",
     ],
   },
 };

@@ -2894,7 +2894,7 @@ index c76a0647e14b..d5a025839808 100644
    }
  }
 diff --git a/browser/components/preferences/preferences.xhtml b/browser/components/preferences/preferences.xhtml
-index 1b8c38159314..5fbaccd20e95 100644
+index 1b8c38159314..1e1f8648db93 100644
 --- a/browser/components/preferences/preferences.xhtml
 +++ b/browser/components/preferences/preferences.xhtml
 @@ -20,10 +20,6 @@
@@ -2908,7 +2908,7 @@ index 1b8c38159314..5fbaccd20e95 100644
    <link
      rel="stylesheet"
      href="chrome://browser/content/preferences/dialogs/handlers.css"
-@@ -38,9 +34,19 @@
+@@ -38,9 +34,17 @@
    <link rel="stylesheet" href="chrome://browser/content/preferences/widgets/setting-group.css" />
    <link rel="stylesheet" href="chrome://browser/content/preferences/widgets/setting-pane.css" />
    <link rel="stylesheet" href="chrome://browser/content/preferences/widgets/setting-control.css" />
@@ -2917,8 +2917,6 @@ index 1b8c38159314..5fbaccd20e95 100644
 +    rel="stylesheet"
 +    href="chrome://browser/skin/preferences/preferences.css"
 +  />
-+  <link rel="stylesheet" href="chrome://browser/content/hilal/theme/tokens.css" />
-+  <link rel="stylesheet" href="chrome://browser/content/hilal/theme/firefox.css" />
 +  <link rel="stylesheet" href="chrome://browser/content/hilal/settings/settings.css" />
  
    <link rel="localization" href="branding/brand.ftl"/>
@@ -2928,7 +2926,7 @@ index 1b8c38159314..5fbaccd20e95 100644
      <!-- Used by fontbuilder.js -->
    <link rel="localization" href="browser/preferences/fonts.ftl"/>
    <link rel="localization" href="browser/preferences/moreFromMozilla.ftl"/>
-@@ -98,6 +104,7 @@
+@@ -98,6 +102,7 @@
    <script type="module" src="chrome://browser/content/preferences/widgets/update-information.mjs"></script>
    <script type="module" src="chrome://browser/content/preferences/widgets/update-state.mjs"></script>
    <script type="module" src="chrome://browser/content/ipprotection/bandwidth-usage.mjs"></script>
@@ -2936,7 +2934,7 @@ index 1b8c38159314..5fbaccd20e95 100644
  </head>
  
  <html:body xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
-@@ -112,6 +119,11 @@
+@@ -112,6 +117,11 @@
    <hbox flex="1">
  
      <html:moz-page-nav id="categories" data-l10n-id="category-nav-heading" allownoselection="true">
@@ -2948,7 +2946,7 @@ index 1b8c38159314..5fbaccd20e95 100644
        <html:moz-page-nav-button id="category-general"
          hidden="true"
          view="paneGeneral"
-@@ -119,63 +131,90 @@
+@@ -119,63 +129,90 @@
          data-l10n-id="pane-general-title">
        </html:moz-page-nav-button>
        <html:moz-page-nav-button id="category-sync"
@@ -3048,7 +3046,7 @@ index 1b8c38159314..5fbaccd20e95 100644
          view="panePermissionsData"
          iconsrc="chrome://browser/skin/permissions.svg"
          data-l10n-id="pane-permissions-data-title2">
-@@ -187,8 +226,9 @@
+@@ -187,8 +224,9 @@
          data-l10n-id="settings-pane-labs-title2">
        </html:moz-page-nav-button>
        <html:moz-page-nav-button id="category-about-firefox"
@@ -3059,7 +3057,7 @@ index 1b8c38159314..5fbaccd20e95 100644
          data-l10n-id="pane-about-firefox-title">
        </html:moz-page-nav-button>
        <html:moz-page-nav-button id="category-more-from-mozilla"
-@@ -224,7 +264,7 @@
+@@ -224,7 +262,7 @@
        <key data-l10n-id="focus-search" key="" modifiers="accel" id="focusSearch1"/>
      </keyset>
  
@@ -3068,7 +3066,7 @@ index 1b8c38159314..5fbaccd20e95 100644
        <vbox class="pane-container">
          <html:div id="search-container">
            <html:nav-notice
-@@ -234,15 +274,70 @@
+@@ -234,15 +272,70 @@
              iconsrc="chrome://global/skin/icons/organizational-unit.svg"
              data-l10n-id="managed-notice-nav"
            />

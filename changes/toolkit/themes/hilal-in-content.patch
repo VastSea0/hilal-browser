@@ -1,52 +1,15 @@
-Load Hilal's Material styles on error pages, info pages, Add-ons and Passwords.
+Give Firefox's own pages (Settings, Add-ons, Passwords, error pages, ...) the
+colors and shapes of Hilal's window. All of them load this sheet.
 
-diff --git a/browser/components/aboutlogins/content/common.css b/browser/components/aboutlogins/content/common.css
-index 2771a6b03e0c..94f3c668d0d7 100644
---- a/browser/components/aboutlogins/content/common.css
-+++ b/browser/components/aboutlogins/content/common.css
-@@ -2,6 +2,8 @@
-  * License, v. 2.0. If a copy of the MPL was not distributed with this
-  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+diff --git a/toolkit/themes/shared/in-content/common-shared.css b/toolkit/themes/shared/in-content/common-shared.css
+index 087d356b8088..1971d274fe1d 100644
+--- a/toolkit/themes/shared/in-content/common-shared.css
++++ b/toolkit/themes/shared/in-content/common-shared.css
+@@ -4,6 +4,7 @@
  
-+@import url("chrome://browser/content/hilal/theme/in-content.css");
-+
- /* [hidden] isn't applying to elements in Shadow DOM. */
- :host([hidden]),
- [hidden] {
-diff --git a/toolkit/mozapps/extensions/content/aboutaddons.css b/toolkit/mozapps/extensions/content/aboutaddons.css
-index d0af33257f01..1b4122bc664e 100644
---- a/toolkit/mozapps/extensions/content/aboutaddons.css
-+++ b/toolkit/mozapps/extensions/content/aboutaddons.css
-@@ -2,6 +2,8 @@
-  * License, v. 2.0. If a copy of the MPL was not distributed with this
-  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+ @import url("chrome://global/skin/design-system/tokens-brand.css");
+ @import url("chrome://global/skin/design-system/text-and-typography.css");
++@import url("chrome://browser/content/hilal/theme/pages.css");
  
-+@import url("chrome://browser/content/hilal/theme/in-content.css");
-+
- :root {
-   --addon-icon-size: 32px;
-   --main-margin-start: 28px;
-diff --git a/toolkit/themes/shared/aboutNetError.css b/toolkit/themes/shared/aboutNetError.css
-index 35fbf23e3d7b..27b826b6051a 100644
---- a/toolkit/themes/shared/aboutNetError.css
-+++ b/toolkit/themes/shared/aboutNetError.css
-@@ -3,6 +3,7 @@
-  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
- 
- @import url("chrome://global/skin/error-pages.css");
-+@import url("chrome://browser/content/hilal/theme/error-pages.css");
- 
- body {
-   --warning-color: #ffa436;
-diff --git a/toolkit/themes/shared/in-content/info-pages.css b/toolkit/themes/shared/in-content/info-pages.css
-index 0a59673d6eab..f85f8effeee1 100644
---- a/toolkit/themes/shared/in-content/info-pages.css
-+++ b/toolkit/themes/shared/in-content/info-pages.css
-@@ -3,6 +3,7 @@
-  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
- 
- @import url("chrome://global/skin/in-content/common.css");
-+@import url("chrome://browser/content/hilal/theme/in-content.css");
- 
- :root {
-   --in-content-container-min-width: 13em;
+ @namespace html "http://www.w3.org/1999/xhtml";
+ @namespace xul "http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul";

@@ -58,29 +58,30 @@
   --error-container: light-dark(#f9dedc, #8c1d18);
   --on-error-container: light-dark(#410e0b, #f9dedc);
 
+  /* Pages, which float on the window's frame, and what lies on them */
   --surface: light-dark(
-    oklch(0.98 calc(0.008 * var(--hilal-tint)) var(--hilal-hue)),
-    oklch(0.12 calc(0.015 * var(--hilal-tint)) var(--hilal-hue))
+    oklch(0.99 calc(0.006 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.235 calc(0.022 * var(--hilal-tint)) var(--hilal-hue))
   );
   --surface-container-lowest: light-dark(
     oklch(1 0 0),
-    oklch(0.08 calc(0.01 * var(--hilal-tint)) var(--hilal-hue))
+    oklch(0.2 calc(0.02 * var(--hilal-tint)) var(--hilal-hue))
   );
   --surface-container-low: light-dark(
     oklch(0.965 calc(0.01 * var(--hilal-tint)) var(--hilal-hue)),
-    oklch(0.14 calc(0.014 * var(--hilal-tint)) var(--hilal-hue))
+    oklch(0.265 calc(0.022 * var(--hilal-tint)) var(--hilal-hue))
   );
   --surface-container: light-dark(
     oklch(0.95 calc(0.014 * var(--hilal-tint)) var(--hilal-hue)),
-    oklch(0.17 calc(0.018 * var(--hilal-tint)) var(--hilal-hue))
+    oklch(0.28 calc(0.023 * var(--hilal-tint)) var(--hilal-hue))
   );
   --surface-container-high: light-dark(
     oklch(0.93 calc(0.018 * var(--hilal-tint)) var(--hilal-hue)),
-    oklch(0.24 calc(0.022 * var(--hilal-tint)) var(--hilal-hue))
+    oklch(0.305 calc(0.024 * var(--hilal-tint)) var(--hilal-hue))
   );
   --surface-container-highest: light-dark(
     oklch(0.91 calc(0.022 * var(--hilal-tint)) var(--hilal-hue)),
-    oklch(0.29 calc(0.026 * var(--hilal-tint)) var(--hilal-hue))
+    oklch(0.34 calc(0.026 * var(--hilal-tint)) var(--hilal-hue))
   );
   --on-surface: light-dark(
     oklch(0.18 calc(0.015 * var(--hilal-tint)) var(--hilal-hue)),
@@ -92,11 +93,11 @@
   );
   --outline: light-dark(
     oklch(0.52 calc(0.025 * var(--hilal-tint)) var(--hilal-hue)),
-    oklch(0.58 calc(0.022 * var(--hilal-tint)) var(--hilal-hue))
+    oklch(0.64 calc(0.022 * var(--hilal-tint)) var(--hilal-hue))
   );
   --outline-variant: light-dark(
     oklch(0.8 calc(0.018 * var(--hilal-tint)) var(--hilal-hue)),
-    oklch(0.32 calc(0.02 * var(--hilal-tint)) var(--hilal-hue))
+    oklch(0.42 calc(0.024 * var(--hilal-tint)) var(--hilal-hue))
   );
   --inverse-surface: light-dark(
     oklch(0.31 calc(0.012 * var(--hilal-tint)) var(--hilal-hue)),

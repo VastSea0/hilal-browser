@@ -6,10 +6,7 @@
 
 :root {
   /* The backgrounds to choose from */
-  --none: light-dark(
-    oklch(0.99 calc(0.006 * var(--hilal-tint)) var(--hilal-hue)),
-    oklch(0.235 calc(0.022 * var(--hilal-tint)) var(--hilal-hue))
-  );
+  --none: var(--surface);
   --tint: light-dark(
     oklch(0.93 calc(0.05 * var(--hilal-tint)) var(--hilal-hue)),
     oklch(0.3 calc(0.06 * var(--hilal-tint)) var(--hilal-hue))

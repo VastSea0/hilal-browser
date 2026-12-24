@@ -78,3 +78,35 @@ class ColorsPanelTest(BrowserTest):
         self.assertEqual(self.browser.js(focus, "name"), "hilal.glass.mode")
         self.close_panel()
         self.browser.wait("return document.activeElement.id == 'hilal-colors-button'")
+
+
+class PagesTest(BrowserTest):
+    """Pages of the browser itself wear the color of the window that they are in."""
+
+    def hues(self, page):
+        return self.browser.js(
+            f"""
+              const hue = root => root?.style.getPropertyValue("--hilal-hue");
+              return [hue(document.documentElement), hue(({page})?.documentElement)];
+            """
+        )
+
+    def test_sidebar_panels(self):
+        for command in ("viewBookmarksSidebar", "viewHistorySidebar", "viewCustomizeSidebar", "viewTabsSidebar"):
+            with self.subTest(command):
+                self.browser.js("await SidebarController.show(args[0])", command)
+                hue, panel_hue = self.hues("SidebarController.browser.contentDocument")
+                self.assertTrue(hue)
+                self.assertEqual(panel_hue, hue)
+                # From a sheet of Hilal's
+                self.assertTrue(
+                    self.browser.js(
+                        """
+                          const { contentWindow } = SidebarController.browser;
+                          const style = contentWindow.getComputedStyle(contentWindow.document.documentElement);
+                          return style.getPropertyValue("--primary");
+                        """
+                    )
+                )
+                self.browser.screenshot(f"sidebar-{command}")
+        self.browser.js("SidebarController.hide()")
