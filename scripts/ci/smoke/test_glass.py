@@ -19,10 +19,10 @@ class GlassTest(BrowserTest):
         return self.browser.color_at(*self.browser.js("return [innerWidth - 3, innerHeight / 2]"))
 
     def page(self):
-        """The color of the page next to that gap."""
+        """The color of the page next to that gap and its scrollbar."""
         return self.browser.color_at(
             *self.browser.js(
-                "return [document.getElementById('tabbrowser-tabbox').getBoundingClientRect().right - 9, innerHeight / 2]"
+                "return [document.getElementById('tabbrowser-tabbox').getBoundingClientRect().right - 30, innerHeight / 2]"
             )
         )
 
@@ -40,7 +40,8 @@ class GlassTest(BrowserTest):
         self.set_prefs({"hilal.glass.mode": "glass", "hilal.glass.gradient": "sunset", "hilal.glass.opacity": 0})
         self.wait_until(lambda: difference(self.frame(), solid) > 9)
         untinted = self.frame()
-        self.assertEqual(untinted[3], 0 if SYSTEM_DRAWS_GLASS else 255)
+        # The page has a shadow.
+        self.assertAlmostEqual(untinted[3], 0 if SYSTEM_DRAWS_GLASS else 255, delta=20)
         self.set_prefs({"hilal.glass.opacity": 100})
         self.wait_until(lambda: difference(self.frame(), untinted) > 60)
         red, _, blue, alpha = self.frame()

@@ -12,12 +12,14 @@ import tempfile
 import time
 from pathlib import Path
 
-from .marionette import Marionette, MarionetteError
+from .marionette import Marionette, MarionetteError, connect
 
 PREFS = {
     "app.update.disabledForTesting": True,
     # Not the first start, so there is no welcome.
     "browser.startup.homepage_override.mstone": "ignore",
+    # The window counts as active, even if the system shows another one.
+    "focusmanager.testmode": True,
 }
 
 ACCEL = "Meta" if sys.platform == "darwin" else "Control"
@@ -111,6 +113,10 @@ class Browser:
             else:
                 os.killpg(self.process.pid, signal.SIGKILL)
             self.process.wait(30)
+            # The browser can outlive what started it for a moment.
+            while connection := connect(self.prefs["marionette.port"]):
+                connection.close()
+                time.sleep(0.1)
 
     def js(self, source, *args):
         """Runs the body of an async function in the browser window."""
@@ -191,14 +197,23 @@ class Browser:
     # Real input. Elements are given by a selector, or by a script that finds one.
 
     def _find(self, target):
+        find = target if target.startswith("return ") else "return document.querySelector(arguments[0])"
         found = self.marionette.send(
             "WebDriver:ExecuteScript",
-            script=target if target.startswith("return ") else "return document.querySelector(arguments[0])",
+            script=f"""
+              const element = (function() {{ {find} }})(...arguments);
+              element?.scrollIntoView({{ block: "nearest", inline: "nearest", behavior: "instant" }});
+              return element;
+            """,
             args=[target],
         )
         if not found:
             raise AssertionError(f"There is no {target}")
         return {ELEMENT: found[ELEMENT]}
+
+    def _pause(self):
+        """Lets the window follow the input. No hand is as fast as a test."""
+        self.js("for (let i = 0; i < 3; i++) await new Promise(resolve => requestAnimationFrame(resolve))")
 
     def _point(self, *actions, modifier=None):
         inputs = [{"type": "pointer", "id": "mouse", "parameters": {"pointerType": "mouse"}, "actions": actions}]
@@ -208,6 +223,10 @@ class Browser:
             inputs.append({"type": "key", "id": "keys", "actions": [{"type": "keyDown", **key}, *pauses]})
             inputs[1]["actions"].append({"type": "keyUp", **key})
         self.marionette.send("WebDriver:PerformActions", actions=inputs)
+
+    def release(self):
+        """Lets go of the keys and buttons that a failed test still holds."""
+        self.marionette.send("WebDriver:ReleaseActions")
 
     def hover(self, target, x=0, y=0):
         self._point({"type": "pointerMove", "origin": self._find(target), "x": x, "y": y})
@@ -236,8 +255,7 @@ class Browser:
             {"type": "pointerMove", "x": round(left + x), "y": round(top + y), "duration": 20} for x, y in points
         ]
         self._point(start, {"type": "pointerDown", "button": 0}, *moves)
-        # A hand stops before it lets go.
-        self.js("for (let i = 0; i < 3; i++) await new Promise(resolve => requestAnimationFrame(resolve))")
+        self._pause()
         self._point({"type": "pointerUp", "button": 0})
 
     def drag(self, source, target, x=0, y=0):
@@ -284,3 +302,4 @@ class Browser:
 
     def type(self, text):
         self._press([{"type": kind, "value": char} for char in text for kind in ("keyDown", "keyUp")])
+        self._pause()

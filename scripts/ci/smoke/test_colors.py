@@ -65,6 +65,8 @@ class ColorsPanelTest(BrowserTest):
 
     def test_keyboard(self):
         """Tab goes from one group of choices to the next, and the arrow keys choose."""
+        # Else macOS only stops at text fields.
+        self.set_prefs({"accessibility.tabfocus": 7})
         focus = "return document.activeElement[args[0]]"
         self.browser.js("ToolbarKeyboardNavigator._focusButton(document.querySelector('#hilal-colors-button'))")
         self.browser.press("Enter")

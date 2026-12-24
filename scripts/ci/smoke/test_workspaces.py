@@ -154,7 +154,6 @@ class WorkspacesTest(BrowserTest):
         self.create("Work")
         self.choose("Work", "edit")
         self.browser.wait(f"return {DIALOG}.open")
-        self.browser.press("Accel+A")
         self.browser.type("Studies")
         self.browser.click("#hilal-workspace-dialog [name=color][value=green]")
         self.browser.click("#hilal-workspace-dialog [name=shape][value=heart]")

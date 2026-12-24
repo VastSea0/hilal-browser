@@ -9,17 +9,21 @@ class MarionetteError(Exception):
     pass
 
 
+def connect(port):
+    try:
+        return socket.create_connection(("127.0.0.1", port), timeout=10)
+    except OSError:
+        return None
+
+
 class Marionette:
     def __init__(self, port, timeout=90):
         deadline = time.monotonic() + timeout
-        while True:
-            try:
-                self.socket = socket.create_connection(("127.0.0.1", port), timeout=10)
-                break
-            except OSError as error:
-                if time.monotonic() > deadline:
-                    raise MarionetteError(f"The browser does not answer: {error}") from None
-                time.sleep(0.1)
+        while not (connection := connect(port)):
+            if time.monotonic() > deadline:
+                raise MarionetteError("The browser does not answer")
+            time.sleep(0.1)
+        self.socket = connection
         self.socket.settimeout(120)
         self.stream = self.socket.makefile("rb")
         self.last_id = 0

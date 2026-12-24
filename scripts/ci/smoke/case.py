@@ -34,13 +34,16 @@ for (const { userContextId, name } of ContextualIdentityService.getPublicIdentit
 }
 """
 
-# The errors of Hilal's code and of the window's scripts since the last call
+# The errors of Hilal's code and of the window's scripts since the last call. On
+# macOS, Firefox's History menu throws one whenever a page changes its title
+# while the menu is closed, which does no harm.
 ERRORS = """
 const errors = Services.console.getMessageArray().filter(
   message =>
     message instanceof Ci.nsIScriptError &&
     !(message.flags & (Ci.nsIScriptError.warningFlag | Ci.nsIScriptError.infoFlag)) &&
-    /hilal|chrome:\\/\\/browser\\/content/i.test(`${message.sourceName} ${message.stack}`)
+    /hilal|chrome:\\/\\/browser\\/content/i.test(`${message.sourceName} ${message.stack}`) &&
+    !message.errorMessage.includes("No DOM node set for aPlacesNode")
 );
 Services.console.reset();
 return errors.map(({ errorMessage, sourceName, lineNumber }) => `${errorMessage} (${sourceName}:${lineNumber})`);
@@ -90,6 +93,7 @@ class BrowserTest(SmokeTest):
     def setUp(self):
         super().setUp()
         self.addCleanup(self.browser.js, RESET)
+        self.addCleanup(self.browser.release)
 
 
 class NewProfileTest(SmokeTest):

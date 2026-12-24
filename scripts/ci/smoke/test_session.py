@@ -1,5 +1,7 @@
 """Tabs, workspaces and logins after a restart and after a crash."""
 
+from unittest.mock import ANY
+
 from .case import NewProfileTest
 
 
@@ -26,8 +28,8 @@ class SessionTest(NewProfileTest):
     def assert_tabs_are_back(self):
         self.browser.wait("return gBrowser.selectedTab.label == 'name=Bob'")
         self.assertEqual(self.browser.js("return gHilalWorkspaces.active.name"), "Work")
-        # The workspace's first tab is between the pinned tab and the login.
-        self.assertEqual(self.tabs()[::2], ["Two", "name=Bob"])
+        # The tab in the middle is the workspace's first one.
+        self.assertEqual(self.tabs(), ["Two", ANY, "name=Bob"])
         self.open_tab("/account")
         self.assertEqual(self.browser.js("return gBrowser.selectedTab.label"), "name=Bob")
 
@@ -67,7 +69,9 @@ class SessionTest(NewProfileTest):
                 "resource:///modules/sessionstore/SessionSaver.sys.mjs"
               );
               await Promise.all([window, secret].map(win => TabStateFlusher.flushWindow(win)));
+              // Both of these happen by themselves after a moment.
               await SessionSaver.run();
+              Services.prefs.savePrefFile(null);
             """,
             self.site.url("/script"),
         )

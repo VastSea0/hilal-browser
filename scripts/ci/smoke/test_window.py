@@ -43,13 +43,12 @@ class WindowTest(BrowserTest):
         """Those that are not in the window, or that something covers."""
         return self.browser.js(
             """
-              return args.filter(selector => {
-                const isVisible = element => element.checkVisibility() && element.getBoundingClientRect().height;
-                const element = [...document.querySelectorAll(selector)].find(isVisible);
-                const { left, top, width, height } = element?.getBoundingClientRect() ?? new DOMRect();
-                return !document.elementsFromPoint(left + width / 2, top + height / 2)
-                  .slice(0, 6).some(found => element?.contains(found));
-              });
+              const isOnTop = element => {
+                const { left, top, width, height } = element.getBoundingClientRect();
+                return document.elementsFromPoint(left + width / 2, top + height / 2)
+                  .slice(0, 6).some(found => element.contains(found));
+              };
+              return args.filter(selector => ![...document.querySelectorAll(selector)].some(isOnTop));
             """,
             *selectors,
         )
@@ -115,6 +114,10 @@ class WindowTest(BrowserTest):
     @unittest.skipIf(IS_MAC, "On macOS, the menu bar is not in the window")
     def test_alt_shows_the_menu_bar(self):
         height = "document.getElementById('toolbar-menubar').getBoundingClientRect().height"
+        # The page sees the key first.
+        self.open_tab("/two")
+        with self.browser.in_page():
+            self.browser.click("body")
         for prefs in ({}, COLUMN, TABS_AT_THE_TOP):
             with self.subTest(prefs):
                 self.set_prefs(prefs)

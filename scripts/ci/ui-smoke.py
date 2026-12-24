@@ -9,6 +9,7 @@ Works on Linux, macOS and Windows and needs only Python.
 import argparse
 import json
 import os
+import re
 import unittest
 from pathlib import Path
 
@@ -37,7 +38,8 @@ class Result(unittest.TextTestResult):
             message = f"{error[1]}".strip().replace("%", "%25").replace("\n", "%0A")
             print(f"\n::error title={name}::{message}", flush=True)
         try:
-            (getattr(test, "test_case", test)).browser.screenshot(f"failed-{test.id().rpartition('.')[2]}")
+            file = re.sub(r"\W+", "-", test.id().split(".", 3)[-1]).strip("-")
+            (getattr(test, "test_case", test)).browser.screenshot(f"failed-{file}")
         except Exception as problem:
             print(f"No screenshot: {problem}")
 
