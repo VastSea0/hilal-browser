@@ -10,8 +10,6 @@
 @import url("chrome://browser/content/hilal/theme/firefox.css");
 
 :root {
-  font-family: var(--font-sans);
-
   --card-border-color: transparent;
   --card-box-shadow: none;
   --card-box-shadow-hover: none;

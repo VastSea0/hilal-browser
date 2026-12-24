@@ -24,7 +24,7 @@
 
   accent-color: var(--primary);
   color: var(--on-surface);
-  font: 14px/1.4 var(--font-sans);
+  font: 14px/1.4 system-ui;
 }
 
 @media -moz-pref("hilal.newtab.background", "tint") {

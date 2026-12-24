@@ -8,7 +8,7 @@
   background: var(--hilal-popup);
   color: var(--hilal-on-popup);
   accent-color: var(--primary);
-  font: 14px/1.45 var(--font-sans);
+  font: 14px/1.45 system-ui;
 }
 
 body {

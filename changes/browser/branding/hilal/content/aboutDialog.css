@@ -14,7 +14,6 @@
 #aboutDialogContainer {
   background-color: var(--surface-container);
   color: var(--on-surface);
-  font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.45;
 }
