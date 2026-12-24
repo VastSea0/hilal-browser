@@ -42,6 +42,7 @@ KEYS = {
     "PageUp": "\ue00e",
     "Right": "\ue014",
     "Shift": "\ue008",
+    "Space": " ",
     "Tab": "\ue004",
     "Up": "\ue013",
 }
@@ -53,6 +54,16 @@ def free_port():
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         return s.getsockname()[1]
+
+
+def wait_for(attempt, complain, timeout=10):
+    """Calls a function until it returns something true, and returns that."""
+    deadline = time.monotonic() + timeout
+    while not (result := attempt()):
+        if time.monotonic() > deadline:
+            raise AssertionError(complain(result))
+        time.sleep(0.05)
+    return result
 
 
 class Browser:
@@ -153,26 +164,20 @@ class Browser:
 
     def wait(self, source, *args, timeout=10):
         """Waits until the script returns something true, and returns that."""
-        deadline = time.monotonic() + timeout
-        while True:
-            result = self.js(source, *args)
-            if result:
-                return result
-            if time.monotonic() > deadline:
-                raise AssertionError(f"Still {result!r} after {timeout} s: {source.strip()}")
-            time.sleep(0.05)
+        return wait_for(
+            lambda: self.js(source, *args),
+            lambda result: f"Still {result!r} after {timeout} s: {source.strip()}",
+            timeout,
+        )
 
-    def accept_question(self, timeout=10):
+    def accept_question(self):
         """Waits for a question to the user, answers with OK, and returns its text."""
-        deadline = time.monotonic() + timeout
-        while True:
-            try:
-                text = self.marionette.send("WebDriver:GetAlertText")
-                break
-            except MarionetteError:
-                if time.monotonic() > deadline:
-                    raise
-                time.sleep(0.05)
+
+        def get_text():
+            with contextlib.suppress(MarionetteError):
+                return self.marionette.send("WebDriver:GetAlertText")
+
+        text = wait_for(get_text, lambda _: "There is no question")
         self.marionette.send("WebDriver:AcceptAlert")
         return text
 
@@ -198,17 +203,15 @@ class Browser:
 
     def _find(self, target):
         find = target if target.startswith("return ") else "return document.querySelector(arguments[0])"
-        found = self.marionette.send(
-            "WebDriver:ExecuteScript",
-            script=f"""
-              const element = (function() {{ {find} }})(...arguments);
-              element?.scrollIntoView({{ block: "nearest", inline: "nearest", behavior: "instant" }});
-              return element;
-            """,
-            args=[target],
+        script = f"""
+          const element = (function() {{ {find} }})(...arguments);
+          element?.scrollIntoView({{ block: "nearest", inline: "nearest", behavior: "instant" }});
+          return element;
+        """
+        found = wait_for(
+            lambda: self.marionette.send("WebDriver:ExecuteScript", script=script, args=[target]),
+            lambda _: f"There is no {target}",
         )
-        if not found:
-            raise AssertionError(f"There is no {target}")
         return {ELEMENT: found[ELEMENT]}
 
     def _pause(self):

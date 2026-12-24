@@ -23,6 +23,8 @@ class SessionTest(NewProfileTest):
               gHilalWorkspaces.switchTo(work);
             """
         )
+        # A tab is only saved once it has a page.
+        self.browser.wait("return gBrowser.selectedBrowser.browsingContext.sessionHistory?.count")
         self.open_tab("/account#Bob")
 
     def assert_tabs_are_back(self):

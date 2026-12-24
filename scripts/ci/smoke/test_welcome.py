@@ -57,8 +57,9 @@ class WelcomeTest(NewProfileTest):
         # Everything in one column comes first, and the window shows each look at once.
         toolbar_is_in_sidebar = "return document.getElementById('nav-bar').clientWidth < 400"
         self.browser.wait(toolbar_is_in_sidebar)
-        self.click("[value=horizontal]", "[value=dark]")
+        self.click("[value=horizontal]")
         self.browser.wait("return gBrowser.tabContainer.getAttribute('orient') == 'horizontal'")
+        self.click("[value=dark]")
         self.browser.wait("return matchMedia('(prefers-color-scheme: dark)').matches")
         self.click("[value=sidebar]")
         self.browser.wait(toolbar_is_in_sidebar)

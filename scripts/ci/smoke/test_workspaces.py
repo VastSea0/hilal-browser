@@ -157,7 +157,7 @@ class WorkspacesTest(BrowserTest):
         self.browser.type("Studies")
         self.browser.click("#hilal-workspace-dialog [name=color][value=green]")
         self.browser.click("#hilal-workspace-dialog [name=shape][value=heart]")
-        self.browser.press("Enter")
+        self.browser.click("#hilal-workspace-save")
         self.wait_for_workspace("Studies")
         workspace = self.browser.js("return gHilalWorkspaces.active")
         self.assertEqual((workspace["color"], workspace["shape"]), ("green", "heart"))

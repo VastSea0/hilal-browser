@@ -69,7 +69,8 @@ class ColorsPanelTest(BrowserTest):
         self.set_prefs({"accessibility.tabfocus": 7})
         focus = "return document.activeElement[args[0]]"
         self.browser.js("ToolbarKeyboardNavigator._focusButton(document.querySelector('#hilal-colors-button'))")
-        self.browser.press("Enter")
+        # On macOS, Enter does not press buttons.
+        self.browser.press("Space")
         self.browser.wait("return document.activeElement.type == 'color'")
         self.browser.press("Tab")
         self.assertEqual(self.browser.js(focus, "name"), "accent")

@@ -3,6 +3,7 @@
 import sys
 import unittest
 
+from .browser import wait_for
 from .case import BrowserTest
 
 # Linux has no glass of its own, so the frame stays opaque there.
@@ -14,39 +15,43 @@ def difference(one, other):
 
 
 class GlassTest(BrowserTest):
-    def frame(self):
-        """The color of the gap between the page and the edge of the window."""
-        return self.browser.color_at(*self.browser.js("return [innerWidth - 3, innerHeight / 2]"))
-
-    def page(self):
-        """The color of the page next to that gap and its scrollbar."""
+    def color(self, x):
+        """The color of a point at the height of the page's upper corner, where the new tab page is empty."""
         return self.browser.color_at(
             *self.browser.js(
-                "return [document.getElementById('tabbrowser-tabbox').getBoundingClientRect().right - 30, innerHeight / 2]"
+                f"""
+                  const page = document.getElementById("tabbrowser-tabbox").getBoundingClientRect();
+                  return [{x}, page.top + 60];
+                """
             )
         )
 
+    def frame(self):
+        """The color of the gap between the page and the edge of the window."""
+        return self.color("innerWidth - 3")
+
+    def page(self):
+        """The color of the page next to that gap and its scrollbar."""
+        return self.color("page.right - 30")
+
     def wait_until(self, condition):
         """Waits for the window to be painted anew."""
-        for _ in range(50):
-            if condition():
-                return
-            self.browser.js("await new Promise(resolve => setTimeout(resolve, 100))")
-        self.fail(f"The frame is {self.frame()}, the page is {self.page()}")
+        wait_for(condition, lambda _: f"The frame is {self.frame()}, the page is {self.page()}")
 
     def test_tint_covers_the_glass(self):
         solid = self.frame()
         self.assertEqual(solid[3], 255)
         self.set_prefs({"hilal.glass.mode": "glass", "hilal.glass.gradient": "sunset", "hilal.glass.opacity": 0})
         self.wait_until(lambda: difference(self.frame(), solid) > 9)
-        untinted = self.frame()
         # The page has a shadow.
-        self.assertAlmostEqual(untinted[3], 0 if SYSTEM_DRAWS_GLASS else 255, delta=20)
+        self.assertAlmostEqual(self.frame()[3], 0 if SYSTEM_DRAWS_GLASS else 255, delta=20)
         self.set_prefs({"hilal.glass.opacity": 100})
-        self.wait_until(lambda: difference(self.frame(), untinted) > 60)
-        red, _, blue, alpha = self.frame()
-        self.assertGreater(red, blue + 20)
-        self.assertEqual(alpha, 255)
+
+        def is_covered():
+            red, _, blue, alpha = self.frame()
+            return red > blue + 20 and alpha == 255
+
+        self.wait_until(is_covered)
 
     def test_only_the_new_tab_page_lets_the_glass_through(self):
         self.browser.js("BrowserCommands.openTab()")
