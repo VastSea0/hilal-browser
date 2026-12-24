@@ -166,6 +166,20 @@ class Browser:
         self.marionette.send("WebDriver:AcceptAlert")
         return text
 
+    def color_at(self, x, y):
+        """What the window paints at a point, as [red, green, blue, alpha]."""
+        return self.js(
+            """
+              const page = window.browsingContext.currentWindowGlobal;
+              const picture = await page.drawSnapshot(new DOMRect(...args, 1, 1), 1, "transparent");
+              const canvas = new OffscreenCanvas(1, 1).getContext("2d");
+              canvas.drawImage(picture, 0, 0);
+              return [...canvas.getImageData(0, 0, 1, 1).data];
+            """,
+            x,
+            y,
+        )
+
     def screenshot(self, name):
         data = self.marionette.send("WebDriver:TakeScreenshot", full=False, hash=False)
         (self.out / f"{name}.png").write_bytes(base64.b64decode(data))

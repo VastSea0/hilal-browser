@@ -182,8 +182,6 @@ hilal-app-menu-devtools = Web geliştirici araçları
 hilal-app-menu-task-manager = Görev yöneticisi
 hilal-app-menu-help = Hilal yardımı
 hilal-app-menu-report = Sorun bildir
-hilal-color-panel-accent = Vurgu rengi
-hilal-color-panel-page-color = Bu sayfa tarayıcıyı renklendiriyor
 hilal-media-tab =
     .tooltiptext = Sekmeye git
 hilal-media-previous =
@@ -234,8 +232,6 @@ hilal-glass-panel-off = Düz
 hilal-glass-panel-glass = Cam
 hilal-glass-panel-clear = Şeffaf
 hilal-glass-panel-opacity = Renk tonu
-hilal-glass-panel-opacity-slider =
-    .aria-label = Renk tonunun opaklığı
 hilal-glass-panel-gradient = Gradyan
 hilal-glass-gradient-none =
     .title = Gradyan yok
@@ -252,10 +248,6 @@ hilal-glass-gradient-sunset =
 hilal-glass-gradient-ocean =
     .title = Okyanus
     .aria-label = Okyanus
-hilal-color-panel-follow-site = Sitenin rengini kullan
-hilal-color-panel-follow-site-desc = Tarayıcı bulunduğunuz sayfanın rengini alır
-hilal-color-panel-this-site = Bu sitede
-hilal-color-panel-this-site-desc = { $host } için otomatik Boost
 hilal-auto-boost-title = Otomatik Boost
 hilal-auto-boost-off = Kapalı
 hilal-auto-boost-compatible = Uyumlu
@@ -456,3 +448,21 @@ hilal-ws-menu-edit =
 hilal-ws-menu-delete =
     .label = Sil…
 hilal-shell-kept-hint = Sabitlenmiş sekmeler ve klasörler burada durur. Sabitlemek için bir sekmeyi buraya sürükleyin.
+
+## The panel of the colors button
+
+hilal-colors-button =
+    .label = Renkler
+    .tooltiptext = { hilal-colors-button.label }
+hilal-colors-accent = Vurgu rengi
+hilal-colors-page-accent = Bu sayfa tarayıcıyı renklendiriyor
+hilal-colors-follow-site =
+    .label = Sitenin rengini kullan
+    .description = Tarayıcı bulunduğunuz sayfanın rengini alır
+# Variables:
+#   $host (String) - the site's host name
+hilal-colors-this-site =
+    .label = Bu sitede
+    .description = { $host } için otomatik Boost
+hilal-colors-darken-pages =
+    .label = Koyu modda açık sayfaları koyulaştır

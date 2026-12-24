@@ -51,6 +51,9 @@ const STEPS = [
     ]) {
       prefs.deleteBranch(branch);
     }
+    // HilalGlass sets these two without storing them.
+    prefs.clearUserPref("widget.macos.native-popovers");
+    prefs.clearUserPref("widget.windows.mica");
 
     // Firefox's toolbars were hidden, so all that the user changed there is
     // which extensions have a button next to the address bar.
@@ -59,7 +62,10 @@ const STEPS = [
       const { placements, ...state } = JSON.parse(prefs.getStringPref(toolbars));
       delete placements.TabsToolbar;
       const buttons = placements["nav-bar"];
-      buttons?.splice(buttons.indexOf("urlbar-container"), 0, "hilal-workspaces-button");
+      if (buttons) {
+        buttons.splice(buttons.indexOf("urlbar-container"), 0, "hilal-workspaces-button");
+        buttons.splice(buttons.indexOf("downloads-button"), 0, "hilal-colors-button");
+      }
       prefs.setStringPref(toolbars, JSON.stringify({ placements, ...state }));
     }
 

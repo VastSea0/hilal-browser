@@ -81,6 +81,10 @@
 }
 
 /* Small windows have it: see HilalMiniWindow.sys.mjs. */
+#hilal-colors-button {
+  list-style-image: url("chrome://browser/content/hilal/icons/palette.svg");
+}
+
 #hilal-open-as-tab-button {
   list-style-image: url("chrome://global/skin/icons/open-in-new.svg");
 

@@ -189,8 +189,6 @@ hilal-app-menu-devtools = Web Developer Tools
 hilal-app-menu-task-manager = Task Manager
 hilal-app-menu-help = Hilal Help
 hilal-app-menu-report = Report a Problem
-hilal-color-panel-accent = Accent color
-hilal-color-panel-page-color = This page is coloring the browser
 hilal-media-tab =
     .tooltiptext = Go to the tab
 hilal-media-previous =
@@ -261,8 +259,6 @@ hilal-glass-panel-off = Solid
 hilal-glass-panel-glass = Glass
 hilal-glass-panel-clear = Clear
 hilal-glass-panel-opacity = Tint
-hilal-glass-panel-opacity-slider =
-    .aria-label = Tint opacity
 hilal-glass-panel-gradient = Gradient
 hilal-glass-gradient-none =
     .title = No gradient
@@ -279,12 +275,6 @@ hilal-glass-gradient-sunset =
 hilal-glass-gradient-ocean =
     .title = Ocean
     .aria-label = Ocean
-hilal-color-panel-follow-site = Use the site's color
-hilal-color-panel-follow-site-desc = The browser takes the color of the page you are on
-hilal-color-panel-this-site = On this site
-# Variables:
-#   $host (String) - the site's host name
-hilal-color-panel-this-site-desc = Automatic boost for { $host }
 hilal-auto-boost-title = Automatic boosts
 hilal-auto-boost-off = Off
 hilal-auto-boost-compatible = Compatible
@@ -495,3 +485,21 @@ hilal-ws-menu-edit =
 hilal-ws-menu-delete =
     .label = Delete…
 hilal-shell-kept-hint = Pinned tabs and folders stay here. Drag a tab here to pin it.
+
+## The panel of the colors button
+
+hilal-colors-button =
+    .label = Colors
+    .tooltiptext = { hilal-colors-button.label }
+hilal-colors-accent = Accent color
+hilal-colors-page-accent = This page is coloring the browser
+hilal-colors-follow-site =
+    .label = Use the site’s color
+    .description = The browser takes the color of the page you are on
+# Variables:
+#   $host (String) - the site's host name
+hilal-colors-this-site =
+    .label = On this site
+    .description = Automatic Boost for { $host }
+hilal-colors-darken-pages =
+    .label = Darken light pages in dark mode

@@ -2,6 +2,16 @@ Put Hilal's style sheet, commands, menus and workspaces into Firefox's window.
 
 What the include lines bring in is in browser/components/hilal/window.
 
+diff --git a/browser/base/content/appmenu-viewcache.inc.xhtml b/browser/base/content/appmenu-viewcache.inc.xhtml
+index 4f1a7223d257..95279ecb4ec7 100644
+--- a/browser/base/content/appmenu-viewcache.inc.xhtml
++++ b/browser/base/content/appmenu-viewcache.inc.xhtml
+@@ -969,4 +969,5 @@
+   </panelview>
+ 
+ #include ../../components/reportbrokensite/content/reportBrokenSitePanel.inc.xhtml
++#include ../../components/hilal/window/panel-views.inc.xhtml
+ </html:template>
 diff --git a/browser/base/content/browser-box.inc.xhtml b/browser/base/content/browser-box.inc.xhtml
 index 4a16fe93daee..6b47f3c1a90a 100644
 --- a/browser/base/content/browser-box.inc.xhtml
@@ -120,7 +130,7 @@ index 2338bac0003a..b40a73f05801 100644
      <menuitem id="toolbar-context-move-to-panel"
                data-lazy-l10n-id="toolbar-context-menu-pin-to-overflow-menu"
 diff --git a/browser/base/content/navigator-toolbox.inc.xhtml b/browser/base/content/navigator-toolbox.inc.xhtml
-index 7b2ac0dc179b..5d168805d884 100644
+index 7b2ac0dc179b..90208c848e15 100644
 --- a/browser/base/content/navigator-toolbox.inc.xhtml
 +++ b/browser/base/content/navigator-toolbox.inc.xhtml
 @@ -36,14 +36,6 @@
@@ -161,7 +171,15 @@ index 7b2ac0dc179b..5d168805d884 100644
        <toolbaritem id="urlbar-container"
                     class="urlbar-container"
                     removable="false"
-@@ -502,6 +487,9 @@
+@@ -451,6 +436,7 @@
+ 
+       <toolbarspring cui-areatype="toolbar" class="chromeclass-toolbar-additional"/>
+ 
++#include ../../components/hilal/window/colors-button.inc.xhtml
+       <toolbarbutton id="downloads-button"
+                      class="toolbarbutton-1 chromeclass-toolbar-additional"
+                      delegatesanchor="true"
+@@ -502,6 +488,9 @@
                       removable="false"/>
      </hbox>
  
@@ -171,7 +189,7 @@ index 7b2ac0dc179b..5d168805d884 100644
      <toolbarbutton id="document-pip-return-to-opener-button" class="toolbarbutton-1"
                      data-l10n-id="browser-window-return-to-opener"
                      command="cmd_returnToOpener"/>
-@@ -610,6 +598,22 @@
+@@ -610,6 +599,22 @@
      </html:template>
    </toolbar>
    <html:template id="BrowserToolbarPalette">

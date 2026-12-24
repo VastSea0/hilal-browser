@@ -1,0 +1,79 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* The panel of the colors button */
+
+#PanelUI-hilal-colors {
+  width: 340px;
+
+  > .hilal-form {
+    overflow-y: auto;
+    padding: 6px 8px 8px;
+  }
+
+  [type="range"] {
+    width: 180px;
+    margin: 0;
+    accent-color: var(--primary);
+  }
+
+  /* Solid windows have neither a tint nor a gradient. */
+  fieldset:has([value="off"]:checked) > :not(legend, .hilal-segments) {
+    display: none;
+  }
+
+  moz-toggle {
+    grid-column: 1 / -1;
+  }
+}
+
+#hilal-colors-gradient {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+
+  + .hilal-swatches > input {
+    --hilal-swatch: linear-gradient(160deg, var(--hilal-gradient-top), var(--hilal-gradient-end));
+
+    &[value="workspace"] {
+      --hilal-gradient-end: var(--hilal-gradient-far);
+    }
+
+    &[value="aurora"] {
+      --hilal-gradient-top: var(--hilal-aurora-top);
+      --hilal-gradient-end: var(--hilal-aurora-end);
+    }
+
+    &[value="sunset"] {
+      --hilal-gradient-top: var(--hilal-sunset-top);
+      --hilal-gradient-end: var(--hilal-sunset-end);
+    }
+
+    &[value="ocean"] {
+      --hilal-gradient-top: var(--hilal-ocean-top);
+      --hilal-gradient-end: var(--hilal-ocean-end);
+    }
+  }
+}
+
+#hilal-colors-page-accent {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--hilal-on-popup-variant);
+
+  &[hidden] {
+    display: none;
+  }
+
+  &::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--hilal-swatch);
+  }
+}

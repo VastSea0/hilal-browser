@@ -3,18 +3,21 @@ button for the workspaces, and no buttons for Firefox View and the list of all
 tabs until the user adds them.
 
 diff --git a/browser/components/customizableui/CustomizableUI.sys.mjs b/browser/components/customizableui/CustomizableUI.sys.mjs
-index 5009406c82ed..1c708f584c0e 100644
+index 5009406c82ed..aae16b13feb9 100644
 --- a/browser/components/customizableui/CustomizableUI.sys.mjs
 +++ b/browser/components/customizableui/CustomizableUI.sys.mjs
-@@ -362,6 +362,7 @@ var CustomizableUIInternal = {
+@@ -362,8 +362,10 @@ var CustomizableUIInternal = {
          : "home-button",
        "spring",
        "vertical-spacer",
 +      "hilal-workspaces-button",
        "urlbar-container",
        "spring",
++      "hilal-colors-button",
        "downloads-button",
-@@ -377,10 +378,7 @@ var CustomizableUIInternal = {
+       AppConstants.MOZ_DEV_EDITION ? "developer-button" : null,
+       lazy.ippEnabled ? "ipprotection-button" : null,
+@@ -377,10 +379,7 @@ var CustomizableUIInternal = {
          type: CustomizableUI.TYPE_TOOLBAR,
          overflowable: true,
          defaultPlacements: navbarPlacements,
@@ -26,7 +29,7 @@ index 5009406c82ed..1c708f584c0e 100644
          defaultCollapsed: false,
        },
        true
-@@ -402,12 +400,7 @@ var CustomizableUIInternal = {
+@@ -402,12 +401,7 @@ var CustomizableUIInternal = {
        CustomizableUI.AREA_TABSTRIP,
        {
          type: CustomizableUI.TYPE_TOOLBAR,
@@ -40,7 +43,7 @@ index 5009406c82ed..1c708f584c0e 100644
          verticalTabsDefaultPlacements: [],
          defaultCollapsed: null,
        },
-@@ -4462,10 +4455,10 @@ var CustomizableUIInternal = {
+@@ -4462,10 +4456,10 @@ var CustomizableUIInternal = {
     */
    reset() {
      gResetting = true;

@@ -7,29 +7,9 @@ const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
   AppConstants: "resource://gre/modules/AppConstants.sys.mjs",
   gHilalBoostsManager: "moz-src:///browser/components/hilal/boosts/HilalBoostsManager.sys.mjs",
+  HilalAutomaticBoosts: "moz-src:///browser/components/hilal/boosts/HilalAutomaticBoosts.sys.mjs",
   HilalTheme: "moz-src:///browser/components/hilal/HilalTheme.sys.mjs",
 });
-
-const AUTO_MODE_PREF = "hilal.boosts.auto.mode";
-const AUTO_EXCLUDED_PREF = "hilal.boosts.auto.excluded";
-
-// Whether a domain's pages are dark on their own (a dark color scheme or a
-// dark page), learned when a page finishes loading without an automatic
-// boost on it. "Compatible" automatic boosts skip such sites, and only light
-// pages are turned dark. Unknown domains are left as they are until known.
-// Kept to the most recently seen domains; a forgotten one is learned again
-// on its next page load.
-const ownThemeDomains = new Map();
-const OWN_THEME_DOMAINS_MAX = 500;
-
-function rememberOwnTheme(domain, ownTheme) {
-  // Re-inserting moves the domain to the end, so the oldest comes first.
-  ownThemeDomains.delete(domain);
-  ownThemeDomains.set(domain, ownTheme);
-  if (ownThemeDomains.size > OWN_THEME_DOMAINS_MAX) {
-    ownThemeDomains.delete(ownThemeDomains.keys().next().value);
-  }
-}
 
 // Colors come from content processes, so anything else may arrive.
 function hexColor(value) {
@@ -38,45 +18,6 @@ function hexColor(value) {
 
 export class HilalBoostsParent extends JSWindowActorParent {
   #zapBar = null;
-
-  /**
-   * The boost Hilal applies on its own to a site the user has not boosted,
-   * or null. It follows the window's accent color, and turns light pages dark
-   * while the browser is in dark mode.
-   *
-   * @param {string} domain
-   * @param {Window} win - The browser window showing the page.
-   * @returns {object|null}
-   */
-  static automaticBoost(domain, win) {
-    const mode = Services.prefs.getStringPref(AUTO_MODE_PREF, "off");
-    if (mode != "all" && mode != "compatible") {
-      return null;
-    }
-    const excluded = Services.prefs
-      .getStringPref(AUTO_EXCLUDED_PREF, "")
-      .split(",")
-      .map(d => d.trim())
-      .filter(Boolean);
-    if (excluded.some(d => domain == d || domain.endsWith("." + d))) {
-      return null;
-    }
-    if (mode == "compatible" && ownThemeDomains.get(domain)) {
-      return null;
-    }
-    const entry = lazy.gHilalBoostsManager.getEmptyBoostEntry();
-    Object.assign(entry.boostData, {
-      boostName: "Automatic",
-      enableColorBoost: true,
-      autoTheme: true,
-      smartInvert:
-        Services.prefs.getBoolPref("hilal.boosts.auto.darken", true) &&
-        lazy.HilalTheme.isDark(win) &&
-        ownThemeDomains.get(domain) === false,
-      changeWasMade: true,
-    });
-    return { id: "automatic", domain, automatic: true, boostEntry: entry };
-  }
 
   static OBSERVERS = [
     "hilal-boosts-update",
@@ -343,23 +284,16 @@ export class HilalBoostsParent extends JSWindowActorParent {
         if (!this.#isOwnDomain(domain)) {
           break;
         }
-        const hadOwnTheme = ownThemeDomains.get(domain);
-        // A boosted page reports the boost's colors, not its own.
-        if (!boosted) {
-          rememberOwnTheme(domain, !!ownTheme);
-        }
         lazy.HilalTheme.setPageAccent(this.manager, "site", hexColor(accent));
-        // The first page of a site loads before Hilal knows whether it is
-        // dark on its own; apply what follows from that now.
+        // A page with a Boost reports the Boost's colors, not its own. The
+        // first page of a site loads before Hilal knows whether it is dark.
         if (
           !boosted &&
-          hadOwnTheme !== !!ownTheme &&
-          Services.prefs.getStringPref(AUTO_MODE_PREF, "off") != "off" &&
+          lazy.HilalAutomaticBoosts.learn(domain, !!ownTheme) &&
+          lazy.HilalAutomaticBoosts.enabled &&
           !lazy.gHilalBoostsManager.registeredBoostForDomain(domain)
         ) {
-          this.sendAsyncMessage("HilalBoost:BoostDataUpdated", {
-            unloadStyles: true,
-          });
+          this.sendAsyncMessage("HilalBoost:BoostDataUpdated", { unloadStyles: true });
         }
         break;
       }
@@ -375,7 +309,7 @@ export class HilalBoostsParent extends JSWindowActorParent {
         const exists = lazy.gHilalBoostsManager.registeredBoostForDomain(domain);
         const boost = exists
           ? lazy.gHilalBoostsManager.loadActiveBoostFromStore(domain)
-          : HilalBoostsParent.automaticBoost(domain, win);
+          : lazy.HilalAutomaticBoosts.get(domain, win);
         if (!boost) {
           break;
         }

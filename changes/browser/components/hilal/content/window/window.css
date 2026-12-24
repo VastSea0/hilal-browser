@@ -9,6 +9,7 @@
 @import url("chrome://browser/content/hilal/theme/firefox.css");
 
 @import url("chrome://browser/content/hilal/window/icons.css");
+@import url("chrome://browser/content/hilal/window/forms.css");
 @import url("chrome://browser/content/hilal/window/panels.css");
 @import url("chrome://browser/content/hilal/window/frame.css");
 @import url("chrome://browser/content/hilal/window/toolbar.css");
@@ -16,6 +17,8 @@
 @import url("chrome://browser/content/hilal/window/workspaces.css");
 @import url("chrome://browser/content/hilal/window/media-card.css");
 @import url("chrome://browser/content/hilal/window/peek.css");
+@import url("chrome://browser/content/hilal/window/colors-panel.css");
 @import url("chrome://browser/content/hilal/window/workspace-dialog.css");
 @import url("chrome://browser/content/hilal/window/sidebar-toolbar.css");
 @import url("chrome://browser/content/hilal/window/autohide.css");
+@import url("chrome://browser/content/hilal/window/glass.css");

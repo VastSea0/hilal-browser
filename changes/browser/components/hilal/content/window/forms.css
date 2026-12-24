@@ -1,0 +1,184 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* The fields of Hilal's dialogs and panels. */
+
+.hilal-form {
+  legend,
+  label[for] {
+    font-size: 12px;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  input:not([type]),
+  button {
+    border: none;
+    border-radius: var(--hilal-pill);
+    font: inherit;
+  }
+
+  input:not([type]) {
+    box-sizing: border-box;
+    margin: 0;
+    background: var(--secondary-container);
+    color: var(--on-secondary-container);
+    transition: border-radius 200ms;
+
+    &:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: -1px;
+    }
+  }
+
+  button {
+    appearance: none;
+    margin: 0;
+    background: none;
+    color: var(--primary);
+    font-weight: var(--font-weight-semibold);
+
+    &:hover {
+      background: color-mix(in srgb, currentColor 8%, transparent);
+    }
+
+    &:active {
+      background: color-mix(in srgb, currentColor 12%, transparent);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+  }
+
+  fieldset {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 8px;
+    margin: 2px 0 0;
+    padding: 12px;
+    border: none;
+    border-radius: 4px;
+    background: var(--hilal-segment);
+
+    &:first-of-type {
+      border-start-start-radius: 20px;
+      border-start-end-radius: 20px;
+    }
+
+    &:last-of-type {
+      border-end-start-radius: 20px;
+      border-end-end-radius: 20px;
+    }
+  }
+
+  legend {
+    /* Else it sits on the fieldset's edge and not in its grid. */
+    float: inline-start;
+  }
+
+  [type="color"] {
+    appearance: none;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
+
+    &::-moz-color-swatch {
+      display: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+  }
+}
+
+/* Radio buttons */
+
+.hilal-swatches {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 32px);
+  justify-content: space-between;
+  gap: 6px;
+
+  > input {
+    appearance: none;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    border-radius: 16px;
+    background: var(--hilal-swatch);
+    transition: border-radius 200ms;
+
+    &:checked {
+      border-radius: 10px;
+      box-shadow:
+        0 0 0 2px var(--hilal-segment),
+        0 0 0 4px var(--hilal-on-popup);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 4px;
+    }
+  }
+}
+
+.hilal-segments {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 2px;
+
+  > label {
+    position: relative;
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 36px;
+    padding: 0 8px;
+    border-radius: 6px;
+    background: var(--secondary-container);
+    color: var(--on-secondary-container);
+    transition: border-radius 200ms;
+
+    &:first-child {
+      border-start-start-radius: 18px;
+      border-end-start-radius: 18px;
+    }
+
+    &:last-child {
+      border-start-end-radius: 18px;
+      border-end-end-radius: 18px;
+    }
+
+    &:hover {
+      background: color-mix(in srgb, currentColor 8%, var(--secondary-container));
+    }
+
+    &:has(:checked) {
+      border-radius: 18px;
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    &:has(:focus-visible) {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+  }
+}

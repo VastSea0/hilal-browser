@@ -9,6 +9,7 @@
  */
 
 import { HilalColors } from "moz-src:///browser/components/hilal/HilalColors.sys.mjs";
+import { HilalSwatches } from "moz-src:///browser/components/hilal/HilalSwatches.sys.mjs";
 import { HilalShapes } from "moz-src:///browser/components/hilal/workspaces/HilalShapes.sys.mjs";
 import { HilalWorkspaces } from "moz-src:///browser/components/hilal/workspaces/HilalWorkspaces.sys.mjs";
 import { HilalWorkspaceTabs } from "moz-src:///browser/components/hilal/workspaces/HilalWorkspaceTabs.sys.mjs";
@@ -43,6 +44,7 @@ class WorkspaceDialog {
   #id;
   #dialog;
   #form;
+  #color;
   #stroke = null;
 
   constructor(win) {
@@ -51,7 +53,7 @@ class WorkspaceDialog {
     this.#form = this.#dialog.querySelector("form");
 
     EMOJIS.forEach(emoji => this.#addChoice("emoji", emoji));
-    HilalColors.choices.forEach(({ id }) => this.#addChoice("color", id));
+    this.#color = new HilalSwatches(this.#get("color"), "color");
     HilalShapes.ALL.forEach(shape => this.#addChoice("shape", shape));
 
     this.#form.addEventListener("input", this);
@@ -73,7 +75,7 @@ class WorkspaceDialog {
     this.#form.reset();
     this.#get("name").value = name;
     this.#choose("emoji", emoji);
-    this.#choose("color", color);
+    this.#color.value = color;
     this.#choose("shape", shape);
     this.#showPad(false);
     this.#preview();
@@ -126,7 +128,7 @@ class WorkspaceDialog {
     }
   }
 
-  // The two fields for what the lists do not have choose it there.
+  // The field for any other emoji adds it to the list.
   #input(field) {
     if (field == this.#get("any-emoji")) {
       const typed = [...new Intl.Segmenter().segment(field.value)].map(({ segment }) => segment);
@@ -134,8 +136,6 @@ class WorkspaceDialog {
       if (emoji) {
         this.#choose("emoji", emoji);
       }
-    } else if (field == this.#get("any-color")) {
-      this.#choose("color", HilalColors.normalize(field.value));
     }
     this.#preview();
   }
@@ -157,9 +157,6 @@ class WorkspaceDialog {
     label.append(input);
     if (name == "emoji") {
       label.append(value);
-    } else if (name == "color") {
-      label.style.setProperty("--hilal-workspace-color", HilalColors.toHex(value));
-      document.l10n.setAttributes(input, "hilal-color-choice", HilalColors.l10nArgs(value));
     } else {
       label.style.setProperty("--hilal-workspace-shape", HilalShapes.toImage(value));
       const number = HilalShapes.ALL.indexOf(value) + 1;
@@ -181,7 +178,6 @@ class WorkspaceDialog {
     const { chroma, hue } = HilalColors.toOklch(HilalColors.toHex(look.color));
     this.#dialog.style.setProperty("--hilal-hue", hue);
     this.#dialog.style.setProperty("--hilal-chroma", chroma);
-    this.#get("any-color").value = HilalColors.toHex(look.color);
   }
 
   // The square for drawing a shape, with one stroke

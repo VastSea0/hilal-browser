@@ -23,7 +23,7 @@
 
 <!-- HilalWorkspaceDialog.sys.mjs adds the choices. -->
 <html:dialog id="hilal-workspace-dialog" class="hilal-accent" closedby="any" aria-labelledby="hilal-workspace-title" xmlns="http://www.w3.org/1999/xhtml">
-  <form method="dialog">
+  <form class="hilal-form" method="dialog">
     <header>
       <span id="hilal-workspace-preview" class="hilal-workspace-emoji" aria-hidden="true"></span>
       <h1 id="hilal-workspace-title"></h1>
@@ -38,10 +38,10 @@
         <input id="hilal-workspace-any-emoji" autocomplete="off" data-l10n-id="hilal-ws-dialog-emoji-input"/>
         <div class="hilal-workspace-choices" data-name="emoji"></div>
       </fieldset>
-      <fieldset>
+      <fieldset id="hilal-workspace-color">
         <legend data-l10n-id="hilal-ws-dialog-color"></legend>
-        <input id="hilal-workspace-any-color" type="color" data-l10n-id="hilal-color-custom"/>
-        <div class="hilal-workspace-choices" data-name="color"></div>
+        <input type="color" data-l10n-id="hilal-color-custom"/>
+        <div class="hilal-swatches"></div>
       </fieldset>
       <fieldset>
         <legend data-l10n-id="hilal-ws-dialog-shape"></legend>

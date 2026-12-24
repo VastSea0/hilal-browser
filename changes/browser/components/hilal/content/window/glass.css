@@ -1,0 +1,138 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* The glass window material (hilal.glass.mode): the frame becomes a tint on
+   the glass that macOS and Windows 11 draw behind the window. Other systems
+   have none, so the tint covers a neutral color there. See docs/GLASS.md. */
+
+/* The gradients that the tint can run through: with the accent color or with
+   colors of their own */
+:root {
+  --hilal-gradient-top: light-dark(
+    oklch(0.89 calc(0.085 * var(--hilal-tint)) var(--hilal-hue)),
+    oklch(0.29 calc(0.075 * var(--hilal-tint)) var(--hilal-hue))
+  );
+  --hilal-gradient-end: light-dark(
+    oklch(0.84 calc(0.105 * var(--hilal-tint)) calc(var(--hilal-hue) + 18)),
+    oklch(0.22 calc(0.095 * var(--hilal-tint)) calc(var(--hilal-hue) + 18))
+  );
+  --hilal-gradient-far: light-dark(
+    oklch(0.8 calc(0.125 * var(--hilal-tint)) calc(var(--hilal-hue) + 75)),
+    oklch(0.24 calc(0.105 * var(--hilal-tint)) calc(var(--hilal-hue) + 75))
+  );
+  --hilal-aurora-top: light-dark(oklch(0.85 0.11 170), oklch(0.3 0.08 170));
+  --hilal-aurora-end: light-dark(oklch(0.78 0.14 295), oklch(0.24 0.11 295));
+  --hilal-sunset-top: light-dark(oklch(0.87 0.11 70), oklch(0.32 0.09 60));
+  --hilal-sunset-end: light-dark(oklch(0.78 0.15 10), oklch(0.24 0.12 10));
+  --hilal-ocean-top: light-dark(oklch(0.86 0.09 230), oklch(0.3 0.08 235));
+  --hilal-ocean-end: light-dark(oklch(0.8 0.1 190), oklch(0.25 0.08 195));
+}
+
+@media (not -moz-pref("hilal.glass.mode", "off")) and (not (forced-colors)) {
+  :root:not([lwtheme], [macOSNativeFullscreen]) {
+    --hilal-glass-top: var(--hilal-gradient-top);
+    --hilal-glass-end: var(--hilal-gradient-end);
+
+    @media -moz-pref("hilal.glass.gradient", "workspace") {
+      --hilal-glass-end: var(--hilal-gradient-far);
+    }
+
+    @media -moz-pref("hilal.glass.gradient", "aurora") {
+      --hilal-glass-top: var(--hilal-aurora-top);
+      --hilal-glass-end: var(--hilal-aurora-end);
+    }
+
+    @media -moz-pref("hilal.glass.gradient", "sunset") {
+      --hilal-glass-top: var(--hilal-sunset-top);
+      --hilal-glass-end: var(--hilal-sunset-end);
+    }
+
+    @media -moz-pref("hilal.glass.gradient", "ocean") {
+      --hilal-glass-top: var(--hilal-ocean-top);
+      --hilal-glass-end: var(--hilal-ocean-end);
+    }
+
+    /* How much of the glass it covers. HilalGlass sets --hilal-glass-opacity
+       from hilal.glass.opacity. Light text and clear glass need more of it. */
+    --hilal-glass-strength: 1;
+
+    @media (prefers-color-scheme: dark) {
+      --hilal-glass-strength: 1.25;
+    }
+
+    @media -moz-pref("hilal.glass.mode", "clear") {
+      --hilal-glass-strength: 1.2;
+
+      @media (prefers-color-scheme: dark) {
+        --hilal-glass-strength: 1.4;
+      }
+    }
+
+    --hilal-frame: color-mix(
+      in oklch,
+      var(--hilal-glass-top) min(100%, var(--hilal-glass-strength) * var(--hilal-glass-opacity)),
+      transparent
+    );
+    --hilal-frame-end: color-mix(
+      in oklch,
+      var(--hilal-glass-end) min(100%, 1.15 * var(--hilal-glass-strength) * var(--hilal-glass-opacity)),
+      transparent
+    );
+    /* Bars that slide over the page stay opaque, because a page cannot be
+       blurred from the window. */
+    --hilal-frame-bg: linear-gradient(160deg, var(--hilal-glass-top), var(--hilal-glass-end));
+
+    /* What lies on the glass lets it through and catches light at its edge. */
+    --hilal-glass-rim:
+      inset 0 1px 0 light-dark(oklch(1 0 0 / 0.62), oklch(1 0 0 / 0.2)),
+      inset 0 0 0 0.5px light-dark(oklch(1 0 0 / 0.22), oklch(1 0 0 / 0.08));
+    --hilal-raised-shadow: var(--hilal-glass-rim), 0 4px 12px -4px oklch(0 0 0 / 0.16);
+    --tab-background-color-selected: color-mix(in oklch, var(--hilal-tonal) 80%, transparent);
+    --tab-box-shadow: var(--hilal-glass-rim);
+
+    body {
+      background-color: light-dark(
+        oklch(0.94 calc(0.007 * var(--hilal-tint)) var(--hilal-hue)),
+        oklch(0.18 calc(0.009 * var(--hilal-tint)) var(--hilal-hue))
+      );
+      background-image:
+        radial-gradient(
+          130% 70% at top left,
+          light-dark(oklch(1 0 0 / 0.36), oklch(1 0 0 / 0.07)),
+          transparent 62%
+        ),
+        linear-gradient(160deg, var(--hilal-frame-top), var(--hilal-frame-bottom));
+    }
+
+    @media (-moz-windows-mica) or (-moz-platform: macos) {
+      background-color: transparent;
+
+      body {
+        background-color: transparent;
+        background-image: linear-gradient(160deg, var(--hilal-frame-top), var(--hilal-frame-bottom));
+      }
+    }
+
+    @media (-moz-platform: macos) {
+      /* The window counts as opaque while its root looks like a window. */
+      appearance: none;
+
+      /* widget/cocoa puts its glass behind anything that looks like a sidebar. */
+      body::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        appearance: auto;
+        -moz-default-appearance: -moz-sidebar;
+      }
+    }
+
+    /* The new tab page is transparent: see HilalGlass. */
+    #tabbrowser-tabbox:has(> #tabbrowser-tabpanels > .deck-selected browser[transparent]) {
+      --tabpanel-background-color: transparent;
+      box-shadow: var(--hilal-glass-rim);
+    }
+  }
+}

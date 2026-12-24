@@ -1,0 +1,46 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+  <!-- HilalColorsPanel.sys.mjs fills these fields and adds the colors. -->
+  <panelview id="PanelUI-hilal-colors" class="PanelUI-subView" tooltip="aHTMLTooltip">
+    <div class="hilal-form" xmlns="http://www.w3.org/1999/xhtml">
+      <fieldset id="hilal-colors-accent">
+        <legend data-l10n-id="hilal-colors-accent"></legend>
+        <input type="color" data-l10n-id="hilal-color-custom"/>
+        <div class="hilal-swatches"></div>
+        <p id="hilal-colors-page-accent" data-l10n-id="hilal-colors-page-accent"></p>
+      </fieldset>
+      <fieldset>
+        <legend data-l10n-id="hilal-glass-panel-title"></legend>
+        <div class="hilal-segments">
+          <label><input type="radio" name="hilal.glass.mode" value="off"/><span data-l10n-id="hilal-glass-panel-off"></span></label>
+          <label><input type="radio" name="hilal.glass.mode" value="glass"/><span data-l10n-id="hilal-glass-panel-glass"></span></label>
+          <label><input type="radio" name="hilal.glass.mode" value="clear"/><span data-l10n-id="hilal-glass-panel-clear"></span></label>
+        </div>
+        <label for="hilal-colors-tint" data-l10n-id="hilal-glass-panel-opacity"></label>
+        <input id="hilal-colors-tint" type="range" name="hilal.glass.opacity" min="0" max="100"/>
+        <span id="hilal-colors-gradient" data-l10n-id="hilal-glass-panel-gradient"></span>
+        <div class="hilal-swatches" role="radiogroup" aria-labelledby="hilal-colors-gradient">
+          <input type="radio" name="hilal.glass.gradient" value="none" data-l10n-id="hilal-glass-gradient-none"/>
+          <input type="radio" name="hilal.glass.gradient" value="workspace" data-l10n-id="hilal-glass-gradient-workspace"/>
+          <input type="radio" name="hilal.glass.gradient" value="aurora" data-l10n-id="hilal-glass-gradient-aurora"/>
+          <input type="radio" name="hilal.glass.gradient" value="sunset" data-l10n-id="hilal-glass-gradient-sunset"/>
+          <input type="radio" name="hilal.glass.gradient" value="ocean" data-l10n-id="hilal-glass-gradient-ocean"/>
+        </div>
+      </fieldset>
+      <fieldset>
+        <moz-toggle name="hilal.theme.followSite" inputlayout="inline-end" data-l10n-attrs="label, description" data-l10n-id="hilal-colors-follow-site"></moz-toggle>
+      </fieldset>
+      <fieldset>
+        <legend data-l10n-id="hilal-auto-boost-title"></legend>
+        <div class="hilal-segments">
+          <label><input type="radio" name="hilal.boosts.auto.mode" value="off"/><span data-l10n-id="hilal-auto-boost-off"></span></label>
+          <label><input type="radio" name="hilal.boosts.auto.mode" value="compatible"/><span data-l10n-id="hilal-auto-boost-compatible"></span></label>
+          <label><input type="radio" name="hilal.boosts.auto.mode" value="all"/><span data-l10n-id="hilal-auto-boost-all"></span></label>
+        </div>
+        <moz-toggle id="hilal-colors-this-site" inputlayout="inline-end" data-l10n-attrs="label, description" data-l10n-id="hilal-colors-this-site"></moz-toggle>
+        <moz-toggle name="hilal.boosts.auto.darken" inputlayout="inline-end" data-l10n-attrs="label" data-l10n-id="hilal-colors-darken-pages"></moz-toggle>
+      </fieldset>
+    </div>
+  </panelview>
