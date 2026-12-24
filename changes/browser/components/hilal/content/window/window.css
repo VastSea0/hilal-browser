@@ -14,6 +14,8 @@
 @import url("chrome://browser/content/hilal/window/toolbar.css");
 @import url("chrome://browser/content/hilal/window/tabs.css");
 @import url("chrome://browser/content/hilal/window/workspaces.css");
+@import url("chrome://browser/content/hilal/window/media-card.css");
+@import url("chrome://browser/content/hilal/window/peek.css");
 @import url("chrome://browser/content/hilal/window/workspace-dialog.css");
 @import url("chrome://browser/content/hilal/window/sidebar-toolbar.css");
 @import url("chrome://browser/content/hilal/window/autohide.css");

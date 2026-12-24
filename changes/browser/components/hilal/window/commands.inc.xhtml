@@ -2,13 +2,18 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-  <!-- HilalWindow.sys.mjs and HilalWorkspaceBar.sys.mjs handle these, and
-       enable them in browser windows. On macOS, all other windows have the menu
-       bar and its commands too. -->
+  <!-- HilalWindow, HilalPeek and HilalWorkspaceBar handle these, and enable them
+       where they can be used. On macOS, all windows have the menu bar and its
+       commands. -->
   <commandset id="hilalCommandSet">
     <command id="Hilal:NewTabGroup" disabled="true"/>
     <command id="Hilal:ToggleHiddenToolbars" disabled="true"/>
     <command id="Hilal:ToggleToolbarInSidebar" disabled="true"/>
+  </commandset>
+  <commandset id="hilalPeekCommandSet">
+    <command id="Hilal:ClosePeek" disabled="true"/>
+    <command id="Hilal:MovePeekToTab" disabled="true"/>
+    <command id="Hilal:KeepPeekInSplitView" disabled="true"/>
   </commandset>
   <commandset id="hilalWorkspaceCommandSet">
     <command id="Hilal:NewWorkspace" disabled="true"/>
@@ -20,6 +25,7 @@
   <keyset id="hilalKeyset">
     <key id="key_hilalToggleSidebar" key="M" modifiers="accel,alt"/>
     <key id="key_hilalToggleHiddenToolbars" command="Hilal:ToggleHiddenToolbars" key="B" modifiers="accel,alt"/>
+    <key id="key_hilalClosePeek" command="Hilal:ClosePeek" keycode="VK_ESCAPE"/>
   </keyset>
   <keyset id="hilalWorkspaceKeyset" disabled="true">
     <key id="key_hilalNewWorkspace" command="Hilal:NewWorkspace" key="W" modifiers="accel,alt"/>

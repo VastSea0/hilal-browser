@@ -40,10 +40,18 @@ index c42b1a1a8df6..e84d452f053a 100644
          if (closeWindow) {
            // We've already called beforeunload on all the relevant tabs if we get here,
 diff --git a/browser/modules/BrowserDOMWindow.sys.mjs b/browser/modules/BrowserDOMWindow.sys.mjs
-index 29c5b1510696..68cfa5a17e35 100644
+index 29c5b1510696..ab9ee4b796ce 100644
 --- a/browser/modules/BrowserDOMWindow.sys.mjs
 +++ b/browser/modules/BrowserDOMWindow.sys.mjs
-@@ -250,6 +250,7 @@ export class BrowserDOMWindow {
+@@ -10,6 +10,7 @@ import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
+ let lazy = {};
+ 
+ ChromeUtils.defineESModuleGetters(lazy, {
++  HilalMiniWindow: "moz-src:///browser/components/hilal/HilalMiniWindow.sys.mjs",
+   NimbusFeatures: "resource://nimbus/ExperimentAPI.sys.mjs",
+   TaskbarTabsUtils: "resource:///modules/taskbartabs/TaskbarTabsUtils.sys.mjs",
+   URILoadingHelper: "resource:///modules/URILoadingHelper.sys.mjs",
+@@ -250,6 +251,7 @@ export class BrowserDOMWindow {
      var openingUserContextId =
        (guessUserContextIdEnabled &&
          lazy.URILoadingHelper.guessUserContextId(aURI)) ||
@@ -51,3 +59,23 @@ index 29c5b1510696..68cfa5a17e35 100644
        Ci.nsIScriptSecurityManager.DEFAULT_USER_CONTEXT_ID;
  
      if (aOpenWindowInfo && isExternal) {
+@@ -316,7 +318,9 @@ export class BrowserDOMWindow {
+         // FIXME: Bug 408379. So how come this doesn't send the
+         // referrer like the other loads do?
+         var url = aURI && aURI.spec;
+-        let features = "all,dialog=no";
++        let features = isExternal
++          ? lazy.HilalMiniWindow.featuresFor(this.win)
++          : "all,dialog=no";
+         if (isPrivate) {
+           features += ",private";
+         }
+@@ -338,7 +342,7 @@ export class BrowserDOMWindow {
+             null,
+             null,
+             null,
+-            null,
++            openingUserContextId,
+             null,
+             null,
+             aTriggeringPrincipal,

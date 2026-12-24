@@ -1,21 +1,42 @@
 """A small web site for the tests, on this computer."""
 
+import array
 import http.server
+import io
+import math
 import threading
 import time
+import wave
 
 PAGES = {
     "/": "<title>Home</title><h1>Home</h1><a id=link href=/two>Two</a> <a id=blank href=/two target=_blank>New tab</a>",
     "/two": "<title>Two</title><h1>Two</h1>",
     "/slow": "<title>Slow</title><h1>Slow</h1>",
     "/long": "<title>Long</title>" + "<p>One of many lines</p>" * 300,
+    "/music": """<title>Music</title><audio src=/tone.wav loop></audio><button onclick="play()">Play</button><script>
+      navigator.mediaSession.metadata = new MediaMetadata({ title: "A tone", artist: "Hilal" });
+      navigator.mediaSession.setActionHandler("nexttrack", () => { document.title = "Next" });
+      const play = () => document.querySelector("audio").play();
+    </script>""",
 }
+
+
+def tone():
+    """Five seconds of sound."""
+    file = io.BytesIO()
+    with wave.open(file, "wb") as sound:
+        sound.setnchannels(1)
+        sound.setsampwidth(2)
+        sound.setframerate(8000)
+        sound.writeframes(array.array("h", (int(9000 * math.sin(i / 3)) for i in range(40000))).tobytes())
+    return file.getvalue()
 
 
 class Site(http.server.ThreadingHTTPServer):
     def __init__(self):
         super().__init__(("127.0.0.1", 0), Handler)
         self.pages = dict(PAGES)
+        self.tone = tone()
         self.requests = []
         threading.Thread(target=self.serve_forever, daemon=True).start()
 
@@ -30,9 +51,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
             time.sleep(3)
         if self.path != "/favicon.ico":
             self.server.requests.append(self.path)
-        body = f"<!doctype html><meta charset=utf-8>{page or 'Not found'}".encode()
-        self.send_response(200 if page else 404)
-        self.send_header("Content-Type", "text/html")
+        if self.path == "/tone.wav":
+            kind, body = "audio/wav", self.server.tone
+        else:
+            kind, body = "text/html", f"<!doctype html><meta charset=utf-8>{page or 'Not found'}".encode()
+        self.send_response(200 if page or body is self.server.tone else 404)
+        self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)

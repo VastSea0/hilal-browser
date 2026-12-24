@@ -43,6 +43,7 @@ const STEPS = [
     prefs.setStringPref("sidebar.backupState", JSON.stringify(sidebar));
     for (const branch of [
       "hilal.compact.",
+      "hilal.links.",
       "hilal.sidebar.",
       "hilal.tabs.layoutMode",
       "hilal.toolbar.layout",

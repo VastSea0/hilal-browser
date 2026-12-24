@@ -182,20 +182,24 @@ class Browser:
             raise AssertionError(f"There is no {target}")
         return {ELEMENT: found[ELEMENT]}
 
-    def _point(self, *actions):
-        self.marionette.send(
-            "WebDriver:PerformActions",
-            actions=[{"type": "pointer", "id": "mouse", "parameters": {"pointerType": "mouse"}, "actions": actions}],
-        )
+    def _point(self, *actions, modifier=None):
+        inputs = [{"type": "pointer", "id": "mouse", "parameters": {"pointerType": "mouse"}, "actions": actions}]
+        if modifier:
+            pauses = [{"type": "pause"}] * (len(actions) - 1)
+            key = {"value": KEYS[modifier]}
+            inputs.append({"type": "key", "id": "keys", "actions": [{"type": "keyDown", **key}, *pauses]})
+            inputs[1]["actions"].append({"type": "keyUp", **key})
+        self.marionette.send("WebDriver:PerformActions", actions=inputs)
 
     def hover(self, target, x=0, y=0):
         self._point({"type": "pointerMove", "origin": self._find(target), "x": x, "y": y})
 
-    def click(self, target, button=0, x=0, y=0):
+    def click(self, target, button=0, x=0, y=0, modifier=None):
         self._point(
             {"type": "pointerMove", "origin": self._find(target), "x": x, "y": y},
             {"type": "pointerDown", "button": button},
             {"type": "pointerUp", "button": button},
+            modifier=modifier,
         )
 
     def drag(self, source, target, x=0, y=0):

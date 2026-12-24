@@ -15,6 +15,12 @@
   </menupopup>
 </popupset>
 
+<html:div id="hilal-peek-controls" popover="manual" role="toolbar" data-l10n-id="hilal-peek">
+  <toolbarbutton id="hilal-peek-close" class="hilal-icon-button tabbable" command="Hilal:ClosePeek" data-l10n-id="hilal-peek-close"/>
+  <toolbarbutton id="hilal-peek-expand" class="hilal-icon-button tabbable" command="Hilal:MovePeekToTab" data-l10n-id="hilal-peek-expand"/>
+  <toolbarbutton id="hilal-peek-split" class="hilal-icon-button tabbable" command="Hilal:KeepPeekInSplitView" data-l10n-id="hilal-peek-split"/>
+</html:div>
+
 <!-- HilalWorkspaceDialog.sys.mjs adds the choices. -->
 <html:dialog id="hilal-workspace-dialog" class="hilal-accent" closedby="any" aria-labelledby="hilal-workspace-title" xmlns="http://www.w3.org/1999/xhtml">
   <form method="dialog">

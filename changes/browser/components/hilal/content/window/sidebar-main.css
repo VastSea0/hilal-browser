@@ -16,7 +16,7 @@
 
   .buttons-wrapper {
     /* The workspaces may come after the tabs: see workspaces.css. */
-    order: 2;
+    order: 3;
     align-items: center;
     height: 48px;
     min-height: 0;

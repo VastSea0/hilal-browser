@@ -129,7 +129,7 @@ pref("browser.urlbar.groupLabels.enabled", false);
 pref("browser.newtab.preload", false);
 // Archived tabs join the recently closed ones.
 pref("browser.sessionstore.max_tabs_undo", 50);
-// Links from other apps open in a new window, which HilalMini.js makes small.
+// Links from other apps open in a new window, a small one: see HilalMiniWindow.sys.mjs.
 pref("browser.link.open_newwindow.override.external", 2);
 
 // Hilal's own preferences.
@@ -166,7 +166,6 @@ pref("hilal.boosts.auto.excluded", ""); // Domains, separated by commas.
 pref("hilal.boosts.auto.darken", true);
 
 pref("hilal.peek.enabled", true);
-pref("hilal.links.external", "mini"); // or "tab"
 pref("hilal.tabs.archiveAfter", "off"); // or "12h", "24h", "7d"
 pref("hilal.sidebar.density", "comfortable"); // or "compact"
 pref("hilal.sidebar.footer.bookmarks", true);

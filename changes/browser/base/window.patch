@@ -14,6 +14,21 @@ index 4a16fe93daee..6b47f3c1a90a 100644
        <box id="vertical-tabs" slot="tabstrip" customizable="true" contextmenu="toolbar-context-menu"></box>
      </html:sidebar-main>
    </box>
+diff --git a/browser/base/content/browser-context.inc.xhtml b/browser/base/content/browser-context.inc.xhtml
+index 621be24e4e0c..3f7bd714ec69 100644
+--- a/browser/base/content/browser-context.inc.xhtml
++++ b/browser/base/content/browser-context.inc.xhtml
+@@ -77,6 +77,10 @@
+                 data-l10n-id="main-context-menu-open-link-in-container-tab"
+                 data-l10n-args='{"containerName":""}'
+                 />
++      <menuitem id="context-hilal-peek"
++                class="context-menu-open-link"
++                data-l10n-id="hilal-peek-context"
++                />
+       <menuitem id="context-openlinkintab"
+                 class="context-menu-open-link"
+                 data-l10n-id="main-context-menu-open-link-new-tab"
 diff --git a/browser/base/content/browser-menubar.inc.xhtml b/browser/base/content/browser-menubar.inc.xhtml
 index d6df5932dc5a..c749bcde6632 100644
 --- a/browser/base/content/browser-menubar.inc.xhtml
@@ -105,7 +120,7 @@ index 2338bac0003a..b40a73f05801 100644
      <menuitem id="toolbar-context-move-to-panel"
                data-lazy-l10n-id="toolbar-context-menu-pin-to-overflow-menu"
 diff --git a/browser/base/content/navigator-toolbox.inc.xhtml b/browser/base/content/navigator-toolbox.inc.xhtml
-index 7b2ac0dc179b..6f5639197671 100644
+index 7b2ac0dc179b..5d168805d884 100644
 --- a/browser/base/content/navigator-toolbox.inc.xhtml
 +++ b/browser/base/content/navigator-toolbox.inc.xhtml
 @@ -36,14 +36,6 @@
@@ -146,7 +161,17 @@ index 7b2ac0dc179b..6f5639197671 100644
        <toolbaritem id="urlbar-container"
                     class="urlbar-container"
                     removable="false"
-@@ -610,6 +595,22 @@
+@@ -502,6 +487,9 @@
+                      removable="false"/>
+     </hbox>
+ 
++    <toolbarbutton id="hilal-open-as-tab-button" class="toolbarbutton-1" hidden="true"
++                    data-l10n-id="hilal-open-as-tab-button"/>
++
+     <toolbarbutton id="document-pip-return-to-opener-button" class="toolbarbutton-1"
+                     data-l10n-id="browser-window-return-to-opener"
+                     command="cmd_returnToOpener"/>
+@@ -610,6 +598,22 @@
      </html:template>
    </toolbar>
    <html:template id="BrowserToolbarPalette">

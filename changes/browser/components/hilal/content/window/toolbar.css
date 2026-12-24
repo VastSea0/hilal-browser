@@ -46,3 +46,49 @@
 :root[fxastatus="not_configured"]:not([customizing]) #fxa-toolbar-menu-button {
   display: none;
 }
+
+/* The round buttons outside the toolbars */
+.hilal-icon-button {
+  appearance: none;
+  margin: 0;
+  padding: 8px;
+  border-radius: var(--hilal-pill);
+  color: inherit;
+  -moz-context-properties: fill;
+  fill: currentColor;
+
+  &:hover {
+    background-color: var(--toolbarbutton-background-color-hover);
+  }
+
+  &:is(:active, [open]) {
+    background-color: var(--toolbarbutton-background-color-active);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-outline);
+    outline-offset: var(--focus-outline-inset);
+  }
+
+  > .toolbarbutton-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  > .toolbarbutton-text {
+    display: none;
+  }
+}
+
+/* Small windows have it: see HilalMiniWindow.sys.mjs. */
+#hilal-open-as-tab-button {
+  list-style-image: url("chrome://global/skin/icons/open-in-new.svg");
+
+  > .toolbarbutton-text {
+    padding-inline: 6px 2px;
+
+    @media (min-width: 700px) {
+      display: flex;
+    }
+  }
+}

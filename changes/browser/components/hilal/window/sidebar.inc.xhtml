@@ -4,13 +4,25 @@
 
       <!-- HilalWorkspaceBar.sys.mjs adds the workspaces. -->
       <hbox id="hilal-workspaces" slot="tabstrip" role="group" data-l10n-id="hilal-workspaces">
-        <toolbarbutton id="hilal-new-workspace-button" class="tabbable" command="Hilal:NewWorkspace" data-l10n-id="hilal-new-workspace-button"/>
+        <toolbarbutton id="hilal-new-workspace-button" class="hilal-icon-button tabbable" command="Hilal:NewWorkspace" data-l10n-id="hilal-new-workspace-button"/>
       </hbox>
       <hbox id="hilal-tabs-heading" slot="tabstrip" align="center">
         <html:span id="hilal-tabs-label" data-l10n-id="urlbar-search-mode-tabs"/>
-        <toolbarbutton id="hilal-closed-tabs-button" class="tabbable" type="menu" data-l10n-id="hilal-closed-tabs-button">
+        <toolbarbutton id="hilal-closed-tabs-button" class="hilal-icon-button tabbable" type="menu" data-l10n-id="hilal-closed-tabs-button">
           <menupopup id="hilal-closed-tabs-popup" position="after_end"/>
         </toolbarbutton>
-        <toolbarbutton id="hilal-new-tab-group-button" class="tabbable" command="Hilal:NewTabGroup" data-l10n-id="hilal-new-tab-group-button"/>
-        <toolbarbutton id="hilal-new-tab-button" class="tabbable" command="cmd_newNavigatorTab" data-l10n-id="hilal-new-tab-button"/>
+        <toolbarbutton id="hilal-new-tab-group-button" class="hilal-icon-button tabbable" command="Hilal:NewTabGroup" data-l10n-id="hilal-new-tab-group-button"/>
+        <toolbarbutton id="hilal-new-tab-button" class="hilal-icon-button tabbable" command="cmd_newNavigatorTab" data-l10n-id="hilal-new-tab-button"/>
       </hbox>
+      <vbox id="hilal-media-card" slot="tabstrip" role="group" hidden="true">
+        <hbox align="center">
+          <toolbarbutton id="hilal-media-tab" class="hilal-icon-button tabbable" crop="end" data-l10n-id="hilal-media-tab"/>
+          <toolbarbutton id="hilal-media-dismiss" class="hilal-icon-button tabbable" data-l10n-id="hilal-media-dismiss"/>
+        </hbox>
+        <hbox align="center" pack="center">
+          <toolbarbutton id="hilal-media-previous" class="hilal-icon-button tabbable" data-l10n-id="hilal-media-previous"/>
+          <toolbarbutton id="hilal-media-play" class="hilal-icon-button tabbable"/>
+          <toolbarbutton id="hilal-media-next" class="hilal-icon-button tabbable" data-l10n-id="hilal-media-next"/>
+          <toolbarbutton id="hilal-media-mute" class="hilal-icon-button tabbable"/>
+        </hbox>
+      </vbox>

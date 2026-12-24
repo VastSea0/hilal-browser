@@ -54,9 +54,20 @@
     display: none;
   }
 
-  /* In the layout with one column, they are at the bottom. */
+  /* In the layout with one column, they are at the bottom, below the media
+     card. */
   @media -moz-pref("hilal.toolbar.inSidebar") {
-    order: 1;
+    order: 2;
+  }
+
+  /* Folded to icons, the sidebar is one button wide. */
+  #sidebar-container:not([sidebar-launcher-expanded]) & {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: center;
+    max-height: 40%;
+    overflow-y: auto;
+    scrollbar-width: none;
   }
 
   > .hilal-workspace-emoji {
@@ -136,37 +147,8 @@
   white-space: nowrap;
 }
 
-#hilal-tabs-heading > toolbarbutton,
-#hilal-new-workspace-button {
-  appearance: none;
-  margin: 0;
+#hilal-tabs-heading > .hilal-icon-button {
   padding: 6px;
-  border-radius: var(--hilal-pill);
-  color: inherit;
-  -moz-context-properties: fill;
-  fill: currentColor;
-
-  &:hover {
-    background-color: var(--toolbarbutton-background-color-hover);
-  }
-
-  &:is(:active, [open]) {
-    background-color: var(--toolbarbutton-background-color-active);
-  }
-
-  &:focus-visible {
-    outline: var(--focus-outline);
-    outline-offset: var(--focus-outline-inset);
-  }
-
-  > .toolbarbutton-icon {
-    width: 16px;
-    height: 16px;
-  }
-
-  > .toolbarbutton-text {
-    display: none;
-  }
 }
 
 #hilal-new-workspace-button {
