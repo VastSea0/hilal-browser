@@ -1,8 +1,11 @@
 Open new tabs and links from other apps in the container of the window's
 workspace, and keep the window open while another workspace has tabs.
 
+While a window does not know its first page yet, start in the parent process:
+Firefox starts the process of its own home page, which Hilal does not use.
+
 diff --git a/browser/components/tabbrowser/content/tabbrowser.js b/browser/components/tabbrowser/content/tabbrowser.js
-index c42b1a1a8df6..e84d452f053a 100644
+index c42b1a1a8df6..329fcc6c1f75 100644
 --- a/browser/components/tabbrowser/content/tabbrowser.js
 +++ b/browser/components/tabbrowser/content/tabbrowser.js
 @@ -666,6 +666,11 @@
@@ -17,6 +20,19 @@ index c42b1a1a8df6..e84d452f053a 100644
        let remoteTypeOptions = { window, userContextId };
        if (triggeringRemoteType) {
          // NOTE: We intentionally don't allow setting preferredRemoteType to
+@@ -711,9 +716,9 @@
+             );
+           }
+ 
+-          // In this case we default to the privileged about process as that's
+-          // the best guess we can make, and we'll likely need it eventually.
+-          remoteType = E10SUtils.PRIVILEGEDABOUT_REMOTE_TYPE;
++          // In this case we default to the parent process, where Hilal's home
++          // page is.
++          remoteType = E10SUtils.NOT_REMOTE;
+         }
+       }
+ 
 @@ -4162,6 +4167,8 @@
        if (userContextId == null && openerTab) {
          userContextId = openerTab.getAttribute("usercontextid") || 0;

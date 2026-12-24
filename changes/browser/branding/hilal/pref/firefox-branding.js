@@ -57,13 +57,13 @@ pref("browser.preferences.moreFromMozilla", false);
 pref("browser.settings-redesign.promo.dismissed", true);
 pref("browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons", false);
 pref("browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features", false);
-pref("browser.newtabpage.activity-stream.feeds.section.topstories", false);
-pref("browser.newtabpage.activity-stream.feeds.system.topstories", false);
-pref("browser.newtabpage.activity-stream.showSponsored", false);
 pref("browser.newtabpage.activity-stream.showSponsoredTopSites", false);
 pref("browser.newtabpage.activity-stream.default.sites", "");
 pref("browser.newtabpage.activity-stream.telemetry", false);
-pref("browser.newtabpage.activity-stream.telemetry.privatePing.enabled", false);
+// Firefox's new tab page would load weather, stories and ads, but Hilal shows
+// its own. Only what the address bar needs is left: the most visited sites.
+pref("browser.newtabpage.activity-stream.testing.shouldInitializeFeeds", false);
+pref("browser.startup.homepage.abouthome_cache.enabled", false);
 
 // AI features.
 pref("browser.ai.control.default", "blocked");
@@ -174,13 +174,13 @@ pref("hilal.sidebar.footer.privacy", false);
 pref("hilal.sidebar.footer.settings", true);
 
 pref("hilal.newtab.mode", "page"); // or "commandbar"
-pref("hilal.newtab.background", "none"); // or "tint", "color", "image"
-pref("hilal.newtab.background.color", "sage"); // or "sky", "lavender", "rose", "sand", "slate"
+// "none", "tint", "sage", "sky", "lavender", "rose", "sand", "slate" or "image"
+pref("hilal.newtab.background", "none");
 pref("hilal.newtab.background.image", ""); // A file in the profile's hilal-newtab folder.
 pref("hilal.newtab.background.seeds", ""); // Colors taken from that image.
 pref("hilal.newtab.clock.shapes", true);
 pref("hilal.newtab.clock.format", "auto"); // or "12", "24"
 pref("hilal.newtab.date", true);
 pref("hilal.newtab.shortcuts", true);
-pref("hilal.newtab.shortcuts.rows", 2);
+pref("hilal.newtab.sites", '[{"title":"Wikipedia","url":"https://www.wikipedia.org/"},{"title":"YouTube","url":"https://www.youtube.com/"},{"title":"Reddit","url":"https://www.reddit.com/"},{"title":"GitHub","url":"https://github.com/"},{"title":"Add-ons","url":"https://addons.mozilla.org/"}]');
 pref("hilal.newtab.chips", true);

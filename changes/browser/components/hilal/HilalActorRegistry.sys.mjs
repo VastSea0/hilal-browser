@@ -23,29 +23,6 @@ const JSWINDOWACTORS = {
     enablePreference: "hilal.boosts.enabled",
   },
 
-  HilalNewTab: {
-    parent: {
-      esModuleURI:
-        "moz-src:///browser/components/hilal/actors/HilalNewTabParent.sys.mjs",
-    },
-    child: {
-      esModuleURI:
-        "moz-src:///browser/components/hilal/actors/HilalNewTabChild.sys.mjs",
-      events: {
-        // The page dispatches these itself, so they are untrusted.
-        "HilalNewTab:GetSettings": { wantUntrusted: true },
-        "HilalNewTab:GetSiteIcons": { wantUntrusted: true },
-        "HilalNewTab:Navigate": { wantUntrusted: true },
-        "HilalNewTab:PickImage": { wantUntrusted: true },
-        "HilalNewTab:ResetSettings": { wantUntrusted: true },
-        "HilalNewTab:SetSetting": { wantUntrusted: true },
-        "HilalNewTab:UseSeedColor": { wantUntrusted: true },
-      },
-    },
-    matches: ["about:home*", "about:newtab*"],
-    remoteTypes: ["privilegedabout"],
-  },
-
   // The pages that wear the colors of the window they are in.
   HilalTheme: {
     child: {

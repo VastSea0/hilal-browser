@@ -22,14 +22,14 @@
 </html:div>
 
 <!-- HilalWorkspaceDialog.sys.mjs adds the choices. -->
-<html:dialog id="hilal-workspace-dialog" class="hilal-accent" closedby="any" aria-labelledby="hilal-workspace-title" xmlns="http://www.w3.org/1999/xhtml">
+<html:dialog id="hilal-workspace-dialog" class="hilal-dialog hilal-accent" closedby="any" aria-labelledby="hilal-workspace-title" xmlns="http://www.w3.org/1999/xhtml">
   <form class="hilal-form" method="dialog">
     <header>
       <span id="hilal-workspace-preview" class="hilal-workspace-emoji" aria-hidden="true"></span>
       <h1 id="hilal-workspace-title"></h1>
     </header>
 
-    <div id="hilal-workspace-look">
+    <div>
       <label for="hilal-workspace-name" data-l10n-id="hilal-ws-dialog-name"></label>
       <input id="hilal-workspace-name" name="name" required="" pattern=".*\S.*" maxlength="64" autocomplete="off" data-l10n-id="hilal-ws-dialog-name-input"/>
 
@@ -55,9 +55,9 @@
     </div>
 
     <footer>
-      <button id="hilal-workspace-delete" type="button" command="close" commandfor="hilal-workspace-dialog" data-l10n-id="hilal-ws-dialog-delete"></button>
+      <button id="hilal-workspace-delete" class="delete" type="button" command="close" commandfor="hilal-workspace-dialog" data-l10n-id="hilal-ws-dialog-delete"></button>
       <button type="button" command="close" commandfor="hilal-workspace-dialog" data-l10n-id="hilal-ws-dialog-cancel"></button>
-      <button id="hilal-workspace-save"></button>
+      <button id="hilal-workspace-save" type="submit"></button>
     </footer>
   </form>
 </html:dialog>

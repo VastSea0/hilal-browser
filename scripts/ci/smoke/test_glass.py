@@ -52,14 +52,17 @@ class GlassTest(BrowserTest):
         self.browser.wait("return gBrowser.selectedBrowser.currentURI.spec == 'about:newtab'")
         plain = self.page()
         self.set_prefs({"hilal.glass.mode": "clear", "hilal.glass.gradient": "ocean", "hilal.glass.opacity": 80})
-        self.wait_until(lambda: difference(self.page(), plain) > 30 and difference(self.page(), self.frame()) < 30)
+
+        def shows_glass():
+            return difference(self.page(), plain) > 30 and difference(self.page(), self.frame()) < 6
+
+        self.wait_until(shows_glass)
         self.browser.screenshot("glass-new-tab")
 
-        new_tab = self.page()
         self.open_tab("/long")
         self.wait_until(lambda: self.page() == [255, 255, 255, 255])
         self.browser.js("gBrowser.selectedTab = gBrowser.tabs[1]")
-        self.wait_until(lambda: self.page() == new_tab)
+        self.wait_until(shows_glass)
         # The same tab goes to a website.
         self.browser.js("gBrowser.selectedBrowser.fixupAndLoadURIString(args[0], {"
                         " triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() })",

@@ -12,8 +12,6 @@ EXTRA_COMPONENTS += ["Hilal.manifest"]
 JAR_MANIFESTS += ["jar.mn"]
 
 MOZ_SRC_FILES += [
-    "actors/HilalNewTabChild.sys.mjs",
-    "actors/HilalNewTabParent.sys.mjs",
     "actors/HilalThemeChild.sys.mjs",
     "HilalActorRegistry.sys.mjs",
     "HilalAppIcon.sys.mjs",
@@ -23,10 +21,12 @@ MOZ_SRC_FILES += [
     "HilalColorsPanel.sys.mjs",
     "HilalCommandBar.sys.mjs",
     "HilalGlass.sys.mjs",
+    "HilalHomeSettings.sys.mjs",
     "HilalMediaCard.sys.mjs",
     "HilalMigration.sys.mjs",
     "HilalMiniWindow.sys.mjs",
     "HilalPeek.sys.mjs",
+    "HilalPrefFields.sys.mjs",
     "HilalPrivacy.sys.mjs",
     "HilalSwatches.sys.mjs",
     "HilalTabArchive.sys.mjs",

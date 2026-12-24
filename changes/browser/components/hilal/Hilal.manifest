@@ -2,6 +2,7 @@ category browser-before-ui-startup moz-src:///browser/components/hilal/boosts/Hi
 category browser-before-ui-startup moz-src:///browser/components/hilal/HilalActorRegistry.sys.mjs HilalActorRegistry.init
 category browser-before-ui-startup moz-src:///browser/components/hilal/HilalAppIcon.sys.mjs HilalAppIcon.init
 category browser-before-ui-startup moz-src:///browser/components/hilal/HilalGlass.sys.mjs HilalGlass.init
+category browser-before-ui-startup moz-src:///browser/components/hilal/HilalHomeSettings.sys.mjs HilalHomeSettings.init
 category browser-before-ui-startup moz-src:///browser/components/hilal/HilalMigration.sys.mjs HilalMigration.run
 category browser-before-ui-startup moz-src:///browser/components/hilal/HilalPeek.sys.mjs HilalPeek.init
 category browser-before-ui-startup moz-src:///browser/components/hilal/HilalPrivacy.sys.mjs HilalPrivacy.init

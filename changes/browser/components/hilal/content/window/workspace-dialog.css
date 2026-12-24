@@ -6,90 +6,7 @@
    chosen in it. */
 
 #hilal-workspace-dialog {
-  /* A closing dialog leaves the top layer before it has faded out, so it is
-     placed and it dims the window by itself. */
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  width: 448px;
-  max-width: calc(100% - 32px);
-  height: fit-content;
-  max-height: calc(100% - 32px);
-  margin: auto;
-  padding: 0;
-  border: none;
-  border-radius: 28px;
-  background: var(--hilal-popup);
-  box-shadow:
-    var(--hilal-popup-shadow),
-    0 0 0 100vmax rgb(0 0 0 / 0.3);
-  color: var(--hilal-on-popup);
   font: menu;
-  translate: 0 12px;
-  scale: 0.95;
-  opacity: 0;
-  transition:
-    display 200ms allow-discrete,
-    opacity 200ms,
-    scale 200ms var(--md-sys-motion-easing-emphasized),
-    translate 200ms var(--md-sys-motion-easing-emphasized);
-
-  &[open] {
-    translate: 0;
-    scale: 1;
-    opacity: 1;
-    transition-duration: 0s, 200ms, 400ms, 400ms;
-    transition-timing-function: linear, linear, var(--md-sys-motion-easing-spring), var(--md-sys-motion-easing-spring);
-
-    @starting-style {
-      translate: 0 24px;
-      scale: 0.9;
-      opacity: 0;
-    }
-  }
-
-  &::backdrop {
-    background: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
-
-  > form {
-    display: flex;
-    flex-direction: column;
-    max-height: calc(100vh - 32px);
-  }
-
-  header {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 24px 24px 16px;
-  }
-
-  h1 {
-    margin: 0;
-    font-size: 22px;
-    font-weight: 500;
-  }
-
-  fieldset:first-of-type {
-    margin-top: 12px;
-  }
-
-  footer {
-    display: flex;
-    justify-content: end;
-    gap: 8px;
-    padding: 16px 24px 24px;
-
-    > button {
-      height: 40px;
-      padding: 0 20px;
-    }
-  }
 }
 
 #hilal-workspace-preview {
@@ -97,26 +14,6 @@
 
   &::before {
     background-color: var(--primary-container);
-  }
-}
-
-#hilal-workspace-look {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 0 24px;
-}
-
-#hilal-workspace-dialog #hilal-workspace-name {
-  display: block;
-  width: 100%;
-  height: 48px;
-  margin-top: 8px;
-  padding: 0 16px;
-  border-radius: 16px;
-
-  &:focus {
-    border-radius: 12px;
   }
 }
 
@@ -223,17 +120,5 @@
 
   > span {
     color: var(--hilal-on-popup-variant);
-  }
-}
-
-#hilal-workspace-dialog #hilal-workspace-delete {
-  margin-inline-end: auto;
-  color: var(--error);
-}
-
-@media (width < 480px) {
-  #hilal-workspace-dialog :is(header, footer),
-  #hilal-workspace-look {
-    padding-inline: 16px;
   }
 }

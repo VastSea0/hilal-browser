@@ -1,7 +1,10 @@
 Open Hilal's new tab page at about:newtab and about:home.
 
+It is a page of the browser itself in the parent process, and does not wait for
+Firefox's new tab add-on.
+
 diff --git a/browser/components/newtab/AboutNewTabRedirector.sys.mjs b/browser/components/newtab/AboutNewTabRedirector.sys.mjs
-index 33ebe5111a15..6359e1796343 100644
+index 33ebe5111a15..549499f3df3f 100644
 --- a/browser/components/newtab/AboutNewTabRedirector.sys.mjs
 +++ b/browser/components/newtab/AboutNewTabRedirector.sys.mjs
 @@ -425,21 +425,7 @@ class BaseAboutNewTabRedirector {
@@ -27,54 +30,25 @@ index 33ebe5111a15..6359e1796343 100644
    }
  
    newChannel() {
-@@ -553,10 +539,6 @@ export class AboutNewTabRedirectorParent extends BaseAboutNewTabRedirector {
-     );
-     resultChannel.originalURI = uri;
+@@ -451,11 +437,7 @@ class BaseAboutNewTabRedirector {
  
--    if (!this.#addonInitialized) {
--      return this.#getSuspendedChannel(resultChannel);
--    }
--
-     return resultChannel;
+   getURIFlags() {
+     return (
+-      Ci.nsIAboutModule.ALLOW_SCRIPT |
+-      Ci.nsIAboutModule.ENABLE_INDEXED_DB |
+-      Ci.nsIAboutModule.URI_MUST_LOAD_IN_CHILD |
+-      Ci.nsIAboutModule.URI_CAN_LOAD_IN_PRIVILEGEDABOUT_PROCESS |
+-      Ci.nsIAboutModule.URI_SAFE_FOR_UNTRUSTED_CONTENT
++      Ci.nsIAboutModule.ALLOW_SCRIPT | Ci.nsIAboutModule.IS_SECURE_CHROME_UI
+     );
    }
  
-@@ -595,29 +577,18 @@ export class AboutNewTabRedirectorChild extends BaseAboutNewTabRedirector {
- 
-     let pageURI;
- 
--    if (uri.spec.startsWith("about:home")) {
--      let cacheChannel = AboutHomeStartupCacheChild.maybeGetCachedPageChannel(
--        uri,
--        loadInfo
--      );
--      if (cacheChannel) {
--        return cacheChannel;
--      }
-+    if (uri.spec.startsWith("about:home") || uri.spec.startsWith("about:newtab")) {
-+      AboutHomeStartupCacheChild.disqualifyCache();
-+    }
-+    // With "New tabs" set to a blank page in Settings, about:newtab is
-+    // Firefox's blank tab page; about:home stays Hilal's page.
-+    if (
-+      uri.spec.startsWith("about:home") ||
-+      (uri.spec.startsWith("about:newtab") && lazy.BUILTIN_NEWTAB_ENABLED)
-+    ) {
-       pageURI = Services.io.newURI(this.defaultURL);
-     } else {
--      // The only other possibility is about:newtab.
--      //
--      // If about:newtab is being requested, then any subsequent request for
--      // about:home should _never_ request the cache (which might be woefully
--      // out of date compared to about:newtab), so we disqualify the cache if
--      // it still happens to be around.
--      AboutHomeStartupCacheChild.disqualifyCache();
--
--      if (lazy.BUILTIN_NEWTAB_ENABLED) {
--        pageURI = Services.io.newURI(this.defaultURL);
--      } else {
--        pageURI = this.getChromeURI(uri);
--      }
-+      pageURI = this.getChromeURI(uri);
-     }
- 
-     let resultChannel = Services.io.newChannelFromURIWithLoadInfo(
+@@ -472,7 +454,7 @@ class BaseAboutNewTabRedirector {
+  * before the AboutNewTabRedirectorChild has a chance to handle the request).
+  */
+ export class AboutNewTabRedirectorParent extends BaseAboutNewTabRedirector {
+-  #addonInitialized = false;
++  #addonInitialized = true;
+   #suspendedChannels = [];
+   #addonInitializedPromise = null;
+   #addonInitializedResolver = null;

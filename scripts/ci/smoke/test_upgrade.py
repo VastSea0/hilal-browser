@@ -87,3 +87,7 @@ class UpgradeTest(unittest.TestCase):
         )
         self.assertEqual([workspace["name"] for workspace in workspaces], ["Home", "Work"])
         self.assertTrue(all(workspace["shape"] for workspace in workspaces))
+
+    def test_new_tab_page(self):
+        self.start({"hilal.newtab.background": "color", "hilal.newtab.background.color": "sand"})
+        self.assertEqual(self.browser.js("return Services.prefs.getStringPref('hilal.newtab.background')"), "sand")

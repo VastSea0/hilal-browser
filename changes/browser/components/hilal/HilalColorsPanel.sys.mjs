@@ -9,6 +9,7 @@
 
 import { HilalAutomaticBoosts } from "moz-src:///browser/components/hilal/boosts/HilalAutomaticBoosts.sys.mjs";
 import { HilalColors } from "moz-src:///browser/components/hilal/HilalColors.sys.mjs";
+import { HilalPrefFields } from "moz-src:///browser/components/hilal/HilalPrefFields.sys.mjs";
 import { HilalSwatches } from "moz-src:///browser/components/hilal/HilalSwatches.sys.mjs";
 import { HilalTheme } from "moz-src:///browser/components/hilal/HilalTheme.sys.mjs";
 
@@ -47,7 +48,7 @@ class ColorsPanel {
     } else if (target == this.#get("this-site")) {
       HilalAutomaticBoosts.setExcluded(this.#site, !target.pressed);
     } else {
-      this.#save(target);
+      HilalPrefFields.save(target);
     }
     this.#showPageAccent();
   }
@@ -63,19 +64,7 @@ class ColorsPanel {
 
   fill() {
     this.#accent.value = HilalColors.normalize(HilalTheme.accentOf(this.#win));
-    for (const field of this.#view.querySelectorAll("[name^='hilal.']")) {
-      const { name } = field;
-      switch (prefs.getPrefType(name)) {
-        case prefs.PREF_BOOL:
-          field.pressed = prefs.getBoolPref(name);
-          break;
-        case prefs.PREF_INT:
-          field.value = prefs.getIntPref(name);
-          break;
-        default:
-          field.checked = field.value == prefs.getStringPref(name);
-      }
-    }
+    HilalPrefFields.show(this.#view);
     const site = this.#site;
     const thisSite = this.#get("this-site");
     thisSite.hidden = !site;
@@ -84,19 +73,6 @@ class ColorsPanel {
       this.#win.document.l10n.setArgs(thisSite, { host: site });
     }
     this.#showPageAccent();
-  }
-
-  #save({ name, value, pressed }) {
-    switch (prefs.getPrefType(name)) {
-      case prefs.PREF_BOOL:
-        prefs.setBoolPref(name, pressed);
-        break;
-      case prefs.PREF_INT:
-        prefs.setIntPref(name, value);
-        break;
-      default:
-        prefs.setStringPref(name, value);
-    }
   }
 
   #setAccent(color) {

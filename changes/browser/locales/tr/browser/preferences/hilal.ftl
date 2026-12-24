@@ -9,7 +9,7 @@ hilal-settings-nav-tabs = Kenar çubuğu ve sekmeler
 hilal-settings-nav-workspaces = Çalışma alanları
 hilal-settings-nav-shortcuts = Klavye kısayolları
 hilal-page-look =
-    .heading = Görünüm ve Boost'lar
+    .heading = Görünüm ve Boost’lar
     .description = Her çalışma alanına ayrı bir renk ya da hepsine tek renk; isterseniz siteler de bu renklere bürünür.
 hilal-page-tabs =
     .heading = Yerleşim, Sekmeler ve Gezinme
@@ -19,7 +19,7 @@ hilal-page-workspaces =
     .description = Hayatınızın her parçası için kendi sekmeleri ve rengi olan bir alan. Geçiş yapmak için kenar çubuğunda yana kaydırın.
 hilal-page-shortcuts =
     .heading = Klavye kısayolları
-    .description = Hilal'deki eylemlerin kısayolları. Düzenle'yi seçin, sonra yeni tuşlara basın.
+    .description = Hilal’deki eylemlerin kısayolları. Düzenle’yi seçin, sonra yeni tuşlara basın.
 
 ## Workspaces
 
@@ -103,12 +103,12 @@ hilal-bangs-save-button = Kaydet
 hilal-bangs-cancel-button = İptal
     .label = İptal
 hilal-bangs-trigger-label = Tetikleyici:
-hilal-bangs-searchurl-label = Arama URL'si:
-hilal-bangs-homeurl-label = Ana Sayfa URL'si (isteğe bağlı):
+hilal-bangs-searchurl-label = Arama URL’si:
+hilal-bangs-homeurl-label = Ana Sayfa URL’si (isteğe bağlı):
 hilal-bangs-default-label = (varsayılan)
 hilal-bangs-custom-label = (özel)
-hilal-bangs-error-required = Bir tetikleyici ve arama URL'si girin.
-hilal-bangs-error-query = Arama URL'sinde, arama sözcüklerinin geleceği yere {"{query}"} yazılmalı.
+hilal-bangs-error-required = Bir tetikleyici ve arama URL’si girin.
+hilal-bangs-error-query = Arama URL’sinde, arama sözcüklerinin geleceği yere {"{query}"} yazılmalı.
 hilal-bangs-error-reserved = !{ $trigger } yerleşik bir bang. Başka bir tetikleyici seçin.
 
 ## Keyboard Shortcuts
@@ -193,11 +193,11 @@ hilal-glass-off = Düz
 hilal-glass-glass = Cam
 hilal-glass-clear = Şeffaf
 hilal-links-external-title = Diğer uygulamalardan gelen bağlantılar
-hilal-links-external-desc = Mini pencere yalnızca sayfayı gösterir ve onu Hilal'e taşıyan bir düğmesi vardır; Arc'taki Little Arc gibi
+hilal-links-external-desc = Mini pencere yalnızca sayfayı gösterir ve onu Hilal’e taşıyan bir düğmesi vardır; Arc’taki Little Arc gibi
 hilal-links-external-mini = Mini pencere
 hilal-links-external-tab = Yeni sekme
 hilal-archive-title = Kullanılmayan sekmeleri arşivle
-hilal-archive-desc = Bakmadığınız sekmeler Son kapatılanlar'a gider. Sabitlenmiş sekmeler ve klasörler kalır.
+hilal-archive-desc = Bakmadığınız sekmeler Son kapatılanlar’a gider. Sabitlenmiş sekmeler ve klasörler kalır.
 hilal-archive-off = Asla
 hilal-archive-12h = 12 saat
 hilal-archive-24h = 1 gün
@@ -213,50 +213,13 @@ hilal-sidebar-footer-settings = Ayarlar
 
 ## Hilal Home and startup page
 
-hilal-home-homepage-group =
-    .label = Ana sayfa ve yeni sekmeler
-    .description = Yeni pencerede ve yeni sekmede ne açılacağı
-hilal-home-new-windows =
-    .label = Ana sayfa ve yeni pencereler
 hilal-home-choice-newtab =
     .label = { -brand-short-name } yeni sekme sayfası (varsayılan)
 hilal-home-newtab-group =
     .label = Yeni sekme sayfası
-    .description = { -brand-short-name } yeni sekme sayfasında neler görüneceği. Sayfadaki Özelleştir düğmesi de aynı ayarları değiştirir.
-hilal-home-newtab-background =
-    .label = Arka plan
-hilal-home-newtab-bg-none =
-    .label = Çalışma alanı renkleri
-hilal-home-newtab-bg-tint =
-    .label = Çalışma alanı tonu
-hilal-home-newtab-bg-sage =
-    .label = Adaçayı
-hilal-home-newtab-bg-sky =
-    .label = Gökyüzü
-hilal-home-newtab-bg-lavender =
-    .label = Lavanta
-hilal-home-newtab-bg-rose =
-    .label = Gül
-hilal-home-newtab-bg-sand =
-    .label = Kum
-hilal-home-newtab-bg-slate =
-    .label = Kurşuni
-hilal-home-newtab-bg-image =
-    .label = Kendi görseliniz
-hilal-home-newtab-clock-shapes =
-    .label = Saatin arkasında şekiller
-hilal-home-newtab-clock-24 =
-    .label = 24 saat biçimi
-hilal-home-newtab-date =
-    .label = Saatin altında tarih
-hilal-home-newtab-shortcuts =
-    .label = Kısayollar
-hilal-home-newtab-two-rows =
-    .label = İki satır kısayol
-hilal-home-newtab-chips =
-    .label = Yer imleri, geçmiş, indirilenler ve ayarlar düğmeleri
-hilal-home-newtab-reset =
-    .label = Yeni sekme sayfasını sıfırla
+hilal-home-newtab-customize =
+    .label = Yeni sekme sayfasını özelleştirin
+    .description = Arka planı, saati, kısayolları ve düğmeleri
 
 ## Hilal Control Center Hub & Unified Categories
 
@@ -330,8 +293,8 @@ hilal-page-system =
 hilal-privacy-group =
     .aria-label = Koruma düzeyi
 hilal-privacy-tier-standard-note = Günlük siteler için sıkı izleyici koruması, yalnızca HTTPS modu ve temiz bağlantılar.
-hilal-privacy-tier-strict-note = Ayrıca WebRTC'yi ve parola kaydetmeyi kapatır, hangi siteden geldiğinizi gizler. Çoğu görüntülü arama çalışmaz.
-hilal-privacy-tier-extreme-note = Ayrıca JavaScript'i kapatır, kamerayı, mikrofonu ve konumu engeller ve geçmişi kaydetmez. Birçok site çalışmaz.
+hilal-privacy-tier-strict-note = Ayrıca WebRTC’yi ve parola kaydetmeyi kapatır, hangi siteden geldiğinizi gizler. Çoğu görüntülü arama çalışmaz.
+hilal-privacy-tier-extreme-note = Ayrıca JavaScript’i kapatır, kamerayı, mikrofonu ve konumu engeller ve geçmişi kaydetmez. Birçok site çalışmaz.
 
 hilal-shortcuts-filter-input =
     .placeholder = Kısayolları filtrele…

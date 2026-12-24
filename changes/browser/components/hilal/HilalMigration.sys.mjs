@@ -109,6 +109,17 @@ const STEPS = [
       }
     }
   },
+
+  // The background of the new tab page is a single choice now.
+  function joinBackgrounds() {
+    const { prefs } = Services;
+    const background = "hilal.newtab.background";
+    if (prefs.getStringPref(background) == "color") {
+      prefs.setStringPref(background, prefs.getStringPref(`${background}.color`, "sage"));
+    }
+    prefs.clearUserPref(`${background}.color`);
+    prefs.clearUserPref("hilal.newtab.shortcuts.rows");
+  },
 ];
 
 export const HilalMigration = {
@@ -116,8 +127,13 @@ export const HilalMigration = {
   // alphabetical order.
   run() {
     for (let i = Services.prefs.getIntPref(VERSION_PREF, 0); i < STEPS.length; i++) {
-      STEPS[i]();
       Services.prefs.setIntPref(VERSION_PREF, i + 1);
+      // A step that fails must not keep the others from being taken.
+      try {
+        STEPS[i]();
+      } catch (error) {
+        console.error(error);
+      }
     }
   },
 };

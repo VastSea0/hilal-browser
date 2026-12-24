@@ -3,25 +3,25 @@
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 hilal-boost-edit-rename =
-    .label = Boost'u yeniden adlandır
+    .label = Boost’u yeniden adlandır
 hilal-boost-edit-shuffle =
     .label = Rastgele stil
 hilal-boost-edit-reset =
     .label = Tüm değişiklikleri sıfırla
 hilal-boost-edit-delete =
-    .label = Boost'u sil
+    .label = Boost’u sil
 hilal-boost-size = Boyut
 hilal-boost-case = Harf
 hilal-boost-zap = Zap
 hilal-boost-code = Kod
 hilal-boost-share = Paylaş
-hilal-boost-share-nothing-toast = Paylaşmadan önce Boost'ta bir değişiklik yapın
+hilal-boost-share-nothing-toast = Paylaşmadan önce Boost’ta bir değişiklik yapın
 
 hilal-boost-share-dialog =
-    .buttonlabelaccept = Boost'u paylaş
+    .buttonlabelaccept = Boost’u paylaş
     .buttonlabelcancel = Kapat
 hilal-boost-share-name-input =
-    .placeholder = Boost'um
+    .placeholder = Boost’um
 hilal-boost-share-shared-by = Yapan:
 hilal-boost-share-author-input =
     .placeholder = Anonim
@@ -51,14 +51,14 @@ hilal-boost-share-pane-clear =
 hilal-boost-shared-animation-copied-link = Bağlantı kopyalandı
 
 hilal-boost-receive-dialog =
-    .buttonlabelaccept = Boost'u al
+    .buttonlabelaccept = Boost’u al
     .buttonlabelcancel = Kapat
 hilal-boost-receive-made-for = Şu site için:
 hilal-boost-receive-by = Yapan:
 hilal-boost-receive-info =
     .tooltiptext = Bu Boost hakkında
-hilal-boost-receive-info-text = Boost yapanların adları doğrulanmaz. Boost'lar bir sayfanın görünüşünü CSS ve görsel filtrelerle değiştirebilir; kod çalıştıramaz ve verilerinizi hiçbir yere gönderemez. Bu Boost yalnızca { $domain } üzerinde çalışır.
-hilal-boost-receive-title = Bu Boost Hilal'e eklensin mi?
+hilal-boost-receive-info-text = Boost yapanların adları doğrulanmaz. Boost’lar bir sayfanın görünüşünü CSS ve görsel filtrelerle değiştirebilir; kod çalıştıramaz ve verilerinizi hiçbir yere gönderemez. Bu Boost yalnızca { $domain } üzerinde çalışır.
+hilal-boost-receive-title = Bu Boost Hilal’e eklensin mi?
 # The span carries the Boost icon in front of the word.
 hilal-boost-receive-description = Deneyin! İstediğiniz zaman adres çubuğundaki <span data-l10n-name="library">Boost</span> düğmesinden kapatabilirsiniz.
 hilal-boost-received-toast = Boost eklendi!
@@ -97,9 +97,9 @@ hilal-unzap-tooltip =
        *[other] { $elementCount } öğe zaplandı
     }
 hilal-boost-save =
-    .label = Boost'u dışa aktar
+    .label = Boost’u dışa aktar
 hilal-boost-load =
-    .label = Boost'u içe aktar
+    .label = Boost’u içe aktar
 hilal-panel-ui-boosts-exported-message = Boost dışa aktarıldı!
 hilal-boost-rename-boost-prompt = Boost için yeni bir ad girin
 
@@ -108,11 +108,11 @@ hilal-boost-rename-boost-prompt = Boost için yeni bir ad girin
 hilal-boosts-button =
     .label = Bu siteye Boost uygula
     .tooltiptext = { hilal-boosts-button.label }
-hilal-boosts-of-site = { $site } için Boost'lar
+hilal-boosts-of-site = { $site } için Boost’lar
 hilal-boosts-only-dark =
     .description = Yalnızca karanlık modda
 hilal-boosts-edit =
-    .title = Boost'u düzenle
+    .title = Boost’u düzenle
     .aria-label = { hilal-boosts-edit.title }
 hilal-boosts-new = Yeni Boost
 hilal-boost-share-error-toast = Bu Boost paylaşılamadı. Daha sonra tekrar deneyin.
@@ -139,7 +139,7 @@ hilal-boost-colors-switch =
 hilal-boost-invert-label = Ters çevir
 hilal-boost-theme-label = Tema
 hilal-boost-tint-browser-label = Tarayıcıyı da boya
-hilal-boost-tint-browser-desc = Site açıkken Hilal bu Boost'un rengini alır.
+hilal-boost-tint-browser-desc = Site açıkken Hilal bu Boost’un rengini alır.
 hilal-boost-adjust-label = Ayarla
 hilal-boost-text-title = Yazı
 hilal-boost-size-down =
@@ -176,7 +176,7 @@ hilal-boost-theme-button =
 hilal-boost-adjust-button =
     .title = Kontrast, parlaklık ve doygunluk
 hilal-boost-tint-browser-row =
-    .title = Site açıkken Hilal bu Boost'un rengini alır.
+    .title = Site açıkken Hilal bu Boost’un rengini alır.
 hilal-boost-size-group =
     .aria-label = Yazı boyutu
 hilal-boost-case-group =

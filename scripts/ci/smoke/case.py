@@ -38,6 +38,7 @@ class BrowserTest(unittest.TestCase):
 
     def setUp(self):
         self.addCleanup(self.browser.js, RESET)
+        self.site.requests.clear()
 
     def set_prefs(self, prefs):
         set_pref = """

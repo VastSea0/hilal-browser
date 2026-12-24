@@ -19,7 +19,7 @@ hilal-page-workspaces =
     .description = A space for each part of your life, with its own tabs and color. Swipe across the sidebar to switch.
 hilal-page-shortcuts =
     .heading = Keyboard shortcuts
-    .description = The keys for Hilal's actions. Choose Edit, then press the new keys.
+    .description = The keys for Hilal’s actions. Choose Edit, then press the new keys.
 
 ## Workspaces
 
@@ -44,7 +44,7 @@ hilal-compact-topbar-desc = Move the pointer to the top edge of the window or si
         [macos] ⌘⌥T
        *[other] Ctrl+Alt+T
     }.
-hilal-workspaces-reset-description = Deletes every workspace and its settings. This can't be undone.
+hilal-workspaces-reset-description = Deletes every workspace and its settings. This can’t be undone.
 hilal-workspaces-reset-button = Reset workspaces
     .label = Reset Workspaces
 hilal-workspaces-reset-confirm-title = Reset workspaces
@@ -56,15 +56,15 @@ hilal-theme-color-header = Colors
 hilal-accent-mode-title = Accent color
 hilal-accent-mode-desc = A color for each workspace, or one color everywhere
 hilal-auto-colors-header = Sites in your colors
-hilal-auto-boost-desc = Recolor sites you have not boosted with the browser's accent color. "Compatible" leaves sites that already have a dark theme alone.
+hilal-auto-boost-desc = Recolor sites you have not boosted with the browser’s accent color. "Compatible" leaves sites that already have a dark theme alone.
 hilal-auto-boost-darken-desc = Automatic boosts turn light pages dark while Hilal is dark.
-hilal-follow-site-title = Use the site's color for the browser
+hilal-follow-site-title = Use the site’s color for the browser
 hilal-follow-site-desc = Take the accent color of the page you are on, from its theme color or a guess from its design.
 hilal-accent-mode-workspace = Per workspace
     .label = Workspaces
 hilal-accent-mode-global = One color
     .label = Global Accent
-hilal-workspace-colors-subdesc = The browser takes on a workspace's color when you switch to it.
+hilal-workspace-colors-subdesc = The browser takes on a workspace’s color when you switch to it.
 hilal-workspace-active-badge = Active
     .label = Active
 hilal-global-color-title = Color
@@ -76,11 +76,11 @@ hilal-global-custom-color =
 
 hilal-app-icon-header = App icon
 hilal-icon-mode-title = Icon color mode
-hilal-icon-mode-desc = Keep one icon color from settings, or match the browser's main color automatically
+hilal-icon-mode-desc = Keep one icon color from settings, or match the browser’s main color automatically
 hilal-icon-mode-manual = Choose in settings
 hilal-icon-mode-auto = Follow browser color
 hilal-icon-picker-manual-desc = Pick a Material Design color for the browser icon across your OS.
-hilal-icon-picker-auto-desc = Automatically watching the browser's main color and updating the icon.
+hilal-icon-picker-auto-desc = Automatically watching the browser’s main color and updating the icon.
 hilal-icon-original = Original
 
 ## Privacy Level
@@ -130,9 +130,9 @@ hilal-shortcut-next-workspace-desc = Switch to the workspace after this one
 hilal-shortcut-prev-workspace = Previous workspace
 hilal-shortcut-prev-workspace-desc = Switch to the workspace before this one
 hilal-shortcut-compact-sidebar = Hide the sidebar
-hilal-shortcut-compact-sidebar-desc = It slides back in when the pointer reaches the window's edge
+hilal-shortcut-compact-sidebar-desc = It slides back in when the pointer reaches the window’s edge
 hilal-shortcut-compact-topbar = Hide the top bar
-hilal-shortcut-compact-topbar-desc = It slides back in when the pointer reaches the window's top
+hilal-shortcut-compact-topbar-desc = It slides back in when the pointer reaches the window’s top
 hilal-shortcut-sidebar-panel = Sidebar panel
 hilal-shortcut-sidebar-panel-desc = Show or hide the panel next to the sidebar
 hilal-shortcut-bookmarks = Bookmarks
@@ -215,50 +215,13 @@ hilal-sidebar-footer-settings = Settings
 
 ## Hilal Home and startup page
 
-hilal-home-homepage-group =
-    .label = Home page and new tabs
-    .description = What opens in a new window and in a new tab
-hilal-home-new-windows =
-    .label = Home page and new windows
 hilal-home-choice-newtab =
     .label = { -brand-short-name } new tab page (default)
 hilal-home-newtab-group =
     .label = New tab page
-    .description = What { -brand-short-name }’s new tab page shows. The Customize button on the page changes the same settings.
-hilal-home-newtab-background =
-    .label = Background
-hilal-home-newtab-bg-none =
-    .label = Workspace colors
-hilal-home-newtab-bg-tint =
-    .label = Workspace tint
-hilal-home-newtab-bg-sage =
-    .label = Sage
-hilal-home-newtab-bg-sky =
-    .label = Sky
-hilal-home-newtab-bg-lavender =
-    .label = Lavender
-hilal-home-newtab-bg-rose =
-    .label = Rose
-hilal-home-newtab-bg-sand =
-    .label = Sand
-hilal-home-newtab-bg-slate =
-    .label = Slate
-hilal-home-newtab-bg-image =
-    .label = Your image
-hilal-home-newtab-clock-shapes =
-    .label = Shapes behind the clock
-hilal-home-newtab-clock-24 =
-    .label = 24-hour clock
-hilal-home-newtab-date =
-    .label = Date under the clock
-hilal-home-newtab-shortcuts =
-    .label = Shortcuts
-hilal-home-newtab-two-rows =
-    .label = Two rows of shortcuts
-hilal-home-newtab-chips =
-    .label = Bookmarks, history, downloads and settings buttons
-hilal-home-newtab-reset =
-    .label = Reset new tab page
+hilal-home-newtab-customize =
+    .label = Customize the new tab page
+    .description = Its background, clock, shortcuts and buttons
 
 ## Hilal Control Center Hub & Unified Categories
 
