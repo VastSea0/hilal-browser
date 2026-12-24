@@ -2,315 +2,115 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-export var HilalBangs = {
-  DEFAULT_BANGS: Object.freeze({
-    g: {
-      search: "https://www.google.com/search?q={query}",
-      home: "https://www.google.com",
-    },
-    google: {
-      search: "https://www.google.com/search?q={query}",
-      home: "https://www.google.com",
-    },
-    yt: {
-      search: "https://www.youtube.com/results?search_query={query}",
-      home: "https://www.youtube.com",
-    },
-    youtube: {
-      search: "https://www.youtube.com/results?search_query={query}",
-      home: "https://www.youtube.com",
-    },
-    w: {
-      search: "https://en.wikipedia.org/wiki/Special:Search?search={query}",
-      home: "https://www.wikipedia.org",
-    },
-    wikipedia: {
-      search: "https://en.wikipedia.org/wiki/Special:Search?search={query}",
-      home: "https://www.wikipedia.org",
-    },
-    d: {
-      search: "https://duckduckgo.com/?q={query}",
-      home: "https://duckduckgo.com",
-    },
-    duckduckgo: {
-      search: "https://duckduckgo.com/?q={query}",
-      home: "https://duckduckgo.com",
-    },
-    gh: {
-      search: "https://github.com/search?q={query}",
-      home: "https://github.com",
-    },
-    github: {
-      search: "https://github.com/search?q={query}",
-      home: "https://github.com",
-    },
-    r: {
-      search: "https://www.reddit.com/search/?q={query}",
-      home: "https://www.reddit.com",
-    },
-    reddit: {
-      search: "https://www.reddit.com/search/?q={query}",
-      home: "https://www.reddit.com",
-    },
-    a: {
-      search: "https://www.amazon.com/s?k={query}",
-      home: "https://www.amazon.com",
-    },
-    amazon: {
-      search: "https://www.amazon.com/s?k={query}",
-      home: "https://www.amazon.com",
-    },
-    n: {
-      search: "https://www.netflix.com/search?q={query}",
-      home: "https://www.netflix.com",
-    },
-    netflix: {
-      search: "https://www.netflix.com/search?q={query}",
-      home: "https://www.netflix.com",
-    },
-    imdb: {
-      search: "https://www.imdb.com/find?q={query}",
-      home: "https://www.imdb.com",
-    },
-    tr: {
-      search: "https://translate.google.com/?sl=auto&tl=en&text={query}",
-      home: "https://translate.google.com",
-    },
-    translate: {
-      search: "https://translate.google.com/?sl=auto&tl=en&text={query}",
-      home: "https://translate.google.com",
-    },
-    tw: {
-      search: "https://twitter.com/search?q={query}",
-      home: "https://twitter.com",
-    },
-    twitter: {
-      search: "https://twitter.com/search?q={query}",
-      home: "https://twitter.com",
-    },
-    x: { search: "https://x.com/search?q={query}", home: "https://x.com" },
-    maps: {
-      search: "https://www.google.com/maps/search/{query}",
-      home: "https://maps.google.com",
-    },
-    b: {
-      search: "https://www.bing.com/search?q={query}",
-      home: "https://www.bing.com",
-    },
-    bing: {
-      search: "https://www.bing.com/search?q={query}",
-      home: "https://www.bing.com",
-    },
-    y: {
-      search: "https://search.yahoo.com/search?p={query}",
-      home: "https://yahoo.com",
-    },
-    yahoo: {
-      search: "https://search.yahoo.com/search?p={query}",
-      home: "https://yahoo.com",
-    },
-    ebay: {
-      search: "https://www.ebay.com/sch/i.html?_nkw={query}",
-      home: "https://www.ebay.com",
-    },
-    wiki: {
-      search: "https://en.wikipedia.org/wiki/Special:Search?search={query}",
-      home: "https://www.wikipedia.org",
-    },
-    wa: {
-      search: "https://www.wolframalpha.com/input?i={query}",
-      home: "https://www.wolframalpha.com",
-    },
-    wolfram: {
-      search: "https://www.wolframalpha.com/input?i={query}",
-      home: "https://www.wolframalpha.com",
-    },
-    stack: {
-      search: "https://stackoverflow.com/search?q={query}",
-      home: "https://stackoverflow.com",
-    },
-    so: {
-      search: "https://stackoverflow.com/search?q={query}",
-      home: "https://stackoverflow.com",
-    },
-    twitch: {
-      search: "https://www.twitch.tv/search?term={query}",
-      home: "https://www.twitch.tv",
-    },
-    pinterest: {
-      search: "https://www.pinterest.com/search/pins/?q={query}",
-      home: "https://www.pinterest.com",
-    },
-    spotify: {
-      search: "https://open.spotify.com/search/{query}",
-      home: "https://open.spotify.com",
-    },
-    steam: {
-      search: "https://store.steampowered.com/search/?term={query}",
-      home: "https://store.steampowered.com",
-    },
-    medium: {
-      search: "https://medium.com/search?q={query}",
-      home: "https://medium.com",
-    },
-    quora: {
-      search: "https://www.quora.com/search?q={query}",
-      home: "https://www.quora.com",
-    },
-    facebook: {
-      search: "https://www.facebook.com/search/top/?q={query}",
-      home: "https://www.facebook.com",
-    },
-    fb: {
-      search: "https://www.facebook.com/search/top/?q={query}",
-      home: "https://www.facebook.com",
-    },
-    instagram: {
-      search: "https://www.instagram.com/explore/tags/{query}",
-      home: "https://www.instagram.com",
-    },
-    ig: {
-      search: "https://www.instagram.com/explore/tags/{query}",
-      home: "https://www.instagram.com",
-    },
-  }),
+import { UrlbarUtils } from "moz-src:///browser/components/urlbar/UrlbarUtils.sys.mjs";
 
-  getBangsMap() {
-    const custom = this._readCustomBangs();
-    if (!custom || !custom.length) {
-      return this.DEFAULT_BANGS;
-    }
-    const merged = { ...this.DEFAULT_BANGS };
-    for (const entry of custom) {
-      if (
-        entry &&
-        typeof entry.trigger === "string" &&
-        typeof entry.search === "string"
-      ) {
-        const triggerClean = entry.trigger.replace(/^!/, "").toLowerCase();
-        if (triggerClean) {
-          merged[triggerClean] = {
-            search: entry.search,
-            home:
-              typeof entry.home === "string"
-                ? entry.home
-                : entry.search.replace(/\?.*$/, ""),
-          };
-        }
-      }
-    }
-    return merged;
-  },
+const lazy = {};
+ChromeUtils.defineESModuleGetters(lazy, {
+  SearchService: "moz-src:///toolkit/components/search/SearchService.sys.mjs",
+  UrlbarResult: "chrome://browser/content/urlbar/UrlbarResult.mjs",
+});
 
-  resolveQuery(query, { fallbackToDuckDuckGo = false } = {}) {
-    const bangInfo = this._parseQuery(query);
-    if (!bangInfo) {
-      return null;
-    }
+// The website (www/src/home/Bangs.tsx) and the Android app (search/Search.kt)
+// have the same list: name, home page, address of a search, bangs.
+// prettier-ignore
+const SITES = [
+  ["Google", "https://www.google.com", "https://www.google.com/search?q=", "g", "google"],
+  ["YouTube", "https://www.youtube.com", "https://www.youtube.com/results?search_query=", "yt", "youtube"],
+  ["Wikipedia", "https://www.wikipedia.org", "https://en.wikipedia.org/wiki/Special:Search?search=", "w", "wiki", "wikipedia"],
+  ["DuckDuckGo", "https://duckduckgo.com", "https://duckduckgo.com/?q=", "d", "duckduckgo"],
+  ["GitHub", "https://github.com", "https://github.com/search?q=", "gh", "github"],
+  ["Reddit", "https://www.reddit.com", "https://www.reddit.com/search/?q=", "r", "reddit"],
+  ["Amazon", "https://www.amazon.com", "https://www.amazon.com/s?k=", "a", "amazon"],
+  ["Netflix", "https://www.netflix.com", "https://www.netflix.com/search?q=", "n", "netflix"],
+  ["IMDb", "https://www.imdb.com", "https://www.imdb.com/find?q=", "imdb"],
+  ["Google Translate", "https://translate.google.com", "https://translate.google.com/?sl=auto&tl=en&text=", "tr", "translate"],
+  ["Twitter", "https://twitter.com", "https://twitter.com/search?q=", "tw", "twitter"],
+  ["X", "https://x.com", "https://x.com/search?q=", "x"],
+  ["Google Maps", "https://maps.google.com", "https://www.google.com/maps/search/", "maps"],
+  ["Bing", "https://www.bing.com", "https://www.bing.com/search?q=", "b", "bing"],
+  ["Yahoo", "https://yahoo.com", "https://search.yahoo.com/search?p=", "y", "yahoo"],
+  ["eBay", "https://www.ebay.com", "https://www.ebay.com/sch/i.html?_nkw=", "ebay"],
+  ["WolframAlpha", "https://www.wolframalpha.com", "https://www.wolframalpha.com/input?i=", "wa", "wolfram"],
+  ["Stack Overflow", "https://stackoverflow.com", "https://stackoverflow.com/search?q=", "so", "stack"],
+  ["Twitch", "https://www.twitch.tv", "https://www.twitch.tv/search?term=", "twitch"],
+  ["Pinterest", "https://www.pinterest.com", "https://www.pinterest.com/search/pins/?q=", "pinterest"],
+  ["Spotify", "https://open.spotify.com", "https://open.spotify.com/search/", "spotify"],
+  ["Steam", "https://store.steampowered.com", "https://store.steampowered.com/search/?term=", "steam"],
+  ["Medium", "https://medium.com", "https://medium.com/search?q=", "medium"],
+  ["Quora", "https://www.quora.com", "https://www.quora.com/search?q=", "quora"],
+  ["Facebook", "https://www.facebook.com", "https://www.facebook.com/search/top/?q=", "fb", "facebook"],
+  ["Instagram", "https://www.instagram.com", "https://www.instagram.com/explore/tags/", "ig", "instagram"],
+].map(([name, home, search, ...bangs]) => ({ name, home, search, bangs }));
 
-    const bangsMap = this.getBangsMap();
-    const bangEntry = bangsMap[bangInfo.bang];
-    if (bangEntry) {
-      let resolvedUrl = "";
-      if (!bangInfo.query) {
-        resolvedUrl = bangEntry.home;
-      } else {
-        resolvedUrl = bangEntry.search.replace(
-          "{query}",
-          encodeURIComponent(bangInfo.query)
-        );
-      }
-      try {
-        const uri = Services.io.newURI(resolvedUrl);
-        if (uri.scheme === "http" || uri.scheme === "https") {
-          return { url: resolvedUrl };
-        }
-      } catch (e) {
-        // ignore invalid/non-http URLs
-      }
-      return null;
-    }
+/** The user's own bangs are search engines whose keyword starts with "!". */
+async function getOwnSites() {
+  const engines = await lazy.SearchService.getVisibleEngines();
+  return engines.map(engine => ({
+    name: engine.name,
+    home: engine.searchForm,
+    bangs: engine.aliases
+      .filter(alias => alias.startsWith("!"))
+      .map(alias => alias.slice(1).toLowerCase()),
+  }));
+}
 
-    let shouldFallback = fallbackToDuckDuckGo;
-    try {
-      shouldFallback = shouldFallback && Services.prefs.getBoolPref("hilal.bangs.fallback_to_ddg", false);
-    } catch (e) {
-      shouldFallback = false;
-    }
+function makeResult({ name, url, bang, words = "", heuristic }) {
+  return new lazy.UrlbarResult({
+    type: UrlbarUtils.RESULT_TYPE.KEYWORD,
+    source: UrlbarUtils.RESULT_SOURCE.SEARCH,
+    heuristic,
+    payload: {
+      title: words ? `${name}: ${words}` : `${name} (!${bang})`,
+      url,
+      icon: UrlbarUtils.getIconForUrl(url),
+      keyword: `!${bang}`,
+      input: `!${bang} ${words}`,
+    },
+  });
+}
 
-    // Not a bang Hilal knows (say "!important css"): search for the words
-    // as typed instead of dropping the first one.
-    if (!shouldFallback) {
-      return null;
-    }
+function makeSearchResult({ name, search }, bang, words) {
+  if (search) {
+    const url = search + encodeURIComponent(words);
+    return makeResult({ name, url, bang, words, heuristic: true });
+  }
+  return new lazy.UrlbarResult({
+    type: UrlbarUtils.RESULT_TYPE.SEARCH,
+    source: UrlbarUtils.RESULT_SOURCE.SEARCH,
+    heuristic: true,
+    payload: { engine: name, keyword: `!${bang}`, query: words },
+  });
+}
 
-    const duckDuckGoQuery = `!${bangInfo.rawBang}${
-      bangInfo.query ? ` ${bangInfo.query}` : ""
-    }`;
-    return {
-      url: `https://duckduckgo.com/?q=${this._encodeDuckDuckGoQuery(
-        duckDuckGoQuery
-      )}`,
-    };
-  },
-
-  getDefaultBangs() {
-    return this.DEFAULT_BANGS;
-  },
-
-  getCustomBangs() {
-    return this._readCustomBangs();
-  },
-
-  setCustomBangs(bangs) {
-    Services.prefs.setStringPref(
-      "hilal.bangs.custom",
-      JSON.stringify(bangs)
-    );
-  },
-
-  _readCustomBangs() {
-    try {
-      return JSON.parse(
-        Services.prefs.getStringPref("hilal.bangs.custom", "[]")
-      );
-    } catch {
+export const HilalBangs = {
+  /**
+   * What the address bar offers for a word such as "!w", which sends the other
+   * words straight to a site.
+   *
+   * @param {UrlbarQueryContext} queryContext
+   * @returns {Promise<UrlbarResult[]>}
+   */
+  async getResults({ searchString }) {
+    const [match, typed] = searchString.match(/(?:^|\s)!(\S*)(?:\s|$)/) ?? [];
+    if (!match) {
       return [];
     }
-  },
-
-  _parseQuery(query) {
-    const trimmed = String(query || "").trim();
-    if (!trimmed) {
-      return null;
+    const bang = typed.toLowerCase();
+    const words = searchString.replace(match, " ").trim();
+    const sites = [...(await getOwnSites()), ...SITES];
+    const site = sites.find(({ bangs }) => bangs.includes(bang));
+    if (words) {
+      return site ? [makeSearchResult(site, bang, words)] : [];
     }
 
-    const match = trimmed.match(/(?:^|\s)!([a-zA-Z0-9_-]+)(?:\s|$)/i);
-    if (!match) {
-      return null;
+    // Without other words, "!" and "!w" show which bangs there are.
+    const results = site ? [makeResult({ ...site, url: site.home, bang, heuristic: true })] : [];
+    for (const { name, home, bangs } of sites.filter(other => other != site)) {
+      const longer = bangs.find(other => other.startsWith(bang));
+      if (longer) {
+        results.push(makeResult({ name, url: home, bang: longer, heuristic: false }));
+      }
     }
-
-    const bangWord = `!${match[1]}`;
-    const extractedQuery = trimmed
-      .replace(
-        new RegExp(
-          "(?:^|\\s)" +
-            bangWord.replace(/[.*+?^${}()|[\]\\\/]/g, "\\$&") +
-            "(?:\\s|$)",
-          "i"
-        ),
-        " "
-      )
-      .trim();
-
-    return {
-      bang: match[1].toLowerCase(),
-      rawBang: match[1],
-      query: extractedQuery,
-    };
-  },
-
-  _encodeDuckDuckGoQuery(query) {
-    return encodeURIComponent(query).replace(/%20/g, "+");
+    return results;
   },
 };

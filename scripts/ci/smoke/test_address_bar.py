@@ -1,7 +1,5 @@
 """What Hilal adds to the address bar."""
 
-import json
-
 from .case import BrowserTest
 
 
@@ -88,25 +86,30 @@ class BangsTest(AddressBarTest):
               const { SearchService } = ChromeUtils.importESModule(
                 "moz-src:///toolkit/components/search/SearchService.sys.mjs"
               );
-              const engine = await SearchService.addUserEngine({ name: "Test", url: args[0] });
+              const [url, bangUrl] = args;
+              const { USER } = SearchService.CHANGE_REASON;
+              const engine = await SearchService.addUserEngine({ name: "Test", url });
+              const story = await SearchService.addUserEngine({ name: "Stories", url: bangUrl, alias: "!story" });
               const before = await SearchService.getDefault();
-              await SearchService.setDefault(engine, SearchService.CHANGE_REASON.USER);
-              window.removeEngine = async () => {
-                await SearchService.setDefault(before, SearchService.CHANGE_REASON.USER);
-                await SearchService.removeEngine(engine, SearchService.CHANGE_REASON.USER);
+              await SearchService.setDefault(engine, USER);
+              window.removeEngines = async () => {
+                await SearchService.setDefault(before, USER);
+                await SearchService.removeEngine(engine, USER);
+                await SearchService.removeEngine(story, USER);
               };
             """,
             self.site.url("/two?words={searchTerms}"),
+            self.site.url("/long?words={searchTerms}"),
         )
-        self.addCleanup(self.browser.js, "await removeEngine()")
-        self.set_prefs(
-            {"hilal.bangs.custom": json.dumps([{"trigger": "!story", "search": self.site.url("/long?words={query}")}])}
-        )
+        self.addCleanup(self.browser.js, "await removeEngines()")
 
-    def test_a_bang_goes_to_its_site_and_other_words_stay(self):
+    def rows(self):
+        return self.browser.js("return gURLBar.view.visibleResults.map(({ payload }) => [payload.title, payload.url])")
+
+    def test_own_bang_is_the_keyword_of_a_search_engine(self):
         for text, address in {
-            "!story red kite": "/long?words=red%20kite",
-            "red kite !story": "/long?words=red%20kite",
+            "!story red kite": "/long?words=red+kite",
+            "red kite !story": "/long?words=red+kite",
             "!important css": "/two?words=%21important+css",
         }.items():
             with self.subTest(text):
@@ -114,6 +117,28 @@ class BangsTest(AddressBarTest):
                 self.type(text)
                 self.browser.press("Enter")
                 self.browser.wait("return gBrowser.currentURI.spec == args[0]", self.site.url(address))
+
+    def test_a_bang_shows_where_it_leads(self):
+        search = "https://en.wikipedia.org/wiki/Special:Search?search=red%20kite"
+        for text, expected in {
+            "!w red kite": ["Wikipedia: red kite", search],
+            "red kite !W": ["Wikipedia: red kite", search],
+            "!w": ["Wikipedia (!w)", "https://www.wikipedia.org"],
+        }.items():
+            with self.subTest(text):
+                self.type(text)
+                self.browser.wait("return gURLBar.view.selectedResult?.payload.url == args[0]", expected[1])
+                self.assertEqual(self.rows()[0], expected)
+
+    def test_an_exclamation_mark_lists_the_bangs(self):
+        self.type("!")
+        self.browser.wait("return gURLBar.view.visibleResults.length > 5")
+        self.assertEqual(self.rows()[1][0], "Stories (!story)")
+        self.browser.screenshot("bangs")
+        self.browser.press("Down")
+        self.browser.press("Down")
+        self.browser.type("red kite")
+        self.browser.wait("return gURLBar.view.selectedResult?.payload.title == 'Google: red kite'")
 
 
 class WorkspaceActionsTest(AddressBarTest):

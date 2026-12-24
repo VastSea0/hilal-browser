@@ -134,7 +134,6 @@ pref("browser.link.open_newwindow.override.external", 2);
 
 // Hilal's own preferences.
 pref("hilal.privacy.level", "standard"); // or "strict", "extreme"
-pref("hilal.bangs.fallback_to_ddg", false);
 
 pref("hilal.toolbar.inSidebar", false); // Needs sidebar.verticalTabs.
 pref("hilal.toolbar.autohide", false); // For toolbars at the top.

@@ -10,6 +10,7 @@ const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
   CustomizableUI: "moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs",
+  SearchService: "moz-src:///toolkit/components/search/SearchService.sys.mjs",
 });
 
 const VERSION_PREF = "hilal.migration.version";
@@ -155,6 +156,21 @@ const STEPS = [
     }
     prefs.clearUserPref(`${background}.color`);
     prefs.clearUserPref("hilal.newtab.shortcuts.rows");
+  },
+
+  // The user's own bangs are search engines now, with the bang as keyword.
+  async function moveBangs() {
+    const pref = "hilal.bangs.custom";
+    const bangs = JSON.parse(Services.prefs.getStringPref(pref, "[]"));
+    for (const { trigger, search } of bangs.filter(({ search }) => URL.canParse(search))) {
+      const bang = `!${trigger.replace(/^!/, "")}`;
+      await lazy.SearchService.addUserEngine({
+        name: `${new URL(search).hostname} (${bang})`,
+        url: search.replace("{query}", "{searchTerms}"),
+        alias: bang,
+      });
+    }
+    Services.prefs.clearUserPref(pref);
   },
 ];
 

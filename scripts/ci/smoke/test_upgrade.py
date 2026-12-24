@@ -130,6 +130,25 @@ class UpgradeTest(NewProfileTest):
         self.assertEqual([workspace["name"] for workspace in workspaces], ["Home", "Work"])
         self.assertTrue(all(workspace["shape"] for workspace in workspaces))
 
+    def test_own_bangs(self):
+        bangs = [
+            {"trigger": "!story", "search": "https://news.example/find?q={query}", "home": "https://news.example"},
+            {"trigger": "old", "search": "not an address"},
+        ]
+        self.start({"hilal.bangs.custom": json.dumps(bangs)})
+        self.browser.wait("return !Services.prefs.prefHasUserValue('hilal.bangs.custom')")
+        name, address = self.browser.js(
+            """
+              const { SearchService } = ChromeUtils.importESModule(
+                "moz-src:///toolkit/components/search/SearchService.sys.mjs"
+              );
+              const engine = await SearchService.getEngineByAlias("!story");
+              return [engine.name, engine.getSubmission("red kite").uri.spec];
+            """
+        )
+        self.assertEqual(name, "news.example (!story)")
+        self.assertEqual(address, "https://news.example/find?q=red+kite")
+
     def test_new_tab_page(self):
         self.start({"hilal.newtab.background": "color", "hilal.newtab.background.color": "sand"})
         self.assertEqual(self.browser.js("return Services.prefs.getStringPref('hilal.newtab.background')"), "sand")
