@@ -4,15 +4,34 @@ import json
 
 from .case import NewProfileTest
 
+# With a button of uBlock Origin next to the address bar
 TOOLBARS = {
     "placements": {
-        "nav-bar": ["back-button", "urlbar-container", "downloads-button", "unified-extensions-button"],
-        "TabsToolbar": ["tabbrowser-tabs"],
+        "widget-overflow-fixed-list": [],
+        "unified-extensions-area": [],
+        "nav-bar": [
+            "back-button",
+            "forward-button",
+            "stop-reload-button",
+            "customizableui-special-spring1",
+            "vertical-spacer",
+            "urlbar-container",
+            "customizableui-special-spring2",
+            "downloads-button",
+            "fxa-toolbar-menu-button",
+            "reset-pbm-toolbar-button",
+            "ublock0_raymondhill_net-browser-action",
+            "unified-extensions-button",
+        ],
+        "toolbar-menubar": ["menubar-items"],
+        "TabsToolbar": ["firefox-view-button", "tabbrowser-tabs", "new-tab-button", "alltabs-button"],
+        "vertical-tabs": [],
+        "PersonalToolbar": ["personal-bookmarks"],
     },
-    "seen": [],
-    "dirtyAreaCache": ["nav-bar"],
+    "seen": ["reset-pbm-toolbar-button", "ublock0_raymondhill_net-browser-action", "developer-button"],
+    "dirtyAreaCache": ["unified-extensions-area", "nav-bar", "vertical-tabs"],
     "currentVersion": 24,
-    "newElementCount": 0,
+    "newElementCount": 2,
 }
 
 WORKSPACES = [
@@ -39,11 +58,15 @@ class UpgradeTest(NewProfileTest):
                 "hilal.tabs.layoutMode": "horizontal",
                 "hilal.compact.enabled": True,
                 "hilal.compact.hide_toolbox": True,
+                "hilal.links.external": "tab",
                 "layout.css.prefers-color-scheme.content-override": 0,
             }
         )
         self.assertEqual(self.browser.js("return gBrowser.tabContainer.getAttribute('orient')"), "horizontal")
         self.assertTrue(self.browser.js("return Services.prefs.getBoolPref('hilal.toolbar.autohide')"))
+        self.assertEqual(
+            self.browser.js("return Services.prefs.getIntPref('browser.link.open_newwindow.override.external')"), -1
+        )
         self.browser.wait("return matchMedia('(prefers-color-scheme: dark)').matches")
 
     def test_everything_in_the_sidebar(self):
@@ -66,17 +89,41 @@ class UpgradeTest(NewProfileTest):
         self.assertEqual(self.browser.js("return gBrowser.tabContainer.getAttribute('orient')"), "vertical")
         self.browser.wait("return !SidebarController.getUIState().launcherVisible")
 
-    def test_own_toolbar_and_workspaces(self):
-        self.start(
-            {
-                "browser.uiCustomization.state": json.dumps(TOOLBARS),
-                "hilal.workspaces.data": json.dumps(WORKSPACES),
-            }
+    def check_toolbars(self, tab_strip):
+        """The user's buttons are where they were, and Hilal's are among them."""
+        buttons, tabs = self.browser.js("return ['nav-bar', 'TabsToolbar'].map(CustomizableUI.getWidgetIdsInArea)")
+        self.assertEqual(
+            buttons,
+            [
+                "sidebar-button",
+                "back-button",
+                "forward-button",
+                "stop-reload-button",
+                "customizableui-special-spring1",
+                "vertical-spacer",
+                "hilal-workspaces-button",
+                "urlbar-container",
+                "customizableui-special-spring2",
+                "hilal-colors-button",
+                "downloads-button",
+                "fxa-toolbar-menu-button",
+                "reset-pbm-toolbar-button",
+                "ublock0_raymondhill_net-browser-action",
+                "unified-extensions-button",
+            ],
         )
-        buttons = self.browser.js("return CustomizableUI.getWidgetIdsInArea('nav-bar')")
-        self.assertIn("hilal-workspaces-button", buttons)
-        self.assertIn("hilal-colors-button", buttons)
-        self.assertLess(buttons.index("back-button"), buttons.index("hilal-workspaces-button"))
+        self.assertEqual(tabs, tab_strip)
+
+    def test_own_toolbar(self):
+        self.start({"browser.uiCustomization.state": json.dumps(TOOLBARS)})
+        self.check_toolbars([])
+
+    def test_own_toolbar_and_tabs_at_the_top(self):
+        self.start({"browser.uiCustomization.state": json.dumps(TOOLBARS), "hilal.tabs.layoutMode": "horizontal"})
+        self.check_toolbars(["tabbrowser-tabs", "new-tab-button"])
+
+    def test_workspaces(self):
+        self.start({"hilal.workspaces.data": json.dumps(WORKSPACES)})
         workspaces = self.browser.js(
             "return JSON.parse(Services.prefs.getStringPref('hilal.workspaces.data'))"
         )

@@ -6,7 +6,42 @@ import { HilalShapes } from "moz-src:///browser/components/hilal/workspaces/Hila
 import { HilalTheme } from "moz-src:///browser/components/hilal/HilalTheme.sys.mjs";
 import { HilalWorkspaces } from "moz-src:///browser/components/hilal/workspaces/HilalWorkspaces.sys.mjs";
 
+const lazy = {};
+
+ChromeUtils.defineESModuleGetters(lazy, {
+  CustomizableUI: "moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs",
+});
+
 const VERSION_PREF = "hilal.migration.version";
+
+/** Calls a function when a topic is sent for the first time. */
+function once(topic, callback) {
+  Services.obs.addObserver(function observer(subject) {
+    Services.obs.removeObserver(observer, topic);
+    callback(subject);
+  }, topic);
+}
+
+/**
+ * Firefox's toolbars were hidden, so all that the user changed there is which
+ * extensions have a button next to the address bar. Hilal's own buttons are
+ * missing, and those of the tab strip have moved in with vertical tabs.
+ */
+function arrangeToolbars() {
+  const { CustomizableUI } = lazy;
+  for (const [button, neighbor] of [
+    ["hilal-workspaces-button", "urlbar-container"],
+    ["hilal-colors-button", "downloads-button"],
+  ]) {
+    const place = CustomizableUI.getPlacementOfWidget(neighbor);
+    CustomizableUI.addWidgetToArea(button, CustomizableUI.AREA_NAVBAR, place?.position);
+  }
+  for (const button of ["firefox-view-button", "new-tab-button", "alltabs-button"]) {
+    CustomizableUI.removeWidgetFromArea(button);
+  }
+  // Tabs at the top get the default buttons.
+  Services.prefs.clearUserPref("browser.uiCustomization.horizontalTabstrip");
+}
 
 // What a profile from an older Hilal needs once, in order. Only add at the
 // end: the pref counts the steps a profile has been through.
@@ -25,16 +60,17 @@ const STEPS = [
   // copies of them.
   function useFirefoxWindow() {
     const { prefs } = Services;
-    if (prefs.getStringPref("hilal.tabs.layoutMode", "") == "horizontal") {
-      prefs.setBoolPref("sidebar.verticalTabs", false);
-    }
     if (prefs.getStringPref("hilal.toolbar.position", "") == "sidebar") {
       prefs.setBoolPref("hilal.toolbar.inSidebar", true);
     }
     if (prefs.getBoolPref("hilal.compact.hide_toolbox", false)) {
       prefs.setBoolPref("hilal.toolbar.autohide", true);
     }
-    const verticalTabs = prefs.getBoolPref("sidebar.verticalTabs");
+    if (prefs.getStringPref("hilal.links.external", "") == "tab") {
+      // As Firefox does it.
+      prefs.setIntPref("browser.link.open_newwindow.override.external", -1);
+    }
+    const verticalTabs = prefs.getStringPref("hilal.tabs.layoutMode", "") != "horizontal";
     const sidebar = {
       launcherExpanded: verticalTabs,
       launcherVisible: verticalTabs && !prefs.getBoolPref("hilal.compact.enabled", false),
@@ -55,24 +91,20 @@ const STEPS = [
     prefs.clearUserPref("widget.macos.native-popovers");
     prefs.clearUserPref("widget.windows.mica");
 
-    // Firefox's toolbars were hidden, so all that the user changed there is
-    // which extensions have a button next to the address bar.
-    const toolbars = "browser.uiCustomization.state";
-    if (prefs.prefHasUserValue(toolbars)) {
-      const { placements, ...state } = JSON.parse(prefs.getStringPref(toolbars));
-      delete placements.TabsToolbar;
-      const buttons = placements["nav-bar"];
-      if (buttons) {
-        buttons.splice(buttons.indexOf("urlbar-container"), 0, "hilal-workspaces-button");
-        buttons.splice(buttons.indexOf("downloads-button"), 0, "hilal-colors-button");
+    // On macOS, CustomizableUI has already read the user's toolbars. It takes
+    // changes only once a window has them.
+    const ownToolbars = prefs.prefHasUserValue("browser.uiCustomization.state");
+    once("browser-window-before-show", () => {
+      if (ownToolbars) {
+        arrangeToolbars();
       }
-      prefs.setStringPref(toolbars, JSON.stringify({ placements, ...state }));
-    }
+      if (!verticalTabs) {
+        prefs.setBoolPref("sidebar.verticalTabs", false);
+      }
+    });
 
     // The windows of the last session had Firefox's sidebar hidden.
-    const topic = "sessionstore-state-read";
-    Services.obs.addObserver(function showSidebars(file) {
-      Services.obs.removeObserver(showSidebars, topic);
+    once("sessionstore-state-read", file => {
       if (file.data) {
         const session = JSON.parse(file.data);
         for (const win of [...session.windows, ...(session._closedWindows ?? [])]) {
@@ -80,7 +112,7 @@ const STEPS = [
         }
         file.data = JSON.stringify(session);
       }
-    }, topic);
+    });
   },
 
   // Firefox opens the welcome page in a profile without a note of the version
@@ -123,8 +155,7 @@ const STEPS = [
 ];
 
 export const HilalMigration = {
-  // Firefox has not read the session and the toolbars yet: modules start in
-  // alphabetical order.
+  // Firefox has not read the session yet: modules start in alphabetical order.
   run() {
     for (let i = Services.prefs.getIntPref(VERSION_PREF, 0); i < STEPS.length; i++) {
       Services.prefs.setIntPref(VERSION_PREF, i + 1);
