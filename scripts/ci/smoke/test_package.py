@@ -69,6 +69,25 @@ class PackageTest(BrowserTest):
             )
         )
 
+    def test_no_fox_in_pictures(self):
+        # The list in jar.mn does nothing for a picture that Firefox has moved.
+        for address, picture in {
+            "chrome://browser/skin/preferences/fox-ai.svg": "illustration",
+            "chrome://browser/skin/firefox-view.svg": "icons/crescent",
+            "chrome://global/skin/illustrations/no-connection.svg": "illustration",
+        }.items():
+            with self.subTest(address):
+                self.assertTrue(
+                    self.browser.js(
+                        """
+                          const [shown, hilal] = await Promise.all(args.map(async url => (await fetch(url)).text()));
+                          return shown == hilal;
+                        """,
+                        address,
+                        f"chrome://browser/content/hilal/{picture}.svg",
+                    )
+                )
+
     def test_ads_are_blocked(self):
         self.browser.js("gBrowser.selectedTab = gBrowser.addTrustedTab(args[0])", self.site.url("/ads"))
         self.browser.wait("return gBrowser.selectedTab.label == 'No ads'", timeout=60)

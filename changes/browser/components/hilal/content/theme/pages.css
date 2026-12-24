@@ -24,6 +24,11 @@
   --table-border-color: var(--outline-variant);
 }
 
+/* Dialogs lie on top. In the dark, Firefox has a gray for them. */
+:root[dialogroot] {
+  --background-color-canvas: var(--surface-container-high) !important;
+}
+
 /* The list of pages at the side: the selected one is a filled pill. */
 moz-page-nav-button {
   --page-nav-button-text-color: var(--on-surface-variant);
@@ -33,16 +38,25 @@ moz-page-nav-button {
   --page-nav-button-indicator-width: 0;
 }
 
-/* Hilal's logo on a shape, where Firefox shows its fox */
-.img-container > img,
-img.illustration[src$="cpm-fox-illustration.svg"] {
-  box-sizing: border-box;
-  width: 200px;
-  height: 200px;
-  padding: 52px;
-  content: url("chrome://branding/content/about-logo.png");
-  background-color: light-dark(var(--primary), var(--primary-container));
-  mask: url("chrome://browser/content/hilal/shapes/cookie9.svg") center / 100% 100% no-repeat;
+moz-promo {
+  --promo-background-color: var(--surface-container-high);
+  --promo-border-color: transparent;
+}
+
+/* The colors of content/illustration.svg. */
+img,
+moz-promo {
+  -moz-context-properties: fill, stroke;
+  fill: var(--primary-container);
+  stroke: var(--on-primary-container);
+}
+
+/* Firefox View has these in place of the design tokens. */
+:root:has(link[href="chrome://browser/content/firefoxview/firefoxview.css"]) {
+  --newtab-background-color: var(--surface);
+  --newtab-background-color-secondary: var(--surface-container-low);
+  --newtab-primary-action-background: var(--primary);
+  --newtab-text-primary-color: var(--on-surface);
 }
 
 /* Add-ons: a list is one group of rows, like in Hilal's menus. */

@@ -4,3 +4,22 @@
 
 browser.jar:
         content/browser/hilal/ (content/**)
+
+# Firefox's mascot and logos
+% override chrome://browser/content/controlcenter/assets/fox-concern.svg chrome://browser/content/hilal/illustration.svg
+% override chrome://browser/content/firefoxview/history-empty.svg chrome://browser/content/hilal/illustration.svg
+% override chrome://browser/content/firefoxview/synced-tabs-empty.svg chrome://browser/content/hilal/illustration.svg
+% override chrome://browser/content/firefoxview/synced-tabs-error.svg chrome://browser/content/hilal/illustration.svg
+% override chrome://browser/skin/addons/extensions-panel-empty-illustration.svg chrome://browser/content/hilal/illustration.svg
+% override chrome://browser/skin/firefox-view.svg chrome://browser/content/hilal/icons/crescent.svg
+% override chrome://browser/skin/preferences/fox-ai.svg chrome://browser/content/hilal/illustration.svg
+% override chrome://browser/skin/sidebar/firefox.svg chrome://browser/content/hilal/icons/crescent.svg
+% override chrome://browser/skin/window-firefox.svg chrome://browser/skin/window.svg
+% override chrome://devtools/skin/images/aboutdebugging-firefox-logo.svg chrome://browser/content/hilal/icons/crescent.svg
+% override chrome://devtools/skin/images/aboutdebugging-firefox-nightly.svg chrome://branding/content/about-logo.svg
+% override chrome://global/content/megalist/icons/cpm-fox-illustration.svg chrome://browser/content/hilal/illustration.svg
+% override chrome://global/skin/illustrations/kit-concerned.svg chrome://browser/content/hilal/illustration.svg
+% override chrome://global/skin/illustrations/kit-happy.svg chrome://browser/content/hilal/illustration.svg
+% override chrome://global/skin/illustrations/kit-in-circle.svg chrome://browser/content/hilal/illustration.svg
+% override chrome://global/skin/illustrations/no-connection.svg chrome://browser/content/hilal/illustration.svg
+% override chrome://global/skin/illustrations/security-error.svg chrome://browser/content/hilal/illustration.svg
