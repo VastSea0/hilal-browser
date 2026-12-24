@@ -38,6 +38,17 @@ const PRIVATE_ACCENT = "#8000d7";
 
 const themes = new Map();
 
+let builtInThemes;
+
+/**
+ * Firefox does this once the browser is idle. If that happened while the user
+ * chooses a theme, the second installation would undo the choice.
+ */
+function installBuiltInThemes() {
+  builtInThemes ??= lazy.BuiltInThemes.ensureBuiltInThemes();
+  return builtInThemes;
+}
+
 // What pages ask for, by their window global: { boost, site }.
 const pageAccents = new WeakMap();
 
@@ -115,6 +126,7 @@ export const HilalTheme = {
   init() {
     Services.prefs.addObserver("hilal.theme.", this);
     Services.obs.addObserver(this, HilalWorkspaces.TOPIC);
+    installBuiltInThemes();
   },
 
   observe() {
@@ -174,8 +186,7 @@ export const HilalTheme = {
   },
 
   async setMode(mode) {
-    // Until the browser is idle, only the theme in use is installed.
-    await lazy.BuiltInThemes.ensureBuiltInThemes();
+    await installBuiltInThemes();
     const theme = await lazy.AddonManager.getAddonByID(MODES[mode]);
     await theme.enable();
   },
