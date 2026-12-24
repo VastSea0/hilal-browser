@@ -101,8 +101,6 @@ hilal-newtab-dialog-delete = Remove
 
 ## Hilal Toolbar
 
-hilal-toolbar-clear =
-    .title = Clear
 hilal-copy-link-button =
     .label = Copy link
     .tooltiptext = { hilal-copy-link-button.label }
@@ -111,29 +109,6 @@ hilal-link-copied = Link copied
 # Variables:
 #   $workspace (String) - The name of the workspace to switch to
 hilal-switch-to-workspace = Switch to { $workspace }
-hilal-toolbar-theme =
-    .title = Page Theme & Tone
-hilal-toolbar-sidebar-toggle =
-    .title = Toggle Sidebar
-hilal-toolbar-settings =
-    .title = Settings
-hilal-toolbar-newtab =
-    .title = New Tab
-hilal-toolbar-back =
-    .title = Back
-hilal-toolbar-forward =
-    .title = Forward
-hilal-toolbar-reload =
-    .title = Reload
-hilal-toolbar-stop =
-    .title = Stop
-hilal-toolbar-close-tab =
-    .title = Close tab
-    .aria-label = Close tab
-hilal-toolbar-split-view =
-    .title = Split view
-hilal-toolbar-new-workspace =
-    .title = New workspace
 
 ## Hilal's part of the browser window
 
@@ -174,30 +149,6 @@ hilal-menu-toolbar-in-sidebar =
 
 ## Hilal shell
 
-hilal-shell-workspaces = Workspaces
-hilal-shell-new-workspace = New workspace
-# Variables:
-#   $name (String) - the workspace name
-hilal-ws-chip =
-    .title = { $name } (right-click to edit)
-# Variables:
-#   $name (String) - the workspace name
-hilal-ws-pill =
-    .title = Workspace: { $name }. Click to switch, right-click to edit.
-hilal-sidebar-bookmarks =
-    .title = Bookmarks
-hilal-sidebar-history =
-    .title = History
-hilal-sidebar-downloads =
-    .title = Downloads
-hilal-sidebar-passwords =
-    .title = Passwords
-hilal-sidebar-privacy =
-    .title = Privacy and security
-hilal-app-menu-devtools = Web Developer Tools
-hilal-app-menu-task-manager = Task Manager
-hilal-app-menu-help = Hilal Help
-hilal-app-menu-report = Report a Problem
 hilal-media-tab =
     .tooltiptext = Go to the tab
 hilal-media-previous =
@@ -228,41 +179,6 @@ hilal-peek-expand =
     .tooltiptext = Open as tab
 hilal-peek-split =
     .tooltiptext = Keep in split view
-hilal-closed-tabs-title = Recently closed
-hilal-closed-tabs-search =
-    .placeholder = Search closed tabs
-    .aria-label = Search closed tabs
-hilal-closed-tabs-now = Just now
-# Variables:
-#   $minutes (Number) - minutes since the tab was closed
-hilal-closed-tabs-minutes =
-    { $minutes ->
-        [one] 1 minute ago
-       *[other] { $minutes } minutes ago
-    }
-# Variables:
-#   $hours (Number) - hours since the tab was closed
-hilal-closed-tabs-hours =
-    { $hours ->
-        [one] 1 hour ago
-       *[other] { $hours } hours ago
-    }
-# Variables:
-#   $days (Number) - days since the tab was closed
-hilal-closed-tabs-days =
-    { $days ->
-        [one] Yesterday
-       *[other] { $days } days ago
-    }
-# Variables:
-#   $tabs (Number) - number of tabs in the closed window
-hilal-closed-tabs-window =
-    { $tabs ->
-        [one] Window with 1 tab
-       *[other] Window with { $tabs } tabs
-    }
-hilal-closed-tabs-empty = Tabs you close show up here
-hilal-closed-tabs-no-match = No closed tab matches
 hilal-glass-panel-title = Glass
 hilal-glass-panel-off = Solid
 hilal-glass-panel-glass = Glass
@@ -289,20 +205,6 @@ hilal-auto-boost-off = Off
 hilal-auto-boost-compatible = Compatible
 hilal-auto-boost-all = All sites
 hilal-auto-boost-darken-title = Darken light pages in dark mode
-hilal-shell-results = Results
-hilal-shell-open-tabs = Open tabs
-hilal-shell-switch-to-tab = Switch to tab
-hilal-shell-bang = Bang
-hilal-shell-shortcut = Shortcut
-# Variables:
-#   $engine (String) - the search engine or bang keyword
-hilal-shell-search-with = Search with { $engine }
-hilal-shell-search = Search
-hilal-shell-search-suggestion = Search suggestion
-hilal-shell-visit-website = Visit website
-hilal-shell-layout-vertical = Vertical tabs in the sidebar
-hilal-shell-layout-dual = Folders in the sidebar, tabs on top
-hilal-shell-layout-horizontal = Horizontal tabs
 
 ## Hilal workspace dialog
 
@@ -328,76 +230,6 @@ hilal-ws-dialog-delete = Delete
 hilal-about-community = { -brand-short-name } is a free and open source browser that volunteers build on <label data-l10n-name="hilal-about-firefox-link">Firefox</label>. <label data-l10n-name="hilal-about-contributors-link">See who works on it</label>.
 hilal-about-helpus = Want to help? <label data-l10n-name="hilal-about-contribute-link">Contribute on GitHub</label> or <label data-l10n-name="hilal-about-issue-link">report a problem</label>.
 hilal-about-source-link = Source code
-
-## Toolbar customization
-
-hilal-customize-open = Customize toolbar…
-hilal-customize-title = Customize toolbar
-hilal-customize-desc = Drag items onto the toolbar and back here to take them off. On the toolbar, Alt and the arrow keys move an item and Delete removes it.
-hilal-customize-reset = Reset
-hilal-customize-cancel = Cancel
-hilal-customize-done = Done
-hilal-customize-tab-items = Items
-hilal-customize-tab-layouts = Layouts
-hilal-customize-tab-extensions = Extensions
-hilal-customize-tab-appearance = Appearance
-hilal-customize-preset-default = Default
-hilal-customize-preset-minimal = Minimal
-hilal-customize-preset-classic = Classic
-hilal-customize-preset-power = Everything at hand
-hilal-customize-items-empty = Every item is on the toolbar.
-hilal-customize-extensions-empty = No installed extension has a toolbar button.
-hilal-customize-urlbar = Address bar
-hilal-customize-urlbar-center = Centered
-hilal-customize-urlbar-fill = Full width
-hilal-customize-buttons = Buttons
-hilal-customize-buttons-comfortable = Comfortable
-hilal-customize-buttons-compact = Compact
-hilal-customize-area-start =
-    .aria-label = Before the address bar
-hilal-customize-area-url =
-    .aria-label = Inside the address bar
-hilal-customize-area-end =
-    .aria-label = After the address bar
-# Variables:
-#   $item (String) - the name of a toolbar item or extension
-hilal-customize-remove =
-    .title = Remove { $item }
-    .aria-label = Remove { $item }
-hilal-customize-pin =
-    .aria-label = Pin { $item } to the toolbar
-hilal-customize-added = { $item } added to the toolbar
-hilal-customize-moved = { $item } moved
-hilal-customize-removed = { $item } removed from the toolbar
-hilal-customize-menu-locked = The menu stays on the toolbar so every command is within reach.
-hilal-customize-preset-applied = Layout changed
-
-hilal-tbitem-back = Back
-hilal-tbitem-forward = Forward
-hilal-tbitem-reload = Reload
-hilal-tbitem-home = Home
-hilal-tbitem-new-tab = New tab
-hilal-tbitem-copy-url = Copy address
-hilal-tbitem-palette = Colors
-hilal-tbitem-boost = Boosts
-hilal-tbitem-zoom-out = Zoom out
-hilal-tbitem-zoom-in = Zoom in
-hilal-tbitem-find = Find in page
-hilal-tbitem-print = Print
-hilal-tbitem-screenshot = Screenshot
-hilal-tbitem-bookmarks = Bookmarks
-hilal-tbitem-history = History
-hilal-tbitem-downloads = Downloads
-hilal-tbitem-passwords = Passwords
-hilal-tbitem-settings = Settings
-hilal-tbitem-new-window = New window
-hilal-tbitem-private-window = New private window
-hilal-tbitem-fullscreen = Full screen
-hilal-tbitem-extensions = Extensions
-hilal-tbitem-mode-switch = Tab layout
-hilal-tbitem-sidebar-toggle = Sidebar
-hilal-tbitem-menu = Menu
-hilal-tbitem-spacer = Flexible space
 
 ## Hilal New Tab customization
 
@@ -510,7 +342,6 @@ hilal-ws-menu-edit =
     .label = Edit…
 hilal-ws-menu-delete =
     .label = Delete…
-hilal-shell-kept-hint = Pinned tabs and folders stay here. Drag a tab here to pin it.
 
 ## The panel of the colors button
 

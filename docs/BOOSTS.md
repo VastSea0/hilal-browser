@@ -19,7 +19,7 @@ See [the Boosts video](../media/features/videos/03-boosts.mp4) for the editor in
 | Color backend in layout, style, gfx and widget code | `hilal-boosts-engine.patch` |
 | Manager, actors, C++ backend sources | `browser/components/hilal/boosts/` |
 | Editor and dialogs | `browser/components/hilal/content/boosts/` |
-| Address bar button, menu and toasts | `browser/components/hilal/content/HilalShell.js`, `HilalShell.css` |
+| Address bar button and its panel | `browser/components/hilal/boosts/HilalBoostsButton.sys.mjs`, `browser/components/hilal/content/window/boosts-panel.css` |
 | Strings | `browser/locales/en-US/browser/hilal-boosts.ftl`, `browser/locales/tr/browser/hilal-boosts.ftl` |
 | Preferences (`hilal.boosts.*`) | `browser/branding/hilal/pref/firefox-branding.js` |
 | Share server | `www/api/boosts.ts`, `www/src/components/BoostSharePage.tsx` |

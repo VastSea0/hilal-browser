@@ -95,36 +95,11 @@ hilal-newtab-dialog-delete = Kaldır
 
 ## Hilal Toolbar
 
-hilal-toolbar-clear =
-    .title = Temizle
 hilal-copy-link-button =
     .label = Bağlantıyı kopyala
     .tooltiptext = { hilal-copy-link-button.label }
 hilal-link-copied = Bağlantı kopyalandı
 hilal-switch-to-workspace = { $workspace } çalışma alanına geç
-hilal-toolbar-theme =
-    .title = Sayfa teması
-hilal-toolbar-sidebar-toggle =
-    .title = Kenar çubuğunu aç veya kapat
-hilal-toolbar-settings =
-    .title = Ayarlar
-hilal-toolbar-newtab =
-    .title = Yeni sekme
-hilal-toolbar-back =
-    .title = Geri
-hilal-toolbar-forward =
-    .title = İleri
-hilal-toolbar-reload =
-    .title = Yenile
-hilal-toolbar-stop =
-    .title = Durdur
-hilal-toolbar-close-tab =
-    .title = Sekmeyi kapat
-    .aria-label = Sekmeyi kapat
-hilal-toolbar-split-view =
-    .title = Bölünmüş görünüm
-hilal-toolbar-new-workspace =
-    .title = Yeni çalışma alanı
 
 ## Hilal's part of the browser window
 
@@ -165,26 +140,6 @@ hilal-menu-toolbar-in-sidebar =
 
 ## Hilal shell
 
-hilal-shell-workspaces = Çalışma alanları
-hilal-shell-new-workspace = Yeni çalışma alanı
-hilal-ws-chip =
-    .title = { $name } (düzenlemek için sağ tıklayın)
-hilal-ws-pill =
-    .title = Çalışma alanı: { $name }. Değiştirmek için tıklayın, düzenlemek için sağ tıklayın.
-hilal-sidebar-bookmarks =
-    .title = Yer imleri
-hilal-sidebar-history =
-    .title = Geçmiş
-hilal-sidebar-downloads =
-    .title = İndirilenler
-hilal-sidebar-passwords =
-    .title = Parolalar
-hilal-sidebar-privacy =
-    .title = Gizlilik ve güvenlik
-hilal-app-menu-devtools = Web geliştirici araçları
-hilal-app-menu-task-manager = Görev yöneticisi
-hilal-app-menu-help = Hilal yardımı
-hilal-app-menu-report = Sorun bildir
 hilal-media-tab =
     .tooltiptext = Sekmeye git
 hilal-media-previous =
@@ -215,21 +170,6 @@ hilal-peek-expand =
     .tooltiptext = Sekme olarak aç
 hilal-peek-split =
     .tooltiptext = Bölünmüş görünümde tut
-hilal-closed-tabs-title = Son kapatılanlar
-hilal-closed-tabs-search =
-    .placeholder = Kapatılan sekmelerde ara
-    .aria-label = Kapatılan sekmelerde ara
-hilal-closed-tabs-now = Az önce
-hilal-closed-tabs-minutes = { $minutes } dakika önce
-hilal-closed-tabs-hours = { $hours } saat önce
-hilal-closed-tabs-days =
-    { $days ->
-        [one] Dün
-       *[other] { $days } gün önce
-    }
-hilal-closed-tabs-window = { $tabs } sekmeli pencere
-hilal-closed-tabs-empty = Kapattığınız sekmeler burada görünür
-hilal-closed-tabs-no-match = Eşleşen kapatılmış sekme yok
 hilal-glass-panel-title = Cam
 hilal-glass-panel-off = Düz
 hilal-glass-panel-glass = Cam
@@ -256,18 +196,6 @@ hilal-auto-boost-off = Kapalı
 hilal-auto-boost-compatible = Uyumlu
 hilal-auto-boost-all = Tüm siteler
 hilal-auto-boost-darken-title = Koyu modda açık sayfaları koyulaştır
-hilal-shell-results = Sonuçlar
-hilal-shell-open-tabs = Açık sekmeler
-hilal-shell-switch-to-tab = Sekmeye geç
-hilal-shell-bang = Bang
-hilal-shell-shortcut = Kısayol
-hilal-shell-search-with = { $engine } ile ara
-hilal-shell-search = Ara
-hilal-shell-search-suggestion = Arama önerisi
-hilal-shell-visit-website = Siteye git
-hilal-shell-layout-vertical = Kenar çubuğunda dikey sekmeler
-hilal-shell-layout-dual = Klasörler kenar çubuğunda, sekmeler üstte
-hilal-shell-layout-horizontal = Yatay sekmeler
 
 ## Hilal workspace dialog
 
@@ -291,74 +219,6 @@ hilal-ws-dialog-delete = Sil
 hilal-about-community = { -brand-short-name }, gönüllülerin <label data-l10n-name="hilal-about-firefox-link">Firefox</label> üzerine geliştirdiği özgür ve açık kaynaklı bir tarayıcıdır. <label data-l10n-name="hilal-about-contributors-link">Geliştirenleri görün</label>.
 hilal-about-helpus = Yardım etmek ister misiniz? <label data-l10n-name="hilal-about-contribute-link">GitHub’da katkıda bulunun</label> ya da <label data-l10n-name="hilal-about-issue-link">bir sorun bildirin</label>.
 hilal-about-source-link = Kaynak kodu
-
-## Toolbar customization
-
-hilal-customize-open = Araç çubuğunu özelleştir…
-hilal-customize-title = Araç çubuğunu özelleştir
-hilal-customize-desc = Öğeleri araç çubuğuna sürükleyin, kaldırmak için buraya geri bırakın. Araç çubuğunda Alt ve ok tuşları öğeyi taşır, Delete kaldırır.
-hilal-customize-reset = Sıfırla
-hilal-customize-cancel = Vazgeç
-hilal-customize-done = Bitti
-hilal-customize-tab-items = Öğeler
-hilal-customize-tab-layouts = Düzenler
-hilal-customize-tab-extensions = Uzantılar
-hilal-customize-tab-appearance = Görünüm
-hilal-customize-preset-default = Varsayılan
-hilal-customize-preset-minimal = Sade
-hilal-customize-preset-classic = Klasik
-hilal-customize-preset-power = Her şey el altında
-hilal-customize-items-empty = Tüm öğeler araç çubuğunda.
-hilal-customize-extensions-empty = Araç çubuğu düğmesi olan yüklü bir uzantı yok.
-hilal-customize-urlbar = Adres çubuğu
-hilal-customize-urlbar-center = Ortada
-hilal-customize-urlbar-fill = Tam genişlik
-hilal-customize-buttons = Düğmeler
-hilal-customize-buttons-comfortable = Rahat
-hilal-customize-buttons-compact = Kompakt
-hilal-customize-area-start =
-    .aria-label = Adres çubuğundan önce
-hilal-customize-area-url =
-    .aria-label = Adres çubuğunun içinde
-hilal-customize-area-end =
-    .aria-label = Adres çubuğundan sonra
-hilal-customize-remove =
-    .title = Kaldır: { $item }
-    .aria-label = Kaldır: { $item }
-hilal-customize-pin =
-    .aria-label = Araç çubuğuna sabitle: { $item }
-hilal-customize-added = Araç çubuğuna eklendi: { $item }
-hilal-customize-moved = Taşındı: { $item }
-hilal-customize-removed = Araç çubuğundan kaldırıldı: { $item }
-hilal-customize-menu-locked = Her komuta ulaşabilmeniz için menü araç çubuğunda kalır.
-hilal-customize-preset-applied = Düzen değişti
-
-hilal-tbitem-back = Geri
-hilal-tbitem-forward = İleri
-hilal-tbitem-reload = Yenile
-hilal-tbitem-home = Giriş sayfası
-hilal-tbitem-new-tab = Yeni sekme
-hilal-tbitem-copy-url = Adresi kopyala
-hilal-tbitem-palette = Renkler
-hilal-tbitem-boost = Boost’lar
-hilal-tbitem-zoom-out = Uzaklaştır
-hilal-tbitem-zoom-in = Yakınlaştır
-hilal-tbitem-find = Sayfada bul
-hilal-tbitem-print = Yazdır
-hilal-tbitem-screenshot = Ekran görüntüsü
-hilal-tbitem-bookmarks = Yer imleri
-hilal-tbitem-history = Geçmiş
-hilal-tbitem-downloads = İndirilenler
-hilal-tbitem-passwords = Parolalar
-hilal-tbitem-settings = Ayarlar
-hilal-tbitem-new-window = Yeni pencere
-hilal-tbitem-private-window = Yeni gizli pencere
-hilal-tbitem-fullscreen = Tam ekran
-hilal-tbitem-extensions = Uzantılar
-hilal-tbitem-mode-switch = Sekme düzeni
-hilal-tbitem-sidebar-toggle = Kenar çubuğu
-hilal-tbitem-menu = Menü
-hilal-tbitem-spacer = Esnek boşluk
 
 ## Hilal New Tab customization
 
@@ -467,7 +327,6 @@ hilal-ws-menu-edit =
     .label = Düzenle…
 hilal-ws-menu-delete =
     .label = Sil…
-hilal-shell-kept-hint = Sabitlenmiş sekmeler ve klasörler burada durur. Sabitlemek için bir sekmeyi buraya sürükleyin.
 
 ## The panel of the colors button
 

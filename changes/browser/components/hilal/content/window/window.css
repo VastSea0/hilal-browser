@@ -5,7 +5,6 @@
 /* Everything Hilal adds to the look of the browser window. */
 
 @import url("chrome://browser/content/hilal/theme/tokens.css");
-@import url("chrome://browser/content/hilal/theme/shapes.css");
 @import url("chrome://browser/content/hilal/theme/firefox.css");
 
 @import url("chrome://browser/content/hilal/window/icons.css");

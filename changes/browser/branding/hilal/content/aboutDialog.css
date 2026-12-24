@@ -2,9 +2,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-/* The About dialog as a Material 3 Expressive surface. Firefox's markup and
- * update logic stay; everything visual is set here. HilalShell.js copies the
- * browser window's accent tokens onto this document when it opens. */
+/* The look of the About dialog. HilalThemeChild gives it the accent color of
+ * the browser window. */
 @import url("chrome://browser/content/hilal/theme/tokens.css");
 @import url("chrome://browser/content/hilal/theme/firefox.css");
 
