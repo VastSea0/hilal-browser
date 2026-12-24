@@ -62,12 +62,14 @@ class BoostTest(BrowserTest):
         self.browser.click("#hilal-boosts-button")
         self.wait_for_editor()
 
-    def open_editor_of(self, name):
+    def open_panel(self):
         self.browser.click("#hilal-boosts-button")
+        self.browser.wait("return document.querySelector('#customizationui-widget-panel')?.state == 'open'")
+
+    def open_editor_of(self, name):
+        self.open_panel()
         toggles = "[...document.querySelectorAll('#hilal-boosts-list moz-toggle')]"
-        edit = f"return {toggles}.find(toggle => toggle.label == '{name}')?.nextElementSibling"
-        self.browser.wait(edit)
-        self.browser.click(edit)
+        self.browser.click(f"return {toggles}.find(toggle => toggle.label == '{name}').nextElementSibling")
         self.wait_for_editor()
 
     def choose_in_menu(self, value):
@@ -102,10 +104,6 @@ class BoostTest(BrowserTest):
 
 
 class BoostsButtonTest(BoostTest):
-    def open_panel(self):
-        self.browser.click("#hilal-boosts-button")
-        self.browser.wait("return document.querySelector('#customizationui-widget-panel')?.state == 'open'")
-
     def test_button_is_there_for_web_sites(self):
         visible = "return document.querySelector('#hilal-boosts-button').checkVisibility()"
         self.assertTrue(self.browser.js(visible))
