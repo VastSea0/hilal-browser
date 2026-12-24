@@ -429,6 +429,13 @@ jobs:
           MAR_KEY: ${{ secrets.HILAL_MAR_SIGNING_KEY }}
         run: scripts/make-full-update.sh "$PWD/app/Hilal Browser.app" "$PWD/signed/hilal-macos.complete.mar"
 
+      - name: Lab
+        continue-on-error: true
+        env:
+          LAB: "1"
+        run: |
+          python3 scripts/ci/ui-smoke.py --binary "app/Hilal Browser.app/Contents/MacOS/firefox" --out ui-smoke-lab --only test_lab
+
       - name: UI smoke
         run: |
           python3 scripts/ci/ui-smoke.py --binary "app/Hilal Browser.app/Contents/MacOS/firefox" --out ui-smoke
@@ -486,6 +493,12 @@ jobs:
         run: |
           $zip = Get-ChildItem package/*.win64.zip | Select-Object -First 1
           Expand-Archive $zip.FullName -DestinationPath app
+
+      - name: Lab
+        continue-on-error: true
+        env:
+          LAB: "1"
+        run: python scripts/ci/ui-smoke.py --binary app/firefox/hilal.exe --out ui-smoke-lab --only test_lab
 
       - name: UI smoke (portable zip)
         run: python scripts/ci/ui-smoke.py --binary app/firefox/hilal.exe --out ui-smoke
