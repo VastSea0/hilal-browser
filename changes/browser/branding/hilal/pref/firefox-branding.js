@@ -154,8 +154,9 @@ pref("hilal.glass.opacity", 36); // The tint over the glass, in percent.
 pref("hilal.glass.gradient", "none"); // or "workspace", "aurora", "sunset", "ocean"
 
 pref("hilal.boosts.enabled", true);
-pref("hilal.boosts.dissolve-on-zap", true);
-pref("hilal.boosts.custom-fonts", false);
+// Where links to Boosts lead, and the name that the user shares them with
+pref("hilal.share.base-url", "https://hilal-browser.vercel.app");
+pref("hilal.share.display-name", "");
 // Boosts for sites without one: "off", "all" or "compatible", which skips
 // pages with a dark style of their own.
 pref("hilal.boosts.auto.mode", "off");

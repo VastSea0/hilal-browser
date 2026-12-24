@@ -61,3 +61,105 @@
     </footer>
   </form>
 </html:dialog>
+
+<!-- HilalBoostEditor.sys.mjs puts a copy of this on the page. The fields have
+     the names of a Boost's values. -->
+<html:template id="hilal-boost-editor">
+  <form class="hilal-form hilal-boost-editor" method="dialog" role="dialog" tabindex="-1" tooltip="aHTMLTooltip" data-l10n-id="hilal-boost-editor" xmlns="http://www.w3.org/1999/xhtml">
+    <header>
+      <button type="button" value="back" data-l10n-id="hilal-boost-back"></button>
+      <input name="boostName" maxlength="64" autocomplete="off" data-l10n-id="hilal-boost-name"/>
+      <span class="site"></span>
+      <button type="button" value="shuffle" data-l10n-id="hilal-boost-shuffle"></button>
+      <button type="button" value="menu" aria-haspopup="menu" data-l10n-id="hilal-boost-more"></button>
+      <button type="button" value="close" data-l10n-id="hilal-boost-close"></button>
+      <menupopup xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul">
+        <menuitem value="reset" data-l10n-id="hilal-boost-reset"/>
+        <menuseparator/>
+        <menuitem value="import" data-l10n-id="hilal-boost-import"/>
+        <menuitem value="export" data-l10n-id="hilal-boost-export"/>
+        <menuseparator/>
+        <menuitem value="delete" data-l10n-id="hilal-boost-delete"/>
+      </menupopup>
+    </header>
+
+    <div class="main">
+      <fieldset class="colors">
+        <moz-toggle name="enableColorBoost" iconsrc="chrome://browser/content/hilal/icons/palette.svg" inputlayout="inline-end" data-l10n-attrs="label" data-l10n-id="hilal-boost-colors"></moz-toggle>
+        <div class="wheel">
+          <input type="range" name="dotAngleDeg" min="0" max="355" step="5" data-l10n-id="hilal-boost-hue"/>
+          <input type="range" name="saturation" class="opposite" min="0" max="1" step="0.05" data-l10n-id="hilal-boost-vividness"/>
+          <span></span>
+          <input type="range" name="secondaryDotAngleDegDelta" min="0" max="355" step="5" data-l10n-id="hilal-boost-light-hue"/>
+          <span class="light"></span>
+        </div>
+        <div class="sliders">
+          <label><span data-l10n-id="hilal-boost-strength"></span><input type="range" name="contrast" class="opposite" min="0" max="1" step="0.01"/></label>
+          <label><span data-l10n-id="hilal-boost-brightness"></span><input type="range" name="brightness" min="0" max="1" step="0.01"/></label>
+        </div>
+        <moz-toggle name="autoTheme" inputlayout="inline-end" data-l10n-attrs="label" data-l10n-id="hilal-boost-match-browser"></moz-toggle>
+        <moz-toggle name="tintBrowser" inputlayout="inline-end" data-l10n-attrs="label" data-l10n-id="hilal-boost-color-browser"></moz-toggle>
+      </fieldset>
+      <fieldset>
+        <moz-toggle name="smartInvert" iconsrc="chrome://browser/content/hilal/icons/contrast.svg" inputlayout="inline-end" data-l10n-attrs="label, description" data-l10n-id="hilal-boost-invert"></moz-toggle>
+      </fieldset>
+      <fieldset class="text">
+        <legend data-l10n-id="hilal-boost-text"></legend>
+        <select name="fontFamily" data-l10n-id="hilal-boost-font">
+          <option value="" data-l10n-id="hilal-boost-font-of-site"></option>
+          <hr/>
+          <option value="system-ui" data-l10n-id="hilal-boost-font-of-system"></option>
+          <option value="serif">Serif</option>
+          <option value="sans-serif">Sans Serif</option>
+          <option value="monospace">Monospace</option>
+          <hr/>
+        </select>
+        <label><span data-l10n-id="hilal-boost-size"></span><input type="range" name="sizeOverride" min="0.5" max="2" step="0.05"/><output></output></label>
+        <div class="hilal-segments">
+          <label data-l10n-id="hilal-boost-case-none"><input type="radio" name="textCaseOverride" value="none"/>–</label>
+          <label data-l10n-id="hilal-boost-case-capitalize"><input type="radio" name="textCaseOverride" value="capitalize"/>Aa</label>
+          <label data-l10n-id="hilal-boost-case-uppercase"><input type="radio" name="textCaseOverride" value="uppercase"/>AA</label>
+          <label data-l10n-id="hilal-boost-case-lowercase"><input type="radio" name="textCaseOverride" value="lowercase"/>aa</label>
+        </div>
+      </fieldset>
+      <fieldset class="zap" data-name="zapSelectors">
+        <legend data-l10n-id="hilal-boost-zap"></legend>
+        <button type="button" class="tonal" value="pick" data-l10n-id="hilal-boost-pick"></button>
+        <p data-l10n-id="hilal-boost-zap-hint"></p>
+        <div class="picked"></div>
+      </fieldset>
+      <fieldset class="focus" data-name="focusSelectors">
+        <legend data-l10n-id="hilal-boost-focus"></legend>
+        <button type="button" class="tonal" value="pick" data-l10n-id="hilal-boost-pick"></button>
+        <p data-l10n-id="hilal-boost-focus-hint"></p>
+        <div class="picked"></div>
+      </fieldset>
+      <fieldset class="css">
+        <legend data-l10n-id="hilal-boost-css"></legend>
+        <button type="button" class="tonal" value="code" data-l10n-id="hilal-boost-edit-css"></button>
+      </fieldset>
+      <fieldset>
+        <moz-toggle name="nightOnly" iconsrc="chrome://browser/content/hilal/icons/crescent.svg" inputlayout="inline-end" data-l10n-attrs="label" data-l10n-id="hilal-boost-only-dark"></moz-toggle>
+      </fieldset>
+      <button type="button" class="filled" value="share" data-l10n-id="hilal-boost-share"></button>
+    </div>
+
+    <div class="code">
+      <div></div>
+      <button type="button" class="tonal" value="pick" data-l10n-id="hilal-boost-insert-selector"></button>
+      <button type="button" class="tonal" value="inspect" data-l10n-id="hilal-boost-inspector"></button>
+    </div>
+
+    <div class="share">
+      <fieldset>
+        <moz-toggle inputlayout="inline-end" data-l10n-attrs="label" data-l10n-id="hilal-boost-share-picture"></moz-toggle>
+        <canvas width="640" height="400"></canvas>
+      </fieldset>
+      <fieldset>
+        <input maxlength="64" autocomplete="off" data-l10n-id="hilal-boost-share-author"/>
+        <p data-l10n-id="hilal-boost-share-hint"></p>
+      </fieldset>
+      <button type="button" class="filled" value="copy" data-l10n-id="hilal-boost-copy-link"></button>
+    </div>
+  </form>
+</html:template>

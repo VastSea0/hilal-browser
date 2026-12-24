@@ -1,4 +1,4 @@
-Build the Boosts component.
+Build Hilal's own code, which is in browser/components/hilal/.
 
 diff --git a/browser/components/moz.build b/browser/components/moz.build
 index d1d769ab0911..1821014cad5f 100644

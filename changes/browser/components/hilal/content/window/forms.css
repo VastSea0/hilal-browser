@@ -64,7 +64,7 @@
       }
     }
 
-    &[type="submit"] {
+    &:is(.filled, [type="submit"], [aria-pressed="true"]) {
       background: var(--primary);
       color: var(--on-primary);
 

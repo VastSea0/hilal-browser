@@ -2,6 +2,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+import { AppConstants } from "resource://gre/modules/AppConstants.sys.mjs";
+
 // Firefox's pages with bookmarks and history get their style sheet from here.
 // The others link to theirs.
 const PLACES_SHEET = "chrome://browser/content/hilal/theme/places.css";
@@ -54,15 +56,27 @@ export class HilalThemeChild extends JSWindowActorChild {
   }
 
   #update() {
-    const numbers = Services.cpmm.sharedData.get(this.#key);
+    const theme = Services.cpmm.sharedData.get(this.#key);
     const root = this.document?.documentElement;
     // XML documents without a namespace have no styles.
-    if (numbers && root?.style) {
-      root.style.setProperty("--hilal-hue", numbers.hue);
-      root.style.setProperty("--hilal-chroma", numbers.chroma);
+    if (theme && root?.style) {
+      this.wear(theme, root);
     }
+  }
+
+  wear({ hue, chroma }, { style }) {
+    style.setProperty("--hilal-hue", hue);
+    style.setProperty("--hilal-chroma", chroma);
   }
 }
 
 // The other name that HilalActorRegistry registers it with.
 export class HilalErrorPageThemeChild extends HilalThemeChild {}
+
+/** Hilal's own website is told that it runs in Hilal, and with which accent. */
+export class HilalWebsiteThemeChild extends HilalThemeChild {
+  wear({ accent }, { dataset }) {
+    dataset.hilalBrowser = AppConstants.MOZ_APP_VERSION_DISPLAY;
+    dataset.hilalAccent = accent;
+  }
+}

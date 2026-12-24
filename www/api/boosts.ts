@@ -16,15 +16,14 @@ const MAX_ICON_LENGTH = 128 * 1024;
 const MAX_CSS_LENGTH = 100 * 1024;
 const MAX_SELECTORS = 200;
 const MAX_SELECTOR_LENGTH = 1000;
-const MAX_SIGNATURE_PATHS = 64;
-const MAX_SIGNATURE_LENGTH = 64 * 1024;
 const ID_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 const ID_RE = /^[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$/;
 
 type Json = Record<string, unknown>;
 
-// Fields of a boost's data as HilalBoostsManager.getEmptyBoostEntry() lists
-// them. Other fields are dropped, so the store holds nothing Hilal ignores.
+// The values of a Boost, as in DEFAULTS of HilalBoosts.sys.mjs. Only the
+// Android app has dotDistance. Other fields are dropped, so the store holds
+// nothing that Hilal ignores.
 const NUMBER_FIELDS = [
   "dotAngleDeg",
   "dotDistance",
@@ -34,15 +33,7 @@ const NUMBER_FIELDS = [
   "contrast",
   "sizeOverride",
 ];
-const BOOLEAN_FIELDS = [
-  "enableColorBoost",
-  "smartInvert",
-  "autoTheme",
-  "tintBrowser",
-  "nightOnly",
-  "changeWasMade",
-];
-const POINT_FIELDS = ["dotPos", "secondaryDotPos"];
+const BOOLEAN_FIELDS = ["enableColorBoost", "smartInvert", "autoTheme", "tintBrowser", "nightOnly"];
 const STRING_FIELDS: Record<string, number> = {
   fontFamily: MAX_NAME_LENGTH,
   textCaseOverride: 16,
@@ -141,20 +132,6 @@ function cleanBoostData(data: unknown): Json | null {
       clean[field] = source[field];
     }
   }
-  for (const field of POINT_FIELDS) {
-    if (field in source) {
-      const point = source[field] as Json | null;
-      if (
-        !point ||
-        typeof point != "object" ||
-        !Number.isFinite(point.x) ||
-        !Number.isFinite(point.y)
-      ) {
-        return null;
-      }
-      clean[field] = { x: point.x, y: point.y };
-    }
-  }
   for (const [field, maxLength] of Object.entries(STRING_FIELDS)) {
     if (field in source) {
       if (!isShortString(source[field], maxLength)) {
@@ -185,24 +162,6 @@ function cleanBoostData(data: unknown): Json | null {
   return clean;
 }
 
-// A signature that is not plain path data is left out, not refused.
-function cleanSignature(signature: unknown): Json | null {
-  const s = signature as Json | null;
-  if (
-    !s ||
-    typeof s != "object" ||
-    !isShortString(s.viewBox, 100) ||
-    !/^[\d\s.,-]*$/.test(s.viewBox) ||
-    !Array.isArray(s.paths) ||
-    s.paths.length > MAX_SIGNATURE_PATHS ||
-    !s.paths.every((p: unknown) => typeof p == "string" && /^[MLHVCSQTAZmlhvcsqtaz\d\s.,eE+-]*$/.test(p)) ||
-    s.paths.reduce((sum: number, p: string) => sum + p.length, 0) > MAX_SIGNATURE_LENGTH
-  ) {
-    return null;
-  }
-  return { viewBox: s.viewBox, paths: s.paths };
-}
-
 // Keeps only the fields Hilal reads and rejects anything of the wrong type or
 // size, so the blob store cannot be used to host arbitrary data.
 export function validate(doc: any): Json | null {
@@ -221,7 +180,6 @@ export function validate(doc: any): Json | null {
     return null;
   }
   const boostData = cleanBoostData(shared.boostData);
-  const signature = cleanSignature(shared.signature);
   if (!boostData) {
     return null;
   }
@@ -235,7 +193,6 @@ export function validate(doc: any): Json | null {
       ...(shared.author ? { author: shared.author.slice(0, MAX_NAME_LENGTH) } : {}),
       ...(shared.icon ? { icon: shared.icon } : {}),
       ...(shared.preview ? { preview: shared.preview } : {}),
-      ...(signature ? { signature } : {}),
     },
   };
 }

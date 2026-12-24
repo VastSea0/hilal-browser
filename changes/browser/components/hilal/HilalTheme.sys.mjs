@@ -63,8 +63,7 @@ class WindowTheme {
     this.isPrivate = PrivateBrowsingUtils.isWindowPrivate(win);
     this.darkScheme = win.matchMedia("(prefers-color-scheme: dark)");
     this.darkScheme.addEventListener("change", () => this.#notify());
-    this.accent = this.#ownAccent();
-    this.#show();
+    this.#show(this.#ownAccent());
   }
 
   set privateAccent(color) {
@@ -79,11 +78,9 @@ class WindowTheme {
   }
 
   update() {
-    const accent = this.#ownAccent();
-    const changed = accent != this.accent;
-    this.accent = accent;
-    this.#show();
-    if (changed) {
+    const { accent } = this;
+    this.#show(this.#ownAccent());
+    if (this.accent != accent) {
       this.#notify();
     }
   }
@@ -99,20 +96,21 @@ class WindowTheme {
     return HilalColors.toHex(Services.prefs.getStringPref("hilal.theme.globalAccentColor"));
   }
 
-  #show() {
-    const color = this.pageAccent ?? this.accent;
-    if (color == this.#shown) {
+  #show(accent) {
+    const color = this.pageAccent ?? accent;
+    if (color == this.#shown && accent == this.accent) {
       return;
     }
     this.#shown = color;
+    this.accent = accent;
     const { chroma, hue } = HilalColors.toOklch(color);
     // The frame's color changes gradually, the short way around the wheel.
     this.#hue = hue + 360 * Math.round((this.#hue - hue) / 360);
-    const numbers = { hue: this.#hue.toFixed(1), chroma: chroma.toFixed(3) };
+    const theme = { accent, hue: this.#hue.toFixed(1), chroma: chroma.toFixed(3) };
     const { style } = this.win.document.documentElement;
-    style.setProperty("--hilal-hue", numbers.hue);
-    style.setProperty("--hilal-chroma", numbers.chroma);
-    Services.ppmm.sharedData.set(`hilal-theme/${this.id}`, numbers);
+    style.setProperty("--hilal-hue", theme.hue);
+    style.setProperty("--hilal-chroma", theme.chroma);
+    Services.ppmm.sharedData.set(`hilal-theme/${this.id}`, theme);
     // A page that opens right now has to start in the right colors.
     Services.ppmm.sharedData.flush();
   }

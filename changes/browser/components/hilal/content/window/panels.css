@@ -99,3 +99,10 @@ menupopup {
   height: 48px;
   background-image: var(--trustpanel-image-nova);
 }
+
+/* The short messages next to buttons, such as "Link copied" */
+#confirmation-hint {
+  --panel-background-color: var(--primary);
+  --panel-border-color: var(--primary);
+  --panel-text-color: var(--on-primary);
+}

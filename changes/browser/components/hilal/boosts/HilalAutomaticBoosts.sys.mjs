@@ -2,18 +2,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-/**
- * The Boosts that Hilal makes by itself for sites without one. They give a
- * site the window's accent color, and a dark window turns light pages dark.
- */
-
 import { HilalTheme } from "moz-src:///browser/components/hilal/HilalTheme.sys.mjs";
-
-const lazy = {};
-
-ChromeUtils.defineESModuleGetters(lazy, {
-  gHilalBoostsManager: "moz-src:///browser/components/hilal/boosts/HilalBoostsManager.sys.mjs",
-});
+import { HilalBoosts } from "moz-src:///browser/components/hilal/boosts/HilalBoosts.sys.mjs";
 
 const { prefs } = Services;
 
@@ -29,36 +19,36 @@ const excluded = () => prefs.getStringPref(EXCLUDED_PREF).split(/[\s,]+/).filter
 
 const covers = (site, domain) => domain == site || domain.endsWith(`.${site}`);
 
+/**
+ * The Boosts that Hilal makes by itself for sites without one. They give a
+ * site the window's accent color, and a dark window turns light pages dark.
+ */
 export const HilalAutomaticBoosts = {
   get enabled() {
-    return prefs.getStringPref(MODE_PREF) != "off";
+    return HilalBoosts.enabled && prefs.getStringPref(MODE_PREF) != "off";
   },
 
   /**
    * @param {string} domain
    * @param {Window} win The browser window that shows the page.
-   * @returns {?object} Its Boost, in the form that HilalBoostsManager uses.
+   * @returns {?object} Its Boost, as HilalBoosts has them.
    */
   get(domain, win) {
-    const onlyCompatible = prefs.getStringPref(MODE_PREF) == "compatible";
+    const isDark = darkSites.get(domain);
     if (
       !this.enabled ||
       this.isExcluded(domain) ||
-      (onlyCompatible && darkSites.get(domain))
+      (isDark && prefs.getStringPref(MODE_PREF) == "compatible")
     ) {
       return null;
     }
-    const boostEntry = lazy.gHilalBoostsManager.getEmptyBoostEntry();
-    Object.assign(boostEntry.boostData, {
+    return {
+      ...HilalBoosts.DEFAULTS,
       enableColorBoost: true,
       autoTheme: true,
       smartInvert:
-        prefs.getBoolPref("hilal.boosts.auto.darken") &&
-        HilalTheme.isDark(win) &&
-        darkSites.get(domain) === false,
-      changeWasMade: true,
-    });
-    return { id: "automatic", domain, automatic: true, boostEntry };
+        isDark === false && HilalTheme.isDark(win) && prefs.getBoolPref("hilal.boosts.auto.darken"),
+    };
   },
 
   /**

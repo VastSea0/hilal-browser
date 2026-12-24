@@ -2,108 +2,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-hilal-boost-edit-rename =
-    .label = Boost’u yeniden adlandır
-hilal-boost-edit-shuffle =
-    .label = Rastgele stil
-hilal-boost-edit-reset =
-    .label = Tüm değişiklikleri sıfırla
-hilal-boost-edit-delete =
-    .label = Boost’u sil
-hilal-boost-size = Boyut
-hilal-boost-case = Harf
-hilal-boost-zap = Zap
-hilal-boost-code = Kod
-hilal-boost-share = Paylaş
-hilal-boost-share-nothing-toast = Paylaşmadan önce Boost’ta bir değişiklik yapın
-
-hilal-boost-share-dialog =
-    .buttonlabelaccept = Boost’u paylaş
-    .buttonlabelcancel = Kapat
-hilal-boost-share-name-input =
-    .placeholder = Boost’um
-hilal-boost-share-shared-by = Yapan:
-hilal-boost-share-author-input =
-    .placeholder = Anonim
-hilal-boost-share-scribble-text = İmzasız sanat eseri olmaz: adınızı karalayın, bir şiir yazın ya da bir şey çizin
-hilal-boost-share-hide-screenshot =
-    .label = Ekran görüntüsünü gizle
-hilal-boost-share-info =
-    .tooltiptext = Paylaşma hakkında
-    .aria-label = Paylaşma hakkında
-hilal-boost-share-info-text = Bu bilgileri bir kez daha kontrol edin; paylaşılan bir Boost sonradan düzenlenemez. Bağlantıya sahip olan herkes onu yükleyebilir ve sonradan yaptığınız değişiklikler yalnızca sizin kopyanızı etkiler.
-
-hilal-boost-share-pane-sign =
-    .tooltiptext = İmza ekle
-    .aria-label = İmza ekle
-hilal-boost-share-pane-screenshot-menu =
-    .tooltiptext = Ekran görüntüsü seçenekleri
-    .aria-label = Ekran görüntüsü seçenekleri
-hilal-boost-share-pane-done =
-    .tooltiptext = İmzayı bitir
-    .aria-label = İmzayı bitir
-hilal-boost-share-pane-back =
-    .tooltiptext = Ekran görüntüsüne dön
-    .aria-label = Ekran görüntüsüne dön
-hilal-boost-share-pane-clear =
-    .tooltiptext = İmzayı temizle
-    .aria-label = İmzayı temizle
-hilal-boost-shared-animation-copied-link = Bağlantı kopyalandı
-
-hilal-boost-receive-dialog =
-    .buttonlabelaccept = Boost’u al
-    .buttonlabelcancel = Kapat
-hilal-boost-receive-made-for = Şu site için:
-hilal-boost-receive-by = Yapan:
-hilal-boost-receive-info =
-    .tooltiptext = Bu Boost hakkında
-hilal-boost-receive-info-text = Boost yapanların adları doğrulanmaz. Boost’lar bir sayfanın görünüşünü CSS ve görsel filtrelerle değiştirebilir; kod çalıştıramaz ve verilerinizi hiçbir yere gönderemez. Bu Boost yalnızca { $domain } üzerinde çalışır.
-hilal-boost-receive-title = Bu Boost Hilal’e eklensin mi?
-# The span carries the Boost icon in front of the word.
-hilal-boost-receive-description = Deneyin! İstediğiniz zaman adres çubuğundaki <span data-l10n-name="library">Boost</span> düğmesinden kapatabilirsiniz.
-hilal-boost-received-toast = Boost eklendi!
-hilal-boost-receive-error-toast = Paylaşılan Boost yüklenemedi
-hilal-boost-back = Geri
-hilal-boost-shuffle =
-    .tooltiptext = Boost ayarlarını karıştır
-hilal-boost-magic-theme =
-    .tooltiptext = Çalışma alanı rengine uydur
-hilal-boost-invert =
-    .tooltiptext = Akıllı renk ters çevirme
-hilal-boost-controls =
-    .tooltiptext = Gelişmiş renk ayarları
-hilal-boost-disable =
-    .tooltiptext = Renk ayarlarını kapat
-hilal-boost-css-picker =
-    .tooltiptext = Seçici seç
-hilal-boost-css-inspector =
-    .tooltiptext = Denetçiyi aç
-hilal-boost-color-contrast = Kontrast
-hilal-boost-color-brightness = Parlaklık
-hilal-boost-color-original-saturation = Özgün doygunluk
-hilal-add-zap-helper = <b>Zap</b>lamak için sayfadaki öğelere tıklayın
-hilal-remove-zap-helper = ← Geri almak için tıklayın
-hilal-select-this = Bunun seçicisini ekle
-hilal-select-related = Benzerlerinin seçicisini ekle
-hilal-select-cancel = İptal
-hilal-zap-this = Bunu zaple
-hilal-zap-related = Tüm benzerlerini zaple
-hilal-zap-cancel = İptal
-hilal-zap-done = Bitti
-hilal-boost-focus = Odak
-hilal-unzap-tooltip =
-    { $elementCount ->
-        [0] Zaplanmış öğe yok
-       *[other] { $elementCount } öğe zaplandı
-    }
-hilal-boost-save =
-    .label = Boost’u dışa aktar
-hilal-boost-load =
-    .label = Boost’u içe aktar
-hilal-panel-ui-boosts-exported-message = Boost dışa aktarıldı!
-hilal-boost-rename-boost-prompt = Boost için yeni bir ad girin
-
-## Address bar
+## The button in the address bar
 
 hilal-boosts-button =
     .label = Bu siteye Boost uygula
@@ -115,69 +14,118 @@ hilal-boosts-edit =
     .title = Boost’u düzenle
     .aria-label = { hilal-boosts-edit.title }
 hilal-boosts-new = Yeni Boost
-hilal-boost-share-error-toast = Bu Boost paylaşılamadı. Daha sonra tekrar deneyin.
 
-hilal-boost-night-only =
-    .label = Yalnızca Karanlık Modda
-hilal-boost-night-only-toast = Bu Boost, Hilal karanlık moddayken uygulanacak
+## The card in which a Boost is changed
 
-## Editor
-
-hilal-boost-close-button =
-    .title = Kapat
-    .aria-label = Kapat
-hilal-boost-shuffle-button =
+hilal-boost-editor =
+    .aria-label = Boost’u düzenle
+hilal-boost-new-name =
+    { $number ->
+        [1] Boost’um
+       *[other] Boost’um { $number }
+    }
+hilal-boost-name =
+    .title = Ad
+    .aria-label = { hilal-boost-name.title }
+hilal-boost-shuffle =
     .title = Karıştır
-    .aria-label = Karıştır
-hilal-boost-back-button =
+    .aria-label = { hilal-boost-shuffle.title }
+hilal-boost-more =
+    .title = Diğer
+    .aria-label = { hilal-boost-more.title }
+hilal-boost-close =
+    .title = Kapat
+    .aria-label = { hilal-boost-close.title }
+hilal-boost-back =
     .title = Geri
-    .aria-label = Geri
-hilal-boost-colors-title = Renkler
-hilal-boost-colors-switch =
-    .title = Bu sitenin renklerini değiştir
-    .aria-label = Bu sitenin renklerini değiştir
-hilal-boost-invert-label = Ters çevir
-hilal-boost-theme-label = Tema
-hilal-boost-tint-browser-label = Tarayıcıyı da boya
-hilal-boost-tint-browser-desc = Site açıkken Hilal bu Boost’un rengini alır.
-hilal-boost-adjust-label = Ayarla
-hilal-boost-text-title = Yazı
-hilal-boost-size-down =
-    .title = Daha küçük yazı
-    .aria-label = Daha küçük yazı
-hilal-boost-size-up =
-    .title = Daha büyük yazı
-    .aria-label = Daha büyük yazı
+    .aria-label = { hilal-boost-back.title }
+
+hilal-boost-reset =
+    .label = Sıfırla
+    .accesskey = S
+hilal-boost-import =
+    .label = İçe aktar…
+    .accesskey = ç
+hilal-boost-export =
+    .label = Dışa aktar…
+    .accesskey = D
+hilal-boost-delete =
+    .label = Sil…
+    .accesskey = l
+
+hilal-boost-colors =
+    .label = Renkler
+hilal-boost-hue =
+    .aria-label = Renk
+hilal-boost-vividness =
+    .aria-label = Canlılık
+hilal-boost-light-hue =
+    .aria-label = Açık alanların rengi
+hilal-boost-strength = Güç
+hilal-boost-brightness = Parlaklık
+hilal-boost-match-browser =
+    .label = Tarayıcının vurgu rengini kullan
+hilal-boost-color-browser =
+    .label = Tarayıcıyı da boya
+hilal-boost-invert =
+    .label = Akıllı ters çevirme
+    .description = Açık ve koyu renkler yer değiştirir. Resimler olduğu gibi kalır.
+
+hilal-boost-text = Yazı
+hilal-boost-font =
+    .aria-label = Yazı tipi
+hilal-boost-font-of-site = Sitenin yazı tipleri
+hilal-boost-font-of-system = Sistem yazı tipi
+hilal-boost-size = Boyut
 hilal-boost-case-none =
-    .title = Özgün harfler
-    .aria-label = Özgün harfler
+    .title = Harfler olduğu gibi
 hilal-boost-case-capitalize =
-    .title = Her Kelimenin İlk Harfi Büyük
-    .aria-label = Her kelimenin ilk harfi büyük
+    .title = İlk harfler büyük
 hilal-boost-case-uppercase =
-    .title = BÜYÜK HARF
-    .aria-label = Büyük harf
+    .title = Büyük harf
 hilal-boost-case-lowercase =
-    .title = küçük harf
-    .aria-label = Küçük harf
-hilal-boost-zap-tile =
-    .title = Sayfanın parçalarını gizle
-hilal-boost-focus-tile =
-    .title = Yalnızca seçtiğiniz parçaları bırak
-hilal-boost-code-label = Özel CSS
-hilal-boost-code-tile =
-    .title = Kendi stillerinizi yazın
-hilal-boost-css-picker-label = Öğe seç
-hilal-boost-css-inspector-label = Denetçi
-hilal-boost-invert-button =
-    .title = Açık sayfaları koyu, koyu sayfaları açık yap
-hilal-boost-theme-button =
-    .title = Çalışma alanının rengine uy
-hilal-boost-adjust-button =
-    .title = Kontrast, parlaklık ve doygunluk
-hilal-boost-tint-browser-row =
-    .title = Site açıkken Hilal bu Boost’un rengini alır.
-hilal-boost-size-group =
-    .aria-label = Yazı boyutu
-hilal-boost-case-group =
-    .aria-label = Harf biçimi
+    .title = Küçük harf
+
+hilal-boost-pick = Seç
+hilal-boost-zap = Zap
+hilal-boost-zap-hint = Tıkladığınızı gizler. Benzerlerinin hepsini gizlemek için Shift tuşunu basılı tutun, bitirmek için Esc tuşuna basın.
+hilal-boost-focus = Odak
+hilal-boost-focus-hint = Yalnızca tıkladığınızı gösterir.
+hilal-boost-unpick =
+    .title = Geri al
+hilal-boost-css = Özel CSS
+hilal-boost-edit-css = Düzenle
+hilal-boost-insert-selector = Öğe seç
+hilal-boost-inspector = Denetçi
+hilal-boost-only-dark =
+    .label = Yalnızca karanlık modda
+
+hilal-boost-delete-title = Boost silinsin mi?
+hilal-boost-delete-question = “{ $name }” kalıcı olarak silinecek.
+hilal-boost-delete-button = Sil
+hilal-boost-import-title = Boost’u içe aktar
+hilal-boost-export-title = Boost’u dışa aktar
+hilal-boost-import-failed = Bu dosyada Boost yok
+
+## Sharing Boosts
+
+hilal-boost-share = Paylaş
+hilal-boost-share-picture =
+    .label = Sayfanın bu resmini göster
+hilal-boost-share-author =
+    .placeholder = Adınız (isteğe bağlı)
+    .aria-label = { hilal-boost-share-author.placeholder }
+hilal-boost-share-hint = Bağlantıya sahip olan herkes bu Boost’u görebilir ve kullanabilir. Sonradan değiştirilemez ve silinemez.
+hilal-boost-copy-link = Bağlantıyı kopyala
+hilal-boost-link-copied = Bağlantı kopyalandı
+hilal-boost-share-failed = Bu Boost paylaşılamadı. Daha sonra tekrar deneyin.
+
+hilal-shared-boost = { $site } için { $name } eklensin mi?
+hilal-shared-boost-hint = Boost’lar yalnızca sitelerin görünümünü değiştirir.
+hilal-shared-boost-get =
+    .label = Boost’u al
+    .accesskey = B
+hilal-shared-boost-not-now =
+    .label = Şimdi değil
+    .accesskey = d
+hilal-shared-boost-failed = Paylaşılan Boost yüklenemedi

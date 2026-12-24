@@ -9,6 +9,7 @@
  */
 
 import { HilalColors } from "moz-src:///browser/components/hilal/HilalColors.sys.mjs";
+import { askToDelete } from "moz-src:///browser/components/hilal/HilalPrompts.sys.mjs";
 import { HilalSwatches } from "moz-src:///browser/components/hilal/HilalSwatches.sys.mjs";
 import { HilalShapes } from "moz-src:///browser/components/hilal/workspaces/HilalShapes.sys.mjs";
 import { HilalWorkspaces } from "moz-src:///browser/components/hilal/workspaces/HilalWorkspaces.sys.mjs";
@@ -242,27 +243,13 @@ class WorkspaceDialog {
 }
 
 async function confirmDelete(win, id) {
-  const { prompt } = Services;
-  const [title, message, button] = await win.document.l10n.formatValues([
+  const isSure = await askToDelete(
+    win,
     { id: "hilal-ws-delete-title" },
     { id: "hilal-ws-delete-message", args: { name: HilalWorkspaces.get(id).name } },
-    { id: "hilal-ws-dialog-delete" },
-  ]);
-  const result = await prompt.asyncConfirmEx(
-    win.browsingContext,
-    prompt.MODAL_TYPE_INTERNAL_WINDOW,
-    title,
-    message,
-    prompt.BUTTON_POS_0 * prompt.BUTTON_TITLE_IS_STRING +
-      prompt.BUTTON_POS_1 * prompt.BUTTON_TITLE_CANCEL +
-      prompt.BUTTON_POS_1_DEFAULT,
-    button,
-    null,
-    null,
-    null,
-    false
+    { id: "hilal-ws-dialog-delete" }
   );
-  if (result.getProperty("buttonNumClicked") == 0) {
+  if (isSure) {
     await HilalWorkspaceTabs.removeWorkspace(id);
   }
 }

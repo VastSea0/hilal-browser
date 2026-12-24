@@ -10,7 +10,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
   UrlbarResult: "chrome://browser/content/urlbar/UrlbarResult.mjs",
 });
 
-// The website (www/src/home/Bangs.tsx) and the Android app (search/Search.kt)
+// The website (www/src/home/bangList.ts) and the Android app (search/Search.kt)
 // have the same list: name, home page, address of a search, bangs.
 // prettier-ignore
 const SITES = [

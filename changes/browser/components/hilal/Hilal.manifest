@@ -1,3 +1,4 @@
+category browser-before-ui-startup moz-src:///browser/components/hilal/boosts/HilalBoostPages.sys.mjs HilalBoostPages.init
 category browser-before-ui-startup moz-src:///browser/components/hilal/boosts/HilalBoostsButton.sys.mjs HilalBoostsButton.init
 category browser-before-ui-startup moz-src:///browser/components/hilal/HilalActorRegistry.sys.mjs HilalActorRegistry.init
 category browser-before-ui-startup moz-src:///browser/components/hilal/HilalAppIcon.sys.mjs HilalAppIcon.init
@@ -21,8 +22,10 @@ category browser-window-load moz-src:///browser/components/hilal/HilalMiniWindow
 category browser-window-load moz-src:///browser/components/hilal/HilalPeek.sys.mjs HilalPeek.initWindow
 category browser-window-load moz-src:///browser/components/hilal/HilalWindow.sys.mjs HilalWindow.initWindow
 category browser-window-load moz-src:///browser/components/hilal/workspaces/HilalWorkspaceBar.sys.mjs HilalWorkspaceBar.initWindow
+category browser-window-location-change moz-src:///browser/components/hilal/boosts/HilalBoostEditor.sys.mjs HilalBoostEditor.update
+category browser-window-location-change moz-src:///browser/components/hilal/boosts/HilalBoostPages.sys.mjs HilalBoostPages.updateWindow
+category browser-window-location-change moz-src:///browser/components/hilal/boosts/HilalBoostShare.sys.mjs HilalBoostShare.offer
 category browser-window-location-change moz-src:///browser/components/hilal/boosts/HilalBoostsButton.sys.mjs HilalBoostsButton.update
-category browser-window-location-change moz-src:///browser/components/hilal/boosts/HilalSharedBoosts.sys.mjs HilalSharedBoosts.offer
 category browser-window-location-change moz-src:///browser/components/hilal/HilalGlass.sys.mjs HilalGlass.updatePage
 category browser-window-location-change moz-src:///browser/components/hilal/HilalTheme.sys.mjs HilalTheme.update
 category browser-window-unload moz-src:///browser/components/hilal/HilalTheme.sys.mjs HilalTheme.uninitWindow

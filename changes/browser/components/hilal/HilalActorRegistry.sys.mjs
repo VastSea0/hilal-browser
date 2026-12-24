@@ -4,6 +4,8 @@
 
 import { ActorManagerParent } from "resource://gre/modules/ActorManagerParent.sys.mjs";
 
+const WEB_PAGES = ["https://*/*", "http://*/*"];
+
 const THEME_ACTOR = {
   child: {
     esModuleURI:
@@ -17,22 +19,34 @@ const THEME_ACTOR = {
 };
 
 const JSWINDOWACTORS = {
-  // Adapted from Zen Browser's Boosts.
   HilalBoosts: {
     parent: {
-      esModuleURI:
-        "moz-src:///browser/components/hilal/boosts/actors/HilalBoostsParent.sys.mjs",
+      esModuleURI: "moz-src:///browser/components/hilal/boosts/actors/HilalBoostsParent.sys.mjs",
     },
     child: {
-      esModuleURI:
-        "moz-src:///browser/components/hilal/boosts/actors/HilalBoostsChild.sys.mjs",
+      esModuleURI: "moz-src:///browser/components/hilal/boosts/actors/HilalBoostsChild.sys.mjs",
       events: {
         DOMDocElementInserted: {},
-        DOMContentLoaded: {},
       },
     },
-    remoteTypes: ["web", "file"],
-    enablePreference: "hilal.boosts.enabled",
+    matches: WEB_PAGES,
+    remoteTypes: ["web"],
+  },
+
+  HilalPageColors: {
+    parent: {
+      esModuleURI: "moz-src:///browser/components/hilal/actors/HilalPageColorsParent.sys.mjs",
+    },
+    child: {
+      esModuleURI: "moz-src:///browser/components/hilal/actors/HilalPageColorsChild.sys.mjs",
+      events: {
+        DOMContentLoaded: {},
+        // Style sheets may arrive after the page itself.
+        pageshow: {},
+      },
+    },
+    matches: WEB_PAGES,
+    remoteTypes: ["web"],
   },
 
   // The browser's own pages wear the colors of the window that they are in.
@@ -50,6 +64,11 @@ const JSWINDOWACTORS = {
       "about:httpsonlyerror*",
       "about:neterror*",
     ],
+  },
+
+  HilalWebsiteTheme: {
+    ...THEME_ACTOR,
+    matches: ["https://hilal-browser.vercel.app/*"],
   },
 };
 

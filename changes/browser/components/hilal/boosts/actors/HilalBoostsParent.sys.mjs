@@ -1,375 +1,98 @@
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  AppConstants: "resource://gre/modules/AppConstants.sys.mjs",
-  gHilalBoostsManager: "moz-src:///browser/components/hilal/boosts/HilalBoostsManager.sys.mjs",
   HilalAutomaticBoosts: "moz-src:///browser/components/hilal/boosts/HilalAutomaticBoosts.sys.mjs",
+  HilalBoostLook: "moz-src:///browser/components/hilal/boosts/HilalBoostLook.sys.mjs",
+  HilalBoosts: "moz-src:///browser/components/hilal/boosts/HilalBoosts.sys.mjs",
   HilalTheme: "moz-src:///browser/components/hilal/HilalTheme.sys.mjs",
 });
 
-// Colors come from content processes, so anything else may arrive.
-function hexColor(value) {
-  return /^#[0-9a-f]{6}$/i.test(value) ? value : null;
-}
-
+/** Gives a page the look of its Boost. */
 export class HilalBoostsParent extends JSWindowActorParent {
-  #zapBar = null;
+  #styleSheet = "";
+  #preview = null;
 
-  static OBSERVERS = [
-    "hilal-boosts-update",
-    "hilal-theme-changed",
-    "hilal-boosts-disable-zap",
-    "hilal-boosts-disable-picker",
-  ];
+  get #win() {
+    return this.browsingContext.topChromeWindow;
+  }
 
-  // Topics the content child is allowed to forward to the observer service.
-  // Anything outside this set is rejected to prevent content-triggered
-  // notifications on unrelated chrome observers.
-  static ALLOWED_NOTIFY_TOPICS = new Set([
-    "zap-state-update",
-    "zap-list-update",
-    "selector-picker-state-update",
-    "selector-picker-picked",
-  ]);
+  get #boost() {
+    const { host } = this.manager.documentURI;
+    const boost = lazy.HilalBoosts.active(host);
+    if (!boost) {
+      return lazy.HilalAutomaticBoosts.get(host, this.#win);
+    }
+    return boost.nightOnly && !lazy.HilalTheme.isDark(this.#win) ? null : boost;
+  }
 
-  // Messages name the domain they are about. Site isolation keeps each site
-  // in its own content process, so a process may only act on its own page.
-  #isOwnDomain(domain) {
-    let host = "";
+  /** @returns {boolean} Whether the page needs another style sheet. */
+  #dress() {
+    const page = this.manager;
+    const look = lazy.HilalBoostLook;
+    const boost = { ...(this.#boost ?? lazy.HilalBoosts.DEFAULTS), ...this.#preview };
+    const colors = look.colors(boost, this.#win);
+    if (page.hilalBoost != colors) {
+      page.hilalBoost = colors;
+    }
+    lazy.HilalTheme.setPageAccent(page, "boost", look.accent(boost));
+
+    const before = this.#styleSheet;
+    this.#styleSheet = look.styleSheet(boost);
+    return this.#styleSheet != before;
+  }
+
+  /** A page that is opening asks for its style sheet before it shows anything. */
+  async receiveMessage() {
+    await lazy.HilalBoosts.ready;
+    this.#dress();
+    return this.#styleSheet;
+  }
+
+  update() {
+    if (this.#dress()) {
+      this.sendAsyncMessage("StyleSheet", this.#styleSheet);
+    }
+  }
+
+  /**
+   * Shows how the page would look with other values in its Boost, and outlines
+   * elements of it. Without arguments, everything is as before.
+   *
+   * @param {?object} values
+   * @param {?string} selector
+   */
+  preview(values = null, selector = null) {
+    this.#preview = values;
+    this.update();
+    this.sendAsyncMessage("Outline", selector);
+  }
+
+  /**
+   * Lets the user point at an element of the page.
+   *
+   * @param {object} options
+   * @param {boolean} [options.canBeMany] Shift takes everything like the element.
+   * @param {boolean} [options.vanish] The element fades out.
+   * @returns {Promise<?string>} Its selector, null if the user does not want to.
+   */
+  async pick(options) {
     try {
-      host = this.manager.documentURI?.host ?? "";
-    } catch (e) {}
-    return typeof domain == "string" && !!domain && domain === host;
-  }
-
-  /**
-   * Creates a new HilalBoostsParent actor instance and sets up an observer
-   * for boost update notifications.
-   */
-  constructor() {
-    super();
-
-    this._observe = this.observe.bind(this);
-    HilalBoostsParent.OBSERVERS.forEach(observe => {
-      Services.obs.addObserver(this._observe, observe);
-    });
-    Services.prefs.addObserver("hilal.boosts.auto.", this._observe);
-  }
-
-  /**
-   * Called when the actor is destroyed. Cleans up the observer.
-   */
-  didDestroy() {
-    HilalBoostsParent.OBSERVERS.forEach(observe => {
-      Services.obs.removeObserver(this._observe, observe);
-    });
-    Services.prefs.removeObserver("hilal.boosts.auto.", this._observe);
-    this.#setZapBarVisible(false);
-  }
-
-  /**
-   * Shows or removes the zap bar in the chrome of the zapped browser.
-   *
-   * @param {boolean} visible - Whether the bar should be shown.
-   */
-  #setZapBarVisible(visible) {
-    if (!visible) {
-      const bar = this.#zapBar;
-      this.#zapBar = null;
-      if (!bar?.isConnected) {
-        return;
+      const selector = await this.sendQuery("Pick", options);
+      return lazy.HilalBoosts.isSelector(selector) ? selector : null;
+    } catch (error) {
+      // The page is gone.
+      if (error.name != "AbortError") {
+        console.error(error);
       }
-      const win = bar.ownerGlobal;
-      if (!win || win.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        bar.remove();
-        return;
-      }
-      bar.setAttribute("closing", "true");
-      let finished = false;
-      const done = event => {
-        if (event && event.target != bar) {
-          return;
-        }
-        if (finished) {
-          return;
-        }
-        finished = true;
-        win.clearTimeout(timer);
-        bar.removeEventListener("animationend", done);
-        bar.remove();
-      };
-      const timer = win.setTimeout(done, 260);
-      bar.addEventListener("animationend", done);
-      return;
-    }
-    if (this.#zapBar) {
-      return;
-    }
-
-    const browsingContext = this.browsingContext;
-    const browser = browsingContext?.top.embedderElement;
-    // Zap mode only runs on top-level documents.
-    if (!browser || browsingContext.parent) {
-      return;
-    }
-    const doc = browser.ownerDocument;
-    // The element is defined by a module the browser window does not load
-    // at startup; the bar upgrades once the module has run.
-    if (
-      !doc.defaultView.customElements.get("hilal-zap-bar") &&
-      !doc.getElementById("hilal-zap-bar-module")
-    ) {
-      const script = doc.createElementNS(
-        "http://www.w3.org/1999/xhtml",
-        "script"
-      );
-      script.id = "hilal-zap-bar-module";
-      script.type = "module";
-      script.src = "chrome://browser/content/hilal/boosts/HilalZapBar.mjs";
-      doc.head.appendChild(script);
-    }
-    const bar = doc.createElement("hilal-zap-bar");
-    bar.browser = browser;
-    bar.actor = this;
-    browser.parentNode.insertAdjacentElement("afterend", bar);
-    this.#zapBar = bar;
-  }
-
-  /**
-   * Observer callback that handles boost update notifications.
-   * Sends a message to child actors when boosts are updated.
-   *
-   * @param {object} subject - The subject of the notification.
-   * @param {string} topic - The topic of the notification.
-   */
-  observe(subject, topic) {
-    switch (topic) {
-      case "hilal-theme-changed":
-        if (subject != this.browsingContext.topChromeWindow) {
-          break;
-        }
-      // Fall through.
-      case "hilal-boosts-update":
-      case "nsPref:changed":
-        this.sendAsyncMessage("HilalBoost:BoostDataUpdated", {
-          unloadStyles: true,
-        });
-        break;
-      case "hilal-boosts-disable-zap":
-        this.sendAsyncMessage("HilalBoost:DisableZapMode");
-        break;
-      case "hilal-boosts-disable-picker":
-        this.sendAsyncMessage("HilalBoost:DisablePickerMode");
-        break;
+      return null;
     }
   }
 
-  /**
-   * Updates the boost size override on webpage
-   *
-   * @param {number} sizeOverride - The size to apply on the webpage as a override
-   * @param {boolean} disable - Whether to disable the override (sets override to the default 1)
-   */
-  updateBoostSizeOverride(sizeOverride, disable = false) {
-    if (
-      sizeOverride &&
-      isFinite(sizeOverride) &&
-      (sizeOverride !== 1 || disable)
-    ) {
-      const fullZoom = this.browsingContext.topChromeWindow.FullZoom;
-      fullZoom.setZoom(sizeOverride, this.browsingContext.top.embedderElement);
-    }
-  }
-
-  /**
-   * Handles messages received from child actors.
-   * Retrieves boost data for a domain when requested.
-   *
-   * @param {object} message - The message object containing name and data.
-   * @returns {Promise<object | null>} A promise that resolves to the boost data or null.
-   */
-  async receiveMessage(message) {
-    switch (message.name) {
-      case "HilalBoost:OpenInspector": {
-        const { require } = ChromeUtils.importESModule(
-          "resource://devtools/shared/loader/Loader.sys.mjs"
-        );
-
-        const { gDevTools } = require("devtools/client/framework/devtools");
-
-        let win = Services.wm.getMostRecentWindow("navigator:browser");
-        let tab = win.gBrowser.selectedTab;
-
-        let toolbox = gDevTools.getToolboxForTab(tab);
-
-        if (toolbox) {
-          await gDevTools.closeToolboxForTab(tab);
-        } else {
-          await gDevTools.showToolboxForTab(tab, "inspector");
-        }
-        break;
-      }
-      case "HilalBoost:Notify": {
-        const { topic, msg } = message.data ?? {};
-        if (!HilalBoostsParent.ALLOWED_NOTIFY_TOPICS.has(topic)) {
-          console.warn(
-            `[HilalBoostsParent]: Rejected notify for disallowed topic: ${topic}`
-          );
-          break;
-        }
-        Services.obs.notifyObservers(null, topic, msg);
-        break;
-      }
-      case "HilalBoost:ZapSelector": {
-        const data = message.data;
-
-        if (!data.action) {
-          break;
-        }
-        if (!data.selector) {
-          break;
-        }
-        if (!this.#isOwnDomain(data.domain)) {
-          break;
-        }
-
-        const mode = data.mode === "focus" ? "focus" : "zap";
-        if (data.action == "add") {
-          if (
-            typeof data.selector != "string" ||
-            !lazy.gHilalBoostsManager.sanitizeSharedSelectors([data.selector])
-              .length
-          ) {
-            break;
-          }
-          lazy.gHilalBoostsManager.addZapSelectorToActive(
-            data.selector,
-            data.domain,
-            mode
-          );
-        } else if (data.action == "remove") {
-          lazy.gHilalBoostsManager.removeZapSelectorToActive(
-            data.selector,
-            data.domain,
-            mode
-          );
-        } else if (data.action == "clear") {
-          const selectors = Array.isArray(data.selectors)
-            ? data.selectors.filter(entry => typeof entry === "string")
-            : null;
-          lazy.gHilalBoostsManager.clearZapSelectorsForActive(
-            data.domain,
-            data.mode ? mode : null,
-            selectors
-          );
-        }
-        break;
-      }
-      case "HilalBoost:BoostAccent": {
-        lazy.HilalTheme.setPageAccent(this.manager, "boost", hexColor(message.data?.color));
-        break;
-      }
-      case "HilalBoost:GetBrowserAccent": {
-        return {
-          version: lazy.AppConstants.MOZ_APP_VERSION_DISPLAY,
-          accent: lazy.HilalTheme.accentOf(this.browsingContext.topChromeWindow),
-        };
-      }
-      case "HilalBoost:SiteTheme": {
-        const { domain, accent, ownTheme, boosted } = message.data ?? {};
-        if (!this.#isOwnDomain(domain)) {
-          break;
-        }
-        lazy.HilalTheme.setPageAccent(this.manager, "site", hexColor(accent));
-        // A page with a Boost reports the Boost's colors, not its own. The
-        // first page of a site loads before Hilal knows whether it is dark.
-        if (
-          !boosted &&
-          lazy.HilalAutomaticBoosts.learn(domain, !!ownTheme) &&
-          lazy.HilalAutomaticBoosts.enabled &&
-          !lazy.gHilalBoostsManager.registeredBoostForDomain(domain)
-        ) {
-          this.sendAsyncMessage("HilalBoost:BoostDataUpdated", { unloadStyles: true });
-        }
-        break;
-      }
-      case "HilalBoost:GetBoostForDomain": {
-        const domain = message.data;
-        const embedder = this.browsingContext.top.embedderElement;
-
-        if (!embedder || !this.#isOwnDomain(domain)) {
-          break;
-        }
-
-        const win = this.browsingContext.topChromeWindow;
-        const exists = lazy.gHilalBoostsManager.registeredBoostForDomain(domain);
-        const boost = exists
-          ? lazy.gHilalBoostsManager.loadActiveBoostFromStore(domain)
-          : lazy.HilalAutomaticBoosts.get(domain, win);
-        if (!boost) {
-          break;
-        }
-        if (
-          !lazy.gHilalBoostsManager.isBoostInEffect(
-            boost.boostEntry.boostData,
-            this.browsingContext.topChromeWindow
-          )
-        ) {
-          break;
-        }
-        let workspaceGradient = [];
-        if (boost.boostEntry.boostData.autoTheme) {
-          // The child expects Zen's gradient format: RGB 0-255 channels.
-          const { r, g, b } = InspectorUtils.colorToRGBA(lazy.HilalTheme.accentOf(win));
-          workspaceGradient = [{ c: [r, g, b], isPrimary: true }];
-        }
-
-        const styleData = boost.automatic
-          ? null
-          : await lazy.gHilalBoostsManager.getStyleSheetForBoost(domain);
-
-        return {
-          ...boost,
-          workspaceGradient,
-          styleSheet: styleData
-            ? {
-                uuid: styleData.uuid,
-                uri: styleData.uri.spec,
-              }
-            : null,
-        };
-      }
-      case "HilalBoost:UpdateBoostSize": {
-        const { sizeOverride } = message.data;
-        this.updateBoostSizeOverride(sizeOverride);
-        break;
-      }
-      case "HilalBoost:ZapBarState": {
-        this.#setZapBarVisible(!!message.data?.visible);
-        break;
-      }
-      case "HilalBoost:ZapBarUpdate": {
-        const entries = (message.data?.entries ?? [])
-          .filter(entry => typeof entry?.selector === "string")
-          .map(({ selector, count }) => ({
-            selector,
-            count: Number.isFinite(count) ? count : 0,
-          }));
-        if (this.#zapBar) {
-          this.#zapBar.entries = entries;
-        }
-        break;
-      }
-      default: {
-        console.warn(`[HilalBoostsParent]: Unknown message: ${message.name}`);
-        break;
-      }
-    }
-
-    return null;
+  stopPicking() {
+    this.sendAsyncMessage("StopPicking");
   }
 }

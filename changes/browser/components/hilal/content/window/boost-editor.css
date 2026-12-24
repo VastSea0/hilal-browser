@@ -1,0 +1,403 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* The card on a page in which a Boost is changed */
+
+.hilal-boost-editor {
+  --width: 340px;
+  /* It gets shorter where it would leave the page. */
+  --top: clamp(12px, var(--y, 0px), 100% - 280px);
+
+  position: absolute;
+  top: var(--top);
+  left: clamp(12px, var(--x, 100%), 100% - var(--width) - 12px);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: var(--width);
+  max-width: calc(100% - 24px);
+  max-height: calc(100% - var(--top) - 12px);
+  overflow: clip;
+  border-radius: 28px;
+  background: var(--hilal-popup);
+  box-shadow: var(--hilal-popup-shadow);
+  color: var(--hilal-on-popup);
+  transition:
+    width 300ms var(--md-sys-motion-easing-emphasized),
+    opacity 200ms,
+    scale 300ms var(--md-sys-motion-easing-spring);
+
+  &:-moz-locale-dir(rtl) {
+    left: clamp(12px, var(--x, 0px), 100% - var(--width) - 12px);
+  }
+
+  &[closing] {
+    scale: 0.95;
+    opacity: 0;
+    pointer-events: none;
+    transition-timing-function: linear, linear, var(--md-sys-motion-easing-emphasized);
+  }
+
+  @starting-style {
+    scale: 0.9;
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  &[data-view="code"] {
+    --width: 520px;
+  }
+
+  /* Only the frame around the page needs it. */
+  &:focus {
+    outline: none;
+  }
+
+  > header {
+    display: grid;
+    grid-template-columns: auto 1fr repeat(3, 32px);
+    align-items: center;
+    column-gap: 2px;
+    padding: 14px 14px 10px 20px;
+    cursor: grab;
+    touch-action: none;
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    > [name="boostName"] {
+      grid-area: 1 / 2;
+      min-width: 0;
+      margin-inline-start: -8px;
+      padding: 3px 8px;
+      font-size: 15px;
+      font-weight: var(--font-weight-semibold);
+      text-overflow: ellipsis;
+
+      &:not(:hover, :focus) {
+        background: none;
+        color: inherit;
+      }
+    }
+
+    > .site {
+      grid-area: 2 / 2;
+      overflow: hidden;
+      color: var(--hilal-on-popup-variant);
+      font-size: 12px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    > button {
+      grid-area: 1 / 5 / 3;
+      width: 32px;
+      height: 32px;
+      background: var(--icon) center / 18px no-repeat;
+      -moz-context-properties: fill;
+      fill: currentColor;
+      color: inherit;
+
+      &:is(:hover, :active) {
+        background: var(--icon) center / 18px no-repeat color-mix(in srgb, currentColor 8%, transparent);
+      }
+    }
+
+    > [value="back"] {
+      --icon: url("chrome://global/skin/icons/arrow-left.svg");
+
+      grid-column: 1;
+      margin-inline: -8px 10px;
+
+      &:-moz-locale-dir(rtl) {
+        scale: -1 1;
+      }
+    }
+
+    > [value="shuffle"] {
+      --icon: url("chrome://browser/content/hilal/icons/shuffle.svg");
+
+      grid-column: 3;
+    }
+
+    > [value="menu"] {
+      --icon: url("chrome://browser/content/hilal/icons/more.svg");
+
+      grid-column: 4;
+    }
+
+    > [value="close"] {
+      --icon: url("chrome://browser/content/hilal/icons/close.svg");
+    }
+  }
+
+  &:not([data-view]) > header > [value="back"],
+  &[data-view] > header > :is([value="shuffle"], [value="menu"]) {
+    display: none;
+  }
+
+  /* The main view, the style sheet and the share view */
+  > div {
+    display: none;
+    overflow-y: auto;
+    padding: 0 8px 8px;
+
+    > .filled {
+      display: block;
+      width: 100%;
+      height: 44px;
+      margin-top: 8px;
+    }
+  }
+
+  &:not([data-view]) > .main,
+  &[data-view="share"] > .share {
+    display: block;
+  }
+
+  moz-toggle,
+  fieldset > :is(p, label, canvas, .picked) {
+    grid-column: 1 / -1;
+  }
+
+  legend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    font-size: inherit;
+    font-weight: normal;
+
+    &::before {
+      content: "";
+      width: 16px;
+      height: 16px;
+      background: var(--icon) center / contain no-repeat;
+      -moz-context-properties: fill;
+      fill: currentColor;
+    }
+  }
+
+  p {
+    margin: 0;
+    color: var(--hilal-on-popup-variant);
+    font-size: 12px;
+  }
+
+  .tonal {
+    min-height: 32px;
+    padding: 0 16px;
+
+    &:disabled {
+      opacity: 0.4;
+    }
+  }
+
+  [type="range"] {
+    width: 100%;
+    margin: 0;
+    accent-color: var(--primary);
+  }
+
+  /* Colors */
+
+  .colors {
+    grid-template-columns: auto 1fr;
+    column-gap: 20px;
+
+    > [name="enableColorBoost"] ~ * {
+      transition: opacity 200ms;
+    }
+
+    > [name="enableColorBoost"]:not([pressed]) ~ * {
+      opacity: 0.5;
+    }
+  }
+
+  .wheel {
+    position: relative;
+    width: 128px;
+    height: 128px;
+    border-radius: 50%;
+    background:
+      radial-gradient(closest-side, hsl(0 0 55), transparent),
+      conic-gradient(in hsl longer hue, hsl(0 90 55), hsl(0 90 55));
+    forced-color-adjust: none;
+    touch-action: none;
+
+    &[inert] {
+      opacity: 0.3;
+    }
+
+    /* The keyboard and screen readers use these, and the pointer the wheel. */
+    > input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    > span {
+      --distance: calc(var(--vividness) * 51px);
+
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 24px;
+      height: 24px;
+      margin: -14px;
+      border: 2px solid white;
+      border-radius: 50%;
+      background: hsl(var(--hue) calc(100 * var(--vividness)) 50);
+      box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+      translate: calc(sin(1deg * var(--hue)) * var(--distance)) calc(cos(1deg * var(--hue)) * -1 * var(--distance));
+    }
+
+    > .light {
+      --hue: var(--light-hue);
+
+      width: 14px;
+      height: 14px;
+      margin: -9px;
+    }
+
+    > :focus-visible + span,
+    > :focus-visible + input + span {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+  }
+
+  .sliders {
+    display: grid;
+    gap: 12px;
+
+    > label {
+      display: grid;
+      gap: 6px;
+    }
+  }
+
+  /* Text */
+
+  .text {
+    --icon: url("chrome://browser/content/hilal/icons/text.svg");
+
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 16px;
+
+    > select {
+      min-width: 0;
+      min-height: 32px;
+    }
+
+    > label {
+      display: grid;
+      grid-template-columns: auto 1fr 4ch;
+      align-items: center;
+      gap: 12px;
+      margin-block: 4px;
+    }
+
+    output {
+      text-align: end;
+    }
+  }
+
+  /* Parts of the page */
+
+  .zap {
+    --icon: url("chrome://browser/content/hilal/icons/boost.svg");
+  }
+
+  .focus {
+    --icon: url("chrome://browser/content/hilal/icons/focus.svg");
+  }
+
+  .css {
+    --icon: url("chrome://browser/content/hilal/icons/code.svg");
+  }
+
+  .picked {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    &:empty {
+      display: none;
+    }
+
+    > button {
+      direction: ltr;
+      position: relative;
+      max-width: 100%;
+      min-height: 28px;
+      padding-inline: 12px 30px;
+      overflow: hidden;
+      font-family: monospace;
+      font-weight: normal;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0 10px 0 auto;
+        width: 14px;
+        background: url("chrome://browser/content/hilal/icons/close.svg") center / contain no-repeat;
+        -moz-context-properties: fill;
+        fill: currentColor;
+      }
+    }
+  }
+
+  /* The style sheet */
+
+  &[data-view="code"] > .code {
+    display: grid;
+    grid-template: 1fr auto / 1fr 1fr;
+    gap: 8px;
+
+    > div {
+      grid-column: 1 / -1;
+      height: 60vh;
+      min-height: 120px;
+      overflow: hidden;
+      border-radius: 20px;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    > button {
+      min-height: 44px;
+    }
+  }
+
+  /* Sharing */
+
+  .share {
+    canvas {
+      width: 100%;
+      border-radius: 12px;
+    }
+
+    moz-toggle:not([pressed]) + canvas {
+      display: none;
+    }
+
+    input {
+      grid-column: 1 / -1;
+      height: 40px;
+      padding: 0 16px;
+    }
+  }
+}

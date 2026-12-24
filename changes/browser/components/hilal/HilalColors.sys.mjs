@@ -51,11 +51,12 @@ export const HilalColors = {
   },
 
   /**
-   * @param {string} color A stored color.
+   * @param {string} color A stored color, or any CSS color.
    * @returns {string} "#rrggbb"
    */
   toHex(color) {
-    return NAMED[color] ?? color;
+    const { r, g, b } = InspectorUtils.colorToRGBA(NAMED[color] ?? color);
+    return `#${[r, g, b].map(channel => channel.toString(16).padStart(2, "0")).join("")}`;
   },
 
   /**

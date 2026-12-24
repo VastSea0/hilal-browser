@@ -67,18 +67,15 @@ function share(overrides: Record<string, unknown> = {}, boostData: Record<string
       author: "Ege",
       icon: PNG,
       preview: "data:image/jpeg;base64,/9j/4AAQSkZJRg==",
-      signature: { viewBox: "0 0 300 80", paths: ["M10 20 L30.5 40 C1 2 3 4 5 6"] },
       boostData: {
         boostName: "Dark wiki",
         dotAngleDeg: 131.61,
-        dotPos: { x: 0.76, y: 0.66 },
         enableColorBoost: true,
         fontFamily: "Inter, sans-serif",
         textCaseOverride: "none",
         zapSelectors: ["div.ad"],
         focusSelectors: [],
         customCSS: "body { color: red }",
-        changeWasMade: true,
         ...boostData,
       },
       ...overrides,
@@ -94,7 +91,6 @@ test("a real share is stored and can be read back", async () => {
   const read = await call(store, "GET", `/api/boosts?id=${created.json.id}`);
   assert.equal(read.status, 200);
   assert.equal(read.json.data.shared.boostData.customCSS, "body { color: red }");
-  assert.deepEqual(read.json.data.shared.signature.paths, ["M10 20 L30.5 40 C1 2 3 4 5 6"]);
 });
 
 test("the same share uploaded again reuses its blob", async () => {
@@ -118,15 +114,6 @@ test("unknown fields are dropped", async () => {
   assert.equal("hosted" in stored.data.shared.boostData, false);
 });
 
-test("an invalid signature is left out", async () => {
-  const store = memoryStore();
-  const doc = share({ signature: { viewBox: "0 0 1 1", paths: ["<script>"] } });
-  const created = await call(store, "POST", "/api/boosts", JSON.stringify(doc));
-  assert.equal(created.status, 201);
-  const stored = JSON.parse([...store.blobs.values()][0]);
-  assert.equal("signature" in stored.data.shared, false);
-});
-
 const rejected: Array<[string, unknown]> = [
   ["not JSON", "{"],
   ["wrong type", share({ type: "workspace" })],
@@ -136,7 +123,6 @@ const rejected: Array<[string, unknown]> = [
   ["oversized preview", share({ preview: "data:image/jpeg;base64," + "A".repeat(800 * 1024) })],
   ["boostData array", share({ boostData: [] })],
   ["number as string", share({}, { brightness: "0.5" })],
-  ["NaN-like point", share({}, { dotPos: { x: "a", y: 1 } })],
   ["boolean as number", share({}, { nightOnly: 1 })],
   ["huge custom CSS", share({}, { customCSS: "a".repeat(101 * 1024) })],
   ["selector not a string", share({}, { zapSelectors: [{}] })],

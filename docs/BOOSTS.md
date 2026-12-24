@@ -1,66 +1,65 @@
 # Boosts
 
-Boosts restyle one site: colors, fonts, text size and case, hidden elements
-(Zap), Focus, and custom CSS. They are adapted from Zen Browser's Boosts
-(`src/zen/boosts` in https://github.com/zen-browser/desktop), which are under
-the MPL 2.0 like Hilal. Ported files keep their MPL headers and say where they
-came from.
+A Boost changes how a site looks for the user: its colors, font, text size and
+case, which of its elements are hidden (Zap) or shown alone (Focus), and
+anything else with a style sheet. A site can have several Boosts and uses one of
+them at a time.
+
+Boosts come from [Zen Browser](https://github.com/zen-browser/desktop), which is
+under the MPL 2.0 like Hilal. Files with code from there say so at the top.
 
 <p align="center">
   <img src="../media/features/images/boosts-dark.webp" alt="The Boosts editor turning a Wikipedia page dark" width="720" />
 </p>
 
-See [the Boosts video](../media/features/videos/03-boosts.mp4) for the editor in use.
+## Where the code is
 
-## Where the code lives
+In `changes/browser/components/hilal/boosts/`:
 
-| Part | Path in `changes/` |
-|------|--------------------|
-| Color backend in layout, style, gfx and widget code | `hilal-boosts-engine.patch` |
-| Manager, actors, C++ backend sources | `browser/components/hilal/boosts/` |
-| Editor and dialogs | `browser/components/hilal/content/boosts/` |
-| Address bar button and its panel | `browser/components/hilal/boosts/HilalBoostsButton.sys.mjs`, `browser/components/hilal/content/window/boosts-panel.css` |
-| Strings | `browser/locales/en-US/browser/hilal-boosts.ftl`, `browser/locales/tr/browser/hilal-boosts.ftl` |
-| Preferences (`hilal.boosts.*`) | `browser/branding/hilal/pref/firefox-branding.js` |
-| Share server | `www/api/boosts.ts`, `www/src/components/BoostSharePage.tsx` |
+| File | What it does |
+| --- | --- |
+| `HilalBoosts.sys.mjs` | Keeps the Boosts, in `hilal-boosts.jsonlz4` in the profile, and checks those that come from outside |
+| `HilalBoostLook.sys.mjs` | Makes a style sheet and the colors for a page out of a Boost |
+| `HilalBoostPages.sys.mjs`, `actors/` | Give pages that look, before they show anything and after every change |
+| `BoostColors.cpp` | Changes the colors of a page while it is painted |
+| `HilalAutomaticBoosts.sys.mjs` | Makes Boosts for sites without one, if the user wants that |
+| `HilalBoostEditor.sys.mjs`, `HilalElementPicker.sys.mjs` | The card in which the user changes a Boost, and pointing at elements of the page |
+| `HilalBoostsButton.sys.mjs` | The button in the address bar and its panel |
+| `HilalBoostFiles.sys.mjs`, `HilalBoostShare.sys.mjs` | Boosts as files and as links |
 
-The engine patch is the only part that needs a full build. Everything under
-`browser/` rebuilds with `./mach build faster`.
+The card's markup is in `window/popups.inc.xhtml` and its style in
+`content/window/boost-editor.css`, both in `changes/browser/components/hilal/`.
 
-The color backend works at paint time: the content actor stores the Boost's
-packed accent color in synced `BrowsingContext` fields (`hilalBoostsData`,
-`hilalBoostsComplementaryRotation`, `isHilalBoostsInverted`), and the patched
-paint paths recolor page colors without touching images.
+## Colors
 
-## Differences from Zen
+Everything that Firefox paints in a color goes through `gfx::ToDeviceColor()`.
+`changes/hilal-boosts-engine.patch` changes the color there while a page with a
+Boost is painted. Text, backgrounds, borders, SVG images, form controls and
+scrollbars take part. Pictures, videos and emoji do not, because they are not
+painted in a color. The page's own scripts see the original colors.
 
-- The editor is Hilal's own Material 3 Expressive design, not Zen's layout: a
-  small palette window (280px wide, sized to its content and never taller than
-  the screen) whose sections are one segmented column. It has a color wheel
-  instead of Zen's square picker, a connected button group for invert, theme
-  and adjust, inline sliders, a grid of font samples, a size stepper, a case
-  segmented button and connected tiles for Zap, Focus and Custom CSS. The top
-  bar names the site, moves the window, and the editor reopens where it was
-  last closed during a session.
-- The editor, Zap bar and dialogs take their colors and font from the shell's
-  Material tokens (`gHilalBoostsManager.applyShellTheme()`), so they follow the
-  workspace color and dark mode.
-- Boosts open from the bolt button in the address bar. With saved Boosts it
-  shows a menu to switch them on and off, edit them or make a new one.
-- Night-only Boosts (a Hilal addition) apply only while Hilal is in dark mode.
-  Set it from the Boost name menu in the editor.
+Smart Invert gives every color the contrast to a dark gray that it had to white, so
+links and small print stay as readable as they were.
+
+`BoostColors.h` describes the number that carries the colors to the page. This
+is the only part that needs `./mach build binaries`; for everything else
+`./mach build faster` is enough.
+
+## Boosts from others
+
+A file or a link can hold anything. `HilalBoosts.fromOutside()` keeps only known
+values of the right kind and valid selectors, and takes everything out of the
+style sheet that would load something. Otherwise a Boost could use that to tell
+its maker what the user types or sees on the site.
 
 ## Sharing
 
-Sharing uploads the Boost to `https://hilal-browser.vercel.app/api/boosts` and
-returns a `/boost/<id>` link. Opening such a link in Hilal offers to add the
-Boost; other browsers show a page that explains it. The base URL can be changed
-with the `hilal.share.base-url` pref.
+A shared Boost is stored by `www/api/boosts.ts`, which answers with a link to
+`https://hilal-browser.vercel.app/boost/<id>`. Hilal offers the Boost to whoever
+opens the link; other browsers show `www/src/pages/BoostSharePage.tsx`. The pref
+`hilal.share.base-url` names another website for testing.
 
-The server keeps shared Boosts in Vercel Blob. Until the project has a Blob
-store, the endpoint answers 503 and Hilal shows a share error. To turn it on:
-
-1. In the Vercel dashboard, open the project's Storage tab and create a Blob
-   store connected to the project.
-2. Check that `BLOB_READ_WRITE_TOKEN` now appears in the project's environment
-   variables, then redeploy.
+The website keeps shared Boosts in Vercel Blob. For a website of your own,
+create a Blob store in the Storage tab of the Vercel project and deploy again.
+Without its `BLOB_READ_WRITE_TOKEN` the server answers 503 and Hilal says that
+sharing failed.
