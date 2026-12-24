@@ -30,8 +30,9 @@ Hilal does is to leave the window transparent there. Three files do that:
 - `HilalGlass.sys.mjs` asks Windows for Mica (`widget.windows.mica`), and
   macOS 26 for its own popovers around Firefox's panels
   (`widget.macos.native-popovers`, which Mozilla still calls experimental).
-  It also makes the new tab page transparent. Websites stay opaque: one
-  without a background of its own would let the window through.
+  Panels that have been open cannot turn into popovers, so that happens only
+  when Hilal starts. It also makes the new tab page transparent. Websites stay
+  opaque: one without a background of its own would let the window through.
 - `changes/widget/cocoa/liquid-glass.patch` draws `NSGlassEffectView` where a
   style sheet asks for a sidebar (`-moz-default-appearance: -moz-sidebar`).
   It looks the class up at run time, so the build does not need the macOS 26
@@ -40,6 +41,10 @@ Hilal does is to leave the window transparent there. Three files do that:
 On macOS, Gecko always treats a window as opaque whose root element looks
 like a window, which it does by default. `glass.css` therefore takes that
 appearance away. In an opaque window, Liquid Glass is a flat gray slab.
+
+The layer for macOS's glass, `body::before`, is always there and only looks
+like a sidebar while glass is on. If it came and went, Gecko would build the
+window anew, and panels that are open would vanish without an event.
 
 `backdrop-filter` cannot blur a page from the window that shows it. Bars that
 slide over the page are opaque for that reason.

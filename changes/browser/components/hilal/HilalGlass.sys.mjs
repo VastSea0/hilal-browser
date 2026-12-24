@@ -21,25 +21,27 @@ const NEW_TAB_PAGES = ["about:home", "about:newtab"];
 
 const isOn = () => Services.prefs.getStringPref("hilal.glass.mode") != "off";
 
-/** Lets the system draw its glass: behind windows on Windows 11, behind panels on macOS 26. */
-function useSystemGlass() {
-  // The default branch leaves nothing behind in the profile.
-  const prefs = Services.prefs.getDefaultBranch("");
+// The default branch leaves nothing behind in the profile.
+const setDefault = (pref, value) => Services.prefs.getDefaultBranch("").setBoolPref(pref, value);
+
+function updateMica() {
   if (AppConstants.platform == "win") {
-    prefs.setBoolPref("widget.windows.mica", isOn());
-  } else if (AppConstants.isPlatformAndVersionAtLeast("macosx", "25")) {
-    prefs.setBoolPref("widget.macos.native-popovers", isOn());
+    setDefault("widget.windows.mica", isOn());
   }
 }
 
 export const HilalGlass = {
   init() {
     Services.prefs.addObserver(PREF_BRANCH, this);
-    useSystemGlass();
+    updateMica();
+    // Panels that have been open are not made for a change of this pref.
+    if (AppConstants.isPlatformAndVersionAtLeast("macosx", "25")) {
+      setDefault("widget.macos.native-popovers", isOn());
+    }
   },
 
   observe() {
-    useSystemGlass();
+    updateMica();
     for (const win of lazy.BrowserWindowTracker.orderedWindows) {
       this.initWindow(win);
       this.updatePage(win, win.gBrowser.currentURI);

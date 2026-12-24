@@ -152,10 +152,9 @@ class BrowserWindow {
   }
 
   #keepBarsOpen() {
-    this.#win.document.documentElement.toggleAttribute(
-      "hilal-bar-popup",
-      this.#barPopups.size
-    );
+    // A popup that is removed while it is open sends no event.
+    const isOpen = [...this.#barPopups].some(popup => popup.state != "closed");
+    this.#win.document.documentElement.toggleAttribute("hilal-bar-popup", isOpen);
   }
 }
 

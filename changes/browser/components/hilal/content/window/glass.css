@@ -29,6 +29,17 @@
   --hilal-ocean-end: light-dark(oklch(0.8 0.1 190), oklch(0.25 0.08 195));
 }
 
+/* What the system's glass takes the place of on macOS. It is always there,
+   because adding it would build the window anew and close open panels. */
+@media (-moz-platform: macos) {
+  body::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+}
+
 @media (not -moz-pref("hilal.glass.mode", "off")) and (not (forced-colors)) {
   :root:not([lwtheme], [macOSNativeFullscreen]) {
     --hilal-glass-top: var(--hilal-gradient-top);
@@ -120,10 +131,6 @@
 
       /* widget/cocoa puts its glass behind anything that looks like a sidebar. */
       body::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        z-index: -1;
         appearance: auto;
         -moz-default-appearance: -moz-sidebar;
       }
