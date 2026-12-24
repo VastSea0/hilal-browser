@@ -195,10 +195,11 @@ class BoostEditorTest(BoostTest):
         self.assertIsNone(self.boost())
         self.browser.draw(f"{CARD} .wheel", (0, -20), (30, -20), (40, 0))
         boost = self.wait_for_boost("boost.enableColorBoost")
-        self.assertEqual(boost["dotAngleDeg"], 90)
+        # The middle of the wheel can lie between two pixels.
+        self.assertAlmostEqual(boost["dotAngleDeg"], 90, delta=1)
         self.assertLess(boost["saturation"], 0.3)
         self.browser.press("Right")
-        self.wait_for_boost("boost.dotAngleDeg == 95")
+        self.wait_for_boost(f"boost.dotAngleDeg == {boost['dotAngleDeg'] + 5}")
         self.browser.screenshot("boost-editor")
 
         self.browser.click(NAME)
