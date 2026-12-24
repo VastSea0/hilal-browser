@@ -22,8 +22,10 @@ ChromeUtils.defineESModuleGetters(lazy, {
 const TAB_TYPE = "application/x-moz-tabbrowser-tab";
 const WORKSPACE_TYPE = "application/x-hilal-workspace";
 
-// How far two fingers have to swipe across the sidebar, in pixels.
+// How far two fingers have to swipe across the sidebar, in pixels, and after
+// how many milliseconds without an event the swipe is over.
 const SWIPE_DISTANCE = 90;
+const SWIPE_PAUSE = 200;
 
 class WorkspaceBar {
   #win;
@@ -32,7 +34,7 @@ class WorkspaceBar {
   #menuButton;
   #buttons = [];
   #shown;
-  #swipe = { distance: 0, isOver: false, timer: null };
+  #swipe = { time: 0, distance: 0, isDone: false };
 
   constructor(win) {
     const { document } = win;
@@ -286,20 +288,20 @@ class WorkspaceBar {
 
   // After a swipe, the trackpad goes on sending events for a while. They must
   // not switch once more.
+  /** Many wheel events make one swipe, and one swipe switches once. */
   #swipeOver(event) {
-    const swipe = this.#swipe;
     if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || !HilalWorkspaces.enabled) {
       return;
     }
     event.preventDefault();
-    this.#win.clearTimeout(swipe.timer);
-    swipe.timer = this.#win.setTimeout(() => {
-      swipe.distance = 0;
-      swipe.isOver = false;
-    }, 200);
+    if (event.timeStamp - this.#swipe.time > SWIPE_PAUSE) {
+      this.#swipe = { distance: 0, isDone: false };
+    }
+    const swipe = this.#swipe;
+    swipe.time = event.timeStamp;
     swipe.distance += event.deltaX;
-    if (Math.abs(swipe.distance) > SWIPE_DISTANCE && !swipe.isOver) {
-      swipe.isOver = true;
+    if (Math.abs(swipe.distance) > SWIPE_DISTANCE && !swipe.isDone) {
+      swipe.isDone = true;
       const isRTL = this.#win.document.dir == "rtl";
       this.#workspaces.step(swipe.distance > 0 == isRTL ? -1 : 1);
     }
