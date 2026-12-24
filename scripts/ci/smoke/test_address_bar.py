@@ -71,6 +71,12 @@ class CommandBarTest(BrowserTest):
 
 
 class WorkspaceActionsTest(BrowserTest):
+    def search(self, text):
+        self.browser.press("Accel+L")
+        # The page gets the keys first.
+        self.browser.wait("return gURLBar.focused")
+        self.browser.type(text)
+
     def test_name_of_a_workspace_switches_to_it(self):
         workspace = self.browser.js(
             """
@@ -80,13 +86,11 @@ class WorkspaceActionsTest(BrowserTest):
               return HilalWorkspaces.add({ ...HilalWorkspaces.nextLook, name: "Garden plans" });
             """
         )
-        self.browser.press("Accel+L")
-        self.browser.type("garden")
+        self.search("garden")
         button = ".urlbarView-action-btn[data-action^=hilal-workspace]"
         self.browser.wait("return document.querySelector(args[0])?.textContent.includes('Garden plans')", button)
         self.browser.click(button)
         self.browser.wait("return gHilalWorkspaces.active.id == args[0]", workspace)
-        self.browser.press("Accel+L")
-        self.browser.type("garden")
+        self.search("garden")
         self.browser.wait("return gURLBar.view.isOpen")
         self.assertFalse(self.browser.js("return !!document.querySelector(args[0])", button))

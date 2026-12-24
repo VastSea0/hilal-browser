@@ -216,6 +216,14 @@ class Browser:
             modifier=modifier,
         )
 
+    def draw(self, target, *points):
+        """Moves the mouse with its button held through points, in pixels from the middle of an element."""
+        start, *moves = [
+            {"type": "pointerMove", "origin": self._find(target), "x": x, "y": y, "duration": 20} for x, y in points
+        ]
+        button = {"button": 0}
+        self._point(start, {"type": "pointerDown", **button}, *moves, {"type": "pointerUp", **button})
+
     def drag(self, source, target, x=0, y=0):
         """Drops one element on another, x and y pixels from its middle."""
         self.js(

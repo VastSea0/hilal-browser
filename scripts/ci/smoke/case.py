@@ -29,6 +29,18 @@ for (const { userContextId, name } of ContextualIdentityService.getPublicIdentit
 }
 """
 
+# The errors of Hilal's code and of the window's scripts since the last call
+ERRORS = """
+const errors = Services.console.getMessageArray().filter(
+  message =>
+    message instanceof Ci.nsIScriptError &&
+    !(message.flags & (Ci.nsIScriptError.warningFlag | Ci.nsIScriptError.infoFlag)) &&
+    /hilal|chrome:\\/\\/browser\\/content/i.test(`${message.sourceName} ${message.stack}`)
+);
+Services.console.reset();
+return errors.map(({ errorMessage, sourceName, lineNumber }) => `${errorMessage} (${sourceName}:${lineNumber})`);
+"""
+
 
 class BrowserTest(unittest.TestCase):
     """The tests share one browser. Each starts with one window with an empty tab."""
@@ -37,8 +49,13 @@ class BrowserTest(unittest.TestCase):
     site = None
 
     def setUp(self):
+        self.addCleanup(self.check_console)
         self.addCleanup(self.browser.js, RESET)
         self.site.requests.clear()
+
+    def check_console(self):
+        errors = self.browser.js(ERRORS)
+        self.assertFalse(errors, "Errors in the console")
 
     def set_prefs(self, prefs):
         set_pref = """

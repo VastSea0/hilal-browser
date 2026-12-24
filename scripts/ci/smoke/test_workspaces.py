@@ -156,6 +156,44 @@ class WorkspacesTest(BrowserTest):
         workspace = self.browser.js("return gHilalWorkspaces.active")
         self.assertEqual((workspace["color"], workspace["shape"]), ("green", "heart"))
 
+    def test_every_shape_has_a_picture(self):
+        missing = self.browser.js(
+            """
+              const { HilalShapes } = ChromeUtils.importESModule(
+                "moz-src:///browser/components/hilal/workspaces/HilalShapes.sys.mjs"
+              );
+              const missing = [];
+              for (const shape of HilalShapes.ALL) {
+                await fetch(HilalShapes.toImage(shape).slice(5, -2)).catch(() => missing.push(shape));
+              }
+              return missing;
+            """
+        )
+        self.assertEqual(missing, [])
+
+    def test_a_shape_can_be_drawn(self):
+        self.browser.click("#hilal-new-workspace-button")
+        self.browser.wait(f"return {DIALOG}.open")
+        self.browser.type("Drawn")
+        self.browser.click("#hilal-workspace-draw")
+        # A line is no shape.
+        self.browser.draw("#hilal-workspace-pad > svg", (-40, 0), (40, 0))
+        self.assertTrue(self.browser.js("return !!document.querySelector('#hilal-workspace-pad:not([drawn])')"))
+        self.browser.draw("#hilal-workspace-pad > svg", (-40, -40), (40, -40), (40, 40), (-40, 40), (-40, -30))
+        self.assertTrue(self.browser.js("return !!document.querySelector('#hilal-workspace-pad[drawn]')"))
+        self.browser.screenshot("workspace-dialog")
+        self.browser.click("#hilal-workspace-save")
+        self.wait_for_workspace("Drawn")
+        self.assertTrue(self.browser.js("return gHilalWorkspaces.active.shape").startswith("path:"))
+
+    def test_the_dialog_can_be_left_without_changes(self):
+        self.browser.click("#hilal-new-workspace-button")
+        self.browser.wait(f"return {DIALOG}.open")
+        self.browser.type("Work")
+        self.browser.click("#hilal-workspace-dialog [command=close]:not([hidden])")
+        self.browser.wait(f"return !{DIALOG}.open")
+        self.assertEqual(self.names(), ["Default"])
+
     def test_a_deleted_workspace_leaves_its_tabs_to_another_one(self):
         self.create("Work")
         self.open_tab("/two")

@@ -88,7 +88,7 @@ class WorkspaceDialog {
     for (const choice of this.#form.querySelectorAll(":checked")) {
       choice.scrollIntoView({ block: "center" });
     }
-    this.#get("look").scrollTop = 0;
+    this.#form.querySelector(":scope > div").scrollTop = 0;
   }
 
   handleEvent(event) {
