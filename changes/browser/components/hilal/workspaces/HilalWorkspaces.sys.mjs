@@ -70,7 +70,7 @@ function defaultWorkspace() {
   return {
     id: DEFAULT_ID,
     name: l10n.formatValueSync("hilal-newtab-default-workspace"),
-    emoji: "\u{1F5C2}",
+    emoji: "\u{1F5C2}\u{FE0F}",
     color: HilalColors.DEFAULT,
     shape: HilalShapes.DEFAULTS[0],
     containerId: 0,

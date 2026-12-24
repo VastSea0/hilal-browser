@@ -21,6 +21,8 @@
   background: none;
   line-height: 2em;
   text-align: center;
+  /* Some of them are black on Windows else. */
+  font-variant-emoji: emoji;
 
   &::before {
     content: "";

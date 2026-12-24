@@ -15,13 +15,13 @@ import { HilalWorkspaces } from "moz-src:///browser/components/hilal/workspaces/
 import { HilalWorkspaceTabs } from "moz-src:///browser/components/hilal/workspaces/HilalWorkspaceTabs.sys.mjs";
 
 const EMOJIS = [
-  "\u{1F5C2} \u{1F3E0} \u{1F4BC} \u{1F3A8} \u{1F4DA} \u{1F6E0} \u{1F3B5} \u{1F310} \u{1F4A1} \u{1F52C}",
-  "\u{1F3AE} \u{1F4DD} \u{1F3AF} \u{1F680} \u{1F319} \u{2615} \u{1F34E} \u{1F30D} \u{1F512} \u{26A1}",
-  "\u{1F525} \u{2744}\u{FE0F} \u{1F33F} \u{1F431} \u{1F436} \u{1F98A} \u{1F981} \u{1F427} \u{1F984}",
-  "\u{1F308} \u{2B50} \u{1F31F} \u{1F48E} \u{1F381} \u{1F380} \u{1F3C6} \u{1F947} \u{1F396} \u{1F3C5}",
-  "\u{1F6A9} \u{1F4CC} \u{1F4CE} \u{1F4D0} \u{1F527} \u{1F528} \u{2699}\u{FE0F} \u{1F48A} \u{1F9EA}",
-  "\u{1F9EC} \u{1F9EE} \u{1F600} \u{1F60E} \u{1F973} \u{1F916} \u{1F47B} \u{1F47E} \u{1F4AA} \u{1F9E0}",
-  "\u{2764}\u{FE0F} \u{1F9E1} \u{1F49A} \u{1F499} \u{1F49C} \u{1F5A4} \u{1F91D} \u{1F44B}",
+  "\u{1F5C2}\u{FE0F} \u{1F3E0} \u{1F4BC} \u{1F3A8} \u{1F4DA} \u{1F6E0}\u{FE0F} \u{1F3B5} \u{1F310}",
+  "\u{1F4A1} \u{1F52C} \u{1F3AE} \u{1F4DD} \u{1F3AF} \u{1F680} \u{1F319} \u{2615} \u{1F34E} \u{1F30D}",
+  "\u{1F512} \u{26A1} \u{1F525} \u{2744}\u{FE0F} \u{1F33F} \u{1F431} \u{1F436} \u{1F98A} \u{1F981}",
+  "\u{1F427} \u{1F984} \u{1F308} \u{2B50} \u{1F31F} \u{1F48E} \u{1F381} \u{1F380} \u{1F3C6} \u{1F947}",
+  "\u{1F396}\u{FE0F} \u{1F3C5} \u{1F6A9} \u{1F4CC} \u{1F4CE} \u{1F4D0} \u{1F527} \u{1F528} \u{2699}\u{FE0F}",
+  "\u{1F48A} \u{1F9EA} \u{1F9EC} \u{1F9EE} \u{1F600} \u{1F60E} \u{1F973} \u{1F916} \u{1F47B} \u{1F47E}",
+  "\u{1F4AA} \u{1F9E0} \u{2764}\u{FE0F} \u{1F9E1} \u{1F49A} \u{1F499} \u{1F49C} \u{1F5A4} \u{1F91D} \u{1F44B}",
   "\u{1F468}\u{200D}\u{1F4BB} \u{1F469}\u{200D}\u{1F4BB} \u{1F469}\u{200D}\u{1F3A8}",
   "\u{1F9D1}\u{200D}\u{1F52C} \u{1F9D1}\u{200D}\u{1F373} \u{1F3E2} \u{1F3EB} \u{1F3E5} \u{1F3E6}",
   "\u{1F3DD}\u{FE0F} \u{1F3D4}\u{FE0F} \u{1F5FC} \u{2708}\u{FE0F} \u{1F697} \u{1F6B2} \u{1F686} \u{26F5}",

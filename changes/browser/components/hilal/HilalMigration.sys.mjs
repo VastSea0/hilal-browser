@@ -132,11 +132,13 @@ const STEPS = [
   // followed from their id.
   function storeWorkspaceShapes() {
     const { DEFAULTS } = HilalShapes;
-    for (const { id, shape } of HilalWorkspaces.list) {
+    for (const { id, emoji, shape } of HilalWorkspaces.list) {
       if (!shape) {
         const hash = [...id].reduce((sum, c) => (sum * 31 + c.codePointAt(0)) >>> 0, 0);
         HilalWorkspaces.change(id, {
           shape: DEFAULTS[id == "default" ? 0 : hash % DEFAULTS.length],
+          // The first workspace's was black on Windows.
+          emoji: emoji.replace(/^\u{1F5C2}$/u, "$&\u{FE0F}"),
         });
       }
     }
