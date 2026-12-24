@@ -85,15 +85,13 @@ package() {
   install -d "\${pkgdir}/opt"
   cp -a firefox "\${pkgdir}/opt/hilal-browser"
 
-  # pacman delivers updates, so switch off the built-in updater and keep the
-  # rest of Hilal's policies.
+  # pacman delivers updates, so switch off the built-in updater.
   python - "\${pkgdir}/opt/hilal-browser/distribution/policies.json" <<'EOF'
 import json, sys
 p = sys.argv[1]
 with open(p) as f:
     d = json.load(f)
 d.setdefault("policies", {})["DisableAppUpdate"] = True
-d["policies"].pop("AppUpdateURL", None)
 with open(p, "w") as f:
     json.dump(d, f, indent=2)
 EOF
@@ -156,7 +154,6 @@ function writeScoop() {
     "$p = \"$dir\\distribution\\policies.json\"",
     "$j = Get-Content -Raw $p | ConvertFrom-Json",
     "$j.policies | Add-Member -NotePropertyName DisableAppUpdate -NotePropertyValue $true -Force",
-    "$j.policies.PSObject.Properties.Remove('AppUpdateURL')",
     "[IO.File]::WriteAllText($p, ($j | ConvertTo-Json -Depth 32))",
   ];
   const manifest = {

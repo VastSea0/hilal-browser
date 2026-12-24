@@ -31,8 +31,8 @@ server skips those, which is how the nightly build stays out of updates.
 
 ## How a browser updates
 
-`distribution/policies.json` points Firefox's updater at
-`https://hilal-browser.vercel.app/update/...`. `www/api/update.ts` answers with
+Firefox's updater asks `https://hilal-browser.vercel.app/update/...`, an address
+that `browser/moz.configure` builds in. `www/api/update.ts` answers with
 the update for that system if the newest release is newer than the browser that
 asks. It finds the updates in `hilal-update-manifest.json`, which
 `scripts/release.py assemble` adds to every release.

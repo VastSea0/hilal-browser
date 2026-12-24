@@ -2453,7 +2453,7 @@ index b3ffca79af8f..3f061e2a79a4 100644
    InternalHandlerInfoWrapper,
    getFileDisplayName,
 diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
-index c76a0647e14b..d5a025839808 100644
+index c76a0647e14b..47effd55ab8c 100644
 --- a/browser/components/preferences/preferences.js
 +++ b/browser/components/preferences/preferences.js
 @@ -131,6 +131,9 @@ ChromeUtils.defineLazyGetter(this, "gSubDialog", function () {
@@ -2871,28 +2871,6 @@ index c76a0647e14b..d5a025839808 100644
          group.classList.remove("visually-hidden");
        }
      }
-@@ -1070,8 +997,18 @@ function appendSearchKeywords(aId, keywords) {
- 
- function maybeDisplayPoliciesNotice() {
-   if (Services.policies.status == Services.policies.ACTIVE) {
--    document
--      .getElementById("policies-container-content")
--      .removeAttribute("hidden");
-+    const active = Services.policies.getActivePolicies?.() || {};
-+    const keys = Object.keys(active);
-+    const onlyBundledUpdatePolicy =
-+      keys.length === 1 &&
-+      keys[0] === "AppUpdateURL" &&
-+      String(active.AppUpdateURL || "").startsWith(
-+        "https://hilal-browser.vercel.app/"
-+      );
-+    if (!onlyBundledUpdatePolicy) {
-+      document
-+        .getElementById("policies-container-content")
-+        .removeAttribute("hidden");
-+    }
-   }
- }
 diff --git a/browser/components/preferences/preferences.xhtml b/browser/components/preferences/preferences.xhtml
 index 1b8c38159314..1e1f8648db93 100644
 --- a/browser/components/preferences/preferences.xhtml

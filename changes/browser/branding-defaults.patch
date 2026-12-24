@@ -13,10 +13,10 @@ index 6c27951bfaf5..f861aacae082 100755
 +MOZ_BRANDING_DIRECTORY=browser/branding/hilal
 +MOZ_OFFICIAL_BRANDING_DIRECTORY=browser/branding/hilal
 diff --git a/browser/moz.configure b/browser/moz.configure
-index 3ea3d88b9360..ae77a32d0525 100644
+index 3ea3d88b9360..b1ac0d876cf0 100644
 --- a/browser/moz.configure
 +++ b/browser/moz.configure
-@@ -11,8 +11,12 @@ imply_option("MOZ_NORMANDY", True)
+@@ -11,12 +11,19 @@ imply_option("MOZ_NORMANDY", True)
  imply_option("MOZ_PROFILE_MIGRATOR", True)
  
  
@@ -30,3 +30,10 @@ index 3ea3d88b9360..ae77a32d0525 100644
  # Include the DevTools client, not just the server (which is the default)
  imply_option("MOZ_DEVTOOLS", "all")
  imply_option("BROWSER_CHROME_URL", "chrome://browser/content/browser.xhtml")
+ 
++# The server that the built-in updater asks, see build/application.ini.in
++set_config("MOZ_APPUPDATE_HOST", "hilal-browser.vercel.app")
++
+ 
+ with only_when(target_has_linux_kernel & compile_environment):
+     option(env="MOZ_NO_PIE_COMPAT", help="Enable non-PIE wrapper")

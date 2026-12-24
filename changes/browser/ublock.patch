@@ -1,7 +1,7 @@
-Ship policies.json and uBlock Origin in distribution/.
+Ship uBlock Origin, and a policies.json for package managers to fill in.
 
 diff --git a/browser/app/distribution/moz.build b/browser/app/distribution/moz.build
-index b174449a0989..fed07143cc69 100644
+index b174449a0989..5a1b15ba4d1f 100644
 --- a/browser/app/distribution/moz.build
 +++ b/browser/app/distribution/moz.build
 @@ -4,7 +4,12 @@
@@ -12,8 +12,8 @@ index b174449a0989..fed07143cc69 100644
 -    FINAL_TARGET_FILES.distribution += [
 -        "distribution.ini",
 -    ]
-+# Mozilla's distribution.ini marks official Mozilla builds, so only the
-+# Hilal policies are shipped.
++# Without a policy in it, this file has no effect. Package managers that
++# update the browser themselves switch off its updater there.
 +FINAL_TARGET_FILES.distribution += [
 +    "policies.json",
 +]

@@ -254,7 +254,6 @@ jobs:
           $dir = scoop prefix hilal-browser
           $p = Get-Content -Raw "$dir\distribution\policies.json" | ConvertFrom-Json
           if ($p.policies.DisableAppUpdate -ne $true) { throw "Scoop install did not turn off the built-in updater." }
-          if ($p.policies.PSObject.Properties.Name -contains 'AppUpdateURL') { throw "AppUpdateURL is still set." }
           $prof = New-Item -ItemType Directory (Join-Path $env:RUNNER_TEMP prof)
           Start-Process -Wait -FilePath "$dir\firefox.exe" -ArgumentList "--headless","--no-remote","--profile",$prof.FullName,"--screenshot","$PWD\scoop.png","about:blank"
           if (-not (Test-Path scoop.png)) { throw "Hilal installed with Scoop did not start." }
@@ -360,7 +359,7 @@ jobs:
         run: |
           set -euo pipefail
           flatpak run --user --command=python3 io.github.VastSea0.hilal-browser -c \
-            "import json; p=json.load(open('/app/lib/hilal/distribution/policies.json'))['policies']; assert p.get('DisableAppUpdate') is True, p; assert p.get('BrowserDataBackup') is False, p; assert 'AppUpdateURL' not in p, p"
+            "import json; p=json.load(open('/app/lib/hilal/distribution/policies.json'))['policies']; assert p.get('DisableAppUpdate') is True, p; assert p.get('BrowserDataBackup') is False, p"
           mkdir -p "$PWD/flathub-profile"
           dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" \
             flatpak run --user --filesystem="$PWD" io.github.VastSea0.hilal-browser \
