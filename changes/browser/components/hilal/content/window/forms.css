@@ -124,6 +124,15 @@
       outline-offset: 2px;
     }
   }
+
+  /* There, only a line tells a control from what it lies on. */
+  @media (forced-colors) {
+    input:not([type]),
+    .tonal,
+    .hilal-segments > label {
+      border: 1px solid ButtonBorder;
+    }
+  }
 }
 
 panelview > .hilal-form {

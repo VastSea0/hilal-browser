@@ -207,3 +207,56 @@
   --font-sans: "Roboto Flex", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
+
+/* High contrast mode: only the colors that the user has chosen in the system */
+@media (forced-colors) {
+  :root,
+  .hilal-accent {
+    --primary: SelectedItem;
+    --on-primary: SelectedItemText;
+    --primary-container: SelectedItem;
+    --on-primary-container: SelectedItemText;
+    --secondary-container: ButtonFace;
+    --on-secondary-container: ButtonText;
+    --tertiary-container: SelectedItem;
+    --on-tertiary-container: SelectedItemText;
+    --error: CanvasText;
+    --on-error: Canvas;
+    --error-container: Canvas;
+    --on-error-container: CanvasText;
+
+    --surface: Canvas;
+    --surface-container-lowest: Canvas;
+    --surface-container-low: Canvas;
+    --surface-container: Canvas;
+    --surface-container-high: Canvas;
+    --surface-container-highest: Canvas;
+    --on-surface: CanvasText;
+    --on-surface-variant: CanvasText;
+    --outline: CanvasText;
+    --outline-variant: CanvasText;
+    --inverse-surface: CanvasText;
+    --inverse-on-surface: Canvas;
+
+    --hilal-frame: Canvas;
+    --hilal-frame-end: Canvas;
+    --hilal-on-frame: CanvasText;
+    --hilal-on-frame-variant: CanvasText;
+    --hilal-on-frame-faint: CanvasText;
+    --hilal-frame-hover: color-mix(in srgb, CanvasText 15%, Canvas);
+    --hilal-frame-press: color-mix(in srgb, CanvasText 25%, Canvas);
+    --hilal-frame-line: CanvasText;
+    --hilal-field: Canvas;
+    --hilal-tonal: SelectedItem;
+    --hilal-on-tonal: SelectedItemText;
+    --hilal-raised: Canvas;
+
+    --hilal-popup: Canvas;
+    --hilal-segment: Canvas;
+    --hilal-on-popup-variant: CanvasText;
+    --hilal-popup-hover: color-mix(in srgb, CanvasText 15%, Canvas);
+    --hilal-popup-press: color-mix(in srgb, CanvasText 25%, Canvas);
+
+    --hilal-shadow-edge: 0 0 0 1px CanvasText;
+  }
+}

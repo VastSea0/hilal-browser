@@ -6,29 +6,56 @@
    design tokens of toolkit/themes/shared/design-system. Tokens that Firefox
    derives from one of these are left out. */
 
+@media not (forced-colors) {
+  :root {
+    --color-accent-primary: var(--primary);
+    --color-accent-primary-hover: color-mix(in srgb, var(--primary) 88%, var(--on-primary));
+    --color-accent-primary-active: color-mix(in srgb, var(--primary) 80%, var(--on-primary));
+    --color-accent-primary-selected: var(--primary);
+    --text-color-accent-primary-selected: var(--on-primary);
+
+    --text-color: var(--on-surface);
+    --text-color-deemphasized: var(--on-surface-variant);
+    --icon-color: var(--on-surface-variant);
+
+    --background-color-canvas: var(--surface);
+    --background-color-box: var(--surface-container-low);
+    --background-color-box-info: var(--surface-container-high);
+    --background-color-list-item-hover: color-mix(in srgb, var(--on-surface) 8%, transparent);
+
+    --border-color: var(--outline-variant);
+    --border-color-deemphasized: var(--outline-variant);
+    --border-color-interactive: var(--outline);
+    --border-color-interactive-hover: var(--on-surface-variant);
+
+    /* Buttons are tonal, the primary one is filled, ghost buttons are text. */
+    --button-border-color: transparent;
+    --button-background-color: var(--secondary-container);
+    --button-background-color-hover: color-mix(in srgb, var(--on-secondary-container) 8%, var(--secondary-container));
+    --button-background-color-active: color-mix(in srgb, var(--on-secondary-container) 12%, var(--secondary-container));
+    --button-text-color: var(--on-secondary-container);
+    --button-text-color-primary: var(--on-primary);
+    --button-background-color-ghost-hover: color-mix(in srgb, var(--on-surface) 8%, transparent);
+    --button-background-color-ghost-active: color-mix(in srgb, var(--on-surface) 12%, transparent);
+    --button-text-color-ghost: var(--primary);
+    --button-background-color-destructive: var(--error);
+    --button-text-color-destructive: var(--on-error);
+
+    /* Text fields are filled and have no border. */
+    --input-border-color: transparent;
+    --input-text-border-color: transparent;
+    --input-text-background-color: var(--surface-container-highest);
+    --input-text-color: var(--on-surface);
+
+    --panel-background-color: var(--hilal-popup);
+    --panel-text-color: var(--hilal-on-popup);
+    --panel-border-color: transparent;
+    --panel-box-shadow: var(--hilal-popup-shadow);
+    --panel-separator-color: var(--hilal-popup-line);
+  }
+}
+
 :root {
-  /* Colors */
-  --color-accent-primary: var(--primary);
-  --color-accent-primary-hover: color-mix(in srgb, var(--primary) 88%, var(--on-primary));
-  --color-accent-primary-active: color-mix(in srgb, var(--primary) 80%, var(--on-primary));
-  --color-accent-primary-selected: var(--primary);
-  --text-color-accent-primary-selected: var(--on-primary);
-
-  --text-color: var(--on-surface);
-  --text-color-deemphasized: var(--on-surface-variant);
-  --icon-color: var(--on-surface-variant);
-
-  --background-color-canvas: var(--surface);
-  --background-color-box: var(--surface-container-low);
-  --background-color-box-info: var(--surface-container-high);
-  --background-color-list-item-hover: color-mix(in srgb, var(--on-surface) 8%, transparent);
-
-  --border-color: var(--outline-variant);
-  --border-color-deemphasized: var(--outline-variant);
-  --border-color-interactive: var(--outline);
-  --border-color-interactive-hover: var(--on-surface-variant);
-
-  /* Shapes */
   --border-radius-xsmall: 8px;
   --border-radius-small: 12px;
   --border-radius-medium: 16px;
@@ -36,34 +63,9 @@
   --border-radius-xlarge: 28px;
   --border-radius-xxlarge: 32px;
   --button-border-radius: var(--hilal-pill);
-  --checkbox-border-radius: 4px;
-
-  /* Buttons are tonal, the primary one is filled, ghost buttons are text */
   --button-min-height: 40px;
-  --button-border-color: transparent;
-  --button-background-color: var(--secondary-container);
-  --button-background-color-hover: color-mix(in srgb, var(--on-secondary-container) 8%, var(--secondary-container));
-  --button-background-color-active: color-mix(in srgb, var(--on-secondary-container) 12%, var(--secondary-container));
-  --button-text-color: var(--on-secondary-container);
-  --button-text-color-primary: var(--on-primary);
-  --button-background-color-ghost-hover: color-mix(in srgb, var(--on-surface) 8%, transparent);
-  --button-background-color-ghost-active: color-mix(in srgb, var(--on-surface) 12%, transparent);
-  --button-text-color-ghost: var(--primary);
-  --button-background-color-destructive: var(--error);
-  --button-text-color-destructive: var(--on-error);
-
-  /* Text fields are filled and have no border */
-  --input-border-color: transparent;
-  --input-text-border-color: transparent;
-  --input-text-background-color: var(--surface-container-highest);
-  --input-text-color: var(--on-surface);
-
-  --panel-background-color: var(--hilal-popup);
-  --panel-text-color: var(--hilal-on-popup);
-  --panel-border-color: transparent;
+  --checkbox-border-radius: 4px;
   --panel-border-radius: var(--hilal-popup-radius);
-  --panel-box-shadow: var(--hilal-popup-shadow);
-  --panel-separator-color: var(--hilal-popup-line);
 }
 
 /* Menus look like panels, except on macOS, which draws them itself. */

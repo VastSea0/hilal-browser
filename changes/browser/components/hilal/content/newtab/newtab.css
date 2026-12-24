@@ -134,6 +134,8 @@ button::before {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   line-height: 1;
+  /* The colors of its shapes are the system's already. */
+  forced-color-adjust: none;
 }
 
 #hour,
@@ -270,6 +272,8 @@ button::before {
   height: 56px;
   margin-top: 28px;
   padding-inline: 20px 8px;
+  /* Forced colors make it visible. */
+  border: 1px solid transparent;
   border-radius: 28px;
   background: var(--raised);
   transition: background-color 200ms;

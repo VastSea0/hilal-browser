@@ -17,36 +17,38 @@
   initial-value: transparent;
 }
 
-:root:not([lwtheme]) {
-  --toolbox-background-color: transparent;
-  --toolbox-background-color-inactive: transparent;
-  --toolbox-text-color: var(--hilal-on-frame);
-  --toolbox-text-color-inactive: var(--hilal-on-frame);
-  --toolbar-background-color: transparent;
-  --toolbar-text-color: var(--hilal-on-frame);
-  --tabpanel-background-color: var(--surface);
-  --sidebar-background-color: var(--surface);
-  --sidebar-text-color: var(--on-surface);
-  --chrome-content-separator-color: transparent;
+@media not (forced-colors) {
+  :root:not([lwtheme]) {
+    --toolbox-background-color: transparent;
+    --toolbox-background-color-inactive: transparent;
+    --toolbox-text-color: var(--hilal-on-frame);
+    --toolbox-text-color-inactive: var(--hilal-on-frame);
+    --toolbar-background-color: transparent;
+    --toolbar-text-color: var(--hilal-on-frame);
+    --tabpanel-background-color: var(--surface);
+    --sidebar-background-color: var(--surface);
+    --sidebar-text-color: var(--on-surface);
+    --chrome-content-separator-color: transparent;
 
-  body {
-    /* On the body alone, so that a new accent fades in without styling the
-       whole window again in every frame. */
-    --hilal-frame-top: var(--hilal-frame);
-    --hilal-frame-bottom: var(--hilal-frame-end);
-    background-image: linear-gradient(160deg, var(--hilal-frame-top), var(--hilal-frame-bottom));
+    body {
+      /* On the body alone, so that a new accent fades in without styling the
+         whole window again in every frame. */
+      --hilal-frame-top: var(--hilal-frame);
+      --hilal-frame-bottom: var(--hilal-frame-end);
+      background-image: linear-gradient(160deg, var(--hilal-frame-top), var(--hilal-frame-bottom));
 
-    @media not (prefers-reduced-motion) {
-      transition:
-        --hilal-frame-top 400ms,
-        --hilal-frame-bottom 400ms;
+      @media not (prefers-reduced-motion) {
+        transition:
+          --hilal-frame-top 400ms,
+          --hilal-frame-bottom 400ms;
+      }
     }
-  }
 
-  @media (-moz-platform: macos) {
-    &[customtitlebar] body::after {
-      /* macOS would paint the material of its title bars over the frame. */
-      appearance: none;
+    @media (-moz-platform: macos) {
+      &[customtitlebar] body::after {
+        /* macOS would paint the material of its title bars over the frame. */
+        appearance: none;
+      }
     }
   }
 }

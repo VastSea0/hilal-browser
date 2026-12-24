@@ -11,16 +11,18 @@
   --urlbarview-border-radius: 18px;
   --urlbar-inner-border-radius: 15px;
 
-  &:not([lwtheme]) {
-    --toolbarbutton-icon-fill: var(--hilal-on-frame-variant);
-    --toolbarbutton-background-color-hover: var(--hilal-frame-hover);
-    --toolbarbutton-background-color-active: var(--hilal-frame-press);
-    --toolbar-field-background-color: var(--hilal-field);
-    --toolbar-field-text-color: var(--hilal-on-frame);
-    --toolbar-field-border-color: transparent;
-    --toolbar-field-background-color-focus: var(--hilal-raised);
-    --toolbar-field-text-color-focus: var(--hilal-on-frame);
-    --toolbar-field-border-color-focus: var(--primary);
+  @media not (forced-colors) {
+    &:not([lwtheme]) {
+      --toolbarbutton-icon-fill: var(--hilal-on-frame-variant);
+      --toolbarbutton-background-color-hover: var(--hilal-frame-hover);
+      --toolbarbutton-background-color-active: var(--hilal-frame-press);
+      --toolbar-field-background-color: var(--hilal-field);
+      --toolbar-field-text-color: var(--hilal-on-frame);
+      --toolbar-field-border-color: transparent;
+      --toolbar-field-background-color-focus: var(--hilal-raised);
+      --toolbar-field-text-color-focus: var(--hilal-on-frame);
+      --toolbar-field-border-color-focus: var(--primary);
+    }
   }
 
   /* Firefox puts the buttons closer together in narrow windows. */

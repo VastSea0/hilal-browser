@@ -57,6 +57,7 @@
     &:has(:checked) {
       border-radius: 12px;
       background: var(--primary-container);
+      color: var(--on-primary-container);
     }
 
     &:has(:focus-visible) {
@@ -77,7 +78,7 @@
     content: "";
     width: 24px;
     height: 24px;
-    background: var(--on-secondary-container);
+    background: currentColor;
     mask: var(--hilal-workspace-shape) center / 100% 100% no-repeat;
   }
 
@@ -104,6 +105,10 @@
     background: var(--hilal-popup);
     cursor: crosshair;
     touch-action: none;
+
+    @media (forced-colors) {
+      border: 1px solid ButtonBorder;
+    }
   }
 
   path {
