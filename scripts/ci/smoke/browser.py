@@ -145,14 +145,11 @@ class Browser:
     @contextlib.contextmanager
     def in_page(self):
         """Scripts and input go to the selected tab's page, not to the window."""
-        page, window = self.js("""
+        page = self.js("""
           const { NavigableManager } = ChromeUtils.importESModule(
             "chrome://remote/content/shared/NavigableManager.sys.mjs"
           );
-          return [
-            NavigableManager.getIdForBrowser(gBrowser.selectedBrowser),
-            NavigableManager.getIdForBrowsingContext(window.browsingContext),
-          ];
+          return NavigableManager.getIdForBrowser(gBrowser.selectedBrowser);
         """)
         self.marionette.send("Marionette:SetContext", value="content")
         self.marionette.send("WebDriver:SwitchToWindow", handle=page, focus=False)
@@ -160,7 +157,6 @@ class Browser:
             yield
         finally:
             self.marionette.send("Marionette:SetContext", value="chrome")
-            self.marionette.send("WebDriver:SwitchToWindow", handle=window, focus=False)
 
     def wait(self, source, *args, timeout=10):
         """Waits until the script returns something true, and returns that."""
