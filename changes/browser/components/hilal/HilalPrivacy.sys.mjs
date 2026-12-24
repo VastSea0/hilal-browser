@@ -22,6 +22,8 @@ const STANDARD = {
 
 const STRICT = {
   ...STANDARD,
+  // Settings would call it a problem that no passwords are saved.
+  "browser.preferences.config_warning.warningPasswordManager.dismissed": true,
   "browser.cache.disk.enable": false,
   "dom.event.clipboardevents.enabled": false,
   "geo.provider.ms-windows-location": false,

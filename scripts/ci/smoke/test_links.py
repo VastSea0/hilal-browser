@@ -102,6 +102,6 @@ class LinksFromOtherAppsTest(BrowserTest):
         self.assertEqual(self.site.requests.count("/two"), 1)
 
     def test_links_can_open_in_tabs(self):
-        self.set_prefs({"browser.link.open_newwindow.override.external": -1})
+        self.set_prefs({"browser.link.open_newwindow.override.external": 3})
         self.open_link("/two")
         self.browser.wait("return gBrowser.selectedTab.label == 'Two'")

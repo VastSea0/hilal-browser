@@ -42,6 +42,7 @@ const dialogs = new WeakMap();
 class WorkspaceDialog {
   #win;
   #id;
+  #stay;
   #dialog;
   #form;
   #color;
@@ -65,11 +66,12 @@ class WorkspaceDialog {
     }
   }
 
-  show(id) {
+  show({ id, stay }) {
     if (this.#dialog.open) {
       return;
     }
     this.#id = id;
+    this.#stay = stay;
     const { l10n } = this.#win.document;
     const { name, emoji, color, shape } = id ? HilalWorkspaces.get(id) : HilalWorkspaces.nextLook;
     this.#form.reset();
@@ -123,8 +125,11 @@ class WorkspaceDialog {
   #save() {
     if (this.#id) {
       HilalWorkspaces.change(this.#id, this.#look);
-    } else {
-      this.#win.gHilalWorkspaces.switchTo(HilalWorkspaces.add(this.#look));
+      return;
+    }
+    const id = HilalWorkspaces.add(this.#look);
+    if (!this.#stay) {
+      this.#win.gHilalWorkspaces.switchTo(id);
     }
   }
 
@@ -265,13 +270,15 @@ async function confirmDelete(win, id) {
 export const HilalWorkspaceDialog = {
   /**
    * @param {Window} win The browser window to show the dialog in.
-   * @param {string} [id] The workspace to change, none for a new one.
+   * @param {object} [options]
+   * @param {string} [options.id] The workspace to change, none for a new one.
+   * @param {boolean} [options.stay] Not to switch to the new workspace.
    */
-  show(win, id) {
+  show(win, options = {}) {
     if (!dialogs.has(win)) {
       dialogs.set(win, new WorkspaceDialog(win));
     }
-    dialogs.get(win).show(id);
+    dialogs.get(win).show(options);
   },
 
   confirmDelete,

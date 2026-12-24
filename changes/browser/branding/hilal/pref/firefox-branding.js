@@ -21,7 +21,7 @@ pref("app.update.checkInstallTime.days", 7);
 pref("app.update.url.manual", "https://hilal-browser.vercel.app/download");
 pref("app.update.url.details", "https://hilal-browser.vercel.app/releases");
 pref("app.releaseNotesURL.aboutDialog", "https://github.com/VastSea0/hilal-browser/releases");
-pref("app.feedback.baseURL", "https://github.com/VastSea0/hilal-browser/issues");
+pref("app.feedback.baseURL", "https://hilal-browser.vercel.app/report");
 
 // Below five uses of the web console, Firefox warns about pasted code.
 pref("devtools.selfxss.count", 0);
@@ -55,6 +55,7 @@ pref("extensions.getAddons.showPane", false);
 pref("extensions.htmlaboutaddons.recommendations.enabled", false);
 pref("browser.preferences.moreFromMozilla", false);
 pref("browser.settings-redesign.promo.dismissed", true);
+pref("signon.firefoxRelay.feature", "disabled");
 pref("browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons", false);
 pref("browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features", false);
 pref("browser.newtabpage.activity-stream.showSponsoredTopSites", false);
@@ -143,9 +144,8 @@ pref("hilal.workspaces.data", "[]");
 pref("hilal.workspaces.active", "default");
 pref("hilal.workspaces.pinned.public", true); // Pinned tabs show everywhere.
 pref("hilal.workspaces.groups.public", false);
-pref("hilal.urlbar.showWorkspaceName", false);
 
-pref("hilal.theme.accentMode", "workspace"); // or "global", "boosts"
+pref("hilal.theme.accentMode", "workspace"); // or "global"
 pref("hilal.theme.globalAccentColor", "#af51f5");
 pref("hilal.theme.followSite", false); // Take the accent from the page.
 pref("hilal.icon.mode", "manual");
@@ -165,13 +165,6 @@ pref("hilal.boosts.auto.darken", true);
 
 pref("hilal.peek.enabled", true);
 pref("hilal.tabs.archiveAfter", "off"); // or "12h", "24h", "7d"
-pref("hilal.sidebar.density", "comfortable"); // or "compact"
-pref("hilal.sidebar.footer.bookmarks", true);
-pref("hilal.sidebar.footer.history", true);
-pref("hilal.sidebar.footer.downloads", true);
-pref("hilal.sidebar.footer.passwords", false);
-pref("hilal.sidebar.footer.privacy", false);
-pref("hilal.sidebar.footer.settings", true);
 
 pref("hilal.newtab.mode", "page"); // or "commandbar"
 // "none", "tint", "sage", "sky", "lavender", "rose", "sand", "slate" or "image"

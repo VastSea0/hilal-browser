@@ -65,7 +65,7 @@ class UpgradeTest(NewProfileTest):
         self.assertEqual(self.browser.js("return gBrowser.tabContainer.getAttribute('orient')"), "horizontal")
         self.assertTrue(self.browser.js("return Services.prefs.getBoolPref('hilal.toolbar.autohide')"))
         self.assertEqual(
-            self.browser.js("return Services.prefs.getIntPref('browser.link.open_newwindow.override.external')"), -1
+            self.browser.js("return Services.prefs.getIntPref('browser.link.open_newwindow.override.external')"), 3
         )
         self.browser.wait("return matchMedia('(prefers-color-scheme: dark)').matches")
 

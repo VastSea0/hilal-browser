@@ -1,0 +1,27 @@
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 162 42">
+  <style>
+    .light { --frame: #eedff7; --tab: #d3bcf0; --page: #fefbff; --text: #5a5063; }
+    .dark { --frame: #2c2433; --tab: #5a4579; --page: #1f1a24; --text: #cfc4d8; }
+    path { stroke-width: 2; stroke-linecap: round; }
+  </style>
+  <view id="light" viewBox="0 0 54 42"/>
+  <view id="dark" viewBox="54 0 54 42"/>
+  <view id="system" viewBox="108 0 54 42"/>
+  <defs>
+    <g id="window">
+      <rect width="54" height="42" fill="var(--frame)"/>
+      <path stroke="var(--text)" d="M4 4h4m4 0h24M5 19h8M5 24h8"/>
+      <rect x="3" y="11" width="12" height="4" rx="2" fill="var(--tab)"/>
+      <rect x="18" y="8" width="33" height="31" rx="3" fill="var(--page)"/>
+      <path stroke="var(--text)" d="M23 14h12M23 19h22M23 24h17"/>
+    </g>
+    <clipPath id="half"><path d="M54 0v42H0z"/></clipPath>
+  </defs>
+  <use href="#window" class="light"/>
+  <use href="#window" class="dark" x="54"/>
+  <use href="#window" class="light" x="108"/>
+  <use href="#window" class="dark" x="108" clip-path="url(#half)"/>
+</svg>

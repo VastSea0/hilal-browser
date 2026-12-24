@@ -184,7 +184,7 @@ screenshots, and sends them to us encrypted or as a file you can share. See
 
 Hilal is built on [Firefox ESR](https://www.mozilla.org/firefox/enterprise/) and uses other open source projects:
 Boosts adapted from [Zen Browser](https://github.com/zen-browser/desktop), menu icons from
-[Firefox-UI-Fix](https://github.com/black7375/Firefox-UI-Fix), [M3E](https://github.com/matraic/m3e) in Settings, the
+[Firefox-UI-Fix](https://github.com/black7375/Firefox-UI-Fix), the
 [Material Symbols](https://github.com/google/material-design-icons) icons, and a bundled
 [uBlock Origin](https://github.com/gorhill/uBlock). The Android app uses
 [GeckoView](https://mozilla.github.io/geckoview/) and Jetpack Compose. See

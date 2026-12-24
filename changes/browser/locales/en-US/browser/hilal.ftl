@@ -204,7 +204,6 @@ hilal-auto-boost-title = Automatic boosts
 hilal-auto-boost-off = Off
 hilal-auto-boost-compatible = Compatible
 hilal-auto-boost-all = All sites
-hilal-auto-boost-darken-title = Darken light pages in dark mode
 
 ## Hilal workspace dialog
 

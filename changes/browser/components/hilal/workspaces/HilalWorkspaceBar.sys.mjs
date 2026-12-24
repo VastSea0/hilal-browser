@@ -170,7 +170,7 @@ class WorkspaceBar {
         HilalWorkspaceDialog.show(this.#win);
         break;
       case "Hilal:EditWorkspace":
-        HilalWorkspaceDialog.show(this.#win, this.#workspaces.active.id);
+        HilalWorkspaceDialog.show(this.#win, { id: this.#workspaces.active.id });
         break;
       case "Hilal:PreviousWorkspace":
         this.#workspaces.step(-1);
@@ -191,7 +191,7 @@ class WorkspaceBar {
         HilalWorkspaces.move(workspace, index + 1);
         break;
       case "hilal-context-edit":
-        HilalWorkspaceDialog.show(this.#win, workspace);
+        HilalWorkspaceDialog.show(this.#win, { id: workspace });
         break;
       case "hilal-context-delete":
         HilalWorkspaceDialog.confirmDelete(this.#win, workspace);

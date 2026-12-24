@@ -46,7 +46,7 @@ class WorkspaceActionsProvider extends ActionsProvider {
             key: `hilal-workspace-${id}`,
             l10nId: "hilal-switch-to-workspace",
             l10nArgs: { workspace: name },
-            icon: "chrome://browser/content/hilal/icons/settings-workspaces.svg",
+            icon: "chrome://browser/content/hilal/icons/workspaces.svg",
             dataset: { workspaceId: id },
           })
       );

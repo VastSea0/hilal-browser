@@ -67,8 +67,10 @@ const STEPS = [
       prefs.setBoolPref("hilal.toolbar.autohide", true);
     }
     if (prefs.getStringPref("hilal.links.external", "") == "tab") {
-      // As Firefox does it.
-      prefs.setIntPref("browser.link.open_newwindow.override.external", -1);
+      prefs.setIntPref(
+        "browser.link.open_newwindow.override.external",
+        Ci.nsIBrowserDOMWindow.OPEN_NEWTAB
+      );
     }
     const verticalTabs = prefs.getStringPref("hilal.tabs.layoutMode", "") != "horizontal";
     const sidebar = {

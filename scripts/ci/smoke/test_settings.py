@@ -1,0 +1,208 @@
+"""Hilal's options in Settings."""
+
+import json
+
+from .case import BrowserTest
+
+DIALOG = "document.getElementById('hilal-workspace-dialog')"
+
+
+class SettingsTest(BrowserTest):
+    def open(self, name):
+        self.browser.js("openPreferences(args[0])", name)
+        self.wait_for_page(name)
+
+    def wait_for_page(self, name):
+        self.wait(
+            """
+              const controls = page?.querySelectorAll(`#mainPrefPane > [data-category=${args[0]}] setting-control`) ?? [];
+              return [...controls].some(control => control.checkVisibility());
+            """,
+            name,
+        )
+
+    def page(self, source, *args):
+        return self.browser.js("const page = gBrowser.contentDocument;" + source, *args)
+
+    def wait(self, source, *args):
+        return self.browser.wait("const page = gBrowser.contentDocument;" + source, *args)
+
+    def click(self, setting, value=None):
+        """Clicks a control, or one of its choices."""
+        with self.browser.in_page():
+            self.browser.click(
+                f"""return (value => {{
+                      const control = document.querySelector("#setting-control-{setting} > *");
+                      const target = value ? [...control.children].find(choice => choice.value == value) : control;
+                      return target.shadowRoot.querySelector("input") ?? target;
+                    }})({json.dumps(value)})"""
+            )
+
+    def choose(self, setting, value):
+        """Makes a choice for which the system opens a list or a window."""
+        self.page(
+            """
+              const [setting, value] = args;
+              const { controlEl } = page.getElementById(`setting-control-${setting}`);
+              controlEl.value = value;
+              controlEl.dispatchEvent(new page.defaultView.Event("change", { bubbles: true }));
+            """,
+            setting,
+            value,
+        )
+
+    def wait_for_setting(self, setting, visible=True):
+        self.wait(
+            "return !!page.getElementById(`setting-control-${args[0]}`)?.checkVisibility() == args[1]", setting, visible
+        )
+
+    def wait_for_pref(self, name, value):
+        self.addCleanup(self.browser.js, "Services.prefs.clearUserPref(args[0])", name)
+        self.browser.wait(
+            """
+              const { PREF_BOOL, PREF_INT } = Services.prefs;
+              const kind = { [PREF_BOOL]: "Bool", [PREF_INT]: "Int" }[Services.prefs.getPrefType(args[0])] ?? "String";
+              return Services.prefs[`get${kind}Pref`](args[0]) === args[1];
+            """,
+            name,
+            value,
+        )
+
+    def test_every_page_opens_with_all_of_its_texts(self):
+        self.open("paneHome")
+        names = self.page(
+            """
+              const buttons = [...page.querySelectorAll("#categories [view]")];
+              return buttons.filter(button => button.checkVisibility()).map(button => button.getAttribute("view"));
+            """
+        )
+        self.assertIn("paneWorkspaces", names)
+        for name in names:
+            with self.subTest(name):
+                with self.browser.in_page():
+                    self.browser.click(f"#categories [view={name}]")
+                self.wait_for_page(name)
+                self.wait("return !page.getAnimations().length")
+                self.browser.screenshot(f"settings-{name}")
+        missing = self.page(
+            """
+              const elements = [...page.querySelectorAll("[data-l10n-id]")];
+              const messages = await page.l10n.formatMessages(elements.map(element => page.l10n.getAttributes(element)));
+              return elements.filter((_, index) => !messages[index]).map(element => element.dataset.l10nId);
+            """
+        )
+        self.assertEqual(missing, [])
+
+    def test_search(self):
+        for setting, text in {
+            "hilalLevel": "hilal-settings-level-extreme",
+            "hilalPeek": "hilal-settings-peek",
+            "hilalAddWorkspace": "hilal-settings-workspace-add",
+        }.items():
+            with self.subTest(setting):
+                self.open("paneHome")
+                label = self.page(
+                    """
+                      const [{ attributes }] = await page.l10n.formatMessages(args);
+                      return attributes.find(({ name }) => name == "label").value;
+                    """,
+                    text,
+                )
+                with self.browser.in_page():
+                    self.browser.click("#searchInput")
+                self.browser.type(label)
+                self.wait_for_setting(setting)
+
+    def test_options(self):
+        for name, setting, choice, pref, value in [
+            ("paneAppearance", "hilalFollowSite", None, "hilal.theme.followSite", True),
+            ("paneAppearance", "hilalGlass", "clear", "hilal.glass.mode", "clear"),
+            ("paneAppearance", "hilalAutomaticBoosts", "all", "hilal.boosts.auto.mode", "all"),
+            ("paneAppearance", "hilalDarkenPages", None, "hilal.boosts.auto.darken", False),
+            ("paneAppearance", "hilalIcon", "green", "hilal.icon.color", "green"),
+            ("paneAppearance", "hilalIconFollowsAccent", None, "hilal.icon.mode", "auto"),
+            ("paneHome", "hilalCommandBar", None, "hilal.newtab.mode", "commandbar"),
+            ("panePrivacy", "hilalLevel", "strict", "hilal.privacy.level", "strict"),
+            ("paneTabsBrowsing", "hilalLayout", "sidebar", "hilal.toolbar.inSidebar", True),
+            ("paneTabsBrowsing", "hilalLayout", "horizontal", "sidebar.verticalTabs", False),
+            ("paneTabsBrowsing", "hilalHideToolbar", None, "hilal.toolbar.autohide", True),
+            ("paneTabsBrowsing", "hilalPeek", None, "hilal.peek.enabled", False),
+            ("paneWorkspaces", "hilalSharePinnedTabs", None, "hilal.workspaces.pinned.public", False),
+            ("paneWorkspaces", "hilalShareTabGroups", None, "hilal.workspaces.groups.public", True),
+        ]:
+            with self.subTest(setting, choice=choice):
+                self.open(name)
+                self.click(setting, choice)
+                self.wait_for_pref(pref, value)
+        for setting, pref, choice, value in [
+            ("hilalLinksFromApps", "browser.link.open_newwindow.override.external", "3", 3),
+            ("hilalArchive", "hilal.tabs.archiveAfter", "24h", "24h"),
+        ]:
+            with self.subTest(setting):
+                self.open("paneTabsBrowsing")
+                self.choose(setting, choice)
+                self.wait_for_pref(pref, value)
+
+    def test_theme_and_accent_color(self):
+        self.addCleanup(
+            self.browser.js,
+            "ChromeUtils.importESModule('moz-src:///browser/components/hilal/HilalTheme.sys.mjs').HilalTheme.setMode('system')",
+        )
+        self.open("paneAppearance")
+        self.click("hilalThemeMode", "dark")
+        self.browser.wait("return matchMedia('(prefers-color-scheme: dark)').matches")
+
+        self.wait_for_setting("hilalAccent", visible=False)
+        self.click("hilalAccentMode", "global")
+        self.wait_for_pref("hilal.theme.accentMode", "global")
+        self.wait_for_setting("hilalAccent")
+        color = "return getComputedStyle(document.documentElement).getPropertyValue('--primary')"
+        before = self.browser.js(color)
+        green = self.page("return page.querySelectorAll('#hilalAccent > *')[3].value")
+        self.click("hilalAccent", green)
+        self.browser.wait(f"{color} != args[0]", before)
+        self.choose("hilalOwnAccent", "#336699")
+        self.wait_for_pref("hilal.theme.globalAccentColor", "#336699")
+
+    def wait_for_workspaces(self, *names):
+        """The names in the list of workspaces, which stand behind their emoji."""
+        self.wait(
+            """
+              const items = [...page.querySelectorAll("#hilalWorkspaceList > moz-box-item")];
+              return items.map(item => item.label.split(" ").at(-1)).join() == args.join();
+            """,
+            *names,
+        )
+
+    def act(self, position, action):
+        with self.browser.in_page():
+            self.browser.click(f"#hilalWorkspaceList > :nth-child({position}) [action={action}]")
+
+    def test_workspaces(self):
+        self.open("paneWorkspaces")
+        self.wait_for_workspaces("Default")
+        self.click("hilalAddWorkspace")
+        self.browser.wait(f"return {DIALOG}.open")
+        self.browser.type("Work")
+        self.browser.press("Enter")
+        self.wait_for_workspaces("Default", "Work")
+        self.assertEqual(self.browser.js("return gHilalWorkspaces.active.name"), "Default")
+
+        self.act(2, "edit")
+        self.browser.wait(f"return {DIALOG}.open")
+        self.browser.type("Studies")
+        self.browser.press("Enter")
+        self.wait_for_workspaces("Default", "Studies")
+
+        with self.browser.in_page():
+            self.browser.click("#hilalWorkspaceList > :nth-child(2)")
+        self.browser.press("Control+Shift+Up")
+        self.wait_for_workspaces("Studies", "Default")
+
+        self.act(1, "delete")
+        self.assertIn("Studies", self.browser.accept_question())
+        self.wait_for_workspaces("Default")
+
+        self.click("hilalWorkspaces")
+        self.wait_for_pref("hilal.workspaces.enabled", False)
+        self.wait_for_setting("hilalWorkspaceList", visible=False)

@@ -21,7 +21,6 @@ MOZ_SRC_FILES += [
     "HilalColorsPanel.sys.mjs",
     "HilalCommandBar.sys.mjs",
     "HilalGlass.sys.mjs",
-    "HilalHomeSettings.sys.mjs",
     "HilalMediaCard.sys.mjs",
     "HilalMigration.sys.mjs",
     "HilalMiniWindow.sys.mjs",
