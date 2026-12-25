@@ -86,7 +86,7 @@
     border-radius: var(--tab-border-radius);
     background: url("chrome://browser/content/hilal/icons/folder-open.svg") left 12px center / 18px no-repeat;
     -moz-context-properties: fill;
-    fill: var(--tab-group-line-color);
+    fill: light-dark(var(--tab-group-color), var(--tab-group-color-invert));
     color: inherit;
     line-height: var(--tab-min-height);
     outline: none;
@@ -106,6 +106,7 @@
   }
 
   tab-group > .tabbrowser-tab,
+  tab-group > tab-split-view-wrapper[hilal-peek] > .tabbrowser-tab,
   tab-group > .tab-group-overflow-count-container {
     margin-inline-start: var(--hilal-group-indent);
   }

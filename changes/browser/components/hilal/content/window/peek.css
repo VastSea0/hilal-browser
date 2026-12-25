@@ -164,6 +164,17 @@
       padding-inline: var(--tab-inline-padding);
     }
   }
+
+  /* The line of a tab group, as Firefox draws it for tabs without a split view */
+  .tab-group-line {
+    inset-inline-start: calc(-1 * var(--tab-overflow-clip-margin));
+    inset-block-end: var(--tab-group-line-toolbar-border-distance);
+
+    #tabbrowser-tabs[orient="vertical"] & {
+      inset-block: -3px -2px;
+      inset-inline-start: 0 !important;
+    }
+  }
 }
 
 :root:has(#tabbrowser-tabpanels[hilal-peek]) #split-view-button {

@@ -56,6 +56,21 @@ class PeekTest(BrowserTest):
         )
         self.assertFalse(self.browser.js("return !!document.querySelector('[hilal-peek]')"))
 
+    def test_peek_does_not_move_the_tab_in_its_folder(self):
+        self.open_tab("/")
+        parts = """
+          const tab = gBrowser.tabGroups[0].tabs[0];
+          return [".tab-background", ".tab-label", ".tab-group-line"].map(part =>
+            Math.round(tab.querySelector(part).getBoundingClientRect().left)
+          );
+        """
+        self.browser.js("gBrowser.addTabGroup([gBrowser.selectedTab], { label: 'Trip' })")
+        before = self.browser.js(parts)
+        with self.browser.in_page():
+            self.browser.click("#link", modifier="Alt")
+        self.browser.wait("return !!gBrowser.selectedTab.splitview")
+        self.assertEqual(self.browser.js(parts), before)
+
     def test_another_tab_closes_peek(self):
         self.open_tab("/long")
         self.open_peek()
