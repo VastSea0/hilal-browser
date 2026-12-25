@@ -215,6 +215,11 @@ private fun GeckoPage(app: AppState, tab: Tab, isTexture: Boolean, bar: PageBar)
     val background = MaterialTheme.colorScheme.background.toArgb()
     val nestedScroll = remember { NestedScrollDispatcher() }
     var view by remember { mutableStateOf<PageView?>(null) }
+    LaunchedEffect(tab, tab.isPainted, tab.isLoading) {
+        if (!tab.isPainted || tab.isLoading) return@LaunchedEffect
+        delay(500)
+        view?.takePicture()
+    }
     AndroidView(
         factory = { context ->
             PageView(context, nestedScroll, background).also {
