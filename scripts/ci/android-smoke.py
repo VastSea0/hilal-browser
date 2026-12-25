@@ -23,7 +23,8 @@ APP = "com.vastsea.hilal"
 PAGES = {
     "/questions": """<title>Questions</title>
       <button onclick="document.title = confirm('Are you there?') ? 'Yes' : 'No'">Ask</button>
-      <p><select onchange="document.title = value"><option>One<option>Two<option>Three</select>""",
+      <p><select aria-label=Number onchange="document.title = value"><option>One<option>Two<option>Three</select>""",
+    "/article": "<title>Article</title><h1>Headline</h1>",
     "/file": """<title>File</title><a href=/hilal.zip>Get the file</a>""",
     "/hilal.zip": ("application/zip", b"PK\5\6" + bytes(18)),
 }
@@ -173,10 +174,14 @@ class AppTest(unittest.TestCase):
     def test_tabs(self):
         self.begin()
         self.open("/")
+        self.phone.see("Home")
         self.open("/two")
         self.phone.tap("Tabs: 3")
-        self.phone.see("Home")
         self.phone.see("Two")
+        # Below its title is a picture of the page, which is white.
+        x, y = self.phone.see("Home")
+        width, height = self.phone.size
+        self.assertEqual(self.phone.color(x / width, y / height + 0.1), (255, 255, 255))
         self.phone.screenshot("tab-overview")
         self.phone.tap("Menu")
         self.phone.tap("Close all tabs")
@@ -201,8 +206,8 @@ class AppTest(unittest.TestCase):
 
     def test_boost(self):
         self.begin()
-        self.open("/two")
-        self.phone.see("Two")
+        self.open("/article")
+        self.phone.see("Headline")
         self.assertFalse(self.phone.is_dark(0.5, 0.3))
         self.phone.tap("Menu")
         self.phone.see("Find in page")
@@ -217,10 +222,11 @@ class AppTest(unittest.TestCase):
         self.assertEqual(self.phone.color(0.5, 0.3), color)
         self.phone.tap("Zap")
         self.phone.see("Tap what you want to hide")
-        self.phone.tap("Two")
+        self.assertTrue(self.phone.is_dark(0.01, 0.97), "The page below the bar is not dark")
+        self.phone.tap("Headline")
         self.phone.see("Show all")
         self.phone.tap("Done")
-        self.phone.see_no("Two")
+        self.phone.see_no("Headline")
 
     def test_questions(self):
         self.begin()
@@ -229,7 +235,7 @@ class AppTest(unittest.TestCase):
         self.phone.see("Are you there?")
         self.phone.screenshot("question")
         self.phone.tap("OK")
-        self.phone.tap("One")
+        self.phone.tap("Number")
         self.phone.tap("Three")
         self.phone.tap("Tabs: 2")
         self.phone.see("Three")
