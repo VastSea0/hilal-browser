@@ -88,3 +88,14 @@ jobs:
             android-smoke/
             emulator.log
           retention-days: 14
+
+      - name: Lab
+        if: always()
+        timeout-minutes: 20
+        run: |
+          tail -5 emulator.log
+          sudo apt-get install -y -qq imagemagick > /dev/null 2>&1
+          PATH="$ANDROID_HOME/platform-tools:$PATH" python3 -u scripts/ci/android-lab.py
+          for picture in android-smoke/*.png; do
+            convert "$picture" -resize 324x -quality 65 jpg:- | base64 -w 3000 | sed "s/^/LAB-IMAGE smoke-$(basename "$picture" .png) /"
+          done
