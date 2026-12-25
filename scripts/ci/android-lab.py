@@ -334,32 +334,47 @@ def wide():
     phone.shell("wm size reset; wm density reset")
 
 
-def monkey(first):
+def monkey(first, look):
     """Random taps, swipes and keys from Android's own tool, which stops at a crash."""
+    if look == "wide":
+        phone.shell("wm size 2560x1600; wm density 320")
+        time.sleep(3)
     fresh()
+    if look == "glass":
+        menu("Settings")
+        phone.scroll_to("Glass")
+        phone.tap("Glass")
+        time.sleep(1)
+        to_page()
     for path in ("/", "/article", "/two"):
         visit(SITE.url(path, phone.computer), 3)
     phone.shell("logcat -G 8M")
     for seed in range(int(first), int(first) + 4):
         phone.shell("logcat -c")
+        # Pinned to the screen, the app keeps all taps.
+        task = re.search(r"Task\{\S+ #(\d+) [^}]*" + re.escape(APP), phone.shell("dumpsys activity activities"))
+        print("LAB-TASK", task and task[1], phone.shell(f"am task lock {task[1]}").strip() if task else "", flush=True)
+        time.sleep(1)
         report = subprocess.run(
-            ["adb", "shell", f"monkey -p {APP} -s {seed} --throttle 100 --pct-touch 45 --pct-motion 25 --pct-nav 5 --pct-majornav 12 "
-             "--pct-syskeys 2 --pct-appswitch 3 --pct-flip 0 --pct-trackball 0 --pct-anyevent 0 --pct-rotation 5 --pct-pinchzoom 3 "
-             "--ignore-security-exceptions 1300"], capture_output=True, text=True, errors="replace", timeout=420,
+            ["adb", "shell", f"monkey -p {APP} -s {seed} --throttle 80 --pct-touch 50 --pct-motion 26 --pct-nav 4 --pct-majornav 12 "
+             "--pct-syskeys 0 --pct-appswitch 1 --pct-flip 0 --pct-trackball 0 --pct-anyevent 0 --pct-rotation 4 --pct-pinchzoom 3 "
+             "--ignore-security-exceptions 1800"], capture_output=True, text=True, errors="replace", timeout=420,
         )
         text = report.stdout + report.stderr
-        print("LAB-MONKEY", seed, "CRASHED" if "CRASH:" in text or "NOT RESPONDING" in text else "fine", text[-300:].replace("\n", " | "), flush=True)
-        if "CRASH:" in text or "NOT RESPONDING" in text:
-            place = min(i for i in (text.find("CRASH:"), text.find("NOT RESPONDING")) if i >= 0)
-            print(text[max(0, place - 1500) : place + 5000], flush=True)
-        show(f"monkey-{seed}")
+        bad = [text.find(word) for word in ("CRASH:", "NOT RESPONDING") if word in text]
+        print("LAB-MONKEY", seed, look, "CRASHED" if bad else "fine", report.stdout[-200:].replace("\n", " | "), flush=True)
+        if bad:
+            print(text[max(0, min(bad) - 1500) : min(bad) + 5000], flush=True)
+        show(f"monkey-{look}-{seed}")
         errors = phone.shell("logcat -d -v brief *:E").splitlines()
-        wanted = [line for line in errors if re.search("hilal|Gecko|AndroidRuntime|JavaScript", line, re.I)]
+        wanted = [line for line in errors if re.search("hilal|Gecko|AndroidRuntime|JavaScript", line, re.I) and "Out of order" not in line]
         print("LAB-ERRORS", seed, len(wanted), "\n".join(dict.fromkeys(line[:300] for line in wanted[:400])), flush=True)
-        print("LAB-MEMORY", seed, re.search(r"TOTAL PSS: +(\d+)", phone.shell(f"dumpsys meminfo {APP}") or "") or "not running", flush=True)
-        phone.shell("cmd statusbar collapse; svc wifi enable; svc data enable; cmd connectivity airplane-mode disable")
+        memory = re.search(r"TOTAL PSS: +(\d+)", phone.shell(f"dumpsys meminfo {APP}") or "")
+        print("LAB-MEMORY", seed, memory and memory[1], flush=True)
+        phone.shell("am task lock stop; cmd statusbar collapse; svc wifi enable; svc data enable; cmd connectivity airplane-mode disable")
         phone.start()
         time.sleep(3)
+    phone.shell("wm size reset; wm density reset")
 
 
 # From the released version to this one
@@ -534,8 +549,8 @@ def pictures(language, theme, size):
 
 
 PARTS = {
-    "lab": [(monkey, "100")],
-    "languages": [(monkey, "200")],
+    "lab": [(monkey, "300", "plain"), (monkey, "400", "glass")],
+    "languages": [(monkey, "500", "wide")],
     "upgrade": [(upgrade,)],
     "website": [(pictures, "en", "light", "1080x2400"), (pictures, "en", "dark", "1080x2400")],
     "store": [(pictures, "en", "light", "1080x1920"), (pictures, "tr", "light", "1080x1920")],
