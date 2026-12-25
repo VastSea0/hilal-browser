@@ -104,9 +104,13 @@ class Camera:
 
     def go_to_article(self):
         self.browser.js("gBrowser.selectedTab = gBrowser.tabGroups[0].tabs[0]")
-        # The margin of the page, where no link or button shows that the pointer is on it
-        self.browser.hover("#tabbrowser-tabpanels", x=self.browser.js("return Math.round(10 - gBrowser.tabpanels.clientWidth / 2)"))
+        self.rest_pointer()
         self.wait_for_pages()
+
+    def rest_pointer(self):
+        """Moves the pointer to the margin of the page, where nothing shows that it is there."""
+        margin = self.browser.js("return Math.round(10 - gBrowser.tabpanels.clientWidth / 2)")
+        self.browser.hover("#tabbrowser-tabpanels", x=margin)
 
     def wait_for_pages(self):
         self.browser.wait("return !gBrowser.tabs.some(tab => tab.hasAttribute('busy'))", timeout=60)
@@ -146,11 +150,9 @@ def search(camera):
 
 def peek(camera):
     with camera.browser.in_page():
-        camera.browser.click(
-            "return [...document.querySelectorAll('p a')].find(({ href }) => /\\/wiki\\/[^:]+$/.test(href))",
-            modifier="Alt",
-        )
+        camera.browser.click("p a[href$='/wiki/Moon']", modifier="Alt")
     camera.browser.wait("return !!gBrowser.selectedTab.splitview")
+    camera.rest_pointer()
     camera.wait_for_pages()
     camera.shoot("peek")
     camera.browser.press("Escape")
