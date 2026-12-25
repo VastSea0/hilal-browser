@@ -2,19 +2,15 @@
 
 from .case import BrowserTest
 
+IS_IN_HISTORY = """
+  const { PlacesUtils } = ChromeUtils.importESModule("resource://gre/modules/PlacesUtils.sys.mjs");
+  return !!(await PlacesUtils.history.fetch(args[0]));
+"""
+
 
 class ProtectionLevelTest(BrowserTest):
     def set_level(self, level):
         self.set_prefs({"hilal.privacy.level": level})
-
-    def is_in_history(self, path):
-        return self.browser.js(
-            """
-              const { PlacesUtils } = ChromeUtils.importESModule("resource://gre/modules/PlacesUtils.sys.mjs");
-              return !!(await PlacesUtils.history.fetch(args[0]));
-            """,
-            self.site.url(path),
-        )
 
     def test_every_level_has_strict_tracking_protection(self):
         for level in ("standard", "strict", "extreme"):
@@ -39,9 +35,20 @@ class ProtectionLevelTest(BrowserTest):
         self.set_level("standard")
         self.open_tab("/script?2")
         self.assertEqual(self.browser.js("return gBrowser.selectedTab.label"), "Script")
-        while not self.is_in_history("/script?2"):
-            pass
-        self.assertFalse(self.is_in_history("/script?1"))
+        self.browser.wait(IS_IN_HISTORY, self.site.url("/script?2"))
+        self.assertFalse(self.browser.js(IS_IN_HISTORY, self.site.url("/script?1")))
+
+    def test_the_highest_level_hides_the_size_of_the_window(self):
+        self.open_tab("/two")
+        size = "const { width, height } = gBrowser.selectedBrowser.getBoundingClientRect(); return [width, height]"
+        before = self.browser.js(size)
+        self.set_level("extreme")
+        self.open_tab("/two")
+        self.browser.wait(size.replace("return [width, height]", "return !(width % 50) && !(height % 50)"))
+        self.browser.screenshot("size-hidden")
+        self.set_level("standard")
+        self.open_tab("/two")
+        self.browser.wait(size.replace("return [width, height]", "return width == args[0] && height == args[1]"), *before)
 
 
 class PrivateWindowTest(BrowserTest):
