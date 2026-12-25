@@ -500,8 +500,7 @@ menuitem[id$="-copy-link"] {
   --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/go-to-line.svg");
 }
 
-#fill-login,
-#menu_logins {
+#fill-login {
   --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/password.svg");
 }
 
