@@ -91,6 +91,12 @@ class BrowserTest(SmokeTest):
     """The tests share one browser. Each starts with one window with an empty tab."""
 
     def setUp(self):
+        try:
+            self.browser.js("")
+        except OSError:
+            # It crashed in the test before.
+            self.browser.kill()
+            self.browser.start()
         super().setUp()
         self.addCleanup(self.reset)
         self.addCleanup(self.browser.release)
