@@ -382,6 +382,11 @@ class AppTest(unittest.TestCase):
         self.phone.tap("Colors")
         self.phone.see("Automatic Boosts")
         self.phone.screenshot("glass-panel")
+        self.phone.key("BACK")
+        self.open("/two")
+        _, y = self.phone.see("10.0.2.2")
+        place = 0.22, y / self.phone.size[1]
+        self.phone.wait(lambda: sum(self.phone.color(*place)) < 360, "Glass that is dark enough for white words on a white page")
 
     def test_link_from_another_app(self):
         self.begin()

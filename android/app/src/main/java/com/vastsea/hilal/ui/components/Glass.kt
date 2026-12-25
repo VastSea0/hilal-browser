@@ -46,7 +46,8 @@ fun Floating(
         Surface(modifier, shape, color, MaterialTheme.colorScheme.onSurface, shadowElevation = 3.dp, content = content)
         return
     }
-    val tint = color.copy(alpha = 0.4f)
+    // Strong enough for the words on it, even if a white page lies below a dark theme.
+    val tint = color.copy(alpha = if (MaterialTheme.colorScheme.isDark) 0.7f else 0.55f)
     Surface(
         modifier.drawBackdrop(
             backdrop,
