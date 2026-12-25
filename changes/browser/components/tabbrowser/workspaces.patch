@@ -5,7 +5,7 @@ While a window does not know its first page yet, start in the parent process:
 Firefox starts the process of its own home page, which Hilal does not use.
 
 diff --git a/browser/components/tabbrowser/content/tabbrowser.js b/browser/components/tabbrowser/content/tabbrowser.js
-index c42b1a1a8df6..329fcc6c1f75 100644
+index c42b1a1a8df6..71de3ad38a18 100644
 --- a/browser/components/tabbrowser/content/tabbrowser.js
 +++ b/browser/components/tabbrowser/content/tabbrowser.js
 @@ -666,6 +666,11 @@
@@ -42,16 +42,12 @@ index c42b1a1a8df6..329fcc6c1f75 100644
  
        if (!noInitialLabel) {
          if (isBlankPageURL(uriString)) {
-@@ -5837,7 +5844,11 @@
-           closeWindowWithLastTab != null
+@@ -5838,6 +5845,8 @@
              ? closeWindowWithLastTab
              : !window.toolbar.visible ||
--              Services.prefs.getBoolPref("browser.tabs.closeWindowWithLastTab");
-+              // The other workspaces of the window may still have tabs.
-+              (!window.gHilalWorkspaces?.hasTabsElsewhere &&
-+                Services.prefs.getBoolPref(
-+                  "browser.tabs.closeWindowWithLastTab"
-+                ));
+               Services.prefs.getBoolPref("browser.tabs.closeWindowWithLastTab");
++        // The other workspaces of the window may still have tabs.
++        closeWindow &&= !window.gHilalWorkspaces?.hasTabsElsewhere;
  
          if (closeWindow) {
            // We've already called beforeunload on all the relevant tabs if we get here,

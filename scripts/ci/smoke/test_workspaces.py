@@ -236,6 +236,18 @@ class WorkspacesTest(BrowserTest):
         self.wait_for_workspace("Work")
         self.browser.wait("return gBrowser.visibleTabs.some(tab => tab.label == 'Home')")
 
+    def test_the_last_tab_of_a_workspace_moves_to_a_new_window(self):
+        """The window stays for the tabs of the other workspaces."""
+        self.open_tab("/two")
+        self.create("Work")
+        self.browser.js("gBrowser.replaceTabWithWindow(gBrowser.selectedTab)")
+        self.browser.wait(
+            "return [...Services.wm.getEnumerator('navigator:browser')].filter(win => win.gHilalWorkspaces?.active.name == 'Work').length == 2"
+        )
+        self.browser.click(self.button("Default"))
+        self.wait_for_workspace("Default")
+        self.assertIn("Two", self.tabs())
+
     def test_a_group_moves_to_another_workspace_by_mouse(self):
         self.open_tab("/two")
         self.browser.js("gBrowser.addTabGroup([gBrowser.selectedTab], { label: 'Trip' })")
