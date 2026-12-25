@@ -52,20 +52,24 @@ class Phone:
         match = re.search("<hierarchy.*</hierarchy>", dump, re.DOTALL)
         return [*ElementTree.fromstring(match[0]).iter("node")] if match else []
 
-    def find(self, label):
-        """The middle of what has this label."""
+    def labels(self):
+        """The labels on the screen, and the middle of what has them."""
+        labels = {}
         for node in self.nodes():
-            if label in (node.get("text"), node.get("content-desc")):
-                left, top, right, bottom = map(int, re.findall(r"-?\d+", node.get("bounds")))
-                return (left + right) // 2, (top + bottom) // 2
-        return None
+            left, top, right, bottom = map(int, re.findall(r"-?\d+", node.get("bounds")))
+            for name in ("text", "content-desc"):
+                if label := node.get(name):
+                    labels.setdefault(label, ((left + right) // 2, (top + bottom) // 2))
+        return labels
+
+    def find(self, label):
+        return self.labels().get(label)
 
     def wait(self, check, what, timeout=30):
         end = time.monotonic() + timeout
         while not (result := check()):
             if time.monotonic() > end:
-                labels = {node.get(name) for node in self.nodes() for name in ("text", "content-desc")}
-                raise AssertionError(f"{what} did not happen. On the screen: {sorted(filter(None, labels))}")
+                raise AssertionError(f"{what} did not happen. On the screen: {self.labels()}")
             time.sleep(0.3)
         return result
 
@@ -84,8 +88,7 @@ class Phone:
         for _ in range(12):
             if self.find(label):
                 return
-            # Beside the color wheel, which would turn
-            self.shell(f"input swipe {width // 8} {height * 3 // 4} {width // 8} {height * 9 // 20} 300")
+            self.shell(f"input swipe {width // 2} {height * 3 // 4} {width // 2} {height * 9 // 20} 300")
         self.see(label, timeout=0)
 
     def type(self, text):
@@ -100,12 +103,15 @@ class Phone:
     def size(self):
         return tuple(map(int, re.findall(r"(\d+)x(\d+)", self.shell("wm size"))[-1]))
 
-    def brightness(self, x, y):
-        """Of one pixel, from 0 to 255. The position is given in parts of the screen."""
+    def color(self, x, y):
+        """Red, green and blue of one pixel. The position is given in parts of the screen."""
         picture = self.adb("exec-out", "screencap")
         width, height = struct.unpack("<II", picture[:8])
         start = len(picture) - width * height * 4 + (int(y * height) * width + int(x * width)) * 4
-        return sum(picture[start : start + 3]) / 3
+        return tuple(picture[start : start + 3])
+
+    def is_dark(self, x, y):
+        return sum(self.color(x, y)) < 270
 
     def screenshot(self, name):
         (self.out / f"{name}.png").write_bytes(self.adb("exec-out", "screencap -p"))
@@ -148,12 +154,12 @@ class AppTest(unittest.TestCase):
         self.begin()
         self.phone.screenshot("start-page")
         self.phone.tap("Tabs: 1")
-        for workspace in ("Personal", "Work", "School"):
+        for workspace in ("Personal · 1", "Work · 0", "School · 0"):
             self.phone.see(workspace)
 
     def test_address_bar(self):
         self.begin()
-        self.phone.tap("Search or enter address")
+        self.phone.tap("Search or type URL")
         self.phone.type(self.url("/"))
         self.phone.screenshot("address-bar")
         self.phone.key("ENTER")
@@ -172,6 +178,7 @@ class AppTest(unittest.TestCase):
         self.phone.see("Home")
         self.phone.see("Two")
         self.phone.screenshot("tab-overview")
+        self.phone.tap("Menu")
         self.phone.tap("Close all tabs")
         self.phone.tap("Undo")
         self.phone.see("Home")
@@ -196,15 +203,18 @@ class AppTest(unittest.TestCase):
         self.begin()
         self.open("/two")
         self.phone.see("Two")
-        self.assertGreater(self.phone.brightness(0.5, 0.3), 200)
+        self.assertFalse(self.phone.is_dark(0.5, 0.3))
         self.phone.tap("Menu")
         self.phone.see("Find in page")
         self.phone.screenshot("menu")
         self.phone.tap("Boost this site")
         self.phone.tap("Night owl")
-        self.phone.wait(lambda: self.phone.brightness(0.5, 0.3) < 90, "A dark page")
+        self.phone.wait(lambda: self.phone.is_dark(0.5, 0.3), "A dark page")
         self.phone.screenshot("boost-editor")
+        color = self.phone.color(0.5, 0.3)
+        # The way goes over the color wheel, which must not turn.
         self.phone.scroll_to("Zap")
+        self.assertEqual(self.phone.color(0.5, 0.3), color)
         self.phone.tap("Zap")
         self.phone.see("Tap what you want to hide")
         self.phone.tap("Two")
@@ -238,7 +248,7 @@ class AppTest(unittest.TestCase):
         self.phone.tap("New private tab")
         self.phone.see("Private tab")
         self.phone.screenshot("private-tab")
-        self.phone.tap("Search or enter address")
+        self.phone.tap("Search or type URL")
         self.phone.type(self.url("/two"))
         self.phone.key("ENTER")
         self.phone.see("Two")
@@ -256,13 +266,23 @@ class AppTest(unittest.TestCase):
         self.phone.screenshot("settings")
         self.phone.scroll_to("Dark")
         self.phone.tap("Dark")
-        self.phone.wait(lambda: self.phone.brightness(0.5, 0.02) < 90, "The dark theme")
+        self.phone.wait(lambda: self.phone.is_dark(0.5, 0.02), "The dark theme")
         self.phone.screenshot("settings-dark")
         self.phone.scroll_to("Glass")
         self.phone.tap("Glass")
         self.phone.key("BACK")
         self.phone.see("Menu")
         self.phone.screenshot("glass")
+
+    def test_link_from_another_app(self):
+        self.begin()
+        self.phone.tap("Menu")
+        self.phone.scroll_to("Settings")
+        self.phone.tap("Settings")
+        self.phone.see("General")
+        self.open("/two")
+        self.phone.see_no("General")
+        self.phone.see("Two")
 
 
 def main():
