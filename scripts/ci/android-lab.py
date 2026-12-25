@@ -18,14 +18,7 @@ phone = smoke.Phone(OUT)
 APP = smoke.APP
 WIKI = "https://en.wikipedia.org/wiki/"
 SITE = smoke.Site()
-SITE.pages["/probe"] = """<title>Probe</title><h1>Probe</h1><p><a href=/two>Two</a></p><p id=log>Nothing yet</p><script>
-  for (const type of ["pointerdown", "touchstart", "mousedown", "click"]) {
-    addEventListener(type, event => {
-      const { clientX, clientY } = event.touches?.[0] ?? event;
-      document.getElementById("log").append(` ${type} ${Math.round(clientX)},${Math.round(clientY)}`);
-    }, true);
-  }
-</script>"""
+SITE.pages.update(smoke.PAGES)
 
 
 def show(name, width=432, kind="jpg", quality=72):
@@ -60,8 +53,10 @@ def step(function, *args):
     phone.shell("logcat -c -b crash")
 
 
-def fresh(start="Start browsing"):
+def fresh(start="Start browsing", language=None):
     phone.shell(f"logcat -c -b all; pm clear {APP}")
+    if language:
+        phone.shell(f"cmd locale set-app-locales {APP} --user 0 --locales {language}")
     phone.start()
     phone.tap(start)
     time.sleep(2)
@@ -72,12 +67,23 @@ def visit(url, seconds=8):
     time.sleep(seconds)
 
 
+def to_page(tabs="Tabs: "):
+    """Closes what lies over the page. Only the address bar has the number of tabs."""
+    for _ in range(6):
+        if any(label.startswith(tabs) for label in phone.labels()):
+            return
+        phone.key("BACK")
+        time.sleep(1)
+    raise AssertionError(f"No page. On the screen: {phone.labels()}")
+
+
 def menu(item, button="Menu"):
     phone.tap(button)
-    time.sleep(1)
+    time.sleep(1.2)
     phone.scroll_to(item)
+    time.sleep(0.8)
     phone.tap(item)
-    time.sleep(1.5)
+    time.sleep(2)
 
 
 def tap_first(start):
@@ -86,10 +92,10 @@ def tap_first(start):
     phone.shell(f"input tap {x} {y}")
 
 
-def back(times=1):
-    for _ in range(times):
-        phone.key("BACK")
-        time.sleep(0.7)
+def tap_address():
+    """The name of the site is in the middle of the address bar."""
+    width, height = phone.size
+    phone.shell(f"input tap {width * 47 // 100} {height - 159}")
 
 
 def swipe_up(share=0.55):
@@ -98,168 +104,281 @@ def swipe_up(share=0.55):
     time.sleep(1)
 
 
+def write(name, labels=None):
+    print("LAB-LABELS", name, labels or [*phone.labels()], flush=True)
+
+
 # What was not seen yet
 
 
-def probe(path):
-    """Why did a link not open after its page was loaded from the address bar?"""
-    fresh()
-    SITE.requests.clear()
-    phone.tap("Search or type URL")
-    phone.type(SITE.url("/" + path, phone.computer))
-    phone.key("ENTER")
-    phone.wait(lambda: "/" + path in SITE.requests, "Loading")
-    for attempt in range(3):
-        labels = phone.labels()
-        print("LAB-PROBE", path, attempt, labels, SITE.requests, flush=True)
-        show(f"probe-{path}-{attempt}", 1080, quality=60)
-        x, y = labels.get("Two", (30, 240))
-        phone.shell(f"input tap {x} {y}")
-        time.sleep(4)
-    print("LAB-PROBE", path, "end", phone.labels(), SITE.requests, flush=True)
-    show(f"probe-{path}-end", 1080, quality=60)
-
-
-def boost():
-    fresh()
-    visit(WIKI + "Crescent", 12)
-    phone.tap("Menu")
-    phone.tap("Boost this site")
-    phone.tap("Calm reading")
-    time.sleep(3)
-    show("boost-editor")
-    swipe_up(0.3)
-    show("boost-editor-2")
-    swipe_up(0.3)
-    show("boost-editor-3")
-    swipe_up(0.3)
-    show("boost-editor-4")
-    phone.scroll_to("Share Boost")
-    phone.tap("Share Boost")
-    time.sleep(1)
-    show("boost-share")
-    back()
-
-
 def tabs():
+    fresh()
     for url in (WIKI + "Lunar_phase", "https://github.com/VastSea0/hilal-browser", "https://science.nasa.gov/moon/"):
-        visit(url, 9)
+        visit(url, 10)
     tap_first("Tabs: ")
     time.sleep(1.5)
     show("tabs")
-    tap_first("Work · ")
-    time.sleep(1.5)
-    show("tabs-work")
-    tap_first("Personal · ")
-    time.sleep(1)
-    phone.tap("Menu")
-    phone.tap("New folder")
-    time.sleep(1.5)
-    show("folder")
-    back(3)
+    to_page()
 
 
 def search():
-    phone.shell("input tap 470 2241")
-    time.sleep(1)
-    show("address-empty")
+    tap_address()
+    time.sleep(1.5)
+    show("address-page")
+    phone.key("DEL")
     phone.type("moon")
     time.sleep(2)
     show("address-moon")
-    back(2)
+    phone.shell("input keycombination 113 29; input keyevent KEYCODE_DEL")
+    phone.type("!w crescent")
+    time.sleep(1.5)
+    show("address-bang")
+    to_page()
 
 
 def split():
-    phone.tap("Menu")
-    phone.tap("Split view")
-    time.sleep(4)
+    menu("Split view")
+    time.sleep(2)
     show("split")
+    visit("https://science.nasa.gov/moon/", 8)
+    show("split-pages")
+    write("split")
+    menu("Split view")
+
+
+def find():
+    menu("Find in page")
+    phone.type("Moon")
+    time.sleep(2)
+    show("find")
+    to_page()
+
+
+def addon():
     phone.tap("Menu")
-    phone.tap("Split view")
     time.sleep(1)
+    tap_first("uBlock Origin")
+    time.sleep(4)
+    show("addon")
+    to_page()
+    menu("Add-ons")
+    phone.tap("Find add-ons")
+    time.sleep(8)
+    show("addon-site")
 
 
-def sheets():
+def permissions():
+    visit("https://permission.site/", 8)
+    write("permission.site")
+    for label in ("Location", "Camera", "Notifications"):
+        if phone.find(label):
+            phone.tap(label)
+            time.sleep(2)
+            show(f"ask-{label.lower()}")
+            write(f"ask-{label.lower()}")
+            phone.key("BACK")
+            time.sleep(1.5)
+
+
+def local_network():
+    visit("https://lna-testing.notyetsecure.com/", 8)
+    labels = phone.labels()
+    write("local-network", labels)
+    show("local-network")
+    for label in labels:
+        if label.lower().startswith(("go", "fetch")):
+            phone.tap(label)
+            time.sleep(3)
+            show("ask-local-network")
+            write("ask-local-network")
+            break
+
+
+def about():
+    to_page()
+    menu("Settings")
+    phone.scroll_to("Hilal")
+    time.sleep(0.8)
+    phone.tap("Hilal")
+    time.sleep(2)
+    show("about")
+    to_page()
+
+
+def colors():
     menu("Colors")
     show("colors")
-    back()
-    phone.tap("Site information")
-    time.sleep(1.5)
-    show("site-info")
-    back()
-    tap_first("Tabs: ")
-    tap_first("Personal · ")
+    phone.tap("One color")
+    phone.tap("Compatible")
     time.sleep(1)
-    show("workspace")
-    back(2)
+    show("colors-own")
+    to_page()
 
 
-def library():
-    for item in ("Bookmarks", "History", "Downloads", "Add-ons"):
-        menu(item)
-        show(item.lower())
-        back()
-
-
-def settings():
-    menu("Settings")
-    show("settings-1")
-    for i in range(2, 7):
+def turkish():
+    fresh("Gezinmeye başla", "tr")
+    show("tr-start")
+    menu("Ayarlar", "Menü")
+    for i in range(1, 6):
+        show(f"tr-settings-{i}")
         swipe_up()
-        show(f"settings-{i}")
-    phone.scroll_to("About")
-    phone.tap("About")
-    time.sleep(1)
-    show("about")
-    back(2)
+    to_page("Sekmeler: ")
+    menu("Renkler", "Menü")
+    show("tr-colors")
+    to_page("Sekmeler: ")
+    phone.tap("Menü")
+    time.sleep(1.5)
+    show("tr-menu")
+    to_page("Sekmeler: ")
 
 
-def http_only():
-    visit("http://http.badssl.com/", 12)
-    show("http-only")
-    phone.tap("Open anyway")
-    time.sleep(8)
-    show("http-opened")
+def large_text():
+    phone.shell("settings put system font_scale 1.5")
+    try:
+        fresh("Gezinmeye başla", "tr")
+        show("large-start")
+        visit(WIKI + "Crescent", 9)
+        menu("Bu siteye Boost uygula", "Menü")
+        show("large-boosts")
+        to_page("Sekmeler: ")
+        menu("Ayarlar", "Menü")
+        for i in range(1, 4):
+            show(f"large-settings-{i}")
+            swipe_up()
+        to_page("Sekmeler: ")
+        tap_first("Sekmeler: ")
+        time.sleep(1.5)
+        show("large-tabs")
+        to_page("Sekmeler: ")
+    finally:
+        phone.shell("settings put system font_scale 1.0")
 
 
-def glass():
+def dark():
     phone.shell("cmd uimode night yes")
-    time.sleep(3)
+    fresh()
     phone.tap("Menu")
-    time.sleep(1.2)
+    time.sleep(1.5)
     show("dark-menu")
-    back()
+    to_page()
     menu("Settings")
     phone.scroll_to("Glass")
     phone.tap("Glass")
     time.sleep(1)
     show("glass-settings")
-    back()
-    visit(WIKI + "Crescent", 10)
-    show("glass-page")
+    to_page()
+    show("glass-start")
+    visit("https://www.google.com/", 8)
+    menu("Boost this site")
+    phone.tap("Night owl")
+    time.sleep(2)
+    to_page()
+    time.sleep(1)
+    show("night-short", 1080, quality=60)
     phone.tap("Menu")
-    time.sleep(1.2)
+    time.sleep(1.5)
     show("glass-menu")
-    back()
+    to_page()
     phone.shell("cmd uimode night no")
     time.sleep(3)
-    show("glass-light")
+    show("glass-light", 1080, quality=60)
 
 
 def wide():
     phone.shell("wm size 2560x1600; wm density 320")
     fresh()
     for url in (WIKI + "Lunar_phase", WIKI + "Crescent"):
-        visit(url, 10)
+        visit(url, 15)
     show("wide", 1000)
     menu("Settings")
+    time.sleep(2)
     show("wide-settings", 1000)
     phone.scroll_to("At the top")
+    time.sleep(0.8)
     phone.tap("At the top")
-    back()
-    time.sleep(1.5)
+    to_page()
+    time.sleep(2)
     show("wide-strip", 1000)
     phone.shell("wm size reset; wm density reset")
+
+
+# From the released version to this one
+
+
+def upgrade():
+    subprocess.run(["adb", "uninstall", APP])
+    subprocess.run(["adb", "install", "old.apk"], check=True)
+    phone.start()
+    time.sleep(4)
+    for _ in range(6):
+        labels = phone.labels()
+        write("old welcome", [*labels])
+        button = next((label for label in ("Start browsing", "Continue") if label in labels), None)
+        if not button:
+            break
+        phone.tap(button)
+        time.sleep(1.5)
+    for path in ("/", "/article", "/two"):
+        visit(SITE.url(path, phone.computer), 5)
+    show("old-page")
+    phone.tap("Menu")
+    time.sleep(1.5)
+    phone.tap("Bookmark")
+    time.sleep(1.5)
+    write("old menu")
+    if not phone.find("Boost this site"):
+        phone.tap("Menu")
+        time.sleep(1.5)
+    phone.tap("Boost this site")
+    time.sleep(2)
+    show("old-boost")
+    write("old boost")
+    phone.tap("Big type")
+    time.sleep(2)
+    phone.key("BACK")
+    time.sleep(1.5)
+    if not phone.find("Menu"):
+        phone.key("BACK")
+        time.sleep(1.5)
+    menu("Settings")
+    phone.scroll_to("Dark")
+    time.sleep(0.8)
+    phone.tap("Dark")
+    time.sleep(1)
+    phone.key("BACK")
+    time.sleep(1.5)
+    phone.tap(next(label for label in phone.labels() if label.endswith(" tabs")))
+    time.sleep(2)
+    show("old-tabs")
+    write("old tabs")
+    phone.key("HOME")
+    time.sleep(3)
+    subprocess.run(["adb", "root"])
+    subprocess.run(["adb", "wait-for-device"])
+    print("LAB-DATA", phone.shell(f"cd /data/data/{APP}; ls files shared_prefs databases; cat files/tabs.json; for f in shared_prefs/hilal*.xml; do echo; echo $f; cat $f; done")[:9000], flush=True)
+
+    subprocess.run(["adb", "install", "-r", "android/app/build/outputs/apk/release/app-release.apk"], check=True)
+    phone.start()
+    time.sleep(6)
+    show("new-start")
+    write("new start")
+    tap_first("Tabs: ")
+    time.sleep(2)
+    show("new-tabs")
+    write("new tabs")
+    phone.tap("Two")
+    time.sleep(4)
+    show("new-page")
+    menu("Boost this site")
+    show("new-boosts")
+    write("new boosts")
+    to_page()
+    for item in ("Bookmarks", "History", "Settings"):
+        menu(item)
+        show(f"new-{item.lower()}")
+        write(f"new {item.lower()}")
+        to_page()
+    print("LAB-DATA", phone.shell(f"cd /data/data/{APP}; cat files/tabs.json; for f in shared_prefs/hilal*.xml; do echo; echo $f; cat $f; done")[:9000], flush=True)
 
 
 # For the website and Google Play
@@ -276,7 +395,7 @@ def tidy_status_bar():
     demo("clock", hhmm="0930")
     demo("battery", level=100, plugged="false")
     demo("network", wifi="show", level=4, fully="true")
-    demo("network", mobile="show", datatype="none", level=4)
+    demo("network", mobile="hide")
     demo("notifications", visible="false")
 
 
@@ -284,23 +403,23 @@ def tidy_status_bar():
 TEXTS = {
     "en": {
         "start": "Start browsing",
-        "hint": "Search or type URL",
         "menu": "Menu",
         "boost": "Boost this site",
         "calm": "Calm reading",
         "private": "New private tab",
         "tabs": "Tabs: ",
+        "close": ("Close", "I already donated"),
         "sites": [WIKI + "Lunar_phase", "https://science.nasa.gov/moon/", WIKI + "Astronomy", WIKI + "Crescent"],
         "word": "moon",
     },
     "tr": {
         "start": "Gezinmeye başla",
-        "hint": "Arama veya adres",
         "menu": "Menü",
         "boost": "Bu siteye Boost uygula",
         "calm": "Sakin okuma",
         "private": "Yeni gizli sekme",
         "tabs": "Sekmeler: ",
+        "close": ("Kapat", "Zaten bağış yaptım"),
         "sites": [f"https://tr.wikipedia.org/wiki/{name}" for name in ("Ay_evreleri", "Ay", "Astronomi", "Hilal")],
         "word": "ay",
     },
@@ -310,9 +429,8 @@ TEXTS = {
 def pictures(language, theme, size):
     texts = TEXTS[language]
     phone.shell(f"cmd uimode night {'yes' if theme == 'dark' else 'no'}; wm size {size}")
-    phone.shell(f"cmd locale set-app-locales {APP} --user 0 --locales {language}")
     tidy_status_bar()
-    fresh(texts["start"])
+    fresh(texts["start"], language)
     prefix = f"final-{language}-{theme}"
 
     def take(name):
@@ -324,31 +442,39 @@ def pictures(language, theme, size):
 
     take("start")
     for url in texts["sites"]:
-        visit(url, 10)
+        visit(url, 9)
+        labels = phone.labels()
+        # Wikipedia asks for donations at this time of the year.
+        if banner := next((labels[label] for label in texts["close"] if label in labels), None):
+            phone.shell(f"input tap {banner[0]} {banner[1]}")
+            time.sleep(2)
+            phone.shell(f"input swipe {phone.size[0] // 2} 700 {phone.size[0] // 2} 1500 200")
+            time.sleep(2)
     take("page")
     tap_first(texts["tabs"])
     take("tabs")
-    back()
+    to_page(texts["tabs"])
     phone.tap(texts["menu"])
     phone.tap(texts["boost"])
     phone.tap(texts["calm"])
     time.sleep(2)
     take("boost")
-    back(2)
-    width, height = phone.size
-    # In the middle of the address bar is the name of the site.
-    phone.shell(f"input tap {width * 47 // 100} {height - 159}")
-    time.sleep(1)
+    to_page(texts["tabs"])
+    tap_address()
+    time.sleep(1.5)
+    phone.key("DEL")
     phone.type(texts["word"])
     take("search")
-    back(2)
+    to_page(texts["tabs"])
     phone.tap(texts["menu"])
     phone.tap(texts["private"])
     take("private")
 
 
 PARTS = {
-    "lab": [(probe, "probe"), (probe, ""), *((it,) for it in (boost, tabs, search, split, sheets, library, settings, http_only, glass, wide))],
+    "lab": [(it,) for it in (tabs, search, split, find, addon, permissions, local_network, about, colors, dark)],
+    "languages": [(turkish,), (large_text,), (wide,)],
+    "upgrade": [(upgrade,)],
     "website": [(pictures, "en", "light", "1080x2400"), (pictures, "en", "dark", "1080x2400")],
     "store": [(pictures, "en", "light", "1080x1920"), (pictures, "tr", "light", "1080x1920")],
 }

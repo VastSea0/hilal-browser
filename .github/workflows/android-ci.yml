@@ -45,7 +45,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [test, lab, website, store]
+        part: [test, lab, languages, upgrade, website, store]
     steps:
       - uses: actions/checkout@v7
 
@@ -73,6 +73,16 @@ jobs:
       - name: Build the app for the emulator
         working-directory: android
         run: ./gradlew --no-daemon assembleRelease -Philal.abi=x86_64
+
+      - name: Build the released version, too
+        if: matrix.part == 'upgrade'
+        run: |
+          git fetch --depth 1 origin tag android-v2.3.1
+          git worktree add ../old android-v2.3.1
+          cd ../old/android
+          sed -i 's/arm64-v8a/x86_64/g' app/build.gradle.kts
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/old.apk"
 
       - name: Wait for the emulator
         run: |
