@@ -1,0 +1,40 @@
+name: Website
+
+# Checks the website (www/), its functions and the reader for bug reports.
+# Vercel builds and publishes it.
+
+on:
+  push:
+    branches: ["**"]
+    paths: &paths
+      - "www/**"
+      # The tests compare the website with these.
+      - "changes/browser/components/hilal/*.sys.mjs"
+      - "changes/browser/components/hilal/content/theme/tokens.css"
+      - "changelog.md"
+      - "android/changelog.md"
+      - ".github/workflows/website.yml"
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+concurrency:
+  group: website-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: www
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm test
+      - run: npm run bug-reports -- selftest
