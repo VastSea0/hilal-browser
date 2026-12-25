@@ -87,7 +87,7 @@ class Phone:
         return self.wait(lambda: self.find(label), f"“{label}”", timeout)
 
     def see_no(self, label):
-        self.wait(lambda: self.find(label) is None, f"No “{label}”")
+        self.wait(lambda: (labels := self.labels()) and label not in labels, f"No “{label}”")
 
     def tap(self, label):
         x, y = self.see(label)
@@ -208,7 +208,8 @@ class AppTest(unittest.TestCase):
         self.phone.see("Tabs: 3")
         _, y = self.phone.see("10.0.2.2")
         width, _ = self.phone.size
-        self.phone.shell(f"input swipe {width * 3 // 10} {y} {width * 8 // 10} {y} 300")
+        # A slow emulator sees too little of a quick swipe to know its speed.
+        self.phone.shell(f"input swipe {width // 5} {y} {width * 19 // 20} {y} 1000")
         self.phone.see("Home")
 
     def test_link_menu(self):
@@ -403,6 +404,8 @@ def main():
     AppTest.site = Site()
     AppTest.site.pages.update(PAGES)
     AppTest.phone.adb("install", "-r", args.apk)
+    # Android explains full screen once, in a window over the app.
+    AppTest.phone.shell("settings put secure immersive_mode_confirmations confirmed")
     loader = unittest.TestLoader()
     loader.testNamePatterns = args.only and [f"*{pattern}*" for pattern in args.only]
     result = unittest.TextTestRunner(verbosity=2, durations=5).run(loader.loadTestsFromTestCase(AppTest))
