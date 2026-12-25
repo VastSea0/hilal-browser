@@ -57,6 +57,56 @@ moz-promo {
   --newtab-text-primary-color: var(--on-surface);
 }
 
+/* Keyboard shortcuts: Firefox has no layout for this page yet. */
+:root:has(link[href="chrome://browser/content/customkeys/customkeys.css"]) {
+  body {
+    width: min(100% - 48px, 760px);
+    margin: 40px auto;
+  }
+
+  #search {
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 6px;
+    padding: 10px 16px;
+    border: 1px solid var(--outline);
+    border-radius: var(--border-radius-circle);
+    background-color: var(--surface);
+    color: inherit;
+  }
+
+  table {
+    width: 100%;
+    border-spacing: 0 2px;
+  }
+
+  h1 {
+    margin: 28px 0 8px;
+    font-size: var(--font-size-large);
+  }
+
+  .key > * {
+    padding: 4px 8px;
+    background-color: var(--surface-container-low);
+    font-weight: inherit;
+
+    &:first-child {
+      padding-inline-start: 16px;
+      border-start-start-radius: var(--border-radius-medium);
+      border-end-start-radius: var(--border-radius-medium);
+    }
+
+    &:last-child {
+      border-start-end-radius: var(--border-radius-medium);
+      border-end-end-radius: var(--border-radius-medium);
+    }
+  }
+
+  #resetAll {
+    margin: 24px 0 0;
+  }
+}
+
 /* Add-ons: a list is one group of rows, like in Hilal's menus. */
 addon-list section > addon-card:not([expanded]) > .addon.card {
   margin-bottom: 2px;
