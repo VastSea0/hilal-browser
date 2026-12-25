@@ -24,7 +24,7 @@ jobs:
     env:
       TAG: ${{ github.event.inputs.tag || github.ref_name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
 
@@ -66,12 +66,11 @@ jobs:
           fi
           echo "$KEYSTORE_BASE64" | base64 --decode > android/app/hilal-upload-key.jks
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
-
-      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+          cache: gradle
 
       - name: Build signed APK and AAB
         working-directory: android
@@ -122,7 +121,7 @@ jobs:
           } >> release-notes.md
 
       - name: Keep the AAB for Google Play
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.files.outputs.aab }}
           path: ${{ steps.files.outputs.aab }}
