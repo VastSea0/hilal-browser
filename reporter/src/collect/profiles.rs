@@ -19,11 +19,16 @@ const FIREFOX_PREFS: &[&str] = &[
     "browser.sessionstore.resume_from_crash",
     "intl.locale.requested",
     "extensions.activeThemeID",
+    "browser.theme.content-theme",
+    "browser.theme.toolbar-theme",
     "app.update.channel",
     "toolkit.legacyUserProfileCustomizations.stylesheets",
     "browser.toolbars.bookmarks.visibility",
-    "sidebar.verticalTabs",
+    "browser.uidensity",
+    "sidebar.position_start",
     "sidebar.revamp",
+    "sidebar.verticalTabs",
+    "sidebar.visibility",
     "privacy.resistFingerprinting",
     "browser.privatebrowsing.autostart",
 ];
@@ -249,38 +254,37 @@ fn interesting_prefs(text: &str) -> Map<String, Value> {
         .collect()
 }
 
-/// Pref names whose text values the user wrote or that point at their data:
-/// names, workspace and toolbar lists, search terms, files and addresses.
+/// Settings whose text the user wrote or that point at their data.
 const PERSONAL_PREF_WORDS: &[&str] = &[
     "name", "share", "email", "account", "token", "key", "search", "history", "url", "uri", "path",
-    "file", "image", "folder", "dir", "data", "list", "layout", "sites", "domain",
+    "file", "image", "folder", "dir", "data", "list", "layout", "sites", "domain", "excluded",
 ];
 
+/// Shows a text only if it is one plain word, such as "vertical" or "#3366cc".
+/// Lists of sites, addresses, paths, JSON and sentences become their length.
 fn redact_pref(name: &str, value: Value) -> Value {
-    let Value::String(s) = &value else {
+    let Value::String(text) = &value else {
         return value;
     };
     // Built-in themes and add-ons have IDs like default-theme@mozilla.org.
     if name == "extensions.activeThemeID" {
-        return if s.ends_with("@mozilla.org") {
+        return if text.ends_with("@mozilla.org") {
             value
         } else {
             json!("<add-on theme>")
         };
     }
     let lower = name.to_ascii_lowercase();
-    let personal = PERSONAL_PREF_WORDS.iter().any(|w| lower.contains(w));
-    let structured = s.starts_with('[') || s.starts_with('{');
-    if personal
-        || structured
-        || s.contains("://")
-        || s.contains('@')
-        || s.contains(['/', '\\'])
-        || s.chars().count() > 64
-    {
-        json!(format!("<redacted, {} chars>", s.chars().count()))
-    } else {
+    let personal = PERSONAL_PREF_WORDS.iter().any(|word| lower.contains(word));
+    let length = text.chars().count();
+    let plain = length <= 64
+        && text
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || "-_#".contains(c));
+    if name == "intl.locale.requested" || plain && !personal {
         value
+    } else {
+        json!(format!("<redacted, {length} chars>"))
     }
 }
 
@@ -363,6 +367,20 @@ mod tests {
             json!("<redacted, 19 chars>")
         );
         assert_eq!(r("hilal.newtab.mode", json!("plain")), json!("plain"));
+        assert_eq!(r("hilal.icon.color", json!("#3366cc")), json!("#3366cc"));
+        assert_eq!(
+            r("intl.locale.requested", json!("tr,en-US")),
+            json!("tr,en-US")
+        );
+        assert_eq!(
+            r("hilal.boosts.auto.excluded", json!("a.com,b.org")),
+            json!("<redacted, 11 chars>")
+        );
+        assert_eq!(r("hilal.x", json!("a.com")), json!("<redacted, 5 chars>"));
+        assert_eq!(
+            r("hilal.x", json!("two words")),
+            json!("<redacted, 9 chars>")
+        );
         assert_eq!(
             r("hilal.x", json!("a".repeat(65))),
             json!("<redacted, 65 chars>")
