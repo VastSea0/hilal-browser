@@ -29,6 +29,14 @@ class PeekTest(BrowserTest):
         self.assertLess(card["right"], page["right"])
         self.assertGreater(card["width"], page["width"] * 0.7)
 
+    def test_the_menu_of_a_link_opens_it_too(self):
+        self.open_tab("/")
+        with self.browser.in_page():
+            self.browser.click("#link", button=2)
+        self.browser.wait("return document.getElementById('contentAreaContextMenu').state == 'open'")
+        self.browser.js("const item = document.getElementById('context-hilal-peek'); item.parentNode.activateItem(item)")
+        self.browser.wait("return gBrowser.selectedTab.label == 'Two' && !!gBrowser.selectedTab.splitview")
+
     def test_peek_closes_in_three_ways(self):
         for name, close in {
             "button": lambda: self.browser.click("#hilal-peek-close"),

@@ -219,6 +219,19 @@ class WindowTest(BrowserTest):
                 self.assertEqual(self.box("#sidebar-container"), sidebar)
                 self.assertEqual(self.box("#tabbrowser-tabbox"), page)
 
+    def test_hidden_toolbars_come_back_for_the_address(self):
+        for prefs in ({}, TABS_AT_THE_TOP):
+            with self.subTest(prefs):
+                self.set_prefs({**prefs, "hilal.toolbar.autohide": True})
+                self.open_tab("/two")
+                self.browser.hover("#tabbrowser-tabbox")
+                self.wait_until_hidden("#urlbar")
+                self.browser.press("Accel+L")
+                self.browser.wait("return document.getElementById('urlbar').getBoundingClientRect().top >= 0")
+                self.browser.screenshot(f"toolbars-over-the-page{'-'.join(['', *prefs])}")
+                self.browser.click("#tabbrowser-tabbox")
+                self.wait_until_hidden("#urlbar")
+
     def test_the_bookmarks_toolbar_fits_every_layout(self):
         places = 'const { PlacesUtils } = ChromeUtils.importESModule("resource://gre/modules/PlacesUtils.sys.mjs");'
         self.browser.js(

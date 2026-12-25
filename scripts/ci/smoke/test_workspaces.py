@@ -236,6 +236,29 @@ class WorkspacesTest(BrowserTest):
         self.wait_for_workspace("Work")
         self.browser.wait("return gBrowser.visibleTabs.some(tab => tab.label == 'Home')")
 
+    def test_a_group_moves_to_another_workspace_by_mouse(self):
+        self.open_tab("/two")
+        self.browser.js("gBrowser.addTabGroup([gBrowser.selectedTab], { label: 'Trip' })")
+        self.open_tab("/")
+        self.create("Work")
+        self.browser.click(self.button("Default"))
+        self.wait_for_workspace("Default")
+        self.browser.drag("tab-group .tab-group-label", self.button("Work"))
+        self.browser.wait("return !gBrowser.visibleTabs.some(tab => tab.label == 'Two')")
+        self.browser.click(self.button("Work"))
+        self.browser.wait("return gBrowser.visibleTabs.some(tab => tab.label == 'Two' && tab.group.label == 'Trip')")
+
+    def test_a_closed_tab_comes_back_in_its_workspace(self):
+        self.create("Work")
+        self.open_tab("/two")
+        self.browser.press("Accel+W")
+        self.browser.wait("return !gBrowser.tabs.some(tab => tab.label == 'Two')")
+        self.browser.click(self.button("Default"))
+        self.wait_for_workspace("Default")
+        self.browser.press("Accel+Shift+T")
+        self.wait_for_workspace("Work")
+        self.browser.wait("return gBrowser.selectedTab.label == 'Two'")
+
     def test_workspaces_change_places(self):
         self.create("Work")
         self.create("Play")
