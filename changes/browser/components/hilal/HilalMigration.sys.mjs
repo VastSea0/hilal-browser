@@ -83,10 +83,12 @@ const STEPS = [
     for (const branch of [
       "hilal.compact.",
       "hilal.links.",
+      "hilal.material3.enabled",
       "hilal.sidebar.",
       "hilal.tabs.layoutMode",
       "hilal.toolbar.layout",
       "hilal.toolbar.position",
+      "hilal.urlbar.showWorkspaceName",
     ]) {
       prefs.deleteBranch(branch);
     }
