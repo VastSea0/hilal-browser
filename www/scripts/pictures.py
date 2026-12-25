@@ -104,7 +104,8 @@ class Camera:
 
     def go_to_article(self):
         self.browser.js("gBrowser.selectedTab = gBrowser.tabGroups[0].tabs[0]")
-        self.browser.hover("#tabbrowser-tabpanels", x=300, y=200)
+        # The margin of the page, where no link or button shows that the pointer is on it
+        self.browser.hover("#tabbrowser-tabpanels", x=self.browser.js("return Math.round(10 - gBrowser.tabpanels.clientWidth / 2)"))
         self.wait_for_pages()
 
     def wait_for_pages(self):
@@ -138,14 +139,17 @@ def dark(camera):
 def search(camera):
     camera.set_pref("hilal.newtab.mode", "commandbar")
     camera.browser.press("Accel+T")
-    camera.browser.type("moon")
+    camera.browser.type("wiki")
     camera.shoot("search")
     camera.browser.press("Escape", "Escape")
 
 
 def peek(camera):
     with camera.browser.in_page():
-        camera.browser.click("return document.querySelector('p a[href^=\"/wiki/\"]')", modifier="Alt")
+        camera.browser.click(
+            "return [...document.querySelectorAll('p a')].find(({ href }) => /\\/wiki\\/[^:]+$/.test(href))",
+            modifier="Alt",
+        )
     camera.browser.wait("return !!gBrowser.selectedTab.splitview")
     camera.wait_for_pages()
     camera.shoot("peek")
