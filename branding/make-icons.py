@@ -27,7 +27,7 @@ SOURCE = ROOT / "branding/AppIcon.icon"
 BRAND_DIR = ROOT / "changes/browser/branding/hilal"
 RES = ROOT / "android/app/src/main/res"
 WEB = ROOT / "www/public"
-STORE = ROOT / "playstore/graphics/app_icon"
+STORE = ROOT / "playstore"
 MIDNIGHT = (18, 24, 38, 255)
 CYAN = (95, 212, 230, 255)
 WHITE = (255, 255, 255, 255)
@@ -252,9 +252,7 @@ def mobile(master, temp):
         scaled(master, size).save(folder / "ic_launcher.png")
         scaled(round_icon, size).save(folder / "ic_launcher_round.png")
     scaled(master, 256).save(RES / "drawable/ic_hilal_logo.png")
-    for name in ("icon_512x512.png", "icon_512x512_playstore.png"):
-        scaled(square, 512).save(STORE / name)
-    scaled(master, 512).save(STORE / "icon_512x512_squircle_preview.png")
+    scaled(square, 512).save(STORE / "icon.png")
     scaled(square, 180).convert("RGB").save(WEB / "apple-touch-icon.png")
 
 

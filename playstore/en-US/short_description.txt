@@ -1,0 +1,1 @@
+Workspaces, Boosts and uBlock Origin in a browser with the engine of Firefox.

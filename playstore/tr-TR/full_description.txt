@@ -1,0 +1,28 @@
+Hilal, Firefox’un motorunu kullanan ücretsiz ve açık kaynaklı bir tarayıcıdır. Reklamları uBlock Origin ile engeller, sekmelerinizi çalışma alanlarına ayırır ve sitelerin görünümünü değiştirmenizi sağlar.
+
+ÇALIŞMA ALANLARI
+İş, okul ve kendiniz için açtığınız sekmeleri ayrı tutun. Her çalışma alanının kendi rengi vardır. İsterseniz kendi oturumları da olur; böylece aynı sitede iki hesap kullanabilirsiniz. Sekmeleri klasörlere koyun, hep lazım olanları iğneleyin.
+
+BOOST’LAR
+Boost, tek bir sitenin görünümünü değiştirir. Siteye bir renk verin, koyu yapın, başka bir yazı tipi ya da daha büyük bir yazı seçin veya görmek istemediğiniz bölümleri gizleyin. Boost’unuzu bir bağlantıyla paylaşabilirsiniz.
+
+ADRES ÇUBUĞU
+- Sekme değiştirmek için yana, bütün sekmeleri görmek için sayfaya doğru kaydırın.
+- Bang’ler doğrudan bir sitede arar: “!wtr ay”, ayı Vikipedi’de arar.
+- Açık sekmelerinizi, yer imlerinizi ve girdiğiniz sayfaları da bulur.
+- Aşağıda, başparmağınızın yanındadır. İsterseniz yukarı alabilirsiniz.
+
+GİZLİLİK
+- uBlock Origin ve Firefox’un katı izleme koruması baştan açıktır.
+- Üç koruma seviyesi vardır. En yükseği JavaScript’i bile kapatır.
+- Gizli sekmeleri parmak izinizle kilitleyebilirsiniz.
+- Hilal istatistik ve çökme raporu göndermez. Arama önerileri siz açana kadar kapalıdır.
+
+AYRICA
+- addons.mozilla.org’daki eklentiler
+- Yan yana iki sayfa
+- Tablet ve katlanabilir telefonlarda sekmeler için kenar çubuğu ya da üst şerit
+- Kısayollarınız ve kendi resminizle yeni sekme sayfası
+- Türkçe ve İngilizce
+
+Hilal’de reklam yoktur. Kaynak kodu: github.com/VastSea0/hilal-browser
