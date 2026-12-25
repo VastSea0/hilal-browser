@@ -224,11 +224,7 @@ private fun LanguageRow(settings: Settings) {
     val activity = LocalActivity.current ?: return
     ChoiceRow(
         stringResource(R.string.settings_language),
-        mapOf(
-            Language.System to stringResource(R.string.language_system),
-            Language.English to stringResource(R.string.language_en),
-            Language.Turkish to stringResource(R.string.language_tr),
-        ),
+        Language.entries.associateWith { it.label ?: stringResource(R.string.language_system) },
         settings.language,
     ) { activity.setLanguage(settings, it) }
 }

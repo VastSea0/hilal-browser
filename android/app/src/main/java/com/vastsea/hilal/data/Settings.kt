@@ -25,18 +25,11 @@ enum class AddressBarPosition { Bottom, Top }
 /** Where wide screens show the tabs. */
 enum class WideTabs { Sidebar, Strip }
 
-enum class Language(val tag: String) {
+/** A language of the app, its own name for itself and what sites are told; [System] follows the device. */
+enum class Language(val tag: String, val label: String? = null, val pageLocales: Array<String>? = null) {
     System(""),
-    English("en"),
-    Turkish("tr");
-
-    /** What sites are told; null follows the system. */
-    val pageLocales: Array<String>?
-        get() = when (this) {
-            System -> null
-            English -> arrayOf("en-US", "en")
-            Turkish -> arrayOf("tr-TR", "tr", "en-US")
-        }
+    English("en", "English", arrayOf("en-US", "en")),
+    Turkish("tr", "Türkçe", arrayOf("tr-TR", "tr", "en-US"));
 
     companion object {
         fun of(tag: String): Language = entries.find { it.tag == tag.substringBefore('-').lowercase() } ?: System
