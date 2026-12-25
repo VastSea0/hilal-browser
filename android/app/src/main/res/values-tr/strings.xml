@@ -69,6 +69,7 @@
     <string name="new_private_tab">Yeni gizli sekme</string>
     <string name="private_tabs">Gizli sekmeler</string>
     <string name="tab_count">Sekmeler: %1$d</string>
+    <string name="tabs">Sekmeler</string>
     <string name="tabs_normal">Sekmeler · %1$d</string>
     <string name="tabs_private">Gizli · %1$d</string>
     <string name="open_in_new_tab">Yeni sekmede aç</string>

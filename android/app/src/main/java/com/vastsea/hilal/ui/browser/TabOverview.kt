@@ -52,6 +52,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.vastsea.hilal.R
@@ -71,6 +73,7 @@ import com.vastsea.hilal.ui.components.screenBackground
 fun TabOverview(app: AppState, modifier: Modifier = Modifier) {
     val tabs = app.hilal.tabs
     var isPrivate by remember { mutableStateOf(tabs.active?.isPrivate == true) }
+    val title = stringResource(R.string.tabs)
     BackHandler(onBack = app::closePanel)
 
     Scaffold(
@@ -88,7 +91,7 @@ fun TabOverview(app: AppState, modifier: Modifier = Modifier) {
         },
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets.safeDrawing,
-        modifier = modifier.fillMaxSize().screenBackground(),
+        modifier = modifier.fillMaxSize().semantics { paneTitle = title }.screenBackground(),
     ) { padding ->
         if (isPrivate && app.isLocked) LockedTabs(app::unlock, Modifier.padding(padding))
         else TabGrid(app, isPrivate, padding + PaddingValues(start = 12.dp, top = 8.dp, end = 12.dp, bottom = 96.dp))

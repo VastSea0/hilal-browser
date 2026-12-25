@@ -35,6 +35,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.vastsea.hilal.R
@@ -66,7 +68,7 @@ fun ListScreen(
                 }
             },
             contentWindowInsets = WindowInsets.safeDrawing,
-            modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
+            modifier = Modifier.nestedScroll(scroll.nestedScrollConnection).semantics { paneTitle = title },
         ) { padding ->
             LazyColumn(
                 contentPadding = padding + PaddingValues(start = 12.dp, top = 8.dp, end = 12.dp, bottom = 24.dp),

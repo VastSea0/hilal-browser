@@ -56,6 +56,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -118,12 +120,14 @@ fun AddressField(app: AppState, tab: Tab) {
     val address = remember { if (tab.isBlank) "" else tab.url }
     val field = rememberTextFieldState(address, TextRange(0, address.length))
     val focus = remember { FocusRequester() }
+    val title = stringResource(R.string.address_hint)
     BackHandler(onBack = app::closePanel)
     LaunchedEffect(focus) { focus.requestFocus() }
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.fillMaxSize().screenBackground().pointerInput(Unit) {}.safeDrawingPadding(),
+        // With a title, screen readers do not find what is below, just as fingers do not.
+        modifier = Modifier.fillMaxSize().semantics { paneTitle = title }.pointerInput(Unit) {}.screenBackground().safeDrawingPadding(),
     ) {
         val bar = @Composable {
             Field(app, field, Modifier.widthIn(max = 640.dp).padding(horizontal = 12.dp, vertical = 8.dp).focusRequester(focus))

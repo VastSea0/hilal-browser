@@ -70,6 +70,7 @@
     <string name="new_private_tab">New private tab</string>
     <string name="private_tabs">Private tabs</string>
     <string name="tab_count">Tabs: %1$d</string>
+    <string name="tabs">Tabs</string>
     <string name="tabs_normal">Tabs · %1$d</string>
     <string name="tabs_private">Private · %1$d</string>
     <string name="open_in_new_tab">Open in new tab</string>
