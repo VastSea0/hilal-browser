@@ -36,4 +36,6 @@
   --button-border-radius: var(--hilal-pill);
   --button-size-icon: var(--hilal-tool, 36px);
   --button-min-height: var(--hilal-tool, 36px);
+  /* The color of a theme's text */
+  --button-text-color-ghost: currentColor;
 }

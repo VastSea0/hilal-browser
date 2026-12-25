@@ -10,6 +10,13 @@
   --trustpanel-highlight-bg: var(--hilal-tonal);
 }
 
+@media not (forced-colors) {
+  /* A theme with its own color for panels */
+  :root[lwt-popup] {
+    --hilal-segment: color-mix(in srgb, var(--panel-text-color) 7%, var(--panel-background-color));
+  }
+}
+
 panel,
 menupopup {
   --button-text-color-ghost: var(--panel-text-color);
