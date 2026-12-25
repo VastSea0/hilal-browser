@@ -86,6 +86,11 @@ class SmokeTest(unittest.TestCase):
             self.site.url(path),
         )
 
+    def open_other_window(self):
+        """Opens a second window. Scripts find it as `otherWindow`."""
+        self.browser.js("window.otherWindow = OpenBrowserWindow()")
+        self.browser.wait("return otherWindow.gBrowserInit?.delayedStartupFinished")
+
 
 class BrowserTest(SmokeTest):
     """The tests share one browser. Each starts with one window with an empty tab."""

@@ -31,6 +31,7 @@ The Android app has its own file, `android/changelog.md`.
 
 - Tabs no longer close and reopen by themselves, pages no longer load twice, and closed tab groups stay closed.
 - The last tab of a workspace can be closed or moved to another window without closing the tabs of the other workspaces.
+- A tab or split view that you move to another window keeps its page.
 - Duplicating a new tab twice in a row no longer closes the browser.
 - Opening a tab no longer stops the window for a moment.
 - A right-click on a page that is just opening no longer shows a menu with every item there is.

@@ -32,6 +32,7 @@ const TAB_EVENTS = [
   "SplitViewRemoved",
   "SplitViewTabChange",
   "SSTabRestoring",
+  "TabGroupCreate",
   "TabGrouped",
   "TabHide",
   "TabOpen",
@@ -206,6 +207,12 @@ class WorkspaceTabs {
       case "TabOpen":
         this.#place(target);
         break;
+      case "TabGroupCreate":
+        if (detail.isAdoptingGroup) {
+          // It comes from another window, and gets its tabs right after this.
+          Services.tm.dispatchToMainThread(() => this.#followGroup(target));
+        }
+        break;
       case "TabGrouped":
       case "TabUngrouped":
         // A new tab can be in a group before it is open.
@@ -250,6 +257,12 @@ class WorkspaceTabs {
     if (tab.isOpen && !this.#belongsHere(tab)) {
       this.#activate(this.of(tab).id);
       this.#update();
+    }
+  }
+
+  #followGroup({ tabs: [tab] }) {
+    if (tab && !this.#belongsHere(tab)) {
+      this.switchTo(this.of(tab).id);
     }
   }
 

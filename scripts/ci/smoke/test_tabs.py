@@ -22,6 +22,24 @@ class TabsTest(BrowserTest):
             labels = self.browser.js("return gBrowser.visibleTabs.map(tab => tab.label)")
             self.assertEqual(labels[1:], ["Two", "Long"])
 
+    def test_a_split_view_in_the_background_moves_to_a_new_window(self):
+        """Firefox loses both pages here."""
+        self.open_tab("/two")
+        self.browser.js("window.first = lastTab")
+        self.open_tab("/long")
+        self.browser.js("gBrowser.addTabSplitView([first, lastTab], { insertBefore: first })")
+        self.open_tab("/")
+        self.browser.js("window.otherWindow = gBrowser.replaceTabWithWindow(first)")
+        self.browser.wait("return otherWindow.gBrowserInit?.delayedStartupFinished")
+        self.browser.wait(
+            """
+              const pages = otherWindow.gBrowser.tabs.map(
+                tab => tab.linkedBrowser.browsingContext.currentWindowGlobal
+              );
+              return pages.map(page => page?.documentTitle).join() == "Two,Long";
+            """
+        )
+
 
 class TabArchiveTest(BrowserTest):
     def test_old_tabs_close_unless_they_are_in_use(self):

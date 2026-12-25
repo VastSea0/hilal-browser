@@ -359,13 +359,31 @@ class WorkspacesTest(BrowserTest):
 
     def test_every_window_has_its_own_workspace(self):
         self.create("Work")
-        self.browser.js(
-            """
-              const win = OpenBrowserWindow();
-              await new Promise(resolve => win.addEventListener("load", resolve, { once: true }));
-              window.otherWindow = win;
-            """
-        )
-        self.browser.wait("return otherWindow.gBrowserInit?.delayedStartupFinished && otherWindow.gHilalWorkspaces.active.name == 'Work'")
+        self.open_other_window()
+        self.assertEqual(self.browser.js("return otherWindow.gHilalWorkspaces.active.name"), "Work")
         self.browser.js("otherWindow.gHilalWorkspaces.switchTo('default')")
         self.assertEqual(self.browser.js("return gHilalWorkspaces.active.name"), "Work")
+
+    def test_a_window_follows_what_comes_from_another_one(self):
+        """A page cannot change its container, so its tab stays in its workspace."""
+        page = "return gBrowser.selectedBrowser.browsingContext.currentWindowGlobal?.documentTitle == args[0]"
+        self.open_other_window()
+        self.browser.js(
+            """
+              const [group, single] = args.map(url => otherWindow.gBrowser.addTrustedTab(url));
+              Object.assign(window, { group: otherWindow.gBrowser.addTabGroup([group]), single });
+            """,
+            self.site.url("/two"),
+            self.site.url("/long"),
+        )
+        self.browser.wait("return ![single, ...group.tabs].some(tab => tab.hasAttribute('busy'))")
+        self.create("Work")
+        self.browser.js("gBrowser.adoptTab(single, { selectTab: true })")
+        self.wait_for_workspace("Default")
+        self.browser.wait(page, "Long")
+        self.browser.click(self.button("Work"))
+        self.wait_for_workspace("Work")
+        self.browser.js("gBrowser.adoptTabGroup(group)")
+        self.wait_for_workspace("Default")
+        self.browser.js("gBrowser.selectedTab = gBrowser.tabGroups[0].tabs[0]")
+        self.browser.wait(page, "Two")
