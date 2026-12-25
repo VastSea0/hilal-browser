@@ -151,6 +151,13 @@ fun hostOf(url: String): String {
     return name.lowercase().removePrefix("www.")
 }
 
+/** [host] without the parts before its name that only tell the language or the kind of page, like "en." and "m.". */
+fun siteOf(host: String): String {
+    val parts = host.split('.')
+    val short = parts.dropLast(2).takeWhile { it.length <= 2 && it.all(Char::isLetter) }
+    return parts.drop(short.size).joinToString(".")
+}
+
 /** [url] as people read it. */
 fun displayUrl(url: String): String =
     url.removePrefix("https://").removePrefix("http://").removePrefix("www.").removeSuffix("/")

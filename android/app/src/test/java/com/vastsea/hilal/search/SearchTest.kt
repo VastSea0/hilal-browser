@@ -31,6 +31,9 @@ class SearchTest {
         assertEquals("[::1]", hostOf("http://[::1]:3000/"))
         assertEquals("", hostOf("about:blank"))
         assertEquals("a.org/x", displayUrl("https://www.a.org/x/"))
+        assertEquals("wikipedia.org", siteOf("en.m.wikipedia.org"))
+        assertEquals("x.com", siteOf("x.com"))
+        assertEquals("10.0.2.2", siteOf("10.0.2.2"))
     }
 
     @Test
