@@ -88,6 +88,17 @@ class PackageTest(BrowserTest):
                     )
                 )
 
+    def test_firefox_has_no_messages(self):
+        # One of them offers Mozilla's other products in every private window.
+        messages = self.browser.js(
+            """
+              const { ASRouter } = ChromeUtils.importESModule("resource:///modules/asrouter/ASRouter.sys.mjs");
+              await ASRouter.waitForInitialized;
+              return ASRouter.state.messages.map(({ id }) => id);
+            """
+        )
+        self.assertEqual(messages, [])
+
     def test_ads_are_blocked(self):
         self.browser.js("gBrowser.selectedTab = gBrowser.addTrustedTab(args[0])", self.site.url("/ads"))
         self.browser.wait("return gBrowser.selectedTab.label == 'No ads'", timeout=60)
