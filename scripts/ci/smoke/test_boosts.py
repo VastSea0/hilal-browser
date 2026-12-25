@@ -197,7 +197,8 @@ class BoostEditorTest(BoostTest):
         self.assertAlmostEqual(boost["dotAngleDeg"], 90, delta=1)
         self.assertLess(boost["saturation"], 0.3)
         self.browser.press("Right")
-        self.wait_for_boost(f"boost.dotAngleDeg == {boost['dotAngleDeg'] + 5}")
+        # The keys turn it to multiples of five.
+        self.wait_for_boost("boost.dotAngleDeg == 95")
         self.browser.screenshot("boost-editor")
 
         self.browser.click(NAME)
