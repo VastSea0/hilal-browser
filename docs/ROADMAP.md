@@ -37,6 +37,10 @@ What is already released is in the [changelog](../changelog.md).
 - [x] Split view and Peek.
 - [ ] More languages ([TRANSLATING.md](TRANSLATING.md)).
 
+## Known gaps
+
+- [ ] A long download on Android can stop while Hilal is in the background.
+
 ## Always
 
 - CI builds stay short. Expensive checks run beside the other tests or only for
