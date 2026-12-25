@@ -14,7 +14,7 @@ hilal-welcome-intro-title = { -brand-short-name }’e hoş geldiniz
 hilal-welcome-intro-sub = Birkaç seçimden sonra gezinmeye hazırsınız.
 
 hilal-welcome-arc-title = Arc’tan mı geliyorsunuz?
-hilal-welcome-arc-sub = Alanlarınızı, sabitlenmiş sekmelerinizi ve Favorilerinizi getirin. Her Alan, kendi rengi ve oturumlarıyla bir çalışma alanı olur.
+hilal-welcome-arc-sub = Alanlarınızı, iğnelenmiş sekmelerinizi ve Favorilerinizi getirin. Her Alan, kendi rengi ve oturumlarıyla bir çalışma alanı olur.
 hilal-welcome-arc-import = Arc’tan içe aktar
 hilal-arc-space = Alan { $number }
 hilal-arc-favorites = Favoriler

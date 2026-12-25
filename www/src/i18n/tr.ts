@@ -6,10 +6,10 @@ export const tr: Messages = {
   meta: {
     homeTitle: "Hilal Browser: Firefox ESR tabanlı açık kaynak tarayıcı",
     homeDescription:
-      "Hilal, Firefox ESR üzerine kurulu, masaüstü ve Android için açık kaynak bir tarayıcı. Kendi rengi ve oturumları olan çalışma alanları, her siteyi yeniden düzenleyen Boosts, hazır gelen uBlock Origin ve masaüstü ile Android'de sıfır telemetri.",
+      "Hilal, bilgisayarlar ve Android telefonlar için Firefox ESR üzerine kurulu açık kaynak bir tarayıcı. Kendi rengi ve oturumları olan çalışma alanları, her siteyi yeniden düzenleyen Boost'lar ve uBlock Origin var, telemetri yok.",
     downloadTitle: "Hilal Browser'ı indir",
     switchTitle: "Arc, Zen veya Helium’dan Hilal Browser’a geçin",
-    switchDescription: "macOS veya Windows’ta Arc alanlarını, sabitlenmiş sekmelerinizi ve favorilerinizi Hilal’e taşıyın ya da Zen ve Helium’dan yer imlerinizi aktarın.",
+    switchDescription: "macOS veya Windows’ta Arc alanlarını, iğnelenmiş sekmelerinizi ve favorilerinizi Hilal’e taşıyın ya da Zen ve Helium’dan yer imlerinizi aktarın.",
     changelogTitle: "Sürüm notları · Hilal Browser",
     docsTitle: "Belgeler · Hilal Browser",
     privacyTitle: "Gizlilik politikası · Hilal Browser",
@@ -69,22 +69,22 @@ export const tr: Messages = {
   migration: {
     link: "Arc, Zen veya Helium’dan mı geliyorsunuz?",
     title: "Tarayıcı düzeninizi Hilal’e taşıyın.",
-    lead: "Arc alanlarınızı ya da Zen ve Helium’daki yer imlerinizi taşıyın. Hilal, ayrı oturumlara sahip çalışma alanları, esnek sekme düzenleri, paylaşılabilen Boost’lar ve yerleşik uBlock Origin sunan açık kaynaklı bir masaüstü tarayıcısıdır.",
+    lead: "Arc alanlarınızı ya da Zen ve Helium’daki yer imlerinizi taşıyın. Hilal; oturumları ayrı tutan çalışma alanları, yanda ya da üstte sekmeler, Boost’lar ve uBlock Origin ile gelen açık kaynak bir tarayıcı.",
     download: "Hilal’i indir",
     jump: "Kullandığınız tarayıcıyı seçin",
     arc: {
-      intro: "macOS (Apple Silicon) ve Windows’ta Hilal yerel Arc profilinizi okuyabilir. Arc alanları çalışma alanına dönüşür, sabitlenmiş sekmeler ve favoriler sabitlenir, sabitlenmiş klasörler yer imlerine kaydedilir.",
+      intro: "macOS (Apple Silicon) ve Windows’ta Hilal yerel Arc profilinizi okuyabilir. Arc alanları çalışma alanına dönüşür, iğnelenmiş sekmeler ve favoriler iğnelenir, iğnelenmiş klasörler yer imlerine kaydedilir.",
       steps: [
-        "Arc profilinizin bulunduğu bilgisayara Hilal 0.4.0-alpha.4 veya daha yeni bir sürümü kurun.",
+        "Hilal’i Arc profilinizin bulunduğu bilgisayara kurun.",
         "Hilal’de Ayarlar’ı açın, içe aktar diye arayın ve tarayıcı verilerini içe aktarma seçeneğini açın. Arc’ı ve istenirse taşımak istediğiniz profili seçin.",
-        "Alanları, sabitlenmiş sekmeleri ve favorileri taşımak için Yer imleri’ni seçin. Sihirbaz geçmişi veya kayıtlı parolaları listeliyorsa dilediğiniz verileri de seçebilirsiniz.",
-        "Eski profilinizi kaldırmadan önce çalışma alanlarınızı, sabitlenmiş sekmelerinizi ve yer imlerindeki Arc klasörünü kontrol edin.",
+        "Alanları, iğnelenmiş sekmeleri ve favorileri taşımak için Yer imleri’ni seçin. Sihirbaz geçmişi veya kayıtlı parolaları listeliyorsa dilediğiniz verileri de seçebilirsiniz.",
+        "Eski profilinizi kaldırmadan önce çalışma alanlarınızı, iğnelenmiş sekmelerinizi ve yer imlerindeki Arc klasörünü kontrol edin.",
       ],
-      backup: "Arc’ın duyurduğu kapanış tarihi 22 Aralık 2026. Bağlantılarınızın bir kopyasını saklamak için bu tarihten önce Arc’taki Export Data seçeneğini kullanın. Oluşan Markdown dosyasını bir metin düzenleyicide açıp bağlantıları Hilal’de tek tek yer imlerine ekleyebilirsiniz.",
+      backup: "Arc’ın duyurduğu kapanış tarihi 22 Aralık 2026. Hilal, Arc’ın bilgisayarınızda tuttuğu dosyaları okur; Arc’ın kendisi artık açılmasa da olur. Hâlâ açılıyorsa bağlantılarınızı Arc’taki Export Data seçeneğiyle ayrıca saklayabilirsiniz.",
       source: "Arc’ın dışa aktarma rehberi",
     },
     zen: {
-      intro: "Yer imlerinizi bir HTML dosyasıyla taşıyın. Açık veya sabitlenmiş sekmeleri saklamak için dışa aktarmadan önce Zen’de yer imlerine ekleyin.",
+      intro: "Yer imlerinizi bir HTML dosyasıyla taşıyın. Açık veya iğnelenmiş sekmeleri saklamak için dışa aktarmadan önce Zen’de yer imlerine ekleyin.",
       steps: [
         "Zen’de Yer imleri → Yer imlerini yönet yolunu izleyin.",
         "Arşiv penceresinde İçe aktarma ve yedekleme → Yer imlerini HTML olarak dışa aktar seçeneğini kullanıp dosyayı kaydedin.",
@@ -98,7 +98,7 @@ export const tr: Messages = {
       ],
     },
     htmlStep: "Hilal’de Ayarlar’ı açın, içe aktar diye arayın ve tarayıcı verilerini içe aktarma seçeneğini açın. HTML dosyasından yer imleri seçeneğini seçip dışa aktardığınız dosyayı açın.",
-    htmlScope: "HTML dosyası yer imlerini ve klasörleri taşır. Çalışma alanlarınızı Hilal’de yeniden kurabilir, dilediğiniz sekmeleri sabitleyebilirsiniz.",
+    htmlScope: "HTML dosyası yer imlerini ve klasörleri taşır. Çalışma alanlarınızı Hilal’de yeniden kurabilir, dilediğiniz sekmeleri iğneleyebilirsiniz.",
     feedbackTitle: "Geçiş nasıl gitti?",
     feedbackBody: "Hilal alfa aşamasında. İçe aktarmada sorun yaşarsanız işletim sisteminizi, Hilal sürümünü, hangi tarayıcıdan geçtiğinizi ve eksik kalan öğeleri yazın. Profil dosyalarınızı ve özel bağlantılarınızı rapora eklemeyin.",
     feedback: "İçe aktarma sorunu bildir",
@@ -148,7 +148,7 @@ export const tr: Messages = {
 
   boosts: {
     title: "Her siteyi yeniden düzenleyin, sonra paylaşın.",
-    lead: "Boost, tek bir sitenin size nasıl göründüğünü değiştirir: fotoğraflara dokunmayan yeni renkler, koyu bir görünüm, başka bir yazı tipi ya da boyutu. Hiç okumadığınız kısımları Zap ile kaldırın. Boost o sitede kalır ve bir bağlantıyla paylaşılabilir.",
+    lead: "Boost, tek bir sitenin size nasıl göründüğünü değiştirir: fotoğraflara dokunmayan yeni renkler, koyu bir görünüm, başka bir yazı tipi ya da boyutu. Hiç okumadığınız bölümleri Zap ile kaldırın. Boost o sitede kalır ve bir bağlantıyla paylaşılabilir.",
     demoNote: "Bu düzenleyici yanındaki sayfada çalışır. Hilal'de her sitede çalışır.",
     credit: "Boosts, Zen Browser'dan alınıp Mozilla Kamu Lisansı 2.0 ile Hilal'e uyarlandı.",
     gallery: "Topluluk Boost'ları",
@@ -203,7 +203,7 @@ export const tr: Messages = {
     title: "Yeni görünüm, gerçek bir derlemeden.",
     lead: "macOS'ta en yeni derlemeden, açık ve koyu temada kaydedildi: kenar çubuğunda sekmeler ve klasörler, komut da çalıştıran bir arama çubuğu, Boost'lar ve Ayarlar.",
     items: {
-      sidebar: "Kenar çubuğunda sekmeler, döşeme olarak sabitlenmiş siteler, klasör olarak sekme grupları; sayfa çalışma alanının renginin üzerinde süzülür.",
+      sidebar: "Kenar çubuğunda sekmeler, döşeme olarak iğnelenmiş siteler, klasör olarak sekme grupları; sayfa çalışma alanının renginin üzerinde süzülür.",
       sidebarDark: "Aynı pencere koyu temada.",
       searchBar: "Yeni sekme, sayfanın üzerinde bir arama çubuğu açar. Tarayıcı eylemlerini ve çalışma alanlarını da adıyla bulur.",
       boostsMenu: "Bir sitenin bütün Boost'ları tek menüde: birini açın, düzenleyin ya da yenisini yapın.",
@@ -232,7 +232,7 @@ export const tr: Messages = {
 
   privacy: {
     title: "Varsayılan olarak gizli. İsterseniz daha sıkı.",
-    lead: "Hilal, uBlock Origin kurulu ve sıkı izleme koruması açık olarak gelir; masaüstü ve Android sürümlerinin hiçbiri telemetri veya kullanım istatistiği göndermez. Üç gizlilik seviyesi rahatlıktan vazgeçip korumayı artırmanızı sağlar ve Hilal her birinin neyi bozabileceğini baştan söyler.",
+    lead: "Hilal, uBlock Origin ve sıkı izleme koruması ile gelir, telemetri göndermez. Üç gizlilik seviyesinin her biri neyi bozabileceğini siz seçmeden önce söyler.",
     levels: {
       balanced: {
         name: "Dengeli",
@@ -277,8 +277,7 @@ export const tr: Messages = {
       "Tor Browser'ın yerini tutmaz.",
       "Her türlü parmak izi takibini imkânsız kılamaz.",
     ],
-    androidNote:
-      "Hilal'in masaüstü ve Android sürümlerinin hiçbiri telemetri veya kullanım istatistiği göndermez. Tüm tarama verileriniz cihazınızda kalır.",
+    policyNote: "Gizlilik politikası, Hilal'in kurduğu her bağlantıyı ve bize neler gönderebileceğinizi sade sözlerle anlatır.",
     policyLink: "Gizlilik politikasını okuyun",
   },
 
@@ -303,7 +302,7 @@ export const tr: Messages = {
     },
     arc: {
       title: "Arc'tan mı geliyorsunuz?",
-      body: "Her Space sabitlenmiş sekmeleriyle bir çalışma alanına, Favoriler de sabitlenmiş sekmelere dönüşür. macOS ve Windows'ta.",
+      body: "Her Space iğnelenmiş sekmeleriyle bir çalışma alanına, Favoriler de iğnelenmiş sekmelere dönüşür. macOS ve Windows'ta.",
       space: "Space",
       workspace: "Çalışma alanı",
     },
@@ -324,23 +323,14 @@ export const tr: Messages = {
 
   android: {
     title: "Hilal Android.",
-    lead: "GeckoView üzerine kurulu; Material 3 Expressive ve Liquid Glass arayüzleri, masaüstü düzeyinde Boosts sistemi, yalıtılmış çalışma alanları, sekme klasörleri, bölünmüş görünüm, dahili uBlock Origin ve sıfır telemetri ile.",
-    highlights: [
-      "Tam Boosts ve Renk Çarkı",
-      "Çalışma Alanları, Sabit Sekmeler ve Klasörler",
-      "Bölünmüş Görünüm ve Tablet Kenar Çubuğu",
-      "Dengeli / Sıkı / Maksimum Gizlilik",
-      "Material 3 Expressive ve Liquid Glass",
-      "Donanım Klavye Kısayolları",
-    ],
+    lead: "Aynı çalışma alanları, Boost'lar ve gizlilik seviyeleri, tek başparmakla kullanabileceğiniz bir uygulamada. uBlock Origin burada da hazır gelir.",
     items: [
-      { shot: "start", icon: "home", title: "Dinamik başlangıç ve kurulum turu", body: "Material 3 Expressive şekilli saat başlığı, özel duvar kâğıdı, kısayollar ve 5 adımlı ilk açılış turu." },
-      { shot: "page", icon: "swipe", title: "Esnek çubuk, bölünmüş ekran ve kompakt mod", body: "Adres çubuğunu altta veya üstte kullanın, iki sekmeyi yan yana veya alt alta bölün ya da kompakt modda tam ekran okuyun." },
-      { shot: "search", icon: "bolt", title: "Her şey için tek arama çubuğu", body: "Çalışma alanları arasında açık sekmelere geçin, tarayıcı komutlarını çalıştırın veya 25+ yerleşik !bang kısayolunu kullanın." },
-      { shot: "tabs", icon: "tab", title: "Çalışma alanları, sabit karolar ve klasörler", body: "Her çalışma alanı tüm tarayıcıyı kendi rengine boyar ve çerezleri yalıtır; paylaşılan sabit sekmeler, renkli klasörler ve tablet kenar çubuğuyla." },
-      { shot: "menu", icon: "wand_stars", title: "Tam Boosts sistemi ve Renk Paneli", body: "Site başına birden çok Boost, renk çarkı, Akıllı Ters Çevirme, Odak modu, çoklu Zap, Otomatik Boost, /boost/ paylaşımı ve Topluluk Galerisi." },
-      { shot: "private", icon: "visibility_off", title: "Biyometrik kilitli gizli sekmeler", body: "Gizli sekmeler ayrı tutulur, asla arama önerisi göndermez ve parmak izi veya yüz doğrulamasıyla kilitlenebilir." },
-      { shot: "settings", icon: "tune", title: "Üç gizlilik düzeyi, sıfır telemetri", body: "Dengeli, Sıkı ve Maksimum motor sıkılaştırması, uygulama içi Türkçe/İngilizce seçici, yer imi klasörleri ve düzenlenebilir klavye kısayolları." },
+      { shot: "page", icon: "swipe", title: "Tek çubuk, iki hareket", body: "Adres çubuğunu yana kaydırınca sonraki sekmeye geçer, yukarı kaydırınca bütün sekmeleri görürsünüz. Çubuk üstte de durabilir." },
+      { shot: "tabs", icon: "tab", title: "Düzenli sekmeler", body: "Kendi rengi ve oturumları olan çalışma alanları, klasörler ve iğnelenmiş sekmeler. Tablette sekmeler yanda durur." },
+      { shot: "search", icon: "search", title: "Her şey için tek arama", body: "Adres çubuğu açık sekmeleri, çalışma alanlarını, yer imlerini ve geçmişi de bulur. Kestirmeler burada da çalışır." },
+      { shot: "boost", icon: "bolt", title: "Telefonda Boost'lar", body: "Bir siteye başka renkler verin, yazısını büyütün ya da bir bölümünü Zap ile gizleyin; sayfanın değiştiğini hemen görürsünüz." },
+      { shot: "private", icon: "visibility_off", title: "Kilitli gizli sekmeler", body: "Parmak iziniz, yüzünüz ya da ekran kilidinizle açılır." },
+      { shot: "start", icon: "home", title: "Kendi başlangıç sayfanız", body: "Kısayollarınız, bir duvar kâğıdı ve şekillerden bir saat." },
     ],
     download: "APK'yı indir",
     version: (v: string) => `Sürüm ${v}`,
@@ -385,7 +375,7 @@ export const tr: Messages = {
     items: [
       {
         q: "Hilal nedir?",
-        a: "Firefox ESR üzerine kurulu, masaüstü ve Android için açık kaynak bir tarayıcı. Firefox'un motoruna çalışma alanları, Boosts, Material 3 Expressive arayüzü ve üç gizlilik seviyesi ekler. Henüz alfa aşamasında.",
+        a: "Bilgisayarlar ve Android telefonlar için Firefox ESR üzerine kurulu açık kaynak bir tarayıcı. Firefox'un motoruna çalışma alanlarını, Boost'ları, Material 3 Expressive görünümünü ve üç gizlilik seviyesini ekler. Henüz alfa aşamasında.",
       },
       {
         q: "Zen Browser'dan farkı ne?",
@@ -401,7 +391,7 @@ export const tr: Messages = {
       },
       {
         q: "Hilal veri topluyor mu?",
-        a: "Hayır. Masaüstü ve Android sürümlerinin hiçbiri telemetri veya kullanım istatistiği göndermez; motor düzeyindeki Mozilla raporlamaları da varsayılan olarak kapalıdır. Ayrıntılar gizlilik politikasında yer alır.",
+        a: "Hayır. Ne tarayıcı ne de uygulama telemetri, kullanım istatistiği ya da çökme raporu gönderir. Hilal'in kurduğu bağlantıları gizlilik politikasında bulabilirsiniz.",
       },
       {
         q: "macOS neden Hilal'e hasarlı diyor, Windows neden uyarıyor?",
@@ -409,7 +399,7 @@ export const tr: Messages = {
       },
       {
         q: "Arc'tan nasıl geçerim?",
-        a: "Hilal, macOS ve Windows'ta Arc'ı içe aktarabilir. Her Space sabitlenmiş sekmeleriyle bir çalışma alanına, Favoriler sabitlenmiş sekmelere dönüşür ve hepsi klasörleriyle birlikte yer imi olarak da kaydedilir.",
+        a: "Hilal, macOS ve Windows'ta Arc'ı içe aktarabilir. Her Space iğnelenmiş sekmeleriyle bir çalışma alanına, Favoriler iğnelenmiş sekmelere dönüşür ve hepsi klasörleriyle birlikte yer imi olarak da kaydedilir.",
       },
     ],
   },
@@ -492,7 +482,7 @@ export const tr: Messages = {
       ],
       linux: [
         "AppImage: dosyayı çalıştırılabilir yapın ve çalıştırın.",
-        "Tarball: arşivi açın ve klasördeki hilal dosyasını çalıştırın.",
+        "Tarball: arşivi açın ve firefox klasöründeki firefox dosyasını çalıştırın.",
       ],
       android: [
         "APK dosyasını telefonunuzda açın.",
@@ -511,7 +501,7 @@ export const tr: Messages = {
     eyebrow: "Paylaşılan Boost",
     forSite: (domain: string) => `${domain} için`,
     by: (name: string) => `${name} tarafından`,
-    body: "Boost, bir sitenin renklerini, yazı tiplerini ve düzenini değiştirir. Eklemek için bu bağlantıyı Hilal Browser'da açın.",
+    body: "Boost, bir sitenin renklerini ve yazı tiplerini değiştirir, bazı bölümlerini gizleyebilir. Eklemek için bu bağlantıyı Hilal Browser'da açın.",
     notFoundTitle: "Bu Boost bulunamadı.",
     notFoundBody: "Bağlantı yanlış olabilir ya da Boost kaldırılmış olabilir.",
     previewAlt: "Boost önizlemesi",

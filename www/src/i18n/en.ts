@@ -4,7 +4,7 @@ export const en = {
   meta: {
     homeTitle: "Hilal Browser: an open source browser built on Firefox ESR",
     homeDescription:
-      "Hilal is an open source browser for desktop and Android, built on Firefox ESR. Workspaces with their own color and logins, Boosts that restyle any site, uBlock Origin built in, and zero telemetry on desktop and Android.",
+      "Hilal is an open source browser for computers and Android phones, built on Firefox ESR. It has workspaces with their own color and logins, Boosts that restyle any site, uBlock Origin, and no telemetry.",
     downloadTitle: "Download Hilal Browser",
     switchTitle: "Switch from Arc, Zen or Helium to Hilal Browser",
     switchDescription: "Bring Arc Spaces, pinned tabs and Favorites to Hilal on macOS or Windows, or move your bookmarks from Zen or Helium.",
@@ -67,18 +67,18 @@ export const en = {
   migration: {
     link: "Switching from Arc, Zen or Helium?",
     title: "Bring your browsing setup to Hilal.",
-    lead: "Move your Arc Spaces or bring your bookmarks from Zen and Helium. Hilal is an open source desktop browser with isolated workspaces, flexible tab layouts, shareable Boosts and uBlock Origin built in.",
+    lead: "Move your Arc Spaces or bring your bookmarks from Zen and Helium. Hilal is an open source browser with workspaces that keep logins apart, tabs at the side or at the top, Boosts and uBlock Origin.",
     download: "Download Hilal",
     jump: "Choose your current browser",
     arc: {
       intro: "On macOS (Apple silicon) and Windows, Hilal can read a local Arc profile. Spaces become workspaces, pinned tabs and Favorites become pinned tabs, and pinned folders are saved in bookmarks.",
       steps: [
-        "Install Hilal 0.4.0-alpha.4 or later on the computer with your Arc profile.",
-        "In Hilal, open Settings, search for Import Browser Data, and choose Import Data. Select Arc and the profile you want, if prompted.",
+        "Install Hilal on the computer with your Arc profile.",
+        "In Hilal, open Settings, search for Import browser data, and choose Import data. Select Arc and the profile you want, if prompted.",
         "Select Bookmarks to bring over your Spaces, pinned tabs and Favorites. Select history or saved passwords too if the wizard offers them and you want to move them.",
         "Check your workspaces, pinned tabs and the Arc folder in your bookmarks before removing your old profile.",
       ],
-      backup: "Arc lists December 22, 2026 as its shutdown date. For a separate backup of your links, use Arc’s Export Data option before then. You can open the resulting Markdown file in a text editor and bookmark individual links in Hilal.",
+      backup: "Arc announced December 22, 2026 as its shutdown date. Hilal reads the files that Arc keeps on your computer, so Arc itself does not have to open any more. If it still does, you can also save your links with its Export Data option.",
       source: "Arc’s export instructions",
     },
     zen: {
@@ -95,7 +95,7 @@ export const en = {
         "Open the Bookmark Manager’s three-dot menu and choose Export bookmarks.",
       ],
     },
-    htmlStep: "In Hilal, open Settings, search for Import Browser Data, and choose Import Data. Choose Bookmarks from HTML file and open the exported file.",
+    htmlStep: "In Hilal, open Settings, search for Import browser data, and choose Import data. Choose Bookmarks from HTML file and open the exported file.",
     htmlScope: "The HTML file carries bookmarks and folders. Recreate workspaces and pin the tabs you want in Hilal.",
     feedbackTitle: "How did the switch go?",
     feedbackBody: "Hilal is in alpha. If an import fails, share your operating system, Hilal version, source browser and which items were missing. Keep profile files and private links out of the report.",
@@ -147,7 +147,7 @@ export const en = {
 
   boosts: {
     title: "Restyle any site, then share it.",
-    lead: "A boost changes how one site looks for you: new colors that leave photos alone, a dark version, another font or text size. Zap the parts you never read. Boosts stay with that site and can be shared as a link.",
+    lead: "A Boost changes how one site looks for you: new colors that leave photos alone, a dark version, another font or text size. Zap the parts you never read. Boosts stay with that site and can be shared as a link.",
     demoNote: "This editor works on the page next to it. In Hilal it works on any site.",
     credit: "Boosts come from Zen Browser and were adapted for Hilal under the Mozilla Public License 2.0.",
     gallery: "Community Boosts",
@@ -232,7 +232,7 @@ export const en = {
 
   privacy: {
     title: "Private by default. Stricter when you want it.",
-    lead: "Hilal starts with uBlock Origin installed and strict tracking protection on, and neither the desktop nor the Android edition sends any telemetry or usage statistics. Three privacy levels trade convenience for hardening, and Hilal says up front what each one can break.",
+    lead: "Hilal comes with uBlock Origin and strict tracking protection, and sends no telemetry. Each of its three privacy levels says what it can break before you choose it.",
     levels: {
       balanced: {
         name: "Balanced",
@@ -277,8 +277,7 @@ export const en = {
       "It is not a replacement for Tor Browser.",
       "It cannot make every kind of fingerprinting impossible.",
     ],
-    androidNote:
-      "Neither the desktop nor the Android edition of Hilal sends any telemetry or usage statistics. All browsing data stays on your device.",
+    policyNote: "The privacy policy lists every connection Hilal makes and what you can send us, in plain words.",
     policyLink: "Read the privacy policy",
   },
 
@@ -324,23 +323,14 @@ export const en = {
 
   android: {
     title: "Hilal for Android.",
-    lead: "Built on GeckoView with Material 3 Expressive and Liquid Glass interfaces, full desktop-grade Boosts, isolated workspaces, tab folders, split view, uBlock Origin, and zero telemetry.",
-    highlights: [
-      "Full Boosts & Color Wheel",
-      "Workspaces, Pinned Tabs & Folders",
-      "Split View & Tablet Sidebar",
-      "Balanced / Strict / Maximum Privacy",
-      "Material 3 Expressive & Liquid Glass",
-      "Hardware Keyboard Shortcuts",
-    ],
+    lead: "The same workspaces, Boosts and privacy levels, in an app that you can use with one thumb. uBlock Origin is built in here, too.",
     items: [
-      { shot: "start", icon: "home", title: "Expressive start & welcome", body: "Material 3 Expressive clock shapes, customizable wallpaper, starter shortcuts, and a 5-step first-run tour." },
-      { shot: "page", icon: "swipe", title: "Flexible bar, split view & compact mode", body: "Place the gesture bar at the bottom or top, view two tabs at once in Split View, or hide chrome in Compact Mode." },
-      { shot: "search", icon: "bolt", title: "A search bar for everything", body: "Switch open tabs across workspaces, jump to workspaces, run browser commands, or fire 25+ built-in !bangs." },
-      { shot: "tabs", icon: "tab", title: "Workspaces, pinned tiles & folders", body: "Each workspace recolors the browser shell and isolates cookies, with shared pinned tabs, colored tab folders, and a tablet sidebar." },
-      { shot: "menu", icon: "wand_stars", title: "Full Boosts & Color Panel", body: "Multiple Boosts per site with a Color Wheel, Smart Invert, Focus mode, multi-element Zap, Automatic Boosts, /boost/ sharing, and Community Gallery." },
-      { shot: "private", icon: "visibility_off", title: "Biometric private tabs", body: "Private tabs stay separate from workspaces, never send search suggestions, and can be locked behind fingerprint or face unlock." },
-      { shot: "settings", icon: "tune", title: "Three privacy levels, zero telemetry", body: "Balanced, Strict, and Maximum engine hardening, per-app English/Turkish picker, bookmark folders, and editable keyboard shortcuts." },
+      { shot: "page", icon: "swipe", title: "One bar, two swipes", body: "Swipe the address bar sideways for the next tab, or up to see all tabs. It can also be at the top." },
+      { shot: "tabs", icon: "tab", title: "Tabs in order", body: "Workspaces with their own color and logins, folders and pinned tabs. On a tablet the tabs are at the side." },
+      { shot: "search", icon: "search", title: "One search for everything", body: "The address bar also finds open tabs, workspaces, bookmarks and history. The bangs work, too." },
+      { shot: "boost", icon: "bolt", title: "Boosts on the phone", body: "Give a site other colors, make its text bigger or zap a part of it, and see the page change while you do." },
+      { shot: "private", icon: "visibility_off", title: "Private tabs with a lock", body: "Open them with your fingerprint, your face or the screen lock." },
+      { shot: "start", icon: "home", title: "Your own start page", body: "With your shortcuts, a wallpaper and a clock made of shapes." },
     ],
     download: "Download APK",
     version: (v: string) => `Version ${v}`,
@@ -385,7 +375,7 @@ export const en = {
     items: [
       {
         q: "What is Hilal?",
-        a: "An open source browser for desktop and Android, built on Firefox ESR. It adds workspaces, Boosts, a Material 3 Expressive interface and three privacy levels on top of Firefox's engine. It is still in alpha.",
+        a: "An open source browser for computers and Android phones, built on Firefox ESR. To Firefox's engine it adds workspaces, Boosts, a look in Material 3 Expressive and three privacy levels. It is still in alpha.",
       },
       {
         q: "How is it different from Zen Browser?",
@@ -401,7 +391,7 @@ export const en = {
       },
       {
         q: "Does Hilal collect any data?",
-        a: "No. Neither the desktop browser nor the Android app sends any telemetry or usage statistics, and engine-level Mozilla reporting is turned off by default. Read the privacy policy for the full details.",
+        a: "No. Neither the browser nor the app sends telemetry, usage statistics or crash reports. The privacy policy lists the connections that Hilal does make.",
       },
       {
         q: "Why does macOS say Hilal is damaged, or Windows warn me?",
@@ -492,7 +482,7 @@ export const en = {
       ],
       linux: [
         "AppImage: make the file executable, then run it.",
-        "Tarball: extract it and run hilal inside the folder.",
+        "Tarball: extract it and run the file firefox in the folder firefox.",
       ],
       android: [
         "Open the APK on your phone.",
@@ -511,10 +501,10 @@ export const en = {
     eyebrow: "Shared Boost",
     forSite: (domain: string) => `For ${domain}`,
     by: (name: string) => `by ${name}`,
-    body: "A boost changes a site's colors, fonts and layout. Open this link in Hilal Browser to add it.",
+    body: "A Boost changes a site's colors and fonts and can hide parts of it. Open this link in Hilal Browser to add it.",
     notFoundTitle: "This Boost could not be found.",
     notFoundBody: "The link may be wrong, or the Boost may have been removed.",
-    previewAlt: "Preview of the boost",
+    previewAlt: "Preview of the Boost",
     getHilal: "Get Hilal",
     gallery: "More Boosts",
   },

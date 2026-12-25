@@ -91,7 +91,7 @@ export function Privacy() {
               </ul>
             </div>
             <div className="rounded-[32px] bg-secondary-container p-6 text-on-secondary-container sm:p-8">
-              <p className="text-body-lg">{p.androidNote}</p>
+              <p className="text-body-lg">{p.policyNote}</p>
               <Link to="/privacy" className="mt-4 inline-flex items-center gap-1.5 font-semibold underline underline-offset-4">
                 {p.policyLink}
                 <Icon name="arrow_forward" size={18} className="rtl:-scale-x-100" />
