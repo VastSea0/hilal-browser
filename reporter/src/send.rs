@@ -91,13 +91,16 @@ pub fn reddit_url(title: &str, body: &str) -> String {
     fit_url(&prefix, body)
 }
 
-pub fn github_url(title: &str, body: &str) -> String {
+/// Fills in the fields of .github/ISSUE_TEMPLATE/bug_report.yml by their ids.
+pub fn github_url(title: &str, version: &str, system: &str, report: &str) -> String {
     let prefix = format!(
-        "https://github.com/{}/issues/new?title={}&body=",
+        "https://github.com/{}/issues/new?template=bug_report.yml&title={}&version={}&system={}&report=",
         contacts().github,
-        encode(title.trim())
+        encode(&format!("[Bug]: {}", title.trim())),
+        encode(version),
+        encode(system),
     );
-    fit_url(&prefix, body)
+    fit_url(&prefix, report)
 }
 
 /// Appends as much of `body` as fits in the URL length budget.
@@ -130,10 +133,9 @@ mod tests {
 
     #[test]
     fn long_bodies_are_truncated() {
-        let url = github_url("Title", &"line of text\n".repeat(2000));
+        let url = github_url("Title", "0.5.0", "Linux", &"line of text\n".repeat(2000));
         assert!(url.len() <= MAX_URL_LEN, "{}", url.len());
-        assert!(url
-            .starts_with("https://github.com/VastSea0/hilal-browser/issues/new?title=Title&body="));
+        assert!(url.contains("&title=%5BBug%5D%3A%20Title&version=0.5.0&system=Linux&report=line"));
     }
 
     #[test]

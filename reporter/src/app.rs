@@ -401,6 +401,8 @@ impl App {
             Channel::Github => (
                 send::github_url(
                     &user.title,
+                    report.install.as_ref().map_or("", |it| &it.version),
+                    &report.os_line,
                     &format!("{summary}\n{}", report.diagnostics_markdown()),
                 ),
                 true,
