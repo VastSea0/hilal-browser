@@ -42,7 +42,8 @@
     }
 
     #sidebar-container {
-      min-width: 232px;
+      /* Room for eight buttons in the last row */
+      min-width: calc(var(--hilal-tools-width) + 5 * var(--hilal-tool) + 6px);
       anchor-name: --hilal-column;
       padding-top: calc(2 * var(--hilal-row) - 4px);
     }
@@ -85,6 +86,7 @@
       margin-inline-start: var(--hilal-tools-width);
       padding-inline-end: 6px;
       pointer-events: auto;
+      --toolbar-padding-inline: 0px;
       --toolbarbutton-padding-inner: calc((var(--hilal-tool) - 16px) / 2);
       --toolbarbutton-padding-outer: 0px;
       -moz-window-dragging: no-drag;
@@ -99,6 +101,10 @@
 
     #nav-bar-customization-target {
       justify-content: end;
+
+      > .toolbaritem-combined-buttons {
+        margin-inline: 0;
+      }
     }
 
     #back-button,
@@ -142,10 +148,6 @@
 
     #nav-bar toolbarspring {
       display: none;
-    }
-
-    #PanelUI-menu-button {
-      padding-inline-end: var(--toolbarbutton-padding-outer);
     }
 
     #PersonalToolbar {

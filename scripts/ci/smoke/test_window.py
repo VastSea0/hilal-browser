@@ -111,6 +111,21 @@ class WindowTest(BrowserTest):
                 self.browser.draw("#sidebar-launcher-splitter", (0, 0), (-30, 0), (-60, 0))
                 self.assertAlmostEqual(self.box("#sidebar-container")["right"], before["right"], delta=10)
 
+    def test_the_narrowest_column_has_room_for_its_buttons(self):
+        self.set_prefs(COLUMN)
+        self.browser.draw("#sidebar-launcher-splitter", (0, 0), (-30, 0), (-90, 0))
+        downloads = "document.getElementById('downloads-button').hidden"
+        self.addCleanup(self.browser.js, f"{downloads} = true")
+        self.browser.js(f"{downloads} = false")
+        # The toolbar starts where the sidebar's own buttons end.
+        self.browser.wait(
+            """
+              const left = id => document.getElementById(id).getBoundingClientRect().left;
+              return left("sidebar-button") >= left("nav-bar");
+            """
+        )
+        self.assertEqual(self.hidden("#downloads-button", "#unified-extensions-button", "#PanelUI-menu-button"), [])
+
     @unittest.skipIf(IS_MAC, "On macOS, the menu bar is not in the window")
     def test_alt_shows_the_menu_bar(self):
         height = "document.getElementById('toolbar-menubar').getBoundingClientRect().height"

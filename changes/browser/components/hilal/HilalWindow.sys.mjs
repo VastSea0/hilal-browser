@@ -40,6 +40,25 @@ class BrowserWindow {
     for (const command of document.getElementById("hilalCommandSet").children) {
       command.toggleAttribute("disabled", !win.toolbar.visible);
     }
+    this.#watchToolbar();
+  }
+
+  /**
+   * Firefox only looks for buttons that do not fit when the window changes its
+   * size. In the sidebar, the toolbar is so narrow that one more button counts.
+   */
+  #watchToolbar() {
+    const { document, gBrowserInit, ResizeObserver, UIEvent } = this.#win;
+    const toolbar = document.getElementById("nav-bar");
+    const observer = new ResizeObserver(() => {
+      if (gBrowserInit.delayedStartupFinished) {
+        toolbar.overflowable?.handleEvent(new UIEvent("resize"));
+      }
+    });
+    observer.observe(toolbar);
+    for (const button of document.getElementById("nav-bar-customization-target").children) {
+      observer.observe(button);
+    }
   }
 
   handleEvent({ type, target }) {
