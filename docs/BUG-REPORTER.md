@@ -1,42 +1,43 @@
 # Hilal Bug Reporter
 
-Hilal Bug Reporter (`reporter/`) is a small desktop app, separate from the
-browser, for people who want to report a Hilal bug. It works even when Hilal
-itself does not start. It:
+Hilal Bug Reporter (`reporter/`) is a small program, separate from the browser,
+for people who want to report a problem. It works even when Hilal does not
+start. It
 
-1. collects diagnostics: Hilal installs and versions, the system, profile
-   health (which profile is used, Hilal's own prefs, add-ons, how the last
-   session ended) and recent crash report details;
-2. asks what happened, how to reproduce it, and takes screenshots or other
+1. looks at the Hilal installations and their versions, the system, the profiles
+   (which one is used, Hilal's settings, add-ons, how the last session ended)
+   and the last crash reports;
+2. asks what happened and how to repeat it, and takes screenshots or other
    files;
-3. shows everything it will send, with a checkbox per section;
+3. shows everything it would send, with a checkbox for each part;
 4. sends the report.
 
-It never reads browsing history, bookmarks, cookies, passwords, form data or
-open pages, and it replaces the home folder and user name in paths. The
-website explains this to users at <https://hilal-browser.vercel.app/report>.
+It never reads the history, bookmarks, cookies, passwords, form data or open
+pages. The home folder and the user name are replaced in paths. Of the settings
+it takes only `hilal.*` and a short list of Firefox's. Where a value could be
+personal, such as a name, a path, an address or a long text, the report has only
+its length. A crash dump is included only if the user ticks it, because it can
+hold parts of open pages. The website explains all this at
+<https://hilal-browser.vercel.app/report>.
 
 ## Ways a report reaches the maintainer
 
 | Option | What happens |
 |--------|--------------|
-| Send to the Hilal team | The report (a zip) is encrypted on the user's computer and uploaded to `/api/bug-report`. The user gets an ID such as `HBR-7K2M9QXA`. |
+| Send to the Hilal team | The report, a zip file, is encrypted on the user's computer and uploaded to `/api/bug-report`. The user gets an ID such as `HBR-7K2M9QXA`. |
 | Save as file | A `hilal-bug-report-*.zip` the user sends any way they like. |
 | Email | Saves the file and opens a mail to the address in `reporter/contacts.json`, asking the user to attach it. |
-| Discord, X, Reddit, GitHub | Copies a summary and opens the community page or a prefilled post or issue. |
+| Discord, X, Reddit, GitHub | Copies a summary and opens the page, with a post or an issue already filled in where that is possible. |
 
-Contacts, the upload URL and the public key live in `reporter/contacts.json`
-and are built into the app. Changing them needs a new build, which the
-workflow makes on the next push to main.
+The addresses and the public key are in `reporter/contacts.json` and built into
+the program. The workflow makes a new build on the next push to main.
 
 ## Reading uploaded reports
 
-Uploads are stored in the Vercel Blob store under `bug-reports/<date>/`.
-They are encrypted to the maintainer's X25519 key: the endpoint and the store
-only ever hold ciphertext. The private key is **not** in this repository; it
-is kept offline with the other signing keys (see the maintainer's key backup,
-next to the MAR signing keys). Only `reporter/contacts.json` holds the public
-half.
+Uploaded reports are in the Vercel Blob store under `bug-reports/<date>/`, and
+only the maintainer's private key can open them. That key is **not** in this
+repository; it is in the maintainer's backup, next to the keys that sign
+updates.
 
 ```bash
 cd www
@@ -57,8 +58,8 @@ Each report opens into a folder with `report.md` (read this first),
 AES-256-GCM ciphertext and tag. The key is
 HKDF-SHA256(X25519(ephemeral, recipient), salt = ephemeral public key ||
 recipient public key, info = `hilal-bug-report v1`), and `HBR1` is the
-associated data. `reporter/src/crypto.rs` seals, `www/scripts/bug-reports.mjs`
-opens; both have round-trip tests.
+associated data. Every report has a new ephemeral key. `reporter/src/crypto.rs`
+closes the envelope and `www/scripts/bug-reports.mjs` opens it.
 
 ### Changing the key
 
@@ -91,6 +92,5 @@ pre-release. The file names never change, so links stay valid:
 - `Hilal-Bug-Reporter-macos.zip`
 - `Hilal-Bug-Reporter-linux-x86_64.AppImage` and `.tar.gz`
 
-The browser's CI ignores `reporter/`, so changes to the app do not rebuild
-Hilal. The website leaves the `bug-reporter` release out of browser downloads
-and download counts (`isToolRelease` in `www/src/utils/github.ts`).
+Changes in `reporter/` do not rebuild the browser, and the website does not list
+the `bug-reporter` release among its downloads.

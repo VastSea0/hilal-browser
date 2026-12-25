@@ -93,6 +93,7 @@ pub fn install(ctx: &Context) {
                 &mut v.widgets.open,
             ] {
                 w.corner_radius = CornerRadius::same(10);
+                w.fg_stroke.color = p.text;
             }
             v.widgets.noninteractive.bg_stroke = Stroke::new(1.0, p.border);
             v.widgets.inactive.bg_stroke = Stroke::new(1.0, p.border);

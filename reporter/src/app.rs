@@ -286,6 +286,17 @@ impl App {
         })
     }
 
+    /// About how large the zip file gets.
+    fn estimated_size(&self) -> usize {
+        let attachments: usize = self.attachments.iter().map(Attachment::size).sum();
+        let dump = (self.diag.as_ref())
+            .and_then(|diag| diag.newest_dump.as_ref())
+            .filter(|_| self.include_dump)
+            .and_then(|dump| std::fs::metadata(dump).ok())
+            .map_or(0, |file| file.len() as usize);
+        attachments + dump + 40 * 1024
+    }
+
     fn file_name() -> String {
         format!(
             "hilal-bug-report-{}.zip",
@@ -395,10 +406,10 @@ impl App {
                 true,
             ),
         };
-        let mut message = format!("{} {}", self.tr(K::SavedTo), collect_display(&path));
+        let mut message = format!("{} {}", self.tr(K::SavedTo), path.display());
         if copy {
             self.copy_text(&summary);
-            message.push_str("\n");
+            message.push('\n');
             message.push_str(self.tr(K::SummaryCopied));
         }
         message.push('\n');
@@ -484,6 +495,9 @@ impl App {
                     };
                     if self.step == Step::Review {
                         self.saved = None;
+                        if !matches!(self.upload, Upload::Sending) {
+                            self.upload = Upload::Idle;
+                        }
                     }
                 }
                 if !ok {
@@ -691,7 +705,7 @@ impl App {
                     .unwrap_or(0);
                 ui.label(subtle(
                     ui,
-                    &format!("{} ({})", collect_display(&dump), format_size(size)),
+                    &format!("{} ({})", dump.display(), format_size(size)),
                 ));
                 ui.label(subtle(ui, self.tr(K::DumpNote)).small());
             });
@@ -708,8 +722,7 @@ impl App {
     fn send_options(&mut self, ui: &mut Ui) {
         let ctx = ui.ctx().clone();
         let p = palette(ui);
-        let size = self.report().map_or(0, |r| r.estimated_size());
-        let too_large = size > MAX_UPLOAD_BYTES;
+        let too_large = self.estimated_size() > MAX_UPLOAD_BYTES;
 
         card(ui, |ui| {
             let sending = matches!(self.upload, Upload::Sending);
@@ -761,7 +774,7 @@ impl App {
             if let Some(path) = &self.saved {
                 ui.label(subtle(
                     ui,
-                    &format!("{} {}", self.tr(K::SavedTo), collect_display(path)),
+                    &format!("{} {}", self.tr(K::SavedTo), path.display()),
                 ));
             }
             ui.horizontal_wrapped(|ui| {
@@ -849,10 +862,14 @@ impl eframe::App for App {
                 ScrollArea::vertical()
                     .id_salt(page)
                     .auto_shrink([false, false])
-                    .show(ui, |ui| match self.step {
-                        Step::Describe => self.describe(ui),
-                        Step::Attach => self.attach(ui),
-                        Step::Review => self.review(ui),
+                    .show(ui, |ui| {
+                        // Room for the scroll bar next to the cards.
+                        ui.set_max_width(ui.available_width() - 14.0);
+                        match self.step {
+                            Step::Describe => self.describe(ui),
+                            Step::Attach => self.attach(ui),
+                            Step::Review => self.review(ui),
+                        }
                     });
             });
     }
@@ -865,10 +882,6 @@ fn labelled(ui: &mut Ui, label: &str, tag: Option<&str>) {
             ui.label(subtle(ui, &format!("({tag})")).small());
         }
     });
-}
-
-fn collect_display(path: &Path) -> String {
-    path.to_string_lossy().into_owned()
 }
 
 fn format_size(bytes: usize) -> String {
