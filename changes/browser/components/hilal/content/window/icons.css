@@ -90,6 +90,10 @@ menu[id$="-container-tab"] {
   --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/open.svg");
 }
 
+#context-hilal-peek {
+  --menuitem-icon: url("chrome://global/skin/icons/eye.svg");
+}
+
 #context_moveTabToNewGroup,
 #context_moveSplitViewToNewGroup {
   --menuitem-icon: url("chrome://browser/content/hilal/icons/new-folder.svg");
