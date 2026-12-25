@@ -7,6 +7,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -289,7 +290,11 @@ private fun SearchButton(onClick: () -> Unit) = Floating(Modifier.fillMaxWidth()
 }
 
 @Composable
-private fun Tools(onOpen: (Screen) -> Unit) = Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), Arrangement.Center) {
+private fun Tools(onOpen: (Screen) -> Unit) = FlowRow(
+    Modifier.fillMaxWidth().padding(vertical = 8.dp),
+    Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+    Arrangement.spacedBy(8.dp),
+) {
     Tool(Icons.Outlined.BookmarkBorder, R.string.bookmarks) { onOpen(Screen.Bookmarks) }
     Tool(Icons.Outlined.History, R.string.history) { onOpen(Screen.History) }
     Tool(Icons.Outlined.Download, R.string.downloads) { onOpen(Screen.Downloads) }
@@ -298,7 +303,6 @@ private fun Tools(onOpen: (Screen) -> Unit) = Row(Modifier.fillMaxWidth().paddin
 @Composable
 private fun Tool(icon: ImageVector, label: Int, onClick: () -> Unit) = Surface(
     onClick,
-    Modifier.padding(horizontal = 4.dp),
     shape = CircleShape,
     color = rowColor,
     contentColor = MaterialTheme.colorScheme.onSurface,
