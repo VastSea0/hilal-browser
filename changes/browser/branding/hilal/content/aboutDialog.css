@@ -70,6 +70,11 @@
   background-color: var(--surface-container-high);
 }
 
+/* Without an updater, there is nothing in it. */
+#updateBox:not(:has(*)) {
+  display: none;
+}
+
 #updateInfo {
   gap: 8px;
 }
