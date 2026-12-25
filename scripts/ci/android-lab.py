@@ -122,7 +122,7 @@ def tabs():
 
 
 def search():
-    phone.tap("Edit address") if phone.find("Edit address") else phone.shell("input tap 500 2200")
+    phone.shell("input tap 470 2241")
     time.sleep(1)
     show("address-empty")
     phone.type("moon")
