@@ -30,6 +30,7 @@ The Android app has its own file, `android/changelog.md`.
 ### Fixed
 
 - Tabs no longer close and reopen by themselves, pages no longer load twice, and closed tab groups stay closed.
+- Duplicating a new tab twice in a row no longer closes the browser.
 - Opening a tab no longer stops the window for a moment.
 - Much less memory at the first start, and an open new tab page no longer keeps the processor busy.
 - Alt and F10 open the menu bar on Linux, and full screen hides all bars.
