@@ -12,6 +12,16 @@ class TabsTest(BrowserTest):
         self.browser.js(copy)
         self.browser.wait("return gBrowser.tabs.length == 4 && !gBrowser.selectedTab.hasAttribute('busy')")
 
+    def test_the_layout_changes_with_a_split_view(self):
+        self.open_tab("/two")
+        self.browser.js("window.first = lastTab")
+        self.open_tab("/long")
+        self.browser.js("gBrowser.addTabSplitView([first, lastTab], { insertBefore: first })")
+        for vertical in (False, True):
+            self.set_prefs({"sidebar.verticalTabs": vertical})
+            labels = self.browser.js("return gBrowser.visibleTabs.map(tab => tab.label)")
+            self.assertEqual(labels[1:], ["Two", "Long"])
+
 
 class TabArchiveTest(BrowserTest):
     def test_old_tabs_close_unless_they_are_in_use(self):

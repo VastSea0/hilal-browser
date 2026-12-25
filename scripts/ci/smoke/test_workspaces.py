@@ -290,6 +290,40 @@ class WorkspacesTest(BrowserTest):
         self.wait_for_workspace("Default")
         self.assertTrue(self.browser.js("return gBrowser.tabGroups[0].collapsed"))
 
+    def test_a_saved_group_comes_back_with_all_of_its_tabs(self):
+        self.open_tab("/two")
+        self.browser.js("window.group = gBrowser.addTabGroup([lastTab], { label: 'Trip' })")
+        self.open_tab("/long")
+        self.browser.js("group.addTabs([lastTab])")
+        self.create("Work")
+        self.browser.js("await group.saveAndClose()")
+        self.browser.click(self.button("Default"))
+        self.wait_for_workspace("Default")
+        self.browser.js("SessionStore.openSavedTabGroup(SessionStore.savedGroups[0].id, window)")
+        self.browser.wait("return ['Two', 'Long'].every(label => gBrowser.visibleTabs.some(tab => tab.label == label))")
+
+    def test_a_split_view_shows_as_a_whole(self):
+        """With shared groups, one half can belong to another workspace."""
+        self.set_prefs({"hilal.workspaces.groups.public": True})
+        self.open_tab("/two")
+        self.browser.js("window.shared = lastTab; gBrowser.addTabGroup([lastTab])")
+        self.create("Work")
+        self.open_tab("/long")
+        self.browser.js("gBrowser.addTabSplitView([shared, lastTab], { insertBefore: lastTab })")
+        self.assertEqual(self.tabs(), ["New Tab", "Two", "Long"])
+        self.browser.js("lastTab.splitview.unsplitTabs()")
+        self.browser.wait("return shared.hidden")
+        self.assertEqual(self.tabs(), ["New Tab", "Long"])
+
+    def test_an_unpinned_tab_shows_in_its_own_workspace(self):
+        self.open_tab("/two")
+        self.browser.js("gBrowser.pinTab(lastTab)")
+        self.create("Work")
+        self.browser.click("#pinned-tabs-container .tabbrowser-tab")
+        self.browser.js("gBrowser.unpinTab(lastTab)")
+        self.wait_for_workspace("Default")
+        self.assertEqual(self.selected(), "Two")
+
     def test_pinned_tabs_show_everywhere_or_only_in_their_workspace(self):
         self.open_tab("/two")
         self.browser.js("gBrowser.pinTab(gBrowser.selectedTab)")

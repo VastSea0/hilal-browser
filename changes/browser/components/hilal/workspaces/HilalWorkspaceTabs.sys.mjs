@@ -29,8 +29,11 @@ const PINNED_VALUE = "hilalWorkspacePinned";
 const HIDDEN_BY = "hilal-workspace";
 
 const TAB_EVENTS = [
+  "SplitViewRemoved",
+  "SplitViewTabChange",
   "SSTabRestoring",
   "TabGrouped",
+  "TabHide",
   "TabOpen",
   "TabPinned",
   "TabSelect",
@@ -124,13 +127,16 @@ class WorkspaceTabs {
    *   null if the user closed the old one meanwhile.
    */
   async moveTab(tab, id, { copy = false } = {}) {
+    if (!tab.isOpen) {
+      return null;
+    }
     const { gBrowser } = this.#win;
     const follow = tab.selected && !copy;
     const staysInContainer = !HilalWorkspaces.withContainer(tab.userContextId);
     let moved = tab;
     if (copy || !staysInContainer) {
       await lazy.TabStateFlusher.flush(tab.linkedBrowser);
-      if (tab.closing || !tab.isConnected) {
+      if (!tab.isOpen) {
         return null;
       }
       const state = {
@@ -149,6 +155,10 @@ class WorkspaceTabs {
         userContextId: state.userContextId,
       });
       lazy.SessionStore.setTabState(moved, state);
+    } else {
+      // A new tab would not be in them either.
+      tab.splitview?.unsplitTabs();
+      gBrowser.ungroupTab(tab);
     }
     lazy.SessionStore.setCustomTabValue(moved, WORKSPACE_VALUE, id);
     if (follow) {
@@ -169,7 +179,10 @@ class WorkspaceTabs {
     for (const tab of tabs) {
       moved.push(await this.moveTab(tab, id));
     }
-    this.#win.gBrowser.addTabGroup(moved.filter(Boolean), { color, label });
+    const open = moved.filter(tab => tab?.isOpen);
+    if (open.length) {
+      this.#win.gBrowser.addTabGroup(open, { color, label });
+    }
   }
 
   /** Moves everything out of a workspace before it is deleted. */
@@ -195,15 +208,22 @@ class WorkspaceTabs {
         break;
       case "TabGrouped":
       case "TabUngrouped":
-        this.#show(detail);
+        // A new tab can be in a group before it is open.
+        if (detail.linkedBrowser) {
+          this.#show(detail);
+        }
         break;
       case "TabPinned":
       case "TabUnpinned":
+      // A closed group comes back as it was, also with tabs that were hidden.
+      case "TabHide":
         this.#show(target);
         break;
       case "TabSelect":
         this.#follow(target);
         break;
+      case "SplitViewRemoved":
+      case "SplitViewTabChange":
       case "SSWindowRestored":
         this.#follow(this.#win.gBrowser.selectedTab);
         this.#update();
@@ -234,12 +254,17 @@ class WorkspaceTabs {
   }
 
   #belongsHere(tab) {
-    return (
+    if (
       !HilalWorkspaces.enabled ||
-      this.of(tab).id == this.active.id ||
       (HilalWorkspaces.sharesPinnedTabs && tab.pinned) ||
-      (HilalWorkspaces.sharesTabGroups && !!tab.group)
-    );
+      (HilalWorkspaces.sharesTabGroups && tab.group)
+    ) {
+      return true;
+    }
+    // A split view shows as a whole. Shared groups let the user make one with
+    // a tab from another workspace.
+    const tabs = tab.splitview?.tabs ?? [tab];
+    return tabs.some(part => this.of(part).id == this.active.id);
   }
 
   // Remembers where a tab in a container of the user's own was opened. Only
@@ -255,6 +280,10 @@ class WorkspaceTabs {
 
   #show(tab) {
     const { gBrowser } = this.#win;
+    // Firefox does not hide the selected tab.
+    if (tab.selected) {
+      this.#follow(tab);
+    }
     if (!this.#belongsHere(tab)) {
       // Firefox only hides tabs that are not pinned.
       if (tab.pinned) {
@@ -274,7 +303,12 @@ class WorkspaceTabs {
   }
 
   #update() {
-    const { openTabs } = this.#win.gBrowser;
+    const { gBrowser } = this.#win;
+    // No tab is open while Firefox moves the tab strip to another toolbar.
+    if (!gBrowser.tabContainer.isConnected) {
+      return;
+    }
+    const { openTabs } = gBrowser;
     // Unpinned tabs go in front of the others, and pinned tabs behind them, so
     // this keeps them in order.
     openTabs.filter(tab => !this.#belongsHere(tab)).reverse().forEach(tab => this.#show(tab));
