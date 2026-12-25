@@ -2,23 +2,100 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-## Hilal welcome screen
+## Buttons and menus of the window
 
-hilal-welcome-skip = Skip setup
-hilal-welcome-back = Back
-hilal-welcome-next = Continue
-hilal-welcome-finish = Start browsing
+hilal-new-tab-button =
+    .tooltiptext = New tab
+hilal-new-tab-group-button =
+    .tooltiptext = New tab group
+hilal-closed-tabs-button =
+    .tooltiptext = Recently closed tabs
+
+hilal-workspaces =
+    .aria-label = Workspaces
+hilal-workspaces-button =
+    .tooltiptext = Workspaces
+hilal-new-workspace-button =
+    .tooltiptext = New workspace
+
+hilal-copy-link-button =
+    .label = Copy link
+    .tooltiptext = { hilal-copy-link-button.label }
+hilal-link-copied = Link copied
+# A button in the list of address bar suggestions
 # Variables:
-#   $current (Number) - the step being shown
-#   $total (Number) - the number of steps
-hilal-welcome-step = Step { $current } of { $total }
-hilal-welcome-start = Get started
-hilal-welcome-intro-title = Welcome to { -brand-short-name }
-hilal-welcome-intro-sub = A few choices and you are ready to browse.
+#   $workspace (String) - The name of the workspace to switch to
+hilal-switch-to-workspace = Switch to { $workspace }
+hilal-open-as-tab-button =
+    .label = Open as Tab
+    .tooltiptext = Open as Tab
 
-hilal-welcome-arc-title = Coming from Arc?
-hilal-welcome-arc-sub = Bring your Spaces, pinned tabs and Favorites. Each Space becomes a workspace with its own color and logins.
-hilal-welcome-arc-import = Import from Arc
+hilal-menu-workspaces =
+    .label = Workspaces
+    .accesskey = W
+hilal-menu-new-workspace =
+    .label = New Workspace…
+    .accesskey = N
+hilal-menu-edit-workspace =
+    .label = Edit Workspace…
+    .accesskey = E
+hilal-menu-previous-workspace =
+    .label = Previous Workspace
+    .accesskey = P
+hilal-menu-next-workspace =
+    .label = Next Workspace
+    .accesskey = x
+hilal-menu-hide-toolbars =
+    .label = Hide Toolbars
+    .accesskey = H
+hilal-menu-toolbar-in-sidebar =
+    .label = Toolbar in Sidebar
+    .accesskey = b
+
+## Workspaces
+
+hilal-ws-menu-move-tab =
+    .label = Move current tab here
+hilal-ws-menu-copy-tab =
+    .label = Copy current tab here
+hilal-ws-menu-up =
+    .label = Move up
+hilal-ws-menu-down =
+    .label = Move down
+hilal-ws-menu-edit =
+    .label = Edit…
+hilal-ws-menu-delete =
+    .label = Delete…
+
+hilal-ws-dialog-new-title = New workspace
+hilal-ws-dialog-edit-title = Edit workspace
+hilal-ws-dialog-emoji = Emoji
+hilal-ws-dialog-color = Color
+hilal-ws-dialog-shape = Shape
+# Variables:
+#   $number (Number) - the shape's place in the list of shapes
+hilal-ws-dialog-shape-choice =
+    .aria-label = Shape { $number }
+hilal-ws-dialog-name = Name
+hilal-ws-dialog-name-input =
+    .placeholder = Workspace name
+hilal-ws-dialog-cancel = Cancel
+hilal-ws-dialog-create = Create
+hilal-ws-dialog-save = Save
+hilal-ws-dialog-delete = Delete
+hilal-ws-dialog-emoji-input =
+    .placeholder = Any other emoji
+    .aria-label = Any other emoji
+hilal-ws-dialog-shape-own =
+    .aria-label = Your own shape
+hilal-ws-dialog-draw = Draw your own
+hilal-ws-dialog-draw-hint = Draw an outline in one stroke.
+hilal-ws-dialog-draw-done = Your shape is in use. Draw again to change it.
+hilal-ws-dialog-draw-retry = Draw a larger, closed outline.
+hilal-ws-delete-title = Delete workspace
+# Variables:
+#   $name (String) - the workspace name
+hilal-ws-delete-message = Delete “{ $name }” with its cookies and site data? Its tabs move to another workspace.
 # Name of a Space that has none in Arc. Variables:
 #   $number (Number) - its place in the list
 hilal-arc-space = Space { $number }
@@ -26,47 +103,112 @@ hilal-arc-space = Space { $number }
 hilal-arc-favorites = Favorites
 hilal-arc-folder = Folder
 
-hilal-welcome-look-title = Choose your look
-hilal-welcome-look-sub = You can change these later in Settings.
-hilal-welcome-theme-label = Theme
-hilal-welcome-theme-system = System
-hilal-welcome-theme-light = Light
-hilal-welcome-theme-dark = Dark
-hilal-welcome-tabs-label = Tabs
-hilal-welcome-tabs-sidebar = Sidebar
-hilal-welcome-tabs-sidebar-desc = Everything in the sidebar, pages at full height and a search bar for new tabs
-hilal-welcome-tabs-vertical = Vertical
-hilal-welcome-tabs-vertical-desc = Tabs in a sidebar on the left
-hilal-welcome-tabs-horizontal = Horizontal
-hilal-welcome-tabs-horizontal-desc = Tabs along the top of the window
+## Colors, glass and automatic Boosts
 
-hilal-welcome-privacy-title = Privacy and search
-hilal-welcome-privacy-sub = Stricter levels block more tracking but can break some sites.
-hilal-welcome-privacy-label = Protection level
-hilal-welcome-privacy-standard = Balanced
-hilal-welcome-privacy-standard-desc = Strict tracking protection, HTTPS-only and tracking-link cleanup. Search suggestions are off.
-hilal-welcome-privacy-strict = Strict
-hilal-welcome-privacy-strict-desc = Also turns off WebRTC and password saving, and hides which site you came from. Most video calls will not work.
-hilal-welcome-privacy-extreme = Maximum
-hilal-welcome-privacy-extreme-desc = Also turns off JavaScript, blocks camera, microphone and location, resists fingerprinting and saves no history. Many sites will not work.
-hilal-welcome-search-label = Search engine
+# Variables:
+#   $name (String) - the color, or "custom" for one the user mixed
+hilal-color-name =
+    { $name ->
+        [purple] Purple
+        [blue] Blue
+        [turquoise] Turquoise
+        [green] Green
+        [yellow] Yellow
+        [orange] Orange
+        [red] Red
+        [pink] Pink
+        [lavender] Lavender
+        [indigo] Indigo
+        [cyan] Cyan
+        [teal] Teal
+        [olive] Olive
+        [brown] Brown
+        [crimson] Crimson
+        [slate] Slate
+       *[custom] Custom color
+    }
+hilal-color-choice =
+    .title = { hilal-color-name }
+    .aria-label = { hilal-color-name }
+hilal-color-custom =
+    .title = Custom color
+    .aria-label = Custom color
 
-hilal-welcome-ready-title = Almost done
-hilal-welcome-ready-sub = Set these up now or later from Settings.
-hilal-welcome-workspaces =
-    .label = Create starter workspaces
-    .description = Personal, Work and Social, each with its own cookies and logins.
-hilal-welcome-default =
-    .label = Make { -brand-short-name } your default browser
-    .description = Links from other apps will open here.
-hilal-welcome-import = Import from another browser
-hilal-welcome-import-desc = Bookmarks, history and passwords.
-hilal-welcome-import-button = Import
-hilal-welcome-workspace-label-personal = Personal
-hilal-welcome-workspace-label-work = Work
-hilal-welcome-workspace-label-social = Social
+hilal-colors-button =
+    .label = Colors
+    .tooltiptext = { hilal-colors-button.label }
+hilal-colors-accent = Accent color
+hilal-colors-page-accent = This page is coloring the browser
+hilal-colors-follow-site =
+    .label = Use the site’s color
+    .description = The browser takes the color of the page you are on
+# Variables:
+#   $host (String) - the site's host name
+hilal-colors-this-site =
+    .label = On this site
+    .description = Automatic Boost for { $host }
+hilal-colors-darken-pages =
+    .label = Darken light pages in dark mode
+hilal-auto-boost-title = Automatic Boosts
+hilal-auto-boost-off = Off
+hilal-auto-boost-compatible = Compatible
+hilal-auto-boost-all = All sites
+hilal-glass-panel-title = Glass
+hilal-glass-panel-off = Solid
+hilal-glass-panel-glass = Glass
+hilal-glass-panel-clear = Clear
+hilal-glass-panel-opacity = Tint
+hilal-glass-panel-gradient = Gradient
+hilal-glass-gradient-none =
+    .title = No gradient
+    .aria-label = No gradient
+hilal-glass-gradient-workspace =
+    .title = Workspace color
+    .aria-label = Workspace color
+hilal-glass-gradient-aurora =
+    .title = Aurora
+    .aria-label = Aurora
+hilal-glass-gradient-sunset =
+    .title = Sunset
+    .aria-label = Sunset
+hilal-glass-gradient-ocean =
+    .title = Ocean
+    .aria-label = Ocean
 
-## Hilal New Tab
+## Peek
+
+hilal-peek =
+    .aria-label = Peek
+hilal-peek-context =
+    .label = Open Link in Peek
+    .accesskey = k
+hilal-peek-close =
+    .tooltiptext = Close
+hilal-peek-expand =
+    .tooltiptext = Open as tab
+hilal-peek-split =
+    .tooltiptext = Keep in split view
+
+## Media card
+
+hilal-media-tab =
+    .tooltiptext = Go to the tab
+hilal-media-previous =
+    .tooltiptext = Previous
+hilal-media-next =
+    .tooltiptext = Next
+hilal-media-play =
+    .tooltiptext = Play
+hilal-media-pause =
+    .tooltiptext = Pause
+hilal-media-mute =
+    .tooltiptext = Mute
+hilal-media-unmute =
+    .tooltiptext = Unmute
+hilal-media-dismiss =
+    .tooltiptext = Hide
+
+## New tab page
 
 hilal-newtab-title = New Tab
 hilal-newtab-default-workspace = Default
@@ -98,139 +240,6 @@ hilal-newtab-field-url-input =
 hilal-newtab-dialog-cancel = Cancel
 hilal-newtab-dialog-save = Save
 hilal-newtab-dialog-delete = Remove
-
-## Hilal Toolbar
-
-hilal-copy-link-button =
-    .label = Copy link
-    .tooltiptext = { hilal-copy-link-button.label }
-hilal-link-copied = Link copied
-# A button in the list of address bar suggestions
-# Variables:
-#   $workspace (String) - The name of the workspace to switch to
-hilal-switch-to-workspace = Switch to { $workspace }
-
-## Hilal's part of the browser window
-
-hilal-workspaces =
-    .aria-label = Workspaces
-hilal-new-workspace-button =
-    .tooltiptext = New workspace
-hilal-workspaces-button =
-    .tooltiptext = Workspaces
-hilal-closed-tabs-button =
-    .tooltiptext = Recently closed tabs
-hilal-new-tab-group-button =
-    .tooltiptext = New tab group
-hilal-new-tab-button =
-    .tooltiptext = New tab
-
-hilal-menu-workspaces =
-    .label = Workspaces
-    .accesskey = W
-hilal-menu-new-workspace =
-    .label = New Workspace…
-    .accesskey = N
-hilal-menu-edit-workspace =
-    .label = Edit Workspace…
-    .accesskey = E
-hilal-menu-previous-workspace =
-    .label = Previous Workspace
-    .accesskey = P
-hilal-menu-next-workspace =
-    .label = Next Workspace
-    .accesskey = x
-hilal-menu-hide-toolbars =
-    .label = Hide Toolbars
-    .accesskey = H
-hilal-menu-toolbar-in-sidebar =
-    .label = Toolbar in Sidebar
-    .accesskey = b
-
-## Hilal shell
-
-hilal-media-tab =
-    .tooltiptext = Go to the tab
-hilal-media-previous =
-    .tooltiptext = Previous
-hilal-media-next =
-    .tooltiptext = Next
-hilal-media-play =
-    .tooltiptext = Play
-hilal-media-pause =
-    .tooltiptext = Pause
-hilal-media-mute =
-    .tooltiptext = Mute
-hilal-media-unmute =
-    .tooltiptext = Unmute
-hilal-media-dismiss =
-    .tooltiptext = Hide
-hilal-open-as-tab-button =
-    .label = Open as Tab
-    .tooltiptext = Open as Tab
-hilal-peek =
-    .aria-label = Peek
-hilal-peek-context =
-    .label = Open Link in Peek
-    .accesskey = k
-hilal-peek-close =
-    .tooltiptext = Close
-hilal-peek-expand =
-    .tooltiptext = Open as tab
-hilal-peek-split =
-    .tooltiptext = Keep in split view
-hilal-glass-panel-title = Glass
-hilal-glass-panel-off = Solid
-hilal-glass-panel-glass = Glass
-hilal-glass-panel-clear = Clear
-hilal-glass-panel-opacity = Tint
-hilal-glass-panel-gradient = Gradient
-hilal-glass-gradient-none =
-    .title = No gradient
-    .aria-label = No gradient
-hilal-glass-gradient-workspace =
-    .title = Workspace color
-    .aria-label = Workspace color
-hilal-glass-gradient-aurora =
-    .title = Aurora
-    .aria-label = Aurora
-hilal-glass-gradient-sunset =
-    .title = Sunset
-    .aria-label = Sunset
-hilal-glass-gradient-ocean =
-    .title = Ocean
-    .aria-label = Ocean
-hilal-auto-boost-title = Automatic boosts
-hilal-auto-boost-off = Off
-hilal-auto-boost-compatible = Compatible
-hilal-auto-boost-all = All sites
-
-## Hilal workspace dialog
-
-hilal-ws-dialog-new-title = New workspace
-hilal-ws-dialog-edit-title = Edit workspace
-hilal-ws-dialog-emoji = Emoji
-hilal-ws-dialog-color = Color
-hilal-ws-dialog-shape = Shape
-# Variables:
-#   $number (Number) - the shape's place in the list of shapes
-hilal-ws-dialog-shape-choice =
-    .aria-label = Shape { $number }
-hilal-ws-dialog-name = Name
-hilal-ws-dialog-name-input =
-    .placeholder = Workspace name
-hilal-ws-dialog-cancel = Cancel
-hilal-ws-dialog-create = Create
-hilal-ws-dialog-save = Save
-hilal-ws-dialog-delete = Delete
-
-## Hilal About dialog
-
-hilal-about-community = { -brand-short-name } is a free and open source browser that volunteers build on <label data-l10n-name="hilal-about-firefox-link">Firefox</label>. <label data-l10n-name="hilal-about-contributors-link">See who works on it</label>.
-hilal-about-helpus = Want to help? <label data-l10n-name="hilal-about-contribute-link">Contribute on GitHub</label> or <label data-l10n-name="hilal-about-issue-link">report a problem</label>.
-hilal-about-source-link = Source code
-
-## Hilal New Tab customization
 
 hilal-newtab-customize-button =
     .title = Customize this page
@@ -286,76 +295,66 @@ hilal-newtab-seed =
     .title = Color { $number }
     .aria-label = Color { $number }
 
-## Hilal colors and workspace menu
+## Welcome page
 
+hilal-welcome-skip = Skip setup
+hilal-welcome-back = Back
+hilal-welcome-next = Continue
+hilal-welcome-finish = Start browsing
 # Variables:
-#   $name (String) - the color, or "custom" for one the user mixed
-hilal-color-name =
-    { $name ->
-        [purple] Purple
-        [blue] Blue
-        [turquoise] Turquoise
-        [green] Green
-        [yellow] Yellow
-        [orange] Orange
-        [red] Red
-        [pink] Pink
-        [lavender] Lavender
-        [indigo] Indigo
-        [cyan] Cyan
-        [teal] Teal
-        [olive] Olive
-        [brown] Brown
-        [crimson] Crimson
-        [slate] Slate
-       *[custom] Custom color
-    }
-hilal-color-choice =
-    .title = { hilal-color-name }
-    .aria-label = { hilal-color-name }
-hilal-color-custom =
-    .title = Custom color
-    .aria-label = Custom color
-hilal-ws-dialog-emoji-input =
-    .placeholder = Any other emoji
-    .aria-label = Any other emoji
-hilal-ws-dialog-shape-own =
-    .aria-label = Your own shape
-hilal-ws-dialog-draw = Draw your own
-hilal-ws-dialog-draw-hint = Draw an outline in one stroke.
-hilal-ws-dialog-draw-done = Your shape is in use. Draw again to change it.
-hilal-ws-dialog-draw-retry = Draw a larger, closed outline.
-hilal-ws-delete-title = Delete workspace
-# Variables:
-#   $name (String) - the workspace name
-hilal-ws-delete-message = Delete “{ $name }” with its cookies and site data? Its tabs move to another workspace.
-hilal-ws-menu-move-tab =
-    .label = Move current tab here
-hilal-ws-menu-copy-tab =
-    .label = Copy current tab here
-hilal-ws-menu-up =
-    .label = Move up
-hilal-ws-menu-down =
-    .label = Move down
-hilal-ws-menu-edit =
-    .label = Edit…
-hilal-ws-menu-delete =
-    .label = Delete…
+#   $current (Number) - the step being shown
+#   $total (Number) - the number of steps
+hilal-welcome-step = Step { $current } of { $total }
+hilal-welcome-start = Get started
+hilal-welcome-intro-title = Welcome to { -brand-short-name }
+hilal-welcome-intro-sub = A few choices and you are ready to browse.
 
-## The panel of the colors button
+hilal-welcome-arc-title = Coming from Arc?
+hilal-welcome-arc-sub = Bring your Spaces, pinned tabs and Favorites. Each Space becomes a workspace with its own color and logins.
+hilal-welcome-arc-import = Import from Arc
 
-hilal-colors-button =
-    .label = Colors
-    .tooltiptext = { hilal-colors-button.label }
-hilal-colors-accent = Accent color
-hilal-colors-page-accent = This page is coloring the browser
-hilal-colors-follow-site =
-    .label = Use the site’s color
-    .description = The browser takes the color of the page you are on
-# Variables:
-#   $host (String) - the site's host name
-hilal-colors-this-site =
-    .label = On this site
-    .description = Automatic Boost for { $host }
-hilal-colors-darken-pages =
-    .label = Darken light pages in dark mode
+hilal-welcome-look-title = Choose your look
+hilal-welcome-look-sub = You can change these later in Settings.
+hilal-welcome-theme-label = Theme
+hilal-welcome-theme-system = System
+hilal-welcome-theme-light = Light
+hilal-welcome-theme-dark = Dark
+hilal-welcome-tabs-label = Tabs
+hilal-welcome-tabs-sidebar = Sidebar
+hilal-welcome-tabs-sidebar-desc = Everything in the sidebar, pages at full height and a search bar for new tabs
+hilal-welcome-tabs-vertical = Vertical
+hilal-welcome-tabs-vertical-desc = Tabs in a sidebar on the left
+hilal-welcome-tabs-horizontal = Horizontal
+hilal-welcome-tabs-horizontal-desc = Tabs along the top of the window
+
+hilal-welcome-privacy-title = Privacy and search
+hilal-welcome-privacy-sub = Stricter levels block more tracking but can break some sites.
+hilal-welcome-privacy-label = Protection level
+hilal-welcome-privacy-standard = Balanced
+hilal-welcome-privacy-standard-desc = Strict tracking protection, HTTPS-only and tracking-link cleanup. Search suggestions are off.
+hilal-welcome-privacy-strict = Strict
+hilal-welcome-privacy-strict-desc = Also turns off WebRTC and password saving, and hides which site you came from. Most video calls will not work.
+hilal-welcome-privacy-extreme = Maximum
+hilal-welcome-privacy-extreme-desc = Also turns off JavaScript, blocks camera, microphone and location, resists fingerprinting and saves no history. Many sites will not work.
+hilal-welcome-search-label = Search engine
+
+hilal-welcome-ready-title = Almost done
+hilal-welcome-ready-sub = Set these up now or later from Settings.
+hilal-welcome-workspaces =
+    .label = Create starter workspaces
+    .description = Personal, Work and Social, each with its own cookies and logins.
+hilal-welcome-default =
+    .label = Make { -brand-short-name } your default browser
+    .description = Links from other apps will open here.
+hilal-welcome-import = Import from another browser
+hilal-welcome-import-desc = Bookmarks, history and passwords.
+hilal-welcome-import-button = Import
+hilal-welcome-workspace-label-personal = Personal
+hilal-welcome-workspace-label-work = Work
+hilal-welcome-workspace-label-social = Social
+
+## About dialog
+
+hilal-about-community = { -brand-short-name } is a free and open source browser that volunteers build on <label data-l10n-name="hilal-about-firefox-link">Firefox</label>. <label data-l10n-name="hilal-about-contributors-link">See who works on it</label>.
+hilal-about-helpus = Want to help? <label data-l10n-name="hilal-about-contribute-link">Contribute on GitHub</label> or <label data-l10n-name="hilal-about-issue-link">report a problem</label>.
+hilal-about-source-link = Source code
