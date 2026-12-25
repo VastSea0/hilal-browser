@@ -236,6 +236,56 @@
     margin-inline: auto;
   }
 
+  /* The privacy policy, plain HTML from src/privacy */
+  .policy {
+    max-width: 46rem;
+    color: var(--on-surface-variant);
+    font-size: var(--text-body-lg);
+    line-height: var(--text-body-lg--line-height);
+  }
+
+  .policy :is(h1, h2, h3, strong) {
+    color: var(--on-surface);
+  }
+
+  .policy h1 {
+    font-size: var(--text-display-lg);
+    line-height: var(--text-display-lg--line-height);
+    font-weight: 640;
+  }
+
+  .policy h2 {
+    margin-top: 3rem;
+    font-size: var(--text-headline-sm);
+    line-height: var(--text-headline-sm--line-height);
+    font-weight: 600;
+  }
+
+  .policy h3 {
+    margin-top: 1.5rem;
+    font-size: var(--text-title-md);
+    font-weight: 600;
+  }
+
+  .policy strong {
+    font-weight: 600;
+  }
+
+  .policy :is(p, li) {
+    margin-top: 0.75rem;
+  }
+
+  .policy ul {
+    padding-inline-start: 1.25rem;
+    list-style: disc;
+  }
+
+  .policy a {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
   /* The 8% and 10% tint Material lays over a hovered or pressed control. */
   .state {
     position: relative;

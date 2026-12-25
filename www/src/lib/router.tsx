@@ -42,7 +42,7 @@ export function parseRoute(pathname: string, search: string): Route {
   }
   if (path === "/changelog" || path === "/releases") return { name: "changelog" };
   if (path === "/switch") return { name: "switch" };
-  if (path === "/privacy") return { name: "privacy" };
+  if (path === "/privacy" || path === "/privacy.html") return { name: "privacy" };
   if (path === "/report" || path === "/bug") return { name: "report" };
   if (path === "/boosts") return { name: "boosts" };
   if (/^\/(docs|mobile)(\/|$)/.test(path)) return { name: "docs" };

@@ -1,0 +1,107 @@
+<h1>Gizlilik politikası</h1>
+<p><time datetime="2026-12-25">25 Aralık 2026</time></p>
+<p>
+  Hilal, Egehan Kahraman'ın (VastSea) bilgisayarlar ve Android telefonlar için geliştirdiği bir web tarayıcısıdır. Açık
+  kaynaklıdır; bu sayfada yazanları herkes <a href="https://github.com/VastSea0/hilal-browser">kodundan</a> denetleyebilir.
+</p>
+
+<h2>Kısaca</h2>
+<ul>
+  <li>Hilal telemetri, kullanım istatistiği ya da çökme raporu göndermez; içinde reklam ve izleyici yoktur.</li>
+  <li>Geçmişiniz, yer imleriniz, parolalarınız, çerezleriniz ve çalışma alanlarınız cihazınızda kalır.</li>
+  <li>Projeye yalnızca sizin gönderdiğiniz veri ulaşır: bir hata raporu ya da paylaştığınız bir Boost.</li>
+</ul>
+
+<h2>Hilal'in kurduğu bağlantılar</h2>
+<p>
+  Hilal, açtığınız web sitelerine ve arama yaptığınız arama motoruna bağlanır. Aramalarınızı ve ziyaret ettiğiniz
+  sayfaları biz görmeyiz. Bunların dışında Hilal şu bağlantıları kurar:
+</p>
+<ul>
+  <li>
+    <strong>Bilgisayarda güncellemeler.</strong> Hilal günde bir kez hilal-browser.vercel.app adresine yeni bir sürüm
+    olup olmadığını sorar. Doğru sürümün bulunabilmesi için istekte Hilal'in sürümü, derlemesi ve dili, güncelleme
+    kanalı, sisteminiz ve sürümü, işlemcinizin özellikleri ve belleğinizin boyutu bulunur. İstekte kimlik yoktur ve onu
+    saklamayız. Flatpak ya da Scoop gibi bir paket yöneticisinin güncel tuttuğu kopyalar bu soruyu sormaz.
+  </li>
+  <li>
+    <strong>Android'de canlı güncellemeler.</strong> Web siteleri için küçük düzeltmeler getirir ve yeni sürümleri haber
+    verir. Siz açana kadar kapalıdır; açtığınızda uygulama altı saatte bir GitHub'dan bir dosya yükler.
+  </li>
+  <li>
+    <strong>Koruma.</strong> Hilal, Mozilla'nın Firefox'u üzerine kuruludur. İzleyicilerin, zararlı eklentilerin ve
+    iptal edilen sertifikaların listelerini ve eklentilerinizin güncellemelerini Mozilla'dan alır. uBlock Origin, filtre
+    listelerini onları yayımlayanlardan alır.
+  </li>
+  <li>
+    <strong>Tehlikeli web siteleri.</strong> Hilal, açtığınız sayfanın Google'ın tehlikeli siteler listesinde olup
+    olmadığına cihazınızda bakar. Yalnızca listede gibi görünüyorsa Google'a sorar; bunun için adresin kendisini değil,
+    ondan hesaplanan bir kodun bir bölümünü gönderir.
+  </li>
+  <li>
+    <strong>Bilgisayarda video.</strong> Hilal, bazı web sitelerinin video oynatmak için gerek duyduğu iki parçayı
+    indirir: Google'dan Widevine ve Cisco'dan OpenH264.
+  </li>
+  <li>
+    <strong>İzin verdikleriniz ve açtıklarınız.</strong> Arama önerilerini açarsanız yazdıklarınız, siz yazarken arama
+    motorunuza gider. Bir web sitesinin konumunuzu öğrenmesine izin verdiğinizde yerinizi sisteminiz ya da çevrenizdeki
+    Wi-Fi ağlarından yola çıkarak BeaconDB hizmeti bulur. Web sitelerinin bildirimleri Mozilla üzerinden gelir. Bir Mozilla
+    hesabıyla giriş yaparsanız eşitlediklerinizi Mozilla şifreli olarak saklar.
+  </li>
+</ul>
+
+<h2>Bize gönderebilecekleriniz</h2>
+<h3>Hata raporları</h3>
+<p>
+  Hilal Hata Bildirici, kendiniz indirip açtığınız ayrı bir programdır. Raporda bilgisayarınızdaki Hilal sürümleri,
+  işletim sisteminiz, işlemciniz, belleğiniz, ekran kartınız ve diliniz, Hilal'in ayarları, eklentileriniz, son oturumun
+  nasıl kapandığı, son çökmelerin ayrıntıları ve sizin yazıp eklediğiniz şeyler bulunur. Geçmişiniz, yer imleriniz,
+  çerezleriniz, parolalarınız ve form verileriniz rapora girmez; kullanıcı adınız ve ev klasörünüz dosya adlarından
+  çıkarılır. Açık sayfalardan parçalar içerebilen çökme dökümü yalnızca siz işaretlerseniz eklenir. Raporun tamamını
+  göndermeden önce görür, istemediğiniz bölümleri çıkarabilirsiniz.
+</p>
+<p>
+  “Hilal ekibine gönder” seçeneği raporu bilgisayarınızda şifreler. Onu yalnızca geliştiricinin çevrim dışı saklanan
+  anahtarı açabilir. Raporu sorunla ilgilenilene kadar saklarız; daha önce silinmesini isterseniz bize HBR-7K2M9QXA
+  gibi görünen rapor kimliğini gönderin. Raporu bunun yerine e-posta, Discord, X, Reddit ya da GitHub ile gönderirseniz
+  o hizmetin gizlilik politikası geçerli olur.
+</p>
+<h3>Paylaşılan Boost'lar</h3>
+<p>
+  Bir Boost'u paylaştığınızda Hilal onu web sitemize yükler ve bağlantıya sahip olan herkes şunları görebilir: adını,
+  değiştirdiği web sitesini, renklerini, yazı tipini ve stillerini ve girdiyseniz adınızı. Bilgisayardan
+  paylaştığınızda sitenin simgesi ve paylaşmadan önce gördüğünüz bir sayfa resmi de eklenir. Kaldırmamızı isteyene kadar
+  yayında kalır.
+</p>
+<h3>Web sitemiz</h3>
+<p>
+  Raporların, Boost'ların ve güncelleme sorularının da geldiği hilal-browser.vercel.app, Vercel'de çalışır. Vercel, her
+  barındırma hizmeti gibi IP adresinizi görür ve kısa bir süre kayıtlarında tutabilir. Biz IP adresinizi saklamayız. Web
+  sitesi çerez ve izleyici kullanmaz.
+</p>
+
+<h2>Cihazınızda kalanlar</h2>
+<p>
+  Geçmiş, yer imleri, parolalar, çerezler, sekmeler ve çalışma alanları yalnızca cihazınızda saklanır; onları ayarlardan
+  silebilirsiniz. Gizli bir pencerede ya da sekmede yaptıklarınız, onu kapattığınızda unutulur.
+</p>
+
+<h2>Android'deki izinler</h2>
+<p>
+  Uygulama interneti kullanır ve bağlantı olup olmadığına bakar. Android; kamera, mikrofon ya da konum iznini size
+  yalnızca bir web sitesi bunları kullanmak istediğinde sorar. Bu veriler o siteye gider, bize gelmez. Uygulama
+  kişilerinize ve dosyalarınıza erişmek istemez.
+</p>
+
+<h2>Para</h2>
+<p>
+  Hilal reklam göstermez; verileri asla satmayız ve başkalarına vermeyiz. Proje gönüllü bağışlarla (GitHub Sponsors)
+  yaşar.
+</p>
+
+<h2>İletişim</h2>
+<p>
+  Egehan Kahraman (VastSea), <a href="mailto:egehankahraman@gmail.com">egehankahraman@gmail.com</a>. Bu politika
+  değişirse üstteki tarih de değişir;
+  <a href="https://github.com/VastSea0/hilal-browser/commits/main/www/src/privacy">önceki sürümleri GitHub'da</a> görebilirsiniz.
+</p>
