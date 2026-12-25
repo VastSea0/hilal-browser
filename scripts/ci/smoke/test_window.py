@@ -219,6 +219,35 @@ class WindowTest(BrowserTest):
                 self.assertEqual(self.box("#sidebar-container"), sidebar)
                 self.assertEqual(self.box("#tabbrowser-tabbox"), page)
 
+    def test_the_bookmarks_toolbar_fits_every_layout(self):
+        places = 'const { PlacesUtils } = ChromeUtils.importESModule("resource://gre/modules/PlacesUtils.sys.mjs");'
+        self.browser.js(
+            places
+            + """
+              for (let i = 1; i < 6; i++) {
+                await PlacesUtils.bookmarks.insert({
+                  parentGuid: PlacesUtils.bookmarks.toolbarGuid,
+                  title: `Bookmark ${i}`,
+                  url: `https://example.org/${i}`,
+                });
+              }
+            """
+        )
+        self.addCleanup(self.browser.js, places + "await PlacesUtils.bookmarks.eraseEverything()")
+        self.addCleanup(self.browser.press, "Accel+Shift+B")
+        self.browser.press("Accel+Shift+B")
+        for name, prefs, fits in (
+            ("column", COLUMN, False),
+            ("sidebar", {"hilal.toolbar.inSidebar": False}, True),
+            ("top", TABS_AT_THE_TOP, True),
+        ):
+            with self.subTest(name):
+                self.set_prefs(prefs)
+                # The button that lists those for which there is no room
+                self.browser.wait("return document.getElementById('PlacesChevron').checkVisibility() != args[0]", fits)
+                self.browser.screenshot(f"bookmarks-{name}")
+                self.assertEqual(self.hidden("#PlacesToolbarItems > :first-child", "#back-button", "#urlbar"), [])
+
     @unittest.skipIf(IS_MAC, "On macOS, toolbars stay in full screen")
     def test_full_screen_leaves_only_the_page(self):
         for prefs in ({}, COLUMN, TABS_AT_THE_TOP):

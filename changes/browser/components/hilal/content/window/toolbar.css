@@ -54,6 +54,11 @@
   display: none;
 }
 
+/* Firefox misses that all bookmarks fit again if the layout changes. */
+#PlacesToolbarItems:not(:has(> [style*="hidden"])) ~ #PlacesChevron {
+  display: none;
+}
+
 /* The round buttons outside the toolbars */
 .hilal-icon-button {
   appearance: none;
