@@ -18,12 +18,20 @@ import com.vastsea.hilal.data.AccentMode
 import com.vastsea.hilal.data.AutoBoostMode
 import com.vastsea.hilal.data.with
 import com.vastsea.hilal.search.hostOf
+import com.vastsea.hilal.ui.components.ChipChoice
 import com.vastsea.hilal.ui.components.ColorDots
 import com.vastsea.hilal.ui.components.Group
 import com.vastsea.hilal.ui.components.PanelRow
 import com.vastsea.hilal.ui.components.Sheet
 import com.vastsea.hilal.ui.components.SwitchRow
 import com.vastsea.hilal.ui.components.TextChoice
+
+private val accentModes = buildMap {
+    put(AccentMode.Workspace, R.string.accent_workspace)
+    put(AccentMode.Own, R.string.accent_own)
+    put(AccentMode.Site, R.string.accent_site)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) put(AccentMode.Wallpaper, R.string.accent_wallpaper)
+}
 
 /** Where the color of the app comes from, and whether pages get it too. */
 @Composable
@@ -33,15 +41,7 @@ fun ColorSheet(hilal: HilalApplication, onClosed: () -> Unit) = Sheet(onClosed, 
 
     Group {
         PanelRow {
-            TextChoice(
-                buildMap {
-                    put(AccentMode.Workspace, stringResource(R.string.accent_workspace))
-                    put(AccentMode.Own, stringResource(R.string.accent_own))
-                    put(AccentMode.Site, stringResource(R.string.accent_site))
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) put(AccentMode.Wallpaper, stringResource(R.string.accent_wallpaper))
-                },
-                settings.accentMode,
-            ) { settings.accentMode = it }
+            ChipChoice(accentModes.keys, settings.accentMode, { settings.accentMode = it }) { Text(stringResource(accentModes.getValue(it))) }
             when (settings.accentMode) {
                 AccentMode.Workspace -> ColorDots(tabs.workspace.color) { tabs.update(tabs.workspace.copy(color = it)) }
                 AccentMode.Own -> ColorDots(WorkspaceColor.entries.find { it.argb == settings.ownAccent }) { settings.ownAccent = it.argb }

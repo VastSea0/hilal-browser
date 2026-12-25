@@ -15,7 +15,6 @@ import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -43,6 +42,7 @@ import com.vastsea.hilal.data.WEBSITE
 import com.vastsea.hilal.search.hostOf
 import com.vastsea.hilal.ui.AppState
 import com.vastsea.hilal.ui.Target
+import com.vastsea.hilal.ui.components.ChipChoice
 import com.vastsea.hilal.ui.components.Choice
 import com.vastsea.hilal.ui.components.Group
 import com.vastsea.hilal.ui.components.LabeledField
@@ -171,12 +171,8 @@ private fun BoostEditor(
 
     Group(stringResource(R.string.boost_text)) {
         PanelRow {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (font in FONTS.keys + boost.font) FilterChip(
-                    selected = font == boost.font,
-                    onClick = { onChange(boost.copy(font = font)) },
-                    label = { Text(FONTS[font]?.let { stringResource(it) } ?: font, fontFamily = familyOf(font)) },
-                )
+            ChipChoice(FONTS.keys + boost.font, boost.font, { onChange(boost.copy(font = it)) }) { font ->
+                Text(FONTS[font]?.let { stringResource(it) } ?: font, fontFamily = familyOf(font))
             }
         }
         SliderRow(

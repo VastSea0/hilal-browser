@@ -3,7 +3,7 @@ package com.vastsea.hilal.ui.components
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,6 +13,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
@@ -68,6 +69,18 @@ fun <T> Choice(
 fun <T> TextChoice(options: Map<T, String>, selected: T, modifier: Modifier = Modifier, onSelect: (T) -> Unit) =
     Choice(options.keys.toList(), selected, onSelect, modifier) {
         Text(options.getValue(it), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+
+/** Chips of which one is selected, for names that are too long for a [TextChoice]. */
+@Composable
+fun <T> ChipChoice(options: Collection<T>, selected: T, onSelect: (T) -> Unit, label: @Composable (T) -> Unit) =
+    FlowRow(Modifier.selectableGroup(), Arrangement.spacedBy(8.dp)) {
+        for (option in options) FilterChip(
+            selected = option == selected,
+            onClick = { onSelect(option) },
+            label = { label(option) },
+            modifier = Modifier.semantics { role = Role.RadioButton },
+        )
     }
 
 /** A row of a [Group] that has a [TextChoice] below its title. */
