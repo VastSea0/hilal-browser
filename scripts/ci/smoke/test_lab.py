@@ -61,6 +61,11 @@ class LabTest(SmokeTest):
         self.b = Browser(SmokeTest.browser.binary, Path(tempfile.mkdtemp()), options)
         self.addCleanup(self.b.kill)
         self.b.start()
+        if IS_MAC:
+            # The first browser would stay in front.
+            SmokeTest.browser.js("window.minimize()")
+            self.b.js("Cc['@mozilla.org/widget/macdocksupport;1'].getService(Ci.nsIMacDockSupport).activateApplication(true)")
+            time.sleep(2)
 
     def step(self, name, *actions):
         try:
