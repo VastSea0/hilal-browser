@@ -83,6 +83,38 @@ class NewTabPageTest(BrowserTest):
         self.browser.click("#forward-button")
         self.browser.wait("return gBrowser.selectedTab.label == 'Two'")
 
+    def test_it_belongs_to_the_window_that_its_tab_moves_to(self):
+        self.open_other_window()
+        hues = self.browser.js(
+            """
+              const { HilalWorkspaces } = ChromeUtils.importESModule(
+                "moz-src:///browser/components/hilal/workspaces/HilalWorkspaces.sys.mjs"
+              );
+              const tab = gBrowser.selectedTab;
+              otherWindow.gHilalWorkspaces.switchTo(
+                HilalWorkspaces.add({ ...HilalWorkspaces.nextLook, name: "Work" })
+              );
+              // The other window would follow a normal tab to its workspace.
+              gBrowser.pinTab(tab);
+              otherWindow.gBrowser.adoptTab(tab, { tabIndex: 0, selectTab: true });
+              return [document, otherWindow.document, otherWindow.gBrowser.contentDocument].map(
+                ({ documentElement }) => documentElement.style.getPropertyValue("--hilal-hue")
+              );
+            """
+        )
+        self.assertNotEqual(hues[0], hues[1])
+        self.assertEqual(hues[1], hues[2])
+        address = self.site.url("/two")
+        self.browser.js(
+            """
+              const form = otherWindow.gBrowser.contentDocument.getElementById("search");
+              form.elements[0].value = args[0];
+              form.requestSubmit();
+            """,
+            address,
+        )
+        self.browser.wait("return otherWindow.gBrowser.currentURI.spec == args[0]", address)
+
     def test_middle_click_opens_a_shortcut_in_the_background(self):
         with self.browser.in_page():
             self.browser.click("#shortcuts a", button=1)

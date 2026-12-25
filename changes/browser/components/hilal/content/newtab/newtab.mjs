@@ -30,8 +30,8 @@ const PREF_BRANCH = "hilal.newtab.";
 const SITES_PREF = "hilal.newtab.sites";
 const MAX_SITES = 12;
 
-/** The browser window that this page is in. */
-const win = window.browsingContext.topChromeWindow;
+/** @returns {Window} The browser window, which changes if the tab is dragged out. */
+const getWindow = () => window.browsingContext.topChromeWindow;
 
 /* Clock */
 
@@ -74,9 +74,10 @@ const [query] = $("search").elements;
 $("search").addEventListener("submit", event => {
   event.preventDefault();
   // Like "Paste and Go" in the address bar
-  win.gURLBar.value = query.value;
-  win.gURLBar.setResultForCurrentValue(null);
-  win.gURLBar.handleCommand();
+  const { gURLBar } = getWindow();
+  gURLBar.value = query.value;
+  gURLBar.setResultForCurrentValue(null);
+  gURLBar.handleCommand();
 });
 $("search").addEventListener("reset", () => query.focus());
 
@@ -152,13 +153,13 @@ $("editor").addEventListener("submit", () => {
 /* Buttons */
 
 $("bookmarks").addEventListener("click", () => {
-  win.SidebarController.show("viewBookmarksSidebar");
+  getWindow().SidebarController.show("viewBookmarksSidebar");
 });
 $("history").addEventListener("click", () => {
-  win.SidebarController.show("viewHistorySidebar");
+  getWindow().SidebarController.show("viewHistorySidebar");
 });
-$("downloads").addEventListener("click", () => win.BrowserCommands.downloadsUI());
-$("settings").addEventListener("click", () => win.openPreferences());
+$("downloads").addEventListener("click", () => getWindow().BrowserCommands.downloadsUI());
+$("settings").addEventListener("click", () => getWindow().openPreferences());
 
 /* The sheet with the page's settings */
 
@@ -176,7 +177,7 @@ function showImage() {
       swatch.type = "radio";
       swatch.name = "color";
       swatch.value = color;
-      swatch.checked = color == HilalTheme.accentOf(win);
+      swatch.checked = color == HilalTheme.accentOf(getWindow());
       swatch.style.setProperty("--hilal-swatch", color);
       document.l10n.setAttributes(swatch, "hilal-newtab-seed", { number: index + 1 });
       return swatch;
@@ -193,7 +194,7 @@ $("sheet").addEventListener("input", async ({ target }) => {
     // Else choosing the same file again would not be an input.
     fileField.value = "";
   } else if (target.name == "color") {
-    HilalTheme.setAccent(win, target.value);
+    HilalTheme.setAccent(getWindow(), target.value);
   } else {
     HilalPrefFields.save(target);
   }

@@ -12,6 +12,8 @@ const THEME_ACTOR = {
       "moz-src:///browser/components/hilal/actors/HilalThemeChild.sys.mjs",
     events: {
       DOMDocElementInserted: {},
+      // Also comes when the page's tab has moved to another window.
+      pageshow: {},
     },
   },
   allFrames: true,

@@ -13,7 +13,8 @@ const { HilalWorkspaces } = ChromeUtils.importESModule(
   "moz-src:///browser/components/hilal/workspaces/HilalWorkspaces.sys.mjs"
 );
 
-const browserWindow = window.browsingContext.topChromeWindow;
+/** @returns {Window} The browser window, which changes if the tab is dragged out. */
+const getWindow = () => window.browsingContext.topChromeWindow;
 
 Preferences.addAll([
   { id: "hilal.workspaces.enabled", type: "bool" },
@@ -31,7 +32,7 @@ const whileEnabled = {
 Preferences.addSetting({
   id: "hilalAddWorkspace",
   ...whileEnabled,
-  onUserClick: () => HilalWorkspaceDialog.show(browserWindow, { stay: true }),
+  onUserClick: () => HilalWorkspaceDialog.show(getWindow(), { stay: true }),
 });
 Preferences.addSetting({
   id: "hilalWorkspaceList",
@@ -60,10 +61,10 @@ Preferences.addSetting({
     const id = target.getAttribute("value");
     switch (target.getAttribute("action")) {
       case "edit":
-        HilalWorkspaceDialog.show(browserWindow, { id });
+        HilalWorkspaceDialog.show(getWindow(), { id });
         break;
       case "delete":
-        HilalWorkspaceDialog.confirmDelete(browserWindow, id);
+        HilalWorkspaceDialog.confirmDelete(getWindow(), id);
     }
   },
   onUserReorder({ detail }) {

@@ -39,7 +39,7 @@ export class HilalThemeChild extends JSWindowActorChild {
         windowUtils.loadSheetUsingURIString(PLACES_SHEET, windowUtils.AUTHOR_SHEET);
       }
       this.#update();
-    } else if (event.changedKeys.includes(this.#key)) {
+    } else if (event.type == "pageshow" || event.changedKeys.includes(this.#key)) {
       this.#update();
     }
   }
