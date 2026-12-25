@@ -31,7 +31,6 @@ const ICONS = [
   "dark_mode",
   "desktop_windows",
   "download",
-  "keyboard_arrow_down",
   "extension",
   "folder-fill",
   "folder_open-fill",
@@ -40,15 +39,16 @@ const ICONS = [
   "home-fill",
   "info",
   "invert_colors",
+  "keyboard_arrow_down",
   "language",
   "laptop_mac",
   "light_mode",
   "lock",
   "menu",
   "open_in_new",
-  "play_arrow-fill",
   "palette",
   "palette-fill",
+  "play_arrow-fill",
   "policy",
   "public",
   "refresh",
@@ -79,22 +79,16 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const out = path.resolve(here, "../src/ui/icons.ts");
 
 const entries = [];
-const missing = [];
 for (const name of ICONS) {
-  const url = `https://cdn.jsdelivr.net/npm/@material-symbols/svg-400@${VERSION}/outlined/${name}.svg`;
-  const response = await fetch(url);
+  const response = await fetch(
+    `https://cdn.jsdelivr.net/npm/@material-symbols/svg-400@${VERSION}/outlined/${name}.svg`
+  );
   if (!response.ok) {
-    missing.push(name);
-    continue;
+    throw new Error(`${name}: ${response.status} ${response.statusText}`);
   }
   const svg = await response.text();
   const paths = [...svg.matchAll(/\sd="([^"]+)"/g)].map(m => m[1]);
   entries.push(`  ${JSON.stringify(name)}: ${JSON.stringify(paths.join(" "))},`);
-}
-
-if (missing.length) {
-  console.error(`Not found: ${missing.join(", ")}`);
-  process.exitCode = 1;
 }
 
 writeFileSync(
