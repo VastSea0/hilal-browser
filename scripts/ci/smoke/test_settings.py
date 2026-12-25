@@ -143,6 +143,12 @@ class SettingsTest(BrowserTest):
                 self.choose(setting, choice)
                 self.wait_for_pref(pref, value)
 
+    def test_the_link_to_the_keyboard_shortcuts(self):
+        self.open("paneAccessibility")
+        self.click("hilalShortcuts")
+        self.browser.wait("return gBrowser.currentURI.spec == 'about:keyboard' && !gBrowser.selectedTab.hasAttribute('busy')")
+        self.browser.screenshot("keyboard-shortcuts")
+
     def test_theme_and_accent_color(self):
         self.addCleanup(
             self.browser.js,
