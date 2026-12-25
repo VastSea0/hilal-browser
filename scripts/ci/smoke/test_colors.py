@@ -1,5 +1,6 @@
 """The colors button of the toolbar and its panel."""
 
+from .browser import wait_for
 from .case import BrowserTest
 
 ACCENT = """
@@ -61,10 +62,9 @@ class ColorsPanelTest(BrowserTest):
               return [right, y + height / 2];
             """
         )
-        before = self.browser.color_at(*edge)
+        before = sum(self.browser.color_at(*edge)[:3])
         self.set_prefs({"ui.useAccessibilityTheme": 1})
-        self.browser.wait("return matchMedia('(prefers-contrast)').matches")
-        self.assertLess(sum(self.browser.color_at(*edge)[:3]), sum(before[:3]) - 100)
+        wait_for(lambda: sum(self.browser.color_at(*edge)[:3]) < before - 100, lambda _: "The line stays pale")
 
     def test_automatic_boost_of_a_site(self):
         self.set_prefs({"hilal.boosts.auto.mode": "off", "hilal.boosts.auto.excluded": "other.example"})
