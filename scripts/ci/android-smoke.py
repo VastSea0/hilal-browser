@@ -188,6 +188,8 @@ class AppTest(unittest.TestCase):
         self.begin()
         self.open("/")
         self.phone.see("Home")
+        # The app takes the picture for the overview when a page has been there for a moment.
+        time.sleep(3)
         self.open("/two")
         self.phone.tap("Tabs: 3")
         self.phone.see("Two")
