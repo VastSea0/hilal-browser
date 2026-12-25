@@ -5,7 +5,7 @@
   <project_license>MPL-2.0 AND GPL-3.0-only</project_license>
 
   <name>Hilal</name>
-  <summary>Privacy-first web browser built on Firefox</summary>
+  <summary>Web browser you can make your own, built on Firefox</summary>
   <developer id="io.github.VastSea0">
     <name>Hilal</name>
   </developer>
@@ -16,13 +16,13 @@
   </provides>
 
   <description>
-    <p>Hilal is a free and open source web browser built on Firefox ESR. It keeps Firefox's engine, extensions and security updates, and adds a calmer, more customizable interface.</p>
+    <p>Hilal is a free and open source browser built on Firefox ESR. Firefox's add-ons work in it, and it moves to every security update of Firefox.</p>
     <ul>
-      <li>Vertical tabs in a sidebar, with workspaces to keep work, study and personal browsing apart.</li>
-      <li>A Material 3 Expressive design that can take its colors from the website you are on.</li>
-      <li>Boosts: recolor any website, change its fonts, hide parts of it or add your own CSS.</li>
-      <li>Three protection levels, Balanced, Strict and Maximum, with uBlock Origin built in.</li>
-      <li>Safe Browsing protection against phishing and malware.</li>
+      <li>Workspaces keep work, study and private life apart, each with its own tabs, color, cookies and logins.</li>
+      <li>Tabs can be at the side or along the top, and two pages can be open side by side.</li>
+      <li>Boosts change how a site looks: its colors, its fonts, or parts of it that you hide.</li>
+      <li>The window takes the color of your workspace or of the site you are on, in light or dark.</li>
+      <li>Strict tracking protection, HTTPS only and uBlock Origin are on from the start.</li>
     </ul>
   </description>
 
@@ -30,26 +30,17 @@
     <release version="0.5.0" date="2026-12-14">
       <url type="details">https://github.com/VastSea0/hilal-browser/releases/tag/v0.5.0</url>
       <description>
-        <p>First stable 0.5 release on Firefox ESR 153.9.0 with Liquid Glass surfaces, redesigned Control Center settings, dynamic app icons, Peek, Mini Window, auto-archiving tabs, sidebar media controls and tab previews, Widevine DRM support, session continuity, Hilal Bug Reporter, and Flatpak fixes.</p>
+        <p>Glass for the window, app icons in several colors, a small window for links from other apps, and a card that shows a link over the page. Tabs you no longer use are archived, tabs that play something get controls, and protected video works. Based on Firefox ESR 153.9.0.</p>
       </description>
     </release>
     <release version="0.4.0-alpha.5" date="2026-12-05" type="development">
       <url type="details">https://github.com/VastSea0/hilal-browser/releases/tag/v0.4.0-alpha.5</url>
-      <description>
-        <p>New-tab customization, workspace and private-search fixes, improved Arc import, and faster sidebar updates with large tab lists.</p>
-      </description>
     </release>
     <release version="0.4.0-alpha.4" date="2026-11-29" type="development">
       <url type="details">https://github.com/VastSea0/hilal-browser/releases/tag/v0.4.0-alpha.4</url>
-      <description>
-        <p>Import from Arc, a Material toolbar editor, keyboard-friendly tab lists, isolated private windows, Balanced protection that keeps everyday sites working, and Firefox ESR 153.8.0 base.</p>
-      </description>
     </release>
     <release version="0.4.0-alpha.3" date="2026-11-11" type="development">
       <url type="details">https://github.com/VastSea0/hilal-browser/releases/tag/v0.4.0-alpha.3</url>
-      <description>
-        <p>Material 3 Expressive design across the browser, automatic Boosts, sidebar customization, Safe Browsing protection, and Firefox ESR 153.7.0 base.</p>
-      </description>
     </release>
     <release version="0.4.0-alpha.2" date="2026-11-06" type="development">
       <url type="details">https://github.com/VastSea0/hilal-browser/releases/tag/v0.4.0-alpha.2</url>
@@ -78,7 +69,7 @@
   <url type="homepage">https://hilal-browser.vercel.app/</url>
   <url type="bugtracker">https://github.com/VastSea0/hilal-browser/issues</url>
   <url type="vcs-browser">https://github.com/VastSea0/hilal-browser</url>
-  <url type="translate">https://github.com/VastSea0/hilal-browser</url>
+  <url type="translate">https://github.com/VastSea0/hilal-browser/blob/main/docs/TRANSLATING.md</url>
 
   <keywords>
     <keyword>browser</keyword>

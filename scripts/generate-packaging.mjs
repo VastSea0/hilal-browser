@@ -15,7 +15,7 @@ import { dirname, join, resolve } from "node:path";
 const REPO = "VastSea0/hilal-browser";
 const HOMEPAGE = "https://hilal-browser.vercel.app";
 const SOURCE = `https://github.com/${REPO}`;
-const DESCRIPTION = "Privacy-first web browser built on Firefox ESR";
+const DESCRIPTION = "Web browser you can make your own, built on Firefox";
 const WINGET_ID = "VastSea0.Hilal";
 const WINGET_SCHEMA = "1.28.0";
 
