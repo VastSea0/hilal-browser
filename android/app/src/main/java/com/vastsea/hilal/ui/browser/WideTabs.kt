@@ -30,7 +30,6 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ChevronLeft
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.CreateNewFolder
-import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -58,7 +57,6 @@ import com.vastsea.hilal.browser.TabRow
 import com.vastsea.hilal.browser.TabStore
 import com.vastsea.hilal.ui.AppState
 import com.vastsea.hilal.ui.Editor
-import com.vastsea.hilal.ui.Panel
 
 private val TabStore.isPrivate: Boolean get() = active?.isPrivate == true
 
@@ -87,7 +85,6 @@ fun TabSidebar(app: AppState) {
                 if (!tabs.isPrivate) IconButton({ app.editor = Editor.ForFolder(null) }) {
                     Icon(Icons.Outlined.CreateNewFolder, stringResource(R.string.folder_new))
                 }
-                IconButton({ app.panel = Panel.Colors }) { Icon(Icons.Outlined.Palette, stringResource(R.string.colors_title)) }
             }
             IconButton({ isNarrow = !isNarrow }) {
                 if (isNarrow) Icon(Icons.Outlined.ChevronRight, stringResource(R.string.sidebar_expand))

@@ -38,7 +38,7 @@
     <string name="no_app">No app on this device can open this</string>
 
     <!-- Address bar -->
-    <string name="address_hint">Search or enter address</string>
+    <string name="address_hint">Search or type URL</string>
     <string name="address_edit">Edit address</string>
     <string name="address_menu">Show options</string>
     <string name="address_show">Show the address bar</string>
@@ -375,7 +375,6 @@
     <string name="settings_make_default_browser">Make Hilal your default browser</string>
     <string name="settings_is_default_browser">Hilal is your default browser</string>
     <string name="settings_language">Language</string>
-    <string name="language_system">Same as the device</string>
     <string name="settings_suggestions">Search suggestions</string>
     <string name="settings_suggestions_summary">Sends what you type to your search engine while you type</string>
     <string name="settings_welcome">Show the welcome page</string>
@@ -384,7 +383,7 @@
     <string name="style_material">Solid</string>
     <string name="style_glass">Glass</string>
     <string name="settings_theme">Theme</string>
-    <string name="theme_system">System</string>
+    <string name="system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="settings_colors_summary">Accent color and automatic Boosts</string>

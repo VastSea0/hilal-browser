@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.drag
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
@@ -42,12 +43,16 @@ private val SIZE = 192.dp
 /** From the middle to where a dot is for the most vivid color. */
 private val REACH = SIZE * 0.4f
 
+/** How far from the middle of a dot it can be taken. */
+private val GRIP = 24.dp
+
 private val RAINBOW = Brush.sweepGradient(List(13) { Color.hsl(it * 30f % 360, 0.9f, 0.55f) })
 private val GRAY = Color.hsl(0f, 0f, 0.55f)
 
 /**
  * Sets the tint of a Boost: its hue is the angle, and how vivid it is the distance from the
- * middle. The small dot has the hue of light areas.
+ * middle. The small dot has the hue of light areas. Both can be dragged, and the large one also
+ * goes where the wheel is tapped. Any other movement scrolls the list around the wheel.
  */
 @Composable
 fun BoostWheel(boost: Boost, modifier: Modifier = Modifier, onChange: (Boost) -> Unit) {
@@ -68,7 +73,7 @@ fun BoostWheel(boost: Boost, modifier: Modifier = Modifier, onChange: (Boost) ->
                     val touched = down.position - center
                     val toTint = (touched - place(current.hue, current.vividness, REACH.toPx())).getDistance()
                     val toLight = (touched - place(current.lightHue, current.vividness, REACH.toPx())).getDistance()
-                    val isLight = toLight < toTint && toLight < 24.dp.toPx()
+                    val isLight = toLight < toTint && toLight < GRIP.toPx()
 
                     fun move(position: Offset) {
                         val (x, y) = position - center
@@ -79,8 +84,11 @@ fun BoostWheel(boost: Boost, modifier: Modifier = Modifier, onChange: (Boost) ->
                             else current.copy(hue = hue, vividness = distance.coerceAtMost(1f)),
                         )
                     }
+                    if (!isLight && toTint > GRIP.toPx()) {
+                        waitForUpOrCancellation()?.let { move(it.position) }
+                        return@awaitEachGesture
+                    }
                     down.consume()
-                    move(down.position)
                     drag(down.id) {
                         it.consume()
                         move(it.position)

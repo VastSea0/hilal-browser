@@ -121,7 +121,7 @@ private fun Window(app: AppState, tab: Tab) = BoxWithConstraints(
         if (place == WideTabs.Sidebar) TabSidebar(app)
         Column(if (tab.isFullscreen) Modifier else Modifier.windowInsetsPadding(systemEdges.only(WindowInsetsSides.Top))) {
             if (place == WideTabs.Strip) TabStrip(app)
-            PagesWithBar(app, tab)
+            PagesWithBar(app, tab, hasTabs = place != null)
         }
     }
 }
@@ -149,8 +149,9 @@ private class BarScroll(private val distance: Float) : GeckoSession.ScrollDelega
     }
 }
 
+/** The page and the address bar. If it [hasTabs] beside or above it, these name the workspace. */
 @Composable
-private fun PagesWithBar(app: AppState, tab: Tab) = Box(Modifier.fillMaxSize()) {
+private fun PagesWithBar(app: AppState, tab: Tab, hasTabs: Boolean) = Box(Modifier.fillMaxSize()) {
     val settings = app.hilal.settings
     val density = LocalDensity.current
     val backdrop = rememberBackdrop()
@@ -200,7 +201,7 @@ private fun PagesWithBar(app: AppState, tab: Tab) = Box(Modifier.fillMaxSize()) 
         when {
             picking != null -> PickBar(app.hilal.liveExtension, picking, modifier)
             app.panel == Panel.Find -> FindBar(tab.session, app::closePanel, modifier)
-            else -> AddressBar(app, drag, modifier)
+            else -> AddressBar(app, drag, settings.showWorkspaceInBar && !hasTabs, modifier)
         }
     }
 }

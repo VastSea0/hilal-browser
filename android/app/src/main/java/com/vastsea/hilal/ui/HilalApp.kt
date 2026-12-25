@@ -64,7 +64,7 @@ fun HilalApp(hilal: HilalApplication) = HilalTheme(hilal.settings, hilal.appeara
     }
 }
 
-/** Says what has happened to tabs and files, and offers the next step. */
+/** Shows what has happened to tabs and files, and offers the next step. */
 @Composable
 private fun Events(app: AppState) {
     val tabs = app.hilal.tabs
@@ -72,6 +72,7 @@ private fun Events(app: AppState) {
     LaunchedEffect(app, resources) {
         for (event in tabs.events) launch {
             when (event) {
+                BrowserEvent.LinkOpened -> app.showPage()
                 is BrowserEvent.TabsClosed -> {
                     val text = if (event.count == 1) resources.getString(R.string.tab_closed) else resources.getString(R.string.tabs_closed, event.count)
                     if (app.say(text, R.string.undo)) tabs.undoClose()

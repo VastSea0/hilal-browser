@@ -37,7 +37,7 @@
     <string name="no_app">Bu cihazda bunu açabilecek bir uygulama yok</string>
 
     <!-- Address bar -->
-    <string name="address_hint">Arama yapın veya adres yazın</string>
+    <string name="address_hint">Arama veya adres</string>
     <string name="address_edit">Adresi düzenle</string>
     <string name="address_menu">Seçenekleri göster</string>
     <string name="address_show">Adres çubuğunu göster</string>
@@ -374,7 +374,6 @@
     <string name="settings_make_default_browser">Hilal’i varsayılan tarayıcınız yapın</string>
     <string name="settings_is_default_browser">Varsayılan tarayıcınız Hilal</string>
     <string name="settings_language">Dil</string>
-    <string name="language_system">Cihazın dili</string>
     <string name="settings_suggestions">Arama önerileri</string>
     <string name="settings_suggestions_summary">Yazdıklarınızı siz yazarken arama motorunuza gönderir</string>
     <string name="settings_welcome">Karşılama sayfasını göster</string>
@@ -383,7 +382,7 @@
     <string name="style_material">Düz</string>
     <string name="style_glass">Cam</string>
     <string name="settings_theme">Tema</string>
-    <string name="theme_system">Sistem</string>
+    <string name="system">Sistem</string>
     <string name="theme_light">Açık</string>
     <string name="theme_dark">Koyu</string>
     <string name="settings_colors_summary">Vurgu rengi ve otomatik Boost</string>

@@ -37,6 +37,7 @@ import org.mozilla.geckoview.WebResponse
 
 /** What the user is told in a line at the bottom of the screen. */
 sealed interface BrowserEvent {
+    data object LinkOpened : BrowserEvent
     data class TabsClosed(val count: Int) : BrowserEvent
     data class Downloaded(val fileName: String) : BrowserEvent
     data class DownloadFailed(val fileName: String) : BrowserEvent
@@ -385,6 +386,7 @@ class TabStore(
     fun openLink(url: String) {
         val boost = BoostLink.from(url)
         if (boost != null) sharedBoost = boost else newTab(url)
+        events.trySend(BrowserEvent.LinkOpened)
     }
 
     /** Loads the page again after an error. */

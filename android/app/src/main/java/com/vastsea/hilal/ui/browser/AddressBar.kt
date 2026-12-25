@@ -103,14 +103,14 @@ class PageDrag {
 
 /** The address of the page and the buttons beside it. */
 @Composable
-fun AddressBar(app: AppState, drag: PageDrag, modifier: Modifier = Modifier) {
+fun AddressBar(app: AppState, drag: PageDrag, showsWorkspace: Boolean, modifier: Modifier = Modifier) {
     val tab = app.hilal.tabs.active ?: return
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier.padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
-        if (app.hilal.settings.showWorkspaceInBar && app.showsWorkspaces && !tab.isPrivate) {
+        if (showsWorkspace && app.showsWorkspaces && !tab.isPrivate) {
             Box {
                 var isMenuOpen by remember { mutableStateOf(false) }
                 val workspace = app.hilal.tabs.workspace

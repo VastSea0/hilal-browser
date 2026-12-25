@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
@@ -175,7 +176,7 @@ fun PanelRow(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
     shapes = innerShapes,
     modifier = modifier,
     colors = rowColors,
-) { Column(verticalArrangement = Arrangement.spacedBy(12.dp), content = content) }
+) { Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), content = content) }
 
 @Composable
 fun SliderRow(title: String, value: Float, range: ClosedFloatingPointRange<Float> = 0f..1f, onChange: (Float) -> Unit) = PanelRow {

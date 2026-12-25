@@ -188,7 +188,7 @@ fun StyleOptions(settings: Settings) {
     ChoiceRow(
         stringResource(R.string.settings_theme),
         mapOf(
-            ThemeMode.System to stringResource(R.string.theme_system),
+            ThemeMode.System to stringResource(R.string.system),
             ThemeMode.Light to stringResource(R.string.theme_light),
             ThemeMode.Dark to stringResource(R.string.theme_dark),
         ),
@@ -224,7 +224,7 @@ private fun LanguageRow(settings: Settings) {
     val activity = LocalActivity.current ?: return
     ChoiceRow(
         stringResource(R.string.settings_language),
-        Language.entries.associateWith { it.label ?: stringResource(R.string.language_system) },
+        Language.entries.associateWith { it.label ?: stringResource(R.string.system) },
         settings.language,
     ) { activity.setLanguage(settings, it) }
 }

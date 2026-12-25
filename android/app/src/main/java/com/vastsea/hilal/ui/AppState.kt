@@ -79,6 +79,13 @@ class AppState(
         screens = screens.dropLast(1)
     }
 
+    /** Closes everything above the page. */
+    fun showPage() {
+        screens = emptyList()
+        panel = null
+        editor = null
+    }
+
     fun say(message: Int) {
         scope.launch { say(activity.getString(message)) }
     }
@@ -103,16 +110,14 @@ class AppState(
 
     fun newTab(url: String = "", isPrivate: Boolean = false) {
         if (isPrivate && isLocked) return unlock { newTab(url, isPrivate) }
-        screens = emptyList()
-        panel = null
+        showPage()
         tabs.newTab(url, isPrivate)
     }
 
     fun open(url: String, target: Target = Target.ActiveTab) {
         val tab = tabs.active
         if (tab == null || target != Target.ActiveTab) return newTab(url, target == Target.PrivateTab)
-        screens = emptyList()
-        panel = null
+        showPage()
         tabs.load(tab, url)
     }
 
