@@ -47,6 +47,7 @@ class WorkspaceBar {
     for (const type of ["contextmenu", "dragleave", "dragover", "dragstart", "drop"]) {
       this.#row.addEventListener(type, this);
     }
+    document.getElementById("hilal-tabs-heading").addEventListener("contextmenu", this);
     const menu = document.getElementById("hilal-workspaces-menu");
     for (const element of [
       document.getElementById("hilalWorkspaceCommandSet"),
@@ -210,8 +211,11 @@ class WorkspaceBar {
     // The sidebar would show its own menu.
     event.preventDefault();
     event.stopPropagation();
-    const id = event.target.closest(".hilal-workspace-emoji")?.value;
-    if (!id) {
+    const id =
+      event.target.id == "hilal-tabs-label"
+        ? this.#workspaces.active.id
+        : event.target.closest(".hilal-workspace-emoji")?.value;
+    if (!id || !HilalWorkspaces.enabled) {
       return;
     }
     const { document, gBrowser } = this.#win;

@@ -248,6 +248,19 @@ class WorkspacesTest(BrowserTest):
         self.wait_for_workspace("Default")
         self.assertIn("Two", self.tabs())
 
+    def test_the_name_of_the_workspace_has_its_menu(self):
+        menu = "return document.getElementById(args[0]).state == 'open'"
+        # The sidebar remembers what was clicked before.
+        for target, name in (
+            (".tabbrowser-tab[selected]", "tabContextMenu"),
+            ("#hilal-tabs-label", "hilal-workspace-context-menu"),
+        ):
+            self.browser.click(target, button=2)
+            self.browser.wait(menu, name)
+            self.assertFalse(self.browser.js(menu, "sidebar-context-menu"))
+            self.browser.js("document.getElementById(args[0]).hidePopup()", name)
+            self.browser.wait("return document.getElementById(args[0]).state == 'closed'", name)
+
     def test_a_group_moves_to_another_workspace_by_mouse(self):
         self.open_tab("/two")
         self.browser.js("gBrowser.addTabGroup([gBrowser.selectedTab], { label: 'Trip' })")

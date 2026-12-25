@@ -28,6 +28,8 @@ class MediaCard {
     this.#win = win;
     this.#card = win.document.getElementById("hilal-media-card");
     this.#card.addEventListener("command", this);
+    // The sidebar would show its menu for the last tab that had one.
+    this.#card.addEventListener("contextmenu", event => event.preventDefault());
     for (const type of ["TabAttrModified", "TabClose", "TabSelect"]) {
       win.gBrowser.tabContainer.addEventListener(type, this);
     }
