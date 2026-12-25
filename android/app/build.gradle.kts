@@ -7,17 +7,22 @@ plugins {
 // CI tests the app on an x86_64 emulator.
 val abi = providers.gradleProperty("hilal.abi").getOrElse("arm64-v8a")
 
+fun environment(name: String) = System.getenv(name).orEmpty()
+
+// Without it, the release build gets the debug key.
+val keystorePassword = environment("KEYSTORE_PASSWORD")
+
 android {
     namespace = "com.vastsea.hilal"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
         applicationId = "com.vastsea.hilal"
         minSdk = 26
         targetSdk = 36
         // CI passes these from the release tag; local builds use the defaults.
-        versionCode = providers.gradleProperty("hilal.versionCode").orNull?.toInt() ?: 20301
-        versionName = providers.gradleProperty("hilal.versionName").orNull ?: "2.3.1"
+        versionCode = providers.gradleProperty("hilal.versionCode").getOrElse("20301").toInt()
+        versionName = providers.gradleProperty("hilal.versionName").getOrElse("2.3.1")
 
         ndk {
             abiFilters.add(abi)
@@ -25,29 +30,22 @@ android {
     }
 
     signingConfigs {
-        create("release") {
-            val uploadKeystore = file("hilal-upload-key.jks")
-            val storePass = System.getenv("KEYSTORE_PASSWORD")
-            if (uploadKeystore.exists() && storePass != null) {
-                storeFile = uploadKeystore
-                storePassword = storePass
-                keyAlias = System.getenv("KEY_ALIAS") ?: "hilal-upload"
-                keyPassword = System.getenv("KEY_PASSWORD") ?: storePass
-            } else {
-                val debugConfig = getByName("debug")
-                storeFile = debugConfig.storeFile
-                storePassword = debugConfig.storePassword
-                keyAlias = debugConfig.keyAlias
-                keyPassword = debugConfig.keyPassword
-            }
+        if (keystorePassword.isNotEmpty()) create("release") {
+            storeFile = file("hilal-upload-key.jks")
+            storePassword = keystorePassword
+            keyAlias = environment("KEY_ALIAS").ifEmpty { "hilal-upload" }
+            keyPassword = environment("KEY_PASSWORD").ifEmpty { keystorePassword }
         }
     }
+
+    // The unit tests test what is released, so that a build compiles only that.
+    testBuildType = "release"
 
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
@@ -82,11 +80,6 @@ kotlin {
 
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
-}
-
-// Both variants export the same Room schema when assembled in one Gradle run.
-tasks.matching { it.name == "kspReleaseKotlin" }.configureEach {
-    mustRunAfter("kspDebugKotlin")
 }
 
 dependencies {

@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+"""Tests the Android app with real taps and keys.
+
+    python3 scripts/ci/android-smoke.py path/to/app.apk [--only tabs]
+
+Needs adb and an emulator. It deletes the data that the app has there.
+"""
+
+import argparse
+import re
+import shlex
+import struct
+import subprocess
+import time
+import unittest
+from pathlib import Path
+from xml.etree import ElementTree
+
+from smoke.site import Site
+
+APP = "com.vastsea.hilal"
+
+PAGES = {
+    "/questions": """<title>Questions</title>
+      <button onclick="document.title = confirm('Are you there?') ? 'Yes' : 'No'">Ask</button>
+      <p><select onchange="document.title = value"><option>One<option>Two<option>Three</select>""",
+    "/file": """<title>File</title><a href=/hilal.zip>Get the file</a>""",
+    "/hilal.zip": ("application/zip", b"PK\5\6" + bytes(18)),
+}
+
+
+class Phone:
+    # How the emulator calls the computer that it runs on
+    computer = "10.0.2.2"
+
+    def __init__(self, out):
+        self.out = out
+
+    def adb(self, *args):
+        return subprocess.run(["adb", *args], check=True, capture_output=True, timeout=120).stdout
+
+    def shell(self, command):
+        return self.adb("shell", command).decode(errors="replace")
+
+    def start(self, *args):
+        self.shell(f"am start -W -n {APP}/.MainActivity {shlex.join(args)}")
+
+    def nodes(self):
+        """What a screen reader finds on the screen."""
+        dump = self.adb("exec-out", "uiautomator dump /dev/tty").decode(errors="replace")
+        # There is none while something moves.
+        match = re.search("<hierarchy.*</hierarchy>", dump, re.DOTALL)
+        return [*ElementTree.fromstring(match[0]).iter("node")] if match else []
+
+    def find(self, label):
+        return next((node for node in self.nodes() if label in (node.get("text"), node.get("content-desc"))), None)
+
+    def wait(self, check, what, timeout=30):
+        end = time.monotonic() + timeout
+        while not (result := check()):
+            if time.monotonic() > end:
+                labels = {node.get(name) for node in self.nodes() for name in ("text", "content-desc")}
+                raise AssertionError(f"{what} did not happen. On the screen: {sorted(filter(None, labels))}")
+            time.sleep(0.3)
+        return result
+
+    def see(self, label, timeout=30):
+        return self.wait(lambda: self.find(label), f"“{label}”", timeout)
+
+    def see_no(self, label):
+        self.wait(lambda: self.find(label) is None, f"No “{label}”")
+
+    def tap(self, label):
+        left, top, right, bottom = map(int, re.findall(r"\d+", self.see(label).get("bounds")))
+        self.shell(f"input tap {(left + right) // 2} {(top + bottom) // 2}")
+
+    def scroll_to(self, label):
+        width, height = self.size
+        for _ in range(12):
+            if self.find(label):
+                return
+            # Beside the color wheel, which would turn
+            self.shell(f"input swipe {width // 8} {height * 3 // 4} {width // 8} {height * 9 // 20} 300")
+        self.see(label, timeout=0)
+
+    def type(self, text):
+        field = {"focused": "true", "class": "android.widget.EditText"}
+        self.wait(lambda: any(field.items() <= node.attrib.items() for node in self.nodes()), "A text field")
+        self.shell(f"input text {shlex.quote(text.replace(' ', '%s'))}")
+
+    def key(self, name):
+        self.shell(f"input keyevent KEYCODE_{name}")
+
+    @property
+    def size(self):
+        return tuple(map(int, re.findall(r"(\d+)x(\d+)", self.shell("wm size"))[-1]))
+
+    def brightness(self, x, y):
+        """Of one pixel, from 0 to 255. The position is given in parts of the screen."""
+        picture = self.adb("exec-out", "screencap")
+        width, height = struct.unpack("<II", picture[:8])
+        start = len(picture) - width * height * 4 + (int(y * height) * width + int(x * width)) * 4
+        return sum(picture[start : start + 3]) / 3
+
+    def screenshot(self, name):
+        (self.out / f"{name}.png").write_bytes(self.adb("exec-out", "screencap -p"))
+
+
+class AppTest(unittest.TestCase):
+    """Each test begins with the first start of the app."""
+
+    phone = None
+    site = None
+
+    def setUp(self):
+        self.site.requests.clear()
+        self.addCleanup(self.check_crashes)
+        self.addCleanup(self.phone.screenshot, self.id().rpartition("test_")[2])
+        self.phone.shell(f"logcat -c -b all; pm clear {APP}")
+        self.phone.start()
+        self.phone.see("Start browsing")
+
+    def check_crashes(self):
+        crashes = self.phone.shell("logcat -d -b crash")
+        self.assertNotIn(APP, crashes, crashes)
+
+    def begin(self):
+        self.phone.tap("Start browsing")
+        self.phone.see("Menu")
+
+    def url(self, path):
+        return self.site.url(path, self.phone.computer)
+
+    def open(self, path):
+        """Opens a page as another app does."""
+        self.phone.start("-a", "android.intent.action.VIEW", "-d", self.url(path))
+        self.phone.wait(lambda: path in self.site.requests, f"Loading {path}")
+
+    def test_welcome(self):
+        self.phone.screenshot("welcome-top")
+        self.phone.scroll_to("Add workspaces for work and school")
+        self.phone.screenshot("welcome-end")
+        self.begin()
+        self.phone.screenshot("start-page")
+        self.phone.tap("Tabs: 1")
+        for workspace in ("Personal", "Work", "School"):
+            self.phone.see(workspace)
+
+    def test_address_bar(self):
+        self.begin()
+        self.phone.tap("Search or enter address")
+        self.phone.type(self.url("/"))
+        self.phone.screenshot("address-bar")
+        self.phone.key("ENTER")
+        self.phone.see("Home")
+        self.phone.tap("Two")
+        self.phone.wait(lambda: "/two" in self.site.requests, "Following a link")
+        self.phone.see_no("Home")
+        self.phone.key("BACK")
+        self.phone.see("Home")
+
+    def test_tabs(self):
+        self.begin()
+        self.open("/")
+        self.open("/two")
+        self.phone.tap("Tabs: 3")
+        self.phone.see("Home")
+        self.phone.see("Two")
+        self.phone.screenshot("tab-overview")
+        self.phone.tap("Close all tabs")
+        self.phone.tap("Undo")
+        self.phone.see("Home")
+
+    def test_restart(self):
+        self.begin()
+        self.open("/")
+        self.phone.see("Home")
+        time.sleep(2)
+        self.phone.shell(f"am force-stop {APP}")
+        self.phone.start()
+        self.phone.see("Home")
+        self.phone.see("Tabs: 2")
+
+    def test_ads(self):
+        self.begin()
+        self.open("/ads")
+        self.phone.tap("Tabs: 2")
+        self.phone.see("No ads", timeout=60)
+
+    def test_boost(self):
+        self.begin()
+        self.open("/two")
+        self.phone.see("Two")
+        self.assertGreater(self.phone.brightness(0.5, 0.3), 200)
+        self.phone.tap("Menu")
+        self.phone.see("Find in page")
+        self.phone.screenshot("menu")
+        self.phone.tap("Boost this site")
+        self.phone.tap("Night owl")
+        self.phone.wait(lambda: self.phone.brightness(0.5, 0.3) < 90, "A dark page")
+        self.phone.screenshot("boost-editor")
+        self.phone.scroll_to("Zap")
+        self.phone.tap("Zap")
+        self.phone.see("Tap what you want to hide")
+        self.phone.tap("Two")
+        self.phone.see("Show all")
+        self.phone.tap("Done")
+        self.phone.see_no("Two")
+
+    def test_questions(self):
+        self.begin()
+        self.open("/questions")
+        self.phone.tap("Ask")
+        self.phone.see("Are you there?")
+        self.phone.screenshot("question")
+        self.phone.tap("OK")
+        self.phone.tap("One")
+        self.phone.tap("Three")
+        self.phone.tap("Tabs: 2")
+        self.phone.see("Three")
+
+    def test_download(self):
+        self.begin()
+        self.open("/file")
+        self.phone.tap("Get the file")
+        self.phone.see("hilal.zip downloaded")
+        self.phone.tap("Show")
+        self.phone.see("hilal.zip")
+
+    def test_private_tab(self):
+        self.begin()
+        self.phone.tap("Menu")
+        self.phone.tap("New private tab")
+        self.phone.see("Private tab")
+        self.phone.screenshot("private-tab")
+        self.phone.tap("Search or enter address")
+        self.phone.type(self.url("/two"))
+        self.phone.key("ENTER")
+        self.phone.see("Two")
+        self.phone.tap("Menu")
+        self.phone.scroll_to("History")
+        self.phone.tap("History")
+        self.phone.see("Pages you visit appear here")
+
+    def test_settings(self):
+        self.begin()
+        self.phone.tap("Menu")
+        self.phone.scroll_to("Settings")
+        self.phone.tap("Settings")
+        self.phone.see("General")
+        self.phone.screenshot("settings")
+        self.phone.scroll_to("Dark")
+        self.phone.tap("Dark")
+        self.phone.wait(lambda: self.phone.brightness(0.5, 0.02) < 90, "The dark theme")
+        self.phone.screenshot("settings-dark")
+        self.phone.scroll_to("Glass")
+        self.phone.tap("Glass")
+        self.phone.key("BACK")
+        self.phone.see("Menu")
+        self.phone.screenshot("glass")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("apk")
+    parser.add_argument("--out", type=Path, default="android-smoke", help="folder for the screenshots")
+    parser.add_argument("--only", action="append", help="run the tests whose names contain this")
+    args = parser.parse_args()
+
+    args.out.mkdir(parents=True, exist_ok=True)
+    AppTest.phone = Phone(args.out)
+    AppTest.site = Site()
+    AppTest.site.pages.update(PAGES)
+    AppTest.phone.adb("install", "-r", args.apk)
+    loader = unittest.TestLoader()
+    loader.testNamePatterns = args.only and [f"*{pattern}*" for pattern in args.only]
+    result = unittest.TextTestRunner(verbosity=2, durations=5).run(loader.loadTestsFromTestCase(AppTest))
+    raise SystemExit(not result.wasSuccessful())
+
+
+if __name__ == "__main__":
+    main()

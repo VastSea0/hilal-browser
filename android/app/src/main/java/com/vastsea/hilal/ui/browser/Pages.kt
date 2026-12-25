@@ -184,8 +184,8 @@ private fun Page(app: AppState, tab: Tab, bar: PageBar, modifier: Modifier) {
                 LockedTabs(app::unlock, Modifier.padding(padding))
             }
             error != null -> {
-                val needsNoScript = app.hilal.settings.protectionLevel != ProtectionLevel.Maximum
-                ErrorPage(tab, error, { tabs.retry(tab) }, if (needsNoScript) ({ tabs.openInsecure(tab) }) else null, Modifier.padding(padding))
+                val hasJavaScript = app.hilal.settings.protectionLevel != ProtectionLevel.Maximum
+                ErrorPage(tab, error, { tabs.retry(tab) }, if (hasJavaScript) ({ tabs.openInsecure(tab) }) else null, Modifier.padding(padding))
             }
             tab.isBlank -> StartPage(app, tab.isPrivate, padding)
             !tab.isPainted -> {
