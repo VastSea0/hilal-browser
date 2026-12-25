@@ -111,6 +111,8 @@ private fun nameOf(permission: ContentPermission): Int? = when (permission.permi
     PermissionDelegate.PERMISSION_AUTOPLAY_AUDIBLE -> R.string.permission_autoplay
     PermissionDelegate.PERMISSION_MEDIA_KEY_SYSTEM_ACCESS -> R.string.permission_drm
     PermissionDelegate.PERMISSION_STORAGE_ACCESS -> R.string.permission_storage_access
+    PermissionDelegate.PERMISSION_LOCAL_DEVICE_ACCESS -> R.string.permission_local_device
+    PermissionDelegate.PERMISSION_LOCAL_NETWORK_ACCESS -> R.string.permission_local_network
     PermissionDelegate.PERMISSION_XR -> R.string.permission_xr
     else -> null
 }

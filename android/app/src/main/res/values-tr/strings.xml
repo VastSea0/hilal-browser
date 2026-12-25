@@ -199,6 +199,8 @@
     <string name="ask_camera_microphone">%1$s kameranızı ve mikrofonunuzu kullanabilsin mi?</string>
     <string name="ask_drm">%1$s korumalı içerik oynatabilsin mi?</string>
     <string name="ask_storage_access">%1$s bu sitede kendi çerezlerini kullanabilsin mi?</string>
+    <string name="ask_local_device">%1$s bu telefondaki diğer uygulamalara bağlanabilsin mi?</string>
+    <string name="ask_local_network">%1$s yerel ağınızdaki cihazlara bağlanabilsin mi?</string>
     <string name="ask_xr">%1$s sanal gerçeklik cihazlarını kullanabilsin mi?</string>
     <string name="ask_popup">%1$s yeni bir pencere açabilsin mi?</string>
     <string name="ask_other_app">Başka bir uygulama açılsın mı?</string>
@@ -232,6 +234,8 @@
     <string name="permission_autoplay">Sesli otomatik oynatma</string>
     <string name="permission_drm">Korumalı içerik</string>
     <string name="permission_storage_access">Diğer sitelerde çerezleri</string>
+    <string name="permission_local_device">Bu telefondaki diğer uygulamalar</string>
+    <string name="permission_local_network">Yerel ağdaki cihazlar</string>
     <string name="permission_xr">Sanal gerçeklik</string>
     <string name="allowed">İzin verildi</string>
     <string name="blocked">Engellendi</string>

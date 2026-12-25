@@ -162,6 +162,8 @@ private fun questionFor(permission: Int): Int = when (permission) {
     PermissionDelegate.PERMISSION_DESKTOP_NOTIFICATION -> R.string.ask_notifications
     PermissionDelegate.PERMISSION_MEDIA_KEY_SYSTEM_ACCESS -> R.string.ask_drm
     PermissionDelegate.PERMISSION_STORAGE_ACCESS -> R.string.ask_storage_access
+    PermissionDelegate.PERMISSION_LOCAL_DEVICE_ACCESS -> R.string.ask_local_device
+    PermissionDelegate.PERMISSION_LOCAL_NETWORK_ACCESS -> R.string.ask_local_network
     else -> R.string.ask_xr
 }
 

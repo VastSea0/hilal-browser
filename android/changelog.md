@@ -11,6 +11,7 @@ section of a version is the text of its GitHub release.
 - Fields for a date or a time on websites open a picker.
 - Undo after closing all tabs, or after deleting a folder with its tabs.
 - Keyboard shortcuts for the next and the previous workspace.
+- Websites can ask to connect to devices on your network. Until now they were refused without a question.
 
 ### Changed
 
