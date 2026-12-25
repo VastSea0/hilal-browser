@@ -18,18 +18,20 @@ import org.mozilla.geckoview.GeckoView
 import org.mozilla.geckoview.PanZoomController
 
 /**
- * Where Gecko draws the page of [tab]. Gecko scrolls the page itself; when it is pulled down at
+ * Where Gecko draws the page of [tab]. Only a texture can have round corners or shine through
+ * glass, but it is slower than a surface. Gecko scrolls the page itself; when it is pulled down at
  * its top, [nestedScroll] gets the distance.
  */
 @SuppressLint("ViewConstructor")
-class PageView(context: Context, private val nestedScroll: NestedScrollDispatcher, background: Int) : GeckoView(context) {
+class PageView(context: Context, private val nestedScroll: NestedScrollDispatcher, background: Int, isTexture: Boolean) : GeckoView(context) {
     var tab: Tab? = null
         private set
 
-    private var backend = BACKEND_SURFACE_VIEW
     private var barHeight = 0
 
     init {
+        // Only now: a GeckoView that goes back from a texture to a surface stays black.
+        if (isTexture) setViewBackend(BACKEND_TEXTURE_VIEW)
         coverUntilFirstPaint(background)
     }
 
@@ -40,14 +42,6 @@ class PageView(context: Context, private val nestedScroll: NestedScrollDispatche
         tab.isPainted = false
         releaseSession()
         setSession(next)
-    }
-
-    /** Only a texture can have round corners or shine through glass, but it is slower. */
-    fun setTexture(isTexture: Boolean) {
-        val next = if (isTexture) BACKEND_TEXTURE_VIEW else BACKEND_SURFACE_VIEW
-        if (next == backend) return
-        backend = next
-        setViewBackend(next)
     }
 
     /** A bar covers the lowest [visible] pixels of the page, and at most [height] of them. */
@@ -69,12 +63,8 @@ class PageView(context: Context, private val nestedScroll: NestedScrollDispatche
 
     suspend fun takePicture() {
         val tab = tab?.takeIf { it.isPainted && !it.isBlank && it.error == null } ?: return
-        val picture = try {
-            capturePixels().await() ?: return
-        } catch (_: IllegalStateException) {
-            // The page has left the screen in the meantime.
-            return
-        }
+        // There is none if the page leaves the screen in the meantime.
+        val picture = runCatching { capturePixels().await() }.getOrNull() ?: return
         tab.thumbnail = picture.scale(picture.width * 2 / 5, picture.height * 2 / 5).asImageBitmap()
         picture.recycle()
     }

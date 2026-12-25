@@ -200,6 +200,25 @@ class AppTest(unittest.TestCase):
         self.phone.tap("Undo")
         self.phone.see("Home")
 
+    def test_split_view(self):
+        self.begin()
+        self.open("/article")
+        self.phone.see("Headline")
+        self.phone.tap("Menu")
+        self.phone.tap("Split view")
+        self.phone.tap("Search or type URL")
+        self.phone.type(self.url("/two"))
+        self.phone.key("ENTER")
+        self.phone.see("Two")
+        self.phone.see("Headline")
+        self.phone.screenshot("split-view")
+        self.phone.tap("Menu")
+        self.phone.tap("Split view")
+        self.phone.see_no("Headline")
+        self.phone.wait(lambda: self.phone.color(0.5, 0.5) == (255, 255, 255), "A white page on the whole screen")
+        self.phone.tap("Tabs: 3")
+        self.phone.see("Article")
+
     def test_restart(self):
         self.begin()
         self.open("/")

@@ -35,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -178,7 +179,9 @@ private fun Page(app: AppState, tab: Tab, bar: PageBar, modifier: Modifier) {
                 }
             },
     ) {
-        GeckoPage(app, tab, isTexture = isSplit || LocalIsGlass.current, bar)
+        // A video that fills the screen stays in the view that it began in.
+        val isTexture = tabs.second != null || LocalIsGlass.current
+        key(isTexture) { GeckoPage(app, tab, isTexture, bar) }
         when {
             isLocked -> {
                 LaunchedEffect(tab) { app.unlock() }
@@ -222,7 +225,7 @@ private fun GeckoPage(app: AppState, tab: Tab, isTexture: Boolean, bar: PageBar)
     }
     AndroidView(
         factory = { context ->
-            PageView(context, nestedScroll, background).also {
+            PageView(context, nestedScroll, background, isTexture).also {
                 view = it
                 app.pageViews += it
             }
@@ -236,7 +239,6 @@ private fun GeckoPage(app: AppState, tab: Tab, isTexture: Boolean, bar: PageBar)
             it.releaseSession()
         },
         update = {
-            it.setTexture(isTexture)
             it.show(tab)
             it.setBar(bar.height, bar.visible())
         },
