@@ -8,7 +8,9 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -54,9 +56,9 @@ fun HilalTheme(settings: Settings, appearance: Appearance, content: @Composable 
     }
 
     CompositionLocalProvider(LocalIsGlass provides settings.isGlass, LocalHaptics provides rememberHaptics(settings.haptics)) {
-        MaterialExpressiveTheme(
-            colorScheme = if (settings.isGlass) colors.copy(onSurface = ink, onSurfaceVariant = ink.copy(alpha = 0.72f)) else colors,
-            content = content,
-        )
+        MaterialExpressiveTheme(if (settings.isGlass) colors.copy(onSurface = ink, onSurfaceVariant = ink.copy(alpha = 0.72f)) else colors) {
+            // No Surface does this for the screens, which draw their own backgrounds.
+            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface, content = content)
+        }
     }
 }
