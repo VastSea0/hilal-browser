@@ -12,8 +12,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
@@ -68,7 +70,13 @@ fun <T> Choice(
 @Composable
 fun <T> TextChoice(options: Map<T, String>, selected: T, modifier: Modifier = Modifier, onSelect: (T) -> Unit) =
     Choice(options.keys.toList(), selected, onSelect, modifier) {
-        Text(options.getValue(it), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        val size = LocalTextStyle.current.fontSize
+        Text(
+            options.getValue(it),
+            autoSize = TextAutoSize.StepBased(minFontSize = size * 0.7, maxFontSize = size),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 
 /** Chips of which one is selected, for names that are too long for a [TextChoice]. */
