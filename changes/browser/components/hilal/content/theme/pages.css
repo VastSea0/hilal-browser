@@ -28,12 +28,14 @@
 }
 
 /* The list of pages at the side: the selected one is a filled pill. */
-moz-page-nav-button {
-  --page-nav-button-text-color: var(--on-surface-variant);
-  --page-nav-button-text-color-hover: var(--on-surface);
-  --page-nav-button-text-color-active: var(--on-surface);
-  --page-nav-button-background-color-selected: var(--hilal-tonal);
-  --page-nav-button-indicator-width: 0;
+@media not (forced-colors) {
+  moz-page-nav-button {
+    --page-nav-button-text-color: var(--on-surface-variant);
+    --page-nav-button-text-color-hover: var(--on-surface);
+    --page-nav-button-text-color-active: var(--on-surface);
+    --page-nav-button-background-color-selected: var(--hilal-tonal);
+    --page-nav-button-indicator-width: 0;
+  }
 }
 
 moz-promo {

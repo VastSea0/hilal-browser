@@ -19,6 +19,12 @@
     --tabstrip-inner-border: none;
   }
 
+  /* The sidebar has the color of the system's title bars then. */
+  @media (forced-colors) {
+    --tab-attention-dot-color: currentColor !important;
+    --tab-loading-fill: currentColor !important;
+  }
+
   @media -moz-pref("sidebar.verticalTabs") {
     --tab-inner-inline-margin: var(--hilal-gap);
     --tab-vertical-block-margin: 1px;
@@ -53,8 +59,10 @@
       grid-template-columns: repeat(auto-fill, minmax(var(--tab-pinned-min-width-expanded), 1fr));
     }
 
-    :root:not([lwtheme]) & .tabbrowser-tab:not(:hover) > .tab-stack > .tab-background:not([selected], [multiselected]) {
-      background-color: var(--hilal-field);
+    @media not (forced-colors) {
+      :root:not([lwtheme]) & .tabbrowser-tab:not(:hover) > .tab-stack > .tab-background:not([selected], [multiselected]) {
+        background-color: var(--hilal-field);
+      }
     }
   }
 
@@ -91,6 +99,10 @@
     line-height: var(--tab-min-height);
     outline: none;
     text-align: start;
+
+    @media (forced-colors) {
+      fill: currentColor;
+    }
 
     &:-moz-locale-dir(rtl) {
       background-position-x: right 12px;

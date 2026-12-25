@@ -157,8 +157,10 @@
   padding: 9px;
 }
 
-:root:not([lwtheme]) :is(#hilal-tabs-heading, #hilal-new-workspace-button) {
-  color: var(--hilal-on-frame-variant);
+@media not (forced-colors) {
+  :root:not([lwtheme]) :is(#hilal-tabs-heading, #hilal-new-workspace-button) {
+    color: var(--hilal-on-frame-variant);
+  }
 }
 
 #hilal-closed-tabs-button {
