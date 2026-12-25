@@ -22,6 +22,11 @@
       --toolbar-field-background-color-focus: var(--hilal-raised);
       --toolbar-field-text-color-focus: var(--hilal-on-frame);
       --toolbar-field-border-color-focus: var(--primary);
+      --urlbarview-background-color-hover: var(--hilal-popup-hover);
+      --urlbarview-background-color-selected: var(--hilal-tonal);
+      --urlbarview-text-color-selected: var(--hilal-on-tonal);
+      --urlbarview-text-color-action: var(--primary);
+      --urlbarview-separator-color: var(--hilal-popup-line);
     }
   }
 
