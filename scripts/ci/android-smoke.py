@@ -61,6 +61,10 @@ class Phone:
             for name in ("text", "content-desc"):
                 if label := node.get(name):
                     labels.setdefault(label, ((left + right) // 2, (top + bottom) // 2))
+        if any(re.fullmatch("(?!Hilal).* isn't responding", label) for label in labels):
+            # A new emulator is so slow that Android complains about its own programs.
+            self.shell("input tap {} {}".format(*labels["Wait"]))
+            return self.labels()
         return labels
 
     def find(self, label):
