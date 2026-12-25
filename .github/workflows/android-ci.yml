@@ -45,7 +45,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [test, lab]
+        part: [test, lab, website, store]
     steps:
       - uses: actions/checkout@v7
 
@@ -105,9 +105,9 @@ jobs:
           tail -5 emulator.log
           sudo apt-get install -y -qq imagemagick webp > /dev/null 2>&1
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          if [ "$PART" = lab ]; then
+          if [ "$PART" != test ]; then
             adb install -r android/app/build/outputs/apk/release/app-release.apk
-            python3 -u scripts/ci/android-lab.py
+            python3 -u scripts/ci/android-lab.py "$PART"
           else
             for picture in android-smoke/*.png; do
               name=$(basename "$picture" .png)

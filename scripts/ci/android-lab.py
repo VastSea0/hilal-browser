@@ -17,40 +17,54 @@ OUT.mkdir(exist_ok=True)
 phone = smoke.Phone(OUT)
 APP = smoke.APP
 WIKI = "https://en.wikipedia.org/wiki/"
+SITE = smoke.Site()
+SITE.pages["/probe"] = """<title>Probe</title><h1>Probe</h1><p><a href=/two>Two</a></p><p id=log>Nothing yet</p><script>
+  for (const type of ["pointerdown", "touchstart", "mousedown", "click"]) {
+    addEventListener(type, event => {
+      const { clientX, clientY } = event.touches?.[0] ?? event;
+      document.getElementById("log").append(` ${type} ${Math.round(clientX)},${Math.round(clientY)}`);
+    }, true);
+  }
+</script>"""
 
 
-def show(name, width=432, quality=72):
+def show(name, width=432, kind="jpg", quality=72):
     phone.screenshot(name)
     data = subprocess.run(
-        ["convert", str(OUT / f"{name}.png"), "-resize", f"{width}x", "-quality", str(quality), "jpg:-"], check=True, capture_output=True
+        ["convert", str(OUT / f"{name}.png"), "-resize", f"{width}x", "-quality", str(quality), f"{kind}:-"], check=True, capture_output=True
     ).stdout
     text = base64.b64encode(data).decode()
-    for i in range(0, len(text), 3000):
-        print(f"LAB-IMAGE {name} {text[i:i + 3000]}")
+    for i in range(0, len(text), 6000):
+        print(f"LAB-IMAGE {name} {text[i:i + 6000]}")
     sys.stdout.flush()
 
 
-def step(function):
+def step(function, *args):
     started = time.monotonic()
+    name = "-".join([function.__name__, *args])
     try:
-        function()
-        print(f"LAB {function.__name__} done in {time.monotonic() - started:.0f} s", flush=True)
+        function(*args)
+        print(f"LAB {name} done in {time.monotonic() - started:.0f} s", flush=True)
     except Exception:
-        print(f"LAB {function.__name__} FAILED {traceback.format_exc()[-1500:]}", flush=True)
+        print(f"LAB {name} FAILED {traceback.format_exc()[-1500:]}", flush=True)
         try:
-            show(f"{function.__name__}-failed")
+            show(f"{name}-failed")
         except Exception:
             print("No picture")
+        phone.shell(f"am force-stop {APP}")
+        phone.start()
+        time.sleep(4)
     crashes = phone.shell("logcat -d -b crash")
     if APP in crashes:
         print("LAB CRASH", crashes[-6000:], flush=True)
     phone.shell("logcat -c -b crash")
 
 
-def fresh():
+def fresh(start="Start browsing"):
     phone.shell(f"logcat -c -b all; pm clear {APP}")
     phone.start()
-    phone.see("Start browsing", timeout=60)
+    phone.tap(start)
+    time.sleep(2)
 
 
 def visit(url, seconds=8):
@@ -58,12 +72,18 @@ def visit(url, seconds=8):
     time.sleep(seconds)
 
 
-def menu(item):
-    phone.tap("Menu")
-    phone.see("Find in page") if item != "Settings" else time.sleep(1)
+def menu(item, button="Menu"):
+    phone.tap(button)
+    time.sleep(1)
     phone.scroll_to(item)
     phone.tap(item)
     time.sleep(1.5)
+
+
+def tap_first(start):
+    """The tab count and the workspaces have a number at the end."""
+    x, y = phone.wait(lambda: next((place for label, place in phone.labels().items() if label.startswith(start)), None), start)
+    phone.shell(f"input tap {x} {y}")
 
 
 def back(times=1):
@@ -72,53 +92,71 @@ def back(times=1):
         time.sleep(0.7)
 
 
-def welcome():
+def swipe_up(share=0.55):
+    width, height = phone.size
+    phone.shell(f"input swipe {width // 2} {height * 3 // 4} {width // 2} {int(height * (0.75 - share))} 400")
+    time.sleep(1)
+
+
+# What was not seen yet
+
+
+def probe(path):
+    """Why did a link not open after its page was loaded from the address bar?"""
     fresh()
-    show("welcome")
-    phone.scroll_to("Add workspaces for work and school")
-    show("welcome-end")
-    phone.tap("Start browsing")
-    phone.see("Menu")
-    time.sleep(1)
-    show("start")
-
-
-def page():
-    visit(WIKI + "Crescent", 15)
-    show("page")
-    phone.tap("Menu")
-    time.sleep(1.5)
-    show("menu")
-    phone.shell("input swipe 540 1900 540 500 300")
-    time.sleep(1)
-    show("menu-end")
-    back()
+    SITE.requests.clear()
+    phone.tap("Search or type URL")
+    phone.type(SITE.url("/" + path, phone.computer))
+    phone.key("ENTER")
+    phone.wait(lambda: "/" + path in SITE.requests, "Loading")
+    for attempt in range(3):
+        labels = phone.labels()
+        print("LAB-PROBE", path, attempt, labels, SITE.requests, flush=True)
+        show(f"probe-{path}-{attempt}", 1080, quality=60)
+        x, y = labels.get("Two", (30, 240))
+        phone.shell(f"input tap {x} {y}")
+        time.sleep(4)
+    print("LAB-PROBE", path, "end", phone.labels(), SITE.requests, flush=True)
+    show(f"probe-{path}-end", 1080, quality=60)
 
 
 def boost():
+    fresh()
+    visit(WIKI + "Crescent", 12)
     phone.tap("Menu")
     phone.tap("Boost this site")
-    time.sleep(1.5)
-    show("boosts")
     phone.tap("Calm reading")
     time.sleep(3)
     show("boost-editor")
-    phone.scroll_to("Zap")
-    show("boost-editor-end")
+    swipe_up(0.3)
+    show("boost-editor-2")
+    swipe_up(0.3)
+    show("boost-editor-3")
+    swipe_up(0.3)
+    show("boost-editor-4")
+    phone.scroll_to("Share Boost")
+    phone.tap("Share Boost")
+    time.sleep(1)
+    show("boost-share")
     back()
 
 
 def tabs():
-    for url in (WIKI + "Lunar_phase", "https://github.com/VastSea0/hilal-browser", "https://news.ycombinator.com/"):
-        visit(url, 7)
-    phone.tap("Tabs: 5")
+    for url in (WIKI + "Lunar_phase", "https://github.com/VastSea0/hilal-browser", "https://science.nasa.gov/moon/"):
+        visit(url, 9)
+    tap_first("Tabs: ")
     time.sleep(1.5)
     show("tabs")
-    phone.tap("Work")
+    tap_first("Work · ")
     time.sleep(1.5)
     show("tabs-work")
-    phone.tap("Personal")
-    back()
+    tap_first("Personal · ")
+    time.sleep(1)
+    phone.tap("Menu")
+    phone.tap("New folder")
+    time.sleep(1.5)
+    show("folder")
+    back(3)
 
 
 def search():
@@ -141,17 +179,19 @@ def split():
     time.sleep(1)
 
 
-def colors():
+def sheets():
     menu("Colors")
     show("colors")
     back()
-
-
-def site():
     phone.tap("Site information")
     time.sleep(1.5)
     show("site-info")
     back()
+    tap_first("Tabs: ")
+    tap_first("Personal · ")
+    time.sleep(1)
+    show("workspace")
+    back(2)
 
 
 def library():
@@ -165,22 +205,13 @@ def settings():
     menu("Settings")
     show("settings-1")
     for i in range(2, 7):
-        phone.shell("input swipe 540 1900 540 500 400")
-        time.sleep(0.8)
+        swipe_up()
         show(f"settings-{i}")
     phone.scroll_to("About")
     phone.tap("About")
     time.sleep(1)
     show("about")
     back(2)
-
-
-def private():
-    phone.tap("Menu")
-    phone.scroll_to("New private tab")
-    phone.tap("New private tab")
-    time.sleep(1.5)
-    show("private")
 
 
 def http_only():
@@ -191,10 +222,9 @@ def http_only():
     show("http-opened")
 
 
-def dark_glass():
+def glass():
     phone.shell("cmd uimode night yes")
     time.sleep(3)
-    show("dark-page")
     phone.tap("Menu")
     time.sleep(1.2)
     show("dark-menu")
@@ -205,7 +235,7 @@ def dark_glass():
     time.sleep(1)
     show("glass-settings")
     back()
-    time.sleep(1.5)
+    visit(WIKI + "Crescent", 10)
     show("glass-page")
     phone.tap("Menu")
     time.sleep(1.2)
@@ -216,38 +246,111 @@ def dark_glass():
     show("glass-light")
 
 
-def turkish():
-    phone.shell(f"cmd locale set-app-locales {APP} --user 0 --locales tr")
-    phone.shell(f"pm clear {APP}")
-    phone.shell(f"cmd locale set-app-locales {APP} --user 0 --locales tr")
-    phone.start()
-    time.sleep(12)
-    show("tr-welcome")
-    phone.shell("input swipe 540 1900 540 400 300")
-    time.sleep(1)
-    show("tr-welcome-end")
-    phone.shell(f"cmd locale set-app-locales {APP} --user 0 --locales en-US")
-
-
 def wide():
     phone.shell("wm size 2560x1600; wm density 320")
     fresh()
-    phone.tap("Start browsing")
-    phone.see("Menu", timeout=60)
     for url in (WIKI + "Lunar_phase", WIKI + "Crescent"):
         visit(url, 10)
     show("wide", 1000)
     menu("Settings")
+    show("wide-settings", 1000)
     phone.scroll_to("At the top")
     phone.tap("At the top")
-    show("wide-settings", 1000)
     back()
     time.sleep(1.5)
     show("wide-strip", 1000)
     phone.shell("wm size reset; wm density reset")
 
 
-only = sys.argv[1:]
-for function in (welcome, page, boost, tabs, search, split, colors, site, library, settings, private, http_only, dark_glass, turkish, wide):
-    if not only or function.__name__ in only:
-        step(function)
+# For the website and Google Play
+
+
+def demo(command, **extras):
+    values = " ".join(f"-e {name} {value}" for name, value in extras.items())
+    phone.shell(f"am broadcast -a com.android.systemui.demo -e command {command} {values}")
+
+
+def tidy_status_bar():
+    phone.shell("settings put global sysui_demo_allowed 1")
+    demo("enter")
+    demo("clock", hhmm="0930")
+    demo("battery", level=100, plugged="false")
+    demo("network", wifi="show", level=4, fully="true")
+    demo("network", mobile="show", datatype="none", level=4)
+    demo("notifications", visible="false")
+
+
+# Names of the parts of the app that the pictures need
+TEXTS = {
+    "en": {
+        "start": "Start browsing",
+        "hint": "Search or type URL",
+        "menu": "Menu",
+        "boost": "Boost this site",
+        "calm": "Calm reading",
+        "private": "New private tab",
+        "tabs": "Tabs: ",
+        "sites": [WIKI + "Lunar_phase", "https://science.nasa.gov/moon/", WIKI + "Astronomy", WIKI + "Crescent"],
+        "word": "moon",
+    },
+    "tr": {
+        "start": "Gezinmeye başla",
+        "hint": "Arama veya adres",
+        "menu": "Menü",
+        "boost": "Bu siteye Boost uygula",
+        "calm": "Sakin okuma",
+        "private": "Yeni gizli sekme",
+        "tabs": "Sekmeler: ",
+        "sites": [f"https://tr.wikipedia.org/wiki/{name}" for name in ("Ay_evreleri", "Ay", "Astronomi", "Hilal")],
+        "word": "ay",
+    },
+}
+
+
+def pictures(language, theme, size):
+    texts = TEXTS[language]
+    phone.shell(f"cmd uimode night {'yes' if theme == 'dark' else 'no'}; wm size {size}")
+    phone.shell(f"cmd locale set-app-locales {APP} --user 0 --locales {language}")
+    tidy_status_bar()
+    fresh(texts["start"])
+    prefix = f"final-{language}-{theme}"
+
+    def take(name):
+        time.sleep(1.5)
+        if size == "1080x2400":
+            show(f"{prefix}-{name}", 540, "webp", 86)
+        else:
+            show(f"{prefix}-{name}", 1080, "jpg", 88)
+
+    take("start")
+    for url in texts["sites"]:
+        visit(url, 10)
+    take("page")
+    tap_first(texts["tabs"])
+    take("tabs")
+    back()
+    phone.tap(texts["menu"])
+    phone.tap(texts["boost"])
+    phone.tap(texts["calm"])
+    time.sleep(2)
+    take("boost")
+    back(2)
+    width, height = phone.size
+    # In the middle of the address bar is the name of the site.
+    phone.shell(f"input tap {width * 47 // 100} {height - 159}")
+    time.sleep(1)
+    phone.type(texts["word"])
+    take("search")
+    back(2)
+    phone.tap(texts["menu"])
+    phone.tap(texts["private"])
+    take("private")
+
+
+PARTS = {
+    "lab": [(probe, "probe"), (probe, ""), *((it,) for it in (boost, tabs, search, split, sheets, library, settings, http_only, glass, wide))],
+    "website": [(pictures, "en", "light", "1080x2400"), (pictures, "en", "dark", "1080x2400")],
+    "store": [(pictures, "en", "light", "1080x1920"), (pictures, "tr", "light", "1080x1920")],
+}
+for function, *args in PARTS[sys.argv[1]]:
+    step(function, *args)
