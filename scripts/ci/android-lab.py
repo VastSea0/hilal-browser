@@ -334,6 +334,34 @@ def wide():
     phone.shell("wm size reset; wm density reset")
 
 
+def monkey(first):
+    """Random taps, swipes and keys from Android's own tool, which stops at a crash."""
+    fresh()
+    for path in ("/", "/article", "/two"):
+        visit(SITE.url(path, phone.computer), 3)
+    phone.shell("logcat -G 8M")
+    for seed in range(int(first), int(first) + 4):
+        phone.shell("logcat -c")
+        report = subprocess.run(
+            ["adb", "shell", f"monkey -p {APP} -s {seed} --throttle 100 --pct-touch 45 --pct-motion 25 --pct-nav 5 --pct-majornav 12 "
+             "--pct-syskeys 2 --pct-appswitch 3 --pct-flip 0 --pct-trackball 0 --pct-anyevent 0 --pct-rotation 5 --pct-pinchzoom 3 "
+             "--ignore-security-exceptions 1300"], capture_output=True, text=True, errors="replace", timeout=420,
+        )
+        text = report.stdout + report.stderr
+        print("LAB-MONKEY", seed, "CRASHED" if "CRASH:" in text or "NOT RESPONDING" in text else "fine", text[-300:].replace("\n", " | "), flush=True)
+        if "CRASH:" in text or "NOT RESPONDING" in text:
+            place = min(i for i in (text.find("CRASH:"), text.find("NOT RESPONDING")) if i >= 0)
+            print(text[max(0, place - 1500) : place + 5000], flush=True)
+        show(f"monkey-{seed}")
+        errors = phone.shell("logcat -d -v brief *:E").splitlines()
+        wanted = [line for line in errors if re.search("hilal|Gecko|AndroidRuntime|JavaScript", line, re.I)]
+        print("LAB-ERRORS", seed, len(wanted), "\n".join(dict.fromkeys(line[:300] for line in wanted[:400])), flush=True)
+        print("LAB-MEMORY", seed, re.search(r"TOTAL PSS: +(\d+)", phone.shell(f"dumpsys meminfo {APP}") or "") or "not running", flush=True)
+        phone.shell("cmd statusbar collapse; svc wifi enable; svc data enable; cmd connectivity airplane-mode disable")
+        phone.start()
+        time.sleep(3)
+
+
 # From the released version to this one
 
 
@@ -506,8 +534,8 @@ def pictures(language, theme, size):
 
 
 PARTS = {
-    "lab": [(it,) for it in (local_network, drag, dark)],
-    "languages": [(large_text,)],
+    "lab": [(monkey, "100")],
+    "languages": [(monkey, "200")],
     "upgrade": [(upgrade,)],
     "website": [(pictures, "en", "light", "1080x2400"), (pictures, "en", "dark", "1080x2400")],
     "store": [(pictures, "en", "light", "1080x1920"), (pictures, "tr", "light", "1080x1920")],
