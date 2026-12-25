@@ -15,6 +15,16 @@ dialog,
   --background-color-canvas: var(--surface-container-high);
 }
 
+dialog {
+  background-color: var(--background-color-canvas);
+  color: var(--text-color);
+
+  /* The import dialog itself has the focus until its contents are there. */
+  &:focus-visible {
+    outline: none;
+  }
+}
+
 /* The icon of a page's title sits on a shape, which turns as the page opens. */
 setting-pane:not([data-subpanel]) > section > moz-page-header {
   --icon-size: 20px;
