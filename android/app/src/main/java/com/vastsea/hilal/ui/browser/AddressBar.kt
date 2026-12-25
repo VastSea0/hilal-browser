@@ -62,7 +62,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.vastsea.hilal.R
@@ -156,7 +155,11 @@ private fun Address(app: AppState, tab: Tab, drag: PageDrag) {
             ) { app.panel = Panel.Address }
             .movesPage(app, drag),
     ) {
-        Row(Modifier.fillMaxSize().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.fillMaxSize().padding(start = 4.dp, end = 16.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             IconButton({ app.panel = Panel.SiteInfo }, enabled = tab.isWebsite) {
                 Icon(
                     when {
@@ -169,13 +172,13 @@ private fun Address(app: AppState, tab: Tab, drag: PageDrag) {
                     tint = if (tab.security == Security.Insecure) MaterialTheme.colorScheme.error else LocalContentColor.current,
                 )
             }
+            val host = hostOf(tab.url)
             Text(
-                if (tab.isBlank) stringResource(R.string.address_hint) else hostOf(tab.url).ifEmpty { tab.url },
-                textAlign = TextAlign.Center,
+                if (tab.isBlank) stringResource(R.string.address_hint) else host.ifEmpty { tab.url },
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                // As wide as the icon, so that the text is in the middle.
-                modifier = Modifier.weight(1f).padding(end = 48.dp),
+                // The end of a name says whose site it is.
+                overflow = if (host.isEmpty()) TextOverflow.Ellipsis else TextOverflow.StartEllipsis,
+                modifier = Modifier.weight(1f, fill = false),
             )
         }
         LoadingLine(tab)
