@@ -14,6 +14,7 @@ section of a version is the text of its GitHub release.
 
 ### Changed
 
+- Websites are shown by the engine of Firefox 162, with the security fixes of the last four months. It does not refuse cookie banners for you, because Firefox no longer has that function.
 - Nearly all of the app is new, with about half as much code. The solid and the glass style now have the same menus, lists and buttons.
 - Hilal asks before a website opens another app.
 - Boosts recolor a site exactly as on the desktop, and their editor leaves the page in view.

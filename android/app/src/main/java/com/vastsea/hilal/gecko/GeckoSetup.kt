@@ -66,8 +66,6 @@ fun createRuntime(context: Context, settings: Settings, scope: CoroutineScope): 
         .bounceTrackingProtectionMode(ContentBlocking.BounceTrackingProtectionMode.BOUNCE_TRACKING_PROTECTION_MODE_ENABLED)
         .queryParameterStrippingEnabled(true)
         .queryParameterStrippingPrivateBrowsingEnabled(true)
-        .cookieBannerHandlingMode(ContentBlocking.CookieBannerMode.COOKIE_BANNER_MODE_REJECT)
-        .cookieBannerHandlingModePrivateBrowsing(ContentBlocking.CookieBannerMode.COOKIE_BANNER_MODE_REJECT)
         .build()
     val runtime = GeckoRuntime.create(
         context,

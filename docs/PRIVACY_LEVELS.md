@@ -45,8 +45,8 @@ Everything in Strict, and also:
 
 The app has the same levels under Settings, with these differences:
 
-- Every level refuses cookie banners where it can, and never saves passwords or
-  what you type into forms. The password manager of your phone still works.
+- The app never saves passwords or what you type into forms. The password manager
+  of your phone still works.
 - A site without HTTPS shows a warning first, except in the highest level, which
   does not open it.
 - Strict leaves your location to the operating system, and Maximum has no

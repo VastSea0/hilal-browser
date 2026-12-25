@@ -100,7 +100,7 @@ dependencies {
     implementation("androidx.room:room-ktx:$room")
     ksp("androidx.room:room-compiler:$room")
 
-    implementation("org.mozilla.geckoview:geckoview-omni-$abi:153.0.20260810162159")
+    implementation("org.mozilla.geckoview:geckoview-omni-$abi:162.0.20261218144139")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
