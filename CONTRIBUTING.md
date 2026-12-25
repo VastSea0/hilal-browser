@@ -25,13 +25,9 @@ Firefox already does well.
 
 ## Android changes
 
-```bash
-cd android
-./gradlew assembleDebug
-```
-
-Pull requests that touch `android/` are built on CI, and the debug APK is
-attached to the workflow run.
+[docs/MOBILE.md](docs/MOBILE.md) says how to build the app and where its parts
+are. CI builds every pull request that touches `android/`, tries the app on an
+emulator and keeps the APK with the workflow run.
 
 ## Translations
 
@@ -44,8 +40,7 @@ See [docs/TRANSLATING.md](docs/TRANSLATING.md).
   that says what the change does.
 - Describe how you tested it. For UI changes, add a screenshot.
 - If a change affects what data leaves the user's device, update the privacy
-  policy (`www/public/privacy.html` and `www/src/components/PrivacyPage.tsx`)
-  in the same pull request.
+  policy (`www/src/privacy/`) in the same pull request.
 - Follow the upstream Mozilla style for the language you are working in. Run
   `./mach format` inside `engine/` for desktop code.
 - No emoji in code, commit messages, or documentation.
