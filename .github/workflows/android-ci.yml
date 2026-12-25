@@ -10,6 +10,7 @@ on:
       - '.github/workflows/android-ci.yml'
   pull_request:
     paths: *paths
+  workflow_dispatch:
 
 concurrency:
   group: android-ci-${{ github.ref }}

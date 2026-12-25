@@ -113,8 +113,8 @@ than `en-US` are not applied, because Firefox's source has no translations.
 ## Move to a new Firefox ESR release
 
 ESR point releases carry Mozilla's security fixes, so Hilal should move to each
-one as soon as it is out. Every day `.github/workflows/esr-watch.yml` looks for
-one. When there is one, it pushes an `esr/<version>` branch, tests it and opens
+one as soon as it is out. Every day `.github/workflows/engine-watch.yml` looks
+for one. When there is one, it pushes an `esr/<version>` branch, tests it and opens
 an issue. By hand:
 
 1. Set `firefox_version` and `commit` in `upstream.lock` to the new release tag.

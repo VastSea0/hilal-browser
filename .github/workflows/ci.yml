@@ -114,7 +114,7 @@ jobs:
               # The compare API lists at most 300 files; build when it may have cut some.
               [ "$(printf '%s\n' "$changed" | wc -l)" -lt 300 ] || changed=""
               build_paths="$(printf '%s\n' "$changed" | grep -v -E \
-                '^(scripts/ci/(ui-smoke\.py|smoke/[^/]+|android-smoke\.py|update-test\.py|distro-launch\.sh|flatpak-[^/]+|esr-bump\.sh)|scripts/(build-appimage\.sh|release\.py|[^/]+\.mjs)|scripts/ci/package-reporter\.sh|flatpak/.*|io\.github\.VastSea0\.hilal-browser\.yml|flathub\.json|\.github/workflows/(ci|release|esr-watch|verify-patches|bug-reporter|android-[^/]+)\.yml|(www|docs|media|android|playstore|branding|reporter|scripts/android-ota)/.*|.*\.md)$' || true)"
+                '^(scripts/ci/(ui-smoke\.py|smoke/[^/]+|android-smoke\.py|update-test\.py|distro-launch\.sh|flatpak-[^/]+|(esr|geckoview)-bump\.sh)|scripts/(build-appimage\.sh|release\.py|[^/]+\.mjs)|scripts/ci/package-reporter\.sh|flatpak/.*|io\.github\.VastSea0\.hilal-browser\.yml|flathub\.json|\.github/workflows/(ci|release|engine-watch|verify-patches|bug-reporter|android-[^/]+)\.yml|(www|docs|media|android|playstore|branding|reporter|scripts/android-ota)/.*|.*\.md)$' || true)"
               if [ -n "$changed" ] && [ -z "$build_paths" ]; then
                 reuse="$id"
                 echo "::notice::Only test/packaging files changed since run $id; testing its packages."

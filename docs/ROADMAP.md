@@ -16,8 +16,8 @@ What is already released is in the [changelog](../changelog.md).
 
 ## Stay secure
 
-- [x] Look for a new Firefox ESR every day, test it in CI and open an issue
-      (`.github/workflows/esr-watch.yml`).
+- [x] Look for a new Firefox ESR and a new GeckoView every day, test them in CI
+      and open an issue (`.github/workflows/engine-watch.yml`).
 - [x] Test in CI that the latest release can update itself to each new build
       (`scripts/ci/update-test.py`).
 - [x] Google Safe Browsing on the desktop, and three

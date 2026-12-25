@@ -31,6 +31,10 @@ python3 ../scripts/ci/android-smoke.py app/build/outputs/apk/release/app-release
 When you change something people see, extend the test and look at the
 screenshots.
 
+New versions of GeckoView carry Mozilla's security fixes. Every day
+`.github/workflows/engine-watch.yml` looks for one, tests the app with it on a
+`geckoview/<version>` branch and opens an issue.
+
 ## Where things are
 
 In `android/app/src/main/java/com/vastsea/hilal/`:
