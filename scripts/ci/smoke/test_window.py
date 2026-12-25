@@ -140,6 +140,18 @@ class WindowTest(BrowserTest):
                 self.assertEqual(self.browser.js("return gBrowser.selectedTab.label"), "Questions")
                 self.browser.js("PopupNotifications.panel.hidePopup()")
 
+    def test_the_print_dialog_is_not_cut_off(self):
+        """Firefox lets dialogs of a page overlap the toolbar, but here the page is a card."""
+        self.open_tab("/long")
+        self.browser.press("Accel+P")
+        self.browser.wait("return document.querySelector(args[0])?.clientHeight > 300", ".dialogBox[sizeto=available]")
+        dialog, page = self.box(".dialogBox[sizeto=available]"), self.box("#tabbrowser-tabbox")
+        self.browser.screenshot("print-dialog")
+        self.browser.press("Escape")
+        self.browser.wait("return !document.querySelector(args[0])", ".dialogBox[sizeto=available]")
+        self.assertGreater(dialog["top"], page["top"])
+        self.assertLess(dialog["bottom"], page["bottom"])
+
     def test_popups_of_pages_have_an_address_and_a_menu(self):
         self.open_tab("/questions")
         with self.browser.in_page():

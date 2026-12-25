@@ -95,6 +95,16 @@
   box-shadow: none;
 }
 
+/* Firefox pulls dialogs up over the toolbar, where the card would cut them off. */
+#tabbrowser-tabbox .dialogStack:not(.content-prompt-dialog) > .dialogOverlay {
+  box-sizing: border-box;
+  padding-top: var(--hilal-gap);
+
+  > .dialogBox:not(.spotlightBox) {
+    margin-top: 0;
+  }
+}
+
 /* The sidebar */
 
 #sidebar-container[sidebar-launcher-expanded] {
