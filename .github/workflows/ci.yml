@@ -225,14 +225,16 @@ jobs:
           path: appimage/
           retention-days: 14
 
-      # The browser draws its own window buttons, as it does on GNOME and KDE.
       - name: UI smoke (X11)
         if: matrix.session == 'x11'
+        env:
+          # There the browser draws its own window buttons.
+          XDG_CURRENT_DESKTOP: GNOME
         run: |
           dbus-run-session -- xvfb-run -a -s "-screen 0 1600x1000x24" sh -c '
             openbox &
             exec python3 scripts/ci/ui-smoke.py --binary app/firefox/firefox --out ui-smoke \
-              --pref browser.tabs.inTitlebar=1 --needs-safe-browsing-key'
+              --needs-safe-browsing-key'
 
       # Runners have no FUSE, so the AppImage unpacks itself for each launch.
       - name: UI smoke (AppImage)
@@ -378,11 +380,13 @@ jobs:
           flatpak run --user --command=flatpak-builder-lint org.flatpak.Builder repo repo
 
       - name: UI smoke inside the Flatpak
+        env:
+          XDG_CURRENT_DESKTOP: GNOME
         run: |
           dbus-run-session -- xvfb-run -a -s "-screen 0 1600x1000x24" sh -c '
             openbox &
             exec python3 scripts/ci/ui-smoke.py --binary scripts/ci/flatpak-run.sh --out ui-smoke \
-              --pref browser.tabs.inTitlebar=1 --package-manager'
+              --package-manager'
 
       - uses: actions/upload-artifact@v7
         if: always()
