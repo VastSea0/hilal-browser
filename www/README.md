@@ -43,6 +43,12 @@ levels are those of `docs/PRIVACY_LEVELS.md`. `npm test` compares what it can.
 The release notes page shows `changelog.md` and `android/changelog.md` of this
 repository.
 
+## Pictures
+
+`scripts/pictures.py` opens real websites in the browser and takes the
+`desktop-*` pictures in `public/screens`. The README, the docs and the software
+centers on Linux show them, too. Run it again when the window has changed.
+
 ## Languages
 
 Strings live in `src/i18n/en.ts` and `src/i18n/tr.ts`. To add a language,
