@@ -301,6 +301,10 @@ class AppTest(unittest.TestCase):
         self.phone.key("BACK")
         self.phone.see("Menu")
         self.phone.screenshot("glass")
+        self.phone.tap("Menu")
+        self.phone.tap("Colors")
+        self.phone.see("Automatic Boosts")
+        self.phone.screenshot("glass-panel")
 
     def test_link_from_another_app(self):
         self.begin()

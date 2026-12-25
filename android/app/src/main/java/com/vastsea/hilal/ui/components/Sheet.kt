@@ -95,7 +95,7 @@ fun Sheet(
     Box(Modifier.fillMaxSize()) {
         Scrim(stringResource(R.string.close), onClick = { closeThen {} }, alpha = { dim })
         BottomSheet(
-            Modifier.align(Alignment.BottomCenter),
+            Modifier.align(Alignment.TopCenter),
             state,
             onClosed,
             dragHandle = null,
