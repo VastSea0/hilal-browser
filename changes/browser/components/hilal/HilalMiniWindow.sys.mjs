@@ -41,6 +41,8 @@ export const HilalMiniWindow = {
 
   initWindow(win) {
     if (!win.toolbar.visible && !win.browsingContext.isDocumentPiP) {
+      // Otherwise the next normal window gets its size and place.
+      win.document.documentElement.removeAttribute("persist");
       const button = win.document.getElementById("hilal-open-as-tab-button");
       button.addEventListener("command", () => openAsTab(win));
       button.hidden = false;

@@ -124,6 +124,21 @@ class LinksFromOtherAppsTest(BrowserTest):
         self.browser.wait("return [...Services.wm.getEnumerator('navigator:browser')].length == 1")
         self.assertEqual(self.site.requests.count("/two"), 1)
 
+    def test_normal_windows_do_not_get_its_size(self):
+        stored = """
+          const store = name => Services.xulStore.getValue("chrome://browser/content/browser.xhtml", "main-window", name);
+          return ["width", "height", "screenX", "screenY"].map(store);
+        """
+        before = self.browser.js(stored)
+        self.open_link("/two")
+        self.browser.wait(
+            """
+              const small = Services.wm.getMostRecentWindow("navigator:browser");
+              return small != window && small.gBrowser?.selectedTab.label == "Two";
+            """
+        )
+        self.assertEqual(self.browser.js(stored), before)
+
     def test_links_can_open_in_tabs(self):
         self.set_prefs({"browser.link.open_newwindow.override.external": 3})
         self.open_link("/two")
