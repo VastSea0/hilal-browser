@@ -2,6 +2,7 @@
 
 import base64
 import importlib.util
+import re
 import subprocess
 import sys
 import time
@@ -182,14 +183,43 @@ def permissions():
 
 
 def local_network():
+    port = re.search(r":(\d+)", SITE.url("/", "x"))[1]
+    phone.adb("reverse", "tcp:8000", f"tcp:{port}")
     visit("https://lna-testing.notyetsecure.com/", 8)
-    labels = phone.labels()
-    write("local-network", labels)
-    show("local-network")
     phone.tap("Fetch!")
     time.sleep(3)
     show("ask-local-network")
     write("ask-local-network")
+
+
+def frames(name, seconds=4):
+    """How often the app draws while nothing happens."""
+    phone.shell(f"dumpsys gfxinfo {APP} reset")
+    time.sleep(seconds)
+    count = re.search(r"Total frames rendered: (\d+)", phone.shell(f"dumpsys gfxinfo {APP}"))[1]
+    print("LAB-FRAMES", name, count, "in", seconds, "s", flush=True)
+
+
+def drag():
+    fresh()
+    frames("start")
+    for name in ("Lunar_phase", "Crescent"):
+        visit(WIKI + name, 10)
+    frames("page")
+    width, height = phone.size
+    y = height - 159
+
+    def pull(name, places):
+        kinds = ["DOWN"] + ["MOVE"] * (len(places) - 1)
+        phone.shell("; ".join(f"input motionevent {kind} {x} {y}" for kind, (x, y) in zip(kinds, places)))
+        time.sleep(1)
+        show(name)
+        phone.shell("input motionevent UP {} {}".format(*places[-1]))
+        time.sleep(2)
+        show(name + "-end")
+
+    pull("sideways", [(width // 4 + i * width // 20, y) for i in range(12)])
+    pull("upwards", [(width // 2, y - i * 25) for i in range(9)])
 
 
 def about():
@@ -246,28 +276,32 @@ def large_text():
 def dark():
     phone.shell("cmd uimode night yes")
     fresh()
-    phone.tap("Menu")
-    time.sleep(1.5)
-    show("dark-menu")
-    to_page()
     menu("Settings")
     phone.scroll_to("Glass")
     phone.tap("Glass")
     time.sleep(1)
-    show("glass-settings")
     to_page()
     show("glass-start")
-    visit("https://www.google.com/", 8)
+    frames("glass-start")
+    visit(WIKI + "Crescent", 12)
+    show("glass-page")
+    frames("glass-page")
     menu("Boost this site")
     show("glass-boosts")
+    frames("glass-boosts")
     phone.tap("Night owl")
     time.sleep(2)
     show("glass-boost")
+    frames("glass-boost")
     to_page()
     menu("Colors")
     show("glass-colors")
     to_page()
-    time.sleep(1)
+    visit(SITE.url("/article", phone.computer), 4)
+    menu("Boost this site")
+    phone.tap("Night owl")
+    time.sleep(2)
+    to_page()
     show("night-short", 1080, quality=60)
     phone.tap("Menu")
     time.sleep(1.5)
@@ -468,7 +502,7 @@ def pictures(language, theme, size):
 
 
 PARTS = {
-    "lab": [(it,) for it in (tabs, split, find, local_network, about, dark)],
+    "lab": [(it,) for it in (local_network, drag, dark)],
     "languages": [(large_text,)],
     "upgrade": [(upgrade,)],
     "website": [(pictures, "en", "light", "1080x2400"), (pictures, "en", "dark", "1080x2400")],

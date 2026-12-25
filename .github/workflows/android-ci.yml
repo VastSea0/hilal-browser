@@ -45,7 +45,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [test, lab, languages, website]
+        part: [test, lab, languages]
     steps:
       - uses: actions/checkout@v7
 
