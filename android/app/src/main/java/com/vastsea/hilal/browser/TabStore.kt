@@ -14,6 +14,8 @@ import com.vastsea.hilal.data.HistoryDao
 import com.vastsea.hilal.data.Settings
 import com.vastsea.hilal.data.with
 import com.vastsea.hilal.downloads.DownloadController
+import com.vastsea.hilal.downloads.embeddedFile
+import com.vastsea.hilal.downloads.fileNameOf
 import com.vastsea.hilal.gecko.await
 import com.vastsea.hilal.search.hostOf
 import java.io.File
@@ -453,6 +455,13 @@ class TabStore(
     }
 
     fun download(url: String, tab: Tab) {
+        if (url.startsWith("data:")) return save(embeddedFile(url), tab.isPrivate)
+        val failed = BrowserEvent.DownloadFailed(Uri.parse(url).lastPathSegment ?: url)
+        // Gecko takes no other addresses, for example those of add-ons.
+        if (!url.startsWith("http") && !url.startsWith("blob:")) {
+            events.trySend(failed)
+            return
+        }
         // The cookies of an isolated workspace cannot be sent here, and the others must not be.
         val flags = when {
             tab.isPrivate -> GeckoWebExecutor.FETCH_FLAGS_PRIVATE
@@ -461,24 +470,21 @@ class TabStore(
         }
         val request = WebRequest.Builder(url).referrer(tab.url).build()
         GeckoWebExecutor(runtime).fetch(request, flags).accept(
-            { response -> if (response != null) save(response, tab.isPrivate) },
-            { events.trySend(BrowserEvent.DownloadFailed(Uri.parse(url).lastPathSegment ?: url)) },
+            { response -> if (response == null || response.statusCode >= 400) events.trySend(failed) else save(response, tab.isPrivate) },
+            { events.trySend(failed) },
         )
     }
 
     internal fun save(response: WebResponse, isPrivate: Boolean) {
-        val type = response.headers.entries.find { it.key.equals("Content-Type", ignoreCase = true) }?.value
-        if (type?.startsWith("application/x-xpinstall") == true) {
+        if (response.headers["content-type"]?.startsWith("application/x-xpinstall") == true) {
             response.body?.close()
             installAddon(response.uri)
             return
         }
+        val name = fileNameOf(response)
         scope.launch {
-            val name = downloads.save(response, isPrivate)
-            events.send(
-                if (name != null) BrowserEvent.Downloaded(name)
-                else BrowserEvent.DownloadFailed(Uri.parse(response.uri).lastPathSegment ?: response.uri),
-            )
+            val isSaved = downloads.save(response, name, isPrivate)
+            events.send(if (isSaved) BrowserEvent.Downloaded(name) else BrowserEvent.DownloadFailed(name))
         }
     }
 

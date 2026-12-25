@@ -31,6 +31,9 @@ section of a version is the text of its GitHub release.
 - A page that crashed was loaded again and again. Now you decide when to try again.
 - Closing all tabs loaded each of them once more.
 - Downloads from a workspace with logins of its own were not signed in.
+- Many downloads had a wrong name: “Report 2.1.pdf” became “Report 2.bin”.
+- Saving a picture that is part of the page itself closed the app.
+- Deleting a running download did not stop it.
 - Pages in the history had the title of the page before them.
 - Turning the color wheel of a Boost stopped after the first step.
 - With buttons instead of gestures at the bottom of the phone, the end of a page was hidden.

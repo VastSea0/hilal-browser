@@ -25,7 +25,11 @@ PAGES = {
       <button onclick="document.title = confirm('Are you there?') ? 'Yes' : 'No'">Ask</button>
       <p><select aria-label=Number onchange="document.title = value"><option>One<option>Two<option>Three</select>""",
     "/article": "<title>Article</title><h1>Headline</h1>",
-    "/file": """<title>File</title><a href=/hilal.zip>Get the file</a>""",
+    # The last two are in the page itself.
+    "/file": """<title>File</title><a href=/hilal.zip>Get the file</a>
+      <p><a href="data:application/octet-stream,Hello" download="Notes 2.1.txt">Get the notes</a>
+      <p><img alt=Pixel width=200 height=200 src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJ
+        AAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==">""",
     "/hilal.zip": ("application/zip", b"PK\5\6" + bytes(18)),
 }
 
@@ -87,6 +91,10 @@ class Phone:
     def tap(self, label):
         x, y = self.see(label)
         self.shell(f"input tap {x} {y}")
+
+    def hold(self, label):
+        x, y = self.see(label)
+        self.shell(f"input swipe {x} {y} {x} {y} 900")
 
     def scroll_to(self, label):
         width, height = self.size
@@ -249,8 +257,18 @@ class AppTest(unittest.TestCase):
         self.open("/file")
         self.phone.tap("Get the file")
         self.phone.see("hilal.zip downloaded")
+        self.phone.tap("Get the notes")
+        self.phone.see("Notes 2.1.txt downloaded")
+        self.phone.hold("Pixel")
+        self.phone.tap("Save picture")
+        self.phone.see("download.png downloaded")
         self.phone.tap("Show")
-        self.phone.see("hilal.zip")
+        for name in ("hilal.zip", "Notes 2.1.txt", "download.png"):
+            self.phone.see(name)
+        # The app must not crash if the file is gone.
+        self.phone.shell("rm '/sdcard/Download/Notes 2.1.txt'")
+        self.phone.tap("Notes 2.1.txt")
+        time.sleep(2)
 
     def test_private_tab(self):
         self.begin()

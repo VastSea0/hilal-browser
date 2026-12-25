@@ -349,6 +349,7 @@
     <string name="downloads_empty">Files you download appear here</string>
     <string name="download_running">Downloading…</string>
     <string name="download_failed">Not downloaded</string>
+    <string name="download_gone">This file no longer exists</string>
     <string name="downloaded">%1$s downloaded</string>
     <string name="not_downloaded">Couldn’t download %1$s</string>
 

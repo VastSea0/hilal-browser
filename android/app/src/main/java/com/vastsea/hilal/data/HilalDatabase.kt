@@ -43,10 +43,10 @@ data class DownloadEntry(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val fileName: String,
     val url: String,
-    val contentUri: String?,
+    val contentUri: String? = null,
     val mimeType: String?,
-    val sizeBytes: Long,
-    val status: Int,
+    val sizeBytes: Long = 0,
+    val status: Int = STATUS_RUNNING,
     val created: Long = System.currentTimeMillis(),
 ) {
     companion object {

@@ -1,62 +1,69 @@
 package com.vastsea.hilal.downloads
 
-import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
-import android.provider.MediaStore
-import android.webkit.MimeTypeMap
-import android.webkit.URLUtil
+import android.provider.MediaStore.Downloads
+import android.util.Log
 import androidx.core.content.FileProvider
+import androidx.core.content.contentValuesOf
 import com.vastsea.hilal.data.DownloadDao
 import com.vastsea.hilal.data.DownloadEntry
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
 import org.mozilla.geckoview.WebResponse
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
+import java.io.OutputStream
+import java.util.concurrent.ConcurrentHashMap
 
-/**
- * Saves responses Gecko hands over as downloads. The body is streamed from Gecko's own
- * response, so cookies, POST results and blob: URLs work without fetching the URL again.
- */
+/** Saves what Gecko does not show itself. The data comes from Gecko, so that cookies, forms and blob: addresses work. */
 class DownloadController(private val context: Context, private val dao: DownloadDao) {
     val downloads = dao.all()
+    private val running = ConcurrentHashMap<Long, Job>()
 
-    /** Returns the file name on success, null on failure. */
-    suspend fun save(response: WebResponse, isPrivate: Boolean): String? {
-        val body = response.body ?: return null
-        val mime = response.headers.entries
-            .firstOrNull { it.key.equals("Content-Type", ignoreCase = true) }
-            ?.value?.substringBefore(';')?.trim()
-        val disposition = response.headers.entries
-            .firstOrNull { it.key.equals("Content-Disposition", ignoreCase = true) }?.value
-        val fileName = URLUtil.guessFileName(response.uri, disposition, mime).sanitized()
-        val id = if (isPrivate) null else dao.insert(
-            DownloadEntry(fileName = fileName, url = response.uri, contentUri = null, mimeType = mime, sizeBytes = 0, status = DownloadEntry.STATUS_RUNNING)
-        )
-        return withContext(Dispatchers.IO) {
-            val result = runCatching { write(body, fileName, mime) }
-            id?.let {
-                val (uri, size) = result.getOrNull() ?: (null to 0L)
-                dao.finish(it, if (uri != null) DownloadEntry.STATUS_DONE else DownloadEntry.STATUS_FAILED, size, uri?.toString())
-            }
-            if (result.isSuccess) fileName else null
+    /** Saves the file under [name], and says whether that worked. Private downloads do not get into the list. */
+    suspend fun save(response: WebResponse, name: String, isPrivate: Boolean): Boolean {
+        val body = response.body ?: return false
+        val type = typeOf(name)
+        // An address with "data:" contains the whole file.
+        val url = response.uri.takeUnless { it.startsWith("data:", ignoreCase = true) }.orEmpty()
+        val id = if (isPrivate) null else dao.insert(DownloadEntry(fileName = name, url = url, mimeType = type))
+        if (id != null) running[id] = currentCoroutineContext().job
+        try {
+            val (uri, size) = withContext(Dispatchers.IO) { body.use { write(it, name, type) } }
+            if (id != null) dao.finish(id, DownloadEntry.STATUS_DONE, size, uri.toString())
+            return true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // The connection broke, the storage is full, or Android refuses the file.
+            Log.w("Downloads", "Could not save a file", e)
+            if (id != null) dao.finish(id, DownloadEntry.STATUS_FAILED, 0, null)
+            return false
+        } finally {
+            if (id != null) running.remove(id)
         }
     }
 
+    /** Deletes the file, too, and stops the download if it is not finished. */
     suspend fun delete(entry: DownloadEntry) {
+        running[entry.id]?.cancel()
+        dao.delete(entry.id)
+        val uri = Uri.parse(entry.contentUri ?: return)
         withContext(Dispatchers.IO) {
-            val uri = entry.contentUri?.let(Uri::parse)
-            runCatching {
-                when {
-                    uri?.scheme == "file" -> File(uri.path ?: "").delete()
-                    uri != null -> context.contentResolver.delete(uri, null, null) > 0
-                    else -> false
-                }
+            try {
+                context.contentResolver.delete(uri, null, null)
+            } catch (_: SecurityException) {
+                // Another app has replaced the file.
             }
-            dao.delete(entry.id)
         }
     }
 
@@ -65,45 +72,48 @@ class DownloadController(private val context: Context, private val dao: Download
 
     suspend fun failInterrupted() = dao.failInterrupted()
 
-    private fun write(body: InputStream, fileName: String, mime: String?): Pair<Uri, Long> {
-        val type = mime ?: MimeTypeMap.getSingleton()
-            .getMimeTypeFromExtension(fileName.substringAfterLast('.', "").lowercase())
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val resolver = context.contentResolver
-            val values = ContentValues().apply {
-                put(MediaStore.Downloads.DISPLAY_NAME, fileName)
-                type?.let { put(MediaStore.Downloads.MIME_TYPE, it) }
-                put(MediaStore.Downloads.IS_PENDING, 1)
-            }
-            val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-                ?: error("MediaStore refused $fileName")
-            try {
-                val size = resolver.openOutputStream(uri)!!.use { out -> body.use { it.copyTo(out) } }
-                resolver.update(uri, ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }, null, null)
-                return uri to size
-            } catch (e: Exception) {
-                resolver.delete(uri, null, null)
-                throw e
-            }
+    /** Returns the address and the size of the new file. */
+    private suspend fun write(body: InputStream, name: String, type: String?): Pair<Uri, Long> {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return writeToOwnFolder(body, name)
+
+        val files = context.contentResolver
+        val values = contentValuesOf(Downloads.DISPLAY_NAME to name, Downloads.MIME_TYPE to type, Downloads.IS_PENDING to 1)
+        val uri = files.insert(Downloads.EXTERNAL_CONTENT_URI, values) ?: throw IOException("No place for the file")
+        try {
+            val size = files.openOutputStream(uri)!!.use { body.copyWhileActive(it) }
+            files.update(uri, contentValuesOf(Downloads.IS_PENDING to 0), null, null)
+            return uri to size
+        } catch (e: Exception) {
+            files.delete(uri, null, null)
+            throw e
         }
-        // Before Android 10 there is no MediaStore.Downloads; keep files in app storage.
-        val dir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: context.filesDir
-        val file = uniqueFile(dir, fileName)
-        val size = file.outputStream().use { out -> body.use { it.copyTo(out) } }
-        // file:// URIs crash ACTION_VIEW with FileUriExposedException; share
-        // through FileProvider so other apps can read the file.
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-        return uri to size
     }
 
-    private fun uniqueFile(dir: File, name: String): File {
-        var file = File(dir, name)
-        var n = 1
-        val base = name.substringBeforeLast('.')
-        val ext = name.substringAfterLast('.', "").let { if (it.isEmpty()) "" else ".$it" }
-        while (file.exists()) file = File(dir, "$base (${n++})$ext")
-        return file
+    /** Before Android 10, the common folder needs a permission. */
+    private suspend fun writeToOwnFolder(body: InputStream, name: String): Pair<Uri, Long> {
+        val folder = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: throw IOException("No storage")
+        val (start, end) = name.lastIndexOf('.').let { if (it < 0) name to "" else name.take(it) to name.drop(it) }
+        val file = generateSequence(1) { it + 1 }
+            .map { File(folder, if (it == 1) name else "$start ($it)$end") }
+            .first { !it.exists() }
+        try {
+            val size = file.outputStream().use { body.copyWhileActive(it) }
+            return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file) to size
+        } catch (e: Exception) {
+            file.delete()
+            throw e
+        }
     }
 
-    private fun String.sanitized() = replace(Regex("[\\\\/:*?\"<>|]"), "_").ifBlank { "download" }
+    private suspend fun InputStream.copyWhileActive(out: OutputStream): Long {
+        val buffer = ByteArray(64 * 1024)
+        var size = 0L
+        while (true) {
+            currentCoroutineContext().ensureActive()
+            val count = read(buffer)
+            if (count < 0) return size
+            out.write(buffer, 0, count)
+            size += count
+        }
+    }
 }

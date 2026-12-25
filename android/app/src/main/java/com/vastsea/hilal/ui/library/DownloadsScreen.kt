@@ -48,7 +48,7 @@ fun DownloadsScreen(controller: DownloadController, onBack: () -> Unit) {
                 summary = when (entry.status) {
                     DownloadEntry.STATUS_RUNNING -> stringResource(R.string.download_running)
                     DownloadEntry.STATUS_FAILED -> stringResource(R.string.download_failed)
-                    else -> "${Formatter.formatShortFileSize(context, entry.sizeBytes)} · ${hostOf(entry.url)}"
+                    else -> listOf(Formatter.formatShortFileSize(context, entry.sizeBytes), hostOf(entry.url)).filter { it.isNotEmpty() }.joinToString(" · ")
                 },
                 leading = {
                     when (entry.status) {
@@ -77,5 +77,8 @@ private fun Context.open(entry: DownloadEntry) {
         startActivity(intent)
     } catch (_: ActivityNotFoundException) {
         Toast.makeText(this, R.string.no_app, Toast.LENGTH_SHORT).show()
+    } catch (_: SecurityException) {
+        // Android says so if the file was deleted.
+        Toast.makeText(this, R.string.download_gone, Toast.LENGTH_SHORT).show()
     }
 }

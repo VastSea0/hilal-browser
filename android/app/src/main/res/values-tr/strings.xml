@@ -348,6 +348,7 @@
     <string name="downloads_empty">İndirdiğiniz dosyalar burada görünür</string>
     <string name="download_running">İndiriliyor…</string>
     <string name="download_failed">İndirilemedi</string>
+    <string name="download_gone">Bu dosya artık yok</string>
     <string name="downloaded">%1$s indirildi</string>
     <string name="not_downloaded">%1$s indirilemedi</string>
 

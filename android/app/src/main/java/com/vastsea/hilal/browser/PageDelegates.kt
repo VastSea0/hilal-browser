@@ -151,7 +151,7 @@ internal class PageDelegate(
     }
 
     override fun onContextMenu(session: GeckoSession, screenX: Int, screenY: Int, element: ContentDelegate.ContextElement) {
-        if (element.linkUri != null || element.srcUri != null) tabs.requests += PageRequest.Menu(tab, element)
+        if (element.linkUri != null || element.type == ContentDelegate.ContextElement.TYPE_IMAGE) tabs.requests += PageRequest.Menu(tab, element)
     }
 
     override fun onExternalResponse(session: GeckoSession, response: WebResponse) = tabs.save(response, tab.isPrivate)

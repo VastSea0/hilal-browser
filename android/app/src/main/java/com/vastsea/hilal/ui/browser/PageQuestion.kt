@@ -313,10 +313,12 @@ private fun ElementMenu(app: AppState, tab: Tab, element: ContextElement, onClos
     val tabs = app.hilal.tabs
     val link = element.linkUri
     val picture = element.srcUri.takeIf { element.type == ContextElement.TYPE_IMAGE }
+    // The address of an embedded picture is the picture itself, so it is much too long to show or copy.
+    val pictureAddress = picture?.takeUnless { it.startsWith("data:") }
     fun openBeside(url: String) = tabs.newTab(url, tab.isPrivate, select = false, parent = tab)
 
     Sheet(onClosed) { closeThen ->
-        (element.title ?: link ?: picture)?.let {
+        (element.title ?: link ?: pictureAddress)?.let {
             Text(it, Modifier.padding(horizontal = 8.dp), maxLines = 3, style = MaterialTheme.typography.titleSmall)
         }
         if (link != null) Group {
@@ -328,9 +330,9 @@ private fun ElementMenu(app: AppState, tab: Tab, element: ContextElement, onClos
             ListRow(stringResource(R.string.share), icon = Icons.Outlined.Share) { closeThen { app.share(link) } }
         }
         if (picture != null) Group {
-            ListRow(stringResource(R.string.image_open), icon = Icons.Outlined.Image) { closeThen { openBeside(picture) } }
+            if (pictureAddress != null) ListRow(stringResource(R.string.image_open), icon = Icons.Outlined.Image) { closeThen { openBeside(picture) } }
             ListRow(stringResource(R.string.image_save), icon = Icons.Outlined.Download) { closeThen { tabs.download(picture, tab) } }
-            ListRow(stringResource(R.string.image_copy_link), icon = Icons.Outlined.ContentCopy) { closeThen { app.copy(picture) } }
+            if (pictureAddress != null) ListRow(stringResource(R.string.image_copy_link), icon = Icons.Outlined.ContentCopy) { closeThen { app.copy(picture) } }
         }
     }
 }
