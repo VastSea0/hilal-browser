@@ -25,6 +25,7 @@ PAGES = {
       <button onclick="document.title = confirm('Are you there?') ? 'Yes' : 'No'">Ask</button>
       <p><select aria-label=Number onchange="document.title = value"><option>One<option>Two<option>Three</select>""",
     "/article": "<title>Article</title><h1>Headline</h1>",
+    "/film": "<title>Film</title><button onclick='document.documentElement.requestFullscreen()'>Fill the screen</button>",
     # The last two are in the page itself.
     "/file": """<title>File</title><a href=/hilal.zip>Get the file</a>
       <p><a href="data:application/octet-stream,Hello" download="Notes 2.1.txt">Get the notes</a>
@@ -158,7 +159,7 @@ class AppTest(unittest.TestCase):
     def open(self, path):
         """Opens a page as another app does."""
         self.phone.start("-a", "android.intent.action.VIEW", "-d", self.url(path))
-        self.phone.wait(lambda: path in self.site.requests, f"Loading {path}")
+        self.phone.wait(lambda: path.partition("#")[0] in self.site.requests, f"Loading {path}")
 
     def test_welcome(self):
         self.phone.screenshot("welcome-top")
@@ -199,6 +200,60 @@ class AppTest(unittest.TestCase):
         self.phone.tap("Close all tabs")
         self.phone.tap("Undo")
         self.phone.see("Home")
+
+    def test_swiping_the_address_bar(self):
+        self.begin()
+        self.open("/")
+        self.open("/two")
+        self.phone.see("Tabs: 3")
+        _, y = self.phone.see("10.0.2.2")
+        width, _ = self.phone.size
+        self.phone.shell(f"input swipe {width * 3 // 10} {y} {width * 8 // 10} {y} 300")
+        self.phone.see("Home")
+
+    def test_link_menu(self):
+        self.begin()
+        self.open("/")
+        self.phone.hold("Two")
+        self.phone.tap("Open in new tab")
+        self.phone.see("Tabs: 3")
+
+    def test_workspaces(self):
+        self.begin()
+        self.open("/account#Ada")
+        self.phone.see("name=Ada")
+        self.phone.tap("Tabs: 2")
+        self.phone.tap("Work · 0")
+        self.phone.tap("New tab")
+        self.phone.tap("Search or type URL")
+        self.phone.type(self.url("/account"))
+        self.phone.key("ENTER")
+        self.phone.see("Nobody")
+
+    def test_find_in_page(self):
+        self.begin()
+        self.open("/long")
+        self.phone.tap("Menu")
+        self.phone.tap("Find in page")
+        self.phone.type("lines")
+        self.phone.see("1/300")
+        self.phone.screenshot("find")
+        self.phone.tap("Next match")
+        self.phone.see("2/300")
+
+    def test_full_screen(self):
+        self.begin()
+        self.open("/film")
+        self.phone.tap("Fill the screen")
+        self.phone.see_no("Menu")
+        self.phone.key("BACK")
+        self.phone.tap("Menu")
+        self.phone.tap("Split view")
+        self.phone.see("Shortcuts")
+        self.phone.tap("Fill the screen")
+        self.phone.see_no("Shortcuts")
+        self.phone.key("BACK")
+        self.phone.see("Shortcuts")
 
     def test_split_view(self):
         self.begin()
