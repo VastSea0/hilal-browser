@@ -53,7 +53,12 @@ class Phone:
         return [*ElementTree.fromstring(match[0]).iter("node")] if match else []
 
     def find(self, label):
-        return next((node for node in self.nodes() if label in (node.get("text"), node.get("content-desc"))), None)
+        """The middle of what has this label."""
+        for node in self.nodes():
+            if label in (node.get("text"), node.get("content-desc")):
+                left, top, right, bottom = map(int, re.findall(r"-?\d+", node.get("bounds")))
+                return (left + right) // 2, (top + bottom) // 2
+        return None
 
     def wait(self, check, what, timeout=30):
         end = time.monotonic() + timeout
@@ -71,8 +76,8 @@ class Phone:
         self.wait(lambda: self.find(label) is None, f"No “{label}”")
 
     def tap(self, label):
-        left, top, right, bottom = map(int, re.findall(r"\d+", self.see(label).get("bounds")))
-        self.shell(f"input tap {(left + right) // 2} {(top + bottom) // 2}")
+        x, y = self.see(label)
+        self.shell(f"input tap {x} {y}")
 
     def scroll_to(self, label):
         width, height = self.size
