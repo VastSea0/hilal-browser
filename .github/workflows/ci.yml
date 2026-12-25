@@ -225,6 +225,21 @@ jobs:
           path: appimage/
           retention-days: 14
 
+      - name: Pictures
+        if: matrix.session == 'x11'
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y -qq imagemagick webp fonts-inter fonts-liberation picom > /dev/null
+          mkdir -p ~/.config/gtk-3.0
+          printf '[Settings]\ngtk-font-name=Inter 11\n' > ~/.config/gtk-3.0/settings.ini
+          timeout 600 dbus-run-session -- xvfb-run -a -s "-screen 0 2560x1600x24" sh -c '
+            openbox &
+            picom --backend xrender --config /dev/null &
+            exec python3 www/scripts/pictures.py "$PWD/app/firefox/firefox"' || true
+          for file in www/public/screens/desktop-*.webp; do
+            base64 -w 8000 "$file" | sed "s/^/LAB-IMAGE $(basename "$file" .webp) /"
+          done
+
       - name: UI smoke (X11)
         if: matrix.session == 'x11'
         env:
@@ -435,6 +450,13 @@ jobs:
           MAR_KEY: ${{ secrets.HILAL_MAR_SIGNING_KEY }}
         run: scripts/make-full-update.sh "$PWD/app/Hilal Browser.app" "$PWD/signed/hilal-macos.complete.mar"
 
+      - name: Lab
+        continue-on-error: true
+        env:
+          LAB: "1"
+        run: |
+          python3 scripts/ci/ui-smoke.py --binary "app/Hilal Browser.app/Contents/MacOS/firefox" --out ui-smoke-lab --only test_lab
+
       - name: UI smoke
         run: |
           python3 scripts/ci/ui-smoke.py --binary "app/Hilal Browser.app/Contents/MacOS/firefox" --out ui-smoke
@@ -492,6 +514,13 @@ jobs:
         run: |
           $zip = Get-ChildItem package/*.win64.zip | Select-Object -First 1
           Expand-Archive $zip.FullName -DestinationPath app
+
+      - name: Lab
+        continue-on-error: true
+        env:
+          LAB: "1"
+          PYTHONUTF8: "1"
+        run: python scripts/ci/ui-smoke.py --binary app/firefox/hilal.exe --out ui-smoke-lab --only test_lab
 
       - name: UI smoke (portable zip)
         run: python scripts/ci/ui-smoke.py --binary app/firefox/hilal.exe --out ui-smoke
