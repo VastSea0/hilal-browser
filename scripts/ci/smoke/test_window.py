@@ -167,6 +167,17 @@ class WindowTest(BrowserTest):
         self.assertGreater(dialog["top"], page["top"])
         self.assertLess(dialog["bottom"], page["bottom"])
 
+    def test_a_page_that_is_still_loading_has_no_menu(self):
+        # Such a page does not handle the click.
+        state = self.browser.js(
+            """
+              const click = new PointerEvent("contextmenu", { bubbles: true, cancelable: true, button: 2 });
+              gBrowser.selectedBrowser.dispatchEvent(click);
+              return document.getElementById("contentAreaContextMenu").state;
+            """
+        )
+        self.assertEqual(state, "closed")
+
     def test_popups_of_pages_have_an_address_and_a_menu(self):
         self.open_tab("/questions")
         with self.browser.in_page():

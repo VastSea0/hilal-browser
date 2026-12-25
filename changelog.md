@@ -33,6 +33,7 @@ The Android app has its own file, `android/changelog.md`.
 - The last tab of a workspace can be closed or moved to another window without closing the tabs of the other workspaces.
 - Duplicating a new tab twice in a row no longer closes the browser.
 - Opening a tab no longer stops the window for a moment.
+- A right-click on a page that is just opening no longer shows a menu with every item there is.
 - Much less memory at the first start, and an open new tab page no longer keeps the processor busy.
 - Alt and F10 open the menu bar on Linux, and full screen hides all bars.
 - On Windows, buttons in the title bar work with one click, and a double click on them no longer resizes the window.

@@ -35,7 +35,7 @@ class BrowserWindow {
     }
     document.getElementById("hilal-copy-link-button").addEventListener("command", this);
     for (const type of ["popupshowing", "popupshown", "popuphidden"]) {
-      win.addEventListener(type, this);
+      win.addEventListener(type, this, true);
     }
     for (const command of document.getElementById("hilalCommandSet").children) {
       command.toggleAttribute("disabled", !win.toolbar.visible);
@@ -61,13 +61,14 @@ class BrowserWindow {
     }
   }
 
-  handleEvent({ type, target }) {
+  handleEvent(event) {
+    const { type, target } = event;
     switch (type) {
       case "command":
         this.#command(target);
         break;
       case "popupshowing":
-        this.#prepare(target);
+        this.#prepare(event);
         break;
       case "popupshown":
         this.#trackPopup(target);
@@ -122,11 +123,19 @@ class BrowserWindow {
     gBrowser.selectedTab = tab;
   }
 
-  #prepare(popup) {
-    const { CustomizableUI, document } = this.#win;
-    switch (popup.id) {
+  #prepare(event) {
+    const { CustomizableUI, document, nsContextMenu } = this.#win;
+    switch (event.target.id) {
+      case "contentAreaContextMenu":
+        // A page that is still loading does not say what is under the pointer.
+        // Firefox would show all items of the menu.
+        if (!nsContextMenu.contentData) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        break;
       case "hilal-closed-tabs-popup":
-        this.#fillClosedTabs(popup);
+        this.#fillClosedTabs(event.target);
         break;
       case "menu_viewPopup":
       case "toolbar-context-menu": {
