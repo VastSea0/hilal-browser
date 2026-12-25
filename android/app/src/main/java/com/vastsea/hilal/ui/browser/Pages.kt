@@ -51,6 +51,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onLayoutRectChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -213,9 +214,18 @@ fun LockedTabs(onUnlock: () -> Unit, modifier: Modifier = Modifier) = Message(
 private fun GeckoPage(app: AppState, tab: Tab, isTexture: Boolean, bar: PageBar) {
     val background = MaterialTheme.colorScheme.background.toArgb()
     val nestedScroll = remember { NestedScrollDispatcher() }
+    var view by remember { mutableStateOf<PageView?>(null) }
     AndroidView(
-        factory = { context -> PageView(context, nestedScroll, background).also { app.pageViews += it } },
-        modifier = Modifier.fillMaxSize().nestedScroll(remember { object : NestedScrollConnection {} }, nestedScroll),
+        factory = { context ->
+            PageView(context, nestedScroll, background).also {
+                view = it
+                app.pageViews += it
+            }
+        },
+        modifier = Modifier
+            .fillMaxSize()
+            .onLayoutRectChanged { view?.onMoved() }
+            .nestedScroll(remember { object : NestedScrollConnection {} }, nestedScroll),
         onRelease = {
             app.pageViews -= it
             it.releaseSession()

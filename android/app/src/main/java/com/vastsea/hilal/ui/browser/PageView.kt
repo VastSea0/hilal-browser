@@ -59,6 +59,14 @@ class PageView(context: Context, private val nestedScroll: NestedScrollDispatche
         setVerticalClipping(-visible)
     }
 
+    /**
+     * Tells Gecko where on the screen the page is now, for example for screen readers. By itself it
+     * looks only when Android lays out the window, and Compose moves views without that.
+     */
+    fun onMoved() {
+        if (isAttachedToWindow) gatherTransparentRegion(null)
+    }
+
     suspend fun takePicture() {
         val tab = tab?.takeIf { it.isPainted && !it.isBlank && it.error == null } ?: return
         val picture = try {
