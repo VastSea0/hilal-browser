@@ -3,6 +3,39 @@
 Each version is one `android-v*` tag. The website shows this file, and the
 section of a version is the text of its GitHub release.
 
+## [Unreleased]
+
+### Added
+
+- A site without HTTPS shows a warning, and you can open it anyway. Until now such sites did not open at all.
+- Fields for a date or a time on websites open a picker.
+- Undo after closing all tabs, or after deleting a folder with its tabs.
+- Keyboard shortcuts for the next and the previous workspace.
+
+### Changed
+
+- Nearly all of the app is new, with about half as much code. The solid and the glass style now have the same menus, lists and buttons.
+- Hilal asks before a website opens another app.
+- Boosts recolor a site exactly as on the desktop, and their editor leaves the page in view.
+- A shared Boost is always a short link, and opening one takes you to its site.
+- Protection levels change at once, without a restart. Balanced also protects against fingerprinting, and Strict no longer breaks sign-ins that use another site.
+- The welcome is one page instead of a tour, and the history is sorted by day.
+- On wide screens tabs are in a sidebar or in a strip along the top, no longer in both.
+- While live updates are off, nothing is downloaded and nothing of them is used.
+
+### Fixed
+
+- Open tabs could get lost when the app was closed at the wrong moment.
+- A page that crashed was loaded again and again. Now you decide when to try again.
+- Closing all tabs loaded each of them once more.
+- Downloads from a workspace with logins of its own were not signed in.
+- Pages in the history had the title of the page before them.
+- Turning the color wheel of a Boost stopped after the first step.
+- With buttons instead of gestures at the bottom of the phone, the end of a page was hidden.
+- Site information did not show the permissions of workspaces with logins of their own.
+- A keyboard shortcut of your own did nothing when another action had the same keys.
+- The app stayed on its first screen when the engine could not start.
+
 ## [2.3.1] - 2026-12-08
 
 ### Fixed

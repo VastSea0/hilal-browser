@@ -40,3 +40,18 @@ Everything in Strict, and also:
 - camera, microphone and location are blocked without asking
 - history is not saved
 - Firefox's fingerprinting resistance is on, with letterboxing
+
+## On Android
+
+The app has the same levels under Settings, with these differences:
+
+- Every level refuses cookie banners where it can, and never saves passwords or
+  what you type into forms. The password manager of your phone still works.
+- A site without HTTPS shows a warning first, except in the highest level, which
+  does not open it.
+- Strict leaves your location to the operating system, and Maximum has no
+  letterboxing.
+- Search suggestions are off until you turn them on in the settings.
+
+The app's settings are in `android/app/src/main/java/com/vastsea/hilal/gecko/GeckoSetup.kt`
+and `android/app/src/main/assets/geckoview-config.yaml`.
