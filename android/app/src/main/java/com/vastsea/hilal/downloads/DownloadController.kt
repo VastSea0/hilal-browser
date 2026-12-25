@@ -16,7 +16,6 @@ import kotlinx.coroutines.withContext
 import org.mozilla.geckoview.WebResponse
 import java.io.File
 import java.io.InputStream
-import java.io.OutputStream
 
 /**
  * Saves responses Gecko hands over as downloads. The body is streamed from Gecko's own
@@ -61,6 +60,9 @@ class DownloadController(private val context: Context, private val dao: Download
         }
     }
 
+    /** Empties the list and keeps the files. */
+    suspend fun forget() = dao.clearCompleted()
+
     suspend fun failInterrupted() = dao.failInterrupted()
 
     private fun write(body: InputStream, fileName: String, mime: String?): Pair<Uri, Long> {
@@ -76,7 +78,7 @@ class DownloadController(private val context: Context, private val dao: Download
             val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
                 ?: error("MediaStore refused $fileName")
             try {
-                val size = resolver.openOutputStream(uri)!!.use { out -> body.use { it.copyCounting(out) } }
+                val size = resolver.openOutputStream(uri)!!.use { out -> body.use { it.copyTo(out) } }
                 resolver.update(uri, ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }, null, null)
                 return uri to size
             } catch (e: Exception) {
@@ -87,7 +89,7 @@ class DownloadController(private val context: Context, private val dao: Download
         // Before Android 10 there is no MediaStore.Downloads; keep files in app storage.
         val dir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: context.filesDir
         val file = uniqueFile(dir, fileName)
-        val size = file.outputStream().use { out -> body.use { it.copyCounting(out) } }
+        val size = file.outputStream().use { out -> body.use { it.copyTo(out) } }
         // file:// URIs crash ACTION_VIEW with FileUriExposedException; share
         // through FileProvider so other apps can read the file.
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
@@ -101,18 +103,6 @@ class DownloadController(private val context: Context, private val dao: Download
         val ext = name.substringAfterLast('.', "").let { if (it.isEmpty()) "" else ".$it" }
         while (file.exists()) file = File(dir, "$base (${n++})$ext")
         return file
-    }
-
-    private fun InputStream.copyCounting(out: OutputStream): Long {
-        val buffer = ByteArray(64 * 1024)
-        var total = 0L
-        while (true) {
-            val read = read(buffer)
-            if (read < 0) break
-            out.write(buffer, 0, read)
-            total += read
-        }
-        return total
     }
 
     private fun String.sanitized() = replace(Regex("[\\\\/:*?\"<>|]"), "_").ifBlank { "download" }

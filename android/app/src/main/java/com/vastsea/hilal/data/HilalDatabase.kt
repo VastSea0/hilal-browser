@@ -87,16 +87,16 @@ interface HistoryDao {
     @Query("SELECT url FROM history WHERE url IN (:urls)")
     suspend fun visitedAmong(urls: List<String>): List<String>
 
-    /** Frecency-ish ranking: visit count weighted by recency, matching url or title. */
+    /** The pages with [text] in the address or the title; the ones visited often and lately first. */
+    suspend fun search(text: String, limit: Int): List<HistoryEntry> = like(pattern(text), System.currentTimeMillis(), limit)
+
     @Query(
         """
-        SELECT * FROM history
-        WHERE url LIKE '%' || :query || '%' ESCAPE '\' OR title LIKE '%' || :query || '%' ESCAPE '\'
-        ORDER BY visitCount * 1.0 / (1 + (:now - lastVisited) / 86400000.0) DESC
-        LIMIT :limit
+        SELECT * FROM history WHERE url LIKE :pattern ESCAPE '\' OR title LIKE :pattern ESCAPE '\'
+        ORDER BY visitCount * 1.0 / (1 + (:now - lastVisited) / 86400000.0) DESC LIMIT :limit
         """
     )
-    suspend fun search(query: String, now: Long = System.currentTimeMillis(), limit: Int = 6): List<HistoryEntry>
+    suspend fun like(pattern: String, now: Long, limit: Int): List<HistoryEntry>
 
     @Query("SELECT * FROM history ORDER BY visitCount * 1.0 / (1 + (:now - lastVisited) / 86400000.0) DESC LIMIT :limit")
     fun topSites(now: Long = System.currentTimeMillis(), limit: Int = 8): Flow<List<HistoryEntry>>
@@ -137,8 +137,15 @@ interface BookmarkDao {
     @Query("UPDATE bookmarks SET folder = :newFolder WHERE folder = :oldFolder")
     suspend fun renameFolder(oldFolder: String, newFolder: String)
 
-    @Query("SELECT * FROM bookmarks WHERE url LIKE '%' || :query || '%' ESCAPE '\\' OR title LIKE '%' || :query || '%' ESCAPE '\\' OR folder LIKE '%' || :query || '%' ESCAPE '\\' LIMIT :limit")
-    suspend fun search(query: String, limit: Int = 4): List<Bookmark>
+    suspend fun search(text: String, limit: Int): List<Bookmark> = like(pattern(text), limit)
+
+    @Query(
+        """
+        SELECT * FROM bookmarks WHERE url LIKE :pattern ESCAPE '\' OR title LIKE :pattern ESCAPE '\'
+            OR folder LIKE :pattern ESCAPE '\' LIMIT :limit
+        """
+    )
+    suspend fun like(pattern: String, limit: Int): List<Bookmark>
 }
 
 @Dao
@@ -183,3 +190,6 @@ abstract class HilalDatabase : RoomDatabase() {
                 .build()
     }
 }
+
+/** For LIKE, where some characters stand for others. */
+private fun pattern(text: String) = "%" + text.replace(Regex("""[\\%_]"""), """\\$0""") + "%"

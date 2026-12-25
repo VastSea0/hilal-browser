@@ -4,6 +4,9 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
+// CI tests the app on an x86_64 emulator.
+val abi = providers.gradleProperty("hilal.abi").getOrElse("arm64-v8a")
+
 android {
     namespace = "com.vastsea.hilal"
     compileSdk = 37
@@ -16,10 +19,8 @@ android {
         versionCode = providers.gradleProperty("hilal.versionCode").orNull?.toInt() ?: 20301
         versionName = providers.gradleProperty("hilal.versionName").orNull ?: "2.3.1"
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-
         ndk {
-            abiFilters.add("arm64-v8a")
+            abiFilters.add(abi)
         }
     }
 
@@ -47,10 +48,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             signingConfig = signingConfigs.getByName("release")
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 
@@ -93,29 +91,23 @@ tasks.matching { it.name == "kspReleaseKotlin" }.configureEach {
 
 dependencies {
     implementation("androidx.core:core-ktx:1.19.1")
-    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.core:core-splashscreen:1.2.0")
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0")
-    implementation("androidx.core:core-splashscreen:1.2.0")
 
-    val composeBom = platform("androidx.compose:compose-bom:2026.09.00")
-    implementation(composeBom)
-    implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.ui:ui-graphics")
-    implementation("androidx.compose.ui:ui-tooling-preview")
-    implementation("androidx.compose.animation:animation")
+    val compose = "1.13.0"
+    implementation("androidx.compose.ui:ui:$compose")
+    implementation("androidx.compose.foundation:foundation:$compose")
+    implementation("androidx.compose.animation:animation:$compose")
+    implementation("androidx.compose.material3:material3:1.5.0")
     implementation("androidx.compose.material:material-icons-extended:1.7.8")
-    implementation("androidx.compose.material3:material3:1.5.0-beta02")
+    implementation("io.github.kyant0:backdrop:2.0.2")
 
-    val roomVersion = "2.8.5"
-    implementation("androidx.room:room-runtime:$roomVersion")
-    implementation("androidx.room:room-ktx:$roomVersion")
-    ksp("androidx.room:room-compiler:$roomVersion")
+    val room = "2.8.5"
+    implementation("androidx.room:room-ktx:$room")
+    ksp("androidx.room:room-compiler:$room")
 
-    implementation("org.mozilla.geckoview:geckoview-omni-arm64-v8a:153.0.20260810162159")
-
-    debugImplementation("androidx.compose.ui:ui-tooling")
+    implementation("org.mozilla.geckoview:geckoview-omni-$abi:153.0.20260810162159")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")

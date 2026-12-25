@@ -1,235 +1,164 @@
 package com.vastsea.hilal.search
 
 import androidx.compose.runtime.Immutable
-import java.net.URI
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import com.vastsea.hilal.data.Settings
+import com.vastsea.hilal.live.LiveUpdates
 import java.net.URLEncoder
 
+/** The addresses have "%s" where the search terms go; [suggestUrl] answers with OpenSearch JSON. */
 @Immutable
-data class SearchEngine(
-    val name: String,
-    val searchUrl: String,
-    /** OpenSearch JSON suggestion endpoint; null when the engine has none. */
-    val suggestUrl: String?,
+data class SearchEngine(val name: String, val searchUrl: String, val suggestUrl: String? = null)
+
+/** Typing "!" and one of the [triggers] sends the other words to a site, or opens its home page. */
+@Immutable
+data class Bang(val name: String, val home: String, val searchUrl: String, val triggers: List<String>)
+
+private val ENGINES = listOf(
+    SearchEngine("DuckDuckGo", "https://duckduckgo.com/?q=%s", "https://duckduckgo.com/ac/?q=%s&type=list"),
+    SearchEngine("Google", "https://www.google.com/search?q=%s", "https://suggestqueries.google.com/complete/search?client=firefox&q=%s"),
+    SearchEngine("Brave", "https://search.brave.com/search?q=%s", "https://search.brave.com/api/suggest?q=%s"),
+    SearchEngine("Bing", "https://www.bing.com/search?q=%s", "https://api.bing.com/osjson.aspx?query=%s"),
+    SearchEngine("Ecosia", "https://www.ecosia.org/search?q=%s", "https://ac.ecosia.org/autocomplete?q=%s&type=list"),
+    SearchEngine("Startpage", "https://www.startpage.com/do/search?q=%s"),
+    SearchEngine("Yandex", "https://yandex.com/search/?text=%s", "https://suggest.yandex.com/suggest-ff.cgi?part=%s"),
 )
 
+/** The desktop's list in HilalBangs.sys.mjs, and Turkish Wikipedia, OpenStreetMap and MDN. */
+val BANGS = listOf(
+    bang("Google", "https://www.google.com", "https://www.google.com/search?q=%s", "g", "google"),
+    bang("YouTube", "https://www.youtube.com", "https://www.youtube.com/results?search_query=%s", "yt", "youtube"),
+    bang("Wikipedia", "https://www.wikipedia.org", "https://en.wikipedia.org/wiki/Special:Search?search=%s", "w", "wiki", "wikipedia"),
+    bang("Vikipedi", "https://tr.wikipedia.org", "https://tr.wikipedia.org/wiki/Special:Search?search=%s", "wtr"),
+    bang("DuckDuckGo", "https://duckduckgo.com", "https://duckduckgo.com/?q=%s", "d", "ddg", "duckduckgo"),
+    bang("GitHub", "https://github.com", "https://github.com/search?q=%s", "gh", "github"),
+    bang("Reddit", "https://www.reddit.com", "https://www.reddit.com/search/?q=%s", "r", "reddit"),
+    bang("Amazon", "https://www.amazon.com", "https://www.amazon.com/s?k=%s", "a", "amazon"),
+    bang("Netflix", "https://www.netflix.com", "https://www.netflix.com/search?q=%s", "n", "netflix"),
+    bang("IMDb", "https://www.imdb.com", "https://www.imdb.com/find?q=%s", "imdb"),
+    bang("Google Translate", "https://translate.google.com", "https://translate.google.com/?sl=auto&tl=en&text=%s", "tr", "translate"),
+    bang("Twitter", "https://twitter.com", "https://twitter.com/search?q=%s", "tw", "twitter"),
+    bang("X", "https://x.com", "https://x.com/search?q=%s", "x"),
+    bang("Google Maps", "https://maps.google.com", "https://www.google.com/maps/search/%s", "maps", "gm"),
+    bang("OpenStreetMap", "https://www.openstreetmap.org", "https://www.openstreetmap.org/search?query=%s", "m"),
+    bang("Bing", "https://www.bing.com", "https://www.bing.com/search?q=%s", "b", "bing"),
+    bang("Yahoo", "https://yahoo.com", "https://search.yahoo.com/search?p=%s", "y", "yahoo"),
+    bang("eBay", "https://www.ebay.com", "https://www.ebay.com/sch/i.html?_nkw=%s", "ebay"),
+    bang("WolframAlpha", "https://www.wolframalpha.com", "https://www.wolframalpha.com/input?i=%s", "wa", "wolfram"),
+    bang("Stack Overflow", "https://stackoverflow.com", "https://stackoverflow.com/search?q=%s", "so", "stack"),
+    bang("MDN", "https://developer.mozilla.org", "https://developer.mozilla.org/search?q=%s", "mdn"),
+    bang("Twitch", "https://www.twitch.tv", "https://www.twitch.tv/search?term=%s", "twitch"),
+    bang("Pinterest", "https://www.pinterest.com", "https://www.pinterest.com/search/pins/?q=%s", "pinterest"),
+    bang("Spotify", "https://open.spotify.com", "https://open.spotify.com/search/%s", "spotify"),
+    bang("Steam", "https://store.steampowered.com", "https://store.steampowered.com/search/?term=%s", "steam"),
+    bang("Medium", "https://medium.com", "https://medium.com/search?q=%s", "medium"),
+    bang("Quora", "https://www.quora.com", "https://www.quora.com/search?q=%s", "quora"),
+    bang("Facebook", "https://www.facebook.com", "https://www.facebook.com/search/top/?q=%s", "fb", "facebook"),
+    bang("Instagram", "https://www.instagram.com", "https://www.instagram.com/explore/tags/%s", "ig", "instagram"),
+)
+
+private fun bang(name: String, home: String, searchUrl: String, vararg triggers: String) =
+    Bang(name, home, searchUrl, triggers.asList())
+
+/** A bang typed with other words, or a suggestion for one that is still being typed. */
 @Immutable
-data class Bang(
-    val trigger: String,
-    val name: String,
-    val urlTemplate: String,
-    val homeUrl: String = deriveHomeUrl(urlTemplate),
-) {
-    companion object {
-        fun deriveHomeUrl(template: String): String {
-            val cleaned = template.trim().replace("%s", "").replace("{query}", "")
-            val parsed = runCatching { URI(cleaned) }.getOrNull()
-            if (parsed != null && parsed.scheme != null && parsed.host != null) {
-                val portPart = if (parsed.port > 0) ":${parsed.port}" else ""
-                return "${parsed.scheme}://${parsed.host}$portPart"
-            }
-            val withoutQuery = template.substringBefore('?').trimEnd('/')
-            return if (withoutQuery.startsWith("http://", true) || withoutQuery.startsWith("https://", true)) {
-                val schemeSep = withoutQuery.indexOf("://")
-                val hostEnd = withoutQuery.indexOf('/', schemeSep + 3)
-                if (hostEnd > 0) withoutQuery.substring(0, hostEnd) else withoutQuery
-            } else {
-                template
-            }
-        }
-    }
+data class BangMatch(val trigger: String, val bang: Bang, val terms: String = "") {
+    val url: String get() = if (terms.isEmpty()) bang.home else bang.searchUrl.fill(terms)
 }
 
-object SearchEngines {
-    private val builtIn = listOf(
-        SearchEngine("DuckDuckGo", "https://duckduckgo.com/?q=%s", "https://duckduckgo.com/ac/?q=%s&type=list"),
-        SearchEngine("Google", "https://www.google.com/search?q=%s", "https://suggestqueries.google.com/complete/search?client=firefox&q=%s"),
-        SearchEngine("Brave", "https://search.brave.com/search?q=%s", "https://search.brave.com/api/suggest?q=%s"),
-        SearchEngine("Bing", "https://www.bing.com/search?q=%s", "https://api.bing.com/osjson.aspx?query=%s"),
-        SearchEngine("Ecosia", "https://www.ecosia.org/search?q=%s", "https://ac.ecosia.org/autocomplete?q=%s&type=list"),
-        SearchEngine("Startpage", "https://www.startpage.com/do/search?q=%s", null),
-        SearchEngine("Yandex", "https://yandex.com/search/?text=%s", "https://suggest.yandex.com/suggest-ff.cgi?part=%s"),
-    )
-
-    /** Engines from a live update; one with a built-in name replaces it, others are added. */
-    @Volatile
-    var live: List<SearchEngine> = emptyList()
-
-    /** User-defined custom engines; override built-in or live engines with the same name. */
-    @Volatile
-    var custom: List<SearchEngine> = emptyList()
-
-    val builtInNames: Set<String> = builtIn.map { it.name.lowercase() }.toSet()
-
-    val all: List<SearchEngine>
-        get() = mergeByKey(
-            mergeByKey(builtIn, live) { it.name.lowercase() },
-            custom,
-        ) { it.name.lowercase() }
-
-    fun byName(name: String): SearchEngine = all.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: all.first()
-
-    fun isValidTemplate(url: String): Boolean {
-        val trimmed = url.trim()
-        return (trimmed.startsWith("https://", ignoreCase = true) || trimmed.startsWith("http://", ignoreCase = true)) &&
-            ("%s" in trimmed || "{query}" in trimmed) &&
-            trimmed.none(Char::isWhitespace)
-    }
-}
-
-/**
- * Built-in bangs aligned 1:1 with desktop `changes/browser/components/hilal/HilalBangs.sys.mjs`,
- * plus Turkish Wikipedia (`!wtr`), OpenStreetMap (`!m`), Google Maps (`!gm`), and MDN (`!mdn`).
- */
-object Bangs {
-    private val builtIn = listOf(
-        Bang("g", "Google", "https://www.google.com/search?q=%s", "https://www.google.com"),
-        Bang("google", "Google", "https://www.google.com/search?q=%s", "https://www.google.com"),
-        Bang("yt", "YouTube", "https://www.youtube.com/results?search_query=%s", "https://www.youtube.com"),
-        Bang("youtube", "YouTube", "https://www.youtube.com/results?search_query=%s", "https://www.youtube.com"),
-        Bang("w", "Wikipedia", "https://en.wikipedia.org/wiki/Special:Search?search=%s", "https://www.wikipedia.org"),
-        Bang("wikipedia", "Wikipedia", "https://en.wikipedia.org/wiki/Special:Search?search=%s", "https://www.wikipedia.org"),
-        Bang("wiki", "Wikipedia", "https://en.wikipedia.org/wiki/Special:Search?search=%s", "https://www.wikipedia.org"),
-        Bang("wtr", "Vikipedi", "https://tr.wikipedia.org/wiki/Special:Search?search=%s", "https://tr.wikipedia.org"),
-        Bang("d", "DuckDuckGo", "https://duckduckgo.com/?q=%s", "https://duckduckgo.com"),
-        Bang("ddg", "DuckDuckGo", "https://duckduckgo.com/?q=%s", "https://duckduckgo.com"),
-        Bang("duckduckgo", "DuckDuckGo", "https://duckduckgo.com/?q=%s", "https://duckduckgo.com"),
-        Bang("gh", "GitHub", "https://github.com/search?q=%s", "https://github.com"),
-        Bang("github", "GitHub", "https://github.com/search?q=%s", "https://github.com"),
-        Bang("r", "Reddit", "https://www.reddit.com/search/?q=%s", "https://www.reddit.com"),
-        Bang("reddit", "Reddit", "https://www.reddit.com/search/?q=%s", "https://www.reddit.com"),
-        Bang("a", "Amazon", "https://www.amazon.com/s?k=%s", "https://www.amazon.com"),
-        Bang("amazon", "Amazon", "https://www.amazon.com/s?k=%s", "https://www.amazon.com"),
-        Bang("n", "Netflix", "https://www.netflix.com/search?q=%s", "https://www.netflix.com"),
-        Bang("netflix", "Netflix", "https://www.netflix.com/search?q=%s", "https://www.netflix.com"),
-        Bang("imdb", "IMDb", "https://www.imdb.com/find?q=%s", "https://www.imdb.com"),
-        Bang("tr", "Google Translate", "https://translate.google.com/?sl=auto&tl=en&text=%s", "https://translate.google.com"),
-        Bang("translate", "Google Translate", "https://translate.google.com/?sl=auto&tl=en&text=%s", "https://translate.google.com"),
-        Bang("tw", "Twitter", "https://twitter.com/search?q=%s", "https://twitter.com"),
-        Bang("twitter", "Twitter", "https://twitter.com/search?q=%s", "https://twitter.com"),
-        Bang("x", "X", "https://x.com/search?q=%s", "https://x.com"),
-        Bang("maps", "Google Maps", "https://www.google.com/maps/search/%s", "https://maps.google.com"),
-        Bang("gm", "Google Maps", "https://www.google.com/maps/search/%s", "https://maps.google.com"),
-        Bang("m", "OpenStreetMap", "https://www.openstreetmap.org/search?query=%s", "https://www.openstreetmap.org"),
-        Bang("b", "Bing", "https://www.bing.com/search?q=%s", "https://www.bing.com"),
-        Bang("bing", "Bing", "https://www.bing.com/search?q=%s", "https://www.bing.com"),
-        Bang("y", "Yahoo", "https://search.yahoo.com/search?p=%s", "https://yahoo.com"),
-        Bang("yahoo", "Yahoo", "https://search.yahoo.com/search?p=%s", "https://yahoo.com"),
-        Bang("ebay", "eBay", "https://www.ebay.com/sch/i.html?_nkw=%s", "https://www.ebay.com"),
-        Bang("wa", "WolframAlpha", "https://www.wolframalpha.com/input?i=%s", "https://www.wolframalpha.com"),
-        Bang("wolfram", "WolframAlpha", "https://www.wolframalpha.com/input?i=%s", "https://www.wolframalpha.com"),
-        Bang("stack", "Stack Overflow", "https://stackoverflow.com/search?q=%s", "https://stackoverflow.com"),
-        Bang("so", "Stack Overflow", "https://stackoverflow.com/search?q=%s", "https://stackoverflow.com"),
-        Bang("mdn", "MDN", "https://developer.mozilla.org/search?q=%s", "https://developer.mozilla.org"),
-        Bang("twitch", "Twitch", "https://www.twitch.tv/search?term=%s", "https://www.twitch.tv"),
-        Bang("pinterest", "Pinterest", "https://www.pinterest.com/search/pins/?q=%s", "https://www.pinterest.com"),
-        Bang("spotify", "Spotify", "https://open.spotify.com/search/%s", "https://open.spotify.com"),
-        Bang("steam", "Steam", "https://store.steampowered.com/search/?term=%s", "https://store.steampowered.com"),
-        Bang("medium", "Medium", "https://medium.com/search?q=%s", "https://medium.com"),
-        Bang("quora", "Quora", "https://www.quora.com/search?q=%s", "https://www.quora.com"),
-        Bang("facebook", "Facebook", "https://www.facebook.com/search/top/?q=%s", "https://www.facebook.com"),
-        Bang("fb", "Facebook", "https://www.facebook.com/search/top/?q=%s", "https://www.facebook.com"),
-        Bang("instagram", "Instagram", "https://www.instagram.com/explore/tags/%s", "https://www.instagram.com"),
-        Bang("ig", "Instagram", "https://www.instagram.com/explore/tags/%s", "https://www.instagram.com"),
-    )
-
-    /** Bangs from a live update; one with a built-in trigger replaces it, others are added. */
-    @Volatile
-    var live: List<Bang> = emptyList()
-
-    /** User-defined custom bangs; override built-in or live bangs with the same trigger. */
-    @Volatile
-    var custom: List<Bang> = emptyList()
-
-    val builtInList: List<Bang> get() = builtIn
-
-    val all: List<Bang>
-        get() = mergeByKey(
-            mergeByKey(builtIn, live) { it.trigger.lowercase() },
-            custom,
-        ) { it.trigger.lowercase() }
-
-    fun normalizeTrigger(raw: String): String? =
-        raw.trim().removePrefix("!").lowercase().takeIf {
-            it.isNotEmpty() && it.all { ch -> ch.isLetterOrDigit() || ch == '_' || ch == '-' }
-        }
-
-    /** Bangs whose trigger starts with what the user typed after "!". */
-    fun matching(input: String): List<Bang> {
-        val trimmed = input.trimStart()
-        if (!trimmed.startsWith("!") || trimmed.contains(' ')) return emptyList()
-        val typed = trimmed.drop(1)
-        return all.filter { it.trigger.startsWith(typed, ignoreCase = true) }
+/** Knows Hilal's engines and bangs, those of a live update and the user's; the later ones win. */
+class Search(private val settings: Settings, private val live: LiveUpdates) {
+    val engines by derivedStateOf {
+        (ENGINES + live.content.engines + settings.ownEngines).associateBy { it.name.lowercase() }.values.toList()
     }
 
-    fun parse(input: String): Pair<Bang, String>? {
-        val trimmed = input.trim()
-        if (trimmed.isEmpty()) return null
-        val tokens = trimmed.split(Regex("\\s+"))
-        val bangIndex = tokens.indexOfFirst { token ->
-            token.length > 1 && token.startsWith("!") &&
-                token.drop(1).all { ch -> ch.isLetterOrDigit() || ch == '_' || ch == '-' }
-        }
-        if (bangIndex < 0) return null
-        val triggerCandidate = tokens[bangIndex].drop(1)
-        val bang = all.firstOrNull { it.trigger.equals(triggerCandidate, ignoreCase = true) } ?: return null
-        val terms = tokens.filterIndexed { idx, _ -> idx != bangIndex }.joinToString(" ")
-        return bang to terms
+    val engine by derivedStateOf {
+        engines.find { it.name.equals(settings.searchEngine, ignoreCase = true) } ?: engines.first()
     }
-}
 
-object InputResolver {
-    private val schemes = listOf("http://", "https://", "about:", "file://", "data:", "view-source:", "moz-extension://", "hilal-boost://")
-    private val ipv4Regex = Regex("""^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$""")
-    private val domainRegex = Regex("""^(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$""")
+    /** Keeps an engine of the user's own, in place of [old] or of another with the same name. */
+    fun save(own: SearchEngine, old: SearchEngine?) {
+        val isSelected = old == null || old == engine
+        settings.ownEngines = settings.ownEngines.filterNot { it == old || it.name.equals(own.name, ignoreCase = true) } + own
+        if (isSelected) settings.searchEngine = own.name
+    }
 
-    /** Turns what the user typed into a URL: a bang (with or without query), an address, or a search. */
-    fun resolve(input: String, engine: SearchEngine): String {
+    fun save(own: Bang, old: Bang?) {
+        settings.ownBangs = settings.ownBangs.filterNot { it == old || it.triggers == own.triggers } + own
+    }
+
+    private val bangs by derivedStateOf {
+        (BANGS + live.content.bangs + settings.ownBangs).flatMap { bang -> bang.triggers.map { it to bang } }.toMap()
+    }
+
+    /** Where the browser goes for [input]: to a bang's site, to the address typed, or to a search for it. */
+    fun resolve(input: String): String {
         val text = input.trim()
-        Bangs.parse(text)?.let { (bang, terms) ->
-            return if (terms.isBlank()) {
-                bang.homeUrl
-            } else {
-                val encoded = encode(terms)
-                bang.urlTemplate.replace("%s", encoded).replace("{query}", encoded)
-            }
+        return findBang(text)?.url ?: addressFrom(text) ?: engine.searchUrl.fill(text)
+    }
+
+    /** The first bang in [text] with the other words. */
+    fun findBang(text: String): BangMatch? {
+        val words = text.trim().split(WHITESPACE)
+        for ((index, word) in words.withIndex()) {
+            val trigger = word.lowercase().takeIf { it.startsWith("!") }?.drop(1) ?: continue
+            val bang = bangs[trigger] ?: continue
+            return BangMatch(trigger, bang, words.filterIndexed { i, _ -> i != index }.joinToString(" "))
         }
-        if (schemes.any { text.startsWith(it, ignoreCase = true) }) return text
-        if (looksLikeAddress(text)) return "https://$text"
-        val encoded = encode(text)
-        return engine.searchUrl.replace("%s", encoded).replace("{query}", encoded)
+        return null
     }
 
-    fun looksLikeAddress(text: String): Boolean {
-        if (text.isEmpty() || text.any { it.isWhitespace() }) return false
-        val authority = text.substringBefore('/').substringBefore('?').substringBefore('#')
-        if (authority.startsWith("[") && authority.contains("]")) return true
-        val host = authority.substringBefore(':')
-        if (host.equals("localhost", ignoreCase = true)) return true
-        if (ipv4Regex.matches(host)) return true
-        return domainRegex.matches(host)
+    /** The bangs that [text] could become. */
+    fun completeBang(text: String): List<BangMatch> {
+        val typed = text.trim().lowercase()
+        if (!typed.startsWith("!") || typed.any(Char::isWhitespace)) return emptyList()
+        return bangs.filterKeys { it.startsWith(typed.drop(1)) }
+            .map { (trigger, bang) -> BangMatch(trigger, bang) }
+            .distinctBy { it.bang }
     }
-
-    /** The URL as people read it: no scheme, no "www.", no trailing slash. */
-    fun displayUrl(url: String): String = url
-        .removePrefix("https://").removePrefix("http://").removePrefix("www.")
-        .removeSuffix("/")
-
-    fun host(url: String): String {
-        val withoutScheme = url.substringAfter("://", missingDelimiterValue = "")
-        if (withoutScheme.isNotEmpty()) {
-            val host = withoutScheme.substringBefore('/').substringBefore('?').substringBefore('#').substringBefore(':')
-            if (host.isNotEmpty()) return host.lowercase().removePrefix("www.")
-        }
-        return displayUrl(url)
-    }
-
-    private fun encode(text: String) = URLEncoder.encode(text, "UTF-8")
 }
 
-private fun <T> mergeByKey(base: List<T>, overrides: List<T>, key: (T) -> String): List<T> {
-    if (overrides.isEmpty()) return base
-    val byKey = overrides.associateBy(key)
-    val replaced = base.map { byKey[key(it)] ?: it }
-    val baseKeys = base.map(key).toSet()
-    return replaced + overrides.filter { key(it) !in baseKeys }
+fun isSearchTemplate(url: String): Boolean =
+    WEB.matches(url) && ("%s" in url || "{query}" in url) && url.none(Char::isWhitespace)
+
+/** "!Name" as it is kept, or null if it cannot be a bang. */
+fun triggerFrom(text: String): String? =
+    text.trim().removePrefix("!").lowercase().takeIf { TRIGGER.matches(it) }
+
+fun String.fill(terms: String): String {
+    val encoded = URLEncoder.encode(terms, "UTF-8")
+    return replace("%s", encoded).replace("{query}", encoded)
 }
+
+/** The address in [text], or null if it is something to search for. */
+fun addressFrom(text: String): String? {
+    if (SCHEMES.any { text.startsWith(it, ignoreCase = true) }) return text
+    if (text.any(Char::isWhitespace)) return null
+    val host = text.substringBefore('/').substringBefore('?').substringBefore('#')
+    return when {
+        LOCAL_HOST.matches(host) -> "http://$text"
+        DOMAIN.matches(host) -> "https://$text"
+        else -> null
+    }
+}
+
+/** The host of [url] in lower case and without "www."; empty if there is none. */
+fun hostOf(url: String): String {
+    val host = url.substringAfter("://", "")
+        .substringBefore('/').substringBefore('?').substringBefore('#').substringAfterLast('@')
+    val name = if (host.startsWith("[")) host.substringBefore(']') + "]" else host.substringBefore(':')
+    return name.lowercase().removePrefix("www.")
+}
+
+/** [url] as people read it. */
+fun displayUrl(url: String): String =
+    url.removePrefix("https://").removePrefix("http://").removePrefix("www.").removeSuffix("/")
+
+private val WHITESPACE = Regex("\\s+")
+private val WEB = Regex("https?://.*", RegexOption.IGNORE_CASE)
+private val TRIGGER = Regex("[\\p{L}\\p{N}_-]+")
+private val SCHEMES =
+    listOf("http://", "https://", "about:", "file://", "data:", "view-source:", "moz-extension://", "hilal-boost://")
+private val LOCAL_HOST = Regex("(localhost|\\d{1,3}(\\.\\d{1,3}){3}|\\[[0-9a-f:.]+])(:\\d+)?", RegexOption.IGNORE_CASE)
+private val DOMAIN = Regex("([\\p{L}\\p{N}]([\\p{L}\\p{N}_-]*[\\p{L}\\p{N}])?\\.)+(\\p{L}{2,}|xn--[a-z0-9-]+)(:\\d+)?", RegexOption.IGNORE_CASE)

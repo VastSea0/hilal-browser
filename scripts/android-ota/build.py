@@ -113,7 +113,7 @@ def check_app_key():
     """The committed public key must be the one compiled into the app."""
     pem = (SOURCE / "public-key.pem").read_text()
     der = "".join(line for line in pem.splitlines() if not line.startswith("-----"))
-    match = re.search(r'PUBLIC_KEY = "([^"]+)"', APP_KEY_FILE.read_text())
+    match = re.search(r'PUBLIC_KEY =\s+"([^"]+)"', APP_KEY_FILE.read_text())
     if not match or match.group(1) != der:
         fail("android/ota/public-key.pem does not match LiveUpdates.PUBLIC_KEY")
 

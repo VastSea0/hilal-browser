@@ -9,29 +9,16 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalView
 
-/**
- * The only place the app vibrates. Taps never vibrate on their own; feedback marks the moment
- * a gesture crosses its commit point, a long press opens something, or an action is refused.
- */
+/** The app vibrates only here, and never on a plain tap. */
 @Stable
 class Haptics(private val view: View, private val enabled: Boolean) {
-    /** A drag crossed the point where releasing will act (switch tab, open overview, dismiss). */
+    /** A drag has gone so far that letting go does something. */
     fun threshold() = perform(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) HapticFeedbackConstants.SEGMENT_FREQUENT_TICK
-        else HapticFeedbackConstants.CLOCK_TICK
+        else HapticFeedbackConstants.CLOCK_TICK,
     )
 
     fun longPress() = perform(HapticFeedbackConstants.LONG_PRESS)
-
-    fun confirm() = perform(
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.CONFIRM
-        else HapticFeedbackConstants.VIRTUAL_KEY
-    )
-
-    fun reject() = perform(
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.REJECT
-        else HapticFeedbackConstants.LONG_PRESS
-    )
 
     private fun perform(constant: Int) {
         if (enabled) view.performHapticFeedback(constant)

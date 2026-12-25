@@ -1,0 +1,35 @@
+# Where Hilal's defaults differ from GeckoView's. GeckoSetup.kt sets what
+# depends on the user's settings. The desktop's list is in firefox-branding.js.
+prefs:
+  # Telemetry, coverage and crash reports.
+  breakpad.reportURL: ""
+  datareporting.healthreport.uploadEnabled: false
+  datareporting.policy.dataSubmissionEnabled: false
+  datareporting.usage.uploadEnabled: false
+  toolkit.coverage.endpoint.base: ""
+  toolkit.coverage.opt-out: true
+  toolkit.telemetry.server: "data:,"
+
+  # Connections nobody asked for: Mozilla's VPN, add-on recommendations,
+  # connectivity checks, download lookups and pages nobody opened.
+  browser.ipProtection.enabled: false
+  browser.safebrowsing.downloads.remote.enabled: false
+  captivedetect.canonicalURL: ""
+  extensions.getAddons.cache.enabled: false
+  network.captive-portal-service.enabled: false
+  network.connectivity-service.enabled: false
+  network.dns.disablePrefetch: true
+  network.dns.disablePrefetchFromHTTPS: true
+  network.http.speculative-parallel-limit: 0
+  network.prefetch-next: false
+
+  # Tracking and connection security.
+  browser.formfill.enable: false
+  media.peerconnection.ice.default_address_only: true
+  media.peerconnection.ice.proxy_only_if_behind_proxy: true
+  network.http.referer.XOriginTrimmingPolicy: 2
+  pdfjs.enableScripting: false
+  privacy.antitracking.isolateContentScriptResources: true
+  security.csp.reporting.enabled: false
+  security.ssl.treat_unsafe_negotiation_as_broken: true
+  security.tls.enable_0rtt_data: false

@@ -1,177 +1,108 @@
 package com.vastsea.hilal.ui.settings
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Extension
-import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.vastsea.hilal.AppContainer
 import com.vastsea.hilal.R
 import com.vastsea.hilal.addons.Addon
+import com.vastsea.hilal.addons.AddonController
+import com.vastsea.hilal.addons.AddonRequest
 import com.vastsea.hilal.addons.AddonUpdates
-import com.vastsea.hilal.ui.library.LibraryScaffold
-import com.vastsea.hilal.ui.library.segmentedGroup
+import com.vastsea.hilal.ui.components.ListRow
+import com.vastsea.hilal.ui.components.ListScreen
+import com.vastsea.hilal.ui.components.MenuButton
+import com.vastsea.hilal.ui.components.Question
+import com.vastsea.hilal.ui.components.group
 
-private const val AMO_URL = "https://addons.mozilla.org/android/"
+private const val STORE = "https://addons.mozilla.org/android/"
 
 @Composable
-fun AddonsScreen(container: AppContainer, onBack: () -> Unit, onOpen: (String) -> Unit) {
-    val controller = container.addons
-    val addons by controller.addons.collectAsState()
-    val updates by controller.updates.collectAsState()
-    LaunchedEffect(Unit) { controller.refresh() }
-    val installedLabel = stringResource(R.string.addons_installed)
-
-    LibraryScaffold(title = stringResource(R.string.addons), onBack = onBack) { padding ->
-        LazyColumn(
-            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 24.dp),
-            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-        ) {
-            segmentedGroup(installedLabel, addons, key = { it.id }) { addon, shapes ->
-                AddonRow(
-                    addon = addon,
-                    shapes = shapes,
-                    onToggle = { controller.setEnabled(addon, it) },
-                    onOptions = {
-                        controller.openOptions(addon)
-                        onBack()
-                    },
-                    onRemove = { controller.uninstall(addon) },
-                )
-            }
-            item {
-                Spacer(Modifier.height(16.dp))
-                SegmentedListItem(
-                    onClick = { controller.updateAll() },
-                    enabled = !updates.checking,
-                    shapes = ListItemDefaults.segmentedShapes(0, 2),
-                    leadingContent = { Icon(Icons.Outlined.Refresh, null) },
-                    supportingContent = { Text(updateSummary(updates)) },
-                ) { Text(stringResource(R.string.addons_check_updates)) }
-            }
-            item {
-                SegmentedListItem(
-                    onClick = { onOpen(AMO_URL) },
-                    shapes = ListItemDefaults.segmentedShapes(1, 2),
-                    leadingContent = { Icon(Icons.Outlined.Search, null) },
-                ) { Text(stringResource(R.string.addons_get_more)) }
-            }
+fun AddonsScreen(addons: AddonController, onBack: () -> Unit, onOpenPage: (String) -> Unit) {
+    ListScreen(stringResource(R.string.addons), onBack) {
+        group({ null }) { for (addon in addons.addons) AddonRow(addons, addon, onOpenPage) }
+        group({ null }) {
+            ListRow(
+                stringResource(R.string.addons_check_updates),
+                summary = summaryOf(addons.updates),
+                icon = Icons.Outlined.Refresh,
+                enabled = !addons.updates.isChecking,
+            ) { addons.checkForUpdates() }
+            ListRow(stringResource(R.string.addons_get_more), icon = Icons.Outlined.Search) { onOpenPage(STORE) }
         }
     }
 }
 
 @Composable
-private fun updateSummary(updates: AddonUpdates): String = when {
-    updates.checking -> stringResource(R.string.addons_checking_updates)
-    updates.waiting.isNotEmpty() -> stringResource(R.string.addons_update_waiting, updates.waiting.joinToString())
-    updates.failed -> stringResource(R.string.addons_update_failed)
-    updates.afterRestart.isNotEmpty() -> stringResource(R.string.addons_update_restart, updates.afterRestart.joinToString())
+private fun AddonRow(addons: AddonController, addon: Addon, onOpenPage: (String) -> Unit) = ListRow(
+    addon.name,
+    summary = listOf(addon.version, addon.description).filter { it.isNotBlank() }.joinToString(" · "),
+    leading = { AddonIcon(addon, 40.dp) },
+    trailing = {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Switch(addon.isEnabled, onCheckedChange = null)
+            MenuButton {
+                addon.optionsUrl?.let { Item(stringResource(R.string.settings), Icons.Outlined.Settings) { onOpenPage(it) } }
+                Item(stringResource(R.string.addon_remove), Icons.Outlined.Delete) { addons.uninstall(addon) }
+            }
+        }
+    },
+) { addons.setEnabled(addon, !addon.isEnabled) }
+
+@Composable
+fun AddonIcon(addon: Addon, size: Dp) {
+    val icon = addon.icon
+    if (icon == null) Icon(Icons.Outlined.Extension, contentDescription = null, Modifier.size(size))
+    else Image(icon.asImageBitmap(), contentDescription = null, Modifier.size(size))
+}
+
+@Composable
+private fun summaryOf(updates: AddonUpdates): String = when {
+    updates.isChecking -> stringResource(R.string.addons_checking)
+    updates.waiting.isNotEmpty() -> stringResource(R.string.addons_waiting, updates.waiting.joinToString())
+    updates.hasFailed -> stringResource(R.string.addons_update_failed)
+    updates.afterRestart.isNotEmpty() -> stringResource(R.string.addons_after_restart, updates.afterRestart.joinToString())
     updates.updated.isNotEmpty() -> stringResource(R.string.addons_updated, updates.updated.joinToString())
-    updates.checked -> stringResource(R.string.addons_up_to_date)
-    else -> stringResource(R.string.addons_auto_update)
+    updates.isChecked -> stringResource(R.string.addons_up_to_date)
+    else -> stringResource(R.string.addons_update_daily)
 }
 
+/** Asks before an add-on gets new permissions. */
 @Composable
-private fun AddonRow(
-    addon: Addon,
-    shapes: androidx.compose.material3.ListItemShapes,
-    onToggle: (Boolean) -> Unit,
-    onOptions: () -> Unit,
-    onRemove: () -> Unit,
-) {
-    var menu by remember { mutableStateOf(false) }
-    SegmentedListItem(
-        checked = addon.enabled,
-        onCheckedChange = onToggle,
-        shapes = shapes,
-        leadingContent = {
-            val icon = remember(addon.icon) { addon.icon?.asImageBitmap() }
-            if (icon != null) Image(icon, null, Modifier.size(40.dp))
-            else Icon(Icons.Outlined.Extension, null, Modifier.size(40.dp))
-        },
-        supportingContent = {
-            Text(
-                listOf(addon.version, addon.description).filter { it.isNotBlank() }.joinToString(" · "),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
-        trailingContent = {
-            androidx.compose.foundation.layout.Row {
-                Switch(checked = addon.enabled, onCheckedChange = null)
-                Box {
-                    IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.menu)) }
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        if (addon.optionsUrl != null) {
-                            DropdownMenuItem(text = { Text(stringResource(R.string.addon_options)) }, onClick = { menu = false; onOptions() })
-                        }
-                        DropdownMenuItem(text = { Text(stringResource(R.string.addon_remove)) }, onClick = { menu = false; onRemove() })
-                    }
-                }
-            }
-        },
-    ) {
-        Text(addon.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+fun AddonQuestion(request: AddonRequest) {
+    val (everywhere, sites) = request.origins.partition { it == "<all_urls>" || it.startsWith("*://*/") }
+    val permissions = buildList {
+        if (everywhere.isNotEmpty()) add(stringResource(R.string.addon_all_sites))
+        else if (sites.isNotEmpty()) {
+            val names = sites.map { it.substringAfter("://").substringBefore('/').removePrefix("*.") }
+            add(stringResource(R.string.addon_sites, names.distinct().joinToString()))
+        }
+        addAll(request.permissions)
     }
-}
-
-/** Asks before an add-on gets new permissions (install, update or optional request). */
-@Composable
-fun AddonPermissionHost(container: AppContainer) {
-    val request by container.addons.permissionRequest.collectAsState()
-    val current = request ?: return
-    val allSites = current.origins.any { it == "<all_urls>" || it.startsWith("*://*/") }
-    val sites = current.origins.filterNot { it == "<all_urls>" || it.startsWith("*://*/") }
-        .map { it.substringAfter("://").substringBefore('/').removePrefix("*.") }
-        .distinct()
-    AlertDialog(
-        onDismissRequest = { current.answer(false) },
-        icon = { Icon(Icons.Outlined.Extension, null) },
-        title = { Text(stringResource(if (current.isUpdate) R.string.addon_update_title else R.string.addon_permission_title, current.addonName)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (current.permissions.isNotEmpty() || current.origins.isNotEmpty()) {
-                    Text(stringResource(if (current.isUpdate) R.string.addon_update_body else R.string.addon_permission_body))
-                }
-                if (allSites) Text("• " + stringResource(R.string.addon_permission_all_sites), style = MaterialTheme.typography.bodyMedium)
-                else if (sites.isNotEmpty()) Text("• " + stringResource(R.string.addon_permission_sites, sites.take(5).joinToString()), style = MaterialTheme.typography.bodyMedium)
-                current.permissions.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 0.dp)) }
-            }
-        },
-        confirmButton = { TextButton(onClick = { current.answer(true) }) { Text(stringResource(if (current.isUpdate) R.string.addon_update else R.string.add)) } },
-        dismissButton = { TextButton(onClick = { current.answer(false) }) { Text(stringResource(R.string.cancel)) } },
-    )
+    Question(
+        title = stringResource(if (request.isUpdate) R.string.addon_update_title else R.string.addon_add_title, request.name),
+        action = stringResource(if (request.isUpdate) R.string.addon_update else R.string.add),
+        onAnswer = request::answer,
+        icon = { Icon(Icons.Outlined.Extension, contentDescription = null) },
+    ) {
+        if (permissions.isNotEmpty()) {
+            Text(stringResource(if (request.isUpdate) R.string.addon_update_body else R.string.addon_add_body))
+            for (permission in permissions) Text("• $permission")
+        }
+    }
 }

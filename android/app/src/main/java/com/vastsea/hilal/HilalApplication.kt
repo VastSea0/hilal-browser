@@ -1,105 +1,80 @@
 package com.vastsea.hilal
 
 import android.app.Application
+import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.vastsea.hilal.addons.AddonController
-import com.vastsea.hilal.browser.ShortcutAction
+import com.vastsea.hilal.browser.Shortcut
 import com.vastsea.hilal.browser.TabStore
-import com.vastsea.hilal.data.BoostRepository
+import com.vastsea.hilal.data.BoostStore
 import com.vastsea.hilal.data.HilalDatabase
-import com.vastsea.hilal.data.NewTabRepository
-import com.vastsea.hilal.data.SettingsRepository
-import com.vastsea.hilal.data.SharedBoostRef
+import com.vastsea.hilal.data.NewTab
+import com.vastsea.hilal.data.Settings
 import com.vastsea.hilal.downloads.DownloadController
-import com.vastsea.hilal.gecko.GeckoProvider
-import com.vastsea.hilal.live.LiveApplier
+import com.vastsea.hilal.gecko.createRuntime
+import com.vastsea.hilal.live.LiveExtension
 import com.vastsea.hilal.live.LiveUpdates
-import com.vastsea.hilal.search.SuggestionProvider
+import com.vastsea.hilal.search.Search
+import com.vastsea.hilal.search.Suggestions
+import com.vastsea.hilal.ui.theme.Appearance
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
-import org.mozilla.geckoview.GeckoRuntime
+import java.io.File
 
+/**
+ * Holds what lives as long as the process. Gecko's own processes run this class too, so everything
+ * is made only when it is first used.
+ */
 class HilalApplication : Application() {
-    lateinit var container: AppContainer
-        private set
+    val scope by lazy { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
 
-    override fun onCreate() {
-        super.onCreate()
-        container = AppContainer(this)
-    }
-}
+    val settings by lazy { Settings(preferences("hilal_app_prefs")) }
+    val newTab by lazy { NewTab(preferences("hilal_newtab_prefs"), File(filesDir, "newtab_wallpaper.jpg")) }
+    val boosts by lazy { BoostStore(preferences("hilal_boosts_prefs")) }
+    val live by lazy { LiveUpdates(preferences("hilal_live_updates"), File(filesDir, "live-updates.json"), settings) }
+    val database by lazy { HilalDatabase.create(this) }
+    val downloads by lazy { DownloadController(this, database.downloads()) }
 
-/** Process-wide singletons. Gecko allows exactly one runtime per process. */
-class AppContainer(val app: Application) {
-    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    val settings = SettingsRepository(app)
-    val bootPrivacyProfile = settings.current.privacyProfile
-    val boosts = BoostRepository(app)
-    val newTab = NewTabRepository(app)
-    val database = HilalDatabase.create(app)
-    val runtime: GeckoRuntime by lazy { GeckoProvider.create(app, bootPrivacyProfile) }
-    private val _privateTabsUnlocked = MutableStateFlow(false)
-    val privateTabsUnlocked: StateFlow<Boolean> = _privateTabsUnlocked.asStateFlow()
-
-    fun setPrivateTabsUnlocked(unlocked: Boolean) {
-        _privateTabsUnlocked.value = unlocked
-    }
-
-    private val _pendingSharedBoost = MutableStateFlow<SharedBoostRef?>(null)
-    val pendingSharedBoost: StateFlow<SharedBoostRef?> = _pendingSharedBoost.asStateFlow()
-
-    fun setPendingSharedBoost(ref: SharedBoostRef?) {
-        _pendingSharedBoost.value = ref
-    }
-
-    private val _shortcutEvents = MutableSharedFlow<ShortcutAction>(extraBufferCapacity = 8)
-    val shortcutEvents: SharedFlow<ShortcutAction> = _shortcutEvents.asSharedFlow()
-
-    @Volatile
-    var isRecordingShortcut: Boolean = false
-
-    fun emitShortcut(action: ShortcutAction) {
-        _shortcutEvents.tryEmit(action)
-    }
-    val downloads by lazy { DownloadController(app, database.downloads()) }
+    private val runtime by lazy { createRuntime(this, settings, scope) }
     val tabs: TabStore by lazy {
-        TabStore(
-            context = app,
-            runtime = runtime,
-            scope = appScope,
-            history = database.history(),
-            downloads = downloads,
-            settings = settings,
-            onSessionCreated = { session -> addons.bindSession(session) },
-        ) { url ->
-            appScope.launch { addons.install(url) }
+        TabStore(this, runtime, scope, settings, database.history(), downloads).apply {
+            onSession = {
+                addons.attach(it)
+                liveExtension.attach(it)
+            }
+            installAddon = { url -> scope.launch { addons.install(url) } }
         }
     }
-    val addons: AddonController by lazy {
-        AddonController(app, runtime, appScope).also { controller ->
-            controller.openTab = { url, select ->
-                val isPrivate = tabs.selected?.current?.isPrivate == true
-                tabs.adoptSession(url, isPrivate = isPrivate, parentId = tabs.selected?.id, select = select)
-            }
-            controller.activeTabContext = {
-                val sel = tabs.selected?.current
-                val isPrivate = sel?.isPrivate == true
-                val contextId = if (isPrivate || sel == null) null else tabs.workspace(sel.workspaceId)?.contextId
-                isPrivate to contextId
-            }
+    val addons by lazy { AddonController(this, runtime, scope, tabs, preferences("hilal_addons")) }
+    val appearance by lazy { Appearance(this, settings, tabs, boosts) }
+    val liveExtension by lazy { LiveExtension(runtime, scope, tabs, settings, boosts, appearance, live) }
+
+    val search by lazy { Search(settings, live) }
+    val suggestions by lazy { Suggestions(tabs, database, search) }
+
+    /** The shortcuts that were pressed. */
+    val shortcuts = Channel<Shortcut>(Channel.BUFFERED)
+
+    /** Until the app is left. */
+    var privateTabsUnlocked by mutableStateOf(false)
+
+    /** What has to be done once before the first page can be shown. */
+    val start by lazy {
+        scope.launch {
+            downloads.failInterrupted()
+            tabs.restore()
+            addons.start()
+            liveExtension.start()
+            live.start(scope)
         }
     }
-    val suggestions by lazy { SuggestionProvider(database.history(), database.bookmarks()) }
-    val live by lazy { LiveUpdates(app, appScope) }
-    val liveApplier by lazy { LiveApplier(runtime, appScope, live, boosts, settings) }
+
+    private fun preferences(name: String) = getSharedPreferences(name, MODE_PRIVATE)
 }
 
-val android.content.Context.container: AppContainer
-    get() = (applicationContext as HilalApplication).container
+val Context.hilal: HilalApplication get() = applicationContext as HilalApplication
