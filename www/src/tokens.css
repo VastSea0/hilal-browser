@@ -188,6 +188,19 @@
   --md-sys-motion-easing-spring: cubic-bezier(0.38, 1.21, 0.22, 1);
 }
 
+/* "Increase contrast" in the settings of macOS */
+@media (prefers-contrast) {
+  :root,
+  .hilal-accent {
+    --on-surface-variant: var(--on-surface);
+    --outline-variant: var(--outline);
+    --hilal-on-frame-variant: var(--hilal-on-frame);
+    --hilal-on-popup-variant: var(--hilal-on-popup);
+    --hilal-popup-line: var(--outline);
+    --hilal-shadow-edge: 0 0 0 1px var(--outline);
+  }
+}
+
 /* High contrast mode: only the colors that the user has chosen in the system */
 @media (forced-colors) {
   :root,

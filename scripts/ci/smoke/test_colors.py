@@ -53,6 +53,19 @@ class ColorsPanelTest(BrowserTest):
         self.choose("accent", "red")
         self.assertEqual(self.pref("hilal.glass.gradient"), "workspace")
 
+    def test_increased_contrast(self):
+        """A switch in the settings of macOS. It gives the page a line that is easy to see."""
+        edge = self.browser.js(
+            """
+              const { right, y, height } = gBrowser.selectedBrowser.getBoundingClientRect();
+              return [right, y + height / 2];
+            """
+        )
+        before = self.browser.color_at(*edge)
+        self.set_prefs({"ui.useAccessibilityTheme": 1})
+        self.browser.wait("return matchMedia('(prefers-contrast)').matches")
+        self.assertLess(sum(self.browser.color_at(*edge)[:3]), sum(before[:3]) - 100)
+
     def test_automatic_boost_of_a_site(self):
         self.set_prefs({"hilal.boosts.auto.mode": "off", "hilal.boosts.auto.excluded": "other.example"})
         self.open_tab("/two")

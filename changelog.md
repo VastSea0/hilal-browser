@@ -10,7 +10,7 @@ The Android app has its own file, `android/changelog.md`.
 
 - More ways to make a workspace yours: 16 colors plus any color you mix, 150 emojis plus any other you type, 32 shapes, and a pad to draw your own.
 - Type `!` in the address bar to see all bangs.
-- High contrast themes of the system are respected.
+- High contrast themes of the system are respected, and so is Increase contrast on macOS.
 
 ### Changed
 
