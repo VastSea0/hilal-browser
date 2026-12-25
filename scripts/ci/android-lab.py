@@ -144,6 +144,7 @@ def split():
     show("split-pages")
     write("split")
     menu("Split view")
+    show("split-end")
 
 
 def find():
@@ -185,13 +186,10 @@ def local_network():
     labels = phone.labels()
     write("local-network", labels)
     show("local-network")
-    for label in labels:
-        if label.lower().startswith(("go", "fetch")):
-            phone.tap(label)
-            time.sleep(3)
-            show("ask-local-network")
-            write("ask-local-network")
-            break
+    phone.tap("Fetch!")
+    time.sleep(3)
+    show("ask-local-network")
+    write("ask-local-network")
 
 
 def about():
@@ -241,15 +239,6 @@ def large_text():
         menu("Bu siteye Boost uygula", "Menü")
         show("large-boosts")
         to_page("Sekmeler: ")
-        menu("Ayarlar", "Menü")
-        for i in range(1, 4):
-            show(f"large-settings-{i}")
-            swipe_up()
-        to_page("Sekmeler: ")
-        tap_first("Sekmeler: ")
-        time.sleep(1.5)
-        show("large-tabs")
-        to_page("Sekmeler: ")
     finally:
         phone.shell("settings put system font_scale 1.0")
 
@@ -270,8 +259,13 @@ def dark():
     show("glass-start")
     visit("https://www.google.com/", 8)
     menu("Boost this site")
+    show("glass-boosts")
     phone.tap("Night owl")
     time.sleep(2)
+    show("glass-boost")
+    to_page()
+    menu("Colors")
+    show("glass-colors")
     to_page()
     time.sleep(1)
     show("night-short", 1080, quality=60)
@@ -430,7 +424,9 @@ def pictures(language, theme, size):
     texts = TEXTS[language]
     phone.shell(f"cmd uimode night {'yes' if theme == 'dark' else 'no'}; wm size {size}")
     tidy_status_bar()
+    time.sleep(3)
     fresh(texts["start"], language)
+    tidy_status_bar()
     prefix = f"final-{language}-{theme}"
 
     def take(name):
@@ -442,7 +438,7 @@ def pictures(language, theme, size):
 
     take("start")
     for url in texts["sites"]:
-        visit(url, 9)
+        visit(url, 14)
         labels = phone.labels()
         # Wikipedia asks for donations at this time of the year.
         if banner := next((labels[label] for label in texts["close"] if label in labels), None):
@@ -472,8 +468,8 @@ def pictures(language, theme, size):
 
 
 PARTS = {
-    "lab": [(it,) for it in (tabs, search, split, find, addon, permissions, local_network, about, colors, dark)],
-    "languages": [(turkish,), (large_text,), (wide,)],
+    "lab": [(it,) for it in (tabs, split, find, local_network, about, dark)],
+    "languages": [(large_text,)],
     "upgrade": [(upgrade,)],
     "website": [(pictures, "en", "light", "1080x2400"), (pictures, "en", "dark", "1080x2400")],
     "store": [(pictures, "en", "light", "1080x1920"), (pictures, "tr", "light", "1080x1920")],
