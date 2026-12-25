@@ -97,7 +97,7 @@ jobs:
       - name: Build and install with makepkg
         run: |
           set -euo pipefail
-          pacman -Syu --noconfirm --needed git python xorg-server-xvfb
+          pacman -Syu --noconfirm --needed git xorg-server-xvfb
           useradd -m builder
           echo 'builder ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/builder
           cp -r packaging/aur/hilal-browser-bin /home/builder/pkg
@@ -108,7 +108,7 @@ jobs:
       - name: Check the installed browser
         run: |
           set -euo pipefail
-          python -c "import json,sys; p=json.load(open('/opt/hilal-browser/distribution/policies.json'))['policies']; assert p.get('DisableAppUpdate') is True, p"
+          test -e /opt/hilal-browser/is-packaged-app
           ls /usr/share/applications/io.github.VastSea0.*.desktop
           ls /usr/share/icons/hicolor/128x128/apps/io.github.VastSea0.*.png
           sudo -u builder /usr/bin/hilal --version

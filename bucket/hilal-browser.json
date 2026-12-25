@@ -1,6 +1,6 @@
 {
   "version": "0.5.0",
-  "description": "Privacy-first web browser built on Firefox ESR",
+  "description": "Web browser you can make your own, built on Firefox",
   "homepage": "https://hilal-browser.vercel.app",
   "license": "MPL-2.0",
   "architecture": {
@@ -26,7 +26,6 @@
     "$p = \"$dir\\distribution\\policies.json\"",
     "$j = Get-Content -Raw $p | ConvertFrom-Json",
     "$j.policies | Add-Member -NotePropertyName DisableAppUpdate -NotePropertyValue $true -Force",
-    "$j.policies.PSObject.Properties.Remove('AppUpdateURL')",
     "[IO.File]::WriteAllText($p, ($j | ConvertTo-Json -Depth 32))"
   ],
   "checkver": {

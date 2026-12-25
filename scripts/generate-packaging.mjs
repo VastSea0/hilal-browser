@@ -67,7 +67,6 @@ arch=('x86_64')
 url="${HOMEPAGE}"
 license=('MPL-2.0')
 depends=('gtk3' 'libxt' 'mime-types' 'dbus-glib' 'nss' 'ttf-font' 'libpulse' 'alsa-lib')
-makedepends=('python')
 optdepends=('libnotify: desktop notifications'
             'hunspell-en_us: spell checking'
             'xdg-desktop-portal: screen sharing and file pickers')
@@ -85,16 +84,8 @@ package() {
   install -d "\${pkgdir}/opt"
   cp -a firefox "\${pkgdir}/opt/hilal-browser"
 
-  # pacman delivers updates, so switch off the built-in updater.
-  python - "\${pkgdir}/opt/hilal-browser/distribution/policies.json" <<'EOF'
-import json, sys
-p = sys.argv[1]
-with open(p) as f:
-    d = json.load(f)
-d.setdefault("policies", {})["DisableAppUpdate"] = True
-with open(p, "w") as f:
-    json.dump(d, f, indent=2)
-EOF
+  # Tells the browser that pacman updates it.
+  touch "\${pkgdir}/opt/hilal-browser/is-packaged-app"
 
   install -d "\${pkgdir}/usr/bin"
   cat > "\${pkgdir}/usr/bin/hilal" <<'EOF'
@@ -118,7 +109,6 @@ EOF
 \turl = ${HOMEPAGE}
 \tarch = x86_64
 \tlicense = MPL-2.0
-\tmakedepends = python
 \tdepends = gtk3
 \tdepends = libxt
 \tdepends = mime-types

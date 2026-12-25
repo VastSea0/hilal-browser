@@ -5,7 +5,7 @@ cask "hilal-browser" do
 
   url "https://github.com/VastSea0/hilal-browser/releases/download/v#{version}/Hilal-Browser-v#{version}-macOS.dmg"
   name "Hilal Browser"
-  desc "Privacy-first web browser built on Firefox ESR"
+  desc "Web browser you can make your own, built on Firefox"
   homepage "https://hilal-browser.vercel.app"
 
   livecheck do
