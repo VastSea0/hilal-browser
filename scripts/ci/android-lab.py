@@ -183,6 +183,7 @@ def permissions():
 
 
 def local_network():
+    fresh()
     port = re.search(r":(\d+)", SITE.url("/", "x"))[1]
     phone.adb("reverse", "tcp:8000", f"tcp:{port}")
     visit("https://lna-testing.notyetsecure.com/", 8)
@@ -203,8 +204,9 @@ def frames(name, seconds=4):
 def drag():
     fresh()
     frames("start")
-    for name in ("Lunar_phase", "Crescent"):
-        visit(WIKI + name, 10)
+    for path in ("/two", "/article"):
+        visit(SITE.url(path, phone.computer), 5)
+    to_page()
     frames("page")
     width, height = phone.size
     y = height - 159
@@ -283,7 +285,9 @@ def dark():
     to_page()
     show("glass-start")
     frames("glass-start")
-    visit(WIKI + "Crescent", 12)
+    # Nothing moves on this page. The emulator is too slow for glass over one that never rests.
+    visit(SITE.url("/article", phone.computer), 5)
+    to_page()
     show("glass-page")
     frames("glass-page")
     menu("Boost this site")
