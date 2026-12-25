@@ -70,6 +70,16 @@ git diff --cached
 git commit
 ```
 
+Then try the browser as a user would:
+
+```bash
+python3 scripts/ci/ui-smoke.py --binary engine/obj-*/dist/bin/firefox --out /tmp/hilal-test
+```
+
+This starts it with new profiles, uses it with real clicks and keys and saves
+screenshots in the folder. `--only workspaces` runs one part. The tests are in
+`scripts/ci/smoke/`. On macOS the program is inside the app in `dist/`.
+
 `git diff` in `engine/` shows the edits that are not written back yet.
 `bin/hil apply` stops while there are any, so it cannot throw your work away;
 `bin/hil apply --force` does discard them.
@@ -79,6 +89,17 @@ git commit
 A `.patch` file in `changes/` edits files that Firefox already has. Every other
 file is copied to the same path in `engine/`. Whenever you can, put new code in
 a file of its own: it never conflicts when Firefox changes.
+
+Hilal's own code is in `changes/browser/components/hilal/`:
+
+- one module for each feature, such as `HilalPeek.sys.mjs`, and folders for
+  `boosts/` and `workspaces/`
+- `Hilal.manifest`, which says when each of them starts
+- `window/`, the markup that is added to Firefox's window
+- `content/`, the style sheets, icons and pages
+
+The name, the logo and the default preferences are in
+`changes/browser/branding/hilal/`.
 
 Each Firefox file belongs to one patch, and the text above the first `diff` line
 says why the patch exists. When you edit a Firefox file that no patch holds yet,

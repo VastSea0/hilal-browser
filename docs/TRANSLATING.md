@@ -35,11 +35,11 @@ braces, and the four spaces before a line that starts with a dot.
 ## Android
 
 Copy `android/app/src/main/res/values/strings.xml` to `values-de/strings.xml`
-(`values-pt-rBR` for `pt-BR`) and delete the lines with `translatable="false"`.
-Keep placeholders such as `%1$s`, and write an apostrophe as `\'`.
+(`values-pt-rBR` for `pt-BR`) and delete the line with `translatable="false"`.
+Keep placeholders such as `%1$s`.
 
-Then add the language to `res/xml/locales_config.xml` and to the list in
-`SettingsScreen.kt`.
+Then add the language to `res/xml/locales_config.xml` and to `Language` in
+`java/com/vastsea/hilal/data/Settings.kt`.
 
 ## Website
 

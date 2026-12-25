@@ -15,7 +15,8 @@ There are two trees:
 ```
 hilal-browser/
 ├── changes/       # .patch files edit Firefox files; every other file is copied
-│                  # to the same path in engine/
+│                  # to the same path in engine/. Hilal's own code is in
+│                  # browser/components/hilal/
 ├── upstream.lock  # the Firefox ESR commit that changes/ belongs to
 ├── bin/hil        # moves changes between changes/ and engine/
 ├── mozconfigs/    # build options: local builds and one file per CI target
@@ -108,7 +109,7 @@ a built browser. When you change something users see:
 - **No emoji** in code, commits, or documentation.
 - Comment only non-obvious logic; do not narrate code.
 - Follow upstream Mozilla conventions for the language you're working in.
-- **Animation symmetry:** Any UI element given an enter/open animation (`@keyframes ...-in` / `...-open` / `...-enter`) must also implement a matching exit/close animation (e.g. `[closing]` via `closeWithAnimation`/`hideWithAnimation` or `.hilal-tab-leaving`), handle `event.target` on `animationend` with a fallback timer, and disable both enter and exit animations under `@media (prefers-reduced-motion: reduce)`.
+- **Animation symmetry:** Anything that opens with an animation must close with a matching one. Use a CSS transition with `@starting-style` and `allow-discrete` (see `content/window/forms.css`), so that no script has to wait. If one has to, wait for `getAnimations()` to finish (see `HilalPeek.sys.mjs`), never for an `animationend` that may not come. Turn both animations off under `@media (prefers-reduced-motion: reduce)`.
 
 ## Commit Rules
 

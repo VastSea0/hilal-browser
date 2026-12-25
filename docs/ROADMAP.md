@@ -1,44 +1,44 @@
 # Roadmap
 
-Hilal's promise is a stable, free and customizable browser. Trust comes before
-features, so the order is: stay secure, reach people, then stand out.
+Hilal should be a stable, free browser that you can make your own. Trust comes
+before features, so the order is: stay secure, reach people, then stand out.
+What is already released is in the [changelog](../changelog.md).
 
-## 0.4.0-alpha.3: trust
+## Next release: a solid base
 
-- [x] Move to Firefox ESR 153.7.0.
-- [x] Check every day for a new ESR point release, test the bump in CI and open
-      an issue (`.github/workflows/esr-watch.yml`).
-- [x] Test in CI that the latest release updates itself to each new build
-      through its own updater (`scripts/ci/update-test.py`).
-- [x] Extreme privacy turns on fingerprinting resistance, checked in the UI
-      smoke (#22).
-- [x] Ship with a Google Safe Browsing key.
-- [x] Material 3 Expressive across the browser: shell, menu, color panel,
-      sidebar, new tab, settings, Firefox's panels, the Library window,
-      Add-ons, passwords, error and info pages.
-- [x] Colors from websites and automatic boosts.
-- [x] Sidebar settings: tab layout, density and sidebar buttons.
+- [x] Show Firefox's own window, tabs, toolbars and menus in Hilal's look,
+      instead of drawing a copy over them.
+- [x] Rewrite workspaces, Boosts, the new tab page, the welcome page and
+      Settings on top of it.
+- [x] Rewrite the Android app and try it on an emulator in CI.
+- [x] Test with real clicks and keys on Linux, Windows and macOS.
+- [ ] Release it for the desktop and for Android.
 
-## 0.4.0-alpha.4: reach
+## Stay secure
 
-- [ ] Submit to Flathub as `io.github.VastSea0.hilal-browser`.
-- [x] AUR package, winget and Scoop manifests, Homebrew cask, made for every
-      release and install-tested in CI (`docs/PACKAGING.md`).
-- [x] Scoop bucket and Homebrew tap served from this repository.
-- [ ] Publish to the AUR and winget.
+- [x] Look for a new Firefox ESR every day, test it in CI and open an issue
+      (`.github/workflows/esr-watch.yml`).
+- [x] Test in CI that the latest release can update itself to each new build
+      (`scripts/ci/update-test.py`).
+- [x] Google Safe Browsing on the desktop, and three
+      [levels of protection](PRIVACY_LEVELS.md).
+
+## Reach people
+
+- [x] Packages for Scoop, Homebrew, winget, the AUR and Flatpak, made for every
+      release and install-tested in CI ([PACKAGING.md](PACKAGING.md)).
+- [x] Bring Spaces, pinned tabs and Favorites over from Arc.
+- [ ] Publish on Flathub, in the AUR and in winget.
 - [ ] Sign Windows builds through SignPath Foundation.
-- [x] Import Spaces, pinned tabs and Favorites from Arc before Arc stops
-      working on 2026-12-22.
 
-## 0.5: stand out
+## Stand out
 
-- [x] Split view: two tabs side by side. Firefox ESR 153 brings it; the UI
-      smoke checks it works under the Hilal shell.
-- [ ] More languages. Firefox's own translations are built in, so only
-      Hilal's strings need translating.
+- [x] Boosts that look the same on the desktop, on Android and on the website.
+- [x] Split view and Peek.
+- [ ] More languages ([TRANSLATING.md](TRANSLATING.md)).
 
 ## Always
 
-- CI builds stay short. Expensive checks run in parallel with the other tests
-  or only on releases, never in front of the build.
+- CI builds stay short. Expensive checks run beside the other tests or only for
+  releases, never in front of the build.
 - Nothing costs money (see the Zero-Cost Rule in `AGENTS.md`).
