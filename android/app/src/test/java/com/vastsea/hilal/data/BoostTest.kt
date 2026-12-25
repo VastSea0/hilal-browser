@@ -33,6 +33,15 @@ class BoostTest {
     }
 
     @Test
+    fun `the background below a dark page is as dark as the page`() {
+        val color = Color(0xFFFFF3FD).inverted()
+        // As Gecko draws it
+        assertEquals(34f, color.red * 255, 1f)
+        assertEquals(24f, color.green * 255, 1f)
+        assertEquals(32f, color.blue * 255, 1f)
+    }
+
+    @Test
     fun `the style sheet has what the Boost changes`() {
         assertEquals("", Boost("a.org").styleSheet(accent))
         val css = Boost("a.org", size = 120, textCase = TextCase.Uppercase, zapped = listOf("#ad"), css = "p { margin: 0 }").styleSheet(accent)

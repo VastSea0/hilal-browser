@@ -34,22 +34,39 @@ val Boost.browserAccent: Color? get() = if (recolor && tintBrowser && !useAccent
  * of a page get what the desktop would make of their usual colors, and a filter turns them dark.
  */
 private fun Boost.colorRules(accent: Color): String {
+    fun of(light: Long, dark: Long): Color {
+        val color = Color(if (onDarkPage) dark else light)
+        return if (recolor) recolor(color, accent) else color
+    }
+    val page = of(0xFFFFFFFF, 0xFF181818)
     val tint = if (!recolor) "" else {
-        fun of(light: Long, dark: Long) =
-            "#%06x".format(recolor(Color(if (onDarkPage) dark else light), accent).toArgb() and 0xFFFFFF)
-        val text = of(0xFF1C1C1C, 0xFFE6E6E6)
+        val text = of(0xFF1C1C1C, 0xFFE6E6E6).css
         """
-        html, body { background: ${of(0xFFFFFFFF, 0xFF181818)} !important; color: $text !important; }
-        $BOXES { background-color: ${of(0xFFF1F1F1, 0xFF262626)} !important; border-color: ${of(0xFFD0D0D0, 0xFF484848)} !important; }
+        html, body { background: ${page.css} !important; color: $text !important; }
+        $BOXES { background-color: ${of(0xFFF1F1F1, 0xFF262626).css} !important; border-color: ${of(0xFFD0D0D0, 0xFF484848).css} !important; }
         :is(p, li, td, th, dd, dt, label, input, textarea, select, h1, h2, h3, h4, h5, h6) { color: $text !important; }
-        a, a * { color: ${of(0xFF0B57D0, 0xFF8AB4F8)} !important; }
+        a, a * { color: ${of(0xFF0B57D0, 0xFF8AB4F8).css} !important; }
         """.trimIndent()
     }
+    // Below a short page, behind the address bar, Gecko shows the background without the filter.
     val dark = if (!invert) "" else """
-        html { filter: invert(0.92) hue-rotate(180deg) !important; ${if (recolor) "" else "background-color: white;"} }
+        html { filter: invert(0.92) hue-rotate(180deg) !important; background: ${page.inverted().css} !important; }
+        html::before { content: "" !important; position: fixed !important; inset: 0 0 calc(100svh - 100lvh) !important; z-index: -1 !important; background: ${page.css} !important; }
         img, video, canvas, svg image, [style*="background-image"] { filter: invert(1) hue-rotate(180deg) !important; }
     """.trimIndent()
     return "$tint\n$dark"
+}
+
+private val Color.css get() = "#%06x".format(toArgb() and 0xFFFFFF)
+
+/** What the filter "invert(0.92) hue-rotate(180deg)" makes of this color. */
+internal fun Color.inverted(): Color {
+    val (r, g, b) = listOf(red, green, blue).map { 0.92f - 0.84f * it }
+    return Color(
+        (-0.574f * r + 1.43f * g + 0.144f * b).coerceIn(0f, 1f),
+        (0.426f * r + 0.43f * g + 0.144f * b).coerceIn(0f, 1f),
+        (0.426f * r + 1.43f * g - 0.856f * b).coerceIn(0f, 1f),
+    )
 }
 
 private fun Boost.textRules(): String {
