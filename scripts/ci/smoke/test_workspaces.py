@@ -46,8 +46,10 @@ class WorkspacesTest(BrowserTest):
 
     def test_a_new_workspace_starts_with_a_tab_in_its_own_container(self):
         self.open_tab("/two")
+        self.browser.js("gBrowser.selectedBrowser.focus()")
         self.create("Work")
         self.browser.wait("return gBrowser.selectedTab.label == 'New Tab'")
+        self.browser.wait("return document.activeElement == gURLBar.inputField")
         self.assertEqual(self.tabs(), ["New Tab"])
         container, own = self.browser.js(
             "return [gBrowser.selectedTab.userContextId, gHilalWorkspaces.active.containerId]"
@@ -65,6 +67,16 @@ class WorkspacesTest(BrowserTest):
         self.browser.type("Work")
         self.browser.press("Enter")
         self.wait_for_workspace("Work")
+
+    def test_a_click_leaves_the_keyboard_in_the_page(self):
+        is_in_page = "return document.activeElement == gBrowser.selectedBrowser"
+        self.browser.js("gBrowser.selectedBrowser.focus()")
+        self.browser.click(self.button("Default"))
+        self.assertTrue(self.browser.js(is_in_page))
+        self.browser.click("#hilal-new-workspace-button")
+        self.browser.wait(f"return {DIALOG}.open")
+        self.browser.press("Escape")
+        self.browser.wait(is_in_page)
 
     def test_switching_shows_the_other_tabs_and_selects_the_last_used(self):
         self.open_tab("/")

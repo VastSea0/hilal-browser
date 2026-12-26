@@ -37,7 +37,15 @@ class BrowserWindow {
     document
       .getElementById("hilal-copy-link-button")
       .addEventListener("command", this);
-    for (const type of ["popupshowing", "popupshown", "popuphidden"]) {
+    document
+      .getElementById("hilal-closed-tabs-button")
+      .addEventListener("keypress", this);
+    for (const type of [
+      "mousedown",
+      "popupshowing",
+      "popupshown",
+      "popuphidden",
+    ]) {
       win.addEventListener(type, this, true);
     }
     for (const command of document.getElementById("hilalCommandSet").children) {
@@ -70,6 +78,13 @@ class BrowserWindow {
     switch (type) {
       case "command":
         this.#command(target);
+        break;
+      case "keypress":
+        // For buttons in the toolbars, Firefox does this.
+        target.open ||= event.key == "Enter" || event.key == " ";
+        break;
+      case "mousedown":
+        this.#keepFocus(target);
         break;
       case "popupshowing":
         this.#prepare(event);
@@ -115,6 +130,17 @@ class BrowserWindow {
     }
   }
 
+  // As in the toolbars, a click on a button leaves the keyboard in the page.
+  #keepFocus(target) {
+    const button = target.closest?.(
+      ".hilal-icon-button, .hilal-workspace-emoji"
+    );
+    if (button) {
+      button.style.MozUserFocus = "ignore";
+      this.#win.setTimeout(() => (button.style.MozUserFocus = ""));
+    }
+  }
+
   #copyLink(button) {
     const { ConfirmationHint, gBrowser, gURLBar } = this.#win;
     const { displaySpec } = gURLBar.makeURIReadable(gBrowser.currentURI);
@@ -123,10 +149,12 @@ class BrowserWindow {
   }
 
   #openTabGroup() {
-    const { BROWSER_NEW_TAB_URL, gBrowser } = this.#win;
+    const { BROWSER_NEW_TAB_URL, gBrowser, gURLBar } = this.#win;
     const tab = gBrowser.addTrustedTab(BROWSER_NEW_TAB_URL);
-    gBrowser.addTabGroup([tab], { insertBefore: tab, isUserTriggered: true });
     gBrowser.selectedTab = tab;
+    // Firefox asks for the name of the group, then the keyboard returns here.
+    gURLBar.focus();
+    gBrowser.addTabGroup([tab], { insertBefore: tab, isUserTriggered: true });
   }
 
   #prepare(event) {

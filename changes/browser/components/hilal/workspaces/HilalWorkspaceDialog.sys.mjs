@@ -145,6 +145,8 @@ class WorkspaceDialog {
     }
     const id = HilalWorkspaces.add(this.#look);
     if (!this.#stay) {
+      // First it returns the keyboard to the page from which it came.
+      this.#dialog.close();
       this.#win.gHilalWorkspaces.switchTo(id);
     }
   }

@@ -138,7 +138,7 @@ class WorkspaceBar {
 
   #createButton(id) {
     const button = this.#win.document.createXULElement("toolbarbutton");
-    button.className = "hilal-workspace-emoji tabbable";
+    button.className = "hilal-workspace-emoji";
     button.value = id;
     return button;
   }

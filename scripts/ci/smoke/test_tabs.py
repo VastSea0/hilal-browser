@@ -40,6 +40,23 @@ class TabsTest(BrowserTest):
             """
         )
 
+    def test_a_new_group_asks_for_its_name_and_then_for_an_address(self):
+        self.browser.click("#hilal-new-tab-group-button")
+        self.browser.wait("return document.activeElement.id == 'tab-group-name'")
+        self.browser.type("Trip")
+        self.browser.press("Enter")
+        self.browser.wait("return document.activeElement == gURLBar.inputField")
+        self.assertEqual(self.browser.js("return gBrowser.selectedTab.group.label"), "Trip")
+
+    def test_the_keyboard_reopens_a_closed_tab(self):
+        self.open_tab("/two")
+        self.browser.press("Accel+W")
+        self.browser.js("document.getElementById('hilal-closed-tabs-button').focus()")
+        self.browser.press("Enter")
+        self.browser.wait("return document.getElementById('hilal-closed-tabs-popup').state == 'open'")
+        self.browser.press("Down", "Enter")
+        self.browser.wait("return gBrowser.selectedTab.label == 'Two'")
+
 
 class DragTest(BrowserTest):
     def setUp(self):

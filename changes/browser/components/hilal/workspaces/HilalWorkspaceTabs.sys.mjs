@@ -99,7 +99,7 @@ class WorkspaceTabs {
     if (id == this.active.id) {
       return;
     }
-    const { gBrowser } = this.#win;
+    const { BROWSER_NEW_TAB_URL, gBrowser } = this.#win;
     gBrowser.clearMultiSelectedTabs();
     this.#activate(id);
     const [lastUsed] = gBrowser.openTabs
@@ -109,7 +109,8 @@ class WorkspaceTabs {
       .sort((a, b) => b.lastAccessed - a.lastAccessed);
     if (!lastUsed || !this.#belongsHere(gBrowser.selectedTab)) {
       gBrowser.selectedTab =
-        lastUsed ?? gBrowser.addTrustedTab(this.#win.BROWSER_NEW_TAB_URL);
+        lastUsed ??
+        gBrowser.addTrustedTab(BROWSER_NEW_TAB_URL, { focusUrlBar: true });
     }
     this.#update();
   }

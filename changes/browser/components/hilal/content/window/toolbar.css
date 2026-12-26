@@ -63,6 +63,7 @@
 
 /* The round buttons outside the toolbars */
 .hilal-icon-button {
+  -moz-user-focus: normal;
   appearance: none;
   margin: 0;
   padding: 8px;
@@ -95,6 +96,7 @@
 }
 
 .urlbar-page-action.hilal-icon-button {
+  -moz-user-focus: ignore;
   padding: 0;
 }
 

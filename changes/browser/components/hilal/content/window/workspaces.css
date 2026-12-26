@@ -73,6 +73,7 @@
   }
 
   > .hilal-workspace-emoji {
+    -moz-user-focus: normal;
     font-size: 17px;
     transition: scale 300ms var(--md-sys-motion-easing-emphasized);
 
