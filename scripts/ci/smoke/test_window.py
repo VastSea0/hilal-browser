@@ -1,6 +1,5 @@
 """The parts of the browser window: toolbar, sidebar, menus, and how they are arranged."""
 
-import os
 import sys
 import unittest
 
@@ -375,7 +374,6 @@ class WindowTest(BrowserTest):
 
 
 @unittest.skipIf(IS_MAC, "On macOS, toolbars stay in full screen")
-@unittest.skipIf("WAYLAND_DISPLAY" in os.environ, "Weston ends every Firefox that starts in full screen")
 class KioskTest(NewProfileTest):
     def test_only_the_page_is_there(self):
         self.browser.command.append("--kiosk")
