@@ -1,4 +1,4 @@
-# Temporary: uses Hilal with the real mouse of Windows and macOS. Removed again afterwards.
+# Temporary: uses Hilal with the real mouse of macOS. Removed again afterwards.
 name: lab
 on:
   push:
@@ -7,28 +7,9 @@ permissions:
   actions: read
   contents: read
 jobs:
-  windows:
-    runs-on: windows-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
-        with:
-          name: package-windows
-          path: package
-          run-id: 51982256863
-          github-token: ${{ github.token }}
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
-      - shell: pwsh
-        run: |
-          Expand-Archive (Get-ChildItem package/*.win64.zip | Select-Object -First 1).FullName -DestinationPath app
-          pip install --quiet pillow
-          python -u scripts/ci/lab_clicks.py app/firefox/hilal.exe lab
   macos:
     runs-on: macos-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -43,7 +24,21 @@ jobs:
       - run: |
           mnt="$(mktemp -d)"
           hdiutil attach -nobrowse -readonly -mountpoint "$mnt" package/*.dmg
-          mkdir app
-          ditto "$(ls -d "$mnt"/*.app | head -n1)" "app/Hilal Browser.app"
+          mkdir app omni
+          app="$PWD/app/Hilal Browser.app"
+          ditto "$(ls -d "$mnt"/*.app | head -n1)" "$app"
+          omni="$app/Contents/Resources/browser/omni.ja"
+          (cd omni && unzip -q "$omni") || true
+          echo "LAB files $(find omni -type f | wc -l) $(ls omni | tr '\n' ' ')"
+          window="$(dirname "$(find omni -path '*hilal/window/frame.css')")"
+          script="$(find omni -name HilalWindow.sys.mjs)"
+          echo "LAB $window $script"
+          cp changes/browser/components/hilal/content/window/*.css "$window"
+          cp changes/browser/components/hilal/content/theme/firefox.css "$window/../theme/"
+          cp changes/browser/components/hilal/HilalWindow.sys.mjs "$script"
+          rm "$omni"
+          (cd omni && zip -0 -q -r -X -D "$omni" .)
+          codesign --force --deep --sign - "$app"
           pip install --quiet pillow
-          python -u scripts/ci/lab_clicks.py "app/Hilal Browser.app/Contents/MacOS/firefox" lab
+          python -u scripts/ci/lab_mac.py "$app/Contents/MacOS/firefox" lab || true
+          python -u scripts/ci/ui-smoke.py --binary "$app/Contents/MacOS/firefox" --out smoke --only test_toolbars_make_way --only hidden_toolbars --only real_mouse
