@@ -8,13 +8,14 @@ from pathlib import Path
 from .browser import Browser, wait_for
 from .case import BrowserTest, NewProfileTest, SmokeTest
 
-
-def is_online(host):
-    try:
-        socket.create_connection((host, 443), timeout=5).close()
-        return True
-    except OSError:
-        return False
+FRENCH_PAGE = """
+<html lang="fr">
+  <title>La maison</title>
+  <h1>La maison est grande.</h1>
+  <p>Hier matin, nous avons acheté du pain, du fromage et des pommes au marché du village.</p>
+  <p>Le jardin est derrière la maison, et les enfants y jouent tous les jours après l’école.</p>
+  <p>Demain, il fera beau, alors nous irons nous promener au bord de la rivière avec nos amis.</p>
+"""
 
 
 class PackageTest(BrowserTest):
@@ -144,10 +145,17 @@ class ProtectionTest(NewProfileTest):
         self.assertGreater(len(key), 30, "The build has no key")
         self.assertNotIn("no-google", key)
 
-    def test_protected_video(self):
-        if not is_online("aus5.mozilla.org"):
-            self.skipTest("Mozilla's server for the video component cannot be reached")
+
+class FilesFromMozillaTest(NewProfileTest):
+    def start(self, server):
+        try:
+            socket.create_connection((server, 443), timeout=5).close()
+        except OSError:
+            self.skipTest(f"{server} cannot be reached")
         self.browser.start()
+
+    def test_protected_video(self):
+        self.start("aus5.mozilla.org")
         self.browser.js(
             """
               const { GMPInstallManager } = ChromeUtils.importESModule(
@@ -159,6 +167,22 @@ class ProtectionTest(NewProfileTest):
         self.open_tab("/video")
         self.browser.wait("return gBrowser.selectedTab.label != 'Video'", timeout=60)
         self.assertEqual(self.browser.js("return gBrowser.selectedTab.label"), "Ready")
+
+    def test_translation(self):
+        self.start("firefox.settings.services.mozilla.com")
+        self.site.pages["/french"] = FRENCH_PAGE
+        self.open_tab("/french")
+        self.browser.wait("return document.getElementById('translations-button').checkVisibility()", timeout=60)
+        self.browser.click("#translations-button")
+        self.browser.wait(
+            """
+              const button = document.getElementById("full-page-translations-panel-translate");
+              return button?.closest("panel").state == "open" && !button.disabled;
+            """
+        )
+        self.browser.click("#full-page-translations-panel-translate")
+        with self.browser.in_page():
+            self.browser.wait("return document.querySelector('h1').textContent.includes('house')", timeout=90)
 
 
 class TurkishTest(NewProfileTest):
