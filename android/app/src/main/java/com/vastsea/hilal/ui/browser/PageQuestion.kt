@@ -45,6 +45,7 @@ import com.vastsea.hilal.browser.dateIn
 import com.vastsea.hilal.browser.dateText
 import com.vastsea.hilal.browser.timeIn
 import com.vastsea.hilal.search.hostOf
+import com.vastsea.hilal.search.leftToRight
 import com.vastsea.hilal.ui.AppState
 import com.vastsea.hilal.ui.components.CheckLine
 import com.vastsea.hilal.ui.components.Group
@@ -148,7 +149,7 @@ fun PageQuestion(app: AppState, request: PageRequest) {
                 is RepostConfirmPrompt -> Ask(stringResource(R.string.ask_repost), R.string.resend, text = stringResource(R.string.ask_repost_text)) {
                     request.answer(prompt.confirm(AllowOrDeny.ALLOW))
                 }
-                is PopupPrompt -> Ask(stringResource(R.string.ask_popup, hostOf(request.tab.url)), R.string.allow, R.string.block, prompt.targetUri) {
+                is PopupPrompt -> Ask(stringResource(R.string.ask_popup, hostOf(request.tab.url)), R.string.allow, R.string.block, prompt.targetUri?.let(::leftToRight)) {
                     request.answer(prompt.confirm(AllowOrDeny.ALLOW))
                 }
                 else -> LaunchedEffect(prompt) { answer(prompt.dismiss()) }
@@ -318,7 +319,7 @@ private fun ElementMenu(app: AppState, tab: Tab, element: ContextElement, onClos
     fun openBeside(url: String) = tabs.newTab(url, tab.isPrivate, select = false, parent = tab)
 
     Sheet(onClosed) { closeThen ->
-        (element.title ?: link ?: pictureAddress)?.let {
+        (element.title ?: (link ?: pictureAddress)?.let(::leftToRight))?.let {
             Text(it, Modifier.padding(horizontal = 8.dp), maxLines = 3, style = MaterialTheme.typography.titleSmall)
         }
         if (link != null) Group {

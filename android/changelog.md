@@ -41,6 +41,7 @@ section of a version is the text of its GitHub release.
 - Site information did not show the permissions of workspaces with logins of their own.
 - A keyboard shortcut of your own did nothing when another action had the same keys.
 - The app stayed on its first screen when the engine could not start.
+- The parts of an address could switch places on phones set to a language that is written from the right.
 
 ## [2.3.1] - 2026-12-08
 

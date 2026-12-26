@@ -16,6 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -29,6 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.vastsea.hilal.R
 
@@ -73,6 +75,7 @@ fun LabeledField(
 ) = OutlinedTextField(
     text,
     onChange,
+    textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
     label = { Text(label) },
     placeholder = placeholder?.let { { Text(it) } },
     prefix = prefix?.let { { Text(it) } },

@@ -26,6 +26,7 @@ import com.vastsea.hilal.R
 import com.vastsea.hilal.browser.Security
 import com.vastsea.hilal.browser.Tab
 import com.vastsea.hilal.search.hostOf
+import com.vastsea.hilal.search.leftToRight
 import com.vastsea.hilal.ui.AppState
 import com.vastsea.hilal.ui.components.Group
 import com.vastsea.hilal.ui.components.ListRow
@@ -44,7 +45,7 @@ fun SiteInfoSheet(app: AppState, tab: Tab) {
 
     Sheet(app::closePanel, host) { closeThen ->
         Text(
-            tab.url,
+            leftToRight(tab.url),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 3,

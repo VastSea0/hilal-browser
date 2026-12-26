@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 
 /** A text field without a frame, for a bar that is one. */
@@ -25,7 +26,7 @@ fun PlainField(
 ) = BasicTextField(
     state,
     modifier,
-    textStyle = MaterialTheme.typography.bodyLarge.copy(color = LocalContentColor.current),
+    textStyle = MaterialTheme.typography.bodyLarge.copy(color = LocalContentColor.current, textDirection = TextDirection.Content),
     keyboardOptions = keyboardOptions,
     onKeyboardAction = { onSubmit() },
     lineLimits = TextFieldLineLimits.SingleLine,

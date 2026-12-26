@@ -160,7 +160,10 @@ fun siteOf(host: String): String {
 
 /** [url] as people read it. */
 fun displayUrl(url: String): String =
-    url.removePrefix("https://").removePrefix("http://").removePrefix("www.").removeSuffix("/")
+    leftToRight(url.removePrefix("https://").removePrefix("http://").removePrefix("www.").removeSuffix("/"))
+
+/** Addresses are read from the left in every language. Without these marks, Arabic puts the end of one in front. */
+fun leftToRight(url: String): String = "\u2066$url\u2069"
 
 private val WHITESPACE = Regex("\\s+")
 private val WEB = Regex("https?://.*", RegexOption.IGNORE_CASE)
