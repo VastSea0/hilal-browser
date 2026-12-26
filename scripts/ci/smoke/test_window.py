@@ -183,6 +183,17 @@ class WindowTest(BrowserTest):
         )
         self.assertEqual(state, "closed")
 
+    def test_report_broken_site_opens_a_page_and_closes_the_menu(self):
+        """Firefox shows a form in the menu, but its reports are telemetry."""
+        page = self.site.url("/two")  # instead of webcompat.com
+        self.set_prefs({"ui.new-webcompat-reporter.new-report-endpoint": page})
+        self.open_tab()
+        self.browser.click("#PanelUI-menu-button")
+        self.browser.wait("return document.querySelector('#appMenu-popup').state == 'open'")
+        self.browser.click("#appMenu-report-broken-site-button")
+        self.browser.wait("return gBrowser.currentURI.spec == args[0]", page)
+        self.browser.wait("return document.querySelector('#appMenu-popup').state == 'closed'")
+
     def test_popups_of_pages_have_an_address_and_a_menu(self):
         self.open_tab("/questions")
         with self.browser.in_page():

@@ -40,6 +40,7 @@ The Android app has its own file, `android/changelog.md`.
 - Alt and F10 open the menu bar on Linux, and full screen hides all bars.
 - On Windows, buttons in the title bar work with one click, and a double click on them no longer resizes the window.
 - The downloads button opens the downloads panel again.
+- Report Broken Site no longer leaves the menu open over the page it opens.
 - The browser window no longer opens small after the small window for a link was closed last.
 - Sites can ask to send notifications and to use your location again.
 - Search on the new tab page works, and it keeps your shortcuts.

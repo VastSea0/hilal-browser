@@ -43,6 +43,9 @@ pref("toolkit.coverage.opt-out", true);
 pref("toolkit.coverage.endpoint.base", "");
 pref("breakpad.reportURL", "");
 pref("browser.tabs.crashReporting.sendReport", false);
+// Firefox's form for broken sites is telemetry, too. Without it, the menu opens
+// webcompat.com.
+pref("ui.new-webcompat-reporter.enabled", false);
 
 // Studies, features that Mozilla turns on or installs from afar,
 // recommendations and promotions.

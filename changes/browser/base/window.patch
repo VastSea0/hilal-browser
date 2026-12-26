@@ -2,11 +2,25 @@ Put Hilal's style sheet, commands, menus and workspaces into Firefox's window.
 
 What the include lines bring in is in browser/components/hilal/window.
 
+"Report Broken Site" is an ordinary item of the main menu, since it opens a page
+instead of a form (see ui.new-webcompat-reporter.enabled in firefox-branding.js).
+
 diff --git a/browser/base/content/appmenu-viewcache.inc.xhtml b/browser/base/content/appmenu-viewcache.inc.xhtml
-index 4f1a7223d257..95279ecb4ec7 100644
+index 4f1a7223d257..587fafe815d7 100644
 --- a/browser/base/content/appmenu-viewcache.inc.xhtml
 +++ b/browser/base/content/appmenu-viewcache.inc.xhtml
-@@ -969,4 +969,5 @@
+@@ -168,9 +168,8 @@
+                      closemenu="none"
+                      />
+       <toolbarbutton id="appMenu-report-broken-site-button"
+-                     class="subviewbutton subviewbutton-nav"
++                     class="subviewbutton"
+                      data-l10n-id="appmenuitem-report-broken-site"
+-                     closemenu="none"
+                      disabled="true"
+                      command="cmd_reportBrokenSite"/>
+       <toolbarbutton id="appMenu-help-button2"
+@@ -969,4 +968,5 @@
    </panelview>
  
  #include ../../components/reportbrokensite/content/reportBrokenSitePanel.inc.xhtml
