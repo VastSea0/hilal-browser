@@ -44,6 +44,11 @@
       }
     }
 
+    /* In full screen, the menu bar of macOS pushes the toolbars over the page. */
+    #navigator-toolbox.fullscreen-floating-toolbox {
+      background: var(--hilal-frame-bg);
+    }
+
     @media (-moz-platform: macos) {
       &[customtitlebar] body::after {
         /* macOS would paint the material of its title bars over the frame. */

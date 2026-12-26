@@ -41,6 +41,7 @@ class BrowserWindow {
       .getElementById("hilal-closed-tabs-button")
       .addEventListener("keypress", this);
     for (const type of [
+      "MacFullscreenMenubarRevealUpdate",
       "mousedown",
       "popupshowing",
       "popupshown",
@@ -82,6 +83,13 @@ class BrowserWindow {
       case "keypress":
         // For buttons in the toolbars, Firefox does this.
         target.open ||= event.key == "Enter" || event.key == " ";
+        break;
+      case "MacFullscreenMenubarRevealUpdate":
+        // As much of the window as the menu bar covers in full screen
+        this.#win.document.documentElement.style.setProperty(
+          "--hilal-menu-bar",
+          `${event.detail}px`
+        );
         break;
       case "mousedown":
         this.#keepFocus(target);

@@ -10,6 +10,7 @@ for (const win of Services.wm.getEnumerator(null)) {
     win.close();
   }
 }
+window.fullScreen = false;
 document.querySelectorAll("dialog[open]").forEach(dialog => dialog.close());
 for (const popup of document.querySelectorAll("menupopup, panel")) {
   if (popup.state != "closed") {

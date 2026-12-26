@@ -47,11 +47,11 @@
       /* Room for eight buttons in the last row */
       min-width: calc(var(--hilal-tools-width) + 5 * var(--hilal-tool) + 6px);
       anchor-name: --hilal-column;
-      padding-top: calc(2 * var(--hilal-row) - 4px);
+      padding-top: calc(2 * var(--hilal-row) - 4px + var(--hilal-menu-bar, 0px));
     }
 
     &:has(#PersonalToolbar:not([collapsed])) #sidebar-container {
-      padding-top: calc(2 * var(--hilal-row) + 26px);
+      padding-top: calc(2 * var(--hilal-row) + 26px + var(--hilal-menu-bar, 0px));
     }
 
     #navigator-toolbox {
@@ -64,11 +64,17 @@
       flex-direction: column;
       justify-content: end;
       width: anchor-size(width);
-      height: anchor-size(height);
+      height: calc(anchor-size(height) - var(--hilal-menu-bar, 0px));
       /* Firefox hides the toolbox in full screen with a margin. */
       margin: 0 !important;
       /* Between the rows, the pointer reaches the sidebar below. */
       pointer-events: none;
+
+      /* In full screen, the menu bar of macOS pushes the toolbox down. */
+      &.fullscreen-floating-toolbox {
+        background: none;
+        box-shadow: none;
+      }
 
       &::before {
         content: "";
