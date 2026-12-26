@@ -139,6 +139,13 @@
     box-shadow: var(--hilal-popup-shadow);
     translate: 0 calc(var(--hilal-strip) - 100%);
 
+    /* On Windows, the upper 8 pixels are only for resizing the window. */
+    @media (-moz-platform: windows) {
+      :root[sizemode="normal"] & {
+        --hilal-strip: 14px;
+      }
+    }
+
     :root[lwtheme] & {
       background: image(var(--toolbox-background-color)) var(--lwt-accent-color);
     }
@@ -152,10 +159,16 @@
       opacity 100ms linear 500ms;
   }
 
+  /* It stays over the page, because the toolbox does not carry it along. */
+  .urlbar {
+    pointer-events: none;
+  }
+
   :root:is([hilal-bar-popup], :has(#navigator-toolbox:is(:hover, :focus-within))):not(:has([hilal-command-bar])) :is(#navigator-toolbox, .urlbar) {
     opacity: 1;
     translate: 0;
     transition-delay: 0s;
+    pointer-events: auto;
   }
 
   #browser {

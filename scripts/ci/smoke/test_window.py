@@ -317,6 +317,8 @@ class WindowTest(BrowserTest):
                 self.open_tab("/two")
                 self.browser.hover("#tabbrowser-tabbox")
                 self.wait_until_hidden("#urlbar")
+                # The mouse reaches the page where the address was.
+                self.assertEqual(self.hidden("#urlbar"), ["#urlbar"])
                 self.browser.press("Accel+L")
                 self.browser.wait("return document.getElementById('urlbar').getBoundingClientRect().top >= 0")
                 self.browser.screenshot(f"toolbars-over-the-page{'-'.join(['', *prefs])}")

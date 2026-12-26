@@ -63,6 +63,16 @@ class CommandBarTest(BrowserTest):
         self.browser.click("#tabbrowser-tabpanels", y=200)
         self.assert_closed_without_change()
 
+    def test_it_takes_clicks_when_the_toolbars_are_hidden(self):
+        self.set_prefs({"hilal.toolbar.autohide": True})
+        self.browser.hover("#tabbrowser-tabbox")
+        self.open_bar()
+        self.browser.type(self.site.url("/two"))
+        self.browser.wait("return gURLBar.view.isOpen && gURLBar.view.getResultAtIndex(0)")
+        self.browser.pause()
+        self.browser.click(".urlbarView-row")
+        self.browser.wait("return gBrowser.selectedTab.label == 'Two'")
+
     def test_new_tab_page_opens_without_it(self):
         self.set_prefs({"hilal.newtab.mode": "page"})
         self.browser.press("Accel+T")
