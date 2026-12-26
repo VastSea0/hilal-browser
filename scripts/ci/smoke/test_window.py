@@ -1,8 +1,10 @@
 """The parts of the browser window: toolbar, sidebar, menus, and how they are arranged."""
 
 import sys
+import time
 import unittest
 
+from .browser import wait_for
 from .case import BrowserTest, NewProfileTest
 
 IS_MAC = sys.platform == "darwin"
@@ -411,22 +413,33 @@ class WindowTest(BrowserTest):
         self.browser.press("F11")
         self.browser.wait("return !window.fullScreen")
 
+    def move_menu_bar(self, shown):
+        """In full screen, macOS slides it over the window when the mouse touches the upper edge."""
+        if not IS_MAC:
+            self.browser.js(
+                "dispatchEvent(new CustomEvent('MacFullscreenMenubarRevealUpdate', { detail: args[0] }))",
+                60 if shown else 0,
+            )
+            return
+        self.browser.point_with_mouse("body", y=self.browser.js("return -innerHeight / 2") if shown else 0)
+        time.sleep(1)
+
     def test_toolbars_make_way_for_the_menu_bar_of_macos(self):
-        # In full screen, it comes over the window when the mouse touches the upper edge.
-        event = "dispatchEvent(new CustomEvent('MacFullscreenMenubarRevealUpdate', { detail: args[0] }))"
-        top = "document.getElementById('back-button').getBoundingClientRect().top"
+        top = "return document.getElementById('back-button').getBoundingClientRect().top"
+
+        def menu_bar_comes():
+            # macOS ignores the mouse while it still enlarges the window.
+            self.move_menu_bar(False)
+            self.move_menu_bar(True)
+            return self.browser.js(f"{top} > 30")
+
         hidden_toolbars = {"hilal.toolbar.inSidebar": False, "hilal.toolbar.autohide": True}
         for prefs in ({}, COLUMN, hidden_toolbars, TABS_AT_THE_TOP):
             with self.subTest(prefs):
                 self.set_prefs({**prefs, "browser.fullscreen.autohide": False})
                 self.browser.js("window.fullScreen = true")
                 self.browser.wait("return window.fullScreen")
-                self.box("body")
-                if IS_MAC:
-                    self.browser.point_with_mouse("body", y=self.browser.js("return -innerHeight / 2"))
-                else:
-                    self.browser.js(event, 60)
-                self.browser.wait(f"return {top} > 30")
+                wait_for(menu_bar_comes, lambda _: "The toolbars stay under the menu bar", timeout=30)
                 toolbox = self.box("#navigator-toolbox")
                 self.browser.screenshot(f"menu-bar{'-'.join(['', *prefs])}")
                 controls = ["#back-button", "#urlbar", "#PanelUI-menu-button"]
@@ -437,11 +450,8 @@ class WindowTest(BrowserTest):
                 colors = zip(self.browser.color_at(2, 2), self.browser.color_at(2, toolbox["top"] + 4))
                 self.assertLess(sum(abs(above - below) for above, below in colors), 30)
 
-                if IS_MAC:
-                    self.browser.point_with_mouse("#tabbrowser-tabbox")
-                else:
-                    self.browser.js(event, 0)
-                self.browser.wait(f"return {top} < 50")
+                self.move_menu_bar(False)
+                self.browser.wait(f"{top} < 30")
                 self.browser.js("window.fullScreen = false")
                 self.browser.wait("return !window.fullScreen")
 
