@@ -1,0 +1,48 @@
+# Temporary: uses Hilal with the real mouse of macOS. Removed again afterwards.
+name: lab
+on:
+  push:
+    paths: [.github/workflows/lab.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: package-macos-signed
+          path: package
+          run-id: 51982256863
+          github-token: ${{ github.token }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: |
+          mnt="$(mktemp -d)"
+          hdiutil attach -nobrowse -readonly -mountpoint "$mnt" package/*.dmg
+          mkdir app
+          app="$PWD/app/Hilal Browser.app"
+          ditto "$(ls -d "$mnt"/*.app | head -n1)" "$app"
+          hilal=changes/browser/components/hilal
+          put() {  # put ARCHIVE FILE PLACE
+            local folder place
+            folder="$(mktemp -d)"
+            (cd "$folder" && unzip -q "$1") || true
+            place="$(cd "$folder" && find . -path "$3")"
+            echo "LAB $2 -> $place"
+            cp "$2" "$folder/$place"
+            rm "$1"
+            (cd "$folder" && zip -0 -q -r -X -D "$1" .)
+          }
+          for sheet in frame sidebar-toolbar autohide; do
+            put "$app/Contents/Resources/browser/omni.ja" "$hilal/content/window/$sheet.css" "*hilal/window/$sheet.css"
+          done
+          put "$app/Contents/Resources/omni.ja" "$hilal/HilalWindow.sys.mjs" "*moz-src/browser/components/hilal/HilalWindow.sys.mjs"
+          codesign --force --deep --sign - "$app"
+          pip install --quiet pillow
+          python -u scripts/ci/lab_mac.py "$app/Contents/MacOS/firefox" lab || true
+          python -u scripts/ci/ui-smoke.py --binary "$app/Contents/MacOS/firefox" --out smoke --only test_toolbars_make_way --only full_screen --only hidden_toolbars
