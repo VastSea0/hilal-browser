@@ -158,6 +158,29 @@ class WindowTest(BrowserTest):
         self.browser.js("menuItem.doCommand()")
         self.browser.wait("return otherWindow.closed")
 
+    def test_the_toolbar_can_be_customized(self):
+        button = "return CustomizableUI.getPlacementOfWidget('home-button')?.area"
+        is_open = "return CustomizationHandler.isCustomizing()"
+        self.addCleanup(self.browser.js, "CustomizableUI.reset()")
+        self.browser.js("CustomizableUI.addWidgetToArea('home-button', 'nav-bar'); gCustomizeMode.enter()")
+        self.browser.wait(is_open)
+        self.browser.click("#customization-reset-button")
+        self.browser.wait("return !document.getElementById('customization-undo-reset-button').hidden")
+        self.assertIsNone(self.browser.js(button))
+        self.browser.wait("return !gCustomizeMode.resetting")
+        # Two clicks at the same time left the window in this mode forever.
+        self.browser.js(
+            """
+              for (const name of ["undo-reset", "reset"]) {
+                document.getElementById(`customization-${name}-button`).click();
+              }
+            """
+        )
+        self.browser.wait("return !gCustomizeMode.resetting")
+        self.assertEqual(self.browser.js(button), "nav-bar")
+        self.browser.click("#customization-done-button")
+        self.browser.wait(f"return !(() => {{ {is_open} }})()")
+
     def test_a_question_from_a_page_shows_next_to_its_address(self):
         for prefs in ({}, COLUMN, TABS_AT_THE_TOP):
             with self.subTest(prefs):
