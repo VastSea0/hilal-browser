@@ -1,0 +1,49 @@
+# Temporary: uses Hilal with the real mouse of Windows and macOS. Removed again afterwards.
+name: lab
+on:
+  push:
+    paths: [.github/workflows/lab.yml, scripts/ci/lab_mouse.py]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: package-windows
+          path: package
+          run-id: 51982256863
+          github-token: ${{ github.token }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - shell: pwsh
+        run: |
+          Expand-Archive (Get-ChildItem package/*.win64.zip | Select-Object -First 1).FullName -DestinationPath app
+          pip install --quiet pillow
+          python scripts/ci/lab_mouse.py app/firefox/hilal.exe lab
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: package-macos-signed
+          path: package
+          run-id: 51982256863
+          github-token: ${{ github.token }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: |
+          mnt="$(mktemp -d)"
+          hdiutil attach -nobrowse -readonly -mountpoint "$mnt" package/*.dmg
+          mkdir app
+          ditto "$(ls -d "$mnt"/*.app | head -n1)" "app/Hilal Browser.app"
+          pip install --quiet pillow
+          python scripts/ci/lab_mouse.py "app/Hilal Browser.app/Contents/MacOS/firefox" lab
