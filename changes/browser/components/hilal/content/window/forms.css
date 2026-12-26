@@ -5,6 +5,9 @@
 /* The fields of Hilal's dialogs and panels. */
 
 .hilal-form {
+  /* Firefox's switches use it for their descriptions. */
+  --font-size-small: 12px;
+
   legend,
   label[for] {
     font-size: 12px;
