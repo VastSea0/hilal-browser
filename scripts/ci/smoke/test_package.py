@@ -1,8 +1,11 @@
 """What is in the package: versions, updates, translations, and the protection that works without a setup."""
 
 import socket
+import subprocess
 import sys
+import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .browser import Browser, wait_for
@@ -200,6 +203,35 @@ class FilesFromMozillaTest(NewProfileTest):
         self.browser.click("#full-page-translations-panel-translate")
         with self.browser.in_page():
             self.browser.wait("return document.querySelector('h1').textContent.includes('house')", timeout=90)
+
+
+class DiskImageTest(SmokeTest):
+    def test_offers_to_install(self):
+        if not self.disk_image:
+            self.skipTest("Only macOS starts apps from a disk image")
+        folder = tempfile.mkdtemp()
+        subprocess.run(["hdiutil", "attach", "-nobrowse", "-mountpoint", folder, self.disk_image], check=True)
+        self.addCleanup(subprocess.run, ["hdiutil", "detach", "-force", folder], check=True)
+        program = next(Path(folder).glob("*.app/Contents/MacOS/firefox"))
+        browser = Browser(program, self.browser.out, self.browser.options)
+        self.addCleanup(browser.kill)
+        with ThreadPoolExecutor() as pool:
+            started = pool.submit(browser.start)
+            question = wait_for(lambda: self.answer(browser), lambda _: "No question", timeout=60)
+            started.result()
+        self.assertIn("Finish installing Hilal?", question)
+
+    def answer(self, browser):
+        """Refuses with Escape, and returns the texts of the question. It comes before the window."""
+        script = f"""
+          tell application "System Events" to tell (first process whose unix id is {browser.process.pid})
+            set question to value of static texts of window 1
+            key code 53
+            return question
+          end tell
+        """
+        # It fails until the question is there.
+        return subprocess.run(["osascript", "-e", script], check=False, capture_output=True, text=True).stdout
 
 
 class TurkishTest(NewProfileTest):

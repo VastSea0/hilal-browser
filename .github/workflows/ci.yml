@@ -438,7 +438,8 @@ jobs:
 
       - name: UI smoke
         run: |
-          python3 scripts/ci/ui-smoke.py --binary "app/Hilal Browser.app/Contents/MacOS/firefox" --out ui-smoke
+          python3 scripts/ci/ui-smoke.py --binary "app/Hilal Browser.app/Contents/MacOS/firefox" --out ui-smoke \
+            --disk-image signed/*.dmg
 
       - name: Apply the signed macOS update
         if: ${{ !cancelled() && hashFiles('signed/*.complete.mar') != '' }}

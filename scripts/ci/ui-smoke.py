@@ -50,12 +50,14 @@ def main():
     parser.add_argument("--out", type=Path, default="ui-smoke", help="folder for screenshots and logs")
     parser.add_argument("--only", action="append", help="run the tests whose names contain this")
     parser.add_argument("--pref", action="append", default=[], metavar="NAME=JSON")
+    parser.add_argument("--disk-image", help="the disk image that this copy came in")
     parser.add_argument("--package-manager", action="store_true", help="a package manager updates this copy")
     parser.add_argument("--needs-safe-browsing-key", action="store_true", help="fail when the build has no key")
     args = parser.parse_args()
 
     args.out.mkdir(parents=True, exist_ok=True)
     options = {name: json.loads(value) for name, value in (pref.split("=", 1) for pref in args.pref)}
+    SmokeTest.disk_image = args.disk_image
     SmokeTest.package_manager = args.package_manager
     SmokeTest.needs_safe_browsing_key = args.needs_safe_browsing_key
     SmokeTest.site = Site()
