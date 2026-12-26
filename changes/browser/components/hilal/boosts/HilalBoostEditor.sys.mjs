@@ -103,7 +103,7 @@ class BoostEditor {
   constructor(browser, id) {
     this.#browser = browser;
     this.#win = browser.documentGlobal;
-    this.#domain = browser.currentURI.host;
+    this.#domain = this.#page.domain;
     this.#id = id;
   }
 
@@ -161,10 +161,7 @@ class BoostEditor {
 
   /** Closes the card when the tab has left the site. */
   update() {
-    if (
-      !HilalBoosts.enabled ||
-      this.#page?.manager.documentURI.host != this.#domain
-    ) {
+    if (!HilalBoosts.enabled || this.#page?.domain != this.#domain) {
       this.close();
     }
   }

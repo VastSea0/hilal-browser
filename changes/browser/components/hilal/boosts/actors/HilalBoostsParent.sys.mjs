@@ -15,23 +15,25 @@ ChromeUtils.defineESModuleGetters(lazy, {
 
 /** Gives a page the look of its Boost. */
 export class HilalBoostsParent extends JSWindowActorParent {
-  #styleSheet = "";
   #preview = null;
 
   get #win() {
     return this.browsingContext.topChromeWindow;
   }
 
+  get domain() {
+    return this.manager.documentURI.host;
+  }
+
   get #boost() {
-    const { host } = this.manager.documentURI;
-    const boost = lazy.HilalBoosts.active(host);
+    const boost = lazy.HilalBoosts.active(this.domain);
     if (!boost) {
-      return lazy.HilalAutomaticBoosts.get(host, this.#win);
+      return lazy.HilalAutomaticBoosts.get(this.domain, this.#win);
     }
     return boost.nightOnly && !lazy.HilalTheme.isDark(this.#win) ? null : boost;
   }
 
-  /** @returns {boolean} Whether the page needs another style sheet. */
+  /** @returns {string} The style sheet that the page needs. */
   #dress() {
     const page = this.manager;
     const look = lazy.HilalBoostLook;
@@ -44,23 +46,17 @@ export class HilalBoostsParent extends JSWindowActorParent {
       page.hilalBoost = value;
     }
     lazy.HilalTheme.setPageAccent(page, "boost", look.accent(boost));
-
-    const before = this.#styleSheet;
-    this.#styleSheet = look.styleSheet(boost);
-    return this.#styleSheet != before;
+    return look.styleSheet(boost);
   }
 
   /** A page that is opening asks for its style sheet before it shows anything. */
   async receiveMessage() {
     await lazy.HilalBoosts.ready;
-    this.#dress();
-    return this.#styleSheet;
+    return this.#dress();
   }
 
   update() {
-    if (this.#dress()) {
-      this.sendAsyncMessage("StyleSheet", this.#styleSheet);
-    }
+    this.sendAsyncMessage("StyleSheet", this.#dress());
   }
 
   /**

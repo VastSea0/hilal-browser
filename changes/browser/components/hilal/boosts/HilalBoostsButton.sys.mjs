@@ -25,6 +25,8 @@ class BoostsButton {
   #win;
   #button;
   #view;
+  // The site that is open, null if it cannot have a Boost
+  #domain = null;
 
   constructor(win) {
     const { document } = win;
@@ -38,26 +40,22 @@ class BoostsButton {
     this.#view.addEventListener("click", ({ target }) => this.#click(target));
   }
 
-  get #domain() {
-    return this.#win.gBrowser.currentURI.host;
-  }
-
   update() {
-    const { selectedBrowser } = this.#win.gBrowser;
-    const canBoost =
-      HilalBoosts.enabled && !!HilalBoostPages.actorOf(selectedBrowser);
-    this.#button.hidden = !canBoost;
-    this.#button.toggleAttribute(
-      "active",
-      canBoost && !!HilalBoosts.active(this.#domain)
-    );
+    const page = HilalBoostPages.actorOf(this.#win.gBrowser.selectedBrowser);
+    const domain = (HilalBoosts.enabled && page?.domain) || null;
+    if (domain != this.#domain) {
+      this.#domain = domain;
+      lazy.CustomizableUI.hidePanelForNode(this.#view);
+    }
+    this.#button.hidden = !domain;
+    this.#button.toggleAttribute("active", !!HilalBoosts.active(domain));
   }
 
   async #open(event) {
     await HilalBoosts.ready;
     if (HilalBoosts.list(this.#domain).length) {
       this.#win.PanelUI.showSubView(VIEW_ID, this.#button, event);
-    } else {
+    } else if (this.#domain) {
       HilalBoostEditor.open(this.#win);
     }
   }

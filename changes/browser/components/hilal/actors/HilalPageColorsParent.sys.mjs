@@ -16,8 +16,9 @@ export class HilalPageColorsParent extends JSWindowActorParent {
       "site",
       hasAccent ? HilalColors.toHex(accent) : null
     );
-    if (HilalAutomaticBoosts.learn(this.manager.documentURI.host, !!isDark)) {
-      HilalBoostPages.update();
+    const { host } = this.manager.documentURI;
+    if (HilalAutomaticBoosts.learn(host, !!isDark)) {
+      HilalBoostPages.update(host);
     }
   }
 }

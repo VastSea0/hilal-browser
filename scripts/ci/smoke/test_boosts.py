@@ -147,8 +147,38 @@ class BoostsButtonTest(BoostTest):
         self.wait_for_editor()
         self.assertEqual(self.boost()["id"], calm)
 
+    def test_panel_closes_when_the_site_changes(self):
+        self.add_boost()
+        self.open_panel()
+        with self.browser.in_page():
+            self.browser.js("location.href = args[0]", self.site.url(host="localhost"))
+        self.browser.wait("return document.querySelector('#customizationui-widget-panel')?.state != 'open'")
+
 
 class BoostLookTest(BoostTest):
+    def test_page_that_comes_back(self):
+        """A page that is left gets the last change of its Boost when it comes back."""
+        style = "getComputedStyle(document.querySelector('#link')).textTransform"
+        boost = self.add_boost(textCaseOverride="uppercase")
+        self.wait_for_page(f"return {style} == 'uppercase'")
+        with self.browser.in_page():
+            self.browser.js("window.isOld = true")
+        self.browser.js("window.left = gBrowser.selectedBrowser.browsingContext.currentWindowGlobal")
+        with self.browser.in_page():
+            self.browser.click("#link")
+        self.browser.wait("return gBrowser.contentTitle == 'Two'")
+        self.browser.js(
+            BOOSTS + "HilalBoosts.change(args[0], args[1], args[2]); left.getActor('HilalBoosts').update()",
+            DOMAIN,
+            boost,
+            {"textCaseOverride": "lowercase"},
+        )
+        self.browser.js("gBrowser.goBack()")
+        self.browser.wait("return gBrowser.contentTitle == 'Garden'")
+        self.wait_for_page(f"return {style} == 'lowercase'")
+        with self.browser.in_page():
+            self.assertTrue(self.browser.js("return window.isOld"), "The page has loaded again")
+
     def test_colors(self):
         self.assertEqual(self.color_of_page(50, 50), [255, 255, 255])
         self.add_boost(

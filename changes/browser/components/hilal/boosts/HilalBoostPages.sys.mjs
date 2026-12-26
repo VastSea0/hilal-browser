@@ -33,15 +33,19 @@ export const HilalBoostPages = {
     Services.prefs.addObserver("hilal.boosts.auto.", this);
   },
 
-  observe() {
-    this.update();
+  observe(_subject, topic, data) {
+    this.update(topic == HilalBoosts.TOPIC ? data : null);
   },
 
-  update() {
+  // With a domain, only its pages have to change.
+  update(domain = null) {
     shareSites();
     for (const { gBrowser } of lazy.BrowserWindowTracker.orderedWindows) {
       for (const browser of gBrowser.browsers) {
-        this.actorOf(browser)?.update();
+        const page = this.actorOf(browser);
+        if (page && (!domain || page.domain == domain)) {
+          page.update();
+        }
       }
     }
   },

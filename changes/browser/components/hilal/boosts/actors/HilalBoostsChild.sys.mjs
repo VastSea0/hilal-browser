@@ -24,7 +24,8 @@ export class HilalBoostsChild extends JSWindowActorChild {
 
   async #ask() {
     try {
-      this.#wear(await this.sendQuery("Ask"));
+      const data = await this.sendQuery("Ask");
+      this.receiveMessage({ name: "StyleSheet", data });
     } catch (error) {
       // The page is gone.
       if (error.name != "AbortError") {
@@ -34,6 +35,11 @@ export class HilalBoostsChild extends JSWindowActorChild {
   }
 
   receiveMessage({ name, data }) {
+    if (!this.contentWindow) {
+      // The page is in the back-forward cache or gone. When it comes back, it
+      // gets its style sheet again.
+      return null;
+    }
     if (name == "StyleSheet") {
       this.#wear(data);
       return null;
