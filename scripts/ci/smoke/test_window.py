@@ -18,11 +18,14 @@ BOX = """
     const { left, top, right, bottom } = element.getBoundingClientRect();
     return right > 0 && bottom > 0 && left < innerWidth && top < innerHeight ? { left, top, right, bottom } : null;
   };
+  const ends = animation =>
+    animation.playState == "running" && animation.effect.getComputedTiming().endTime < Infinity;
   let before;
   let box = read();
   do {
     before = box;
     await new Promise(resolve => setTimeout(resolve, 100));
+    await Promise.allSettled(document.getAnimations().filter(ends).map(({ finished }) => finished));
     box = read();
   } while (JSON.stringify(before) != JSON.stringify(box));
   return box;
@@ -263,6 +266,7 @@ class WindowTest(BrowserTest):
         for prefs in ({}, COLUMN):
             with self.subTest(prefs):
                 self.set_prefs(prefs)
+                self.browser.pause()
                 sidebar = self.box("#sidebar-container")
                 page = self.box("#tabbrowser-tabbox")
                 self.browser.click("#sidebar-button")
