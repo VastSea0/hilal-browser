@@ -125,6 +125,19 @@ class Camera:
     def wait_for_pages(self):
         self.browser.wait("return !gBrowser.tabs.some(tab => tab.hasAttribute('busy'))", timeout=60)
 
+    def set_mode(self, mode):
+        """Loads the pages again, because some sites have another icon in the dark."""
+        self.browser.js(
+            """
+              const { HilalTheme } = ChromeUtils.importESModule("moz-src:///browser/components/hilal/HilalTheme.sys.mjs");
+              HilalTheme.setMode(args[0]);
+              gBrowser.reloadTabs(gBrowser.openTabs);
+              await new Promise(resolve => setTimeout(resolve, 1000));
+            """,
+            mode,
+        )
+        self.wait_for_pages()
+
     def show(self, address):
         self.browser.js("gBrowser.selectedTab = gBrowser.addTrustedTab(args[0])", address)
 
@@ -134,13 +147,9 @@ def sidebar(camera):
 
 
 def dark(camera):
-    script = """
-      const { HilalTheme } = ChromeUtils.importESModule("moz-src:///browser/components/hilal/HilalTheme.sys.mjs");
-      HilalTheme.setMode(args[0]);
-    """
-    camera.browser.js(script, "dark")
+    camera.set_mode("dark")
     camera.shoot("dark")
-    camera.browser.js(script, "light")
+    camera.set_mode("light")
 
 
 def search(camera):
