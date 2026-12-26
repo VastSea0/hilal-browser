@@ -39,6 +39,7 @@ const PRIVATE_ACCENT = "#8000d7";
 const themes = new Map();
 
 let builtInThemes;
+let modeChange = Promise.resolve();
 
 /**
  * Firefox does this once the browser is idle. If that happened while the user
@@ -199,10 +200,22 @@ export const HilalTheme = {
     return Object.keys(MODES).find(mode => MODES[mode] == id) ?? null;
   },
 
-  async setMode(mode) {
-    await installBuiltInThemes();
-    const theme = await lazy.AddonManager.getAddonByID(MODES[mode]);
-    await theme.enable();
+  /**
+   * Firefox ends up without a theme when one is switched on while another is
+   * still starting.
+   *
+   * @param {string} mode "system", "light" or "dark".
+   * @returns {Promise} Resolves when the windows show it.
+   */
+  setMode(mode) {
+    const change = async () => {
+      await installBuiltInThemes();
+      const all = await lazy.AddonManager.getAddonsByTypes(["theme"]);
+      await Promise.allSettled(all.map(theme => theme.startupPromise));
+      await all.find(({ id }) => id == MODES[mode]).enable();
+    };
+    modeChange = modeChange.then(change, change);
+    return modeChange;
   },
 
   /**

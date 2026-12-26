@@ -40,6 +40,8 @@ class WelcomeTest(NewProfileTest):
 
     def click(self, *targets):
         with self.browser.in_page():
+            # A new layout of the window moves the page.
+            self.browser.pause()
             for target in targets:
                 self.browser.click(target)
 

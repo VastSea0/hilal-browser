@@ -8,6 +8,11 @@ ACCENT = """
   return HilalTheme.accentOf(window);
 """
 
+SET_MODES = """
+  const { HilalTheme } = ChromeUtils.importESModule("moz-src:///browser/components/hilal/HilalTheme.sys.mjs");
+  await Promise.all(args.map(mode => HilalTheme.setMode(mode)));
+"""
+
 
 class ColorsPanelTest(BrowserTest):
     def open_panel(self):
@@ -94,6 +99,14 @@ class ColorsPanelTest(BrowserTest):
         self.assertEqual(self.browser.js(focus, "name"), "hilal.glass.mode")
         self.close_panel()
         self.browser.wait("return document.activeElement.id == 'hilal-colors-button'")
+
+
+class ModeTest(BrowserTest):
+    def test_quick_changes(self):
+        """Firefox has no theme at all after one was switched on while another was starting."""
+        self.addCleanup(self.browser.js, SET_MODES, "system")
+        self.browser.js(SET_MODES, "light", "dark", "light", "dark")
+        self.assertTrue(self.browser.js("return matchMedia('(prefers-color-scheme: dark)').matches"))
 
 
 class PagesTest(BrowserTest):

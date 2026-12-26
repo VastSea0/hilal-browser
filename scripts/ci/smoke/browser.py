@@ -210,7 +210,7 @@ class Browser:
         )
         return {ELEMENT: found[ELEMENT]}
 
-    def _pause(self):
+    def pause(self):
         """Lets the window follow the input. No hand is as fast as a test."""
         self.js("for (let i = 0; i < 3; i++) await new Promise(resolve => requestAnimationFrame(resolve))")
 
@@ -254,7 +254,7 @@ class Browser:
             {"type": "pointerMove", "x": round(left + x), "y": round(top + y), "duration": 20} for x, y in points
         ]
         self._point(start, {"type": "pointerDown", "button": 0}, *moves)
-        self._pause()
+        self.pause()
         self._point({"type": "pointerUp", "button": 0})
 
     def drag(self, source, target, x=0, y=0):
@@ -301,4 +301,4 @@ class Browser:
 
     def type(self, text):
         self._press([{"type": kind, "value": char} for char in text for kind in ("keyDown", "keyUp")])
-        self._pause()
+        self.pause()
