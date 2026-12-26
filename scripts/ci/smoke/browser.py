@@ -13,6 +13,7 @@ import time
 from pathlib import Path
 
 from .marionette import Marionette, MarionetteError, connect
+from .mouse import find_mouse
 
 PREFS = {
     "app.update.disabledForTesting": True,
@@ -80,6 +81,7 @@ class Browser:
         if self.binary.endswith(".AppImage"):
             # It unpacks itself there, and deletes that when it quits.
             self.environment["TMPDIR"] = self.folder.name
+        self.mouse = find_mouse()
         self.process = None
 
     def is_running(self):
@@ -290,25 +292,31 @@ class Browser:
             y,
         )
 
-    def drag_with_mouse(self, source, target, x=0, y=0):
-        """Does the same with the mouse of the X server, which also meets what is in its way."""
-        start, end, page = self.js(
-            """
-              return [...args, document.getElementById("tabbrowser-tabbox")].map(element => {
-                const { x, y, width, height } = element.getBoundingClientRect();
-                return [mozInnerScreenX + x + width / 2, mozInnerScreenY + y + height / 2];
-              });
-            """,
-            self._find(source),
-            self._find(target),
+    def point_with_mouse(self, target, x=0, y=0):
+        """Moves the mouse of the system to a place x and y pixels from the middle of an element."""
+        self.mouse.move(
+            *self.js(
+                """
+                  const [element, x, y] = args;
+                  const { left, top, width, height } = element.getBoundingClientRect();
+                  return [mozInnerScreenX + left + width / 2 + x, mozInnerScreenY + top + height / 2 + y]
+                    .map(value => (value * devicePixelRatio) / desktopToDeviceScale);
+                """,
+                self._find(target),
+                x,
+                y,
+            )
         )
-        command = ["mousemove", *start, "mousedown", 1]
-        for step in range(1, 21):
-            left = start[0] + (end[0] + x - start[0]) * step / 20
-            top = start[1] + (end[1] + y - start[1]) * step / 20
-            command += ["sleep", 0.03, "mousemove", left, top]
-        command += ["sleep", 0.3, "mouseup", 1, "mousemove", *page]
-        subprocess.run(["xdotool", *map(str, command)], check=True)
+
+    def drag_with_mouse(self, source, target, x=0, y=0):
+        """Like drag(), with the mouse of the system."""
+        self.point_with_mouse(source)
+        self.mouse.press()
+        self.point_with_mouse(target, x, y)
+        time.sleep(0.3)
+        self.mouse.release()
+        self.pause()
+        self.point_with_mouse("#tabbrowser-tabbox")
 
     def _press(self, strokes):
         self.marionette.send("WebDriver:PerformActions", actions=[{"type": "key", "id": "keys", "actions": strokes}])

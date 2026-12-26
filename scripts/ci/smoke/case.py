@@ -64,6 +64,10 @@ class SmokeTest(unittest.TestCase):
         if self.browser.is_running():
             self.assertFalse(self.browser.js(ERRORS), "Errors in the console")
 
+    def need_mouse(self):
+        if not self.browser.mouse:
+            self.skipTest("Needs the mouse of the system")
+
     def set_prefs(self, prefs):
         set_pref = """
           const [name, value] = args;

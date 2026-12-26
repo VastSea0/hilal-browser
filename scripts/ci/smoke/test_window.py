@@ -325,6 +325,19 @@ class WindowTest(BrowserTest):
                 self.browser.click("#tabbrowser-tabbox")
                 self.wait_until_hidden("#urlbar")
 
+    def test_hidden_toolbars_come_to_a_real_mouse_at_the_edge(self):
+        self.need_mouse()
+        for prefs in ({}, TABS_AT_THE_TOP):
+            with self.subTest(prefs):
+                self.set_prefs({**prefs, "hilal.toolbar.autohide": True})
+                self.browser.point_with_mouse("#tabbrowser-tabbox")
+                self.wait_until_hidden("#urlbar")
+                strip = "return document.getElementById('navigator-toolbox').getBoundingClientRect()"
+                self.browser.point_with_mouse("#navigator-toolbox", y=self.browser.js(f"{strip}.height / 2 - 3"))
+                self.browser.wait(f"{strip}.top == 0")
+                self.browser.point_with_mouse("#tabbrowser-tabbox")
+                self.wait_until_hidden("#urlbar")
+
     def test_the_bookmarks_toolbar_fits_every_layout(self):
         places = 'const { PlacesUtils } = ChromeUtils.importESModule("resource://gre/modules/PlacesUtils.sys.mjs");'
         self.browser.js(
