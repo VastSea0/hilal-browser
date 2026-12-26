@@ -334,8 +334,51 @@ def wide():
     phone.shell("wm size reset; wm density reset")
 
 
-def monkey(first, look):
-    """Random taps, swipes and keys from Android's own tool, which stops at a crash."""
+def ask(title, command, limit=6000, timeout=60):
+    """Asks the phone, even if it hardly answers any more."""
+    try:
+        answer = subprocess.run(["adb", "shell", command], capture_output=True, timeout=timeout)
+        text = (answer.stdout + answer.stderr).decode(errors="replace")
+    except subprocess.TimeoutExpired as error:
+        text = f"NO ANSWER {(error.stdout or b'').decode(errors='replace')}"
+    print(f"LAB-ASK {title}: {text[-limit:]}", flush=True)
+
+
+def random_use(app, seed):
+    """What Android's own tool for random input prints, or None if the phone hangs."""
+    log = OUT / f"events-{seed}.txt"
+    with open(log, "w") as events:
+        process = subprocess.Popen(
+            ["adb", "shell", f"monkey -v -v -p {app} -s {seed} --throttle 80 --pct-touch 50 --pct-motion 26 --pct-nav 4 --pct-majornav 12 "
+             "--pct-syskeys 0 --pct-appswitch 1 --pct-flip 0 --pct-trackball 0 --pct-anyevent 0 --pct-rotation 4 --pct-pinchzoom 3 "
+             "--ignore-security-exceptions 1800"], stdout=events, stderr=subprocess.STDOUT)
+    began = time.monotonic()
+    sizes = []
+    while process.poll() is None:
+        time.sleep(5)
+        sizes.append(log.stat().st_size)
+        if len(sizes) > 6 and sizes[-6] == sizes[-1]:
+            print(f"LAB-HANG {app} {seed} after {time.monotonic() - began:.0f} s", flush=True)
+            print(log.read_text(errors="replace")[-3000:], flush=True)
+            ask("top", "top -b -n 1 -m 14")
+            ask("memory", "head -5 /proc/meminfo; cat /proc/pressure/memory /proc/pressure/cpu")
+            ask("window", "dumpsys window displays | grep -E 'init=|mCurrentFocus|mRotation|mDisplayRotation' | head -20")
+            ask("composer", "debuggerd -b $(pidof android.hardware.graphics.composer3-service.ranchu)", 5000)
+            ask("surfaceflinger", "debuggerd -b $(pidof surfaceflinger)", 9000)
+            ask("app", f"debuggerd -b $(pidof {app})", 14000)
+            ask("app java", f"debuggerd -j $(pidof {app})", 14000)
+            ask("frames", f"dumpsys gfxinfo {app} | head -60")
+            ask("log", "logcat -d -v brief | tail -80", 9000)
+            process.kill()
+            return None
+    print(f"LAB-TIME {seed} {time.monotonic() - began:.0f} s", flush=True)
+    return log.read_text(errors="replace")
+
+
+def monkey(look, *seeds):
+    """Random taps, swipes and keys, which stop at a crash."""
+    subprocess.run(["adb", "root"])
+    time.sleep(5)
     if look == "wide":
         phone.shell("wm size 2560x1600; wm density 320")
         time.sleep(3)
@@ -349,20 +392,18 @@ def monkey(first, look):
     for path in ("/", "/article", "/two"):
         visit(SITE.url(path, phone.computer), 3)
     phone.shell("logcat -G 8M")
-    for seed in range(int(first), int(first) + 4):
+    for seed in seeds:
         phone.shell("logcat -c")
         # Pinned to the screen, the app keeps all taps.
         task = re.search(r"Task\{\S+ #(\d+) [^}]*" + re.escape(APP), phone.shell("dumpsys activity activities"))
         print("LAB-TASK", task and task[1], phone.shell(f"am task lock {task[1]}").strip() if task else "", flush=True)
         time.sleep(1)
-        report = subprocess.run(
-            ["adb", "shell", f"monkey -p {APP} -s {seed} --throttle 80 --pct-touch 50 --pct-motion 26 --pct-nav 4 --pct-majornav 12 "
-             "--pct-syskeys 0 --pct-appswitch 1 --pct-flip 0 --pct-trackball 0 --pct-anyevent 0 --pct-rotation 4 --pct-pinchzoom 3 "
-             "--ignore-security-exceptions 1800"], capture_output=True, text=True, errors="replace", timeout=420,
-        )
-        text = report.stdout + report.stderr
+        text = random_use(APP, seed)
+        if text is None:
+            print("LAB-MONKEY", seed, look, "HUNG", flush=True)
+            return
         bad = [text.find(word) for word in ("CRASH:", "NOT RESPONDING") if word in text]
-        print("LAB-MONKEY", seed, look, "CRASHED" if bad else "fine", report.stdout[-200:].replace("\n", " | "), flush=True)
+        print("LAB-MONKEY", seed, look, "CRASHED" if bad else "fine", text[-200:].replace("\n", " | "), flush=True)
         if bad:
             print(text[max(0, min(bad) - 1500) : min(bad) + 5000], flush=True)
         show(f"monkey-{look}-{seed}")
@@ -375,62 +416,6 @@ def monkey(first, look):
         phone.start()
         time.sleep(3)
     phone.shell("wm size reset; wm density reset")
-
-
-def ask(title, command, limit=6000, timeout=60):
-    """Asks the phone, even if it hardly answers any more."""
-    try:
-        answer = subprocess.run(["adb", "shell", command], capture_output=True, timeout=timeout)
-        text = (answer.stdout + answer.stderr).decode(errors="replace")
-    except subprocess.TimeoutExpired as error:
-        text = f"NO ANSWER {(error.stdout or b'').decode(errors='replace')}"
-    print(f"LAB-ASK {title}: {text[-limit:]}", flush=True)
-
-
-def hang(app, *seeds):
-    """Random use on a wide screen, and what the phone does when it hangs."""
-    subprocess.run(["adb", "root"])
-    time.sleep(5)
-    phone.shell("wm size 2560x1600; wm density 320")
-    time.sleep(3)
-    if app == APP:
-        fresh()
-        for path in ("/", "/article", "/two"):
-            visit(SITE.url(path, phone.computer), 3)
-    else:
-        phone.shell(f"monkey -p {app} -c android.intent.category.LAUNCHER 1")
-        time.sleep(5)
-    phone.shell("logcat -G 8M")
-    for seed in seeds:
-        task = re.search(r"Task\{\S+ #(\d+) [^}]*" + re.escape(app), phone.shell("dumpsys activity activities"))
-        print("LAB-TASK", task and task[1], phone.shell(f"am task lock {task[1]}").strip() if task else "", flush=True)
-        log = OUT / f"events-{seed}.txt"
-        with open(log, "w") as events:
-            process = subprocess.Popen(
-                ["adb", "shell", f"monkey -v -v -p {app} -s {seed} --throttle 80 --pct-touch 50 --pct-motion 26 --pct-nav 4 --pct-majornav 12 "
-                 "--pct-syskeys 0 --pct-appswitch 1 --pct-flip 0 --pct-trackball 0 --pct-anyevent 0 --pct-rotation 4 --pct-pinchzoom 3 "
-                 "--ignore-security-exceptions 1800"], stdout=events, stderr=subprocess.STDOUT)
-        began = time.monotonic()
-        sizes = []
-        while process.poll() is None and time.monotonic() - began < 300:
-            time.sleep(5)
-            sizes.append(log.stat().st_size)
-            if len(sizes) > 6 and sizes[-6] == sizes[-1]:
-                print(f"LAB-HANG {app} {seed} after {time.monotonic() - began:.0f} s", flush=True)
-                print(log.read_text(errors="replace")[-3000:], flush=True)
-                ask("top", "top -b -n 1 -m 14")
-                ask("memory", "head -5 /proc/meminfo; cat /proc/pressure/memory /proc/pressure/cpu")
-                ask("window", "dumpsys window displays | grep -E 'init=|mCurrentFocus|mRotation|mDisplayRotation' | head -20")
-                ask("composer", "debuggerd -b $(pidof android.hardware.graphics.composer3-service.ranchu)", 5000)
-                ask("surfaceflinger", "debuggerd -b $(pidof surfaceflinger)", 9000)
-                ask("app", f"debuggerd -b $(pidof {app})", 14000)
-                ask("app java", f"debuggerd -j $(pidof {app})", 14000)
-                ask("frames", f"dumpsys gfxinfo {app} | head -60")
-                ask("log", "logcat -d -v brief | tail -60", 9000)
-                process.kill()
-                return
-        print("LAB-MONKEY", app, seed, process.poll(), f"{time.monotonic() - began:.0f} s", log.read_text(errors="replace")[-160:].replace("\n", " | "), flush=True)
-        phone.shell("am task lock stop; cmd statusbar collapse; svc wifi enable; svc data enable; cmd connectivity airplane-mode disable")
 
 
 # From the released version to this one
@@ -605,12 +590,9 @@ def pictures(language, theme, size):
 
 
 PARTS = {
-    "lab": [(monkey, "400", "glass"), (monkey, "304", "plain")],
-    "hang": [(hang, APP, "500", "501", "502")],
-    "control": [(hang, "com.android.settings", "500", "501", "502")],
-    "upgrade": [(upgrade,)],
-    "website": [(pictures, "en", "light", "1080x2400"), (pictures, "en", "dark", "1080x2400")],
-    "store": [(pictures, "en", "light", "1080x1920"), (pictures, "tr", "light", "1080x1920")],
+    "wide1": [(monkey, "wide", "500", "501", "502", "503", "504", "505")],
+    "wide2": [(monkey, "wide", "501", "506", "507", "508", "501", "509")],
+    "glass": [(monkey, "glass", "400", "401", "402", "403", "404", "405", "406")],
 }
 for function, *args in PARTS[sys.argv[1]]:
     step(function, *args)

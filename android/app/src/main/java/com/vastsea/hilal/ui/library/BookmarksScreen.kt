@@ -27,7 +27,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.vastsea.hilal.HilalApplication
@@ -71,7 +70,6 @@ fun BookmarksScreen(hilal: HilalApplication, onBack: () -> Unit, onOpen: (String
         }
     }
 
-    val context = LocalContext.current
     val importFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { file ->
         if (file != null) hilal.scope.launch { hilal.toast(hilal.importBookmarks(file)) }
     }
