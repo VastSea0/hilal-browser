@@ -123,6 +123,11 @@ class NewProfileTest(SmokeTest):
 
     def setUp(self):
         shared = SmokeTest.browser
-        self.browser = Browser(shared.binary, shared.out, {**shared.options, "remote.prefs.recommended": False})
+        prefs = {
+            "remote.prefs.recommended": False,
+            # Windows can open a window behind another one, where its page would stand still.
+            "widget.windows.window_occlusion_tracking.enabled": False,
+        }
+        self.browser = Browser(shared.binary, shared.out, {**shared.options, **prefs})
         self.addCleanup(self.browser.kill)
         super().setUp()
