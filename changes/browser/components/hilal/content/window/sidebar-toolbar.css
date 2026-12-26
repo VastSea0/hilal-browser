@@ -12,7 +12,9 @@
    in Firefox. */
 
 @media -moz-pref("hilal.toolbar.inSidebar") and -moz-pref("sidebar.verticalTabs") {
-  :root:not([customizing], [sidebar-expand-on-hover], [chromehidden~="toolbar"], [taskbartab]):has(#sidebar-container[sidebar-launcher-expanded]) {
+  :root:not([customizing], [sidebar-expand-on-hover], [chromehidden~="toolbar"], [taskbartab]):has(
+      #sidebar-container[sidebar-launcher-expanded] > sidebar-main:defined
+    ) {
     --hilal-row: 46px;
     --hilal-footer: 48px;
     /* The last row's buttons. The first three are the sidebar's own. */

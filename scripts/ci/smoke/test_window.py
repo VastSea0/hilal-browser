@@ -3,7 +3,7 @@
 import sys
 import unittest
 
-from .case import BrowserTest
+from .case import BrowserTest, NewProfileTest
 
 IS_MAC = sys.platform == "darwin"
 IS_WINDOWS = sys.platform == "win32"
@@ -25,6 +25,11 @@ BOX = """
     box = read();
   } while (JSON.stringify(before) != JSON.stringify(box));
   return box;
+"""
+
+PAGE_FILLS_THE_SCREEN = """
+  const { left, top, right, bottom } = document.getElementById("tabbrowser-tabbox").getBoundingClientRect();
+  return window.fullScreen && !left && !top && right == innerWidth && bottom == innerHeight;
 """
 
 COLUMN = {"hilal.toolbar.inSidebar": True}
@@ -307,12 +312,7 @@ class WindowTest(BrowserTest):
                 self.set_prefs(prefs)
                 self.browser.press("F11")
                 self.browser.hover("#tabbrowser-tabbox")
-                self.browser.wait(
-                    """
-                      const { left, top, right, bottom } = document.getElementById("tabbrowser-tabbox").getBoundingClientRect();
-                      return window.fullScreen && !left && !top && right == innerWidth && bottom == innerHeight;
-                    """
-                )
+                self.browser.wait(PAGE_FILLS_THE_SCREEN)
                 self.wait_until_hidden("#sidebar-container")
                 self.wait_until_hidden("#back-button")
 
@@ -328,3 +328,17 @@ class WindowTest(BrowserTest):
                 self.browser.press("F11")
                 self.browser.wait("return !window.fullScreen")
                 self.assertIsNotNone(self.box("#back-button"))
+
+
+@unittest.skipIf(IS_MAC, "On macOS, toolbars stay in full screen")
+class KioskTest(NewProfileTest):
+    def test_only_the_page_is_there(self):
+        self.browser.command.append("--kiosk")
+        for prefs in ({}, COLUMN):
+            with self.subTest(prefs):
+                self.browser.prefs.update(prefs)
+                self.browser.start()
+                self.browser.wait(PAGE_FILLS_THE_SCREEN)
+                for part in ("#sidebar-container", "#urlbar"):
+                    self.assertIsNone(self.browser.js(BOX, part))
+                self.browser.quit()
