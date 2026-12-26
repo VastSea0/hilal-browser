@@ -194,6 +194,19 @@ class WindowTest(BrowserTest):
             shown, {"urlbar": True, "PanelUI-menu-button": True, "back-button": False, "sidebar-container": False}
         )
 
+        # When the tabs move, only the window with the tabs changes.
+        for vertical in (False, True):
+            self.set_prefs({"sidebar.verticalTabs": vertical})
+            shown = self.browser.wait(
+                """
+                  const windows = [window, Services.wm.getMostRecentWindow("navigator:browser")];
+                  const shown = windows.map(win => win.document.getElementById("sidebar-container").checkVisibility());
+                  return shown[0] == args[0] && shown;
+                """,
+                vertical,
+            )
+            self.assertEqual(shown, [vertical, False])
+
     def test_a_closed_window_leaves_the_memory(self):
         self.browser.js(
             """

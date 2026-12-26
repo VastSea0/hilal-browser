@@ -107,8 +107,15 @@
 
 /* The sidebar */
 
-#sidebar-container[sidebar-launcher-expanded] {
-  width: 268px;
+#sidebar-container {
+  &[sidebar-launcher-expanded] {
+    width: 268px;
+  }
+
+  /* Firefox shows it in popups and web apps, too, once the tabs move into the sidebar. */
+  :root:is([chromehidden~="toolbar"], [taskbartab]) & {
+    display: none;
+  }
 }
 
 :root[sidebar-expand-on-hover]:not([lwtheme]) #sidebar-container {
