@@ -71,6 +71,17 @@
   --panel-border-radius: var(--hilal-popup-radius);
 }
 
+/* The hint in an empty text field. Firefox's is hard to read, above all in the
+   address bar and the find bar, where it is faded twice. */
+@media not (forced-colors) {
+  ::placeholder,
+  .urlbar-input::placeholder,
+  .findbar-textbox::placeholder {
+    color: color-mix(in srgb, currentColor 75%, transparent);
+    opacity: 1;
+  }
+}
+
 /* Menus look like panels, except on macOS, which draws them itself. */
 @media not (-moz-platform: macos) {
   :is(menupopup, panel):where(:not([type="arrow"])) {

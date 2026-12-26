@@ -52,6 +52,11 @@ fxview-empty-state::part(image) {
   stroke: var(--on-primary-container);
 }
 
+/* The warning about a dangerous site is red and has its own colors. */
+:root:has(link[href="chrome://browser/skin/blockedSite.css"]) {
+  --button-text-color: var(--text-color);
+}
+
 /* Firefox View has these in place of the design tokens. */
 :root:has(link[href="chrome://browser/content/firefoxview/firefoxview.css"]) {
   --newtab-background-color: var(--surface);

@@ -109,32 +109,64 @@ class ModeTest(BrowserTest):
         self.assertTrue(self.browser.js("return matchMedia('(prefers-color-scheme: dark)').matches"))
 
 
-class MessagesTest(BrowserTest):
-    """The messages above the page, such as the one about a blocked popup"""
+class ContrastTest(BrowserTest):
+    """Text in Firefox's own parts stands out from Hilal's colors. Each method returns the text's and what is behind it."""
 
-    def test_links_are_easy_to_read(self):
+    def link_in_message(self):
+        return self.browser.js(
+            """
+              const box = gBrowser.getNotificationBox();
+              const label = { label: "A message", priority: box.PRIORITY_INFO_LOW };
+              const message = await box.appendNotification("test", label, [{ supportPage: "test" }]);
+              const colors = [
+                getComputedStyle(message.querySelector("a")).color,
+                getComputedStyle(message).backgroundColor,
+              ];
+              message.remove();
+              return colors;
+            """
+        )
+
+    def hint_in_address_bar(self):
+        self.browser.press("Accel+T")
+        return self.browser.wait(
+            """
+              const { color, opacity } = getComputedStyle(gURLBar.inputField, "::placeholder");
+              const behind = getComputedStyle(gURLBar.querySelector(".urlbar-background")).backgroundColor;
+              return gURLBar.focused && !gURLBar.value && [`color-mix(in srgb, ${color} ${opacity * 100}%, #0000)`, behind];
+            """
+        )
+
+    def button_on_warning(self):
+        self.browser.js("gBrowser.selectedTab = gBrowser.addTrustedTab('about:blocked?e=malwareBlocked&u=x')")
+        self.browser.wait("return gBrowser.selectedBrowser.documentURI?.spec.startsWith('about:blocked')")
+        with self.browser.in_page():
+            return self.browser.wait(
+                """
+                  const button = document.getElementById("seeDetailsButton");
+                  return document.readyState == "complete" &&
+                    [getComputedStyle(button).color, getComputedStyle(document.documentElement).backgroundColor];
+                """
+            )
+
+    def test_light_and_dark(self):
         for dark in (0, 1):
-            with self.subTest(dark=dark):
-                self.set_prefs({"ui.systemUsesDarkTheme": dark})
-                self.browser.wait("return matchMedia('(prefers-color-scheme: dark)').matches == args[0]", dark)
-                contrast = self.browser.js(
-                    """
-                      const box = gBrowser.getNotificationBox();
-                      const label = { label: "A message", priority: box.PRIORITY_INFO_LOW };
-                      const message = await box.appendNotification("test", label, [{ supportPage: "test" }]);
-                      const luminance = color => {
-                        const { r, g, b } = InspectorUtils.colorToRGBA(color);
-                        return InspectorUtils.relativeLuminance(r / 255, g / 255, b / 255);
-                      };
-                      const [low, high] = [
-                        luminance(getComputedStyle(message).backgroundColor),
-                        luminance(getComputedStyle(message.querySelector("a")).color),
-                      ].sort((a, b) => a - b);
-                      message.remove();
-                      return (high + 0.05) / (low + 0.05);
-                    """
-                )
-                self.assertGreater(contrast, 4.5)
+            self.set_prefs({"ui.systemUsesDarkTheme": dark})
+            self.browser.wait("return matchMedia('(prefers-color-scheme: dark)').matches == args[0]", dark)
+            for text in (self.link_in_message, self.hint_in_address_bar, self.button_on_warning):
+                with self.subTest(text.__name__, dark=dark):
+                    contrast = self.browser.js(
+                        """
+                          const [text, behind] = args[0].map(color => InspectorUtils.colorToRGBA(color));
+                          const mix = channel => text[channel] * text.a + behind[channel] * (1 - text.a);
+                          const [low, high] = [["r", "g", "b"].map(mix), [behind.r, behind.g, behind.b]]
+                            .map(color => InspectorUtils.relativeLuminance(...color.map(channel => channel / 255)))
+                            .sort((a, b) => a - b);
+                          return (high + 0.05) / (low + 0.05);
+                        """,
+                        text(),
+                    )
+                    self.assertGreater(contrast, 4.5)
 
 
 class PagesTest(BrowserTest):

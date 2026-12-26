@@ -301,11 +301,6 @@ button::before {
     font: inherit;
     font-size: 16px;
 
-    &::placeholder {
-      color: var(--on-surface-variant);
-      opacity: 1;
-    }
-
     &:placeholder-shown ~ [type="reset"] {
       display: none;
     }
