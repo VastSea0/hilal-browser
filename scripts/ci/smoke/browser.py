@@ -290,6 +290,26 @@ class Browser:
             y,
         )
 
+    def drag_with_mouse(self, source, target, x=0, y=0):
+        """Does the same with the mouse of the X server, which also meets what is in its way."""
+        start, end, page = self.js(
+            """
+              return [...args, document.getElementById("tabbrowser-tabbox")].map(element => {
+                const { x, y, width, height } = element.getBoundingClientRect();
+                return [mozInnerScreenX + x + width / 2, mozInnerScreenY + y + height / 2];
+              });
+            """,
+            self._find(source),
+            self._find(target),
+        )
+        command = ["mousemove", *start, "mousedown", 1]
+        for step in range(1, 21):
+            left = start[0] + (end[0] + x - start[0]) * step / 20
+            top = start[1] + (end[1] + y - start[1]) * step / 20
+            command += ["sleep", 0.03, "mousemove", left, top]
+        command += ["sleep", 0.3, "mouseup", 1, "mousemove", *page]
+        subprocess.run(["xdotool", *map(str, command)], check=True)
+
     def _press(self, strokes):
         self.marionette.send("WebDriver:PerformActions", actions=[{"type": "key", "id": "keys", "actions": strokes}])
 

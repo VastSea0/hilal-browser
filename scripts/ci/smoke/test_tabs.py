@@ -1,5 +1,9 @@
 """Tabs, apart from workspaces."""
 
+import os
+import shutil
+import unittest
+
 from .case import BrowserTest
 
 
@@ -77,6 +81,16 @@ class DragTest(BrowserTest):
         self.browser.drag("tab-group .tab-group-label", ".tabbrowser-tab[selected]", y=12)
         self.browser.wait("return gBrowser.tabs.at(-1).label == 'Two'")
         self.assertEqual(self.titles(), ["Long", "Home", "Two"])
+
+    @unittest.skipUnless(shutil.which("xdotool") and "DISPLAY" in os.environ, "Needs xdotool")
+    def test_the_picture_of_a_dragged_tab_is_not_in_the_way(self):
+        """On Linux, Firefox takes it to stay below and to the right of where the drag began."""
+        self.browser.drag_with_mouse(".tabbrowser-tab[label=Two]", ".tabbrowser-tab[label=Home]", x=60, y=12)
+        self.browser.wait("return gBrowser.tabs.at(-1).label == 'Two'")
+        self.browser.js("gBrowser.pinTab(lastTab)")
+        self.browser.pause()
+        self.browser.drag_with_mouse(".tabbrowser-tab[pinned]", ".tabbrowser-tab[label=Long]", x=60)
+        self.browser.wait("return !gBrowser.pinnedTabCount")
 
 
 class TabArchiveTest(BrowserTest):

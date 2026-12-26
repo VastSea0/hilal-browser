@@ -39,6 +39,12 @@
   display: none;
 }
 
+/* The picture beside the pointer while a tab is dragged. On Linux, Firefox
+   takes it to stay where the drag began, and to be the target there. */
+.dragfeedback-tab {
+  pointer-events: none;
+}
+
 #tabbrowser-tabs[orient="vertical"] {
   /* Firefox gives a dragged tab its place from the top of the tabs. */
   position: relative;
