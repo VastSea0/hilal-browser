@@ -344,6 +344,29 @@ def ask(title, command, limit=6000, timeout=60):
     print(f"LAB-ASK {title}: {text[-limit:]}", flush=True)
 
 
+def reports(app):
+    """Where the threads of the app were when it did not answer."""
+    for path in phone.shell("ls -t /data/anr | head -2").split():
+        report = phone.shell(f"cat /data/anr/{path}")
+        print("LAB-ANR", path, len(report), "\n".join(report.splitlines()[:12]), flush=True)
+        blocks = report.split("\n\n")
+        for title, wanted in {
+            "main": r'^"(main|AndroidUI)"',
+            "render": r'^"RenderThread"',
+            "gecko": r'^"Gecko"',
+            "busy": r'state=R ',
+        }.items():
+            for block in [block for block in blocks if re.search(wanted, block, re.M)][:3]:
+                print(f"LAB-THREAD {title}", block[:7000], flush=True)
+    phone.shell("rm -f /data/anr/*")
+
+
+def threads(process):
+    """The stacks of a process of Android, from the first thread on, and where its threads are in the kernel."""
+    ask(process, f"debuggerd -b $(pidof {process}) | head -150", 14000)
+    ask(f"{process} kernel", f"for task in /proc/$(pidof {process})/task/*; do echo $(cat $task/comm $task/wchan); cat $task/stack | head -12; done", 9000)
+
+
 def random_use(app, seed):
     """What Android's own tool for random input prints, or None if the phone hangs."""
     log = OUT / f"events-{seed}.txt"
@@ -363,10 +386,12 @@ def random_use(app, seed):
             ask("top", "top -b -n 1 -m 14")
             ask("memory", "head -5 /proc/meminfo; cat /proc/pressure/memory /proc/pressure/cpu")
             ask("window", "dumpsys window displays | grep -E 'init=|mCurrentFocus|mRotation|mDisplayRotation' | head -20")
-            ask("composer", "debuggerd -b $(pidof android.hardware.graphics.composer3-service.ranchu)", 5000)
-            ask("surfaceflinger", "debuggerd -b $(pidof surfaceflinger)", 9000)
-            ask("app", f"debuggerd -b $(pidof {app})", 14000)
-            ask("app java", f"debuggerd -j $(pidof {app})", 14000)
+            ask("busy threads", "top -H -b -n 1 -m 24")
+            threads("android.hardware.graphics.composer3-service.ranchu")
+            threads("surfaceflinger")
+            ask("app", f"debuggerd -b $(pidof {app}) | head -120", 12000)
+            ask("app java", f"debuggerd -j $(pidof {app}) | grep -A40 -E '^.(main|AndroidUI|RenderThread|Gecko).'", 14000)
+            ask("layers", "timeout 8 dumpsys SurfaceFlinger --list")
             ask("frames", f"dumpsys gfxinfo {app} | head -60")
             ask("log", "logcat -d -v brief | tail -80", 9000)
             process.kill()
@@ -405,7 +430,8 @@ def monkey(look, *seeds):
         bad = [text.find(word) for word in ("CRASH:", "NOT RESPONDING") if word in text]
         print("LAB-MONKEY", seed, look, "CRASHED" if bad else "fine", text[-200:].replace("\n", " | "), flush=True)
         if bad:
-            print(text[max(0, min(bad) - 1500) : min(bad) + 5000], flush=True)
+            print(text[max(0, min(bad) - 1500) : min(bad) + 2500], flush=True)
+            reports(APP)
         show(f"monkey-{look}-{seed}")
         errors = phone.shell("logcat -d -v brief *:E").splitlines()
         wanted = [line for line in errors if re.search("hilal|Gecko|AndroidRuntime|JavaScript", line, re.I) and "Out of order" not in line]
@@ -607,10 +633,10 @@ def control(*seeds):
 
 
 PARTS = {
-    "plain1": [(monkey, "plain", "304", "305", "306", "307", "304", "308")],
-    "plain2": [(monkey, "plain", "304", "309", "310", "311", "312", "313")],
-    "wide": [(monkey, "wide", "500", "501", "502", "503", "504", "505")],
-    "control": [(control, "304", "305", "306", "501", "502", "503", "504", "505")],
+    "plain1": [(monkey, "plain", "304", "305", "305", "304", "305")],
+    "plain2": [(monkey, "plain", "312", "313", "313", "312", "313")],
+    "wide1": [(monkey, "wide", "500", "501", "501", "502")],
+    "wide2": [(monkey, "wide", "500", "501", "503", "501")],
 }
 for function, *args in PARTS[sys.argv[1]]:
     step(function, *args)
