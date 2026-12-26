@@ -1,0 +1,108 @@
+# Temporary: which servers does a new Hilal contact?
+name: Connections
+
+on:
+  push:
+    paths: [.github/workflows/connections.yml]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  connections:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        rollouts: ["true", "false"]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: package-linux
+          path: package
+          run-id: "51874229395"
+          github-token: ${{ github.token }}
+
+      - name: Install
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libgtk-3-0t64 libasound2t64 libx11-xcb1 xvfb openbox dbus-x11 mesa-utils libgl1-mesa-dri > /dev/null
+          mkdir app
+          tar -xf package/*.linux-*.tar.* -C app
+
+      - name: Watch
+        env:
+          ROLLOUTS: ${{ matrix.rollouts }}
+        run: |
+          cat > watch.py <<'PY'
+          import collections, glob, json, os, re, sys, time
+          sys.path.insert(0, "scripts/ci")
+          from smoke.browser import Browser
+
+          out = os.path.abspath("watched")
+          os.makedirs(out)
+          browser = Browser("app/firefox/firefox", out, {
+              "remote.prefs.recommended": False,
+              "app.update.disabledForTesting": False,
+              "nimbus.rollouts.enabled": os.environ["ROLLOUTS"] == "true",
+          })
+          browser.environment["MOZ_LOG"] = "nsHostResolver:5"
+          browser.environment["MOZ_LOG_FILE"] = out + "/dns"
+          browser.start()
+          browser.js("""
+            window.watched = {};
+            Services.obs.addObserver(channel => {
+              const { URI, loadInfo } = channel.QueryInterface(Ci.nsIChannel);
+              const who = [loadInfo.loadingPrincipal, loadInfo.triggeringPrincipal].map(p => p?.addonPolicy?.name ?? (p?.isSystemPrincipal ? "browser" : p?.siteOrigin)).join(" < ");
+              const key = `${URI.scheme}://${URI.host}${URI.filePath.slice(0, 70)}  [${who}]`;
+              window.watched[key] = (window.watched[key] ?? 0) + 1;
+            }, "http-on-modify-request");
+          """)
+
+          hosts = collections.Counter()
+          requests = {}
+
+          def report(phase):
+              print(f"===== {phase}", flush=True)
+              now = collections.Counter()
+              for name in glob.glob(out + "/dns*"):
+                  with open(name, errors="replace") as log:
+                      now.update(re.findall(r"Resolving host \[([^\]]+)\]", log.read()))
+              for host, count in sorted((now - hosts).items()):
+                  print(f"  host {host} {count}")
+              hosts.clear(); hosts.update(now)
+              seen = browser.js("return window.watched")
+              for key, count in sorted(seen.items()):
+                  if count != requests.get(key):
+                      print(f"  request {key} {count}")
+              requests.clear(); requests.update(seen)
+              print("  state", json.dumps(browser.js("""
+                const { ExperimentAPI } = ChromeUtils.importESModule("resource://nimbus/ExperimentAPI.sys.mjs");
+                const read = name => { try { return Services.prefs.getStringPref(name); } catch { try { return Services.prefs.getIntPref(name); } catch { try { return Services.prefs.getBoolPref(name); } catch { return null; } } } };
+                return {
+                  region: read("browser.search.region"),
+                  channel: read("app.update.channel"),
+                  doh: Object.fromEntries(Services.prefs.getChildList("doh-rollout.").map(name => [name, read(name)])),
+                  trr: [Services.dns.currentTrrMode, Services.dns.currentTrrURI, read("network.trr.mode")],
+                  labsHidden: read("browser.preferences.experimental.hidden"),
+                  experiments: ExperimentAPI.manager.store.getAll().map(({ slug, active, isRollout, featureIds, branch }) => ({ slug, active, isRollout, featureIds, value: JSON.stringify(branch).slice(0, 600) })),
+                };
+              """), indent=1), flush=True)
+
+          time.sleep(240)
+          report("4 minutes without doing anything")
+          browser.js("Services.obs.notifyObservers(null, 'idle-daily')")
+          time.sleep(45)
+          report("what happens once a day")
+          for address in ["https://www.wikipedia.org/", "https://github.com/", "https://www.mozilla.org/", "https://letsencrypt.org/", "https://www.debian.org/"]:
+              browser.js("gBrowser.selectedTab = gBrowser.addTrustedTab(args[0])", address)
+              time.sleep(6)
+          report("after opening five websites")
+          browser.kill()
+          PY
+          export XDG_RUNTIME_DIR="$(mktemp -d)"
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1400x1000x24" sh -c 'openbox & python3 -u watch.py' 2>&1 | grep -v "^$" | sed 's/^/WATCH /'
