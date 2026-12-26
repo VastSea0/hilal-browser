@@ -1,6 +1,9 @@
 Open new tabs and links from other apps in the container of the window's
 workspace, and keep the window open while another workspace has tabs.
 
+Leave hidden tabs alone in "Close Duplicate Tabs", because they are in another
+workspace.
+
 A tab that comes from another window keeps its container, since its page cannot
 change it.
 
@@ -14,7 +17,7 @@ While a window does not know its first page yet, start in the parent process:
 Firefox starts the process of its own home page, which Hilal does not use.
 
 diff --git a/browser/components/tabbrowser/content/tabbrowser.js b/browser/components/tabbrowser/content/tabbrowser.js
-index c42b1a1a8df6..675ca46044b4 100644
+index c42b1a1a8df6..eb634c7c1de8 100644
 --- a/browser/components/tabbrowser/content/tabbrowser.js
 +++ b/browser/components/tabbrowser/content/tabbrowser.js
 @@ -666,6 +666,11 @@
@@ -51,6 +54,24 @@ index c42b1a1a8df6..675ca46044b4 100644
  
        if (!noInitialLabel) {
          if (isBlankPageURL(uriString)) {
+@@ -5077,7 +5084,7 @@
+       }
+ 
+       let duplicateTabs = [];
+-      for (let tab of this.tabs) {
++      for (let tab of this.nonHiddenTabs) {
+         if (tab == aTab || tab.pinned) {
+           continue;
+         }
+@@ -5094,7 +5101,7 @@
+     }
+ 
+     getAllDuplicateTabsToClose() {
+-      let lastSeenTabs = this.tabs.toSorted(
++      let lastSeenTabs = this.nonHiddenTabs.toSorted(
+         (a, b) => b.lastSeenActive - a.lastSeenActive
+       );
+       let duplicateTabs = [];
 @@ -5838,6 +5845,8 @@
              ? closeWindowWithLastTab
              : !window.toolbar.visible ||

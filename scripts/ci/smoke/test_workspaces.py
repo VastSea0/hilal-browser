@@ -173,6 +173,24 @@ class WorkspacesTest(BrowserTest):
         self.browser.click(self.button("Default"))
         self.assertEqual(self.selected(), "Two")
 
+    def test_closing_duplicate_tabs_leaves_the_other_workspaces_alone(self):
+        # Unlike those of the workspaces, Firefox's own containers can be in all of them.
+        for _ in range(2):
+            self.open_tab("/two", userContextId=1)
+        self.create("Work")
+        for _ in range(2):
+            self.open_tab("/two", userContextId=1)
+        self.browser.click(".tabbrowser-tab[selected]", button=2)
+        self.browser.wait("return document.getElementById('tabContextMenu').state == 'open'")
+        self.browser.js(
+            "const item = document.getElementById('context_closeDuplicateTabs'); item.parentNode.activateItem(item)"
+        )
+        self.browser.wait("return gBrowser.visibleTabs.filter(tab => tab.label == 'Two').length == 1")
+        self.assertEqual(self.browser.js("return gBrowser.getAllDuplicateTabsToClose().length"), 0)
+        self.browser.click(self.button("Default"))
+        self.wait_for_workspace("Default")
+        self.assertEqual(self.tabs().count("Two"), 2)
+
     def test_a_workspace_can_be_changed(self):
         self.create("Work")
         self.choose("Work", "edit")
