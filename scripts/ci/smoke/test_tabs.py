@@ -41,6 +41,44 @@ class TabsTest(BrowserTest):
         )
 
 
+class DragTest(BrowserTest):
+    def setUp(self):
+        super().setUp()
+        self.open_tab("/two")
+        self.open_tab("/long")
+        self.open_tab("/")
+
+    def titles(self):
+        return self.browser.js("return gBrowser.visibleTabs.map(tab => tab.label).slice(1)")
+
+    def test_a_dragged_tab_stays_under_the_mouse(self):
+        for prefs in ({}, {"hilal.toolbar.inSidebar": True}, {"sidebar.verticalTabs": False}):
+            with self.subTest(prefs=prefs):
+                self.set_prefs(prefs)
+                self.browser.js("gBrowser.moveTabToEnd(lastTab)")
+                self.browser.pause()
+                self.browser.js(
+                    """
+                      const look = ({ clientX, clientY }) => {
+                        const { left, top, right, bottom } = lastTab.getBoundingClientRect();
+                        window.isUnderMouse = left < clientX && clientX < right && top < clientY && clientY < bottom;
+                      };
+                      addEventListener("dragover", look, { once: true, mozSystemGroup: true });
+                    """
+                )
+                self.browser.drag(".tabbrowser-tab[selected]", ".tabbrowser-tab[label=Two]")
+                self.assertTrue(self.browser.js("return isUnderMouse"))
+                self.browser.wait("return !lastTab.hasAttribute('dragtarget')")
+                self.assertEqual(self.titles(), ["Home", "Two", "Long"])
+
+    def test_a_group_changes_places(self):
+        self.browser.js("gBrowser.addTabGroup([gBrowser.tabs[1]], { label: 'Trip' })")
+        self.browser.pause()
+        self.browser.drag("tab-group .tab-group-label", ".tabbrowser-tab[selected]", y=12)
+        self.browser.wait("return gBrowser.tabs.at(-1).label == 'Two'")
+        self.assertEqual(self.titles(), ["Long", "Home", "Two"])
+
+
 class TabArchiveTest(BrowserTest):
     def test_old_tabs_close_unless_they_are_in_use(self):
         self.set_prefs({"hilal.tabs.archiveAfter": "12h"})

@@ -39,8 +39,13 @@
   display: none;
 }
 
-#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab {
-  padding-block: 0 !important;
+#tabbrowser-tabs[orient="vertical"] {
+  /* Firefox gives a dragged tab its place from the top of the tabs. */
+  position: relative;
+
+  .tabbrowser-tab {
+    padding-block: 0 !important;
+  }
 }
 
 #tabbrowser-tabs[orient="vertical"][expanded] {
@@ -128,6 +133,7 @@
   }
 
   &[movingtab][movingtab-addToGroup]:not([movingtab-group], [movingtab-ungroup]) .tabbrowser-tab:is(:active, [multiselected]) {
+    max-width: calc(100% - var(--hilal-group-indent)) !important;
     margin-inline-start: var(--hilal-group-indent);
   }
 }
