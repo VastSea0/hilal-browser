@@ -44,10 +44,14 @@ pref("toolkit.coverage.endpoint.base", "");
 pref("breakpad.reportURL", "");
 pref("browser.tabs.crashReporting.sendReport", false);
 
-// Studies, recommendations and promotions.
+// Studies, features that Mozilla turns on or installs from afar,
+// recommendations and promotions.
 pref("app.shield.optoutstudies.enabled", false);
+pref("nimbus.rollouts.enabled", false);
+pref("extensions.systemAddon.update.enabled", false);
 pref("app.normandy.enabled", false);
 pref("app.normandy.api_url", "");
+pref("browser.preferences.experimental.hidden", true);
 pref("browser.discovery.enabled", false);
 pref("browser.discovery.containers.enabled", false);
 pref("extensions.getAddons.cache.enabled", false);
@@ -96,7 +100,8 @@ pref("security.csp.reporting.enabled", false);
 pref("pdfjs.enableScripting", false);
 
 // What Firefox sends without being asked: suggestions while typing, connections
-// to pages nobody opened, connectivity checks and download lookups.
+// to pages nobody opened, the search for the user's country (which Mozilla only
+// answers for its own builds), connectivity checks and download lookups.
 pref("browser.search.suggest.enabled", false);
 pref("browser.search.update", false);
 pref("browser.urlbar.suggest.searches", false);
@@ -107,6 +112,7 @@ pref("network.dns.disablePrefetch", true);
 pref("network.dns.disablePrefetchFromHTTPS", true);
 pref("network.http.speculative-parallel-limit", 0);
 pref("network.prefetch-next", false);
+pref("browser.region.network.url", "");
 pref("captivedetect.canonicalURL", "");
 pref("network.captive-portal-service.enabled", false);
 pref("network.connectivity-service.enabled", false);

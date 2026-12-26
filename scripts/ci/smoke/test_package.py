@@ -99,6 +99,18 @@ class PackageTest(BrowserTest):
         )
         self.assertEqual(messages, [])
 
+    def test_mozilla_does_not_change_features_from_afar(self):
+        self.assertEqual(
+            self.browser.js(
+                """
+                  const { ExperimentAPI } = ChromeUtils.importESModule("resource://nimbus/ExperimentAPI.sys.mjs");
+                  await ExperimentAPI.ready();
+                  return [ExperimentAPI.studiesEnabled, ExperimentAPI.rolloutsEnabled];
+                """
+            ),
+            [False, False],
+        )
+
     def test_ads_are_blocked(self):
         self.browser.js("gBrowser.selectedTab = gBrowser.addTrustedTab(args[0])", self.site.url("/ads"))
         self.browser.wait("return gBrowser.selectedTab.label == 'No ads'", timeout=60)

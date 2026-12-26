@@ -26,6 +26,7 @@ The Android app has its own file, `android/changelog.md`.
 - Your own bangs are now search engines with a keyword.
 - The welcome is a page in a tab, and it comes only at the first start.
 - All of Firefox's pages and panels wear the colors of your workspace.
+- Mozilla can no longer add parts to Hilal from afar, and Hilal no longer asks it for your country.
 
 ### Fixed
 
