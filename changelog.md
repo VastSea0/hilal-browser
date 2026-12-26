@@ -41,6 +41,8 @@ The Android app has its own file, `android/changelog.md`.
 - On Windows, buttons in the title bar work with one click, and a double click on them no longer resizes the window.
 - The downloads button opens the downloads panel again.
 - Report Broken Site no longer leaves the menu open over the page it opens.
+- Ctrl+Alt+R, or Cmd+Option+R on the Mac, no longer ends and restarts the browser. It was a leftover for developers of Firefox.
+- On the Mac, a Hilal that you start from the disk image or from Downloads offers to install itself. Such a copy could forget everything.
 - The browser window no longer opens small after the small window for a link was closed last.
 - Sites can ask to send notifications and to use your location again.
 - Search on the new tab page works, and it keeps your shortcuts.
