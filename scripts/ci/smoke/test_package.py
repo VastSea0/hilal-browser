@@ -5,7 +5,7 @@ import sys
 import unittest
 from pathlib import Path
 
-from .browser import Browser
+from .browser import Browser, wait_for
 from .case import BrowserTest, NewProfileTest, SmokeTest
 
 
@@ -102,7 +102,7 @@ class PackageTest(BrowserTest):
     def test_ads_are_blocked(self):
         self.browser.js("gBrowser.selectedTab = gBrowser.addTrustedTab(args[0])", self.site.url("/ads"))
         self.browser.wait("return gBrowser.selectedTab.label == 'No ads'", timeout=60)
-        self.assertIn("/picture.svg", self.site.requests)
+        wait_for(lambda: "/picture.svg" in self.site.requests, lambda _: "Another picture is blocked, too")
 
     @unittest.skipUnless(sys.platform == "win32", "Only Windows has shortcuts to the old name")
     def test_old_shortcuts_start_hilal(self):
