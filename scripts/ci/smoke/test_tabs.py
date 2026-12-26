@@ -48,13 +48,16 @@ class TabsTest(BrowserTest):
         self.browser.wait("return document.activeElement == gURLBar.inputField")
         self.assertEqual(self.browser.js("return gBrowser.selectedTab.group.label"), "Trip")
 
-    def test_the_keyboard_reopens_a_closed_tab(self):
+    def test_the_keyboard_opens_the_menu_of_closed_tabs(self):
         self.open_tab("/two")
         self.browser.press("Accel+W")
         self.browser.js("document.getElementById('hilal-closed-tabs-button').focus()")
         self.browser.press("Enter")
         self.browser.wait("return document.getElementById('hilal-closed-tabs-popup').state == 'open'")
-        self.browser.press("Down", "Enter")
+        # In the menu, macOS only takes keys from a real keyboard.
+        self.browser.js(
+            "const menu = document.getElementById('hilal-closed-tabs-popup'); menu.activateItem(menu.firstElementChild)"
+        )
         self.browser.wait("return gBrowser.selectedTab.label == 'Two'")
 
 
