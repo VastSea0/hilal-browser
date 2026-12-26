@@ -28,6 +28,7 @@ section of a version is the text of its GitHub release.
 ### Fixed
 
 - Open tabs could get lost when the app was closed at the wrong moment.
+- The app could crash when you swiped back while a dialog or a menu was closing.
 - A page that crashed was loaded again and again. Now you decide when to try again.
 - Closing all tabs loaded each of them once more.
 - Downloads from a workspace with logins of its own were not signed in.

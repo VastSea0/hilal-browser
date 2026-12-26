@@ -100,6 +100,12 @@ dependencies {
     implementation("androidx.room:room-ktx:$room")
     ksp("androidx.room:room-compiler:$room")
 
+    constraints {
+        implementation("androidx.navigationevent:navigationevent:1.2.0") {
+            because("older ones crash when something closes while the user swipes back")
+        }
+    }
+
     implementation("org.mozilla.geckoview:geckoview-omni-$abi:162.0.20261218144139")
 
     testImplementation("junit:junit:4.13.2")
