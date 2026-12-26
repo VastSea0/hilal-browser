@@ -9,7 +9,7 @@ Boosts come from [Zen Browser](https://github.com/zen-browser/desktop), which is
 under the MPL 2.0 like Hilal. Files with code from there say so at the top.
 
 <p align="center">
-  <img src="../media/features/images/boosts-dark.webp" alt="The Boosts editor turning a Wikipedia page dark" width="720" />
+  <img src="../www/public/screens/desktop-boost-1600.webp" alt="The Boosts editor beside a Wikipedia article in warm colors" width="720" />
 </p>
 
 ## Where the code is

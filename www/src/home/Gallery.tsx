@@ -2,20 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../i18n";
 import { Icon } from "../ui/Icon";
 
-// Stills recorded from a real build (media/features/window), resized for the
-// web into public/screens/real.
-const SHOTS = [
-  { file: "sidebar-layout", caption: "sidebar" },
-  { file: "search-bar", caption: "searchBar" },
-  { file: "boosts-menu", caption: "boostsMenu" },
-  { file: "settings", caption: "settings" },
-  { file: "sidebar-layout-dark", caption: "sidebarDark" },
-  { file: "new-tab", caption: "newTab" },
-  { file: "color-panel", caption: "colorPanel" },
-  { file: "menu", caption: "menu" },
-  { file: "horizontal-tabs", caption: "horizontal" },
-  { file: "welcome", caption: "welcome" },
-] as const;
+// Pictures in public/screens, taken with www/scripts/pictures.py.
+const SHOTS = ["sidebar", "dark", "search", "boost", "peek", "colors", "new-tab", "settings", "top", "welcome"] as const;
 
 export function Gallery() {
   const { t } = useI18n();
@@ -74,11 +62,11 @@ export function Gallery() {
         className="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-[max(1.25rem,calc((100vw_-_76rem)/2))] pb-4 [scrollbar-width:none] sm:px-[max(2rem,calc((100vw_-_76rem)/2))]"
       >
         {SHOTS.map((shot, i) => (
-          <figure key={shot.file} className="w-[86%] shrink-0 snap-start scroll-ms-[max(1.25rem,calc((100vw_-_76rem)/2))] sm:w-[min(72%,58rem)] sm:scroll-ms-[max(2rem,calc((100vw_-_76rem)/2))]">
+          <figure key={shot} className="w-[86%] shrink-0 snap-start scroll-ms-[max(1.25rem,calc((100vw_-_76rem)/2))] sm:w-[min(72%,58rem)] sm:scroll-ms-[max(2rem,calc((100vw_-_76rem)/2))]">
             <div className={`overflow-hidden rounded-[28px] bg-surface-high transition-opacity duration-500 ${i === index ? "" : "opacity-60"}`}>
               <img
-                src={`/screens/real/${shot.file}-1600.webp`}
-                srcSet={`/screens/real/${shot.file}-800.webp 800w, /screens/real/${shot.file}-1600.webp 1600w`}
+                src={`/screens/desktop-${shot}-1600.webp`}
+                srcSet={`/screens/desktop-${shot}-800.webp 800w, /screens/desktop-${shot}-1600.webp 1600w`}
                 sizes="(min-width: 640px) 58rem, 86vw"
                 width={1600}
                 height={1000}
@@ -88,7 +76,7 @@ export function Gallery() {
                 className="block h-auto w-full"
               />
             </div>
-            <figcaption className="mt-3 max-w-xl px-1 text-body-lg text-on-surface-variant">{t.gallery.items[shot.caption]}</figcaption>
+            <figcaption className="mt-3 max-w-xl px-1 text-body-lg text-on-surface-variant">{t.gallery.items[shot]}</figcaption>
           </figure>
         ))}
       </div>

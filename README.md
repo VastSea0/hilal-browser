@@ -11,106 +11,70 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/VastSea0/hilal-browser?style=flat-square" alt="License" /></a>
 </p>
 
-<p align="center">
-  <img src="media/features/images/sidebar-layout.webp" alt="Hilal with its tabs in the sidebar: pinned sites as tiles, tab groups as folders and the page floating on the workspace's color" width="800" />
-</p>
+Hilal is an open source browser for Linux, macOS, Windows and Android, built on
+Firefox ESR. It adds workspaces, Boosts and a look in Material 3 Expressive to
+Firefox, and Firefox add-ons work in it. It is in alpha and was called Huma
+Browser before.
+
+[Download](https://hilal-browser.vercel.app/download) · [Switch from Arc, Zen or Helium](https://hilal-browser.vercel.app/switch) · [Changelog](changelog.md)
 
 <p align="center">
-  <img src="www/public/screens/android-dark-start.webp" alt="Hilal for Android start page" width="200" />
-  <img src="www/public/screens/android-dark-page.webp" alt="Browsing with Hilal for Android" width="200" />
-  <img src="www/public/screens/android-dark-tabs.webp" alt="Hilal for Android tab overview" width="200" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="www/public/screens/desktop-dark-1600.webp" />
+    <img src="www/public/screens/desktop-sidebar-1600.webp" alt="Hilal's window: workspaces, pinned sites, folders and tabs at the side, and the page beside them" width="800" />
+  </picture>
 </p>
 
-Hilal is an experimental desktop browser built on Firefox ESR. It combines isolated workspaces, a Material 3 Expressive interface, and configurable privacy profiles while retaining Gecko and Firefox extension compatibility.
+## What it does
 
-The project is in alpha and was previously developed as Huma Browser.
+- **Workspaces.** Each one has its own tabs, color, cookies and logins. Pinned
+  tabs can be the same in all of them.
+- **Tabs where you want them.** At the side, in one column with the address bar,
+  or along the top. Two pages can be open side by side, and Alt+click shows a
+  link in a card over the page.
+- **Boosts.** Give a site other colors, turn it dark, change its font and text
+  size, or hide parts of it. You can share a Boost as a link.
+- **Colors.** The window takes the color of the workspace or of the site you are
+  on, in light or dark.
+- **Bangs.** `!w crescent` searches Wikipedia. Many more are built in, and you
+  can add your own.
+- **Privacy.** uBlock Origin is included, there are three
+  [levels of protection](docs/PRIVACY_LEVELS.md), and nothing about how you use
+  Hilal is sent to us. Hilal does not hide your IP address. The
+  [privacy policy](https://hilal-browser.vercel.app/privacy.html) lists every
+  connection it makes.
+- **Moving in.** Hilal brings Spaces, pinned tabs and Favorites over from Arc,
+  and bookmarks, history and passwords from the browsers that Firefox can
+  import from.
 
-[Download Hilal](https://hilal-browser.vercel.app/download) · [Switch from Arc, Zen or Helium](https://hilal-browser.vercel.app/switch)
-
-## Features
-
-### Interface
-
-- Material 3 Expressive shell with its own top bar, address bar, sidebar, menu and color panel
-- Vertical sidebar tabs, a horizontal tab strip, or both, switchable at any time
-- Split view: two tabs side by side, from the tab's context menu
-- Light, dark, and system themes with per-workspace or global accent colors
-- Material 3 Expressive shapes on the new tab page, the About dialog and error pages
-- Settings, the About dialog and Firefox's own panels restyled to match
-
-### Colors and Boosts
-
-- Boosts restyle any site: recolor it without touching images, turn it dark, change its font and text size, zap elements away, or keep only what matters with Focus
-- Boosts can be shared as a link and can color the browser while their site is open
-- Automatic boosts recolor sites you have not boosted, on every site or only where it fits
-- The browser can take each site's own color, from its theme color or a guess from its design
-
-### Workspaces
-
-- Separate container context for each workspace
-- Optional shared pinned tabs and tab groups
-- Workspace creation, switching, and visibility controls
-- First-run setup for theme, tab layout, workspaces, privacy level, search engine, and pinned sites
-- Import from Arc on macOS and Windows: Spaces become workspaces, pinned tabs and Favorites become pinned tabs, and pinned folders are saved in bookmarks
-
-### Browser controls
-
-- Custom and built-in search bangs in the address bar
-- Editable keyboard shortcuts for Hilal actions and Firefox commands
-- Balanced, Strict, and Maximum local privacy profiles
-- Widevine and PlayReady DRM support where platform rules allow without commercial signing (see [docs/DRM.md](docs/DRM.md))
-- uBlock Origin included by default
-- Zero telemetry or usage statistics on desktop and Android
-
-Privacy profiles are hardening presets, not anonymity modes; they do not hide your public IP address.
-
-## See it in action
+Which streaming sites play depends on the system: see [docs/DRM.md](docs/DRM.md).
 
 | | |
 |---|---|
-| <img src="media/features/images/sidebar-layout-dark.webp" alt="Hilal in dark mode with tabs and folders in the sidebar" /> | <img src="media/features/images/search-bar.webp" alt="The search bar over a page, offering browser actions, a search and an open tab" /> |
-| **Tabs in folders.** Tabs live in the sidebar, pinned sites become tiles and tab groups become folders. The frame takes the workspace's color, in light or dark. | **A search bar for everything.** A new tab opens a search bar over the page that also runs browser actions and switches workspaces. |
-| <img src="media/features/images/boosts-menu.webp" alt="The Boosts menu listing three Boosts for Wikipedia" /> | <img src="media/features/images/settings.webp" alt="Hilal's Look and feel settings in dark mode" /> |
-| **Boosts.** Recolor any site, turn it dark, change its font and size, then share it as a link. Every Boost for a site is one switch away. [Video](media/features/videos/03-boosts.mp4) | **Settings** open each page on a shape of its own, in the workspace's color, Firefox's own panes included. [Video](media/features/videos/05-settings.mp4) |
-| <img src="media/features/images/color-panel.webp" alt="The color panel with accent colors, site colors and automatic boosts" /> | <img src="media/features/images/menu.webp" alt="Hilal's Material 3 Expressive menu" /> |
-| **Colors that follow you.** Each workspace has an accent color; the palette button also lets the browser take each site's own color. [Video](media/features/videos/02-colors.mp4) | **A menu of its own,** with sub pages for tools and help. [Video](media/features/videos/04-menu-sidebar-layouts.mp4) |
-| <img src="media/features/images/horizontal-tabs.webp" alt="Hilal with horizontal tabs and folders as chips" /> | <img src="media/features/images/welcome.webp" alt="The first page of Hilal's welcome" /> |
-| **Tabs your way:** in a sidebar, along the top, or both. | **A one-minute welcome:** theme, layout, privacy, search and starter workspaces. [Video](media/features/videos/01-welcome.mp4) |
-
-More images and videos, and what each one shows, are in [media/features](media/features/README.md).
+| <img src="www/public/screens/desktop-search-1600.webp" alt="A search bar in the middle of the window, over the page" /> | <img src="www/public/screens/desktop-boost-1600.webp" alt="The Boost editor beside a Wikipedia page in other colors" /> |
+| **One bar for everything.** It searches the web, your open tabs, bookmarks and history, and opens workspaces. | **Boosts.** Every change shows on the page at once. |
+| <img src="www/public/screens/desktop-peek-1600.webp" alt="A page in a card over another page" /> | <img src="www/public/screens/desktop-colors-1600.webp" alt="The panel with the accent colors" /> |
+| **Peek.** Look at a link without leaving the page. | **Colors.** One for each workspace, or the site's own. |
+| <img src="www/public/screens/desktop-top-1600.webp" alt="Hilal with its tabs along the top" /> | <img src="www/public/screens/desktop-new-tab-1600.webp" alt="The new tab page with a clock, a search field and shortcuts" /> |
+| **Tabs along the top,** if you like them better there. | **The new tab page** has a clock, a search field and your shortcuts. |
 
 ## Android
 
-Hilal for Android is a standalone GeckoView browser with both Material 3
-Expressive and Liquid Glass interfaces, bringing Hilal's desktop feature set to
-phones, foldables, and tablets:
+The Android app uses GeckoView, the Android version of Firefox's engine. It has
+workspaces, Boosts, bangs, the three levels of protection and uBlock Origin, too.
+Its code is in [`android/`](android/); [docs/MOBILE.md](docs/MOBILE.md) explains
+how to build it.
 
-- Full Boosts system with multiple named Boosts per site, interactive Color
-  Wheel, Smart Invert, Focus mode, multi-element Zap, Automatic Boosts,
-  `/boost/<id>` web and offline sharing, and the in-app Community Boosts gallery
-- Container-isolated Workspaces that dynamically recolor the browser shell, a
-  1-tap Color Panel (including Follow Site Color), shared Pinned Tabs, and
-  collapsible colored Tab Folders
-- Split View (two live tabs side-by-side or stacked), Compact Mode, top or
-  bottom gesture address bar, and a collapsible Vertical Sidebar and Top Tab
-  Strip on wide screens
-- Omni-search address bar (open tabs across workspaces, workspace switching,
-  browser commands, and all 25+ desktop `!bangs`), Balanced / Strict / Maximum
-  privacy profiles with bundled uBlock Origin, a 5-step Welcome tour, in-app
-  English/Turkish picker, bookmark folders, custom error pages, and editable
-  hardware keyboard shortcuts
-
-Its code lives in [`android/`](android/); see [docs/MOBILE.md](docs/MOBILE.md).
-
-Neither the desktop browser nor the Android app sends any telemetry or usage
-statistics. See the [privacy policy](https://hilal-browser.vercel.app/privacy.html)
-for details.
+<p align="center">
+  <img src="www/public/screens/android-dark-start.webp" alt="The app's start page with a clock and shortcuts" width="200" />
+  <img src="www/public/screens/android-dark-page.webp" alt="A page with the address bar at the bottom" width="200" />
+  <img src="www/public/screens/android-dark-tabs.webp" alt="The app's list of tabs" width="200" />
+</p>
 
 ## Download
 
-Desktop and Android downloads are available from the
-[releases page](https://github.com/VastSea0/hilal-browser/releases) and the
-[website](https://hilal-browser.vercel.app).
+Get Hilal from the [website](https://hilal-browser.vercel.app/download) or from
+the [releases page](https://github.com/VastSea0/hilal-browser/releases).
 
 **macOS:** Hilal is not signed by Apple, so macOS may say the app is damaged.
 After dragging it into Applications, run this once in Terminal:
@@ -165,9 +129,9 @@ Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), and
 report security issues as described in [SECURITY.md](SECURITY.md). Questions
 and discussion happen on [Discord](https://discord.gg/JZJ4tmPHFw).
 
-Found a bug? [Hilal Bug Reporter](https://hilal-browser.vercel.app/report)
-gathers your Hilal version, system and profile details, takes your notes and
-screenshots, and sends them to us encrypted or as a file you can share. See
+Found a bug? [Hilal Bug Reporter](https://hilal-browser.vercel.app/report) is a
+small app that collects what we need to know about your Hilal and your system.
+You see all of it before it is sent. See
 [docs/BUG-REPORTER.md](docs/BUG-REPORTER.md).
 
 ## Star History
@@ -182,15 +146,16 @@ screenshots, and sends them to us encrypted or as a file you can share. See
 
 ## Open source
 
-Hilal is built on [Firefox ESR](https://www.mozilla.org/firefox/enterprise/) and uses other open source projects:
-Boosts adapted from [Zen Browser](https://github.com/zen-browser/desktop), menu icons from
-[Firefox-UI-Fix](https://github.com/black7375/Firefox-UI-Fix), the
-[Material Symbols](https://github.com/google/material-design-icons) icons, and a bundled
-[uBlock Origin](https://github.com/gorhill/uBlock). The Android app uses
-[GeckoView](https://mozilla.github.io/geckoview/) and Jetpack Compose. See
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for what each one does, how it is included, and its
-license. Inside the browser, `about:license` lists them under "Hilal Browser Components".
+Hilal is built on [Firefox ESR](https://www.mozilla.org/firefox/enterprise/).
+Boosts are adapted from [Zen Browser](https://github.com/zen-browser/desktop),
+the icons come from [Material Symbols](https://github.com/google/material-design-icons)
+and [Firefox-UI-Fix](https://github.com/black7375/Firefox-UI-Fix), and
+[uBlock Origin](https://github.com/gorhill/uBlock) is included.
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists everything with its
+license, and so does `about:license` in the browser.
 
 ## License
 
-Hilal's patches, scripts, and other source files are available under the [Mozilla Public License 2.0](LICENSE). Branding assets are copyright Hilal Browser contributors.
+Hilal's patches, scripts and other source files are under the
+[Mozilla Public License 2.0](LICENSE). The logo is copyright of the Hilal
+Browser contributors.
