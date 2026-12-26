@@ -32,6 +32,10 @@ if [ "${HILAL_CHANNEL:-}" = nightly ]; then
   echo "pref(\"hilal.build.commit\", \"$(git -C "$repo" rev-parse --short HEAD)\");" >> "$prefs"
 fi
 
+# Before the long build, because this download fails when a runner loses its
+# connection for a moment.
+"$repo/scripts/l10n.py" setup || "$repo/scripts/l10n.py" setup
+
 cd "$engine"
 export MOZBUILD_STATE_PATH="${MOZBUILD_STATE_PATH:-$HOME/.mozbuild}"
 
@@ -54,7 +58,6 @@ done
 
 # Translations are compiled into the app instead of shipped as langpack
 # add-ons: release builds require signed langpacks and ours cannot be signed.
-"$repo/scripts/l10n.py" setup
 # shellcheck disable=SC2046
 ./mach package-multi-locale --locales $(ls "$repo/changes/browser/locales")
 
