@@ -1,4 +1,4 @@
-# Temporary: starts Hilal from a disk image that was opened as with a double click. Removed again afterwards.
+# Temporary: when does the window of the newly installed copy open? Removed again afterwards.
 name: lab
 on:
   push:
@@ -22,61 +22,34 @@ jobs:
           mnt="$(mktemp -d)"; hdiutil attach -nobrowse -readonly -mountpoint "$mnt" package/*.dmg | tail -1
           mkdir app; ditto "$mnt"/*.app "app/Hilal Browser.app"; hdiutil detach "$mnt" | tail -1
           codesign --sign - --force --deep --entitlements scripts/macos-entitlements.plist "app/Hilal Browser.app"
-          for name in "Hilal Browser" "Hilal marked" "Hilal attached"; do
-            hdiutil create -volname "$name" -srcfolder "app/Hilal Browser.app" -ov -format UDZO "$name.dmg" | tail -1
-          done
-          xattr -w com.apple.quarantine "0083;$(printf %x "$(date +%s)");Safari;11111111-2222-3333-4444-555555555555" "Hilal marked.dmg"
-      - run: |
-          cat > parents.c <<'END'
-          #include <IOKit/IOKitLib.h>
-          #include <IOKit/IOBSD.h>
-          #include <stdio.h>
-          #include <string.h>
-          #include <sys/mount.h>
-          int main(int argc, char** argv) {
-            struct statfs buf;
-            if (statfs(argv[1], &buf)) return 1;
-            printf("%s: from %s, type %s, read-only %d\n", argv[1], buf.f_mntfromname, buf.f_fstypename, !!(buf.f_flags & MNT_RDONLY));
-            io_service_t media = IOServiceGetMatchingService(kIOMainPortDefault, IOBSDNameMatching(kIOMainPortDefault, 0, buf.f_mntfromname + 5));
-            io_iterator_t iter;
-            if (IORegistryEntryCreateIterator(media, kIOServicePlane, kIORegistryIterateRecursively | kIORegistryIterateParents, &iter)) return 2;
-            for (io_service_t entry = media; entry; entry = IOIteratorNext(iter)) {
-              io_name_t name;
-              IOObjectGetClass(entry, name);
-              if (strstr(name, "Image") || strstr(name, "HDIX"))
-                printf("  %s%s\n", name, IOObjectConformsTo(entry, "AppleDiskImageDevice") ? "  <- AppleDiskImageDevice" : "");
-            }
-          }
-          END
-          clang parents.c -o parents -framework IOKit -framework CoreFoundation
-          hdiutil attach -nobrowse "Hilal attached.dmg" | tail -1; ./parents "/Volumes/Hilal attached" || true
-          for name in "Hilal Browser" "Hilal marked"; do
-            (open "$name.dmg" &)
-            for _ in $(seq 40); do [ -d "/Volumes/$name" ] && break; sleep 1; done
-            ./parents "/Volumes/$name" || { echo "$name: not there"; screencapture -x "$name.png"; }
-          done
-          ps ax -o command | grep -i "diskimage" | grep -v grep | cut -c1-160 || true
+          hdiutil create -volname "Hilal Browser" -srcfolder "app/Hilal Browser.app" -ov -format UDZO "Hilal Browser.dmg" | tail -1
       - run: |
           picture() {
             screencapture -x "$1.png"; sips -Z 1100 -s format jpeg -s formatOptions 60 "$1.png" --out "$1.jpg" >/dev/null
             base64 -i "$1.jpg" | tr -d '\n' | fold -w 3000 | sed "s/^/LAB-IMAGE $1 /"; echo
           }
-          running() { ps ax -o pid,command | grep "MacOS/firefox" | grep -v "grep\|plugin-container" | cut -c1-170 || true; }
-          question() {
-            osascript -e 'tell application "System Events" to tell (first process whose name is "firefox") to get value of static texts of window 1' 2>&1 | cut -c1-400 || true
-            osascript -e 'tell application "System Events" to tell (first process whose name is "firefox") to get name of buttons of window 1' 2>&1 | cut -c1-200 || true
+          running() { ps ax -o pid,command | grep "MacOS/firefox" | grep -v "grep\|plugin-container" | cut -c1-70 | tr '\n' ';' || true; }
+          windows() { osascript -e 'tell application "System Events" to get {name, name of windows, frontmost, visible} of (every process whose name is "firefox" or name is "Hilal Browser")' 2>&1 | cut -c1-250; }
+          watch() {
+            for i in $(seq "$1"); do
+              sleep 2; echo "$(date +%T) $(running) windows: $(windows)"
+              if [ "$i" = 8 ] || [ "$i" = "$1" ]; then picture "$2-$i"; fi
+            done
           }
-          profiles() { ls "$HOME/Library/Application Support/Hilal/Profiles" 2>/dev/null || true; }
-          echo "== first start from the image"
-          (open "/Volumes/Hilal Browser/Hilal Browser.app" &); sleep 14; running; question; picture question
-          osascript -e 'tell application "System Events" to key code 36' || true; sleep 25
-          echo "== after Enter"; ls -d /Applications/Hilal* || true; running; profiles; picture installed
-          defaults read com.apple.dock persistent-apps 2>/dev/null | grep -i hilal || true
-          pkill -f "MacOS/firefox" || true; sleep 4
-          echo "== second start from the image"
-          (open "/Volumes/Hilal Browser/Hilal Browser.app" &); sleep 12; running; question; picture existing
-          osascript -e 'tell application "System Events" to key code 36' || true; sleep 15
-          echo "== after Enter"; running; profiles; picture opened
-          pkill -f "MacOS/firefox" || true; sleep 3
-          echo "== the installed copy, moved from a downloaded image, checks"
-          codesign --verify --deep --strict "/Applications/Hilal Browser.app" && echo "signature is whole" || true
+          open "Hilal Browser.dmg" & sleep 12; ls "/Volumes/Hilal Browser"
+          for round in 1 2; do
+            echo "== round $round: from the image"
+            (open "/Volumes/Hilal Browser/Hilal Browser.app" &); sleep 12; windows
+            osascript -e 'tell application "System Events" to key code 36'
+            watch 22 "installed$round"
+            pid="$(pgrep -f '/Applications/Hilal Browser.app/Contents/MacOS/firefox' | head -1)"
+            ps eww -o command "$pid" | tr ' ' '\n' | grep -i "moz\|xre\|hilal\|profile" | head -20 || true
+            osascript -e 'tell application "System Events" to key code 12 using command down' || true; sleep 8; running; echo
+            pkill -f "MacOS/firefox" || true; sleep 2
+            mv "$HOME/Library/Application Support/Hilal" "$RUNNER_TEMP/profiles-$round"
+            if [ "$round" = 1 ]; then mv "/Applications/Hilal Browser.app" "$RUNNER_TEMP/installed.app"; fi
+          done
+          echo "== a normal first start of the installed copy"
+          (open "/Applications/Hilal Browser.app" &)
+          watch 14 normal
+          pkill -f "MacOS/firefox" || true
