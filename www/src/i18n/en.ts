@@ -398,6 +398,10 @@ export const en = {
         a: "Hilal has no paid Apple Developer account or Windows signing certificate yet. On macOS, move the app to Applications and run the command shown after you download. On Windows, choose More info and then Run anyway. You can check every file against SHA256SUMS in the release.",
       },
       {
+        q: "Why is everything gone after I moved Hilal to another folder?",
+        a: "Nothing was deleted. Like Firefox, Hilal starts with a new profile when its folder changes. Open about:profiles, find your earlier profile (usually default-hilal-release), choose Set as default profile and restart Hilal.",
+      },
+      {
         q: "How do I move over from Arc?",
         a: "Hilal can import Arc on macOS and Windows. Each Space becomes a workspace with its pinned tabs, Favorites become pinned tabs, and everything is also saved as bookmarks with its folders.",
       },

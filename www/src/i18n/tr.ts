@@ -398,6 +398,10 @@ export const tr: Messages = {
         a: "Hilal'in henüz ücretli bir Apple Developer hesabı ya da Windows imza sertifikası yok. macOS'ta uygulamayı Uygulamalar klasörüne taşıyın ve indirmeden sonra gösterilen komutu çalıştırın. Windows'ta Ek bilgi'ye, ardından Yine de çalıştır'a tıklayın. Her dosyayı sürümdeki SHA256SUMS ile doğrulayabilirsiniz.",
       },
       {
+        q: "Hilal'i başka bir klasöre taşıyınca neden her şey kayboldu?",
+        a: "Hiçbir şey silinmedi. Firefox gibi Hilal de klasörü değişince yeni bir profille açılır. about:profiles sayfasını açın, önceki profilinizi (genellikle default-hilal-release) bulun, Varsayılan profil yap'ı seçin ve Hilal'i yeniden başlatın.",
+      },
+      {
         q: "Arc'tan nasıl geçerim?",
         a: "Hilal, macOS ve Windows'ta Arc'ı içe aktarabilir. Her Space iğnelenmiş sekmeleriyle bir çalışma alanına, Favoriler iğnelenmiş sekmelere dönüşür ve hepsi klasörleriyle birlikte yer imi olarak da kaydedilir.",
       },
