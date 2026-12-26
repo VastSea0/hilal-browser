@@ -30,6 +30,8 @@ class SettingsTest(BrowserTest):
     def click(self, setting, value=None):
         """Clicks a control, or one of its choices."""
         with self.browser.in_page():
+            # A new layout of the window moves the page.
+            self.browser.pause()
             self.browser.click(
                 f"""return (value => {{
                       const control = document.querySelector("#setting-control-{setting} > *");
