@@ -19,7 +19,7 @@ In `changes/browser/components/hilal/boosts/`:
 | File | What it does |
 | --- | --- |
 | `HilalBoosts.sys.mjs` | Keeps the Boosts, in `hilal-boosts.jsonlz4` in the profile, and checks those that come from outside |
-| `HilalBoostLook.sys.mjs` | Makes a style sheet and the colors for a page out of a Boost |
+| `HilalBoostLook.sys.mjs` | Makes a style sheet for the page and a number for the engine out of a Boost |
 | `HilalBoostPages.sys.mjs`, `actors/` | Give pages that look, before they show anything and after every change |
 | `BoostColors.cpp` | Changes the colors of a page while it is painted |
 | `HilalAutomaticBoosts.sys.mjs` | Makes Boosts for sites without one, if the user wants that |
@@ -41,9 +41,15 @@ painted in a color. The page's own scripts see the original colors.
 Smart Invert gives every color the contrast to a dark gray that it had to white, so
 links and small print stay as readable as they were.
 
-`BoostColors.h` describes the number that carries the colors to the page. This
-is the only part that needs `./mach build binaries`; for everything else
+`BoostColors.h` describes the number that tells the engine what to do. This is
+the only part that needs `./mach build binaries`; for everything else
 `./mach build faster` is enough.
+
+## Fonts
+
+A user can be recognized by the fonts on the computer. So with strict tracking
+protection, Firefox lets pages use only those that come with the system. In a
+Boost every font has to work: a page whose Boost sets one can use them all.
 
 ## Boosts from others
 

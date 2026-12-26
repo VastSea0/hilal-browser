@@ -19,6 +19,7 @@
 #include "mozilla/dom/WindowContext.h"
 #include "nsIDocShell.h"
 #include "nsIFrame.h"
+#include "nsPresContext.h"
 
 using namespace mozilla;
 using gfx::sRGBColor;
@@ -117,6 +118,16 @@ sRGBColor BoostColor(const sRGBColor& aColor) {
   return sCurrent ? sCurrent->Apply(aColor) : aColor;
 }
 
+static bool MayUseEveryFont(uint64_t aBoost) { return (aBoost >> 42) & 1; }
+
+bool MayUseEveryFont(const dom::Document* aPage) {
+  // The copy that is printed has the page's style sheets, but not its number.
+  const dom::Document* original = aPage->GetOriginalDocument();
+  const dom::WindowContext* page =
+      (original ? original : aPage)->GetWindowContext();
+  return page && MayUseEveryFont(page->HilalBoost());
+}
+
 }  // namespace hilal
 
 void dom::WindowContext::DidSet(FieldIndex<IDX_HilalBoost>,
@@ -124,11 +135,19 @@ void dom::WindowContext::DidSet(FieldIndex<IDX_HilalBoost>,
   if (GetHilalBoost() == aOldValue) {
     return;
   }
+  const bool newFonts = hilal::MayUseEveryFont(GetHilalBoost()) !=
+                        hilal::MayUseEveryFont(aOldValue);
   // Paint the page again, with the frames in it that belong to this process.
-  GetBrowsingContext()->PreOrderWalk([](BrowsingContext* aContext) {
+  GetBrowsingContext()->PreOrderWalk([newFonts](BrowsingContext* aContext) {
     nsIDocShell* docShell = aContext->GetDocShell();
     PresShell* presShell = docShell ? docShell->GetPresShell() : nullptr;
-    if (nsIFrame* root = presShell ? presShell->GetRootFrame() : nullptr) {
+    if (!presShell) {
+      return;
+    }
+    if (newFonts) {
+      presShell->GetPresContext()->ForceReflowForFontInfoUpdate(false);
+    }
+    if (nsIFrame* root = presShell->GetRootFrame()) {
       root->InvalidateFrameSubtree();
     }
   });

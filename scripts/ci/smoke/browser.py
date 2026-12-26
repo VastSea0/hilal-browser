@@ -129,7 +129,7 @@ class Browser:
                 connection.close()
                 time.sleep(0.1)
 
-    def js(self, source, *args):
+    def js(self, source, *args, sandbox="default"):
         """Runs the body of an async function in the browser window."""
         result = self.marionette.send(
             "WebDriver:ExecuteAsyncScript",
@@ -137,6 +137,7 @@ class Browser:
             f"(async (...args) => {{ {source}\n }})(...[...arguments].slice(0, -1))"
             ".then(value => done({ value }), e => done({ error: `${e}\\n${e?.stack}` }));",
             args=args,
+            sandbox=sandbox,
         )
         if "error" in result:
             raise MarionetteError(result["error"])

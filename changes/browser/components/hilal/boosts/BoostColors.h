@@ -34,6 +34,7 @@ namespace hilal {
  *   bits 32-40  how many degrees away on the color wheel the page's light
  *               colors are tinted
  *   bit 41      whether light and dark change places
+ *   bit 42      whether the page may use every font, see MayUseEveryFont()
  */
 class MOZ_RAII AutoBoost final {
  public:
@@ -65,6 +66,10 @@ class MOZ_RAII AutoBoost final {
 uint64_t CurrentBoost();
 
 mozilla::gfx::sRGBColor BoostColor(const mozilla::gfx::sRGBColor& aColor);
+
+// Firefox lets pages use only the fonts that come with the system, so that
+// nobody is recognized by the others. Those have to work in a Boost.
+bool MayUseEveryFont(const mozilla::dom::Document* aPage);
 
 }  // namespace hilal
 

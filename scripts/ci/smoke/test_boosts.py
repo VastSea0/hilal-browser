@@ -34,6 +34,21 @@ PAGE = f"""<title>Garden</title>
   <div class=bed style="left: 100px">Roses</div>
   <div class=bed style="left: 200px">Daisies</div>"""
 
+# Which fonts work in a document
+USABLE_FONTS = """
+  const text = document.createElement("span");
+  text.textContent = "Tulips";
+  document.body.append(text);
+  const range = document.createRange();
+  range.selectNode(text);
+  const usable = args[0].filter(name => {
+    text.style.fontFamily = `"${name}"`;
+    return InspectorUtils.getUsedFontFaces(range)[0].CSSFamilyName == name;
+  });
+  text.remove();
+  return usable;
+"""
+
 
 class BoostTest(BrowserTest):
     def setUp(self):
@@ -223,6 +238,33 @@ class BoostEditorTest(BoostTest):
         self.choose_in_menu("reset")
         self.browser.wait("return ZoomManager.zoom == 1")
         self.wait_for_page(f"{style}.textTransform == 'none'")
+
+    def usable_fonts(self, fonts):
+        with self.browser.in_page():
+            return self.browser.js(USABLE_FONTS, fonts, sandbox="system")
+
+    def test_font_of_the_user(self):
+        """Firefox hides fonts from pages that do not come with the system."""
+        fonts = self.browser.js("""
+          const enumerator = Cc["@mozilla.org/gfx/fontenumerator;1"];
+          return enumerator.getService(Ci.nsIFontEnumerator).EnumerateAllFontsAsync();
+        """)
+        fonts = self.browser.js(USABLE_FONTS, fonts)
+        hidden = sorted(set(fonts) - set(self.usable_fonts(fonts)))
+        if not hidden:
+            self.skipTest("Every font here comes with the system")
+        [font, *_] = hidden
+        boost = self.add_boost(fontFamily=font)
+        has_font = "getComputedStyle(document.querySelector('#link')).fontFamily.includes('sans-serif')"
+        self.wait_for_page(f"return {has_font}")
+        self.assertEqual(self.usable_fonts([font]), [font])
+        self.browser.screenshot("boost-font")
+        self.open_tab("/garden")
+        self.assertEqual(self.usable_fonts([font]), [font])
+
+        self.browser.js(BOOSTS + "HilalBoosts.remove(args[0], args[1])", DOMAIN, boost)
+        self.wait_for_page(f"return !{has_font}")
+        self.assertEqual(self.usable_fonts([font]), [])
 
     def pick(self, name):
         button = f"{CARD} .{name} [value=pick]"

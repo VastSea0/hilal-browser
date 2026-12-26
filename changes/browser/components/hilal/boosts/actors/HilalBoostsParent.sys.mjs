@@ -39,9 +39,9 @@ export class HilalBoostsParent extends JSWindowActorParent {
       ...(this.#boost ?? lazy.HilalBoosts.DEFAULTS),
       ...this.#preview,
     };
-    const colors = look.colors(boost, this.#win);
-    if (page.hilalBoost != colors) {
-      page.hilalBoost = colors;
+    const value = look.engineValue(boost, this.#win);
+    if (page.hilalBoost != value) {
+      page.hilalBoost = value;
     }
     lazy.HilalTheme.setPageAccent(page, "boost", look.accent(boost));
 

@@ -15,6 +15,8 @@ The default, made for everyday browsing:
 - Firefox's strict tracking protection, which also isolates cookies per site and
   removes tracking parameters from links. Firefox's exceptions are on: for sites
   that do not work without a tracker, and for embedded videos and comments
+- pages can use only the fonts that come with the system, unless the site has a
+  Boost that sets a font
 - HTTPS-only mode
 - no search suggestions, no search and form history
 - no telemetry, no studies and no connections to pages you did not open

@@ -1,8 +1,8 @@
-Change the colors of pages with a Boost while they are painted.
-browser/components/hilal/boosts/BoostColors.h explains how.
+Change the colors of pages with a Boost while they are painted, and let them use
+every font. browser/components/hilal/boosts/BoostColors.h explains how.
 
 diff --git a/docshell/base/WindowContext.h b/docshell/base/WindowContext.h
-index f0170228e3ef..25fb93d8784b 100644
+index f0170228e3ef..34e0cfdd236e 100644
 --- a/docshell/base/WindowContext.h
 +++ b/docshell/base/WindowContext.h
 @@ -116,7 +116,10 @@ class BrowsingContextGroup;
@@ -11,7 +11,7 @@ index f0170228e3ef..25fb93d8784b 100644
     * without user interaction. */                                              \
 -  FIELD(IsFramebustingAllowed, bool, {.mCanSet = CanSet::OwnerOnly})
 +  FIELD(IsFramebustingAllowed, bool, {.mCanSet = CanSet::OwnerOnly})           \
-+  /* How a Boost recolors this page, see hilal/BoostColors.h. */               \
++  /* What a Boost does to this page, see hilal/BoostColors.h. */               \
 +  FIELD(HilalBoost, uint64_t,                                                  \
 +        {.mTopOnly = true, .mCanSet = CanSet::OwnerOrParentOnly})
  
@@ -35,7 +35,7 @@ index f0170228e3ef..25fb93d8784b 100644
  
    void DidSet(FieldIndex<IDX_SHEntryHasUserInteraction>, bool aOldValue);
 diff --git a/dom/chrome-webidl/WindowGlobalActors.webidl b/dom/chrome-webidl/WindowGlobalActors.webidl
-index 95815487909b..92235c5fb2d2 100644
+index 95815487909b..a7376df38985 100644
 --- a/dom/chrome-webidl/WindowGlobalActors.webidl
 +++ b/dom/chrome-webidl/WindowGlobalActors.webidl
 @@ -62,6 +62,10 @@ interface WindowContext {
@@ -43,7 +43,7 @@ index 95815487909b..92235c5fb2d2 100644
     */
    [SetterThrows] attribute boolean allowJavascript;
 +
-+  // How a Boost recolors this page, see hilal/BoostColors.h. Only for the
++  // What a Boost does to this page, see hilal/BoostColors.h. Only for the
 +  // top-level page of a tab, whose frames look the same.
 +  [SetterThrows] attribute unsigned long long hilalBoost;
  };
@@ -147,6 +147,28 @@ index aa79ee3fcbad..fee012f31094 100644
    // Create a static storage counter that is incremented on eacy entry to
    // PaintFrame and decremented on exit. We can use this later to determine if
    // this is a top-level paint.
+diff --git a/layout/base/nsPresContext.cpp b/layout/base/nsPresContext.cpp
+index 763371f3d8d6..84e7580e0bb4 100644
+--- a/layout/base/nsPresContext.cpp
++++ b/layout/base/nsPresContext.cpp
+@@ -17,6 +17,7 @@
+ #include "base/basictypes.h"
+ #include "gfxPlatform.h"
+ #include "gfxTextRun.h"
++#include "hilal/BoostColors.h"
+ #include "mozilla/AnimationEventDispatcher.h"
+ #include "mozilla/ContentBlockingAllowList.h"
+ #include "mozilla/CycleCollectedJSContext.h"
+@@ -3094,7 +3095,8 @@ void nsPresContext::ValidatePresShellAndDocumentReleation() const {
+ 
+ // FontVisibilityProvider implementation
+ FontVisibility nsPresContext::GetFontVisibility() const {
+-  return mFontVisibility;
++  return hilal::MayUseEveryFont(Document()) ? FontVisibility::User
++                                            : mFontVisibility;
+ }
+ 
+ bool nsPresContext::ShouldResistFingerprinting(RFPTarget aTarget) const {
 diff --git a/layout/svg/SVGImageContext.h b/layout/svg/SVGImageContext.h
 index b1f811989697..7987493ee9f1 100644
 --- a/layout/svg/SVGImageContext.h

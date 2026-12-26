@@ -190,11 +190,12 @@ jobs:
           path: ~/apt-cache
           key: apt-test-linux-v2
 
+      # Lobster is a font that does not come with Ubuntu, for test_boosts.py.
       - name: Install runtime dependencies
         run: |
           scripts/ci/apt-install.sh \
             libgtk-3-0t64 libasound2t64 libx11-xcb1 \
-            xvfb openbox weston pulseaudio fonts-dejavu-core fonts-noto-color-emoji \
+            xvfb openbox weston pulseaudio fonts-dejavu-core fonts-noto-color-emoji fonts-lobster \
             dbus-x11 mesa-utils libgl1-mesa-dri desktop-file-utils fuse3
           export XDG_RUNTIME_DIR="$(mktemp -d)"
           echo "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"

@@ -36,6 +36,10 @@ function fontRule({ fontFamily, textCaseOverride }) {
     : "";
 }
 
+const setsFont = ({ fontFamily, customCSS }) =>
+  (fontFamily && !GENERIC_FONTS.includes(fontFamily)) ||
+  /\bfont(-family)?\s*:/i.test(customCSS);
+
 const zapRule = selector => `${selector} { display: none !important; }`;
 
 // Shows only some elements of the page, one below the other. Pages of the site
@@ -88,21 +92,24 @@ export const HilalBoostLook = {
   },
 
   /**
+   * What the engine does: it recolors the page and lets it use every font.
+   *
    * @param {object} boost
    * @param {Window} win The browser window that shows the page.
    * @returns {number} For WindowContext.hilalBoost, as described in BoostColors.h.
    */
-  colors(boost, win) {
-    let colors = boost.smartInvert ? 2 ** 41 : 0;
+  engineValue(boost, win) {
+    let value =
+      (setsFont(boost) ? 2 ** 42 : 0) + (boost.smartInvert ? 2 ** 41 : 0);
     if (boost.enableColorBoost) {
       const { r, g, b } = InspectorUtils.colorToRGBA(this.tint(boost, win));
       const strength = Math.round(255 * (1 - boost.contrast));
       const rotation =
         ((Math.round(boost.secondaryDotAngleDegDelta) % 360) + 360) % 360;
-      colors +=
+      value +=
         rotation * 2 ** 32 + strength * 2 ** 24 + r * 2 ** 16 + g * 2 ** 8 + b;
     }
-    return colors;
+    return value;
   },
 
   // The color that those of the page move toward.
