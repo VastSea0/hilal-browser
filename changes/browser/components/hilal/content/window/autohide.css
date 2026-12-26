@@ -163,6 +163,14 @@
   }
 }
 
+/* In full screen, Firefox hides them with a margin of their height at that
+   moment. When the layout changes later, that would pull the page along. */
+:root[inFullscreen] #navigator-toolbox[style*="margin-top"] {
+  position: absolute;
+  inset: auto 0 100%;
+  margin: 0 !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   #navigator-toolbox,
   #sidebar-container,

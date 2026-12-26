@@ -349,6 +349,25 @@ class WindowTest(BrowserTest):
                 self.browser.wait("return !window.fullScreen")
                 self.assertIsNotNone(self.box("#back-button"))
 
+    @unittest.skipIf(IS_MAC, "On macOS, toolbars stay in full screen")
+    def test_the_layout_can_change_in_full_screen(self):
+        self.set_prefs({**COLUMN, "sidebar.visibility": "always-show"})
+        self.browser.press("F11")
+        self.browser.wait(PAGE_FILLS_THE_SCREEN)
+        # This folds the sidebar to icons, and the toolbar moves to the top.
+        self.browser.press("Accel+Alt+M")
+        self.browser.wait(
+            "return !document.getElementById('sidebar-container').hasAttribute('sidebar-launcher-expanded')"
+        )
+        for prefs in ({}, {"hilal.toolbar.inSidebar": False}, TABS_AT_THE_TOP, {"sidebar.verticalTabs": True}):
+            with self.subTest(prefs):
+                self.set_prefs(prefs)
+                self.browser.wait(PAGE_FILLS_THE_SCREEN)
+                self.wait_until_hidden("#back-button")
+                self.wait_until_hidden("#urlbar")
+        self.browser.press("F11")
+        self.browser.wait("return !window.fullScreen")
+
 
 @unittest.skipIf(IS_MAC, "On macOS, toolbars stay in full screen")
 class KioskTest(NewProfileTest):
