@@ -32,7 +32,7 @@ fun PlainField(
     lineLimits = TextFieldLineLimits.SingleLine,
     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
     decorator = { field ->
-        Box(contentAlignment = Alignment.CenterStart) {
+        Box(contentAlignment = Alignment.CenterStart, propagateMinConstraints = true) {
             if (state.text.isEmpty()) Text(
                 placeholder,
                 style = MaterialTheme.typography.bodyLarge,
