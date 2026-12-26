@@ -184,6 +184,8 @@ class WorkspaceDialog {
     const { chroma, hue } = HilalColors.toOklch(HilalColors.toHex(look.color));
     this.#dialog.style.setProperty("--hilal-hue", hue);
     this.#dialog.style.setProperty("--hilal-chroma", chroma);
+    // Firefox checks required fields only in pages.
+    this.#get("save").disabled = !this.#form.checkValidity();
   }
 
   // The square for drawing a shape, with one stroke

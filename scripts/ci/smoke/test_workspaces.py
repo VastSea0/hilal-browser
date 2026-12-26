@@ -55,6 +55,17 @@ class WorkspacesTest(BrowserTest):
         self.assertGreater(container, 0)
         self.assertEqual(container, own)
 
+    def test_a_workspace_needs_a_name(self):
+        self.browser.click("#hilal-new-workspace-button")
+        self.browser.wait(f"return {DIALOG}.open")
+        self.browser.press("Enter")
+        self.browser.type("  ")
+        self.browser.press("Enter")
+        self.assertTrue(self.browser.js(f"return {DIALOG}.open"))
+        self.browser.type("Work")
+        self.browser.press("Enter")
+        self.wait_for_workspace("Work")
+
     def test_switching_shows_the_other_tabs_and_selects_the_last_used(self):
         self.open_tab("/")
         self.open_tab("/two")

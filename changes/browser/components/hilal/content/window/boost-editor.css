@@ -192,10 +192,6 @@
   .tonal {
     min-height: 32px;
     padding: 0 16px;
-
-    &:disabled {
-      opacity: 0.4;
-    }
   }
 
   [type="range"] {

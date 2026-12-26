@@ -51,6 +51,10 @@
       outline-offset: 2px;
     }
 
+    &:disabled {
+      opacity: 0.4;
+    }
+
     &.tonal {
       background: var(--secondary-container);
       color: var(--on-secondary-container);
