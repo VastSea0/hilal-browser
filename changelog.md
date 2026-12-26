@@ -46,6 +46,7 @@ The Android app has its own file, `android/changelog.md`.
 - Search on the new tab page works, and it keeps your shortcuts.
 - Firefox's strict tracking protection is really on, with its exceptions for sites that would break. Settings of Hilal's own had switched it off.
 - Hilal no longer says that an organization manages it.
+- Settings no longer says that translating pages is blocked.
 - Many texts that were still in English are translated into Turkish.
 
 ## [0.5.0] - 2026-12-14
