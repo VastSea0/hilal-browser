@@ -38,4 +38,6 @@
   --button-min-height: var(--hilal-tool, 36px);
   /* The color of a theme's text */
   --button-text-color-ghost: currentColor;
+  /* The list cuts off what is outside of it. */
+  --focus-outline-offset: -2px;
 }
