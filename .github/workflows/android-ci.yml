@@ -42,10 +42,6 @@ jobs:
   # Uses the app on an emulator, with real taps and keys.
   smoke:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [test, mirrored]
     steps:
       - uses: actions/checkout@v7
 
@@ -74,30 +70,16 @@ jobs:
         working-directory: android
         run: ./gradlew --no-daemon assembleRelease -Philal.abi=x86_64
 
-      - name: Build the released version, too
-        if: matrix.part == 'upgrade'
-        run: |
-          git fetch --depth 1 origin tag android-v2.3.1
-          git worktree add ../old android-v2.3.1
-          cd ../old/android
-          sed -i 's/arm64-v8a/x86_64/g' app/build.gradle.kts
-          ./gradlew --no-daemon assembleRelease
-          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/old.apk"
-
-      - name: Wait for the emulator
+      - name: Test
+        timeout-minutes: 20
         run: |
           timeout 300 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell \
             'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 1; done'
-
-      - name: Test
-        if: matrix.part == 'test'
-        timeout-minutes: 20
-        run: |
           PATH="$ANDROID_HOME/platform-tools:$PATH" python3 scripts/ci/android-smoke.py \
             android/app/build/outputs/apk/release/app-release.apk
 
       - name: Upload the screenshots
-        if: always() && matrix.part == 'test'
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: android-smoke
@@ -105,22 +87,3 @@ jobs:
             android-smoke/
             emulator.log
           retention-days: 14
-
-      - name: Lab
-        if: always()
-        timeout-minutes: 25
-        env:
-          PART: ${{ matrix.part }}
-        run: |
-          tail -5 emulator.log
-          sudo apt-get install -y -qq imagemagick webp > /dev/null 2>&1
-          export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          if [ "$PART" != test ]; then
-            adb install -r android/app/build/outputs/apk/release/app-release.apk
-            python3 -u scripts/ci/android-lab.py "$PART"
-          else
-            for picture in android-smoke/*.png; do
-              name=$(basename "$picture" .png)
-              convert "$picture" -resize 324x -quality 65 jpg:- | base64 -w 3000 | sed "s/^/LAB-IMAGE smoke-$name /"
-            done
-          fi
