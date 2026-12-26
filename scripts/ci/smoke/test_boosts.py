@@ -129,6 +129,14 @@ class BoostsButtonTest(BoostTest):
         self.browser.js("gBrowser.selectedTab = gBrowser.addTrustedTab('about:license')")
         self.browser.wait("return !document.querySelector('#hilal-boosts-button').checkVisibility()")
 
+    def test_double_click_opens_one_editor(self):
+        self.browser.js(
+            "const button = document.querySelector('#hilal-boosts-button'); button.click(); button.click()"
+        )
+        self.wait_for_editor()
+        self.browser.click(f"{CARD} [value=close]")
+        self.browser.wait(f"return !document.querySelector('{CARD}')")
+
     def test_panel_turns_boosts_on_and_off(self):
         calm = self.add_boost("Calm", enableColorBoost=True)
         night = self.add_boost("Night", nightOnly=True)

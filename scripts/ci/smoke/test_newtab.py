@@ -74,6 +74,21 @@ class NewTabPageTest(BrowserTest):
         self.click("#shortcuts > li:first-child a")
         self.browser.wait("return gBrowser.selectedTab.label == 'Long'")
 
+    def test_double_clicks_count_once(self):
+        self.set_prefs({SITES_PREF: json.dumps([{"title": "Slow", "url": self.site.url("/slow")}] * 5)})
+        self.wait_for_shortcuts(5)
+        with self.browser.in_page():
+            # Next to where the dialog opens
+            self.browser.click("#add button", count=2)
+        self.browser.pause()
+        self.wait("return page.querySelector('#editor').open")
+        self.browser.press("Escape")
+        self.wait("return !page.querySelector('#editor').checkVisibility()")
+        with self.browser.in_page():
+            self.browser.click("#shortcuts a", count=2)
+        self.browser.wait("return gBrowser.selectedTab.label == 'Slow'")
+        self.assertEqual(self.site.requests.count("/slow"), 1)
+
     def test_back_returns_to_it(self):
         self.click("#shortcuts a")
         self.browser.wait("return gBrowser.selectedTab.label == 'Two'")

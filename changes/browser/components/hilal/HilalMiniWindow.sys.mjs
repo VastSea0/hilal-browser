@@ -47,7 +47,7 @@ export const HilalMiniWindow = {
       // Otherwise the next normal window gets its size and place.
       win.document.documentElement.removeAttribute("persist");
       const button = win.document.getElementById("hilal-open-as-tab-button");
-      button.addEventListener("command", () => openAsTab(win));
+      button.addEventListener("command", () => openAsTab(win), { once: true });
       button.hidden = false;
     }
   },

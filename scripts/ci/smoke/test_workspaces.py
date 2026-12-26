@@ -204,8 +204,9 @@ class WorkspacesTest(BrowserTest):
         self.assertTrue(self.browser.js("return gHilalWorkspaces.active.shape").startswith("path:"))
 
     def test_the_dialog_can_be_left_without_changes(self):
-        self.browser.click("#hilal-new-workspace-button")
+        self.browser.click("#hilal-new-workspace-button", count=2)
         self.browser.wait(f"return {DIALOG}.open")
+        self.browser.click("#hilal-workspace-name")
         self.browser.type("Work")
         self.browser.click("#hilal-workspace-dialog [command=close]:not([hidden])")
         self.browser.wait(f"return !{DIALOG}.open")

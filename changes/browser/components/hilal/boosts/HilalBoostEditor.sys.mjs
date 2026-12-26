@@ -129,6 +129,10 @@ class BoostEditor {
       document.l10n.translateFragment(this.#card),
       this.#addFonts(),
     ]);
+    this.update();
+    if (editors.get(this.#browser) != this) {
+      return;
+    }
 
     for (const type of EVENTS) {
       this.#card.addEventListener(type, this);
@@ -145,6 +149,10 @@ class BoostEditor {
     }
     editors.delete(this.#browser);
     const card = this.#card;
+    if (!card.isConnected) {
+      // open() is not done yet, and stops.
+      return;
+    }
     Services.obs.removeObserver(this, HilalBoosts.TOPIC);
     this.#page?.stopPicking();
     this.#page?.preview();
@@ -167,13 +175,14 @@ class BoostEditor {
   }
 
   observe(_subject, _topic, domain) {
-    if (domain != this.#domain) {
-      return;
-    }
-    if (this.#boost) {
-      this.#show();
-    } else {
-      this.close();
+    if (!domain) {
+      this.update();
+    } else if (domain == this.#domain) {
+      if (this.#boost) {
+        this.#show();
+      } else {
+        this.close();
+      }
     }
   }
 

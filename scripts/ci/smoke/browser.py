@@ -231,11 +231,13 @@ class Browser:
     def hover(self, target, x=0, y=0):
         self._point({"type": "pointerMove", "origin": self._find(target), "x": x, "y": y})
 
-    def click(self, target, button=0, x=0, y=0, modifier=None):
+    def click(self, target, button=0, x=0, y=0, modifier=None, count=1):
+        press = [{"type": "pointerDown", "button": button}, {"type": "pointerUp", "button": button}]
+        pause = {"type": "pause", "duration": 80}
         self._point(
             {"type": "pointerMove", "origin": self._find(target), "x": x, "y": y},
-            {"type": "pointerDown", "button": button},
-            {"type": "pointerUp", "button": button},
+            *press,
+            *[pause, *press] * (count - 1),
             modifier=modifier,
         )
 

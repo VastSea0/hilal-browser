@@ -65,7 +65,9 @@ class WelcomeTest(NewProfileTest):
         self.browser.wait("return matchMedia('(prefers-color-scheme: dark)').matches")
         self.click("[value=sidebar]")
         self.browser.wait(toolbar_is_in_sidebar)
-        self.click("#next")
+        with self.browser.in_page():
+            self.browser.pause()
+            self.browser.click("#next", count=2)
         self.wait_for_step("privacy")
         self.click("[value=strict]", "[value=bing]", "#next")
         self.wait_for_step("ready")
