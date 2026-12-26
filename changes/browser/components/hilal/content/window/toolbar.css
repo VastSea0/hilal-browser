@@ -14,6 +14,8 @@
   @media not (forced-colors) {
     &:not([lwtheme]) {
       --toolbarbutton-icon-fill: var(--hilal-on-frame-variant);
+      --toolbarbutton-icon-fill-attention: var(--primary);
+      --toolbarbutton-icon-fill-attention-text: var(--on-primary);
       --toolbarbutton-background-color-hover: var(--hilal-frame-hover);
       --toolbarbutton-background-color-active: var(--hilal-frame-press);
       --toolbar-field-background-color: var(--hilal-field);
