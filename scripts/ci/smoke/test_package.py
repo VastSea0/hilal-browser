@@ -202,7 +202,8 @@ class FilesFromMozillaTest(NewProfileTest):
         )
         self.browser.click("#full-page-translations-panel-translate")
         with self.browser.in_page():
-            self.browser.wait("return document.querySelector('h1').textContent.includes('house')", timeout=90)
+            # It becomes the language of the browser, which is not always English here.
+            self.browser.wait("return !document.querySelector('h1').textContent.includes('maison')", timeout=90)
 
 
 class DiskImageTest(SmokeTest):
