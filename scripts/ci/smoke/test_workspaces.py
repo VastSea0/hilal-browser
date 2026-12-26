@@ -327,6 +327,28 @@ class WorkspacesTest(BrowserTest):
         self.browser.js("SessionStore.openSavedTabGroup(SessionStore.savedGroups[0].id, window)")
         self.browser.wait("return ['Two', 'Long'].every(label => gBrowser.visibleTabs.some(tab => tab.label == label))")
 
+    def test_a_saved_group_shows_only_the_tabs_of_the_workspace(self):
+        """It has tabs of two workspaces if groups were shared once."""
+        self.set_prefs({"hilal.workspaces.groups.public": True})
+        self.open_tab("/two")
+        self.browser.js("window.other = lastTab")
+        self.create("Work")
+        self.open_tab("/long")
+        self.browser.js(
+            """
+              const { TabStateFlusher } = ChromeUtils.importESModule(
+                "resource:///modules/sessionstore/TabStateFlusher.sys.mjs"
+              );
+              const group = gBrowser.addTabGroup([lastTab, other]);
+              await TabStateFlusher.flushWindow(window);
+              await group.saveAndClose();
+            """
+        )
+        self.set_prefs({"hilal.workspaces.groups.public": False})
+        self.browser.js("SessionStore.openSavedTabGroup(SessionStore.savedGroups[0].id, window)")
+        self.browser.wait("return gBrowser.selectedTab.label == 'Long'")
+        self.assertEqual(self.tabs(), ["New Tab", "Long"])
+
     def test_a_split_view_shows_as_a_whole(self):
         """With shared groups, one half can belong to another workspace."""
         self.set_prefs({"hilal.workspaces.groups.public": True})

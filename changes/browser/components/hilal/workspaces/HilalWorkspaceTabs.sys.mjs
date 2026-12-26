@@ -34,7 +34,6 @@ const TAB_EVENTS = [
   "SSTabRestoring",
   "TabGroupCreate",
   "TabGrouped",
-  "TabHide",
   "TabOpen",
   "TabPinned",
   "TabSelect",
@@ -216,10 +215,14 @@ class WorkspaceTabs {
         this.#place(target);
         break;
       case "TabGroupCreate":
-        if (detail.isAdoptingGroup) {
-          // It comes from another window, and gets its tabs right after this.
-          Services.tm.dispatchToMainThread(() => this.#followGroup(target));
-        }
+        // It gets its tabs right after this, from another window or as they
+        // were when it was saved.
+        Services.tm.dispatchToMainThread(() => {
+          if (detail.isAdoptingGroup) {
+            this.#followGroup(target);
+          }
+          this.#update();
+        });
         break;
       case "TabGrouped":
       case "TabUngrouped":
@@ -228,10 +231,8 @@ class WorkspaceTabs {
           this.#show(detail);
         }
         break;
-      case "TabHide":
       case "TabPinned":
       case "TabUnpinned":
-        // A closed group comes back as it was, also with tabs that were hidden.
         this.#show(target);
         break;
       case "TabSelect":
