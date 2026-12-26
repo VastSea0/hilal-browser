@@ -132,6 +132,8 @@ button::before {
   line-height: 1;
   /* The colors of its shapes are the system's already. */
   forced-color-adjust: none;
+  /* Hours come first in every language. */
+  direction: ltr;
 }
 
 #hour,

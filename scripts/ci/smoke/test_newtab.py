@@ -179,6 +179,15 @@ class NewTabPageTest(BrowserTest):
     def test_nothing_moves_while_nothing_happens(self):
         self.wait("return !page.getAnimations({ subtree: true }).length")
 
+    def test_clock_in_languages_written_from_the_right(self):
+        hour, minute = self.page(
+            """
+              page.documentElement.dir = "rtl";
+              return ["hour", "minute"].map(id => page.getElementById(id).getBoundingClientRect().x);
+            """
+        )
+        self.assertLess(hour, minute)
+
     def test_new_tabs_can_be_blank(self):
         self.set_prefs({"browser.newtabpage.enabled": False})
         self.browser.press("Accel+T")
