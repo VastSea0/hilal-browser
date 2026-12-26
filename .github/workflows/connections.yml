@@ -1,4 +1,4 @@
-# Temporary: which servers does a new Hilal contact?
+# Temporary: which servers does a new Hilal contact on Android?
 name: Connections
 
 on:
@@ -6,103 +6,95 @@ on:
     paths: [.github/workflows/connections.yml]
 
 permissions:
-  actions: read
   contents: read
 
 jobs:
-  connections:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        rollouts: ["true", "false"]
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v8
+      - uses: actions/setup-java@v6
         with:
-          name: package-linux
-          path: package
-          run-id: "51874229395"
-          github-token: ${{ github.token }}
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
 
-      - name: Install
+      - name: Start an emulator
+        env:
+          ANDROID_AVD_HOME: ${{ runner.temp }}
+          IMAGE: system-images;android-36;google_apis;x86_64
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq libgtk-3-0t64 libasound2t64 libx11-xcb1 xvfb openbox dbus-x11 mesa-utils libgl1-mesa-dri > /dev/null
-          mkdir app
-          tar -xf package/*.linux-*.tar.* -C app
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$PATH"
+          yes | sdkmanager emulator "$IMAGE" > /dev/null
+          echo no | avdmanager create avd --name phone --device pixel_7 --package "$IMAGE"
+          nohup emulator -avd phone -memory 4096 -gpu swiftshader_indirect \
+            -no-window -no-audio -no-boot-anim -no-snapshot > emulator.log 2>&1 &
+
+      - name: Build the app with a log of its connections
+        working-directory: android
+        run: |
+          printf '\nenv:\n  MOZ_LOG: "nsHostResolver:5,nsHttp:3"\n' >> app/src/main/assets/geckoview-config.yaml
+          ./gradlew --no-daemon assembleRelease -Philal.abi=x86_64
 
       - name: Watch
-        env:
-          ROLLOUTS: ${{ matrix.rollouts }}
         run: |
+          timeout 300 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell \
+            'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 1; done'
           cat > watch.py <<'PY'
-          import collections, glob, json, os, re, sys, time
+          import collections, importlib.util, re, sys, threading, subprocess, time
+          from pathlib import Path
           sys.path.insert(0, "scripts/ci")
-          from smoke.browser import Browser
+          spec = importlib.util.spec_from_file_location("android_smoke", "scripts/ci/android-smoke.py")
+          smoke = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(smoke)
 
-          out = os.path.abspath("watched")
-          os.makedirs(out)
-          browser = Browser("app/firefox/firefox", out, {
-              "remote.prefs.recommended": False,
-              "app.update.disabledForTesting": False,
-              "nimbus.rollouts.enabled": os.environ["ROLLOUTS"] == "true",
-          })
-          browser.environment["MOZ_LOG"] = "nsHostResolver:5"
-          browser.environment["MOZ_LOG_FILE"] = out + "/dns"
-          browser.start()
-          browser.js("""
-            window.watched = {};
-            Services.obs.addObserver(channel => {
-              const { URI, loadInfo } = channel.QueryInterface(Ci.nsIChannel);
-              const who = [loadInfo.loadingPrincipal, loadInfo.triggeringPrincipal].map(p => p?.addonPolicy?.name ?? (p?.isSystemPrincipal ? "browser" : p?.siteOrigin)).join(" < ");
-              const key = `${URI.scheme}://${URI.host}${URI.filePath.slice(0, 70)}  [${who}]`;
-              window.watched[key] = (window.watched[key] ?? 0) + 1;
-            }, "http-on-modify-request");
-          """)
+          phone = smoke.Phone(Path("."))
+          phone.adb("install", "-r", "android/app/build/outputs/apk/release/app-release.apk")
+          phone.shell("logcat -G 32M; logcat -c -b all")
+          lines = []
 
-          hosts = collections.Counter()
-          requests = {}
+          def read():
+              with subprocess.Popen(["adb", "logcat", "-v", "brief"], stdout=subprocess.PIPE, text=True, errors="replace") as log:
+                  for line in log.stdout:
+                      if "Resolving host" in line or re.search(r"uri=http|URI\[", line):
+                          lines.append(line.strip())
+
+          threading.Thread(target=read, daemon=True).start()
 
           def report(phase):
-              print(f"===== {phase}", flush=True)
-              now = collections.Counter()
-              for name in glob.glob(out + "/dns*"):
-                  with open(name, errors="replace") as log:
-                      now.update(re.findall(r"Resolving host \[([^\]]+)\]", log.read()))
-              for host, count in sorted((now - hosts).items()):
-                  print(f"  host {host} {count}")
-              hosts.clear(); hosts.update(now)
-              seen = browser.js("return window.watched")
-              for key, count in sorted(seen.items()):
-                  if count != requests.get(key):
-                      print(f"  request {key} {count}")
-              requests.clear(); requests.update(seen)
-              print("  state", json.dumps(browser.js("""
-                const { ExperimentAPI } = ChromeUtils.importESModule("resource://nimbus/ExperimentAPI.sys.mjs");
-                const read = name => { try { return Services.prefs.getStringPref(name); } catch { try { return Services.prefs.getIntPref(name); } catch { try { return Services.prefs.getBoolPref(name); } catch { return null; } } } };
-                return {
-                  region: read("browser.search.region"),
-                  channel: read("app.update.channel"),
-                  doh: Object.fromEntries(Services.prefs.getChildList("doh-rollout.").map(name => [name, read(name)])),
-                  trr: [Services.dns.currentTrrMode, Services.dns.currentTrrURI, read("network.trr.mode")],
-                  labsHidden: read("browser.preferences.experimental.hidden"),
-                  experiments: ExperimentAPI.manager.store.getAll().map(({ slug, active, isRollout, featureIds, branch }) => ({ slug, active, isRollout, featureIds, value: JSON.stringify(branch).slice(0, 600) })),
-                };
-              """), indent=1), flush=True)
+              print(f"WATCH ===== {phase}", flush=True)
+              taken, lines[:] = lines[:], []
+              for host, count in sorted(collections.Counter(re.findall(r"Resolving host \[([^\]]+)\]", "\n".join(taken))).items()):
+                  print("WATCH   host", host, count)
+              for uri, count in sorted(collections.Counter(uri[:110] for uri in re.findall(r"uri=(https?://\S+)", "\n".join(taken))).items()):
+                  print("WATCH   request", uri, count)
+              if not taken:
+                  print("WATCH   (no line)")
 
-          time.sleep(240)
-          report("4 minutes without doing anything")
-          browser.js("Services.obs.notifyObservers(null, 'idle-daily')")
+          phone.start()
+          phone.see("Start browsing", 90)
           time.sleep(45)
-          report("what happens once a day")
-          for address in ["https://www.wikipedia.org/", "https://github.com/", "https://www.mozilla.org/", "https://letsencrypt.org/", "https://www.debian.org/"]:
-              browser.js("gBrowser.selectedTab = gBrowser.addTrustedTab(args[0])", address)
-              time.sleep(6)
-          report("after opening five websites")
-          browser.kill()
+          report("welcome page")
+          phone.tap("Start browsing")
+          phone.see("Menu")
+          time.sleep(200)
+          report("start page, 200 s")
+          for address in ("https://www.wikipedia.org/", "https://www.mozilla.org/", "https://letsencrypt.org/"):
+              phone.start("-a", "android.intent.action.VIEW", "-d", address)
+              time.sleep(12)
+          report("three websites")
+          phone.adb("root")
+          time.sleep(4)
+          phone.shell("settings put global auto_time 0; date @$(($(date +%s) + 93600))")
+          phone.shell(f"am force-stop {smoke.APP}")
+          phone.start()
+          time.sleep(150)
+          report("the next day")
+          print("WATCH", phone.shell("date; logcat -d -t 20 | cut -c1-160"))
           PY
-          export XDG_RUNTIME_DIR="$(mktemp -d)"
-          dbus-run-session -- xvfb-run -a -s "-screen 0 1400x1000x24" sh -c 'openbox & python3 -u watch.py' 2>&1 | grep -v "^$" | sed 's/^/WATCH /'
+          PATH="$ANDROID_HOME/platform-tools:$PATH" python3 -u watch.py
