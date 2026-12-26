@@ -1,0 +1,89 @@
+# Temporary: does Hilal get Firefox's exceptions for sites that tracking
+# protection breaks, and which sites are in there?
+name: Exceptions
+
+on:
+  push:
+    paths: [.github/workflows/exceptions.yml]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  exceptions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        migrated: ["true", "false"]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: package-linux
+          path: package
+          run-id: "51874229395"
+          github-token: ${{ github.token }}
+
+      - name: Install
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libgtk-3-0t64 libasound2t64 libx11-xcb1 xvfb openbox dbus-x11 mesa-utils libgl1-mesa-dri > /dev/null
+          mkdir app
+          tar -xf package/*.linux-*.tar.* -C app
+
+      - name: Look
+        env:
+          MIGRATED: ${{ matrix.migrated }}
+        run: |
+          cat > look.py <<'PY'
+          import os, sys, time
+          sys.path.insert(0, "scripts/ci")
+          from smoke.browser import Browser
+
+          out = os.path.abspath("seen")
+          os.makedirs(out)
+          prefs = {"remote.prefs.recommended": False}
+          if os.environ["MIGRATED"] == "true":
+              prefs["privacy.trackingprotection.allow_list.hasMigratedCategoryPrefs"] = True
+          browser = Browser("app/firefox/firefox", out, prefs)
+          browser.start()
+          time.sleep(45)
+          print("SEEN prefs", browser.js("""
+            return ["baseline", "convenience"].map(name => Services.prefs.getBoolPref(`privacy.trackingprotection.allow_list.${name}.enabled`));
+          """), flush=True)
+          print("SEEN list", browser.js("""
+            const { RemoteSettings } = ChromeUtils.importESModule("resource://services-settings/remote-settings.sys.mjs");
+            const local = await RemoteSettings("url-classifier-exceptions").db.list();
+            const count = {};
+            for (const { category, topLevelUrlPattern } of local) {
+              const key = `${category} ${topLevelUrlPattern ? "one site" : "everywhere"}`;
+              count[key] = (count[key] ?? 0) + 1;
+            }
+            return [local.length, count];
+          """), flush=True)
+          for kind in ("baseline", "convenience"):
+              print("SEEN", kind, browser.js("""
+                const { RemoteSettings } = ChromeUtils.importESModule("resource://services-settings/remote-settings.sys.mjs");
+                const local = (await RemoteSettings("url-classifier-exceptions").db.list()).filter(e => e.category == args[0]);
+                return [
+                  [...new Set(local.filter(e => !e.topLevelUrlPattern).map(e => e.urlPattern))].slice(0, 40),
+                  [...new Set(local.filter(e => e.topLevelUrlPattern).map(e => e.topLevelUrlPattern))].slice(0, 90),
+                ];
+              """, kind), flush=True)
+          browser.js("openPreferences('paneDnsOverHttps')")
+          time.sleep(3)
+          print("SEEN DoH", browser.js("""
+            const { DoHConfigController } = ChromeUtils.importESModule("moz-src:///toolkit/components/doh/DoHConfig.sys.mjs");
+            const { RemoteSettings } = ChromeUtils.importESModule("resource://services-settings/remote-settings.sys.mjs");
+            const providers = await RemoteSettings("doh-providers").get();
+            const config = await RemoteSettings("doh-config").get();
+            return [DoHConfigController.currentConfig.providerList, providers.map(p => [p.id, p.UIName, p.uri]), config.filter(c => ["global", "tr", "de"].includes(c.id.toLowerCase()))];
+          """), flush=True)
+          browser.kill()
+          PY
+          export XDG_RUNTIME_DIR="$(mktemp -d)"
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1400x1000x24" sh -c 'openbox & python3 -u look.py' 2>&1 | grep -v "^$"
