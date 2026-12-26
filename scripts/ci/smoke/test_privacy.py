@@ -13,19 +13,28 @@ class ProtectionLevelTest(BrowserTest):
         self.set_prefs({"hilal.privacy.level": level})
 
     def test_every_level_has_strict_tracking_protection(self):
+        """And the exceptions for sites that break, which Firefox turns off in old profiles."""
         for level in ("standard", "strict", "extreme"):
             with self.subTest(level):
                 self.set_level(level)
                 self.assertEqual(
                     self.browser.js(
                         """
+                          // As in a new profile.
+                          Services.prefs.clearUserPref("privacy.trackingprotection.allow_list.hasMigratedCategoryPrefs");
+                          Cc["@mozilla.org/url-classifier/exception-list-service;1"]
+                            .getService(Ci.nsIUrlClassifierExceptionListService)
+                            .maybeMigrateCategoryPrefs();
+                          const isOn = name => Services.prefs.getBoolPref(`privacy.trackingprotection.${name}`);
                           return [
                             Services.prefs.getStringPref("browser.contentblocking.category"),
-                            Services.prefs.getBoolPref("privacy.trackingprotection.enabled"),
+                            isOn("enabled"),
+                            isOn("allow_list.baseline.enabled"),
+                            isOn("allow_list.convenience.enabled"),
                           ];
                         """
                     ),
-                    ["strict", True],
+                    ["strict", True, True, level == "standard"],
                 )
 
     def test_the_highest_level_runs_no_scripts_and_keeps_no_history(self):

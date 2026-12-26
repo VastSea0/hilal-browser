@@ -89,7 +89,9 @@ pref("browser.ml.linkPreview.enabled", false);
 pref("browser.tabs.groups.smart.enabled", false);
 
 // Tracking and connection security. Strict tracking protection comes from
-// HilalPrivacy.sys.mjs.
+// HilalPrivacy.sys.mjs. Without the first line, Firefox takes a new profile for
+// one from before it had exceptions for sites that break, and turns them off.
+pref("privacy.trackingprotection.allow_list.hasMigratedCategoryPrefs", true);
 pref("privacy.globalprivacycontrol.enabled", true);
 pref("privacy.antitracking.isolateContentScriptResources", true);
 pref("network.http.referer.XOriginTrimmingPolicy", 2);

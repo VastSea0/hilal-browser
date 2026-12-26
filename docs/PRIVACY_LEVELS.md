@@ -11,8 +11,10 @@ No level hides your IP address. If you need anonymity, use Tor Browser.
 
 The default, made for everyday browsing:
 
+- uBlock Origin
 - Firefox's strict tracking protection, which also isolates cookies per site and
-  removes tracking parameters from links, and uBlock Origin
+  removes tracking parameters from links. Firefox's exceptions are on: for sites
+  that do not work without a tracker, and for embedded videos and comments
 - HTTPS-only mode
 - no search suggestions, no search and form history
 - no telemetry, no studies and no connections to pages you did not open
@@ -24,6 +26,7 @@ Sites ask before they get your location, camera, microphone or notifications.
 Everything in Balanced, and also:
 
 - WebRTC is off, so most video calls do not work
+- embedded videos and comments that come with trackers can be missing
 - pages do not learn which other site you came from; some embedded videos and
   sign-ins need that
 - pages cannot react to copy and paste, which online editors do

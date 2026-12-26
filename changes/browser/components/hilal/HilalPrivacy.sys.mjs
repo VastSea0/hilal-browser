@@ -18,6 +18,10 @@ const VERSION = 2;
 // move the profile to "standard".
 const STANDARD = {
   "browser.contentblocking.category": "strict",
+  // Firefox's exceptions for sites that do not work without them, and for
+  // embedded videos and comments.
+  "privacy.trackingprotection.allow_list.baseline.enabled": true,
+  "privacy.trackingprotection.allow_list.convenience.enabled": true,
 };
 
 const STRICT = {
@@ -32,6 +36,7 @@ const STRICT = {
   "media.peerconnection.enabled": false,
   "network.IDN_show_punycode": true,
   "network.http.referer.XOriginPolicy": 2,
+  "privacy.trackingprotection.allow_list.convenience.enabled": false,
   "security.ssl.require_safe_negotiation": true,
   "signon.rememberSignons": false,
 };

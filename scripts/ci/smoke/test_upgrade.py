@@ -122,6 +122,28 @@ class UpgradeTest(NewProfileTest):
         self.start({"browser.uiCustomization.state": json.dumps(TOOLBARS), "hilal.tabs.layoutMode": "horizontal"})
         self.check_toolbars(["tabbrowser-tabs", "new-tab-button"])
 
+    def test_tracking_protection(self):
+        """Old versions kept Firefox from using it."""
+        self.start(
+            {
+                "browser.contentblocking.category": "custom",
+                "privacy.firstparty.isolate": True,
+                "privacy.trackingprotection.allow_list.baseline.enabled": False,
+            }
+        )
+        self.assertEqual(
+            self.browser.js(
+                """
+                  return [
+                    Services.prefs.getStringPref("browser.contentblocking.category"),
+                    ...["trackingprotection.enabled", "trackingprotection.allow_list.baseline.enabled", "firstparty.isolate"]
+                      .map(name => Services.prefs.getBoolPref(`privacy.${name}`)),
+                  ];
+                """
+            ),
+            ["strict", True, True, False],
+        )
+
     def test_workspaces(self):
         self.start({"hilal.workspaces.data": json.dumps(WORKSPACES)})
         workspaces = self.browser.js(
