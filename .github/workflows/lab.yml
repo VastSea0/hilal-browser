@@ -1,0 +1,78 @@
+# Temporary: presses the buttons of the question that the disk image asks. Removed again afterwards.
+name: lab
+on:
+  push:
+    paths: [.github/workflows/lab.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: package-windows
+          path: package
+          run-id: 51965785025
+          github-token: ${{ github.token }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - shell: pwsh
+        run: |
+          $zip = Get-ChildItem package/*.win64.zip | Select-Object -First 1
+          Expand-Archive $zip.FullName -DestinationPath app
+      - shell: bash
+        run: |
+          for language in tr de en-US; do
+            python scripts/ci/ui-smoke.py --binary app/firefox/hilal.exe --out "ui-smoke-$language" \
+              --pref "intl.locale.requested=\"$language\"" --only test_translation || failed=1
+          done
+          exit "${failed:-0}"
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: package-macos
+          path: package
+          run-id: 51965785025
+          github-token: ${{ github.token }}
+      - run: |
+          mnt="$(mktemp -d)"; hdiutil attach -nobrowse -readonly -mountpoint "$mnt" package/*.dmg | tail -1
+          mkdir app; ditto "$mnt"/*.app "app/Hilal Browser.app"; hdiutil detach "$mnt" | tail -1
+          codesign --sign - --force --deep --entitlements scripts/macos-entitlements.plist "app/Hilal Browser.app"
+          hdiutil create -volname "Hilal Browser" -srcfolder "app/Hilal Browser.app" -ov -format UDZO image.dmg | tail -1
+      - run: |
+          python3 scripts/ci/ui-smoke.py --binary "app/Hilal Browser.app/Contents/MacOS/firefox" --out ui-smoke \
+            --disk-image image.dmg --only DiskImageTest
+      - if: ${{ !cancelled() }}
+        run: |
+          picture() {
+            screencapture -x "$1.png"; sips -Z 1100 -s format jpeg -s formatOptions 60 "$1.png" --out "$1.jpg" >/dev/null
+            base64 -i "$1.jpg" | tr -d '\n' | fold -w 3000 | sed "s/^/LAB-IMAGE $1 /"; echo
+          }
+          running() { ps ax -o pid,command | grep "MacOS/firefox" | grep -v "grep\|plugin-container" | cut -c1-170 || true; }
+          question() {
+            osascript -e 'tell application "System Events" to tell (first process whose name contains "ilal") to get value of static texts of window 1' 2>&1 | cut -c1-400 || true
+            osascript -e 'tell application "System Events" to tell (first process whose name contains "ilal") to get name of buttons of window 1' 2>&1 | cut -c1-200 || true
+          }
+          sw_vers -productVersion; spctl --status || true
+          hdiutil attach -nobrowse image.dmg | tail -1
+          echo "== first start from the disk image"
+          (open "/Volumes/Hilal Browser/Hilal Browser.app" &); sleep 15; running; question; picture question
+          osascript -e 'tell application "System Events" to key code 36'; sleep 25
+          echo "== after Install"; ls -d /Applications/Hilal*; running; picture installed
+          ls "$HOME/Library/Application Support/Hilal/Profiles" || true
+          pkill -f "MacOS/firefox" || true; sleep 4
+          echo "== second start from the disk image"
+          (open "/Volumes/Hilal Browser/Hilal Browser.app" &); sleep 12; running; question; picture existing
+          osascript -e 'tell application "System Events" to key code 36'; sleep 15
+          echo "== after Open existing"; running
+          ls "$HOME/Library/Application Support/Hilal/Profiles" || true; picture opened
+          pkill -f "MacOS/firefox" || true
