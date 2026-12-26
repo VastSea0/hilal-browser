@@ -80,6 +80,10 @@ This starts it with new profiles, uses it with real clicks and keys and saves
 screenshots in the folder. `--only workspaces` runs one part. The tests are in
 `scripts/ci/smoke/`. On macOS the program is inside the app in `dist/`.
 
+Some tests take over your mouse for a few seconds. They are skipped in Wayland,
+without `xdotool` on Linux, and on macOS while the terminal may not control the
+computer (Settings, Privacy & Security, Accessibility).
+
 `git diff` in `engine/` shows the edits that are not written back yet.
 `bin/hil apply` stops while there are any, so it cannot throw your work away;
 `bin/hil apply --force` does discard them.

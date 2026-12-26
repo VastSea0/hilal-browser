@@ -415,7 +415,7 @@ class WindowTest(BrowserTest):
 
     def move_menu_bar(self, shown):
         """In full screen, macOS slides it over the window when the mouse touches the upper edge."""
-        if not IS_MAC:
+        if not IS_MAC or not self.browser.mouse:
             self.browser.js(
                 "dispatchEvent(new CustomEvent('MacFullscreenMenubarRevealUpdate', { detail: args[0] }))",
                 60 if shown else 0,

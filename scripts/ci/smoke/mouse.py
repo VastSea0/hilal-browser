@@ -68,7 +68,11 @@ class MacMouse(Mouse):
         self._services.CGEventCreateMouseEvent.restype = ctypes.c_void_p
         self._services.CGEventCreateMouseEvent.argtypes = (ctypes.c_void_p, ctypes.c_uint32, Point, ctypes.c_uint32)
         self._services.CGEventPost.argtypes = (ctypes.c_uint32, ctypes.c_void_p)
+        self._services.CGPreflightPostEventAccess.restype = ctypes.c_bool
         self._is_pressed = False
+
+    def is_allowed(self):
+        return self._services.CGPreflightPostEventAccess()
 
     def _send(self, event):
         self._services.CGEventPost(0, self._services.CGEventCreateMouseEvent(None, event, Point(*self._place), 0))
@@ -87,9 +91,10 @@ class MacMouse(Mouse):
 
 
 def find_mouse():
-    """None in Wayland, where a program cannot move the mouse."""
+    """None where a program cannot move the mouse, as in Wayland."""
     if sys.platform == "win32":
         return WindowsMouse()
     if sys.platform == "darwin":
-        return MacMouse()
+        mouse = MacMouse()
+        return mouse if mouse.is_allowed() else None
     return X11Mouse() if "DISPLAY" in os.environ and shutil.which("xdotool") else None
