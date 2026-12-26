@@ -66,7 +66,7 @@ XPCOMUtils.defineLazyPreferenceGetter(
 function parse(data) {
   let list = [];
   try {
-    list = JSON.parse(data || "[]");
+    list = JSON.parse(data || "[]").filter(workspace => workspace?.id);
   } catch (error) {
     console.error("The list of workspaces is damaged and starts over.", error);
   }

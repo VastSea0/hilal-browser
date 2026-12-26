@@ -146,11 +146,23 @@ class UpgradeTest(NewProfileTest):
 
     def test_workspaces(self):
         self.start({"hilal.workspaces.data": json.dumps(WORKSPACES)})
-        workspaces = self.browser.js(
-            "return JSON.parse(Services.prefs.getStringPref('hilal.workspaces.data'))"
-        )
+        workspaces = self.browser.js("return JSON.parse(Services.prefs.getStringPref('hilal.workspaces.data'))")
         self.assertEqual([workspace["name"] for workspace in workspaces], ["Home", "Work"])
         self.assertTrue(all(workspace["shape"] for workspace in workspaces))
+
+    def test_damaged_workspaces(self):
+        """What cannot be read must not keep the window from working."""
+        damaged = [None, {"id": "a", "name": "A"}, {**WORKSPACES[1], "color": "no color"}]
+        self.start({"hilal.workspaces.data": json.dumps(damaged)})
+        self.assertEqual(
+            self.browser.js(
+                """
+                  return [...document.querySelectorAll("#hilal-workspaces > .hilal-workspace-emoji")]
+                    .map(button => button.tooltipText);
+                """
+            ),
+            ["A", "Work"],
+        )
 
     def test_own_bangs(self):
         bangs = [

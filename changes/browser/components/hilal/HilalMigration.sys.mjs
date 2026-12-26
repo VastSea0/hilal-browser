@@ -162,7 +162,7 @@ const STEPS = [
         HilalWorkspaces.change(id, {
           shape: DEFAULTS[id == "default" ? 0 : hash % DEFAULTS.length],
           // The first workspace's was black on Windows.
-          emoji: emoji.replace(/^\u{1F5C2}$/u, "$&\u{FE0F}"),
+          emoji: emoji?.replace(/^\u{1F5C2}$/u, "$&\u{FE0F}"),
         });
       }
     }

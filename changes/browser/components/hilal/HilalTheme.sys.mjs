@@ -74,8 +74,9 @@ class WindowTheme {
   }
 
   get pageAccent() {
+    // The window may be opening right now and have no tab yet.
     const page =
-      this.win.gBrowser?.selectedBrowser.browsingContext?.currentWindowGlobal;
+      this.win.gBrowser?.selectedBrowser?.browsingContext?.currentWindowGlobal;
     const { boost, site } = pageAccents.get(page) ?? {};
     return (
       boost ??
