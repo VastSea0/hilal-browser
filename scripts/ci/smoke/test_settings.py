@@ -151,6 +151,16 @@ class SettingsTest(BrowserTest):
         self.browser.wait("return gBrowser.currentURI.spec == 'about:keyboard' && !gBrowser.selectedTab.hasAttribute('busy')")
         self.browser.screenshot("keyboard-shortcuts")
 
+    def test_providers_of_dns_over_https(self):
+        """Firefox only has some to choose from when it knows the country, which Hilal does not look up."""
+        self.open("paneDnsOverHttps")
+        self.wait(
+            """
+              const { controlEl } = page.getElementById("setting-control-dohProviderSelect");
+              return [...controlEl.children].map(({ label }) => label).join() == "Cloudflare (Default),NextDNS,Custom";
+            """
+        )
+
     def test_theme_and_accent_color(self):
         self.addCleanup(
             self.browser.js,

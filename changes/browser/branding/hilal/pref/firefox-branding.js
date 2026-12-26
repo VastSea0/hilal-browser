@@ -122,6 +122,9 @@ pref("captivedetect.canonicalURL", "");
 pref("network.captive-portal-service.enabled", false);
 pref("network.connectivity-service.enabled", false);
 pref("browser.safebrowsing.downloads.remote.enabled", false);
+// Without the country, Settings would have no provider of DNS over HTTPS to
+// choose. These are the ones that Firefox offers in most countries.
+pref("doh-rollout.provider-list", '[{"UIName":"Cloudflare","uri":"https://mozilla.cloudflare-dns.com/dns-query"},{"UIName":"NextDNS","uri":"https://firefox.dns.nextdns.io/"}]');
 // Firefox asks Google, which needs a key. The system's own service comes first.
 pref("geo.provider.network.url", "https://beacondb.net/v1/geolocate");
 
