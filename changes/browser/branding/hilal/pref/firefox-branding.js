@@ -75,6 +75,8 @@ pref("extensions.getAddons.showPane", false);
 pref("extensions.htmlaboutaddons.recommendations.enabled", false);
 pref("browser.preferences.moreFromMozilla", false);
 pref("browser.settings-redesign.promo.dismissed", true);
+// Otherwise the menu of a tab calls split view "New" until its first use.
+pref("browser.tabs.splitview.hasUsed", true);
 pref("signon.firefoxRelay.feature", "disabled");
 pref("browser.vpn_promo.enabled", false);
 pref("browser.contentblocking.report.show_mobile_app", false);

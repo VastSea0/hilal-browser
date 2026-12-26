@@ -101,6 +101,10 @@ class PackageTest(BrowserTest):
             """
         )
         self.assertEqual(messages, [])
+        # Nor does it call its own functions new.
+        self.browser.click(".tabbrowser-tab[selected]", button=2)
+        self.browser.wait("return document.getElementById('tabContextMenu').state == 'open'")
+        self.assertEqual(self.browser.js("return document.querySelectorAll('#tabContextMenu [badge]').length"), 0)
 
     def test_mozilla_does_not_change_features_from_afar(self):
         self.assertEqual(
