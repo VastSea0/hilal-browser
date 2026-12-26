@@ -37,7 +37,6 @@ jobs:
           cd omni
           unzip -q ../app/firefox/browser/omni.ja || [ $? -le 2 ]
           cp ../changes/browser/components/hilal/content/window/*.css "$(find . -path '*/hilal/window' -type d)/"
-          cp ../changes/browser/components/hilal/HilalTheme.sys.mjs "$(find . -name HilalTheme.sys.mjs)"
           rm ../app/firefox/browser/omni.ja
           zip -qr9XD ../app/firefox/browser/omni.ja ./*
 
