@@ -21,9 +21,18 @@ Preferences.addAll([
   { id: "hilal.workspaces.groups.public", type: "bool" },
   { id: "hilal.workspaces.pinned.public", type: "bool" },
 ]);
-Preferences.addSetting({ id: "hilalWorkspaces", pref: "hilal.workspaces.enabled" });
-Preferences.addSetting({ id: "hilalSharePinnedTabs", pref: "hilal.workspaces.pinned.public" });
-Preferences.addSetting({ id: "hilalShareTabGroups", pref: "hilal.workspaces.groups.public" });
+Preferences.addSetting({
+  id: "hilalWorkspaces",
+  pref: "hilal.workspaces.enabled",
+});
+Preferences.addSetting({
+  id: "hilalSharePinnedTabs",
+  pref: "hilal.workspaces.pinned.public",
+});
+Preferences.addSetting({
+  id: "hilalShareTabGroups",
+  pref: "hilal.workspaces.groups.public",
+});
 
 const whileEnabled = {
   deps: ["hilalWorkspaces"],
@@ -43,17 +52,17 @@ Preferences.addSetting({
   },
   getControlConfig: config => ({
     ...config,
-    options: HilalWorkspaces.list.map(({ id, name, emoji }, index, { length }) => ({
-      key: id,
+    options: HilalWorkspaces.list.map((workspace, _index, list) => ({
+      key: workspace.id,
       control: "moz-box-item",
-      controlAttrs: { label: `${emoji} ${name}` },
+      controlAttrs: { label: `${workspace.emoji} ${workspace.name}` },
       options: ["edit", "delete"].map(action => ({
         control: "moz-button",
         iconSrc: `chrome://global/skin/icons/${action == "edit" ? "edit-outline" : action}.svg`,
         l10nId: `hilal-settings-workspace-${action}`,
-        l10nArgs: { name },
-        disabled: action == "delete" && length == 1,
-        controlAttrs: { slot: "actions", action, value: id },
+        l10nArgs: { name: workspace.name },
+        disabled: action == "delete" && list.length == 1,
+        controlAttrs: { slot: "actions", action, value: workspace.id },
       })),
     })),
   }),
@@ -68,7 +77,10 @@ Preferences.addSetting({
     }
   },
   onUserReorder({ detail }) {
-    HilalWorkspaces.move(HilalWorkspaces.list[detail.draggedIndex].id, detail.insertAt);
+    HilalWorkspaces.move(
+      HilalWorkspaces.list[detail.draggedIndex].id,
+      detail.insertAt
+    );
   },
 });
 
@@ -79,8 +91,14 @@ SettingGroupManager.registerGroups({
         id: "hilalWorkspaces",
         l10nId: "hilal-settings-workspaces-enabled",
         items: [
-          { id: "hilalSharePinnedTabs", l10nId: "hilal-settings-workspaces-pinned-tabs" },
-          { id: "hilalShareTabGroups", l10nId: "hilal-settings-workspaces-tab-groups" },
+          {
+            id: "hilalSharePinnedTabs",
+            l10nId: "hilal-settings-workspaces-pinned-tabs",
+          },
+          {
+            id: "hilalShareTabGroups",
+            l10nId: "hilal-settings-workspaces-tab-groups",
+          },
         ],
       },
       {

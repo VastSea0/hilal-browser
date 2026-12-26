@@ -15,7 +15,11 @@ const EXCLUDED_PREF = "hilal.boosts.auto.excluded";
 const darkSites = new Map();
 const MAX_SITES = 500;
 
-const excluded = () => prefs.getStringPref(EXCLUDED_PREF).split(/[\s,]+/).filter(Boolean);
+const excluded = () =>
+  prefs
+    .getStringPref(EXCLUDED_PREF)
+    .split(/[\s,]+/)
+    .filter(Boolean);
 
 const covers = (site, domain) => domain == site || domain.endsWith(`.${site}`);
 
@@ -47,7 +51,9 @@ export const HilalAutomaticBoosts = {
       enableColorBoost: true,
       autoTheme: true,
       smartInvert:
-        isDark === false && HilalTheme.isDark(win) && prefs.getBoolPref("hilal.boosts.auto.darken"),
+        isDark === false &&
+        HilalTheme.isDark(win) &&
+        prefs.getBoolPref("hilal.boosts.auto.darken"),
     };
   },
 

@@ -53,6 +53,10 @@ export class HilalSwatches {
     swatch.value = color;
     swatch.style.setProperty("--hilal-swatch", HilalColors.toHex(color));
     const { l10n } = swatch.ownerDocument;
-    l10n.setAttributes(swatch, "hilal-color-choice", HilalColors.l10nArgs(color));
+    l10n.setAttributes(
+      swatch,
+      "hilal-color-choice",
+      HilalColors.l10nArgs(color)
+    );
   }
 }

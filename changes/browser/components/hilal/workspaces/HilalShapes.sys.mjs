@@ -80,9 +80,15 @@ export const HilalShapes = {
    */
   draw(element, { color, shape }) {
     const isUpright = UPRIGHT.has(shape) || shape.startsWith(DRAWN);
-    element.style.setProperty("--hilal-workspace-color", HilalColors.toHex(color));
+    element.style.setProperty(
+      "--hilal-workspace-color",
+      HilalColors.toHex(color)
+    );
     element.style.setProperty("--hilal-workspace-shape", this.toImage(shape));
-    element.style.setProperty("--hilal-workspace-tilt", isUpright ? "0deg" : "20deg");
+    element.style.setProperty(
+      "--hilal-workspace-tilt",
+      isUpright ? "0deg" : "20deg"
+    );
   },
 
   /**
@@ -122,10 +128,17 @@ export const HilalShapes = {
 
     // 48 points say enough about any outline.
     let outline;
-    for (let step = Math.max(width, height) / 40; !outline || outline.length > 48; step *= 1.25) {
+    for (
+      let step = Math.max(width, height) / 40;
+      !outline || outline.length > 48;
+      step *= 1.25
+    ) {
       outline = points.slice(0, 1);
       for (const point of points) {
-        if (Math.hypot(point.x - outline.at(-1).x, point.y - outline.at(-1).y) >= step) {
+        if (
+          Math.hypot(point.x - outline.at(-1).x, point.y - outline.at(-1).y) >=
+          step
+        ) {
           outline.push(point);
         }
       }
@@ -139,7 +152,8 @@ export const HilalShapes = {
     const middle = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
     const format = ({ x, y }) => `${x.toFixed(1)} ${y.toFixed(1)}`;
     const curves = outline.map(
-      (point, i) => `Q${format(point)} ${format(middle(point, outline[(i + 1) % outline.length]))}`
+      (point, i) =>
+        `Q${format(point)} ${format(middle(point, outline[(i + 1) % outline.length]))}`
     );
     return `${DRAWN}M${format(middle(outline.at(-1), outline[0]))}${curves.join("")}Z`;
   },

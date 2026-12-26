@@ -10,14 +10,17 @@ const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
   BrowserWindowTracker: "resource:///modules/BrowserWindowTracker.sys.mjs",
-  CustomizableUI: "moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs",
-  PanelMultiView: "moz-src:///browser/components/customizableui/PanelMultiView.sys.mjs",
+  CustomizableUI:
+    "moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs",
+  PanelMultiView:
+    "moz-src:///browser/components/customizableui/PanelMultiView.sys.mjs",
 });
 
 const VIEW_ID = "PanelUI-hilal-boosts";
 
 const buttons = new WeakMap();
 
+/** The button and its panel in one browser window. */
 class BoostsButton {
   #win;
   #button;
@@ -41,9 +44,13 @@ class BoostsButton {
 
   update() {
     const { selectedBrowser } = this.#win.gBrowser;
-    const canBoost = HilalBoosts.enabled && !!HilalBoostPages.actorOf(selectedBrowser);
+    const canBoost =
+      HilalBoosts.enabled && !!HilalBoostPages.actorOf(selectedBrowser);
     this.#button.hidden = !canBoost;
-    this.#button.toggleAttribute("active", canBoost && !!HilalBoosts.active(this.#domain));
+    this.#button.toggleAttribute(
+      "active",
+      canBoost && !!HilalBoosts.active(this.#domain)
+    );
   }
 
   async #open(event) {
@@ -77,10 +84,16 @@ class BoostsButton {
       document.l10n.setAttributes(edit, "hilal-boosts-edit");
       return [color, toggle, edit];
     });
-    this.#view.querySelector("#hilal-boosts-list").replaceChildren(...rows.flat());
-    document.l10n.setAttributes(this.#view.querySelector("legend"), "hilal-boosts-of-site", {
-      site: this.#domain.replace(/^www\./, ""),
-    });
+    this.#view
+      .querySelector("#hilal-boosts-list")
+      .replaceChildren(...rows.flat());
+    document.l10n.setAttributes(
+      this.#view.querySelector("legend"),
+      "hilal-boosts-of-site",
+      {
+        site: this.#domain.replace(/^www\./, ""),
+      }
+    );
   }
 
   // A site has one Boost at a time.

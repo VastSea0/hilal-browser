@@ -7,10 +7,15 @@ import { HilalBoostPages } from "moz-src:///browser/components/hilal/boosts/Hila
 import { HilalColors } from "moz-src:///browser/components/hilal/HilalColors.sys.mjs";
 import { HilalTheme } from "moz-src:///browser/components/hilal/HilalTheme.sys.mjs";
 
+/** Uses what HilalPageColorsChild tells about a page. */
 export class HilalPageColorsParent extends JSWindowActorParent {
   receiveMessage({ data: { accent, isDark } }) {
     const hasAccent = InspectorUtils.isValidCSSColor(accent);
-    HilalTheme.setPageAccent(this.manager, "site", hasAccent ? HilalColors.toHex(accent) : null);
+    HilalTheme.setPageAccent(
+      this.manager,
+      "site",
+      hasAccent ? HilalColors.toHex(accent) : null
+    );
     if (HilalAutomaticBoosts.learn(this.manager.documentURI.host, !!isDark)) {
       HilalBoostPages.update();
     }

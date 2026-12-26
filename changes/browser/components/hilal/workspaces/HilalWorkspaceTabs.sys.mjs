@@ -42,9 +42,11 @@ const TAB_EVENTS = [
   "TabUnpinned",
 ];
 
-const valueOf = (tab, key) => lazy.SessionStore.getCustomTabValue(tab, key);
-const isHiddenByUs = tab => tab.hidden && valueOf(tab, "hiddenBy") == HIDDEN_BY;
+const tabValue = (tab, key) => lazy.SessionStore.getCustomTabValue(tab, key);
+const isHiddenByUs = tab =>
+  tab.hidden && tabValue(tab, "hiddenBy") == HIDDEN_BY;
 
+/** The tabs of one browser window. */
 class WorkspaceTabs {
   #win;
   #activeId = HilalWorkspaces.lastActive.id;
@@ -75,7 +77,9 @@ class WorkspaceTabs {
 
   /** The container for new tabs. */
   get activeContainerId() {
-    return HilalWorkspaces.enabled ? HilalWorkspaces.containerOf(this.active.id) : 0;
+    return HilalWorkspaces.enabled
+      ? HilalWorkspaces.containerOf(this.active.id)
+      : 0;
   }
 
   /** Whether the window is not empty yet when its last visible tab closes. */
@@ -83,11 +87,11 @@ class WorkspaceTabs {
     return this.#win.gBrowser.openTabs.some(isHiddenByUs);
   }
 
-  /** @returns {object} The workspace that a tab is in. */
+  // The workspace that a tab is in.
   of(tab) {
     return (
       HilalWorkspaces.withContainer(tab.userContextId) ??
-      HilalWorkspaces.get(valueOf(tab, WORKSPACE_VALUE)) ??
+      HilalWorkspaces.get(tabValue(tab, WORKSPACE_VALUE)) ??
       this.active
     );
   }
@@ -100,7 +104,9 @@ class WorkspaceTabs {
     gBrowser.clearMultiSelectedTabs();
     this.#activate(id);
     const [lastUsed] = gBrowser.openTabs
-      .filter(tab => this.of(tab).id == id && (!tab.hidden || isHiddenByUs(tab)))
+      .filter(
+        tab => this.of(tab).id == id && (!tab.hidden || isHiddenByUs(tab))
+      )
       .sort((a, b) => b.lastAccessed - a.lastAccessed);
     if (!lastUsed || !this.#belongsHere(gBrowser.selectedTab)) {
       gBrowser.selectedTab =
@@ -174,7 +180,7 @@ class WorkspaceTabs {
     return moved;
   }
 
-  /** Like moveTab, for a tab group with all of its tabs. */
+  // Like moveTab, for a tab group with all of its tabs.
   async moveGroup({ color, label, tabs }, id) {
     const moved = [];
     for (const tab of tabs) {
@@ -186,11 +192,13 @@ class WorkspaceTabs {
     }
   }
 
-  /** Moves everything out of a workspace before it is deleted. */
+  // Moves everything out of a workspace before it is deleted.
   async empty(id, targetId) {
     const { gBrowser } = this.#win;
     const isInside = tab => this.of(tab).id == id;
-    for (const group of gBrowser.tabGroups.filter(({ tabs }) => tabs.every(isInside))) {
+    for (const group of gBrowser.tabGroups.filter(({ tabs }) =>
+      tabs.every(isInside)
+    )) {
       await this.moveGroup(group, targetId);
     }
     for (const tab of gBrowser.openTabs.filter(isInside)) {
@@ -220,10 +228,10 @@ class WorkspaceTabs {
           this.#show(detail);
         }
         break;
+      case "TabHide":
       case "TabPinned":
       case "TabUnpinned":
-      // A closed group comes back as it was, also with tabs that were hidden.
-      case "TabHide":
+        // A closed group comes back as it was, also with tabs that were hidden.
         this.#show(target);
         break;
       case "TabSelect":
@@ -285,7 +293,7 @@ class WorkspaceTabs {
   #place(tab) {
     const isInOwn = !!HilalWorkspaces.withContainer(tab.userContextId);
     tab.toggleAttribute("hilal-workspace-container", isInOwn);
-    if (!isInOwn && !valueOf(tab, WORKSPACE_VALUE)) {
+    if (!isInOwn && !tabValue(tab, WORKSPACE_VALUE)) {
       lazy.SessionStore.setCustomTabValue(tab, WORKSPACE_VALUE, this.active.id);
     }
     this.#show(tab);
@@ -308,7 +316,7 @@ class WorkspaceTabs {
       if (isHiddenByUs(tab)) {
         gBrowser.showTab(tab);
       }
-      if (valueOf(tab, PINNED_VALUE)) {
+      if (tabValue(tab, PINNED_VALUE)) {
         lazy.SessionStore.deleteCustomTabValue(tab, PINNED_VALUE);
         gBrowser.pinTab(tab);
       }
@@ -324,8 +332,13 @@ class WorkspaceTabs {
     const { openTabs } = gBrowser;
     // Unpinned tabs go in front of the others, and pinned tabs behind them, so
     // this keeps them in order.
-    openTabs.filter(tab => !this.#belongsHere(tab)).reverse().forEach(tab => this.#show(tab));
-    openTabs.filter(tab => this.#belongsHere(tab)).forEach(tab => this.#show(tab));
+    openTabs
+      .filter(tab => !this.#belongsHere(tab))
+      .reverse()
+      .forEach(tab => this.#show(tab));
+    openTabs
+      .filter(tab => this.#belongsHere(tab))
+      .forEach(tab => this.#show(tab));
   }
 }
 
@@ -352,7 +365,9 @@ export const HilalWorkspaceTabs = {
    */
   async removeWorkspace(id) {
     const target = HilalWorkspaces.list.find(workspace => workspace.id != id);
-    for (const { gHilalWorkspaces } of Services.wm.getEnumerator("navigator:browser")) {
+    for (const { gHilalWorkspaces } of Services.wm.getEnumerator(
+      "navigator:browser"
+    )) {
       await gHilalWorkspaces?.empty(id, target.id);
     }
     await HilalWorkspaces.remove(id);

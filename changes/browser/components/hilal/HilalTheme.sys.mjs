@@ -52,6 +52,7 @@ function installBuiltInThemes() {
 // What pages ask for, by their window global: { boost, site }.
 const pageAccents = new WeakMap();
 
+/** The colors of one browser window. */
 class WindowTheme {
   #privateAccent = PRIVATE_ACCENT;
   #shown = null;
@@ -72,9 +73,13 @@ class WindowTheme {
   }
 
   get pageAccent() {
-    const page = this.win.gBrowser?.selectedBrowser.browsingContext?.currentWindowGlobal;
+    const page =
+      this.win.gBrowser?.selectedBrowser.browsingContext?.currentWindowGlobal;
     const { boost, site } = pageAccents.get(page) ?? {};
-    return boost ?? (Services.prefs.getBoolPref("hilal.theme.followSite") ? site : null);
+    return (
+      boost ??
+      (Services.prefs.getBoolPref("hilal.theme.followSite") ? site : null)
+    );
   }
 
   update() {
@@ -90,10 +95,13 @@ class WindowTheme {
       return this.#privateAccent;
     }
     if (HilalTheme.usesWorkspaceColors) {
-      const { color } = this.win.gHilalWorkspaces?.active ?? HilalWorkspaces.lastActive;
+      const { color } =
+        this.win.gHilalWorkspaces?.active ?? HilalWorkspaces.lastActive;
       return HilalColors.toHex(color);
     }
-    return HilalColors.toHex(Services.prefs.getStringPref("hilal.theme.globalAccentColor"));
+    return HilalColors.toHex(
+      Services.prefs.getStringPref("hilal.theme.globalAccentColor")
+    );
   }
 
   #show(accent) {
@@ -106,7 +114,11 @@ class WindowTheme {
     const { chroma, hue } = HilalColors.toOklch(color);
     // The frame's color changes gradually, the short way around the wheel.
     this.#hue = hue + 360 * Math.round((this.#hue - hue) / 360);
-    const theme = { accent, hue: this.#hue.toFixed(1), chroma: chroma.toFixed(3) };
+    const theme = {
+      accent,
+      hue: this.#hue.toFixed(1),
+      chroma: chroma.toFixed(3),
+    };
     const { style } = this.win.document.documentElement;
     style.setProperty("--hilal-hue", theme.hue);
     style.setProperty("--hilal-chroma", theme.chroma);
@@ -154,7 +166,8 @@ export const HilalTheme = {
 
   get usesWorkspaceColors() {
     return (
-      Services.prefs.getStringPref("hilal.theme.accentMode") != "global" && HilalWorkspaces.enabled
+      Services.prefs.getStringPref("hilal.theme.accentMode") != "global" &&
+      HilalWorkspaces.enabled
     );
   },
 
@@ -179,7 +192,10 @@ export const HilalTheme = {
    *   Firefox's own themes, or null while another theme is on.
    */
   get mode() {
-    const id = Services.prefs.getStringPref("extensions.activeThemeID", MODES.system);
+    const id = Services.prefs.getStringPref(
+      "extensions.activeThemeID",
+      MODES.system
+    );
     return Object.keys(MODES).find(mode => MODES[mode] == id) ?? null;
   },
 
@@ -211,7 +227,10 @@ export const HilalTheme = {
     } else if (this.usesWorkspaceColors) {
       HilalWorkspaces.change(win.gHilalWorkspaces.active.id, { color });
     } else {
-      Services.prefs.setStringPref("hilal.theme.globalAccentColor", HilalColors.toHex(color));
+      Services.prefs.setStringPref(
+        "hilal.theme.globalAccentColor",
+        HilalColors.toHex(color)
+      );
     }
   },
 

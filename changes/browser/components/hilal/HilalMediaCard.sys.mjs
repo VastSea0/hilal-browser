@@ -17,6 +17,7 @@ const CONTROLLER_EVENTS = [
   "supportedkeyschange",
 ];
 
+/** The card in one browser window. */
 class MediaCard {
   #win;
   #card;
@@ -41,7 +42,11 @@ class MediaCard {
         this.#command(target.id);
         break;
       case "TabAttrModified":
-        if (detail.changed.some(name => ["image", "label", "muted", "soundplaying"].includes(name))) {
+        if (
+          detail.changed.some(name =>
+            ["image", "label", "muted", "soundplaying"].includes(name)
+          )
+        ) {
           this.#update();
         }
         break;
@@ -99,7 +104,8 @@ class MediaCard {
       this.#dismissedTab = null;
     }
     this.#tab = this.#findTab();
-    const controller = this.#tab?.linkedBrowser.browsingContext.mediaController ?? null;
+    const controller =
+      this.#tab?.linkedBrowser.browsingContext.mediaController ?? null;
     if (controller != this.#controller) {
       for (const type of CONTROLLER_EVENTS) {
         this.#controller?.removeEventListener(type, this);
@@ -122,9 +128,13 @@ class MediaCard {
       // The page describes nothing.
     }
     const button = name => document.getElementById(`hilal-media-${name}`);
-    button("tab").label = [metadata.title || tab.label, metadata.artist].filter(Boolean).join(" - ");
-    button("tab").image = tab.image || "chrome://global/skin/icons/defaultFavicon.svg";
-    button("previous").hidden = !controller.supportedKeys.includes("previoustrack");
+    button("tab").label = [metadata.title || tab.label, metadata.artist]
+      .filter(Boolean)
+      .join(" - ");
+    button("tab").image =
+      tab.image || "chrome://global/skin/icons/defaultFavicon.svg";
+    button("previous").hidden =
+      !controller.supportedKeys.includes("previoustrack");
     button("next").hidden = !controller.supportedKeys.includes("nexttrack");
     this.#card.toggleAttribute("playing", controller.isPlaying);
     document.l10n.setAttributes(

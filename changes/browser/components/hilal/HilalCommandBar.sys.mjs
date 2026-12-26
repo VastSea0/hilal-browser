@@ -12,6 +12,7 @@ const MODE_PREF = "hilal.newtab.mode";
 const ATTRIBUTE = "hilal-command-bar";
 const CLOSING_EVENTS = ["blur", "keydown", "mousedown"];
 
+/** The command bar of one browser window. */
 class CommandBar {
   #win;
 
@@ -46,7 +47,10 @@ class CommandBar {
         break;
       case "blur":
         // The field stays the active element while another window is in front.
-        if (!gURLBar.contains(document.activeElement) && !gURLBar.contains(event.relatedTarget)) {
+        if (
+          !gURLBar.contains(document.activeElement) &&
+          !gURLBar.contains(event.relatedTarget)
+        ) {
           this.#close();
         }
         break;

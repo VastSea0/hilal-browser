@@ -7,10 +7,7 @@
 :root {
   /* The backgrounds to choose from */
   --none: var(--surface);
-  --tint: light-dark(
-    oklch(0.93 calc(0.05 * var(--hilal-tint)) var(--hilal-hue)),
-    oklch(0.3 calc(0.06 * var(--hilal-tint)) var(--hilal-hue))
-  );
+  --tint: light-dark(oklch(0.93 calc(0.05 * var(--hilal-tint)) var(--hilal-hue)), oklch(0.3 calc(0.06 * var(--hilal-tint)) var(--hilal-hue)));
   --sage: light-dark(oklch(0.92 0.045 150), oklch(0.3 0.045 150));
   --sky: light-dark(oklch(0.92 0.05 235), oklch(0.3 0.05 235));
   --lavender: light-dark(oklch(0.92 0.05 300), oklch(0.3 0.05 300));
@@ -69,8 +66,7 @@
   }
 }
 
-@media (not (-moz-pref("hilal.newtab.background", "none"))) or
-  (not (-moz-pref("hilal.glass.mode", "off"))) {
+@media (not (-moz-pref("hilal.newtab.background", "none"))) or (not (-moz-pref("hilal.glass.mode", "off"))) {
   :root {
     --raised: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.08));
   }

@@ -49,3 +49,10 @@ jobs:
         run: |
           bin/hil refresh
           git diff --exit-code
+
+      - name: Check Hilal's code with Mozilla's linters
+        working-directory: engine
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx eslint browser/components/hilal
+          npx prettier --check "browser/components/hilal/**/*.{mjs,js,css}"

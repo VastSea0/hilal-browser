@@ -27,6 +27,7 @@ const WORKSPACE_TYPE = "application/x-hilal-workspace";
 const SWIPE_DISTANCE = 90;
 const SWIPE_PAUSE = 200;
 
+/** All of this for one browser window. */
 class WorkspaceBar {
   #win;
   #row;
@@ -42,12 +43,22 @@ class WorkspaceBar {
     this.#row = document.getElementById("hilal-workspaces");
     this.#contextMenu = document.getElementById("hilal-workspace-context-menu");
     // The user may have taken it out of the toolbar.
-    this.#menuButton = lazy.CustomizableUI.getWidget("hilal-workspaces-button").forWindow(win).node;
+    this.#menuButton = lazy.CustomizableUI.getWidget(
+      "hilal-workspaces-button"
+    ).forWindow(win).node;
 
-    for (const type of ["contextmenu", "dragleave", "dragover", "dragstart", "drop"]) {
+    for (const type of [
+      "contextmenu",
+      "dragleave",
+      "dragover",
+      "dragstart",
+      "drop",
+    ]) {
       this.#row.addEventListener(type, this);
     }
-    document.getElementById("hilal-tabs-heading").addEventListener("contextmenu", this);
+    document
+      .getElementById("hilal-tabs-heading")
+      .addEventListener("contextmenu", this);
     const menu = document.getElementById("hilal-workspaces-menu");
     for (const element of [
       document.getElementById("hilalWorkspaceCommandSet"),
@@ -61,7 +72,9 @@ class WorkspaceBar {
     }
     menu.addEventListener("popupshowing", this);
     this.#menuButton.addEventListener("popupshowing", this);
-    document.getElementById("sidebar-container").addEventListener("wheel", this);
+    document
+      .getElementById("sidebar-container")
+      .addEventListener("wheel", this);
     Services.obs.addObserver(this, HilalWorkspaces.TOPIC);
     this.#update();
   }
@@ -88,7 +101,9 @@ class WorkspaceBar {
     const ids = list.map(({ id }) => id);
     if (ids.join() != this.#buttons.map(button => button.value).join()) {
       this.#buttons = ids.map(
-        id => this.#buttons.find(button => button.value == id) ?? this.#createButton(id)
+        id =>
+          this.#buttons.find(button => button.value == id) ??
+          this.#createButton(id)
       );
       this.#row.replaceChildren(...this.#buttons, this.#row.lastElementChild);
     }
@@ -135,7 +150,10 @@ class WorkspaceBar {
       return;
     }
     const start = Math.sign(direction) * (document.dir == "rtl" ? -28 : 28);
-    for (const element of [gBrowser.tabContainer, document.getElementById("hilal-tabs-label")]) {
+    for (const element of [
+      gBrowser.tabContainer,
+      document.getElementById("hilal-tabs-label"),
+    ]) {
       element.animate([{ translate: `${start}px`, opacity: 0 }, {}], {
         duration: 360,
         easing: "cubic-bezier(0.38, 1.21, 0.22, 1)",
@@ -171,7 +189,9 @@ class WorkspaceBar {
         HilalWorkspaceDialog.show(this.#win);
         break;
       case "Hilal:EditWorkspace":
-        HilalWorkspaceDialog.show(this.#win, { id: this.#workspaces.active.id });
+        HilalWorkspaceDialog.show(this.#win, {
+          id: this.#workspaces.active.id,
+        });
         break;
       case "Hilal:PreviousWorkspace":
         this.#workspaces.step(-1);
@@ -199,7 +219,8 @@ class WorkspaceBar {
         break;
       default: {
         // A button, an item of the menu, or a key such as key_hilalWorkspace1.
-        const { id: chosen } = list.find(w => w.id == value) ?? list[id.at(-1) - 1] ?? {};
+        const { id: chosen } =
+          list.find(w => w.id == value) ?? list[id.at(-1) - 1] ?? {};
         if (chosen) {
           this.#workspaces.switchTo(chosen);
         }
@@ -221,18 +242,27 @@ class WorkspaceBar {
     const { document, gBrowser } = this.#win;
     const { list } = HilalWorkspaces;
     const disable = (item, disabled) =>
-      document.getElementById(`hilal-context-${item}`).toggleAttribute("disabled", disabled);
+      document
+        .getElementById(`hilal-context-${item}`)
+        .toggleAttribute("disabled", disabled);
     disable("move-tab", this.#workspaces.of(gBrowser.selectedTab).id == id);
     disable("move-up", id == list[0].id);
     disable("move-down", id == list.at(-1).id);
     disable("delete", list.length == 1);
     this.#contextMenu.value = id;
-    this.#contextMenu.openPopupAtScreen(event.screenX, event.screenY, true, event);
+    this.#contextMenu.openPopupAtScreen(
+      event.screenX,
+      event.screenY,
+      true,
+      event
+    );
   }
 
   #fillMenu(popup) {
     popup.querySelectorAll("[type=radio]").forEach(item => item.remove());
-    for (const workspace of HilalWorkspaces.enabled ? HilalWorkspaces.list : []) {
+    for (const workspace of HilalWorkspaces.enabled
+      ? HilalWorkspaces.list
+      : []) {
       const item = popup.ownerDocument.createXULElement("menuitem");
       item.setAttribute("type", "radio");
       item.setAttribute("label", `${workspace.emoji} ${workspace.name}`);
@@ -252,8 +282,12 @@ class WorkspaceBar {
       dataTransfer.effectAllowed = "move";
       return;
     }
-    this.#buttons.forEach(b => b.toggleAttribute("dragover", b == button && type == "dragover"));
-    const dragged = [TAB_TYPE, WORKSPACE_TYPE].find(t => dataTransfer.types.includes(t));
+    this.#buttons.forEach(b =>
+      b.toggleAttribute("dragover", b == button && type == "dragover")
+    );
+    const dragged = [TAB_TYPE, WORKSPACE_TYPE].find(t =>
+      dataTransfer.types.includes(t)
+    );
     if (!button || !dragged || type == "dragleave") {
       return;
     }
@@ -265,16 +299,21 @@ class WorkspaceBar {
       const index = this.#buttons.indexOf(button);
       HilalWorkspaces.move(dataTransfer.getData(WORKSPACE_TYPE), index);
     } else {
-      const elements = Array.from({ length: dataTransfer.mozItemCount }, (_, i) =>
-        dataTransfer.mozGetDataAt(TAB_TYPE, i)
+      const elements = Array.from(
+        { length: dataTransfer.mozItemCount },
+        (_, i) => dataTransfer.mozGetDataAt(TAB_TYPE, i)
       );
       // They may come from another window. Its tab strip has to see the end of
       // the drag before the tabs go away.
-      const win = elements[0].ownerDocument.defaultView;
+      const win = elements[0].documentGlobal;
       const { value } = button;
-      win.addEventListener("dragend", () => this.#moveDropped(elements, win, value), {
-        once: true,
-      });
+      win.addEventListener(
+        "dragend",
+        () => this.#moveDropped(elements, win, value),
+        {
+          once: true,
+        }
+      );
     }
   }
 
@@ -292,9 +331,12 @@ class WorkspaceBar {
 
   // After a swipe, the trackpad goes on sending events for a while. They must
   // not switch once more.
-  /** Many wheel events make one swipe, and one swipe switches once. */
+  // Many wheel events make one swipe, and one swipe switches once.
   #swipeOver(event) {
-    if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || !HilalWorkspaces.enabled) {
+    if (
+      Math.abs(event.deltaX) <= Math.abs(event.deltaY) ||
+      !HilalWorkspaces.enabled
+    ) {
       return;
     }
     event.preventDefault();

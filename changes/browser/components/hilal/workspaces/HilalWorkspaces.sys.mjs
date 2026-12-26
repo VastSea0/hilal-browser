@@ -22,7 +22,8 @@ import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  ContextualIdentityService: "resource://gre/modules/ContextualIdentityService.sys.mjs",
+  ContextualIdentityService:
+    "resource://gre/modules/ContextualIdentityService.sys.mjs",
 });
 
 const DATA_PREF = "hilal.workspaces.data";
@@ -32,7 +33,14 @@ const DEFAULT_ID = "default";
 
 const notify = () => Services.obs.notifyObservers(null, TOPIC);
 
-XPCOMUtils.defineLazyPreferenceGetter(lazy, "list", DATA_PREF, "", notify, parse);
+XPCOMUtils.defineLazyPreferenceGetter(
+  lazy,
+  "list",
+  DATA_PREF,
+  "",
+  notify,
+  parse
+);
 XPCOMUtils.defineLazyPreferenceGetter(
   lazy,
   "enabled",
@@ -83,7 +91,11 @@ function save(list) {
 
 // What Firefox calls the container in its menus and Settings.
 function describeContainer({ name, emoji, color }) {
-  return [`${emoji} ${name}`, "circle", HilalColors.closestName(color) ?? HilalColors.DEFAULT];
+  return [
+    `${emoji} ${name}`,
+    "circle",
+    HilalColors.closestName(color) ?? HilalColors.DEFAULT,
+  ];
 }
 
 export const HilalWorkspaces = {
@@ -115,7 +127,10 @@ export const HilalWorkspaces = {
 
   /** The workspace that a window switched to last, for new windows. */
   get lastActive() {
-    return this.get(Services.prefs.getStringPref(LAST_ACTIVE_PREF, "")) ?? this.list[0];
+    return (
+      this.get(Services.prefs.getStringPref(LAST_ACTIVE_PREF, "")) ??
+      this.list[0]
+    );
   },
 
   set lastActive(id) {
@@ -138,8 +153,9 @@ export const HilalWorkspaces = {
    */
   get nextLook() {
     const unused = (choices, key) =>
-      choices.find(choice => this.list.every(workspace => workspace[key] != choice)) ??
-      choices[this.list.length % choices.length];
+      choices.find(choice =>
+        this.list.every(workspace => workspace[key] != choice)
+      ) ?? choices[this.list.length % choices.length];
     return {
       name: "",
       emoji: "\u{1F4BC}",
@@ -155,7 +171,10 @@ export const HilalWorkspaces = {
     save(list);
     const { containerId, ...workspace } = this.get(id);
     if (containerId) {
-      lazy.ContextualIdentityService.update(containerId, ...describeContainer(workspace));
+      lazy.ContextualIdentityService.update(
+        containerId,
+        ...describeContainer(workspace)
+      );
     }
   },
 

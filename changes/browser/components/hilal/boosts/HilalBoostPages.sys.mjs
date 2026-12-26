@@ -46,18 +46,17 @@ export const HilalBoostPages = {
     }
   },
 
-  /**
-   * Another tab or another page is showing. Pages from the back-forward cache
-   * can have an old look.
-   */
+  // Another tab or another page is showing. Pages from the back-forward cache
+  // can have an old look.
   updateWindow({ gBrowser }) {
     this.actorOf(gBrowser.selectedBrowser)?.update();
   },
 
-  /** @returns {?HilalBoostsParent} null for pages that cannot have a Boost. */
+  // The HilalBoostsParent of a page, or null if it cannot have a Boost.
   actorOf({ browsingContext, remoteType }) {
     const page = browsingContext?.currentWindowGlobal;
-    return remoteType?.startsWith("web") && /^https?$/.test(page?.documentURI?.scheme)
+    return remoteType?.startsWith("web") &&
+      /^https?$/.test(page?.documentURI?.scheme)
       ? page.getActor("HilalBoosts")
       : null;
   },

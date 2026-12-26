@@ -9,10 +9,7 @@
 /* The gradients that the tint can run through: with the accent color or with
    colors of their own */
 :root {
-  --hilal-gradient-top: light-dark(
-    oklch(0.89 calc(0.085 * var(--hilal-tint)) var(--hilal-hue)),
-    oklch(0.29 calc(0.075 * var(--hilal-tint)) var(--hilal-hue))
-  );
+  --hilal-gradient-top: light-dark(oklch(0.89 calc(0.085 * var(--hilal-tint)) var(--hilal-hue)), oklch(0.29 calc(0.075 * var(--hilal-tint)) var(--hilal-hue)));
   --hilal-gradient-end: light-dark(
     oklch(0.84 calc(0.105 * var(--hilal-tint)) calc(var(--hilal-hue) + 18)),
     oklch(0.22 calc(0.095 * var(--hilal-tint)) calc(var(--hilal-hue) + 18))
@@ -80,39 +77,23 @@
       }
     }
 
-    --hilal-frame: color-mix(
-      in oklch,
-      var(--hilal-glass-top) min(100%, var(--hilal-glass-strength) * var(--hilal-glass-opacity)),
-      transparent
-    );
-    --hilal-frame-end: color-mix(
-      in oklch,
-      var(--hilal-glass-end) min(100%, 1.15 * var(--hilal-glass-strength) * var(--hilal-glass-opacity)),
-      transparent
-    );
+    --hilal-frame: color-mix(in oklch, var(--hilal-glass-top) min(100%, var(--hilal-glass-strength) * var(--hilal-glass-opacity)), transparent);
+    --hilal-frame-end: color-mix(in oklch, var(--hilal-glass-end) min(100%, 1.15 * var(--hilal-glass-strength) * var(--hilal-glass-opacity)), transparent);
     /* Bars that slide over the page stay opaque, because a page cannot be
        blurred from the window. */
     --hilal-frame-bg: linear-gradient(160deg, var(--hilal-glass-top), var(--hilal-glass-end));
 
     /* What lies on the glass lets it through and catches light at its edge. */
     --hilal-glass-rim:
-      inset 0 1px 0 light-dark(oklch(1 0 0 / 0.62), oklch(1 0 0 / 0.2)),
-      inset 0 0 0 0.5px light-dark(oklch(1 0 0 / 0.22), oklch(1 0 0 / 0.08));
+      inset 0 1px 0 light-dark(oklch(1 0 0 / 0.62), oklch(1 0 0 / 0.2)), inset 0 0 0 0.5px light-dark(oklch(1 0 0 / 0.22), oklch(1 0 0 / 0.08));
     --hilal-raised-shadow: var(--hilal-glass-rim), 0 4px 12px -4px oklch(0 0 0 / 0.16);
     --tab-background-color-selected: color-mix(in oklch, var(--hilal-tonal) 80%, transparent);
     --tab-box-shadow: var(--hilal-glass-rim);
 
     body {
-      background-color: light-dark(
-        oklch(0.94 calc(0.007 * var(--hilal-tint)) var(--hilal-hue)),
-        oklch(0.18 calc(0.009 * var(--hilal-tint)) var(--hilal-hue))
-      );
+      background-color: light-dark(oklch(0.94 calc(0.007 * var(--hilal-tint)) var(--hilal-hue)), oklch(0.18 calc(0.009 * var(--hilal-tint)) var(--hilal-hue)));
       background-image:
-        radial-gradient(
-          130% 70% at top left,
-          light-dark(oklch(1 0 0 / 0.36), oklch(1 0 0 / 0.07)),
-          transparent 62%
-        ),
+        radial-gradient(130% 70% at top left, light-dark(oklch(1 0 0 / 0.36), oklch(1 0 0 / 0.07)), transparent 62%),
         linear-gradient(160deg, var(--hilal-frame-top), var(--hilal-frame-bottom));
     }
 

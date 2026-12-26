@@ -64,7 +64,9 @@ export const HilalColors = {
    * @returns {{name: string}} What the string hilal-color-choice needs.
    */
   l10nArgs(color) {
-    return { name: this.choices.find(({ id }) => id == color)?.name ?? "custom" };
+    return {
+      name: this.choices.find(({ id }) => id == color)?.name ?? "custom",
+    };
   },
 
   /**
@@ -72,7 +74,10 @@ export const HilalColors = {
    * @returns {{lightness: number, chroma: number, hue: number}}
    */
   toOklch(color) {
-    const [lightness, chroma, hue] = InspectorUtils.colorTo(color, "oklch").components;
+    const [lightness, chroma, hue] = InspectorUtils.colorTo(
+      color,
+      "oklch"
+    ).components;
     return { lightness, chroma, hue };
   },
 

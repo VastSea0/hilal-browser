@@ -30,16 +30,25 @@ export class HilalThemeChild extends JSWindowActorChild {
 
   handleEvent(event) {
     if (event.type == "DOMDocElementInserted") {
-      if (this.document.documentElement.getAttribute("windowtype") == "navigator:browser") {
+      if (
+        this.document.documentElement.getAttribute("windowtype") ==
+        "navigator:browser"
+      ) {
         // HilalTheme colors these.
         return;
       }
       if (PLACES_PAGES.includes(this.document.documentURI)) {
         const { windowUtils } = this.contentWindow;
-        windowUtils.loadSheetUsingURIString(PLACES_SHEET, windowUtils.AUTHOR_SHEET);
+        windowUtils.loadSheetUsingURIString(
+          PLACES_SHEET,
+          windowUtils.AUTHOR_SHEET
+        );
       }
       this.#update();
-    } else if (event.type == "pageshow" || event.changedKeys.includes(this.#key)) {
+    } else if (
+      event.type == "pageshow" ||
+      event.changedKeys.includes(this.#key)
+    ) {
       this.#update();
     }
   }
@@ -70,7 +79,7 @@ export class HilalThemeChild extends JSWindowActorChild {
   }
 }
 
-// The other name that HilalActorRegistry registers it with.
+/** The other name that HilalActorRegistry registers it with. */
 export class HilalErrorPageThemeChild extends HilalThemeChild {}
 
 /** Hilal's own website is told that it runs in Hilal, and with which accent. */

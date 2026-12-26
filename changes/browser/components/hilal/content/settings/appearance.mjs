@@ -4,6 +4,7 @@
 
 /* global CONFIG_PANES */
 
+// eslint-disable-next-line import/no-unassigned-import
 import "chrome://browser/content/preferences/config/appearance.mjs";
 import { Preferences } from "chrome://global/content/preferences/Preferences.mjs";
 import { SettingGroupManager } from "chrome://browser/content/preferences/config/SettingGroupManager.mjs";
@@ -50,7 +51,10 @@ for (const id of ["hilalAccent", "hilalOwnAccent"]) {
     visible: () => !HilalTheme.usesWorkspaceColors,
   });
 }
-Preferences.addSetting({ id: "hilalFollowSite", pref: "hilal.theme.followSite" });
+Preferences.addSetting({
+  id: "hilalFollowSite",
+  pref: "hilal.theme.followSite",
+});
 Preferences.addSetting({ id: "hilalGlass", pref: "hilal.glass.mode" });
 
 SettingGroupManager.get("browserTheme").items.unshift(
@@ -83,11 +87,14 @@ SettingGroupManager.get("browserTheme").items.unshift(
     id: "hilalAccent",
     l10nId: "hilal-settings-accent",
     control: "moz-visual-picker",
-    options: HilalColors.choices.map(({ name, hex }) => ({
-      value: hex,
+    options: HilalColors.choices.map(color => ({
+      value: color.hex,
       l10nId: "hilal-color-choice",
-      l10nArgs: { name },
-      controlAttrs: { class: "hilal-swatch", style: `--hilal-swatch: ${hex}` },
+      l10nArgs: { name: color.name },
+      controlAttrs: {
+        class: "hilal-swatch",
+        style: `--hilal-swatch: ${color.hex}`,
+      },
     })),
   },
   {
@@ -108,7 +115,10 @@ SettingGroupManager.get("browserTheme").items.unshift(
   }
 );
 
-Preferences.addSetting({ id: "hilalAutomaticBoosts", pref: "hilal.boosts.auto.mode" });
+Preferences.addSetting({
+  id: "hilalAutomaticBoosts",
+  pref: "hilal.boosts.auto.mode",
+});
 Preferences.addSetting({
   id: "hilalDarkenPages",
   pref: "hilal.boosts.auto.darken",
@@ -140,7 +150,10 @@ SettingGroupManager.registerGroups({
         control: "moz-radio-group",
         options: [
           { value: "off", l10nId: "hilal-settings-automatic-boosts-off" },
-          { value: "compatible", l10nId: "hilal-settings-automatic-boosts-compatible" },
+          {
+            value: "compatible",
+            l10nId: "hilal-settings-automatic-boosts-compatible",
+          },
           { value: "all", l10nId: "hilal-settings-automatic-boosts-all" },
         ],
       },
@@ -152,17 +165,20 @@ SettingGroupManager.registerGroups({
     headingLevel: 2,
     iconSrc: "chrome://browser/content/hilal/icons/palette.svg",
     items: [
-      { id: "hilalIconFollowsAccent", l10nId: "hilal-settings-icon-follows-accent" },
+      {
+        id: "hilalIconFollowsAccent",
+        l10nId: "hilal-settings-icon-follows-accent",
+      },
       {
         id: "hilalIcon",
         control: "moz-visual-picker",
-        options: HilalAppIcon.COLORS.map(name => ({
-          value: name,
+        options: HilalAppIcon.COLORS.map(color => ({
+          value: color,
           l10nId: "hilal-settings-icon-choice",
-          l10nArgs: { name },
+          l10nArgs: { name: color },
           controlAttrs: {
             class: "hilal-icon",
-            imagesrc: `chrome://branding/content/logos/logo-${name}.png`,
+            imagesrc: `chrome://branding/content/logos/logo-${color}.png`,
           },
         })),
       },

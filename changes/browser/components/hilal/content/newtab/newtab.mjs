@@ -7,6 +7,7 @@
  * so that all open pages show the same. Most of them only matter to newtab.css.
  */
 
+// eslint-disable-next-line import/no-unassigned-import
 import "chrome://global/content/elements/moz-toggle.mjs";
 import { backgroundImage } from "chrome://browser/content/hilal/newtab/background-image.mjs";
 
@@ -39,12 +40,18 @@ let turns = 0;
 
 function showTime() {
   const now = new Date();
-  const hourCycle = { 12: "h12", 24: "h23" }[prefs.getStringPref("hilal.newtab.clock.format")];
+  const hourCycle = { 12: "h12", 24: "h23" }[
+    prefs.getStringPref("hilal.newtab.clock.format")
+  ];
   const format = new Services.intl.DateTimeFormat(
     undefined,
-    hourCycle ? { hour: "numeric", minute: "2-digit", hourCycle } : { timeStyle: "short" }
+    hourCycle
+      ? { hour: "numeric", minute: "2-digit", hourCycle }
+      : { timeStyle: "short" }
   );
-  const parts = new Map(format.formatToParts(now).map(({ type, value }) => [type, value]));
+  const parts = new Map(
+    format.formatToParts(now).map(({ type, value }) => [type, value])
+  );
   if (parts.get("minute") != $("minute").textContent) {
     $("clock").style.setProperty("--turns", ++turns);
   }
@@ -100,7 +107,10 @@ function makeShortcut(site, index) {
 
   const icon = shortcut.querySelector(".icon");
   const { DEFAULTS } = HilalShapes;
-  icon.style.setProperty("--shape", HilalShapes.toImage(DEFAULTS[index % DEFAULTS.length]));
+  icon.style.setProperty(
+    "--shape",
+    HilalShapes.toImage(DEFAULTS[index % DEFAULTS.length])
+  );
   icon.dataset.letter = [...site.title][0];
   const image = icon.querySelector("img");
   const { tippyTopIcon } = icons.processSite({ url: site.url });
@@ -145,7 +155,9 @@ $("editor").addEventListener("submit", () => {
   const address = $("address").value.trim();
   sites[edited] = {
     title: $("name").value.trim(),
-    url: /^[a-z][a-z0-9+.-]*:\D/i.test(address) ? address : `https://${address}`,
+    url: /^[a-z][a-z0-9+.-]*:\D/i.test(address)
+      ? address
+      : `https://${address}`,
   };
   saveSites();
 });
@@ -158,7 +170,9 @@ $("bookmarks").addEventListener("click", () => {
 $("history").addEventListener("click", () => {
   getWindow().SidebarController.show("viewHistorySidebar");
 });
-$("downloads").addEventListener("click", () => getWindow().BrowserCommands.downloadsUI());
+$("downloads").addEventListener("click", () =>
+  getWindow().BrowserCommands.downloadsUI()
+);
 $("settings").addEventListener("click", () => getWindow().openPreferences());
 
 /* The sheet with the page's settings */
@@ -179,7 +193,9 @@ function showImage() {
       swatch.value = color;
       swatch.checked = color == HilalTheme.accentOf(getWindow());
       swatch.style.setProperty("--hilal-swatch", color);
-      document.l10n.setAttributes(swatch, "hilal-newtab-seed", { number: index + 1 });
+      document.l10n.setAttributes(swatch, "hilal-newtab-seed", {
+        number: index + 1,
+      });
       return swatch;
     })
   );
@@ -206,8 +222,8 @@ $("sheet").addEventListener("toggle", ({ target }) => {
 });
 $("choose-image").addEventListener("click", () => fileField.click());
 $("defaults").addEventListener("click", () => {
-  for (const { name } of $("sheet").querySelectorAll("[name^='hilal.']")) {
-    prefs.clearUserPref(name);
+  for (const field of $("sheet").querySelectorAll("[name^='hilal.']")) {
+    prefs.clearUserPref(field.name);
   }
   backgroundImage.remove();
 });
@@ -230,7 +246,9 @@ function update(_subject, _topic, pref) {
   }
 }
 prefs.addObserver(PREF_BRANCH, update);
-window.addEventListener("unload", () => prefs.removeObserver(PREF_BRANCH, update));
+window.addEventListener("unload", () =>
+  prefs.removeObserver(PREF_BRANCH, update)
+);
 
 update();
 runClock();

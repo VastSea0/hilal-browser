@@ -12,7 +12,10 @@ export class HilalPageColorsChild extends JSWindowActorChild {
       (Services.prefs.getBoolPref("hilal.theme.followSite") ||
         Services.prefs.getStringPref("hilal.boosts.auto.mode") != "off")
     ) {
-      this.sendAsyncMessage("Colors", { accent: this.#accent, isDark: this.#isDark });
+      this.sendAsyncMessage("Colors", {
+        accent: this.#accent,
+        isDark: this.#isDark,
+      });
     }
   }
 
@@ -20,12 +23,20 @@ export class HilalPageColorsChild extends JSWindowActorChild {
   get #accent() {
     const { document, contentWindow } = this;
     const names = [...document.querySelectorAll('meta[name="theme-color"]')];
-    const name = names.find(({ media }) => !media || contentWindow.matchMedia(media).matches);
+    const name = names.find(
+      ({ media }) => !media || contentWindow.matchMedia(media).matches
+    );
     const header = document.querySelector("header, nav, [role=banner]");
     const link = document.querySelector("a[href]");
-    const colors = [name?.content, this.#style(header)?.backgroundColor, this.#style(link)?.color];
+    const colors = [
+      name?.content,
+      this.#style(header)?.backgroundColor,
+      this.#style(link)?.color,
+    ];
     return colors.find(
-      color => InspectorUtils.isValidCSSColor(color) && HilalColors.toOklch(color).chroma > 0.05
+      color =>
+        InspectorUtils.isValidCSSColor(color) &&
+        HilalColors.toOklch(color).chroma > 0.05
     );
   }
 

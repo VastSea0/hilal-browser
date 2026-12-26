@@ -9,6 +9,7 @@
  */
 
 /* global CONFIG_PANES */
+/* eslint-disable import/no-unassigned-import */
 
 import "chrome://browser/content/hilal/settings/appearance.mjs";
 import "chrome://browser/content/hilal/settings/home.mjs";

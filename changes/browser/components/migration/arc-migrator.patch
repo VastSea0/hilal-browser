@@ -33,18 +33,19 @@ index 8815f8324648..8e2a9bd68c7b 100644
            ["ULibDir", "Application Support", "BraveSoftware", "Brave-Browser"],
          ],
 diff --git a/browser/components/migration/ChromeProfileMigrator.sys.mjs b/browser/components/migration/ChromeProfileMigrator.sys.mjs
-index 69b6a9056637..6844cd5484bf 100644
+index 69b6a9056637..e73e91cb96e8 100644
 --- a/browser/components/migration/ChromeProfileMigrator.sys.mjs
 +++ b/browser/components/migration/ChromeProfileMigrator.sys.mjs
-@@ -17,6 +17,7 @@ const lazy = {};
+@@ -17,6 +17,8 @@ const lazy = {};
  ChromeUtils.defineESModuleGetters(lazy, {
    ChromeMigrationUtils: "resource:///modules/ChromeMigrationUtils.sys.mjs",
    FormHistory: "resource://gre/modules/FormHistory.sys.mjs",
-+  HilalArcSidebar: "moz-src:///browser/components/hilal/HilalArcSidebar.sys.mjs",
++  HilalArcSidebar:
++    "moz-src:///browser/components/hilal/HilalArcSidebar.sys.mjs",
    NetUtil: "resource://gre/modules/NetUtil.sys.mjs",
    PlacesUtils: "resource://gre/modules/PlacesUtils.sys.mjs",
    Qihoo360seMigrationUtils: "resource:///modules/360seMigrationUtils.sys.mjs",
-@@ -1148,6 +1149,52 @@ export class BraveProfileMigrator extends ChromeProfileMigrator {
+@@ -1148,6 +1150,52 @@ export class BraveProfileMigrator extends ChromeProfileMigrator {
    _keychainAccountName = "Brave Browser";
  }
  

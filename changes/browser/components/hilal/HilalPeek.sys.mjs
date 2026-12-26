@@ -18,19 +18,22 @@ ChromeUtils.defineESModuleGetters(lazy, {
 
 const isEnabled = () => Services.prefs.getBoolPref("hilal.peek.enabled");
 
+/** A card over one page. */
 class Peek {
   #win;
   #page;
   #card;
   #split;
 
-  /** Opens the tab `card` over the tab `page`. */
+  // Opens the tab `card` over the tab `page`.
   constructor(win, page, card) {
     const { gBrowser } = win;
     this.#win = win;
     this.#page = page;
     this.#card = card;
-    this.#split = gBrowser.addTabSplitView([page, card], { insertBefore: page });
+    this.#split = gBrowser.addTabSplitView([page, card], {
+      insertBefore: page,
+    });
     gBrowser.selectedTab = card;
     this.#mark(true);
     gBrowser.tabContainer.addEventListener("SplitViewRemoved", this);
@@ -73,7 +76,9 @@ class Peek {
         break;
       case "TabSelect":
         // Firefox is still busy with the tab that was selected before.
-        this.#win.queueMicrotask(() => gBrowser.removeTab(this.#card, { animate: false }));
+        this.#win.queueMicrotask(() =>
+          gBrowser.removeTab(this.#card, { animate: false })
+        );
         break;
       case "mousedown":
         // The page has the tab panels on top of it, which dim it.
@@ -105,7 +110,9 @@ class Peek {
     const { gBrowser } = this.#win;
     gBrowser.tabpanels.setAttribute("hilal-peek", "closing");
     const [, panel] = this.#split.panels;
-    await Promise.allSettled(panel.getAnimations().map(({ finished }) => finished));
+    await Promise.allSettled(
+      panel.getAnimations().map(({ finished }) => finished)
+    );
     if (this.#split.hasAttribute("hilal-peek")) {
       gBrowser.selectedTab = this.#page;
     }
@@ -133,9 +140,9 @@ export const HilalPeek = {
     lazy.ClickHandlerParent.addContentClickListener(this);
   },
 
-  /** A page got a click on a link that Firefox itself does nothing about. */
+  // A page got a click on a link that Firefox itself does nothing about.
   onContentClick(browser, data) {
-    const win = browser.ownerDocument.defaultView;
+    const win = browser.documentGlobal;
     if (
       isEnabled() &&
       data.href &&
@@ -148,7 +155,9 @@ export const HilalPeek = {
       open(win, data.href, {
         triggeringPrincipal: data.triggeringPrincipal,
         referrerInfo: lazy.E10SUtils.deserializeReferrerInfo(data.referrerInfo),
-        policyContainer: lazy.E10SUtils.deserializePolicyContainer(data.policyContainer),
+        policyContainer: lazy.E10SUtils.deserializePolicyContainer(
+          data.policyContainer
+        ),
       });
     }
   },
@@ -159,7 +168,10 @@ export const HilalPeek = {
     menu.addEventListener("popupshowing", ({ target }) => {
       if (target == menu) {
         const { onLink, onMailtoLink, onTelLink } = win.gContextMenu;
-        item.hidden = !(isEnabled() && win.toolbar.visible && onLink) || onMailtoLink || onTelLink;
+        item.hidden =
+          !(isEnabled() && win.toolbar.visible && onLink) ||
+          onMailtoLink ||
+          onTelLink;
       }
     });
     item.addEventListener("command", () => {

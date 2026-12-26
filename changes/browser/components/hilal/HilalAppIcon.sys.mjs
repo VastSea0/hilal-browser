@@ -15,12 +15,16 @@ import { HilalColors } from "moz-src:///browser/components/hilal/HilalColors.sys
 import { HilalTheme } from "moz-src:///browser/components/hilal/HilalTheme.sys.mjs";
 
 async function setDockIcon(color) {
-  const dock = Cc["@mozilla.org/widget/macdocksupport;1"].getService(Ci.nsIMacDockSupport);
+  const dock = Cc["@mozilla.org/widget/macdocksupport;1"].getService(
+    Ci.nsIMacDockSupport
+  );
   if (color == "default") {
     dock.setApplicationIcon(null);
     return;
   }
-  const response = await fetch(`chrome://branding/content/logos/macos-${color}.png`);
+  const response = await fetch(
+    `chrome://branding/content/logos/macos-${color}.png`
+  );
   const image = Cc["@mozilla.org/image/tools;1"]
     .getService(Ci.imgITools)
     .decodeImageFromArrayBuffer(await response.arrayBuffer(), "image/png");

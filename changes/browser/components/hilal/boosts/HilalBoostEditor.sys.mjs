@@ -13,8 +13,10 @@ ChromeUtils.defineESModuleGetters(lazy, {
   askToDelete: "moz-src:///browser/components/hilal/HilalPrompts.sys.mjs",
   BrowserUtils: "resource://gre/modules/BrowserUtils.sys.mjs",
   DevToolsShim: "chrome://devtools-startup/content/DevToolsShim.sys.mjs",
-  HilalBoostFiles: "moz-src:///browser/components/hilal/boosts/HilalBoostFiles.sys.mjs",
-  HilalBoostShare: "moz-src:///browser/components/hilal/boosts/HilalBoostShare.sys.mjs",
+  HilalBoostFiles:
+    "moz-src:///browser/components/hilal/boosts/HilalBoostFiles.sys.mjs",
+  HilalBoostShare:
+    "moz-src:///browser/components/hilal/boosts/HilalBoostShare.sys.mjs",
   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
   require: "resource://devtools/shared/loader/Loader.sys.mjs",
 });
@@ -57,7 +59,7 @@ function showValue(field, value) {
   }
 }
 
-function valueOf(field) {
+function readValue(field) {
   if (field.localName == "moz-toggle") {
     return field.pressed;
   }
@@ -67,7 +69,7 @@ function valueOf(field) {
   return isOpposite(field) ? 1 - field.valueAsNumber : field.valueAsNumber;
 }
 
-/** Calls back for every move of a pointer until it goes up. */
+// Calls back for every move of a pointer until it goes up.
 function follow({ pointerId }, element, callback) {
   element.setPointerCapture(pointerId);
   element.addEventListener("pointermove", callback);
@@ -84,7 +86,10 @@ function follow({ pointerId }, element, callback) {
  * popups.inc.xhtml.
  */
 class BoostEditor {
-  QueryInterface = ChromeUtils.generateQI(["nsIObserver", "nsISupportsWeakReference"]);
+  QueryInterface = ChromeUtils.generateQI([
+    "nsIObserver",
+    "nsISupportsWeakReference",
+  ]);
 
   #browser;
   #win;
@@ -97,7 +102,7 @@ class BoostEditor {
 
   constructor(browser, id) {
     this.#browser = browser;
-    this.#win = browser.ownerDocument.defaultView;
+    this.#win = browser.documentGlobal;
     this.#domain = browser.currentURI.host;
     this.#id = id;
   }
@@ -108,14 +113,22 @@ class BoostEditor {
     this.#card = document.importNode(template.content, true).firstElementChild;
     this.#get(".site").textContent = this.#domain.replace(/^www\./, "");
     if (!this.#id) {
-      const values = HilalAutomaticBoosts.get(this.#domain, this.#win) ?? HilalBoosts.DEFAULTS;
+      const values =
+        HilalAutomaticBoosts.get(this.#domain, this.#win) ??
+        HilalBoosts.DEFAULTS;
       const number = HilalBoosts.list(this.#domain).length + 1;
-      const boostName = await document.l10n.formatValue("hilal-boost-new-name", { number });
+      const boostName = await document.l10n.formatValue(
+        "hilal-boost-new-name",
+        { number }
+      );
       this.#draft = { ...values, boostName };
     } else if (HilalBoosts.active(this.#domain)?.id != this.#id) {
       HilalBoosts.activate(this.#domain, this.#id);
     }
-    await Promise.all([document.l10n.translateFragment(this.#card), this.#addFonts()]);
+    await Promise.all([
+      document.l10n.translateFragment(this.#card),
+      this.#addFonts(),
+    ]);
 
     for (const type of EVENTS) {
       this.#card.addEventListener(type, this);
@@ -139,14 +152,19 @@ class BoostEditor {
       this.#browser.focus();
     }
     card.toggleAttribute("closing", true);
-    await Promise.allSettled(card.getAnimations().map(({ finished }) => finished));
+    await Promise.allSettled(
+      card.getAnimations().map(({ finished }) => finished)
+    );
     this.#code?.destroy();
     card.remove();
   }
 
   /** Closes the card when the tab has left the site. */
   update() {
-    if (!HilalBoosts.enabled || this.#page?.manager.documentURI.host != this.#domain) {
+    if (
+      !HilalBoosts.enabled ||
+      this.#page?.manager.documentURI.host != this.#domain
+    ) {
       this.close();
     }
   }
@@ -199,7 +217,10 @@ class BoostEditor {
 
     const { style } = this.#get(".wheel");
     style.setProperty("--hue", boost.dotAngleDeg);
-    style.setProperty("--light-hue", boost.dotAngleDeg + boost.secondaryDotAngleDegDelta);
+    style.setProperty(
+      "--light-hue",
+      boost.dotAngleDeg + boost.secondaryDotAngleDegDelta
+    );
     style.setProperty("--vividness", 1 - boost.saturation);
     this.#get(".wheel").inert = boost.autoTheme;
     this.#get("[name=tintBrowser]").disabled = boost.autoTheme;
@@ -209,10 +230,14 @@ class BoostEditor {
   // Fonts
 
   async #addFonts() {
-    const enumerator = Cc["@mozilla.org/gfx/fontenumerator;1"].getService(Ci.nsIFontEnumerator);
+    const enumerator = Cc["@mozilla.org/gfx/fontenumerator;1"].getService(
+      Ci.nsIFontEnumerator
+    );
     const names = await enumerator.EnumerateAllFontsAsync();
     const installed = names.filter(name => !GENERIC_FONTS.includes(name));
-    this.#get("select").append(...installed.map(name => new this.#win.Option(name)));
+    this.#get("select").append(
+      ...installed.map(name => new this.#win.Option(name))
+    );
   }
 
   #showFont(name) {
@@ -237,7 +262,10 @@ class BoostEditor {
       const { dotAngleDeg } = this.#boost;
       const values = isLight
         ? { secondaryDotAngleDegDelta: (angle - dotAngleDeg + 360) % 360 }
-        : { dotAngleDeg: angle, saturation: 1 - Math.min(Math.hypot(x, y) / (width * 0.4), 1) };
+        : {
+            dotAngleDeg: angle,
+            saturation: 1 - Math.min(Math.hypot(x, y) / (width * 0.4), 1),
+          };
       this.#change({ ...values, enableColorBoost: true });
     };
     turn(event);
@@ -295,13 +323,18 @@ class BoostEditor {
   #previewPicked(button) {
     const selector = button.textContent;
     const { zapSelectors } = this.#boost;
-    this.#page?.preview({ zapSelectors: zapSelectors.filter(other => other != selector) }, selector);
+    this.#page?.preview(
+      { zapSelectors: zapSelectors.filter(other => other != selector) },
+      selector
+    );
   }
 
   #unpick(button) {
     const { name } = button.closest("fieldset").dataset;
     const selector = button.textContent;
-    this.#change({ [name]: this.#boost[name].filter(other => other != selector) });
+    this.#change({
+      [name]: this.#boost[name].filter(other => other != selector),
+    });
     this.#page?.preview();
   }
 
@@ -314,7 +347,9 @@ class BoostEditor {
     const { name } = button.closest("fieldset")?.dataset ?? {};
     const isZap = name == "zapSelectors";
     const isFocus = name == "focusSelectors";
-    const others = [...this.#card.querySelectorAll("[value=pick]")].filter(it => it != button);
+    const others = [...this.#card.querySelectorAll("[value=pick]")].filter(
+      it => it != button
+    );
     button.ariaPressed = true;
     others.forEach(other => (other.disabled = true));
 
@@ -350,7 +385,9 @@ class BoostEditor {
     if (this.#get(".code iframe")) {
       return;
     }
-    const Editor = lazy.require("resource://devtools/client/shared/sourceeditor/editor.js");
+    const Editor = lazy.require(
+      "resource://devtools/client/shared/sourceeditor/editor.js"
+    );
     const code = new Editor({
       mode: Editor.modes.css,
       lineNumbers: true,
@@ -364,7 +401,9 @@ class BoostEditor {
     const win = code.container.contentWindow;
     const darkScheme = win.matchMedia("(prefers-color-scheme: dark)");
     const paint = () => {
-      win.document.documentElement.className = darkScheme.matches ? "theme-dark" : "theme-light";
+      win.document.documentElement.className = darkScheme.matches
+        ? "theme-dark"
+        : "theme-light";
     };
     darkScheme.addEventListener("change", paint);
     paint();
@@ -377,7 +416,8 @@ class BoostEditor {
     this.#card.dataset.view = "share";
     this.#get(".share input").value = prefs.getStringPref(AUTHOR_PREF);
     // Links from private windows should not say more than the user wants.
-    this.#get(".share moz-toggle").pressed = !lazy.PrivateBrowsingUtils.isWindowPrivate(this.#win);
+    this.#get(".share moz-toggle").pressed =
+      !lazy.PrivateBrowsingUtils.isWindowPrivate(this.#win);
     lazy.HilalBoostShare.draw(this.#page.manager, this.#get("canvas"));
   }
 
@@ -386,11 +426,16 @@ class BoostEditor {
     const boost = this.#boost;
     const author = this.#get(".share input").value.trim();
     const preview =
-      this.#get(".share moz-toggle").pressed && this.#get("canvas").toDataURL("image/jpeg", 0.85);
+      this.#get(".share moz-toggle").pressed &&
+      this.#get("canvas").toDataURL("image/jpeg", 0.85);
     const icon = gBrowser.getIcon(gBrowser.getTabForBrowser(this.#browser));
     button.disabled = true;
     try {
-      const link = await lazy.HilalBoostShare.upload(this.#domain, boost, { author, icon, preview });
+      const link = await lazy.HilalBoostShare.upload(this.#domain, boost, {
+        author,
+        icon,
+        preview,
+      });
       lazy.BrowserUtils.copyLink(link, boost.boostName);
       prefs.setStringPref(AUTHOR_PREF, author);
       this.#hint(button, "hilal-boost-link-copied");
@@ -426,7 +471,10 @@ class BoostEditor {
     const isSure = await lazy.askToDelete(
       this.#win,
       { id: "hilal-boost-delete-title" },
-      { id: "hilal-boost-delete-question", args: { name: this.#boost.boostName } },
+      {
+        id: "hilal-boost-delete-question",
+        args: { name: this.#boost.boostName },
+      },
       { id: "hilal-boost-delete-button" }
     );
     if (isSure) {
@@ -438,7 +486,9 @@ class BoostEditor {
     if (error) {
       console.error(error);
     }
-    this.#win.ConfirmationHint.show(button, message, { hideCheckmark: !!error });
+    this.#win.ConfirmationHint.show(button, message, {
+      hideCheckmark: !!error,
+    });
   }
 
   // Input
@@ -502,7 +552,10 @@ class BoostEditor {
       case "pointerdown":
         if (target.closest(".wheel")) {
           this.#turnWheel(event);
-        } else if (target.closest("header") && !target.closest("button, input, menupopup")) {
+        } else if (
+          target.closest("header") &&
+          !target.closest("button, input, menupopup")
+        ) {
           this.#move(event);
         }
         break;
@@ -511,7 +564,7 @@ class BoostEditor {
 
   #input(field) {
     const name = field.getAttribute("name");
-    const value = valueOf(field);
+    const value = readValue(field);
     if (!name || (name == "boostName" && !value.trim())) {
       return;
     }
@@ -539,7 +592,10 @@ class BoostEditor {
         this.#openMenu(button);
         break;
       case "reset":
-        this.#change({ ...HilalBoosts.DEFAULTS, boostName: this.#boost.boostName });
+        this.#change({
+          ...HilalBoosts.DEFAULTS,
+          boostName: this.#boost.boostName,
+        });
         break;
       case "import":
         this.#import();
@@ -560,9 +616,12 @@ class BoostEditor {
         this.#showCode();
         break;
       case "inspect":
-        lazy.DevToolsShim.showToolboxForTab(gBrowser.getTabForBrowser(this.#browser), {
-          toolId: "inspector",
-        });
+        lazy.DevToolsShim.showToolboxForTab(
+          gBrowser.getTabForBrowser(this.#browser),
+          {
+            toolId: "inspector",
+          }
+        );
         break;
       case "share":
         this.#showShare();
@@ -587,7 +646,7 @@ export const HilalBoostEditor = {
     await editor.open();
   },
 
-  /** Another page or another tab is showing. */
+  // Another page or another tab is showing.
   update({ gBrowser }) {
     editors.get(gBrowser.selectedBrowser)?.update();
   },

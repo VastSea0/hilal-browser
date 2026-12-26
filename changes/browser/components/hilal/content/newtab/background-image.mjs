@@ -20,7 +20,7 @@ const FOLDER = PathUtils.join(PathUtils.profileDir, "hilal-newtab");
 // The longest side of the copy
 const MAX_SIZE = 2560;
 
-/** Draws a picture with a longest side of this many pixels at the most. */
+// Draws a picture with a longest side of this many pixels at the most.
 function draw(picture, size) {
   const scale = Math.min(1, size / Math.max(picture.width, picture.height));
   const canvas = new OffscreenCanvas(
@@ -35,10 +35,8 @@ function draw(picture, size) {
   return canvas;
 }
 
-/**
- * The most striking colors of a picture, four at the most: averages of pixels
- * with a similar hue. Pale, dark and gray pixels do not count.
- */
+// The most striking colors of a picture, four at the most: averages of pixels
+// with a similar hue. Pale, dark and gray pixels do not count.
 function findColors(picture) {
   const canvas = draw(picture, 64);
   const { width, height } = canvas;
@@ -59,26 +57,32 @@ function findColors(picture) {
       const weight = Math.min(chroma, 0.25) * (1 - Math.abs(lightness - 0.62));
       group.pixels++;
       group.weight += weight;
-      group.sum = group.sum.map((value, channel) => value + weight * rgb[channel]);
+      group.sum = group.sum.map(
+        (value, channel) => value + weight * rgb[channel]
+      );
     }
   }
 
   const found = [];
   for (const group of groups.toSorted((a, b) => b.weight - a.weight)) {
-    const isNew = found.every(({ hue }) => ![1, HUES - 1].includes(Math.abs(hue - group.hue)));
+    const isNew = found.every(
+      ({ hue }) => ![1, HUES - 1].includes(Math.abs(hue - group.hue))
+    );
     if (isNew && group.pixels > 0.01 * width * height && found.length < 4) {
       found.push(group);
     }
   }
   const toHex = value => Math.round(value).toString(16).padStart(2, "0");
-  return found.map(({ sum, weight }) => "#" + sum.map(value => toHex(value / weight)).join(""));
+  return found.map(
+    ({ sum, weight }) => "#" + sum.map(value => toHex(value / weight)).join("")
+  );
 }
 
 export const backgroundImage = {
   /** @returns {?string} The address of the picture. */
   get url() {
-    const name = prefs.getStringPref(IMAGE_PREF);
-    return name && PathUtils.toFileURI(PathUtils.join(FOLDER, name));
+    const file = prefs.getStringPref(IMAGE_PREF);
+    return file && PathUtils.toFileURI(PathUtils.join(FOLDER, file));
   },
 
   /** @returns {string[]} The picture's own colors. */
@@ -89,14 +93,17 @@ export const backgroundImage = {
   /** @param {File} file The picture to use from now on. */
   async use(file) {
     const picture = await createImageBitmap(file);
-    const jpeg = await draw(picture, MAX_SIZE).convertToBlob({ type: "image/jpeg", quality: 0.9 });
+    const jpeg = await draw(picture, MAX_SIZE).convertToBlob({
+      type: "image/jpeg",
+      quality: 0.9,
+    });
     // Another name, or open pages would go on to show the old picture.
-    const name = `background-${Date.now()}.jpg`;
-    await IOUtils.write(PathUtils.join(FOLDER, name), await jpeg.bytes());
+    const fileName = `background-${Date.now()}.jpg`;
+    await IOUtils.write(PathUtils.join(FOLDER, fileName), await jpeg.bytes());
 
     const old = prefs.getStringPref(IMAGE_PREF);
     prefs.setStringPref(COLORS_PREF, findColors(picture).join());
-    prefs.setStringPref(IMAGE_PREF, name);
+    prefs.setStringPref(IMAGE_PREF, fileName);
     if (old) {
       await IOUtils.remove(PathUtils.join(FOLDER, old));
     }

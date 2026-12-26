@@ -13,15 +13,25 @@ ChromeUtils.defineESModuleGetters(lazy, {
   JSONFile: "resource://gre/modules/JSONFile.sys.mjs",
 });
 
-XPCOMUtils.defineLazyPreferenceGetter(lazy, "enabled", "hilal.boosts.enabled", true, () => {
-  for (const [domain, { activeBoostId, boostEntries }] of Object.entries(file?.data ?? {})) {
-    const size = boostEntries[activeBoostId]?.boostData.sizeOverride ?? DEFAULTS.sizeOverride;
-    if (size != DEFAULTS.sizeOverride) {
-      setZoom(domain, lazy.enabled ? size : DEFAULTS.sizeOverride);
+XPCOMUtils.defineLazyPreferenceGetter(
+  lazy,
+  "enabled",
+  "hilal.boosts.enabled",
+  true,
+  () => {
+    for (const [domain, { activeBoostId, boostEntries }] of Object.entries(
+      file?.data ?? {}
+    )) {
+      const size =
+        boostEntries[activeBoostId]?.boostData.sizeOverride ??
+        DEFAULTS.sizeOverride;
+      if (size != DEFAULTS.sizeOverride) {
+        setZoom(domain, lazy.enabled ? size : DEFAULTS.sizeOverride);
+      }
     }
+    Services.obs.notifyObservers(null, TOPIC);
   }
-  Services.obs.notifyObservers(null, TOPIC);
-});
+);
 
 const FILE = "hilal-boosts.jsonlz4";
 const TOPIC = "hilal-boosts-changed";
@@ -71,7 +81,10 @@ let loading;
 
 async function load() {
   const { profileDir } = PathUtils;
-  file = new lazy.JSONFile({ path: PathUtils.join(profileDir, FILE), compression: "lz4" });
+  file = new lazy.JSONFile({
+    path: PathUtils.join(profileDir, FILE),
+    compression: "lz4",
+  });
   await file.load();
 
   // Hilal 0.5 stored Boosts before anything was changed in them, and their
@@ -85,7 +98,9 @@ async function load() {
       if (changeWasMade === false) {
         delete boostEntries[id];
       } else if (changeWasMade) {
-        const customCSS = await IOUtils.readUTF8(PathUtils.join(folder, `${id}.css`)).catch(() => "");
+        const customCSS = await IOUtils.readUTF8(
+          PathUtils.join(folder, `${id}.css`)
+        ).catch(() => "");
         entry.boostData = clean({ ...entry.boostData, customCSS });
       }
     }
@@ -96,10 +111,8 @@ async function load() {
   }
 }
 
-/**
- * Makes a Boost out of values from anywhere. What is missing or of the wrong
- * kind gets its default.
- */
+// Makes a Boost out of values from anywhere. What is missing or of the wrong
+// kind gets its default.
 function clean(values) {
   const boost = {};
   for (const [name, normal] of Object.entries(DEFAULTS)) {
@@ -148,17 +161,23 @@ function isSelector(value) {
   return (
     typeof value == "string" &&
     CSS.supports(`selector(:not(${value}))`) &&
-    !tokensOf(value).some(({ tokenType }) => NOT_IN_SELECTORS.includes(tokenType))
+    !tokensOf(value).some(({ tokenType }) =>
+      NOT_IN_SELECTORS.includes(tokenType)
+    )
   );
 }
 
-const LOADING_FUNCTIONS = ["image", "image-set", "-webkit-image-set", "src", "url"];
+const LOADING_FUNCTIONS = [
+  "image",
+  "image-set",
+  "-webkit-image-set",
+  "src",
+  "url",
+];
 
-/**
- * The style sheets of Boosts have more rights than those of a page. One from
- * somebody else must not load anything: together with selectors for what the
- * user typed, that would send it to them.
- */
+// The style sheets of Boosts have more rights than those of a page. One from
+// somebody else must not load anything: together with selectors for what the
+// user typed, that would send it to them.
 function withoutLoads(css) {
   let safe = "";
   let isImport = false;
@@ -175,7 +194,10 @@ function withoutLoads(css) {
       }
     } else if (tokenType == "AtKeyword" && value.toLowerCase() == "import") {
       isImport = true;
-    } else if (tokenType == "Function" && LOADING_FUNCTIONS.includes(value.toLowerCase())) {
+    } else if (
+      tokenType == "Function" &&
+      LOADING_FUNCTIONS.includes(value.toLowerCase())
+    ) {
       depth = 1;
       safe += "none";
     } else if (["UnquotedUrl", "BadUrl"].includes(tokenType)) {
@@ -189,7 +211,9 @@ function withoutLoads(css) {
 
 // Firefox remembers the zoom of every site. The size of a Boost is just that.
 function setZoom(domain, size) {
-  const contentPrefs = Cc["@mozilla.org/content-pref/service;1"].getService(Ci.nsIContentPrefService2);
+  const contentPrefs = Cc["@mozilla.org/content-pref/service;1"].getService(
+    Ci.nsIContentPrefService2
+  );
   // Private windows have a memory of their own.
   for (const context of [null, Cu.createPrivateLoadContext()]) {
     if (size == DEFAULTS.sizeOverride) {
@@ -203,7 +227,10 @@ function setZoom(domain, size) {
 function update(domain, change) {
   const sizeInUse = () => (HilalBoosts.active(domain) ?? DEFAULTS).sizeOverride;
   const size = sizeInUse();
-  const site = (file.data[domain] ??= { activeBoostId: null, boostEntries: {} });
+  const site = (file.data[domain] ??= {
+    activeBoostId: null,
+    boostEntries: {},
+  });
   change(site);
   if (!Object.keys(site.boostEntries).length) {
     delete file.data[domain];
@@ -237,34 +264,40 @@ export const HilalBoosts = {
     return loading;
   },
 
-  /** @returns {?Set<string>} The domains that use a Boost, null if not read yet. */
+  // The domains that use a Boost as a Set, or null if they are not read yet.
   get sites() {
     const data = file?.data;
-    return data ? new Set(Object.keys(data).filter(domain => this.active(domain))) : null;
+    return data
+      ? new Set(Object.keys(data).filter(domain => this.active(domain)))
+      : null;
   },
 
-  /** @returns {object[]} The Boosts of a site, each with its id. */
+  // The Boosts of a site, each with its id.
   list(domain) {
     const { boostEntries } = file?.data[domain] ?? {};
-    return Object.entries(boostEntries ?? {}).map(([id, { boostData }]) => ({ ...boostData, id }));
+    return Object.entries(boostEntries ?? {}).map(([id, { boostData }]) => ({
+      ...boostData,
+      id,
+    }));
   },
 
-  /** @returns {?object} */
   get(domain, id) {
     return this.list(domain).find(boost => boost.id == id) ?? null;
   },
 
-  /** @returns {?object} The Boost that the site uses. */
+  // The Boost that the site uses, or null.
   active(domain) {
-    return lazy.enabled ? this.get(domain, file?.data[domain]?.activeBoostId) : null;
+    return lazy.enabled
+      ? this.get(domain, file?.data[domain]?.activeBoostId)
+      : null;
   },
 
-  /** @param {?string} id The Boost that the site uses from now on, if any. */
+  // The site uses the Boost with this id from now on, or none if it is null.
   activate(domain, id) {
     update(domain, site => (site.activeBoostId = id));
   },
 
-  /** @returns {string} The id of a new Boost, which the site uses from now on. */
+  // The site uses the new Boost from now on. Returns its id.
   add(domain, values) {
     const id = Services.uuid.generateUUID().toString().slice(1, -1);
     update(domain, site => {
@@ -274,7 +307,7 @@ export const HilalBoosts = {
     return id;
   },
 
-  /** Changes some values of a Boost, which the site uses from then on. */
+  // Changes some values of a Boost, which the site uses from then on.
   change(domain, id, values) {
     update(domain, site => {
       Object.assign(site.boostEntries[id].boostData, values);
@@ -286,7 +319,7 @@ export const HilalBoosts = {
     update(domain, ({ boostEntries }) => delete boostEntries[id]);
   },
 
-  /** @returns {object} Safe values for `add` from what came in a file or a link. */
+  // Makes safe values for `add` out of what came in a file or a link.
   fromOutside(values) {
     const boost = clean(values);
     return { ...boost, customCSS: withoutLoads(boost.customCSS) };

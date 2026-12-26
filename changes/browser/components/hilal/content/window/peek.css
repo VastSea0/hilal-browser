@@ -40,7 +40,9 @@
 
       > .browserContainer {
         border-radius: 22px;
-        box-shadow: 0 12px 28px -6px rgb(0 0 0 / 0.28), 0 40px 90px -12px rgb(0 0 0 / 0.42);
+        box-shadow:
+          0 12px 28px -6px rgb(0 0 0 / 0.28),
+          0 40px 90px -12px rgb(0 0 0 / 0.42);
       }
     }
   }

@@ -22,12 +22,15 @@ function openAsTab(win) {
     main.gBrowser.adoptTab(selectedTab, { selectTab: true });
     main.focus();
   } else {
-    lazy.BrowserWindowTracker.openWindow({ private: isPrivate, args: selectedTab });
+    lazy.BrowserWindowTracker.openWindow({
+      private: isPrivate,
+      args: selectedTab,
+    });
   }
 }
 
 export const HilalMiniWindow = {
-  /** The features of a small window in the middle of the screen. */
+  // The features of a small window in the middle of the screen.
   featuresFor({ screen }) {
     const width = Math.round(Math.min(1040, screen.availWidth * 0.62));
     const height = Math.round(Math.min(760, screen.availHeight * 0.78));

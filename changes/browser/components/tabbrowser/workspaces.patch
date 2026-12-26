@@ -78,18 +78,19 @@ index c42b1a1a8df6..48f39a7838b7 100644
  
        // We want to explicitly set this param rather than carry it over to
 diff --git a/browser/modules/BrowserDOMWindow.sys.mjs b/browser/modules/BrowserDOMWindow.sys.mjs
-index 29c5b1510696..ab9ee4b796ce 100644
+index 29c5b1510696..e3f092a2d7d6 100644
 --- a/browser/modules/BrowserDOMWindow.sys.mjs
 +++ b/browser/modules/BrowserDOMWindow.sys.mjs
-@@ -10,6 +10,7 @@ import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
+@@ -10,6 +10,8 @@ import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
  let lazy = {};
  
  ChromeUtils.defineESModuleGetters(lazy, {
-+  HilalMiniWindow: "moz-src:///browser/components/hilal/HilalMiniWindow.sys.mjs",
++  HilalMiniWindow:
++    "moz-src:///browser/components/hilal/HilalMiniWindow.sys.mjs",
    NimbusFeatures: "resource://nimbus/ExperimentAPI.sys.mjs",
    TaskbarTabsUtils: "resource:///modules/taskbartabs/TaskbarTabsUtils.sys.mjs",
    URILoadingHelper: "resource:///modules/URILoadingHelper.sys.mjs",
-@@ -250,6 +251,7 @@ export class BrowserDOMWindow {
+@@ -250,6 +252,7 @@ export class BrowserDOMWindow {
      var openingUserContextId =
        (guessUserContextIdEnabled &&
          lazy.URILoadingHelper.guessUserContextId(aURI)) ||
@@ -97,7 +98,7 @@ index 29c5b1510696..ab9ee4b796ce 100644
        Ci.nsIScriptSecurityManager.DEFAULT_USER_CONTEXT_ID;
  
      if (aOpenWindowInfo && isExternal) {
-@@ -316,7 +318,9 @@ export class BrowserDOMWindow {
+@@ -316,7 +319,9 @@ export class BrowserDOMWindow {
          // FIXME: Bug 408379. So how come this doesn't send the
          // referrer like the other loads do?
          var url = aURI && aURI.spec;
@@ -108,7 +109,7 @@ index 29c5b1510696..ab9ee4b796ce 100644
          if (isPrivate) {
            features += ",private";
          }
-@@ -338,7 +342,7 @@ export class BrowserDOMWindow {
+@@ -338,7 +343,7 @@ export class BrowserDOMWindow {
              null,
              null,
              null,

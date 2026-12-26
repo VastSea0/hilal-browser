@@ -33,12 +33,16 @@ class WorkspaceActionsProvider extends ActionsProvider {
   }
 
   async queryActions({ tokens }) {
-    const { gHilalWorkspaces } = lazy.BrowserWindowTracker.getTopWindow({ private: false });
+    const { gHilalWorkspaces } = lazy.BrowserWindowTracker.getTopWindow({
+      private: false,
+    });
     return HilalWorkspaces.list
       .filter(
         ({ id, name }) =>
           id != gHilalWorkspaces.active.id &&
-          tokens.every(({ lowerCaseValue }) => name.toLowerCase().includes(lowerCaseValue))
+          tokens.every(({ lowerCaseValue }) =>
+            name.toLowerCase().includes(lowerCaseValue)
+          )
       )
       .map(
         ({ id, name }) =>

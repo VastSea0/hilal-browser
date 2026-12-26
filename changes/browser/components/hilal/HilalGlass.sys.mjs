@@ -22,7 +22,8 @@ const NEW_TAB_PAGES = ["about:home", "about:newtab"];
 const isOn = () => Services.prefs.getStringPref("hilal.glass.mode") != "off";
 
 // The default branch leaves nothing behind in the profile.
-const setDefault = (pref, value) => Services.prefs.getDefaultBranch("").setBoolPref(pref, value);
+const setDefault = (pref, value) =>
+  Services.prefs.getDefaultBranch("").setBoolPref(pref, value);
 
 function updateMica() {
   if (AppConstants.platform == "win") {
@@ -50,7 +51,10 @@ export const HilalGlass = {
 
   initWindow(win) {
     const opacity = Services.prefs.getIntPref("hilal.glass.opacity");
-    win.document.documentElement.style.setProperty("--hilal-glass-opacity", `${opacity}%`);
+    win.document.documentElement.style.setProperty(
+      "--hilal-glass-opacity",
+      `${opacity}%`
+    );
   },
 
   /**

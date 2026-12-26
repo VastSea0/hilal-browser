@@ -14,15 +14,26 @@ const ICONS = `[class*="icon" i], [class*="symbol" i], [class*="fa-"], i[class],
 const TEXT_CASES = ["capitalize", "uppercase", "lowercase"];
 
 // Kinds of fonts, which are not written in quotes
-export const GENERIC_FONTS = ["system-ui", "serif", "sans-serif", "monospace", "cursive", "fantasy", "math"];
+export const GENERIC_FONTS = [
+  "system-ui",
+  "serif",
+  "sans-serif",
+  "monospace",
+  "cursive",
+  "fantasy",
+  "math",
+];
 
 function fontRule({ fontFamily, textCaseOverride }) {
   const name = fontFamily.replace(/["\\\r\n\f]/g, "");
   const family = GENERIC_FONTS.includes(name) ? name : `"${name}", sans-serif`;
   const font = name && `font-family: ${family} !important;`;
   const textCase =
-    TEXT_CASES.includes(textCaseOverride) && `text-transform: ${textCaseOverride} !important;`;
-  return font || textCase ? `body, body :not(${ICONS}) { ${font || ""} ${textCase || ""} }` : "";
+    TEXT_CASES.includes(textCaseOverride) &&
+    `text-transform: ${textCaseOverride} !important;`;
+  return font || textCase
+    ? `body, body :not(${ICONS}) { ${font || ""} ${textCase || ""} }`
+    : "";
 }
 
 const zapRule = selector => `${selector} { display: none !important; }`;
@@ -63,7 +74,7 @@ html:has(${elements}) {
 
 /** What a Boost changes on a page and in the browser. */
 export const HilalBoostLook = {
-  /** @returns {string} A style sheet for the page. */
+  // The style sheet for the page.
   styleSheet(boost) {
     const { zapSelectors, focusSelectors, customCSS } = boost;
     return [
@@ -86,19 +97,23 @@ export const HilalBoostLook = {
     if (boost.enableColorBoost) {
       const { r, g, b } = InspectorUtils.colorToRGBA(this.tint(boost, win));
       const strength = Math.round(255 * (1 - boost.contrast));
-      const rotation = ((Math.round(boost.secondaryDotAngleDegDelta) % 360) + 360) % 360;
-      colors += rotation * 2 ** 32 + strength * 2 ** 24 + r * 2 ** 16 + g * 2 ** 8 + b;
+      const rotation =
+        ((Math.round(boost.secondaryDotAngleDegDelta) % 360) + 360) % 360;
+      colors +=
+        rotation * 2 ** 32 + strength * 2 ** 24 + r * 2 ** 16 + g * 2 ** 8 + b;
     }
     return colors;
   },
 
-  /** @returns {string} The color that those of the page move toward. */
+  // The color that those of the page move toward.
   tint({ autoTheme, dotAngleDeg, saturation, brightness }, win) {
-    const hue = autoTheme ? HilalTheme.accentOf(win) : `hsl(${dotAngleDeg} 100 50)`;
+    const hue = autoTheme
+      ? HilalTheme.accentOf(win)
+      : `hsl(${dotAngleDeg} 100 50)`;
     return `hsl(from ${hue} h min(s, ${100 * (1 - saturation)}) ${10 + 90 * brightness})`;
   },
 
-  /** @returns {?string} The accent that the browser takes from the page, "#rrggbb". */
+  // The accent that the browser takes from the page as "#rrggbb", or null.
   accent({ enableColorBoost, tintBrowser, autoTheme, dotAngleDeg }) {
     return enableColorBoost && tintBrowser && !autoTheme
       ? HilalColors.toHex(`hsl(${dotAngleDeg} 75 55)`)

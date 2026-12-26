@@ -18,7 +18,11 @@ ChromeUtils.defineESModuleGetters(lazy, {
   PlacesUtils: "resource://gre/modules/PlacesUtils.sys.mjs",
 });
 
-ChromeUtils.defineLazyGetter(lazy, "l10n", () => new Localization(["browser/hilal.ftl"], true));
+ChromeUtils.defineLazyGetter(
+  lazy,
+  "l10n",
+  () => new Localization(["browser/hilal.ftl"], true)
+);
 
 const MAX_TABS = 300;
 const MAX_DEPTH = 16;
@@ -119,7 +123,8 @@ function buildNodes(ids, items, depth = 0) {
     } else if (data.list) {
       const children = buildNodes(item.childrenIds, items, depth + 1);
       if (children.length) {
-        const title = item.title || lazy.l10n.formatValueSync("hilal-arc-folder");
+        const title =
+          item.title || lazy.l10n.formatValueSync("hilal-arc-folder");
         nodes.push({ title, children });
       }
     } else {
@@ -183,11 +188,16 @@ export async function readArcSidebar(userDataPath) {
   const spaces = objectsOf(container.spaces).map((space, index) => {
     const title = typeof space.title === "string" ? space.title.trim() : "";
     return {
-      title: title || lazy.l10n.formatValueSync("hilal-arc-space", { number: index + 1 }),
+      title:
+        title ||
+        lazy.l10n.formatValueSync("hilal-arc-space", { number: index + 1 }),
       emoji: spaceEmoji(space),
       color: spaceColor(space),
       profileId: profileIdOf(space.profile),
-      nodes: buildNodes(items.get(pinnedContainerId(space))?.childrenIds, items),
+      nodes: buildNodes(
+        items.get(pinnedContainerId(space))?.childrenIds,
+        items
+      ),
     };
   });
 
@@ -220,7 +230,8 @@ function toBookmarks(nodes) {
   );
 }
 
-const tabsIn = nodes => nodes.flatMap(node => (node.children ? tabsIn(node.children) : [node]));
+const tabsIn = nodes =>
+  nodes.flatMap(node => (node.children ? tabsIn(node.children) : [node]));
 
 // Every Space becomes a workspace with its pinned tabs, and Favorites become
 // pinned tabs. A tab loads when it is first selected, and one that is open in
@@ -291,7 +302,10 @@ async function mergeBookmarks(parent, nodes) {
     }
   }
   if (missing.length) {
-    await lazy.MigrationUtils.insertManyBookmarksWrapper(toBookmarks(missing), parent.guid);
+    await lazy.MigrationUtils.insertManyBookmarksWrapper(
+      toBookmarks(missing),
+      parent.guid
+    );
   }
 }
 
@@ -327,7 +341,10 @@ export async function getArcSidebarResource(userDataPath, profileId) {
 
     migrate(aCallback) {
       (async () => {
-        const children = spaces.map(({ title, nodes }) => ({ title, children: nodes }));
+        const children = spaces.map(({ title, nodes }) => ({
+          title,
+          children: nodes,
+        }));
         if (favorites.length) {
           const title = lazy.l10n.formatValueSync("hilal-arc-favorites");
           children.unshift({ title, children: favorites });
@@ -335,13 +352,21 @@ export async function getArcSidebarResource(userDataPath, profileId) {
         const bookmarks = lazy.PlacesUtils.bookmarks;
         const title = profile === "Default" ? "Arc" : `Arc (${profile})`;
         const matches = await bookmarks.search({ title });
-        const folder = matches.find(item => item.type === bookmarks.TYPE_FOLDER &&
-          item.parentGuid === bookmarks.toolbarGuid && item.title === title);
+        const folder = matches.find(
+          item =>
+            item.type === bookmarks.TYPE_FOLDER &&
+            item.parentGuid === bookmarks.toolbarGuid &&
+            item.title === title
+        );
         if (folder) {
-          await mergeBookmarks(await lazy.PlacesUtils.promiseBookmarksTree(folder.guid), children);
+          await mergeBookmarks(
+            await lazy.PlacesUtils.promiseBookmarksTree(folder.guid),
+            children
+          );
         } else {
           await lazy.MigrationUtils.insertManyBookmarksWrapper(
-            toBookmarks([{ title, children }]), bookmarks.toolbarGuid
+            toBookmarks([{ title, children }]),
+            bookmarks.toolbarGuid
           );
         }
         const win = lazy.BrowserWindowTracker.getTopWindow({ private: false });

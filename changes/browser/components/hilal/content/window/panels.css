@@ -27,28 +27,15 @@ menupopup {
   gap: 2px;
 
   > :is(
-      :nth-child(1 of :not([hidden])),
-      :is(
-          toolbarseparator,
-          toolbarseparator + [hidden],
-          toolbarseparator + [hidden] + [hidden],
-          .subview-subheader
-        )
-        + *,
-      #appMenu-fxa-status2
-    ) {
+    :nth-child(1 of :not([hidden])),
+    :is(toolbarseparator, toolbarseparator + [hidden], toolbarseparator + [hidden] + [hidden], .subview-subheader) + *,
+    #appMenu-fxa-status2
+  ) {
     border-start-start-radius: 18px;
     border-start-end-radius: 18px;
   }
 
-  > :is(
-      :nth-last-child(1 of :not([hidden])),
-      :has(
-          + toolbarseparator,
-          + [hidden] + toolbarseparator,
-          + [hidden] + [hidden] + toolbarseparator
-        )
-    ) {
+  > :is(:nth-last-child(1 of :not([hidden])), :has(+ toolbarseparator, + [hidden] + toolbarseparator, + [hidden] + [hidden] + toolbarseparator)) {
     border-end-start-radius: 18px;
     border-end-end-radius: 18px;
   }

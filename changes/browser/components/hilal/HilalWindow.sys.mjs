@@ -23,6 +23,7 @@ const IN_SIDEBAR_PREF = "hilal.toolbar.inSidebar";
 const isOn = pref => Services.prefs.getBoolPref(pref);
 const toggle = pref => Services.prefs.setBoolPref(pref, !isOn(pref));
 
+/** All of this for one browser window. */
 class BrowserWindow {
   #win;
   #barPopups = new Set();
@@ -33,7 +34,9 @@ class BrowserWindow {
     for (const id of ["hilalCommandSet", "hilalKeyset"]) {
       document.getElementById(id).addEventListener("command", this);
     }
-    document.getElementById("hilal-copy-link-button").addEventListener("command", this);
+    document
+      .getElementById("hilal-copy-link-button")
+      .addEventListener("command", this);
     for (const type of ["popupshowing", "popupshown", "popuphidden"]) {
       win.addEventListener(type, this, true);
     }
@@ -48,7 +51,7 @@ class BrowserWindow {
    * size. In the sidebar, the toolbar is so narrow that one more button counts.
    */
   #watchToolbar() {
-    const { document, gBrowserInit, ResizeObserver, UIEvent } = this.#win;
+    const { document, gBrowserInit, ResizeObserver } = this.#win;
     const toolbar = document.getElementById("nav-bar");
     const observer = new ResizeObserver(() => {
       if (gBrowserInit.delayedStartupFinished) {
@@ -56,7 +59,8 @@ class BrowserWindow {
       }
     });
     observer.observe(toolbar);
-    for (const button of document.getElementById("nav-bar-customization-target").children) {
+    for (const button of document.getElementById("nav-bar-customization-target")
+      .children) {
       observer.observe(button);
     }
   }
@@ -81,7 +85,9 @@ class BrowserWindow {
   }
 
   get #isToolbarInSidebar() {
-    return this.#win.CustomizableUI.verticalTabsEnabled && isOn(IN_SIDEBAR_PREF);
+    return (
+      this.#win.CustomizableUI.verticalTabsEnabled && isOn(IN_SIDEBAR_PREF)
+    );
   }
 
   #command(target) {
@@ -140,14 +146,21 @@ class BrowserWindow {
       case "menu_viewPopup":
       case "toolbar-context-menu": {
         const sidebar = document.getElementById("sidebar-container");
-        const hideToolbars = document.getElementById("Hilal:ToggleHiddenToolbars");
-        const toolbarInSidebar = document.getElementById("Hilal:ToggleToolbarInSidebar");
+        const hideToolbars = document.getElementById(
+          "Hilal:ToggleHiddenToolbars"
+        );
+        const toolbarInSidebar = document.getElementById(
+          "Hilal:ToggleToolbarInSidebar"
+        );
         hideToolbars.toggleAttribute(
           "checked",
           this.#isToolbarInSidebar ? sidebar.hidden : isOn(AUTOHIDE_PREF)
         );
         toolbarInSidebar.toggleAttribute("checked", isOn(IN_SIDEBAR_PREF));
-        toolbarInSidebar.toggleAttribute("hidden", !CustomizableUI.verticalTabsEnabled);
+        toolbarInSidebar.toggleAttribute(
+          "hidden",
+          !CustomizableUI.verticalTabsEnabled
+        );
         break;
       }
     }
@@ -182,7 +195,10 @@ class BrowserWindow {
   #keepBarsOpen() {
     // A popup that is removed while it is open sends no event.
     const isOpen = [...this.#barPopups].some(popup => popup.state != "closed");
-    this.#win.document.documentElement.toggleAttribute("hilal-bar-popup", isOpen);
+    this.#win.document.documentElement.toggleAttribute(
+      "hilal-bar-popup",
+      isOpen
+    );
   }
 }
 

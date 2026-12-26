@@ -9,13 +9,14 @@ import { HilalWorkspaces } from "moz-src:///browser/components/hilal/workspaces/
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  CustomizableUI: "moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs",
+  CustomizableUI:
+    "moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs",
   SearchService: "moz-src:///toolkit/components/search/SearchService.sys.mjs",
 });
 
 const VERSION_PREF = "hilal.migration.version";
 
-/** Calls a function when a topic is sent for the first time. */
+// Calls a function when a topic is sent for the first time.
 function once(topic, callback) {
   Services.obs.addObserver(function observer(subject) {
     Services.obs.removeObserver(observer, topic);
@@ -29,16 +30,23 @@ function once(topic, callback) {
  * missing, and those of the tab strip have moved in with vertical tabs.
  */
 function arrangeToolbars() {
-  const { CustomizableUI } = lazy;
   for (const [button, neighbor] of [
     ["hilal-workspaces-button", "urlbar-container"],
     ["hilal-colors-button", "downloads-button"],
   ]) {
-    const place = CustomizableUI.getPlacementOfWidget(neighbor);
-    CustomizableUI.addWidgetToArea(button, CustomizableUI.AREA_NAVBAR, place?.position);
+    const place = lazy.CustomizableUI.getPlacementOfWidget(neighbor);
+    lazy.CustomizableUI.addWidgetToArea(
+      button,
+      lazy.CustomizableUI.AREA_NAVBAR,
+      place?.position
+    );
   }
-  for (const button of ["firefox-view-button", "new-tab-button", "alltabs-button"]) {
-    CustomizableUI.removeWidgetFromArea(button);
+  for (const button of [
+    "firefox-view-button",
+    "new-tab-button",
+    "alltabs-button",
+  ]) {
+    lazy.CustomizableUI.removeWidgetFromArea(button);
   }
   // Tabs at the top get the default buttons.
   Services.prefs.clearUserPref("browser.uiCustomization.horizontalTabstrip");
@@ -52,7 +60,9 @@ const STEPS = [
   function useFirefoxThemes() {
     const pref = "layout.css.prefers-color-scheme.content-override";
     if (Services.prefs.prefHasUserValue(pref)) {
-      HilalTheme.setMode(["dark", "light"][Services.prefs.getIntPref(pref)] ?? "system");
+      HilalTheme.setMode(
+        ["dark", "light"][Services.prefs.getIntPref(pref)] ?? "system"
+      );
       Services.prefs.clearUserPref(pref);
     }
   },
@@ -73,11 +83,14 @@ const STEPS = [
         Ci.nsIBrowserDOMWindow.OPEN_NEWTAB
       );
     }
-    const verticalTabs = prefs.getStringPref("hilal.tabs.layoutMode", "") != "horizontal";
+    const verticalTabs =
+      prefs.getStringPref("hilal.tabs.layoutMode", "") != "horizontal";
     const sidebar = {
       launcherExpanded: verticalTabs,
-      launcherVisible: verticalTabs && !prefs.getBoolPref("hilal.compact.enabled", false),
-      expandedLauncherWidth: prefs.getIntPref("hilal.sidebar.width", 0) || undefined,
+      launcherVisible:
+        verticalTabs && !prefs.getBoolPref("hilal.compact.enabled", false),
+      expandedLauncherWidth:
+        prefs.getIntPref("hilal.sidebar.width", 0) || undefined,
     };
     prefs.setStringPref("sidebar.backupState", JSON.stringify(sidebar));
     for (const branch of [
@@ -112,7 +125,10 @@ const STEPS = [
     once("sessionstore-state-read", file => {
       if (file.data) {
         const session = JSON.parse(file.data);
-        for (const win of [...session.windows, ...(session._closedWindows ?? [])]) {
+        for (const win of [
+          ...session.windows,
+          ...(session._closedWindows ?? []),
+        ]) {
           win.sidebar = sidebar;
         }
         file.data = JSON.stringify(session);
@@ -139,7 +155,10 @@ const STEPS = [
     const { DEFAULTS } = HilalShapes;
     for (const { id, emoji, shape } of HilalWorkspaces.list) {
       if (!shape) {
-        const hash = [...id].reduce((sum, c) => (sum * 31 + c.codePointAt(0)) >>> 0, 0);
+        const hash = [...id].reduce(
+          (sum, c) => (sum * 31 + c.codePointAt(0)) >>> 0,
+          0
+        );
         HilalWorkspaces.change(id, {
           shape: DEFAULTS[id == "default" ? 0 : hash % DEFAULTS.length],
           // The first workspace's was black on Windows.
@@ -154,7 +173,10 @@ const STEPS = [
     const { prefs } = Services;
     const background = "hilal.newtab.background";
     if (prefs.getStringPref(background) == "color") {
-      prefs.setStringPref(background, prefs.getStringPref(`${background}.color`, "sage"));
+      prefs.setStringPref(
+        background,
+        prefs.getStringPref(`${background}.color`, "sage")
+      );
     }
     prefs.clearUserPref(`${background}.color`);
     prefs.clearUserPref("hilal.newtab.shortcuts.rows");
@@ -164,12 +186,14 @@ const STEPS = [
   async function moveBangs() {
     const pref = "hilal.bangs.custom";
     const bangs = JSON.parse(Services.prefs.getStringPref(pref, "[]"));
-    for (const { trigger, search } of bangs.filter(({ search }) => URL.canParse(search))) {
-      const bang = `!${trigger.replace(/^!/, "")}`;
+    for (const { trigger, search } of bangs.filter(bang =>
+      URL.canParse(bang.search)
+    )) {
+      const keyword = `!${trigger.replace(/^!/, "")}`;
       await lazy.SearchService.addUserEngine({
-        name: `${new URL(search).hostname} (${bang})`,
+        name: `${new URL(search).hostname} (${keyword})`,
         url: search.replace("{query}", "{searchTerms}"),
-        alias: bang,
+        alias: keyword,
       });
     }
     Services.prefs.clearUserPref(pref);
@@ -179,7 +203,11 @@ const STEPS = [
 export const HilalMigration = {
   // Firefox has not read the session yet: modules start in alphabetical order.
   run() {
-    for (let i = Services.prefs.getIntPref(VERSION_PREF, 0); i < STEPS.length; i++) {
+    for (
+      let i = Services.prefs.getIntPref(VERSION_PREF, 0);
+      i < STEPS.length;
+      i++
+    ) {
       Services.prefs.setIntPref(VERSION_PREF, i + 1);
       // A step that fails must not keep the others from being taken.
       try {

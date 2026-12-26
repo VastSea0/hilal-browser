@@ -5,9 +5,11 @@
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  HilalElementPicker: "moz-src:///browser/components/hilal/boosts/HilalElementPicker.sys.mjs",
+  HilalElementPicker:
+    "moz-src:///browser/components/hilal/boosts/HilalElementPicker.sys.mjs",
 });
 
+/** Puts the look of its Boost on a page, before the page shows. */
 export class HilalBoostsChild extends JSWindowActorChild {
   #address = "";
   #picker = null;
@@ -53,7 +55,9 @@ export class HilalBoostsChild extends JSWindowActorChild {
   // A sheet of the user: what is important in it wins over the page.
   #wear(styleSheet) {
     const { windowUtils } = this.contentWindow;
-    const address = styleSheet && `data:text/css;charset=utf-8,${encodeURIComponent(styleSheet)}`;
+    const address =
+      styleSheet &&
+      `data:text/css;charset=utf-8,${encodeURIComponent(styleSheet)}`;
     if (address == this.#address) {
       return;
     }
@@ -61,7 +65,10 @@ export class HilalBoostsChild extends JSWindowActorChild {
       windowUtils.loadSheetUsingURIString(address, windowUtils.USER_SHEET);
     }
     if (this.#address) {
-      windowUtils.removeSheetUsingURIString(this.#address, windowUtils.USER_SHEET);
+      windowUtils.removeSheetUsingURIString(
+        this.#address,
+        windowUtils.USER_SHEET
+      );
     }
     this.#address = address;
   }

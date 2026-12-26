@@ -4,11 +4,13 @@
 
 /* global CONFIG_PANES */
 
+// eslint-disable-next-line import/no-unassigned-import
 import "chrome://browser/content/preferences/config/tabs-browsing.mjs";
 import { Preferences } from "chrome://global/content/preferences/Preferences.mjs";
 import { SettingGroupManager } from "chrome://browser/content/preferences/config/SettingGroupManager.mjs";
 
-const { OPEN_NEWWINDOW, OPEN_NEWTAB, OPEN_NEWTAB_AFTER_CURRENT } = Ci.nsIBrowserDOMWindow;
+const { OPEN_NEWWINDOW, OPEN_NEWTAB, OPEN_NEWTAB_AFTER_CURRENT } =
+  Ci.nsIBrowserDOMWindow;
 
 Preferences.addAll([
   { id: "hilal.peek.enabled", type: "bool" },
@@ -18,7 +20,10 @@ Preferences.addAll([
 ]);
 
 // Firefox knows two layouts. In Hilal's third, the toolbar is in the sidebar.
-Preferences.addSetting({ id: "hilalToolbarInSidebar", pref: "hilal.toolbar.inSidebar" });
+Preferences.addSetting({
+  id: "hilalToolbarInSidebar",
+  pref: "hilal.toolbar.inSidebar",
+});
 Preferences.addSetting({
   id: "hilalLayout",
   pref: "sidebar.verticalTabs",
@@ -62,7 +67,8 @@ layout.items = [
         l10nId: "hilal-settings-layout-sidebar",
         controlAttrs: {
           class: "setting-chooser-item",
-          imagesrc: "chrome://browser/content/hilal/settings/layout-sidebar.svg",
+          imagesrc:
+            "chrome://browser/content/hilal/settings/layout-sidebar.svg",
         },
       },
       { ...horizontal, value: "horizontal" },
@@ -72,15 +78,26 @@ layout.items = [
 ];
 
 const [opening, interaction, , closing] = SettingGroupManager.get("tabs").items;
-opening.items = opening.items.filter(({ id }) => id != "openAppLinksNextToActiveTab");
+opening.items = opening.items.filter(
+  ({ id }) => id != "openAppLinksNextToActiveTab"
+);
 opening.items.push({
   id: "hilalLinksFromApps",
   l10nId: "hilal-settings-links-from-apps",
   control: "moz-select",
   options: [
-    { value: String(OPEN_NEWWINDOW), l10nId: "hilal-settings-links-from-apps-window" },
-    { value: String(OPEN_NEWTAB), l10nId: "hilal-settings-links-from-apps-tab" },
-    { value: String(OPEN_NEWTAB_AFTER_CURRENT), l10nId: "hilal-settings-links-from-apps-next" },
+    {
+      value: String(OPEN_NEWWINDOW),
+      l10nId: "hilal-settings-links-from-apps-window",
+    },
+    {
+      value: String(OPEN_NEWTAB),
+      l10nId: "hilal-settings-links-from-apps-tab",
+    },
+    {
+      value: String(OPEN_NEWTAB_AFTER_CURRENT),
+      l10nId: "hilal-settings-links-from-apps-next",
+    },
   ],
 });
 interaction.items.push({ id: "hilalPeek", l10nId: "hilal-settings-peek" });

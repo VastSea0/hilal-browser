@@ -12,22 +12,23 @@
   /* Items without an icon keep the space for one, so that all labels line up.
      Check marks and radio buttons are drawn in the same place. */
   :where(
-    #tabContextMenu,
-    #contentAreaContextMenu,
-    #toolbar-context-menu,
-    #customizationPanelItemContextMenu,
-    #customizationPaletteItemContextMenu,
-    #downloadsContextMenu,
-    #pageActionContextMenu,
-    #placesContext,
-    #split-view-menu,
-    #unified-extensions-context-menu,
-    #urlbarView-context-menu,
-    [id^="sidebar-"],
-    .textbox-contextmenu,
-    #hilal-workspace-context-menu,
-    menubar > menu > menupopup
-  ) > :is(menu, menuitem) {
+      #tabContextMenu,
+      #contentAreaContextMenu,
+      #toolbar-context-menu,
+      #customizationPanelItemContextMenu,
+      #customizationPaletteItemContextMenu,
+      #downloadsContextMenu,
+      #pageActionContextMenu,
+      #placesContext,
+      #split-view-menu,
+      #unified-extensions-context-menu,
+      #urlbarView-context-menu,
+      [id^="sidebar-"],
+      .textbox-contextmenu,
+      #hilal-workspace-context-menu,
+      menubar > menu > menupopup
+    )
+    > :is(menu, menuitem) {
     --menuitem-icon: linear-gradient(transparent, transparent);
 
     &:not([type="checkbox"], [type="radio"], [checked]) > .menu-icon {
@@ -736,16 +737,17 @@ menuitem[id$="-copy-link"] {
 /* Rows of panels */
 
 :is(
-  #appMenu-mainView,
-  #appmenu-moreTools,
-  #appMenu-libraryView,
-  #allTabsMenu-allTabsView,
-  #PanelUI-bookmarks,
-  #PanelUI-fxa,
-  #PanelUI-helpView,
-  #PanelUI-history,
-  #unified-extensions-view
-) :is(.panel-subview-body .subviewbutton, .panel-subview-footer-button):not(.toolbaritem-combined-buttons > *) {
+    #appMenu-mainView,
+    #appmenu-moreTools,
+    #appMenu-libraryView,
+    #allTabsMenu-allTabsView,
+    #PanelUI-bookmarks,
+    #PanelUI-fxa,
+    #PanelUI-helpView,
+    #PanelUI-history,
+    #unified-extensions-view
+  )
+  :is(.panel-subview-body .subviewbutton, .panel-subview-footer-button):not(.toolbaritem-combined-buttons > *) {
   -moz-context-properties: fill, fill-opacity;
   fill: currentColor;
 

@@ -42,7 +42,8 @@ See [docs/TRANSLATING.md](docs/TRANSLATING.md).
 - If a change affects what data leaves the user's device, update the privacy
   policy (`www/src/privacy/`) in the same pull request.
 - Follow the upstream Mozilla style for the language you are working in. Run
-  `./mach format` inside `engine/` for desktop code.
+  `./mach format` and `./mach lint -l eslint browser/components/hilal` inside
+  `engine/` for desktop code.
 - No emoji in code, commit messages, or documentation.
 
 If you use AI tools, you are responsible for every line you submit: read it,

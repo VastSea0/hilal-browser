@@ -5,8 +5,10 @@
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  HilalAutomaticBoosts: "moz-src:///browser/components/hilal/boosts/HilalAutomaticBoosts.sys.mjs",
-  HilalBoostLook: "moz-src:///browser/components/hilal/boosts/HilalBoostLook.sys.mjs",
+  HilalAutomaticBoosts:
+    "moz-src:///browser/components/hilal/boosts/HilalAutomaticBoosts.sys.mjs",
+  HilalBoostLook:
+    "moz-src:///browser/components/hilal/boosts/HilalBoostLook.sys.mjs",
   HilalBoosts: "moz-src:///browser/components/hilal/boosts/HilalBoosts.sys.mjs",
   HilalTheme: "moz-src:///browser/components/hilal/HilalTheme.sys.mjs",
 });
@@ -33,7 +35,10 @@ export class HilalBoostsParent extends JSWindowActorParent {
   #dress() {
     const page = this.manager;
     const look = lazy.HilalBoostLook;
-    const boost = { ...(this.#boost ?? lazy.HilalBoosts.DEFAULTS), ...this.#preview };
+    const boost = {
+      ...(this.#boost ?? lazy.HilalBoosts.DEFAULTS),
+      ...this.#preview,
+    };
     const colors = look.colors(boost, this.#win);
     if (page.hilalBoost != colors) {
       page.hilalBoost = colors;

@@ -16,8 +16,10 @@ import { HilalTheme } from "moz-src:///browser/components/hilal/HilalTheme.sys.m
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  CustomizableUI: "moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs",
-  PanelMultiView: "moz-src:///browser/components/customizableui/PanelMultiView.sys.mjs",
+  CustomizableUI:
+    "moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs",
+  PanelMultiView:
+    "moz-src:///browser/components/customizableui/PanelMultiView.sys.mjs",
 });
 
 const { prefs } = Services;
@@ -25,6 +27,7 @@ const { prefs } = Services;
 const VIEW_ID = "PanelUI-hilal-colors";
 const GRADIENT_PREF = "hilal.glass.gradient";
 
+/** The panel in one browser window. */
 class ColorsPanel {
   #win;
   #view;
@@ -59,7 +62,9 @@ class ColorsPanel {
 
   get #site() {
     const { currentURI } = this.#win.gBrowser;
-    return /^https?$/.test(currentURI.scheme) ? currentURI.host.replace(/^www\./, "") : null;
+    return /^https?$/.test(currentURI.scheme)
+      ? currentURI.host.replace(/^www\./, "")
+      : null;
   }
 
   fill() {
@@ -94,7 +99,9 @@ class ColorsPanel {
 
 export const HilalColorsPanel = {
   initWindow(win) {
-    const button = lazy.CustomizableUI.getWidget("hilal-colors-button").forWindow(win).node;
+    const button = lazy.CustomizableUI.getWidget(
+      "hilal-colors-button"
+    ).forWindow(win).node;
     button.addEventListener("command", event => {
       win.PanelUI.showSubView(VIEW_ID, button, event);
     });

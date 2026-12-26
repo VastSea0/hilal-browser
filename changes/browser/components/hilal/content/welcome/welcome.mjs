@@ -8,6 +8,8 @@
  * effect when the user goes on to the next step.
  */
 
+/* eslint-disable import/no-unassigned-import */
+
 import "chrome://browser/content/migration/migration-wizard.mjs";
 import "chrome://global/content/elements/moz-toggle.mjs";
 
@@ -47,7 +49,10 @@ const layout = {
   set value(value) {
     prefs.setBoolPref(VERTICAL_TABS_PREF, value != "horizontal");
     prefs.setBoolPref(TOOLBAR_IN_SIDEBAR_PREF, value == "sidebar");
-    prefs.setStringPref("hilal.newtab.mode", value == "sidebar" ? "commandbar" : "page");
+    prefs.setStringPref(
+      "hilal.newtab.mode",
+      value == "sidebar" ? "commandbar" : "page"
+    );
   },
 
   get isUsersChoice() {
@@ -60,7 +65,9 @@ const layout = {
 
 async function addEngines() {
   const engines = await SearchService.getVisibleEngines();
-  for (const engine of engines.filter(({ isGeneralPurposeEngine }) => isGeneralPurposeEngine)) {
+  for (const engine of engines.filter(
+    ({ isGeneralPurposeEngine }) => isGeneralPurposeEngine
+  )) {
     const input = document.createElement("input");
     input.type = "radio";
     input.name = "engine";
@@ -68,10 +75,10 @@ async function addEngines() {
     const icon = document.createElement("img");
     icon.alt = "";
     icon.src = await engine.getIconURL(20);
-    const name = document.createElement("strong");
-    name.textContent = engine.name;
+    const title = document.createElement("strong");
+    title.textContent = engine.name;
     const label = document.createElement("label");
-    label.append(input, icon, name);
+    label.append(input, icon, title);
     $("engines").append(label);
   }
   const current = await SearchService.getDefault();
@@ -89,7 +96,11 @@ async function addStarterWorkspaces() {
     "hilal-welcome-workspace-label-social",
   ]);
   const [{ id }] = HilalWorkspaces.list;
-  HilalWorkspaces.change(id, { name: personal, emoji: "\u{1F3E0}", color: "blue" });
+  HilalWorkspaces.change(id, {
+    name: personal,
+    emoji: "\u{1F3E0}",
+    color: "blue",
+  });
   for (const look of [
     { name: work, emoji: "\u{1F4BC}", color: "orange" },
     { name: social, emoji: "\u{1F3A8}", color: "pink" },
@@ -130,7 +141,10 @@ const STEPS = {
     show: offerStarterWorkspaces,
 
     async leave() {
-      if (!$("workspaces").hidden && $("workspaces").querySelector("moz-toggle").pressed) {
+      if (
+        !$("workspaces").hidden &&
+        $("workspaces").querySelector("moz-toggle").pressed
+      ) {
         await addStarterWorkspaces();
       }
       if ($("default-browser").pressed) {
@@ -157,8 +171,12 @@ function go(direction) {
     const index = sections.indexOf(next);
     const last = sections.length - 1;
     form.querySelector("footer").hidden = !index;
-    document.l10n.setAttributes($("count"), "hilal-welcome-step", { current: index, total: last });
-    $("next").dataset.l10nId = index == last ? "hilal-welcome-finish" : "hilal-welcome-next";
+    document.l10n.setAttributes($("count"), "hilal-welcome-step", {
+      current: index,
+      total: last,
+    });
+    $("next").dataset.l10nId =
+      index == last ? "hilal-welcome-finish" : "hilal-welcome-next";
     next.querySelector("h1").focus();
   });
 }
@@ -169,7 +187,9 @@ form.addEventListener("submit", async event => {
   go(1);
 });
 $("back").addEventListener("click", () => go(-1));
-$("skip").addEventListener("click", () => window.location.replace("about:home"));
+$("skip").addEventListener("click", () =>
+  window.location.replace("about:home")
+);
 form.addEventListener("change", ({ target }) => {
   if (target.name == "theme") {
     HilalTheme.setMode(target.value);
@@ -181,10 +201,15 @@ form.addEventListener("change", ({ target }) => {
 $("import").addEventListener("command", ({ target }) => {
   target.querySelector("migration-wizard").requestState();
 });
-$("import").addEventListener("MigrationWizard:Close", ({ currentTarget }) => currentTarget.close());
+$("import").addEventListener("MigrationWizard:Close", ({ currentTarget }) =>
+  currentTarget.close()
+);
 $("import").addEventListener("close", offerStarterWorkspaces);
 
 addEngines();
-if (MigrationUtils.migratorExists("arc") && (await MigrationUtils.getMigrator("arc"))) {
+if (
+  MigrationUtils.migratorExists("arc") &&
+  (await MigrationUtils.getMigrator("arc"))
+) {
   sections.splice(1, 0, $("arc"));
 }

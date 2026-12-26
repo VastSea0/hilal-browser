@@ -118,7 +118,8 @@
           opacity 100ms linear 500ms;
       }
 
-      &:is([hilal-bar-popup], :has(:is(#navigator-toolbox, #sidebar-container):is(:hover, :focus-within))):not(:has([hilal-command-bar])) :is(#navigator-toolbox, #sidebar-container, .urlbar) {
+      &:is([hilal-bar-popup], :has(:is(#navigator-toolbox, #sidebar-container):is(:hover, :focus-within))):not(:has([hilal-command-bar]))
+        :is(#navigator-toolbox, #sidebar-container, .urlbar) {
         opacity: 1;
         translate: 0;
         transition-delay: 0s;

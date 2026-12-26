@@ -36,10 +36,12 @@ const EMOJIS = [
   "\u{1FA90} \u{1F388} \u{1F389} \u{1F56F}\u{FE0F} \u{1F511}",
 ].flatMap(line => line.split(" "));
 
-const EMOJI = /\p{Extended_Pictographic}|\p{Regional_Indicator}{2}|^[0-9#*]\uFE0F?\u20E3$/u;
+const EMOJI =
+  /\p{Extended_Pictographic}|\p{Regional_Indicator}{2}|^[0-9#*]\uFE0F?\u20E3$/u;
 
 const dialogs = new WeakMap();
 
+/** The dialog while it is open in one browser window. */
 class WorkspaceDialog {
   #win;
   #id;
@@ -62,7 +64,12 @@ class WorkspaceDialog {
     this.#form.addEventListener("submit", this);
     this.#get("draw").addEventListener("click", this);
     this.#get("delete").addEventListener("click", this);
-    for (const type of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) {
+    for (const type of [
+      "pointerdown",
+      "pointermove",
+      "pointerup",
+      "pointercancel",
+    ]) {
       this.#get("pad").addEventListener(type, this);
     }
   }
@@ -74,7 +81,9 @@ class WorkspaceDialog {
     this.#id = id;
     this.#stay = stay;
     const { l10n } = this.#win.document;
-    const { name, emoji, color, shape } = id ? HilalWorkspaces.get(id) : HilalWorkspaces.nextLook;
+    const { name, emoji, color, shape } = id
+      ? HilalWorkspaces.get(id)
+      : HilalWorkspaces.nextLook;
     this.#form.reset();
     this.#get("name").value = name;
     this.#choose("emoji", emoji);
@@ -82,8 +91,14 @@ class WorkspaceDialog {
     this.#choose("shape", shape);
     this.#showPad(false);
     this.#preview();
-    l10n.setAttributes(this.#get("title"), `hilal-ws-dialog-${id ? "edit" : "new"}-title`);
-    l10n.setAttributes(this.#get("save"), `hilal-ws-dialog-${id ? "save" : "create"}`);
+    l10n.setAttributes(
+      this.#get("title"),
+      `hilal-ws-dialog-${id ? "edit" : "new"}-title`
+    );
+    l10n.setAttributes(
+      this.#get("save"),
+      `hilal-ws-dialog-${id ? "save" : "create"}`
+    );
     this.#get("delete").hidden = !id || HilalWorkspaces.list.length == 1;
 
     this.#dialog.showModal();
@@ -137,7 +152,9 @@ class WorkspaceDialog {
   // The field for any other emoji adds it to the list.
   #input(field) {
     if (field == this.#get("any-emoji")) {
-      const typed = [...new Intl.Segmenter().segment(field.value)].map(({ segment }) => segment);
+      const typed = [...new Intl.Segmenter().segment(field.value)].map(
+        ({ segment }) => segment
+      );
       const emoji = typed.findLast(segment => EMOJI.test(segment));
       if (emoji) {
         this.#choose("emoji", emoji);
@@ -148,7 +165,8 @@ class WorkspaceDialog {
 
   #choose(name, value) {
     const choices = [...this.#form.elements[name]];
-    const choice = choices.find(c => c.value == value) ?? this.#addChoice(name, value);
+    const choice =
+      choices.find(c => c.value == value) ?? this.#addChoice(name, value);
     choice.checked = true;
     choice.scrollIntoView({ block: "nearest" });
   }
@@ -164,7 +182,10 @@ class WorkspaceDialog {
     if (name == "emoji") {
       label.append(value);
     } else {
-      label.style.setProperty("--hilal-workspace-shape", HilalShapes.toImage(value));
+      label.style.setProperty(
+        "--hilal-workspace-shape",
+        HilalShapes.toImage(value)
+      );
       const number = HilalShapes.ALL.indexOf(value) + 1;
       document.l10n.setAttributes(
         input,
@@ -231,7 +252,10 @@ class WorkspaceDialog {
       y: toGrid((clientY - top) / height),
     });
     if (type != "pointerup") {
-      this.#showStroke(`M${this.#stroke.map(({ x, y }) => `${x} ${y}`).join("L")}`, "hint");
+      this.#showStroke(
+        `M${this.#stroke.map(({ x, y }) => `${x} ${y}`).join("L")}`,
+        "hint"
+      );
       return;
     }
     const shape = HilalShapes.fromStroke(this.#stroke);
@@ -248,7 +272,10 @@ async function confirmDelete(win, id) {
   const isSure = await askToDelete(
     win,
     { id: "hilal-ws-delete-title" },
-    { id: "hilal-ws-delete-message", args: { name: HilalWorkspaces.get(id).name } },
+    {
+      id: "hilal-ws-delete-message",
+      args: { name: HilalWorkspaces.get(id).name },
+    },
     { id: "hilal-ws-dialog-delete" }
   );
   if (isSure) {

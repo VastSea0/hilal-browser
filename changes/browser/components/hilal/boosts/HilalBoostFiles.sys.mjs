@@ -12,10 +12,16 @@ ChromeUtils.defineESModuleGetters(lazy, {
 
 const { modeOpen, modeSave, returnCancel } = Ci.nsIFilePicker;
 
-/** @returns {Promise<?string>} The path that the user chose. */
+// Resolves to the path that the user chose, or to null.
 async function pickPath(win, mode, title, name) {
-  const picker = Cc["@mozilla.org/filepicker;1"].createInstance(Ci.nsIFilePicker);
-  picker.init(win.browsingContext, await win.document.l10n.formatValue(title), mode);
+  const picker = Cc["@mozilla.org/filepicker;1"].createInstance(
+    Ci.nsIFilePicker
+  );
+  picker.init(
+    win.browsingContext,
+    await win.document.l10n.formatValue(title),
+    mode
+  );
   picker.appendFilter("JSON", "*.json");
   picker.defaultExtension = "json";
   picker.defaultString = name;
@@ -25,7 +31,7 @@ async function pickPath(win, mode, title, name) {
 
 /** Boosts as files, which hold the values of one Boost as JSON. */
 export const HilalBoostFiles = {
-  /** @returns {Promise<?object>} The values of a new Boost, null if the user cancels. */
+  // Resolves to the values of a new Boost, or to null if the user cancels.
   async load(win) {
     const path = await pickPath(win, modeOpen, "hilal-boost-import-title", "");
     if (!path) {
@@ -40,7 +46,12 @@ export const HilalBoostFiles = {
 
   async save(win, boost) {
     const name = lazy.DownloadPaths.sanitize(boost.boostName);
-    const path = await pickPath(win, modeSave, "hilal-boost-export-title", `${name}.json`);
+    const path = await pickPath(
+      win,
+      modeSave,
+      "hilal-boost-export-title",
+      `${name}.json`
+    );
     if (path) {
       await IOUtils.writeJSON(path, { ...boost, id: undefined });
     }

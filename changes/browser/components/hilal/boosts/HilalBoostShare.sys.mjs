@@ -9,7 +9,10 @@ const SHARE_PATH = /^\/boost\/((?:[0-9A-Z]{4}-){3}[0-9A-Z]{4})\/?$/i;
 const website = () => Services.prefs.getStringPref("hilal.share.base-url");
 
 async function request(path, options) {
-  const response = await fetch(website() + path, { credentials: "omit", ...options });
+  const response = await fetch(website() + path, {
+    credentials: "omit",
+    ...options,
+  });
   if (!response.ok) {
     throw new Error(`${response.url} answered ${response.status}`);
   }
@@ -19,10 +22,16 @@ async function request(path, options) {
 async function download(id) {
   const { data } = await request(`/api/boosts/${id}`);
   const { type, name, domain, boostData } = data.shared;
-  if (type != "boost" || Services.io.newURI(`https://${domain}/`).host != domain) {
+  if (
+    type != "boost" ||
+    Services.io.newURI(`https://${domain}/`).host != domain
+  ) {
     throw new Error(`Not a Boost: ${id}`);
   }
-  return { domain, values: HilalBoosts.fromOutside({ ...boostData, boostName: name }) };
+  return {
+    domain,
+    values: HilalBoosts.fromOutside({ ...boostData, boostName: name }),
+  };
 }
 
 function addSharedBoost(browser, { domain, values }) {
@@ -72,21 +81,30 @@ export const HilalBoostShare = {
    * @returns {Promise<string>} The link to it.
    */
   async upload(domain, boost, { author, icon, preview }) {
-    const shared = { type: "boost", name: boost.boostName, domain, boostData: boost, author };
+    const shared = {
+      type: "boost",
+      name: boost.boostName,
+      domain,
+      boostData: boost,
+      author,
+    };
     for (const [name, url] of Object.entries({ icon, preview })) {
       if (isPicture(url)) {
         shared[name] = url;
       }
     }
-    const { webUrl } = await request(`/api/boosts?${new URLSearchParams({ name: author })}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ version: "1", shared }),
-    });
+    const { webUrl } = await request(
+      `/api/boosts?${new URLSearchParams({ name: author })}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ version: "1", shared }),
+      }
+    );
     return website() + webUrl;
   },
 
-  /** Offers the Boost that a tab shows on Hilal's website. */
+  // Offers the Boost that a tab shows on Hilal's website.
   async offer(win) {
     const browser = win.gBrowser.selectedBrowser;
     const page = browser.browsingContext?.currentWindowGlobal;
@@ -103,7 +121,9 @@ export const HilalBoostShare = {
     } catch (error) {
       console.error(error);
       const anchor = document.getElementById("urlbar");
-      ConfirmationHint.show(anchor, "hilal-shared-boost-failed", { hideCheckmark: true });
+      ConfirmationHint.show(anchor, "hilal-shared-boost-failed", {
+        hideCheckmark: true,
+      });
       return;
     }
     if (sharedIn(browser) != id) {
@@ -116,7 +136,9 @@ export const HilalBoostShare = {
       "hilal-shared-boost-not-now",
     ]);
     const action = ({ attributes }, callback) => {
-      const { label, accesskey } = Object.fromEntries(attributes.map(a => [a.name, a.value]));
+      const { label, accesskey } = Object.fromEntries(
+        attributes.map(a => [a.name, a.value])
+      );
       return { label, accessKey: accesskey, callback };
     };
     PopupNotifications.show(

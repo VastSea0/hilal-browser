@@ -65,6 +65,7 @@ Run these in `engine/`:
 - Run: `./mach run`
 - Tests: `./mach test --auto`
 - Format modified files: `./mach format`
+- Check Hilal's code, as CI does: `./mach lint -l eslint browser/components/hilal`
 
 CI builds one target with `scripts/ci/build.sh linux|macos|windows`.
 

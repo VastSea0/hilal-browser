@@ -23,10 +23,12 @@ const THEME_ACTOR = {
 const JSWINDOWACTORS = {
   HilalBoosts: {
     parent: {
-      esModuleURI: "moz-src:///browser/components/hilal/boosts/actors/HilalBoostsParent.sys.mjs",
+      esModuleURI:
+        "moz-src:///browser/components/hilal/boosts/actors/HilalBoostsParent.sys.mjs",
     },
     child: {
-      esModuleURI: "moz-src:///browser/components/hilal/boosts/actors/HilalBoostsChild.sys.mjs",
+      esModuleURI:
+        "moz-src:///browser/components/hilal/boosts/actors/HilalBoostsChild.sys.mjs",
       events: {
         DOMDocElementInserted: {},
       },
@@ -37,10 +39,12 @@ const JSWINDOWACTORS = {
 
   HilalPageColors: {
     parent: {
-      esModuleURI: "moz-src:///browser/components/hilal/actors/HilalPageColorsParent.sys.mjs",
+      esModuleURI:
+        "moz-src:///browser/components/hilal/actors/HilalPageColorsParent.sys.mjs",
     },
     child: {
-      esModuleURI: "moz-src:///browser/components/hilal/actors/HilalPageColorsChild.sys.mjs",
+      esModuleURI:
+        "moz-src:///browser/components/hilal/actors/HilalPageColorsChild.sys.mjs",
       events: {
         DOMContentLoaded: {},
         // Style sheets may arrive after the page itself.
@@ -61,11 +65,7 @@ const JSWINDOWACTORS = {
   // The same for the pages that Firefox shows in place of a web page.
   HilalErrorPageTheme: {
     ...THEME_ACTOR,
-    matches: [
-      "about:certerror*",
-      "about:httpsonlyerror*",
-      "about:neterror*",
-    ],
+    matches: ["about:certerror*", "about:httpsonlyerror*", "about:neterror*"],
   },
 
   HilalWebsiteTheme: {

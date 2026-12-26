@@ -104,11 +104,15 @@ export const HilalBangs = {
     }
 
     // Without other words, "!" and "!w" show which bangs there are.
-    const results = site ? [makeResult({ ...site, url: site.home, bang, heuristic: true })] : [];
+    const results = site
+      ? [makeResult({ ...site, url: site.home, bang, heuristic: true })]
+      : [];
     for (const { name, home, bangs } of sites.filter(other => other != site)) {
       const longer = bangs.find(other => other.startsWith(bang));
       if (longer) {
-        results.push(makeResult({ name, url: home, bang: longer, heuristic: false }));
+        results.push(
+          makeResult({ name, url: home, bang: longer, heuristic: false })
+        );
       }
     }
     return results;

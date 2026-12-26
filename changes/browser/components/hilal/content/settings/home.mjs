@@ -6,9 +6,12 @@ import { Preferences } from "chrome://global/content/preferences/Preferences.mjs
 import { SettingGroupManager } from "chrome://browser/content/preferences/config/SettingGroupManager.mjs";
 
 const { AboutPreferences } = ChromeUtils.importESModule(
+  // eslint-disable-next-line mozilla/no-newtab-refs-outside-newtab
   "resource://newtab/lib/AboutPreferences.sys.mjs"
 );
-const { Management } = ChromeUtils.importESModule("resource://gre/modules/Extension.sys.mjs");
+const { Management } = ChromeUtils.importESModule(
+  "resource://gre/modules/Extension.sys.mjs"
+);
 
 Preferences.addAll([{ id: "hilal.newtab.mode", type: "string" }]);
 Preferences.addSetting({
@@ -19,8 +22,10 @@ Preferences.addSetting({
 });
 Preferences.addSetting({ id: "hilalCustomizeNewTab" });
 
-// Firefox's own new tab page adds the groups of the Home settings. Hilal's does
-// it for the home page, and has its other choices on the page itself.
+/**
+ * Firefox's own new tab page adds the groups of the Home settings. Hilal's does
+ * it for the home page, and has its other choices on the page itself.
+ */
 class HomeSettings extends AboutPreferences {
   _setupHomeGroup() {
     return {
@@ -46,4 +51,7 @@ new HomeSettings().observe(window);
 
 const homepage = SettingGroupManager.get("homepage");
 const newTabs = homepage.items.findIndex(({ id }) => id == "homepageNewTabs");
-homepage.items.splice(newTabs + 1, 0, { id: "hilalCommandBar", l10nId: "hilal-settings-command-bar" });
+homepage.items.splice(newTabs + 1, 0, {
+  id: "hilalCommandBar",
+  l10nId: "hilal-settings-command-bar",
+});

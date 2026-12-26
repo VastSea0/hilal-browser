@@ -220,9 +220,7 @@
     width: 128px;
     height: 128px;
     border-radius: 50%;
-    background:
-      radial-gradient(closest-side, hsl(0 0 55), transparent),
-      conic-gradient(in hsl longer hue, hsl(0 90 55), hsl(0 90 55));
+    background: radial-gradient(closest-side, hsl(0 0 55), transparent), conic-gradient(in hsl longer hue, hsl(0 90 55), hsl(0 90 55));
     forced-color-adjust: none;
     touch-action: none;
 
