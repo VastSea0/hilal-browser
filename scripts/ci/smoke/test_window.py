@@ -380,6 +380,7 @@ class WindowTest(BrowserTest):
     def test_the_layout_can_change_in_full_screen(self):
         self.set_prefs({**COLUMN, "sidebar.visibility": "always-show"})
         self.browser.press("F11")
+        self.browser.hover("#tabbrowser-tabbox")
         self.browser.wait(PAGE_FILLS_THE_SCREEN)
         # This folds the sidebar to icons, and the toolbar moves to the top.
         self.browser.press("Accel+Alt+M")
