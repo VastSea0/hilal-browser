@@ -148,6 +148,13 @@ class WindowTest(BrowserTest):
                 self.browser.press("Escape")
                 self.browser.wait(f"return !{height}")
 
+    def test_the_file_menu_can_close_the_window(self):
+        self.open_other_window()
+        self.browser.js("window.menuItem = otherWindow.document.getElementById('menu_closeWindow')")
+        self.assertFalse(self.browser.js("return menuItem.hidden"))
+        self.browser.js("menuItem.doCommand()")
+        self.browser.wait("return otherWindow.closed")
+
     def test_a_question_from_a_page_shows_next_to_its_address(self):
         for prefs in ({}, COLUMN, TABS_AT_THE_TOP):
             with self.subTest(prefs):
@@ -265,7 +272,9 @@ class WindowTest(BrowserTest):
 
                 edge = self.browser.js("return 1 - Math.floor(innerWidth / 2)")
                 self.browser.hover("#browser", x=edge)
-                self.browser.wait("return document.getElementById('sidebar-container').getBoundingClientRect().left == 0")
+                self.browser.wait(
+                    "return document.getElementById('sidebar-container').getBoundingClientRect().left == 0"
+                )
                 self.browser.screenshot(f"sidebar-over-the-page{'-'.join(['', *prefs])}")
                 self.assertEqual(self.box("#tabbrowser-tabbox"), wide)
 

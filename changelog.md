@@ -40,6 +40,7 @@ The Android app has its own file, `android/changelog.md`.
 - Alt and F10 open the menu bar on Linux, and full screen hides all bars.
 - On Windows, buttons in the title bar work with one click, and a double click on them no longer resizes the window.
 - The downloads button opens the downloads panel again.
+- The File menu can close the window in every layout.
 - Report Broken Site no longer leaves the menu open over the page it opens.
 - Ctrl+Alt+R, or Cmd+Option+R on the Mac, no longer ends and restarts the browser. It was a leftover for developers of Firefox.
 - On the Mac, a Hilal that you start from the disk image or from Downloads offers to install itself. Such a copy could forget everything.
