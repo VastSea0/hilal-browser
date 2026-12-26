@@ -26,6 +26,19 @@ pref("app.feedback.baseURL", "https://hilal-browser.vercel.app/report");
 // Below five uses of the web console, Firefox warns about pasted code.
 pref("devtools.selfxss.count", 0);
 
+// Tools for developing Firefox itself, which it turns on in every build that is
+// not Mozilla's: they can debug and change the browser, from outside of it too.
+pref("devtools.chrome.enabled", false);
+pref("devtools.debugger.remote-enabled", false);
+pref("devtools.aboutdebugging.local-tab-debugging", false);
+pref("devtools.aboutdebugging.showHiddenAddons", false);
+pref("devtools.command-button-experimental-prefs.enabled", false);
+pref("devtools.performance.recording.preset", "web-developer");
+pref("devtools.performance.recording.preset.remote", "web-developer");
+pref("devtools.performance.aboutprofiling.has-developer-options", false);
+pref("devtools.console.stdout.chrome", false);
+pref("browser.dom.window.dump.enabled", false);
+
 // Telemetry, coverage and crash reports.
 pref("datareporting.policy.dataSubmissionEnabled", false);
 pref("datareporting.healthreport.uploadEnabled", false);
