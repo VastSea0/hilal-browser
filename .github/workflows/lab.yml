@@ -1,0 +1,40 @@
+# Temporary: answers two questions about real machines and is removed again.
+name: lab
+on:
+  push:
+    paths: [.github/workflows/lab.yml]
+permissions:
+  contents: read
+jobs:
+  location:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for host in beacondb.net api.beacondb.net; do
+            curl -s -o out -w "$host %{http_code} %{content_type} %{redirect_url}\n" -X POST -H "Content-Type: application/json" -d '{}' "https://$host/v1/geolocate"
+            head -c 300 out; echo
+          done
+  mac:
+    runs-on: macos-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sw_vers; spctl --status || true
+          gh release download v0.5.0 -R "$GITHUB_REPOSITORY" -p '*.dmg' -D dl
+          mnt="$(mktemp -d)"; hdiutil attach -nobrowse -readonly -mountpoint "$mnt" dl/*.dmg | tail -1
+          app="$HOME/Downloads/Hilal Browser.app"; ditto "$mnt"/*.app "$app"; hdiutil detach "$mnt" | tail -1
+          support="$HOME/Library/Application Support/Hilal"
+          for flags in 0081 00c1; do
+            xattr -w com.apple.quarantine "$flags;$(printf %x "$(date +%s)");Safari;$(uuidgen)" "$app"
+            for start in 1 2; do
+              open "$app"; sleep 20
+              echo "== flags $flags, start $start"
+              ps ax -o command | grep "MacOS/" | grep -i hilal | grep -v grep | cut -c1-170 | head -1
+              osascript -e 'tell application "System Events" to get name of every window of (every process whose background only is false)' | cut -c1-300 || true
+              ls "$support/Profiles" 2>/dev/null | wc -l
+              osascript -e 'tell application "System Events" to key code 53' || true
+              pkill -f "Hilal Browser.app/Contents/MacOS" || true; sleep 4
+            done
+          done
+          cat "$support/profiles.ini" 2>/dev/null
