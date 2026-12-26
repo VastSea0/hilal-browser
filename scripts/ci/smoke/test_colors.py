@@ -126,3 +126,14 @@ class PagesTest(BrowserTest):
                 )
                 self.browser.screenshot(f"sidebar-{command}")
         self.browser.js("SidebarController.hide()")
+
+    def test_pictures_of_empty_lists(self):
+        self.browser.js("await SidebarController.show('viewTabsSidebar')")
+        self.browser.wait(
+            """
+              const list = SidebarController.browser.contentDocument.querySelector("sidebar-syncedtabs");
+              const picture = list?.shadowRoot?.querySelector("fxview-empty-state")?.shadowRoot?.querySelector("img");
+              return picture && getComputedStyle(picture).fill != "rgb(0, 0, 0)";
+            """
+        )
+        self.browser.js("SidebarController.hide()")

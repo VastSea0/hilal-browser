@@ -3,6 +3,8 @@ Vertical tabs start in an open sidebar that its button hides as a whole.
 Firefox would keep a column of icons, and would leave the sidebar folded when it
 comes back.
 
+The picture of an empty list gets Hilal's colors; without them it is black.
+
 diff --git a/browser/components/sidebar/SidebarManager.sys.mjs b/browser/components/sidebar/SidebarManager.sys.mjs
 index 3d1b64ba6a78..3a9e35e430db 100644
 --- a/browser/components/sidebar/SidebarManager.sys.mjs
@@ -51,3 +53,19 @@ index 947f026af920..90786f496575 100644
      }
    },
  
+diff --git a/browser/components/sidebar/sidebar.css b/browser/components/sidebar/sidebar.css
+index e1efc094ed85..53d4baba5cd0 100644
+--- a/browser/components/sidebar/sidebar.css
++++ b/browser/components/sidebar/sidebar.css
+@@ -103,6 +103,11 @@ fxview-empty-state {
+     font-size: var(--font-size-large);
+   }
+ 
++  &::part(image) {
++    fill: var(--primary-container);
++    stroke: var(--on-primary-container);
++  }
++
+   &::part(image-container) {
+     min-width: auto;
+     width: 100%;

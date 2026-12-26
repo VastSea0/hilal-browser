@@ -45,7 +45,8 @@ moz-promo {
 
 /* The colors of content/illustration.svg. */
 img,
-moz-promo {
+moz-promo,
+fxview-empty-state::part(image) {
   -moz-context-properties: fill, stroke;
   fill: var(--primary-container);
   stroke: var(--on-primary-container);
