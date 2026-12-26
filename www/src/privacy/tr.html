@@ -1,5 +1,5 @@
 <h1>Gizlilik politikası</h1>
-<p><time datetime="2026-12-25">25 Aralık 2026</time></p>
+<p><time datetime="2026-12-26">26 Aralık 2026</time></p>
 <p>
   Hilal, Egehan Kahraman'ın (VastSea) bilgisayarlar ve Android telefonlar için geliştirdiği bir web tarayıcısıdır. Açık
   kaynaklıdır; bu sayfada yazanları herkes <a href="https://github.com/VastSea0/hilal-browser">kodundan</a> denetleyebilir.
@@ -29,24 +29,31 @@
     verir. Siz açana kadar kapalıdır; açtığınızda uygulama altı saatte bir GitHub'dan bir dosya yükler.
   </li>
   <li>
-    <strong>Koruma.</strong> Hilal, Mozilla'nın Firefox'u üzerine kuruludur. İzleyicilerin, zararlı eklentilerin ve
-    iptal edilen sertifikaların listelerini ve eklentilerinizin güncellemelerini Mozilla'dan alır. uBlock Origin, filtre
-    listelerini onları yayımlayanlardan alır.
+    <strong>Koruma.</strong> Hilal, Mozilla'nın Firefox'u üzerine kuruludur. Günde bir kez Mozilla'ya izleyiciler,
+    zararlı eklentiler, iptal edilen sertifikalar, arama motorları ve web siteleri için düzeltmeler gibi listelerin
+    yenilerini sorar. Eklentilerinizin güncellemelerini de sorar ve bunun için hangi eklentileri kullandığınızı bildirir.
+    uBlock Origin, filtre listelerini onları yayımlayanlardan alır. Hilal, bazı bankalarınki gibi az sayıda sertifikanın
+    hâlâ geçerli olup olmadığını onları veren kuruluşa sorar.
   </li>
   <li>
-    <strong>Tehlikeli web siteleri.</strong> Hilal, açtığınız sayfanın Google'ın tehlikeli siteler listesinde olup
-    olmadığına cihazınızda bakar. Yalnızca listede gibi görünüyorsa Google'a sorar; bunun için adresin kendisini değil,
-    ondan hesaplanan bir kodun bir bölümünü gönderir.
+    <strong>Tehlikeli web siteleri.</strong> Hilal, Google'ın tehlikeli web siteleri listelerini indirir ve açtığınız
+    sayfanın bu listelerde olup olmadığına cihazınızda bakar. Yalnızca listede gibi görünüyorsa Google'a sorar; bunun için
+    adresin kendisini değil, ondan hesaplanan bir kodun bir bölümünü gönderir.
   </li>
   <li>
-    <strong>Bilgisayarda video.</strong> Hilal, bazı web sitelerinin video oynatmak için gerek duyduğu iki parçayı
-    indirir: Google'dan Widevine ve Cisco'dan OpenH264.
+    <strong>Bilgisayarda video.</strong> Hilal, bazı web sitelerinin video oynatmak için gerek duyduğu iki parçayı,
+    Google'dan Widevine'ı ve Cisco'dan OpenH264'ü indirir ve yeni sürümlerini Google ile Mozilla'ya sorar.
+  </li>
+  <li>
+    <strong>Bilgisayarda bildirimler.</strong> Hilal, Mozilla'nın bir sunucusuna bağlı kalır. Bu sunucu, izin verdiğiniz
+    web sitelerinin bildirimlerini iletir ve yukarıdaki listelerden biri değiştiğinde Hilal'e haber verir.
   </li>
   <li>
     <strong>İzin verdikleriniz ve açtıklarınız.</strong> Arama önerilerini açarsanız yazdıklarınız, siz yazarken arama
     motorunuza gider. Bir web sitesinin konumunuzu öğrenmesine izin verdiğinizde yerinizi sisteminiz ya da çevrenizdeki
-    Wi-Fi ağlarından yola çıkarak BeaconDB hizmeti bulur. Web sitelerinin bildirimleri Mozilla üzerinden gelir. Bir Mozilla
-    hesabıyla giriş yaparsanız eşitlediklerinizi Mozilla şifreli olarak saklar.
+    Wi-Fi ağlarından yola çıkarak BeaconDB hizmeti bulur. Bir sayfayı çevirdiğinizde çeviriyi, Mozilla'dan gelen
+    dosyalarla bilgisayarınız yapar. HTTPS üzerinden DNS'i açarsanız hangi web sitelerini açtığınızı, seçtiğiniz sağlayıcı
+    öğrenir. Bir Mozilla hesabıyla giriş yaparsanız eşitlediklerinizi Mozilla şifreli olarak saklar.
   </li>
 </ul>
 
