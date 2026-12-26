@@ -161,6 +161,21 @@ class SettingsTest(BrowserTest):
             """
         )
 
+    def test_translation_is_available_and_ai_is_not(self):
+        translation = "Services.prefs.setBoolPref('browser.translations.enable', args[0])"
+        # Marionette switches it off.
+        self.browser.js(translation, True)
+        self.addCleanup(self.browser.js, translation, False)
+        self.open("paneAi")
+        shown = self.page(
+            """
+              const controls = [...page.querySelectorAll("moz-select[id^=aiControl]")];
+              return Object.fromEntries(controls.map(control => [control.id, control.value]));
+            """
+        )
+        self.assertEqual(shown.pop("aiControlTranslationsSelect"), "available")
+        self.assertEqual(set(shown.values()), {"blocked"})
+
     def test_theme_and_accent_color(self):
         self.addCleanup(
             self.browser.js,

@@ -17,6 +17,7 @@
     --text-color: var(--on-surface);
     --text-color-deemphasized: var(--on-surface-variant);
     --icon-color: var(--on-surface-variant);
+    --icon-color-information: var(--primary);
     --link-color: var(--color-accent-primary);
     --link-color-hover: var(--color-accent-primary-hover);
     --link-color-active: var(--color-accent-primary-active);
@@ -24,6 +25,7 @@
     --background-color-canvas: var(--surface);
     --background-color-box: var(--surface-container-low);
     --background-color-box-info: var(--surface-container-high);
+    --background-color-information: var(--surface-container-high);
     --background-color-list-item-hover: color-mix(in srgb, var(--on-surface) 8%, transparent);
 
     --border-color: var(--outline-variant);

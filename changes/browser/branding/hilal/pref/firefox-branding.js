@@ -80,8 +80,9 @@ pref("browser.newtabpage.activity-stream.telemetry", false);
 pref("browser.newtabpage.activity-stream.testing.shouldInitializeFeeds", false);
 pref("browser.startup.homepage.abouthome_cache.enabled", false);
 
-// AI features.
+// AI features. Translating stays available: it happens on the user's computer.
 pref("browser.ai.control.default", "blocked");
+pref("browser.ai.control.translations", "available");
 pref("browser.ml.enable", false);
 pref("browser.ml.chat.enabled", false);
 pref("browser.ml.chat.menu", false);
