@@ -46,9 +46,9 @@ SITES = {
         "https://news.ycombinator.com/",
     ],
 }
-# Wikipedia asks for donations at the end of the year, and shows a card about each
-# link that the pointer is on.
-PAGE_STYLE = "#siteNotice, .mwe-popups { display: none !important }"
+# Wikipedia points at new buttons with a dot, and shows a card about each link that
+# the pointer is on.
+PAGE_STYLE = ".mw-pulsating-dot, .mwe-popups { display: none !important }"
 
 
 class Camera:
@@ -63,9 +63,24 @@ class Camera:
             """
               const sheets = Cc["@mozilla.org/content/style-sheet-service;1"].getService(Ci.nsIStyleSheetService);
               sheets.loadAndRegisterSheet(Services.io.newURI("data:text/css," + encodeURIComponent(args[0])), sheets.USER_SHEET);
+              // Wikipedia asks for donations at the end of the year.
+              const refuseBanners = request => {
+                if (request.QueryInterface(Ci.nsIChannel).URI.spec.includes("BannerLoader")) {
+                  request.cancel(Cr.NS_BINDING_ABORTED);
+                }
+              };
+              Services.obs.addObserver(refuseBanners, "http-on-modify-request");
               window.maximize();
             """,
             PAGE_STYLE,
+        )
+        # uBlock Origin has another icon until its lists are loaded.
+        self.browser.wait(
+            """
+              const button = document.getElementById("ublock0_raymondhill_net-BAP");
+              return button && !getComputedStyle(button).getPropertyValue("--webextension-toolbar-image").includes("loading");
+            """,
+            timeout=60,
         )
         return self
 
