@@ -615,32 +615,6 @@ def pictures(language, theme, size):
     take("private")
 
 
-def chrome(*seeds):
-    """The same with another browser, which the emulator brings along."""
-    app = "com.android.chrome"
-    subprocess.run(["adb", "root"])
-    time.sleep(5)
-    phone.shell("logcat -G 8M; echo 'chrome --disable-fre --no-first-run --no-default-browser-check' > /data/local/tmp/chrome-command-line")
-    phone.shell(f"am set-debug-app --persistent {app}")
-    for path in ("/", "/article", "/two"):
-        phone.shell(f"am start -W -a android.intent.action.VIEW -d {SITE.url(path, phone.computer)} {app}")
-        time.sleep(5)
-    show("chrome")
-    for number, seed in enumerate(seeds):
-        phone.shell(f"am start -W -a android.intent.action.VIEW -d {SITE.url('/article', phone.computer)} {app}")
-        time.sleep(3)
-        task = re.search(r"Task\{\S+ #(\d+) [^}]*" + re.escape(app), phone.shell("dumpsys activity activities"))
-        phone.shell(f"am task lock {task[1]}")
-        text = random_use(app, seed)
-        bad = "HUNG" if text is None else "CRASHED" if re.search("CRASH:|NOT RESPONDING", text) else "fine"
-        print("LAB-MONKEY chrome", seed, bad, (text or "")[-160:].replace("\n", " | "), flush=True)
-        if text is None:
-            return
-        phone.shell("am task lock stop; cmd statusbar collapse; svc wifi enable; svc data enable; cmd connectivity airplane-mode disable")
-        if number == 1:
-            show("chrome-later")
-
-
 def mirrored(look):
     """The app in a language that is written from the right. Its texts stay English."""
     if look == "wide":
@@ -658,6 +632,10 @@ def mirrored(look):
         menu("Settings")
         show("rtl-wide-settings")
         return
+    phone.tap("Site information")
+    time.sleep(1.5)
+    show("rtl-site")
+    to_page()
     phone.tap("Menu")
     time.sleep(1.5)
     show("rtl-menu")
@@ -668,6 +646,7 @@ def mirrored(look):
     to_page()
     tap_address()
     time.sleep(1.5)
+    show("rtl-address-url")
     phone.key("DEL")
     phone.type("two")
     time.sleep(1.5)
@@ -684,9 +663,6 @@ def mirrored(look):
 
 
 PARTS = {
-    "chrome1": [(chrome, "304", "305", "313", "304", "312", "304")],
-    "chrome2": [(chrome, "313", "501", "304", "306", "305", "304")],
-    "chrome3": [(chrome, "500", "501", "304", "502", "307", "304")],
     "mirrored": [(mirrored, "phone"), (mirrored, "wide")],
 }
 for function, *args in PARTS[sys.argv[1]]:
