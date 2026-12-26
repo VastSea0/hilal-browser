@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { SHAPES, SHAPE_STEPS, type ShapeName } from "./shapeData";
 
 export type { ShapeName };
@@ -19,7 +19,7 @@ function outline(radii: ArrayLike<number>): string {
 
 const pathCache = new Map<ShapeName, string>();
 
-export function shapePath(name: ShapeName): string {
+function shapePath(name: ShapeName): string {
   let d = pathCache.get(name);
   if (!d) {
     d = outline(SHAPES[name]);
@@ -124,29 +124,6 @@ export function Shape({
     >
       <path ref={pathRef} d={outline(current.current)} fill="currentColor" />
     </svg>
-  );
-}
-
-// A box with a shape behind its content, like the shortcut and workspace
-// tiles in the browser.
-export function ShapeTile({
-  shape,
-  className,
-  shapeClassName,
-  spin,
-  children,
-}: {
-  shape: ShapeName;
-  className?: string;
-  shapeClassName?: string;
-  spin?: "forward" | "reverse";
-  children?: ReactNode;
-}) {
-  return (
-    <span className={`relative inline-grid place-items-center ${className ?? ""}`}>
-      <Shape name={shape} spin={spin} className={`absolute inset-0 h-full w-full ${shapeClassName ?? ""}`} />
-      <span className="relative">{children}</span>
-    </span>
   );
 }
 

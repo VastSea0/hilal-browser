@@ -10,7 +10,7 @@ import { Logo } from "./TopBar";
 
 const BLOB = `${REPO_URL}/blob/main`;
 
-export function AccentPicker({ size = 36 }: { size?: number }) {
+function AccentPicker({ size = 36 }: { size?: number }) {
   const { accent, setAccent, hilal, followHilal } = useAppearance();
   const { t } = useI18n();
   const inHilal = Boolean(hilal?.accent && followHilal);

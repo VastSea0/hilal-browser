@@ -13,13 +13,13 @@ export type Lang = keyof typeof LANGUAGES;
 
 const STORAGE_LANG = "hilal-lang";
 
-export function isLang(value: unknown): value is Lang {
+function isLang(value: unknown): value is Lang {
   return typeof value === "string" && value in LANGUAGES;
 }
 
 // ?lang= in the address wins, then the visitor's earlier choice, then the
 // browser's languages in order of preference.
-export function detectLang(): Lang {
+function detectLang(): Lang {
   if (typeof window === "undefined") return "en";
   const fromQuery = new URLSearchParams(window.location.search).get("lang");
   if (isLang(fromQuery)) return fromQuery;

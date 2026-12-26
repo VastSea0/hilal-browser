@@ -31,7 +31,7 @@ function snapshot() {
   return window.location.pathname + window.location.search;
 }
 
-export function parseRoute(pathname: string, search: string): Route {
+function parseRoute(pathname: string, search: string): Route {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (path === "/") return { name: "home" };
   if (path === "/download") {

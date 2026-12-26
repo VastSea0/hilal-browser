@@ -19,7 +19,7 @@ export const ACCENTS = {
 
 export type AccentName = keyof typeof ACCENTS;
 
-export const DEFAULT_ACCENT: AccentName = "blue";
+const DEFAULT_ACCENT: AccentName = "blue";
 
 const STORAGE_THEME = "hilal-theme";
 const STORAGE_ACCENT = "hilal-accent";
@@ -27,7 +27,7 @@ const STORAGE_ACCENT = "hilal-accent";
 // the visitor's colors.
 const STORAGE_ACCENT_HC = "hilal-accent-hc";
 
-export function isAccentName(value: unknown): value is AccentName {
+function isAccentName(value: unknown): value is AccentName {
   return typeof value === "string" && value in ACCENTS;
 }
 

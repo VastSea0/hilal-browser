@@ -113,7 +113,8 @@ export function createHandler(store: ReportStore, now: () => number = Date.now) 
     const day = new Date(now()).toISOString().slice(0, 10);
     try {
       await store.write(`bug-reports/${day}/${id}.hbr`, body);
-    } catch (e) {
+    } catch (error) {
+      console.error(error);
       return send(res, 502, { error: "The report could not be stored. Please save it as a file instead." });
     }
     return send(res, 201, { id });

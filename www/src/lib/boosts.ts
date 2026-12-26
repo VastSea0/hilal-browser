@@ -2,7 +2,7 @@
 // but names and pictures come from strangers, so the page checks them again
 // before showing them.
 
-export const BOOST_ID_RE = /^[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$/;
+const BOOST_ID_RE = /^[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$/;
 
 // Same limits as www/api/boosts.ts.
 const MAX_TEXT_LENGTH = 200;
@@ -16,7 +16,7 @@ const IMAGE_RE = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
 // something else or reorder the text around it.
 const UNSAFE_CHARS = /[\u0000-\u001f\u007f-\u009f؜‎‏‪-‮⁦-⁩]/g;
 
-export type TextCase = "capitalize" | "uppercase" | "lowercase";
+type TextCase = "capitalize" | "uppercase" | "lowercase";
 
 export interface BoostChanges {
   colors: boolean;
@@ -80,7 +80,7 @@ function changesOf(data: Json): BoostChanges {
 
 // Turns what /api/boosts/{id} returns into what the site shows, or null if it
 // is not a Boost share.
-export function readSharedBoost(id: string, stored: unknown): SharedBoost | null {
+function readSharedBoost(id: string, stored: unknown): SharedBoost | null {
   if (!isObject(stored) || !isObject(stored.data) || !isObject(stored.data.shared)) return null;
   const shared = stored.data.shared;
   const name = text(shared.name);

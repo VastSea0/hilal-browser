@@ -52,7 +52,7 @@ const blobStore: BoostStore = {
     try {
       await head(path);
       return true;
-    } catch (e) {
+    } catch {
       return false;
     }
   },
@@ -225,7 +225,7 @@ export function createHandler(store: BoostStore) {
       }
       try {
         return send(res, 200, (await store.read(`boosts/${id}.json`)) as Json);
-      } catch (e) {
+      } catch {
         return send(res, 404, { error: "not found" });
       }
     }
@@ -238,7 +238,9 @@ export function createHandler(store: BoostStore) {
       let doc: Json | null = null;
       try {
         doc = validate(JSON.parse(body));
-      } catch (e) {}
+      } catch {
+        // It is not JSON.
+      }
       if (!doc) {
         return send(res, 422, { error: "not a Boost share" });
       }
