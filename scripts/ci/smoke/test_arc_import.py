@@ -84,6 +84,8 @@ class ArcImportTest(BrowserTest):
               for (const { guid } of await PlacesUtils.bookmarks.search({ title: "Arc" })) {
                 await PlacesUtils.bookmarks.remove(guid);
               }
+              // Firefox shows the toolbar that got the bookmarks.
+              Services.prefs.clearUserPref("browser.toolbars.bookmarks.visibility");
             """,
         )
         imported = {

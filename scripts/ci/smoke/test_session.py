@@ -74,6 +74,11 @@ class SessionTest(NewProfileTest):
               // Both of these happen by themselves after a moment.
               await SessionSaver.run();
               Services.prefs.savePrefFile(null);
+              // It does not wait until the file is written.
+              const prefs = PathUtils.join(PathUtils.profileDir, "prefs.js");
+              while (!(await IOUtils.readUTF8(prefs)).includes("Work")) {
+                await new Promise(resolve => setTimeout(resolve, 50));
+              }
             """,
             self.site.url("/script"),
         )
