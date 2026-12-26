@@ -1,0 +1,46 @@
+Leave out the restart for Firefox developers. Every build that is not Mozilla's
+own has it in the File menu and as Ctrl+Alt+R, which ends the browser at once.
+
+diff --git a/browser/base/content/browser-init.js b/browser/base/content/browser-init.js
+index 0091b9132034..0b4cf64e0f8c 100644
+--- a/browser/base/content/browser-init.js
++++ b/browser/base/content/browser-init.js
+@@ -631,10 +631,6 @@ var gBrowserInit = {
+       gDataNotificationInfoBar.init();
+     }
+ 
+-    if (!AppConstants.MOZILLA_OFFICIAL) {
+-      DevelopmentHelpers.init();
+-    }
+-
+     gExtensionsNotifications.init();
+ 
+     let wasMinimized = window.windowState == window.STATE_MINIMIZED;
+diff --git a/browser/base/content/browser-main.js b/browser/base/content/browser-main.js
+index 1af1dd9d56b7..f3fd55631b15 100644
+--- a/browser/base/content/browser-main.js
++++ b/browser/base/content/browser-main.js
+@@ -11,9 +11,6 @@
+   if (AppConstants.MOZ_DATA_REPORTING) {
+     Services.scriptloader.loadSubScript("chrome://browser/content/browser-data-submission-info-bar.js", this);
+   }
+-  if (!AppConstants.MOZILLA_OFFICIAL) {
+-    Services.scriptloader.loadSubScript("chrome://browser/content/browser-development-helpers.js", this);
+-  }
+   Services.scriptloader.loadSubScript("chrome://browser/content/browser-pageActions.js", this);
+   Services.scriptloader.loadSubScript("chrome://browser/content/sidebar/browser-sidebar.js", this);
+   Services.scriptloader.loadSubScript("chrome://browser/content/browser-customtitlebar.js", this);
+diff --git a/browser/base/jar.mn b/browser/base/jar.mn
+index 416391b3ecf2..2443b282bcbf 100644
+--- a/browser/base/jar.mn
++++ b/browser/base/jar.mn
+@@ -40,9 +40,6 @@ browser.jar:
+         content/browser/browser-context.js            (content/browser-context.js)
+         content/browser/browser-customization.js      (content/browser-customization.js)
+         content/browser/browser-data-submission-info-bar.js (content/browser-data-submission-info-bar.js)
+-#ifndef MOZILLA_OFFICIAL
+-        content/browser/browser-development-helpers.js (content/browser-development-helpers.js)
+-#endif
+         content/browser/browser-fullScreenAndPointerLock.js (content/browser-fullScreenAndPointerLock.js)
+         content/browser/browser-gestureSupport.js           (content/browser-gestureSupport.js)
+         content/browser/browser-init.js                     (content/browser-init.js)
