@@ -45,7 +45,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [plain1, plain2, wide1, wide2]
+        part: [chrome1, chrome2, chrome3, mirrored]
     steps:
       - uses: actions/checkout@v7
 

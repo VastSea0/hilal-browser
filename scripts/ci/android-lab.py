@@ -615,28 +615,79 @@ def pictures(language, theme, size):
     take("private")
 
 
-def control(*seeds):
-    """The same with an app of Android's own."""
+def chrome(*seeds):
+    """The same with another browser, which the emulator brings along."""
+    app = "com.android.chrome"
     subprocess.run(["adb", "root"])
     time.sleep(5)
-    phone.shell("logcat -G 8M")
-    for seed in seeds:
-        phone.shell("monkey -p com.android.settings -c android.intent.category.LAUNCHER 1")
+    phone.shell("logcat -G 8M; echo 'chrome --disable-fre --no-first-run --no-default-browser-check' > /data/local/tmp/chrome-command-line")
+    phone.shell(f"am set-debug-app --persistent {app}")
+    for path in ("/", "/article", "/two"):
+        phone.shell(f"am start -W -a android.intent.action.VIEW -d {SITE.url(path, phone.computer)} {app}")
+        time.sleep(5)
+    show("chrome")
+    for number, seed in enumerate(seeds):
+        phone.shell(f"am start -W -a android.intent.action.VIEW -d {SITE.url('/article', phone.computer)} {app}")
         time.sleep(3)
-        task = re.search(r"Task\{\S+ #(\d+) [^}]*com.android.settings", phone.shell("dumpsys activity activities"))
+        task = re.search(r"Task\{\S+ #(\d+) [^}]*" + re.escape(app), phone.shell("dumpsys activity activities"))
         phone.shell(f"am task lock {task[1]}")
-        text = random_use("com.android.settings", seed)
-        print("LAB-MONKEY control", seed, "HUNG" if text is None else text[-160:].replace("\n", " | "), flush=True)
+        text = random_use(app, seed)
+        bad = "HUNG" if text is None else "CRASHED" if re.search("CRASH:|NOT RESPONDING", text) else "fine"
+        print("LAB-MONKEY chrome", seed, bad, (text or "")[-160:].replace("\n", " | "), flush=True)
         if text is None:
             return
         phone.shell("am task lock stop; cmd statusbar collapse; svc wifi enable; svc data enable; cmd connectivity airplane-mode disable")
+        if number == 1:
+            show("chrome-later")
+
+
+def mirrored(look):
+    """The app in a language that is written from the right. Its texts stay English."""
+    if look == "wide":
+        phone.shell("wm size 2560x1600; wm density 320")
+        time.sleep(3)
+    fresh(language="ar")
+    show(f"rtl-{look}-start")
+    for path in ("/", "/article", "/two"):
+        visit(SITE.url(path, phone.computer), 4)
+    show(f"rtl-{look}-page")
+    if look == "wide":
+        menu("Split view")
+        show("rtl-wide-split")
+        menu("Split view")
+        menu("Settings")
+        show("rtl-wide-settings")
+        return
+    phone.tap("Menu")
+    time.sleep(1.5)
+    show("rtl-menu")
+    to_page()
+    tap_first("Tabs: ")
+    time.sleep(1.5)
+    show("rtl-tabs")
+    to_page()
+    tap_address()
+    time.sleep(1.5)
+    phone.key("DEL")
+    phone.type("two")
+    time.sleep(1.5)
+    show("rtl-address")
+    to_page()
+    for item in ("Settings", "Boost this site", "History", "Find in page", "Split view"):
+        menu(item)
+        show(f"rtl-{item.split()[0].lower()}")
+        if item == "Settings":
+            swipe_up()
+            show("rtl-settings-below")
+        if item != "Split view":
+            to_page()
 
 
 PARTS = {
-    "plain1": [(monkey, "plain", "304", "305", "305", "304", "305")],
-    "plain2": [(monkey, "plain", "312", "313", "313", "312", "313")],
-    "wide1": [(monkey, "wide", "500", "501", "501", "502")],
-    "wide2": [(monkey, "wide", "500", "501", "503", "501")],
+    "chrome1": [(chrome, "304", "305", "313", "304", "312", "304")],
+    "chrome2": [(chrome, "313", "501", "304", "306", "305", "304")],
+    "chrome3": [(chrome, "500", "501", "304", "502", "307", "304")],
+    "mirrored": [(mirrored, "phone"), (mirrored, "wide")],
 }
 for function, *args in PARTS[sys.argv[1]]:
     step(function, *args)
