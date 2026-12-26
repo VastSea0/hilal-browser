@@ -105,3 +105,14 @@ menupopup {
 screenshots-buttons {
   --button-border-radius: var(--border-radius-medium);
 }
+
+/* The messages above the page look like panels. */
+notification-message {
+  --info-bar-background-color: var(--panel-background-color);
+  --info-bar-text-color: var(--panel-text-color);
+
+  /* Firefox's colors on the edge */
+  &::before {
+    display: none;
+  }
+}

@@ -17,6 +17,9 @@
     --text-color: var(--on-surface);
     --text-color-deemphasized: var(--on-surface-variant);
     --icon-color: var(--on-surface-variant);
+    --link-color: var(--color-accent-primary);
+    --link-color-hover: var(--color-accent-primary-hover);
+    --link-color-active: var(--color-accent-primary-active);
 
     --background-color-canvas: var(--surface);
     --background-color-box: var(--surface-container-low);

@@ -109,6 +109,34 @@ class ModeTest(BrowserTest):
         self.assertTrue(self.browser.js("return matchMedia('(prefers-color-scheme: dark)').matches"))
 
 
+class MessagesTest(BrowserTest):
+    """The messages above the page, such as the one about a blocked popup"""
+
+    def test_links_are_easy_to_read(self):
+        for dark in (0, 1):
+            with self.subTest(dark=dark):
+                self.set_prefs({"ui.systemUsesDarkTheme": dark})
+                self.browser.wait("return matchMedia('(prefers-color-scheme: dark)').matches == args[0]", dark)
+                contrast = self.browser.js(
+                    """
+                      const box = gBrowser.getNotificationBox();
+                      const label = { label: "A message", priority: box.PRIORITY_INFO_LOW };
+                      const message = await box.appendNotification("test", label, [{ supportPage: "test" }]);
+                      const luminance = color => {
+                        const { r, g, b } = InspectorUtils.colorToRGBA(color);
+                        return InspectorUtils.relativeLuminance(r / 255, g / 255, b / 255);
+                      };
+                      const [low, high] = [
+                        luminance(getComputedStyle(message).backgroundColor),
+                        luminance(getComputedStyle(message.querySelector("a")).color),
+                      ].sort((a, b) => a - b);
+                      message.remove();
+                      return (high + 0.05) / (low + 0.05);
+                    """
+                )
+                self.assertGreater(contrast, 4.5)
+
+
 class PagesTest(BrowserTest):
     """Pages of the browser itself wear the color of the window that they are in."""
 
