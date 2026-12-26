@@ -46,6 +46,9 @@ SITES = {
         "https://news.ycombinator.com/",
     ],
 }
+# Wikipedia asks for donations at the end of the year, and shows a card about each
+# link that the pointer is on.
+PAGE_STYLE = "#siteNotice, .mwe-popups { display: none !important }"
 
 
 class Camera:
@@ -56,7 +59,14 @@ class Camera:
 
     def __enter__(self):
         self.browser.start()
-        self.browser.js("window.maximize()")
+        self.browser.js(
+            """
+              const sheets = Cc["@mozilla.org/content/style-sheet-service;1"].getService(Ci.nsIStyleSheetService);
+              sheets.loadAndRegisterSheet(Services.io.newURI("data:text/css," + encodeURIComponent(args[0])), sheets.USER_SHEET);
+              window.maximize();
+            """,
+            PAGE_STYLE,
+        )
         return self
 
     def __exit__(self, *_):
@@ -114,13 +124,6 @@ class Camera:
 
     def wait_for_pages(self):
         self.browser.wait("return !gBrowser.tabs.some(tab => tab.hasAttribute('busy'))", timeout=60)
-        with self.browser.in_page():
-            self.browser.marionette.send(
-                "WebDriver:ExecuteScript",
-                # Wikipedia asks for donations at the end of the year.
-                script="document.querySelectorAll('#siteNotice').forEach(notice => notice.remove()); scrollTo(0, 0)",
-                args=[],
-            )
 
     def show(self, address):
         self.browser.js("gBrowser.selectedTab = gBrowser.addTrustedTab(args[0])", address)
