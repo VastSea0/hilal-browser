@@ -100,3 +100,8 @@ menupopup {
   --panel-border-color: var(--primary);
   --panel-text-color: var(--on-primary);
 }
+
+/* The screenshot tool's buttons are tiles with a picture above the text. */
+screenshots-buttons {
+  --button-border-radius: var(--border-radius-medium);
+}
