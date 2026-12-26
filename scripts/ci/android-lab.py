@@ -377,6 +377,62 @@ def monkey(first, look):
     phone.shell("wm size reset; wm density reset")
 
 
+def ask(title, command, limit=6000, timeout=60):
+    """Asks the phone, even if it hardly answers any more."""
+    try:
+        answer = subprocess.run(["adb", "shell", command], capture_output=True, timeout=timeout)
+        text = (answer.stdout + answer.stderr).decode(errors="replace")
+    except subprocess.TimeoutExpired as error:
+        text = f"NO ANSWER {(error.stdout or b'').decode(errors='replace')}"
+    print(f"LAB-ASK {title}: {text[-limit:]}", flush=True)
+
+
+def hang(app, *seeds):
+    """Random use on a wide screen, and what the phone does when it hangs."""
+    subprocess.run(["adb", "root"])
+    time.sleep(5)
+    phone.shell("wm size 2560x1600; wm density 320")
+    time.sleep(3)
+    if app == APP:
+        fresh()
+        for path in ("/", "/article", "/two"):
+            visit(SITE.url(path, phone.computer), 3)
+    else:
+        phone.shell(f"monkey -p {app} -c android.intent.category.LAUNCHER 1")
+        time.sleep(5)
+    phone.shell("logcat -G 8M")
+    for seed in seeds:
+        task = re.search(r"Task\{\S+ #(\d+) [^}]*" + re.escape(app), phone.shell("dumpsys activity activities"))
+        print("LAB-TASK", task and task[1], phone.shell(f"am task lock {task[1]}").strip() if task else "", flush=True)
+        log = OUT / f"events-{seed}.txt"
+        with open(log, "w") as events:
+            process = subprocess.Popen(
+                ["adb", "shell", f"monkey -v -v -p {app} -s {seed} --throttle 80 --pct-touch 50 --pct-motion 26 --pct-nav 4 --pct-majornav 12 "
+                 "--pct-syskeys 0 --pct-appswitch 1 --pct-flip 0 --pct-trackball 0 --pct-anyevent 0 --pct-rotation 4 --pct-pinchzoom 3 "
+                 "--ignore-security-exceptions 1800"], stdout=events, stderr=subprocess.STDOUT)
+        began = time.monotonic()
+        sizes = []
+        while process.poll() is None and time.monotonic() - began < 300:
+            time.sleep(5)
+            sizes.append(log.stat().st_size)
+            if len(sizes) > 6 and sizes[-6] == sizes[-1]:
+                print(f"LAB-HANG {app} {seed} after {time.monotonic() - began:.0f} s", flush=True)
+                print(log.read_text(errors="replace")[-3000:], flush=True)
+                ask("top", "top -b -n 1 -m 14")
+                ask("memory", "head -5 /proc/meminfo; cat /proc/pressure/memory /proc/pressure/cpu")
+                ask("window", "dumpsys window displays | grep -E 'init=|mCurrentFocus|mRotation|mDisplayRotation' | head -20")
+                ask("composer", "debuggerd -b $(pidof android.hardware.graphics.composer3-service.ranchu)", 5000)
+                ask("surfaceflinger", "debuggerd -b $(pidof surfaceflinger)", 9000)
+                ask("app", f"debuggerd -b $(pidof {app})", 14000)
+                ask("app java", f"debuggerd -j $(pidof {app})", 14000)
+                ask("frames", f"dumpsys gfxinfo {app} | head -60")
+                ask("log", "logcat -d -v brief | tail -60", 9000)
+                process.kill()
+                return
+        print("LAB-MONKEY", app, seed, process.poll(), f"{time.monotonic() - began:.0f} s", log.read_text(errors="replace")[-160:].replace("\n", " | "), flush=True)
+        phone.shell("am task lock stop; cmd statusbar collapse; svc wifi enable; svc data enable; cmd connectivity airplane-mode disable")
+
+
 # From the released version to this one
 
 
@@ -549,8 +605,9 @@ def pictures(language, theme, size):
 
 
 PARTS = {
-    "lab": [(monkey, "300", "plain"), (monkey, "400", "glass")],
-    "languages": [(monkey, "500", "wide")],
+    "lab": [(monkey, "400", "glass"), (monkey, "304", "plain")],
+    "hang": [(hang, APP, "500", "501", "502")],
+    "control": [(hang, "com.android.settings", "500", "501", "502")],
     "upgrade": [(upgrade,)],
     "website": [(pictures, "en", "light", "1080x2400"), (pictures, "en", "dark", "1080x2400")],
     "store": [(pictures, "en", "light", "1080x1920"), (pictures, "tr", "light", "1080x1920")],
