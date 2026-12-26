@@ -112,6 +112,23 @@ class PackageTest(BrowserTest):
             [False, False],
         )
 
+    def test_tools_for_firefox_developers_are_off(self):
+        # In a build that has them, this shortcut ends and restarts the browser.
+        self.browser.press("Accel+Alt+R")
+        self.assertEqual(
+            self.browser.js(
+                """
+                  const defaults = Services.prefs.getDefaultBranch("devtools.");
+                  return [
+                    !!document.getElementById("menu_FileRestartItem"),
+                    defaults.getBoolPref("chrome.enabled"),
+                    defaults.getBoolPref("debugger.remote-enabled"),
+                  ];
+                """
+            ),
+            [False, False, False],
+        )
+
     def test_ads_are_blocked(self):
         self.browser.js("gBrowser.selectedTab = gBrowser.addTrustedTab(args[0])", self.site.url("/ads"))
         self.browser.wait("return gBrowser.selectedTab.label == 'No ads'", timeout=60)
