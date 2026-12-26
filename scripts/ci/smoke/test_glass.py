@@ -86,7 +86,7 @@ class GlassTest(BrowserTest):
 
     @unittest.skipUnless(sys.platform == "win32", "only Windows draws Mica")
     def test_mica_is_behind_the_window(self):
-        import ctypes  # noqa: PLC0415
+        import ctypes
 
         x, y = self.browser.js(
             "return [mozInnerScreenX + innerWidth - 3, mozInnerScreenY + innerHeight / 2].map(n => n * devicePixelRatio)"
