@@ -1,4 +1,4 @@
-# Temporary: presses the buttons of the question that the disk image asks. Removed again afterwards.
+# Temporary: why the disk image does not ask to install. Removed again afterwards.
 name: lab
 on:
   push:
@@ -7,31 +7,6 @@ permissions:
   actions: read
   contents: read
 jobs:
-  windows:
-    runs-on: windows-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
-        with:
-          name: package-windows
-          path: package
-          run-id: 51965785025
-          github-token: ${{ github.token }}
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
-      - shell: pwsh
-        run: |
-          $zip = Get-ChildItem package/*.win64.zip | Select-Object -First 1
-          Expand-Archive $zip.FullName -DestinationPath app
-      - shell: bash
-        run: |
-          for language in tr de en-US; do
-            python scripts/ci/ui-smoke.py --binary app/firefox/hilal.exe --out "ui-smoke-$language" \
-              --pref "intl.locale.requested=\"$language\"" --only test_translation || failed=1
-          done
-          exit "${failed:-0}"
   mac:
     runs-on: macos-latest
     timeout-minutes: 15
@@ -47,32 +22,59 @@ jobs:
           mnt="$(mktemp -d)"; hdiutil attach -nobrowse -readonly -mountpoint "$mnt" package/*.dmg | tail -1
           mkdir app; ditto "$mnt"/*.app "app/Hilal Browser.app"; hdiutil detach "$mnt" | tail -1
           codesign --sign - --force --deep --entitlements scripts/macos-entitlements.plist "app/Hilal Browser.app"
-          hdiutil create -volname "Hilal Browser" -srcfolder "app/Hilal Browser.app" -ov -format UDZO image.dmg | tail -1
+          for fs in APFS HFS+; do
+            hdiutil create -volname "Hilal $fs" -srcfolder "app/Hilal Browser.app" -ov -fs "$fs" -format UDZO "$fs.dmg" | tail -1
+          done
+          ls -la ./*.dmg
       - run: |
-          python3 scripts/ci/ui-smoke.py --binary "app/Hilal Browser.app/Contents/MacOS/firefox" --out ui-smoke \
-            --disk-image image.dmg --only DiskImageTest
-      - if: ${{ !cancelled() }}
-        run: |
+          cat > parents.c <<'END'
+          #include <IOKit/IOKitLib.h>
+          #include <IOKit/IOBSD.h>
+          #include <stdio.h>
+          #include <string.h>
+          #include <sys/mount.h>
+          int main(int argc, char** argv) {
+            struct statfs buf;
+            if (statfs(argv[1], &buf)) return 1;
+            printf("%s: from %s, type %s, read-only %d\n", argv[1], buf.f_mntfromname, buf.f_fstypename, !!(buf.f_flags & MNT_RDONLY));
+            io_service_t media = IOServiceGetMatchingService(kIOMainPortDefault, IOBSDNameMatching(kIOMainPortDefault, 0, buf.f_mntfromname + 5));
+            printf("media %d, IOMedia %d\n", !!media, media ? IOObjectConformsTo(media, "IOMedia") : 0);
+            io_iterator_t iter;
+            if (IORegistryEntryCreateIterator(media, kIOServicePlane, kIORegistryIterateRecursively | kIORegistryIterateParents, &iter)) return 2;
+            for (io_service_t entry = media; entry; entry = IOIteratorNext(iter)) {
+              io_name_t name;
+              IOObjectGetClass(entry, name);
+              printf("  %s%s\n", name, IOObjectConformsTo(entry, "AppleDiskImageDevice") ? "  <- AppleDiskImageDevice" : "");
+            }
+          }
+          END
+          clang parents.c -o parents -framework IOKit -framework CoreFoundation
+          for fs in APFS HFS+; do
+            hdiutil attach -nobrowse "$fs.dmg" | tail -1
+            ./parents "/Volumes/Hilal $fs" || true
+          done
+      - run: |
           picture() {
             screencapture -x "$1.png"; sips -Z 1100 -s format jpeg -s formatOptions 60 "$1.png" --out "$1.jpg" >/dev/null
             base64 -i "$1.jpg" | tr -d '\n' | fold -w 3000 | sed "s/^/LAB-IMAGE $1 /"; echo
           }
           running() { ps ax -o pid,command | grep "MacOS/firefox" | grep -v "grep\|plugin-container" | cut -c1-170 || true; }
           question() {
-            osascript -e 'tell application "System Events" to tell (first process whose name contains "ilal") to get value of static texts of window 1' 2>&1 | cut -c1-400 || true
-            osascript -e 'tell application "System Events" to tell (first process whose name contains "ilal") to get name of buttons of window 1' 2>&1 | cut -c1-200 || true
+            osascript -e 'tell application "System Events" to get name of every process whose background only is false' 2>&1 | cut -c1-300 || true
+            osascript -e 'tell application "System Events" to tell (first process whose name is "firefox") to get value of static texts of window 1' 2>&1 | cut -c1-400 || true
+            osascript -e 'tell application "System Events" to tell (first process whose name is "firefox") to get name of buttons of window 1' 2>&1 | cut -c1-200 || true
           }
-          sw_vers -productVersion; spctl --status || true
-          hdiutil attach -nobrowse image.dmg | tail -1
-          echo "== first start from the disk image"
-          (open "/Volumes/Hilal Browser/Hilal Browser.app" &); sleep 15; running; question; picture question
-          osascript -e 'tell application "System Events" to key code 36'; sleep 25
-          echo "== after Install"; ls -d /Applications/Hilal*; running; picture installed
-          ls "$HOME/Library/Application Support/Hilal/Profiles" || true
-          pkill -f "MacOS/firefox" || true; sleep 4
-          echo "== second start from the disk image"
-          (open "/Volumes/Hilal Browser/Hilal Browser.app" &); sleep 12; running; question; picture existing
-          osascript -e 'tell application "System Events" to key code 36'; sleep 15
-          echo "== after Open existing"; running
-          ls "$HOME/Library/Application Support/Hilal/Profiles" || true; picture opened
+          profiles() { ls "$HOME/Library/Application Support/Hilal/Profiles" 2>/dev/null || true; }
+          sw_vers -productVersion
+          for fs in APFS HFS+; do
+            echo "== first start from the image with $fs"
+            (open "/Volumes/Hilal $fs/Hilal Browser.app" &); sleep 14; running; question; picture "question-$fs"
+            osascript -e 'tell application "System Events" to key code 36' || true; sleep 25
+            echo "== after Enter"; ls -d /Applications/Hilal* || true; running; profiles; picture "installed-$fs"
+            pkill -f "MacOS/firefox" || true; sleep 4
+          done
+          echo "== second start from the image with HFS+"
+          (open "/Volumes/Hilal HFS+/Hilal Browser.app" &); sleep 12; running; question; picture existing
+          osascript -e 'tell application "System Events" to key code 36' || true; sleep 15
+          echo "== after Enter"; running; profiles; picture opened
           pkill -f "MacOS/firefox" || true
