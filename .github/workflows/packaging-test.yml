@@ -39,10 +39,10 @@ jobs:
       fail-fast: false
       matrix:
         distro:
-          - image: fedora:41
+          - image: fedora:latest
             setup: >-
               dnf install -y --setopt=install_weak_deps=False
-              gtk3 alsa-lib pulseaudio-libs mesa-dri-drivers google-noto-sans-fonts findutils which
+              gtk3 alsa-lib pulseaudio-libs mesa-dri-drivers google-noto-sans-fonts util-linux
           - image: ubuntu:24.04
             setup: >-
               apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends
