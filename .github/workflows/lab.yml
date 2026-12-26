@@ -25,7 +25,7 @@ jobs:
         run: |
           Expand-Archive (Get-ChildItem package/*.win64.zip | Select-Object -First 1).FullName -DestinationPath app
           pip install --quiet pillow
-          python -u scripts/ci/lab_mouse2.py app/firefox/hilal.exe lab
+          python -u scripts/ci/lab_clicks.py app/firefox/hilal.exe lab
   macos:
     runs-on: macos-latest
     timeout-minutes: 15
@@ -46,4 +46,4 @@ jobs:
           mkdir app
           ditto "$(ls -d "$mnt"/*.app | head -n1)" "app/Hilal Browser.app"
           pip install --quiet pillow
-          python -u scripts/ci/lab_mouse2.py "app/Hilal Browser.app/Contents/MacOS/firefox" lab
+          python -u scripts/ci/lab_clicks.py "app/Hilal Browser.app/Contents/MacOS/firefox" lab
