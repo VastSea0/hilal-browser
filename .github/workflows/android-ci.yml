@@ -45,7 +45,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [test, wide1, wide2, glass]
+        part: [plain1, plain2, wide, control]
     steps:
       - uses: actions/checkout@v7
 

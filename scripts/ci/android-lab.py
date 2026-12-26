@@ -589,10 +589,28 @@ def pictures(language, theme, size):
     take("private")
 
 
+def control(*seeds):
+    """The same with an app of Android's own."""
+    subprocess.run(["adb", "root"])
+    time.sleep(5)
+    phone.shell("logcat -G 8M")
+    for seed in seeds:
+        phone.shell("monkey -p com.android.settings -c android.intent.category.LAUNCHER 1")
+        time.sleep(3)
+        task = re.search(r"Task\{\S+ #(\d+) [^}]*com.android.settings", phone.shell("dumpsys activity activities"))
+        phone.shell(f"am task lock {task[1]}")
+        text = random_use("com.android.settings", seed)
+        print("LAB-MONKEY control", seed, "HUNG" if text is None else text[-160:].replace("\n", " | "), flush=True)
+        if text is None:
+            return
+        phone.shell("am task lock stop; cmd statusbar collapse; svc wifi enable; svc data enable; cmd connectivity airplane-mode disable")
+
+
 PARTS = {
-    "wide1": [(monkey, "wide", "500", "501", "502", "503", "504", "505")],
-    "wide2": [(monkey, "wide", "501", "506", "507", "508", "501", "509")],
-    "glass": [(monkey, "glass", "400", "401", "402", "403", "404", "405", "406")],
+    "plain1": [(monkey, "plain", "304", "305", "306", "307", "304", "308")],
+    "plain2": [(monkey, "plain", "304", "309", "310", "311", "312", "313")],
+    "wide": [(monkey, "wide", "500", "501", "502", "503", "504", "505")],
+    "control": [(control, "304", "305", "306", "501", "502", "503", "504", "505")],
 }
 for function, *args in PARTS[sys.argv[1]]:
     step(function, *args)
