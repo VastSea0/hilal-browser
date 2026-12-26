@@ -7,6 +7,11 @@ ac_add_options --enable-bootstrap
 ac_add_options --target=aarch64-apple-darwin
 ac_add_options --disable-debug-symbols
 
+# Offer to install a copy that runs from the disk image or from Downloads. It
+# would get a new profile whenever its place changes. Firefox only asks in
+# Mozilla's own builds and with this option, which adds nothing else.
+ac_add_options --enable-dmg-install-helper-debug
+
 export MKFSHFS="$HILAL_MAC_TOOLS/hfsplus/newfs_hfs"
 export DMG_TOOL="$HILAL_MAC_TOOLS/dmg/dmg"
 export HFS_TOOL="$HILAL_MAC_TOOLS/dmg/hfsplus"
