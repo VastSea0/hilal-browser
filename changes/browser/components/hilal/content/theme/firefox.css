@@ -55,7 +55,8 @@
     --panel-background-color: var(--hilal-popup);
     --panel-text-color: var(--hilal-on-popup);
     --panel-border-color: transparent;
-    --panel-box-shadow: var(--hilal-popup-shadow);
+    /* Firefox cuts off what does not fit into this margin. */
+    --panel-box-shadow: var(--hilal-shadow-edge), 0 0 var(--panel-box-shadow-margin) rgb(0 0 0 / 0.2);
     --panel-separator-color: var(--hilal-popup-line);
   }
 }
