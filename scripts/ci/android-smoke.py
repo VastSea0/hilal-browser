@@ -293,6 +293,18 @@ class AppTest(unittest.TestCase):
         self.phone.tap("Tabs: 2")
         self.phone.see("No ads", timeout=60)
 
+    def test_exceptions_for_sites(self):
+        """In an old profile, the engine turns off Firefox's exceptions for sites that break. A new one is not old."""
+        self.begin()
+        self.open("/")
+        self.phone.see("Home")
+        time.sleep(3)
+        self.phone.key("HOME")
+        time.sleep(3)
+        prefs = self.phone.shell(f"su 0 sh -c 'cat /data/data/{APP}/files/mozilla/*/prefs.js'")
+        self.assertIn("user_pref", prefs)
+        self.assertNotRegex(prefs, r"allow_list\.(baseline|convenience)\.enabled")
+
     def test_boost(self):
         self.begin()
         self.open("/article")

@@ -23,7 +23,10 @@ prefs:
   network.http.speculative-parallel-limit: 0
   network.prefetch-next: false
 
-  # Tracking and connection security.
+  # Tracking and connection security. Without the first line, the engine takes a
+  # new profile for one from before it had exceptions for sites that break, and
+  # turns them off.
+  privacy.trackingprotection.allow_list.hasMigratedCategoryPrefs: true
   browser.formfill.enable: false
   media.peerconnection.ice.default_address_only: true
   media.peerconnection.ice.proxy_only_if_behind_proxy: true

@@ -23,6 +23,8 @@ private val STRICT = mapOf(
     "media.peerconnection.enabled" to false,
     "network.IDN_show_punycode" to true,
     "network.http.referer.XOriginPolicy" to 2,
+    // Firefox's exceptions for embedded videos and comments
+    "privacy.trackingprotection.allow_list.convenience.enabled" to false,
     "security.ssl.require_safe_negotiation" to true,
 )
 private val MAXIMUM = STRICT + mapOf(
