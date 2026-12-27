@@ -4,7 +4,7 @@ What changed for the people who use Hilal, one line for each change. The website
 shows this file, and the section of a version is the text of its GitHub release.
 The Android app has its own file, `android/changelog.md`.
 
-## [Unreleased]
+## [0.6.0] - 2026-12-27
 
 ### Added
 
@@ -19,7 +19,8 @@ The Android app has its own file, `android/changelog.md`.
 - Customize Toolbar is Firefox's own again, so every button can be moved, those of add-ons too.
 - A hidden sidebar or toolbar slides in when you point at the edge of the window.
 - Every window has a current workspace of its own. When you close the last tab of a workspace, a new one opens there.
-- Hilal's options are in Firefox's Settings where you would look for them, and workspaces have a page of their own. Change keyboard shortcuts on Firefox's page for them.
+- Hilal's options are in Firefox's Settings where you would look for them, and workspaces have a page of their own. Change keyboard shortcuts on Firefox's page for them. Shortcuts that you had changed are back to their defaults.
+- New keys: Ctrl+Alt+Page Down and Page Up switch to the next and the previous workspace, and Ctrl+Alt+B hides the toolbars. On the Mac, it is Cmd+Option.
 - Boosts are edited in a card on the page. It offers all your fonts, undoes each zap, and holding Shift zaps everything alike.
 - Smart Invert, which makes a light site dark, keeps links and highlighted text readable.
 - A shared Boost is offered right on the page of its link.
