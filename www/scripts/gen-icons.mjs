@@ -13,71 +13,45 @@ const VERSION = "0.49.0";
 const ICONS = [
   "add",
   "add_circle",
-  "ads_click",
   "android",
   "arrow_back",
-  "arrow_downward",
   "arrow_forward",
   "arrow_outward",
   "block",
   "bolt",
   "bolt-fill",
   "bookmarks",
-  "calendar_today",
-  "casino",
-  "center_focus_strong",
-  "center_focus_strong-fill",
   "check",
   "check_circle",
-  "chevron_left",
   "chevron_right",
   "close",
-  "code",
-  "colorize",
-  "commit",
   "computer",
   "content_copy",
   "create_new_folder",
   "dark_mode",
   "desktop_windows",
   "download",
-  "edit",
-  "keyboard_arrow_down",
-  "explore_off",
   "extension",
-  "fingerprint",
   "folder-fill",
   "folder_open-fill",
-  "folder_zip",
-  "fork_right",
-  "format_clear",
-  "format_paint",
-  "groups",
   "history",
   "home",
   "home-fill",
   "info",
-  "ink_eraser",
   "invert_colors",
-  "ios_share",
-  "key",
-  "keyboard",
+  "keyboard_arrow_down",
   "language",
   "laptop_mac",
   "light_mode",
   "lock",
   "menu",
-  "menu_book",
-  "more_vert",
   "open_in_new",
-  "package_2",
-  "play_arrow-fill",
   "palette",
   "palette-fill",
+  "play_arrow-fill",
   "policy",
   "public",
   "refresh",
-  "remove",
   "restart_alt",
   "school",
   "school-fill",
@@ -87,23 +61,15 @@ const ICONS = [
   "shield",
   "shuffle",
   "side_navigation",
-  "mobile",
-  "splitscreen_right",
   "swipe",
   "sync",
   "tab",
   "terminal",
   "text_fields",
   "translate",
-  "tune",
   "update",
-  "verified",
   "verified_user",
-  "vertical_split",
-  "view_sidebar",
   "visibility_off",
-  "wand_stars",
-  "wand_stars-fill",
   "warning",
   "work",
   "work-fill",
@@ -113,22 +79,16 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const out = path.resolve(here, "../src/ui/icons.ts");
 
 const entries = [];
-const missing = [];
 for (const name of ICONS) {
-  const url = `https://cdn.jsdelivr.net/npm/@material-symbols/svg-400@${VERSION}/outlined/${name}.svg`;
-  const response = await fetch(url);
+  const response = await fetch(
+    `https://cdn.jsdelivr.net/npm/@material-symbols/svg-400@${VERSION}/outlined/${name}.svg`
+  );
   if (!response.ok) {
-    missing.push(name);
-    continue;
+    throw new Error(`${name}: ${response.status} ${response.statusText}`);
   }
   const svg = await response.text();
   const paths = [...svg.matchAll(/\sd="([^"]+)"/g)].map(m => m[1]);
   entries.push(`  ${JSON.stringify(name)}: ${JSON.stringify(paths.join(" "))},`);
-}
-
-if (missing.length) {
-  console.error(`Not found: ${missing.join(", ")}`);
-  process.exitCode = 1;
 }
 
 writeFileSync(

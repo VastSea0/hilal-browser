@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../i18n";
 import { Icon } from "./Icon";
 
-export function useCopy(): [(text: string) => void, string | null] {
+function useCopy(): [(text: string) => void, string | null] {
   const [copied, setCopied] = useState<string | null>(null);
   const timer = useRef<number>(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);

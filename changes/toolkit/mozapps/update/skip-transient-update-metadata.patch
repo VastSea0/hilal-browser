@@ -1,7 +1,11 @@
+Do not copy active-update.xml.tmp and updates.xml.tmp into a staged Linux update.
+The browser can rename them while the updater copies, which failed the update.
+
 diff --git a/toolkit/mozapps/update/updater/updater.cpp b/toolkit/mozapps/update/updater/updater.cpp
+index c215ed59cea1..b444454bb2f1 100644
 --- a/toolkit/mozapps/update/updater/updater.cpp
 +++ b/toolkit/mozapps/update/updater/updater.cpp
-@@ -3068,7 +3068,7 @@
+@@ -3068,7 +3068,7 @@ static int CopyInstallDirToDestDir() {
  #elif XP_MACOSX
  #  define SKIPLIST_COUNT 0
  #else
@@ -10,7 +14,7 @@ diff --git a/toolkit/mozapps/update/updater/updater.cpp b/toolkit/mozapps/update
  #endif
    copy_recursive_skiplist<SKIPLIST_COUNT> skiplist;
  #ifndef XP_MACOSX
-@@ -3076,5 +3076,9 @@
+@@ -3076,6 +3076,10 @@ static int CopyInstallDirToDestDir() {
    skiplist.append(1, gInstallDirPath, NS_T("updates/0"));
  #  ifdef XP_WIN
    skiplist.append(2, gInstallDirPath, NS_T("updated.update_in_progress.lock"));
@@ -20,3 +24,4 @@ diff --git a/toolkit/mozapps/update/updater/updater.cpp b/toolkit/mozapps/update
 +  skiplist.append(3, gInstallDirPath, NS_T("updates.xml.tmp"));
  #  endif
  #endif
+ 

@@ -1,0 +1,17 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+      <!-- With tabs at the top, this menu takes the place of the row of
+           workspaces. HilalWorkspaceBar.sys.mjs adds the list. -->
+      <toolbarbutton id="hilal-workspaces-button"
+                     class="toolbarbutton-1 chromeclass-toolbar-additional"
+                     type="menu"
+                     data-l10n-id="hilal-workspaces-button"
+                     removable="true">
+        <menupopup>
+          <menuitem command="Hilal:NewWorkspace" key="key_hilalNewWorkspace" data-l10n-id="hilal-menu-new-workspace"/>
+          <menuitem command="Hilal:EditWorkspace" data-l10n-id="hilal-menu-edit-workspace"/>
+          <menuseparator/>
+        </menupopup>
+      </toolbarbutton>

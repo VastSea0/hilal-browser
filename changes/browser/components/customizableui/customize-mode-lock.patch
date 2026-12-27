@@ -1,0 +1,37 @@
+A click on Undo or Restore Defaults while the one before is still at work locks
+the window in "Customize Toolbar" for good. Firefox has the same bug.
+
+diff --git a/browser/components/customizableui/CustomizeMode.sys.mjs b/browser/components/customizableui/CustomizeMode.sys.mjs
+index 25eb66b96a30..d2230604f421 100644
+--- a/browser/components/customizableui/CustomizeMode.sys.mjs
++++ b/browser/components/customizableui/CustomizeMode.sys.mjs
+@@ -1691,6 +1691,9 @@ export class CustomizeMode {
+    *   Resolves once resetting the customization state has completed.
+    */
+   reset() {
++    if (this.resetting) {
++      return Promise.resolve();
++    }
+     this.resetting = true;
+     // Disable the reset button temporarily while resetting:
+     let btn = this.$("customization-reset-button");
+@@ -1722,6 +1725,9 @@ export class CustomizeMode {
+    * @returns {Promise<undefined>}
+    */
+   undoReset() {
++    if (this.resetting) {
++      return Promise.resolve();
++    }
+     this.resetting = true;
+ 
+     return (async () => {
+@@ -1738,6 +1744,9 @@ export class CustomizeMode {
+       this.#updateEmptyPaletteNotice();
+       this.#moveDownloadsButtonToNavBar = false;
+       this.resetting = false;
++      if (!this._wantToBeInCustomizeMode) {
++        this.exit();
++      }
+     })().catch(lazy.log.error);
+   }
+ 

@@ -1,0 +1,353 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* The fields of Hilal's dialogs and panels. */
+
+.hilal-form {
+  /* Firefox's switches use it for their descriptions. */
+  --font-size-small: 12px;
+
+  legend,
+  label[for] {
+    font-size: 12px;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  input:not([type]),
+  button {
+    border: none;
+    border-radius: var(--hilal-pill);
+    font: inherit;
+  }
+
+  input:not([type]) {
+    box-sizing: border-box;
+    margin: 0;
+    background: var(--secondary-container);
+    color: var(--on-secondary-container);
+    transition: border-radius 200ms;
+
+    &:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: -1px;
+    }
+  }
+
+  button {
+    appearance: none;
+    margin: 0;
+    background: none;
+    color: var(--primary);
+    font-weight: var(--font-weight-semibold);
+
+    &:hover {
+      background: color-mix(in srgb, currentColor 8%, transparent);
+    }
+
+    &:active {
+      background: color-mix(in srgb, currentColor 12%, transparent);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      opacity: 0.4;
+    }
+
+    &.tonal {
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+
+      &:hover {
+        background: color-mix(in srgb, currentColor 8%, var(--secondary-container));
+      }
+
+      &:active {
+        background: color-mix(in srgb, currentColor 12%, var(--secondary-container));
+      }
+    }
+
+    &:is(.filled, [type="submit"], [aria-pressed="true"]) {
+      background: var(--primary);
+      color: var(--on-primary);
+
+      &:hover {
+        background: color-mix(in srgb, var(--on-primary) 8%, var(--primary));
+      }
+
+      &:active {
+        background: color-mix(in srgb, var(--on-primary) 12%, var(--primary));
+      }
+    }
+  }
+
+  fieldset {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 8px;
+    margin: 2px 0 0;
+    padding: 12px;
+    border: none;
+    border-radius: 4px;
+    background: var(--hilal-segment);
+
+    &:first-of-type {
+      border-start-start-radius: 20px;
+      border-start-end-radius: 20px;
+    }
+
+    &:last-of-type {
+      border-end-start-radius: 20px;
+      border-end-end-radius: 20px;
+    }
+  }
+
+  legend {
+    /* Else it sits on the fieldset's edge and not in its grid. */
+    float: inline-start;
+  }
+
+  [type="color"] {
+    appearance: none;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
+
+    &::-moz-color-swatch {
+      display: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+  }
+
+  /* There, only a line tells a control from what it lies on. */
+  @media (forced-colors) {
+    input:not([type]),
+    .tonal,
+    .hilal-segments > label {
+      border: 1px solid ButtonBorder;
+    }
+  }
+}
+
+panelview > .hilal-form {
+  overflow-y: auto;
+  padding: 6px 8px 8px;
+
+  > button {
+    width: 100%;
+    margin-top: 6px;
+    padding: 10px;
+  }
+}
+
+/* Dialogs */
+
+.hilal-dialog {
+  /* A closing dialog leaves the top layer before it has faded out, so it is
+     placed and it dims the window by itself. */
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  width: 448px;
+  max-width: calc(100% - 32px);
+  height: fit-content;
+  max-height: calc(100% - 32px);
+  margin: auto;
+  padding: 0;
+  border: none;
+  border-radius: 28px;
+  background: var(--hilal-popup);
+  box-shadow:
+    var(--hilal-popup-shadow),
+    0 0 0 100vmax rgb(0 0 0 / 0.3);
+  color: var(--hilal-on-popup);
+  translate: 0 12px;
+  scale: 0.95;
+  opacity: 0;
+  transition:
+    display 200ms allow-discrete,
+    opacity 200ms,
+    scale 200ms var(--md-sys-motion-easing-emphasized),
+    translate 200ms var(--md-sys-motion-easing-emphasized);
+
+  &[open] {
+    translate: 0;
+    scale: 1;
+    opacity: 1;
+    transition-duration: 0s, 200ms, 400ms, 400ms;
+    transition-timing-function: linear, linear, var(--md-sys-motion-easing-spring), var(--md-sys-motion-easing-spring);
+
+    @starting-style {
+      translate: 0 24px;
+      scale: 0.9;
+      opacity: 0;
+    }
+  }
+
+  &::backdrop {
+    background: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  > form {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 32px);
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 24px 24px 16px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 500;
+  }
+
+  > form > div {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 24px;
+  }
+
+  label[for] + input {
+    display: block;
+    width: 100%;
+    height: 48px;
+    margin: 8px 0 12px;
+    padding: 0 16px;
+    border-radius: 16px;
+
+    &:focus {
+      border-radius: 12px;
+    }
+  }
+
+  footer {
+    display: flex;
+    justify-content: end;
+    gap: 8px;
+    padding: 12px 24px 24px;
+
+    > button {
+      height: 40px;
+      padding: 0 20px;
+    }
+
+    > .delete {
+      margin-inline-end: auto;
+      color: var(--error);
+    }
+  }
+
+  @media (width < 480px) {
+    :is(header, footer),
+    > form > div {
+      padding-inline: 16px;
+    }
+  }
+}
+
+/* Radio buttons */
+
+.hilal-swatches {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 32px);
+  justify-content: space-between;
+  gap: 6px;
+
+  > input {
+    appearance: none;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    border-radius: 16px;
+    background: var(--hilal-swatch);
+    transition: border-radius 200ms;
+
+    &:checked {
+      border-radius: 10px;
+      box-shadow:
+        0 0 0 2px var(--hilal-segment),
+        0 0 0 4px var(--hilal-on-popup);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 4px;
+    }
+  }
+}
+
+.hilal-segments {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 2px;
+
+  > label {
+    position: relative;
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 36px;
+    padding: 0 8px;
+    border-radius: 6px;
+    background: var(--secondary-container);
+    color: var(--on-secondary-container);
+    transition: border-radius 200ms;
+
+    &:first-child {
+      border-start-start-radius: 18px;
+      border-end-start-radius: 18px;
+    }
+
+    &:last-child {
+      border-start-end-radius: 18px;
+      border-end-end-radius: 18px;
+    }
+
+    &:hover {
+      background: color-mix(in srgb, currentColor 8%, var(--secondary-container));
+    }
+
+    &:has(:checked) {
+      border-radius: 18px;
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    &:has(:focus-visible) {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+  }
+}

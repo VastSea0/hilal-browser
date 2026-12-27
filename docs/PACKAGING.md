@@ -1,45 +1,50 @@
 # Package managers
 
-`scripts/generate-packaging.mjs` writes every package manager manifest from a
-release's `SHA256SUMS`. The `packaging` job in `release.yml` runs it after each
-release is published and commits the result to main. Then
-`packaging-test.yml` installs that release through each manifest on its own OS
-and checks that it starts.
+After a release is published, `release.yml` runs `scripts/generate-packaging.mjs`,
+which writes the manifest of every package manager from the release's
+`SHA256SUMS`, and commits them to main. Then `packaging-test.yml` installs the
+release through each manifest on its own system and checks that it starts.
 
 | Manager | Manifest | Where users get it |
-|---------|----------|--------------------|
-| Scoop | `bucket/hilal-browser.json` | This repo is the bucket |
-| Homebrew | `Casks/hilal-browser.rb` | This repo is the tap |
+| --- | --- | --- |
+| Scoop | `bucket/hilal-browser.json` | this repository is the bucket |
+| Homebrew | `Casks/hilal-browser.rb` | this repository is the tap |
 | AUR | `packaging/aur/hilal-browser-bin/` | `aur.archlinux.org/hilal-browser-bin` |
-| winget | `packaging/winget/manifests/` | Copied into `microsoft/winget-pkgs` |
+| winget | `packaging/winget/manifests/` | `microsoft/winget-pkgs` |
 | Flathub | `io.github.VastSea0.hilal-browser.yml` | `flathub/io.github.VastSea0.hilal-browser` |
 
-Scoop and Homebrew work as soon as the manifests reach main. The other three
-are published in someone else's repository. Each needs a maintainer to submit
-it once by hand.
+Scoop and Homebrew work as soon as the manifests are on main. The other three
+live in someone else's repository, where a maintainer has to submit them.
 
-## AUR (one time, needs an AUR account)
+## AUR
 
-1. Create an account at aur.archlinux.org and add an SSH key to it.
-2. `git clone ssh://aur@aur.archlinux.org/hilal-browser-bin.git`
-3. Copy `PKGBUILD` and `.SRCINFO` from `packaging/aur/hilal-browser-bin/`
-   into it, then commit and push.
+Once: create an account at aur.archlinux.org and add an SSH key to it. For every
+release:
 
-For later releases, copy the two files again. They could also be pushed
-automatically by adding the SSH key as a secret.
+```bash
+git clone ssh://aur@aur.archlinux.org/hilal-browser-bin.git
+cp packaging/aur/hilal-browser-bin/{PKGBUILD,.SRCINFO} hilal-browser-bin/
+cd hilal-browser-bin && git commit -am "Update" && git push
+```
 
-## winget (each release, a PR to microsoft/winget-pkgs)
+## winget
 
-Copy `packaging/winget/manifests/v/VastSea0/Hilal/<version>` to the same path
-in a fork of `microsoft/winget-pkgs` and open a pull request. Alternatively,
-run `wingetcreate submit <that folder>`. winget's bots validate and scan the
-installer. Once the first version is merged, `wingetcreate update` can submit
-later versions.
+For every release, copy `packaging/winget/manifests/v/VastSea0/Hilal/<version>`
+to the same path in a fork of `microsoft/winget-pkgs` and open a pull request, or
+run `wingetcreate submit` with that folder.
 
-## Flathub (one time, a PR to flathub/flathub)
+## Flathub
 
-Follow Flathub's submission guide: open a pull request to `flathub/flathub` on
-the `new-pr` branch with `io.github.VastSea0.hilal-browser.yml` and `flathub.json`.
-Its archive source already has the real sha256 of the latest release and the
-git source pins the release tag and commit. After Flathub accepts it, their
-external data checker opens a PR for each new desktop release by itself.
+A maintainer submits the app once by hand, following
+[Flathub's guide](https://docs.flathub.org/docs/for-app-authors/submission).
+Flathub does not accept submissions that are written or opened by an AI agent.
+After that, Flathub's own bot proposes an update for each release.
+
+To build and run the Flatpak on your machine:
+
+```bash
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --user flathub org.flatpak.Builder
+flatpak run --user --command=flathub-build org.flatpak.Builder --install io.github.VastSea0.hilal-browser.yml
+flatpak run --user io.github.VastSea0.hilal-browser
+```

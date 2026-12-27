@@ -17,11 +17,9 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        maven {
-            url = uri("https://maven.mozilla.org/maven2/")
-            content {
-                includeGroupByRegex("org\\.mozilla.*")
-            }
+        exclusiveContent {
+            forRepository { maven("https://maven.mozilla.org/maven2/") }
+            filter { includeGroupByRegex("org\\.mozilla.*") }
         }
     }
 }

@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Paths that DownloadController exposes through FileProvider so that
-     pre-Android 10 downloads can be opened with content:// URIs. -->
+<!-- Before Android 10, downloads are in the app's own folder, and other apps get them from here. -->
 <paths>
     <external-files-path name="downloads" path="Download/" />
-    <files-path name="files-downloads" path="Download/" />
 </paths>

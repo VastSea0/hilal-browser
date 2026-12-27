@@ -1,6 +1,6 @@
 [package]
 name = "hilal-bug-reporter"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "Collects diagnostics and sends bug reports for the Hilal browser"
 license = "MPL-2.0"

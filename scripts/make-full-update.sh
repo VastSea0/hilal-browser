@@ -1,169 +1,69 @@
 #!/usr/bin/env bash
-# Build a complete MAR update for the current Firefox/Hilal build.
+# Packs an app into a complete update (MAR) and signs it.
+#
+#   MAR_KEY="$(cat primary.key.pem)" scripts/make-full-update.sh <app> <output.mar>
+#
+# <app> is the packaged application directory, or the .app bundle on macOS.
+# MAR_KEY is the private key of the certificate in changes/toolkit/mozapps/
+# update/updater/release_primary.der. See docs/RELEASING.md.
 
 set -euo pipefail
 
-# shellcheck source=lib.sh
-. "$(dirname "$0")/lib.sh"
+app="${1:?usage: scripts/make-full-update.sh <app> <output.mar>}"
+out="${2:?usage: scripts/make-full-update.sh <app> <output.mar>}"
+repo="$(cd "$(dirname "$0")/.." && pwd)"
 
-usage() {
-  cat <<'EOF'
-Usage:
-  scripts/make-full-update.sh [--allow-unsigned] <app-version> [output.mar]
+# Forks have no key. Everything but the update still works for them.
+if [ -z "${MAR_KEY:-}" ]; then
+  echo "::warning::HILAL_MAR_SIGNING_KEY is not set, so no signed update was made."
+  exit 0
+fi
 
-<app-version> is the Firefox application version of the build (for example
-153.5.1), not Hilal's display version: the updater rejects a MAR whose version
-is lower than the installed one.
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+(umask 077; printf '%s\n' "$MAR_KEY" > "$work/key.pem")
 
-Options:
-  --allow-unsigned       Allow creating an unsigned MAR for development/local testing.
+# Mozilla's build-mar signs on every system; Firefox's own signmar needs NSS.
+python3 -m venv "$work/venv"
+"$work/venv/bin/pip" install --quiet mar==3.2.1
 
-Environment:
-  HILAL_MAR_CHANNEL_ID   MAR channel id to embed. Defaults to hilal-release.
-  HILAL_MAR_SIGNING_KEY  PEM file with the RSA-4096 private key whose certificate
-                         is changes/toolkit/mozapps/update/updater/release_primary.der.
-                         Required unless --allow-unsigned is passed.
-  HILAL_BUILD_MAR        Mozilla's build-mar CLI (pip install mar), used for
-                         signing. Defaults to `mar` on PATH.
-  HILAL_UPDATE_ROOT      Packaged app to make the MAR from instead of the build
-                         tree's dist/firefox (a .app bundle on macOS).
-  HILAL_UPDATE_PACKAGING_DIR
-                         Firefox's tools/update-packaging, needed with
-                         HILAL_UPDATE_ROOT.
+# Firefox's packaging scripts are plain shell and need no build.
+packaging="$repo/engine/tools/update-packaging"
+if [ ! -d "$packaging" ]; then
+  packaging="$work/update-packaging"
+  commit="$(sed -n 's/^commit *= *"\(.*\)"/\1/p' "$repo/upstream.lock")"
+  for script in make_full_update.sh common.sh; do
+    curl -fsSL --create-dirs -o "$packaging/$script" \
+      "https://raw.githubusercontent.com/mozilla-firefox/firefox/$commit/tools/update-packaging/$script"
+  done
+  chmod +x "$packaging"/*.sh
+fi
 
-Notes:
-  Run after a successful package build. This creates a complete MAR from the
-  packaged application in HILAL_FIREFOX_SRC/<objdir>/dist/firefox.
-  Production update MARs must be signed with the private key matching the
-  certificate embedded in the shipped updater. Signing uses build-mar, so it
-  works on any host, including Linux hosts that cross-compile macOS and
-  Windows builds.
-EOF
-}
-
-ALLOW_UNSIGNED=0
-ARGS=()
-while [ $# -gt 0 ]; do
-  case "$1" in
-    --allow-unsigned)
-      ALLOW_UNSIGNED=1
-      shift
-      ;;
-    -h|--help)
-      usage
-      exit 0
-      ;;
-    -*)
-      die "Unknown argument: $1"
-      ;;
-    *)
-      ARGS+=("$1")
-      shift
-      ;;
-  esac
+# make_full_update.sh calls `$MAR ... -C dir -c output.mar files`. build-mar has
+# no -C, so change into the directory for it.
+cat > "$work/mar" <<EOF
+#!/usr/bin/env bash
+args=()
+while [ \$# -gt 0 ]; do
+  if [ "\$1" = -C ]; then cd "\$2"; shift; else args+=("\$1"); fi
+  shift
 done
+exec "$work/venv/bin/mar" -k "$work/key.pem" "\${args[@]}"
+EOF
+chmod +x "$work/mar"
 
-if [ ${#ARGS[@]} -lt 1 ]; then
-  usage
-  exit 1
-fi
-
-version="${ARGS[0]}"
-channel="${HILAL_MAR_CHANNEL_ID:-${MAR_CHANNEL_ID:-hilal-release}}"
-repo_root="$(cd "$(dirname "$0")/.." && pwd)"
-out="${ARGS[1]:-$repo_root/dist/hilal-$version.complete.mar}"
-
-if [ -n "${HILAL_UPDATE_ROOT:-}" ]; then
-  # A packaged app outside a build tree, e.g. the ad-hoc signed macOS bundle.
-  update_root="$HILAL_UPDATE_ROOT"
-  packaging_dir="${HILAL_UPDATE_PACKAGING_DIR:?HILAL_UPDATE_PACKAGING_DIR must point at tools/update-packaging from Firefox}"
-  mar_bin=""
-  [ -d "$update_root" ] || die "HILAL_UPDATE_ROOT is not a directory: $update_root"
-else
-  require_firefox_src
-  packaging_dir="$HILAL_FIREFOX_SRC/tools/update-packaging"
-
-  log "Resolving Firefox object directory..."
-  obj_dir="$(
-    cd "$HILAL_FIREFOX_SRC"
-    ./mach environment --format json | python3 -c 'import json, sys; print(json.load(sys.stdin)["topobjdir"])'
-  )"
-
-  dist_dir="$obj_dir/dist"
-  package_root="$dist_dir/firefox"
-
-  if [ ! -d "$package_root" ]; then
-    die "Packaged app not found at $package_root. Run ./mach package first."
-  fi
-
-  mar_bin="$dist_dir/host/bin/mar"
-  if [ ! -x "$mar_bin" ] && [ -x "$mar_bin.exe" ]; then
-    mar_bin="$mar_bin.exe"
-  fi
-
-  update_root="$package_root"
-  mac_app="$(find "$package_root" -maxdepth 1 -type d -name '*.app' | head -n 1 || true)"
-  [ -n "$mac_app" ] && update_root="$mac_app"
-fi
-
-case "$update_root" in
-  *.app) precomplete="$update_root/Contents/Resources/precomplete" ;;
-  *) precomplete="$update_root/precomplete" ;;
-esac
+# The updater refuses a MAR whose version is lower than the installed one, so
+# this is the version of Firefox and not Hilal's.
+ini="$app/application.ini"
+[ -d "$app/Contents" ] && ini="$app/Contents/Resources/application.ini"
+version="$(sed -n 's/^Version=//p' "$ini")"
 
 mkdir -p "$(dirname "$out")"
-touch "$precomplete"
+MAR="$work/mar" MOZ_PRODUCT_VERSION="$version" MAR_CHANNEL_ID=hilal-release \
+  "$packaging/make_full_update.sh" "$out" "$app"
 
-log "Creating complete MAR"
-log "  version : $version"
-log "  channel : $channel"
-log "  source  : $update_root"
-log "  output  : $out"
-
-if [ -n "${HILAL_MAR_SIGNING_KEY:-}" ]; then
-  [ -f "$HILAL_MAR_SIGNING_KEY" ] || die "HILAL_MAR_SIGNING_KEY does not point at a file: $HILAL_MAR_SIGNING_KEY"
-  build_mar="${HILAL_BUILD_MAR:-mar}"
-  command -v "$build_mar" >/dev/null 2>&1 || die "build-mar not found ($build_mar). Install it with: pip install mar"
-  # make_full_update.sh runs `$MAR ... -C workdir -c output.mar files`. Host
-  # mar resolves output.mar inside workdir, build-mar relative to the caller,
-  # so the wrapper changes into workdir first.
-  mar_command="$(mktemp)"
-  cat > "$mar_command" <<EOF
-#!/usr/bin/env bash
-args=(); dir=.
-while [ \$# -gt 0 ]; do
-  case "\$1" in
-    -C) dir="\$2"; shift 2 ;;
-    *) args+=("\$1"); shift ;;
-  esac
-done
-cd "\$dir" && exec "$(command -v "$build_mar")" -k "$HILAL_MAR_SIGNING_KEY" "\${args[@]}"
-EOF
-  chmod +x "$mar_command"
-  log "  signing : $HILAL_MAR_SIGNING_KEY"
-elif [ "$ALLOW_UNSIGNED" = "1" ]; then
-  [ -x "$mar_bin" ] || die "MAR tool not found at $mar_bin. Build/package Firefox first."
-  mar_command="$mar_bin"
-  warn "MAR is unsigned. This is dangerous and not suitable for production updates."
-else
-  die "Production updates must be signed. Set HILAL_MAR_SIGNING_KEY or pass --allow-unsigned for development/testing."
-fi
-
-MAR="$mar_command" \
-  MOZ_PRODUCT_VERSION="$version" \
-  MAR_CHANNEL_ID="$channel" \
-  "$packaging_dir/make_full_update.sh" "$out" "$update_root"
-
-if [ -n "${HILAL_MAR_SIGNING_KEY:-}" ]; then
-  # Check against the certificate the updater ships with, not the key itself,
-  # so a key that does not match the updater fails here instead of in users'
-  # browsers.
-  cert="$repo_root/changes/toolkit/mozapps/update/updater/release_primary.der"
-  pub="$(mktemp)"
-  openssl x509 -inform der -in "$cert" -pubkey -noout > "$pub"
-  "$build_mar" -k "$pub" -v "$out" || die "MAR signature does not match $cert: $out"
-  rm -f "$pub" "$mar_command"
-  log "Signed MAR verified against the updater certificate: $out"
-fi
-
-log "Complete MAR created: $out"
+# Check against the certificate that ships in the updater, so a key that does
+# not match it fails here and not in users' browsers.
+openssl x509 -inform der -pubkey -noout \
+  -in "$repo/changes/toolkit/mozapps/update/updater/release_primary.der" > "$work/public.pem"
+"$work/venv/bin/mar" -k "$work/public.pem" -v "$out"

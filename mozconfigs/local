@@ -1,0 +1,9 @@
+# Builds on a developer's own machine; engine/mozconfig loads this file.
+. "$HILAL/mozconfigs/base"
+
+ac_add_options --enable-bootstrap
+
+case "$(uname -s)" in
+  Linux) ac_add_options --enable-linker=lld ;;
+  MINGW*|MSYS*) ac_add_options --with-app-name=hilal ;;
+esac

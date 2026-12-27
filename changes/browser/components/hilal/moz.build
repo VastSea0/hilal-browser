@@ -1,0 +1,43 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+with Files("**"):
+    BUG_COMPONENT = ("Firefox", "General")
+
+DIRS += ["boosts"]
+
+EXTRA_COMPONENTS += ["Hilal.manifest"]
+
+JAR_MANIFESTS += ["jar.mn"]
+
+MOZ_SRC_FILES += [
+    "actors/HilalPageColorsChild.sys.mjs",
+    "actors/HilalPageColorsParent.sys.mjs",
+    "actors/HilalThemeChild.sys.mjs",
+    "HilalActorRegistry.sys.mjs",
+    "HilalAppIcon.sys.mjs",
+    "HilalArcSidebar.sys.mjs",
+    "HilalBangs.sys.mjs",
+    "HilalColors.sys.mjs",
+    "HilalColorsPanel.sys.mjs",
+    "HilalCommandBar.sys.mjs",
+    "HilalGlass.sys.mjs",
+    "HilalMediaCard.sys.mjs",
+    "HilalMigration.sys.mjs",
+    "HilalMiniWindow.sys.mjs",
+    "HilalPeek.sys.mjs",
+    "HilalPrefFields.sys.mjs",
+    "HilalPrivacy.sys.mjs",
+    "HilalPrompts.sys.mjs",
+    "HilalSwatches.sys.mjs",
+    "HilalTabArchive.sys.mjs",
+    "HilalTheme.sys.mjs",
+    "HilalWindow.sys.mjs",
+    "workspaces/HilalShapes.sys.mjs",
+    "workspaces/HilalWorkspaceActions.sys.mjs",
+    "workspaces/HilalWorkspaceBar.sys.mjs",
+    "workspaces/HilalWorkspaceDialog.sys.mjs",
+    "workspaces/HilalWorkspaces.sys.mjs",
+    "workspaces/HilalWorkspaceTabs.sys.mjs",
+]

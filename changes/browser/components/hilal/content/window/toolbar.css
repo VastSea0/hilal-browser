@@ -1,0 +1,131 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Round buttons and a pill for the address. */
+
+:root {
+  --toolbarbutton-border-radius: var(--hilal-pill);
+  --urlbar-min-height: 36px;
+  --urlbar-border-radius: 18px;
+  --urlbarview-border-radius: 18px;
+  --urlbar-inner-border-radius: 15px;
+
+  @media not (forced-colors) {
+    &:not([lwtheme]) {
+      --toolbarbutton-icon-fill: var(--hilal-on-frame-variant);
+      --toolbarbutton-icon-fill-attention: var(--primary);
+      --toolbarbutton-icon-fill-attention-text: var(--on-primary);
+      --toolbarbutton-background-color-hover: var(--hilal-frame-hover);
+      --toolbarbutton-background-color-active: var(--hilal-frame-press);
+      --toolbar-field-background-color: var(--hilal-field);
+      --toolbar-field-text-color: var(--hilal-on-frame);
+      --toolbar-field-border-color: transparent;
+      --toolbar-field-background-color-focus: var(--hilal-raised);
+      --toolbar-field-text-color-focus: var(--hilal-on-frame);
+      --toolbar-field-border-color-focus: var(--primary);
+      --urlbarview-background-color-hover: var(--hilal-popup-hover);
+      --urlbarview-background-color-selected: var(--hilal-tonal);
+      --urlbarview-text-color-selected: var(--hilal-on-tonal);
+      --urlbarview-text-color-action: var(--primary);
+      --urlbarview-separator-color: var(--hilal-popup-line);
+    }
+  }
+
+  /* Firefox puts the buttons closer together in narrow windows. */
+  @media (width > 900px) {
+    --toolbarbutton-padding-outer: 1px;
+  }
+
+  @media (width > 800px) {
+    --toolbarbutton-padding-inner: 9px;
+  }
+}
+
+#nav-bar {
+  border-top-style: none;
+}
+
+/* Its icon shows whether the sidebar is open. */
+#sidebar-button[checked]:not(:hover) > .toolbarbutton-badge-stack {
+  background-color: transparent;
+}
+
+/* The app menu has the way to sign in. */
+:root[fxastatus="not_configured"]:not([customizing]) #fxa-toolbar-menu-button {
+  display: none;
+}
+
+/* Firefox misses that all bookmarks fit again if the layout changes. */
+#PlacesToolbarItems:not(:has(> [style*="hidden"])) ~ #PlacesChevron {
+  display: none;
+}
+
+/* The round buttons outside the toolbars */
+.hilal-icon-button {
+  -moz-user-focus: normal;
+  appearance: none;
+  margin: 0;
+  padding: 8px;
+  border-radius: var(--hilal-pill);
+  color: inherit;
+  -moz-context-properties: fill;
+  fill: currentColor;
+
+  &:hover {
+    background-color: var(--toolbarbutton-background-color-hover);
+  }
+
+  &:is(:active, [open]) {
+    background-color: var(--toolbarbutton-background-color-active);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-outline);
+    outline-offset: var(--focus-outline-inset);
+  }
+
+  > .toolbarbutton-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  > .toolbarbutton-text {
+    display: none;
+  }
+}
+
+.urlbar-page-action.hilal-icon-button {
+  -moz-user-focus: ignore;
+  padding: 0;
+}
+
+#hilal-copy-link-button {
+  list-style-image: url("chrome://global/skin/icons/link.svg");
+}
+
+#hilal-boosts-button {
+  list-style-image: url("chrome://browser/content/hilal/icons/boost.svg");
+
+  /* A Boost is on. */
+  &[active] {
+    color: var(--primary);
+  }
+}
+
+#hilal-colors-button {
+  list-style-image: url("chrome://browser/content/hilal/icons/palette.svg");
+}
+
+/* Small windows have it: see HilalMiniWindow.sys.mjs. */
+#hilal-open-as-tab-button {
+  list-style-image: url("chrome://global/skin/icons/open-in-new.svg");
+
+  > .toolbarbutton-text {
+    padding-inline: 6px 2px;
+
+    @media (min-width: 700px) {
+      display: flex;
+    }
+  }
+}

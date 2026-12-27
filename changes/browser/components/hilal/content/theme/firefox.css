@@ -1,0 +1,105 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Hilal's colors and shapes for Firefox's own components: values for the
+   design tokens of toolkit/themes/shared/design-system. Tokens that Firefox
+   derives from one of these are left out. */
+
+@media not (forced-colors) {
+  :root {
+    --color-accent-primary: var(--primary);
+    --color-accent-primary-hover: color-mix(in srgb, var(--primary) 88%, var(--on-primary));
+    --color-accent-primary-active: color-mix(in srgb, var(--primary) 80%, var(--on-primary));
+    --color-accent-primary-selected: var(--primary);
+    --text-color-accent-primary-selected: var(--on-primary);
+
+    --text-color: var(--on-surface);
+    --text-color-deemphasized: var(--on-surface-variant);
+    --icon-color: var(--on-surface-variant);
+    --icon-color-information: var(--primary);
+    --link-color: var(--color-accent-primary);
+    --link-color-hover: var(--color-accent-primary-hover);
+    --link-color-active: var(--color-accent-primary-active);
+
+    --background-color-canvas: var(--surface);
+    --background-color-box: var(--surface-container-low);
+    --background-color-box-info: var(--surface-container-high);
+    --background-color-information: var(--surface-container-high);
+    --background-color-list-item-hover: color-mix(in srgb, var(--on-surface) 8%, transparent);
+
+    --border-color: var(--outline-variant);
+    --border-color-deemphasized: var(--outline-variant);
+    --border-color-interactive: var(--outline);
+    --border-color-interactive-hover: var(--on-surface-variant);
+
+    /* Buttons are tonal, the primary one is filled, ghost buttons are text. */
+    --button-border-color: transparent;
+    --button-background-color: var(--secondary-container);
+    --button-background-color-hover: color-mix(in srgb, var(--on-secondary-container) 8%, var(--secondary-container));
+    --button-background-color-active: color-mix(in srgb, var(--on-secondary-container) 12%, var(--secondary-container));
+    --button-text-color: var(--on-secondary-container);
+    --button-text-color-primary: var(--on-primary);
+    --button-background-color-ghost-hover: color-mix(in srgb, var(--on-surface) 8%, transparent);
+    --button-background-color-ghost-active: color-mix(in srgb, var(--on-surface) 12%, transparent);
+    --button-text-color-ghost: var(--primary);
+    --button-background-color-destructive: var(--error);
+    --button-text-color-destructive: var(--on-error);
+
+    /* Text fields are filled and have no border. */
+    --input-border-color: transparent;
+    --input-text-border-color: transparent;
+    --input-text-background-color: var(--surface-container-highest);
+    --input-text-color: var(--on-surface);
+
+    --panel-background-color: var(--hilal-popup);
+    --panel-text-color: var(--hilal-on-popup);
+    --panel-border-color: transparent;
+    /* Firefox cuts off what does not fit into this margin. */
+    --panel-box-shadow: var(--hilal-shadow-edge), 0 0 var(--panel-box-shadow-margin) rgb(0 0 0 / 0.2);
+    --panel-separator-color: var(--hilal-popup-line);
+  }
+}
+
+:root {
+  --border-radius-xsmall: 8px;
+  --border-radius-small: 12px;
+  --border-radius-medium: 16px;
+  --border-radius-large: 20px;
+  --border-radius-xlarge: 28px;
+  --border-radius-xxlarge: 32px;
+  --button-border-radius: var(--hilal-pill);
+  --button-min-height: 40px;
+  --checkbox-border-radius: 4px;
+  --panel-border-radius: var(--hilal-popup-radius);
+}
+
+/* The hint in an empty text field. Firefox's is hard to read, above all in the
+   address bar and the find bar, where it is faded twice. */
+@media not (forced-colors) {
+  ::placeholder,
+  .urlbar-input::placeholder,
+  .findbar-textbox::placeholder {
+    color: color-mix(in srgb, currentColor 75%, transparent);
+    opacity: 1;
+  }
+}
+
+/* Menus look like panels, except on macOS, which draws them itself. */
+@media not (-moz-platform: macos) {
+  :is(menupopup, panel):where(:not([type="arrow"])) {
+    --panel-background-color: inherit;
+    --panel-text-color: inherit;
+    --panel-border-color: inherit;
+
+    /* Windows 11 rounds the corners of its popups itself. */
+    @media not (-moz-windows-mica-popups) {
+      --panel-border-radius: 16px;
+    }
+  }
+
+  menupopup > :is(menu, menuitem)[_moz-menuactive]:not([disabled]) {
+    color: inherit;
+    background-color: var(--background-color-list-item-hover);
+  }
+}

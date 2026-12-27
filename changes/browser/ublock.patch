@@ -1,5 +1,7 @@
+Ship uBlock Origin, and a policies.json for package managers to fill in.
+
 diff --git a/browser/app/distribution/moz.build b/browser/app/distribution/moz.build
-index b174449a0989..2e6119c58052 100644
+index b174449a0989..5a1b15ba4d1f 100644
 --- a/browser/app/distribution/moz.build
 +++ b/browser/app/distribution/moz.build
 @@ -4,7 +4,12 @@
@@ -10,8 +12,8 @@ index b174449a0989..2e6119c58052 100644
 -    FINAL_TARGET_FILES.distribution += [
 -        "distribution.ini",
 -    ]
-+# Mozilla's distribution.ini marks official Mozilla builds, so only the
-+# Hilal policies are shipped.
++# Without a policy in it, this file has no effect. Package managers that
++# update the browser themselves switch off its updater there.
 +FINAL_TARGET_FILES.distribution += [
 +    "policies.json",
 +]
@@ -19,16 +21,3 @@ index b174449a0989..2e6119c58052 100644
 +FINAL_TARGET_FILES.distribution.extensions += [
 +    "extensions/uBlock0@raymondhill.net.xpi",
 +]
-diff --git a/browser/installer/package-manifest.in b/browser/installer/package-manifest.in
-index 5936f8a8d9bd..785d6344b09d 100644
---- a/browser/installer/package-manifest.in
-+++ b/browser/installer/package-manifest.in
-@@ -462,6 +462,6 @@ bin/libfreebl_64int_3.so
- @BINPATH@/desktop-launcher/desktop-launcher@BIN_SUFFIX@
- #endif
- 
--#if defined(BUILT_BY_MOZILLA)
-+; Hilal ships its policies and bundled add-ons in distribution/, so package
-+; it for every build, not only Mozilla's.
- @RESPATH@/distribution/*
--#endif

@@ -1,0 +1,284 @@
+#!/usr/bin/env python3
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+"""Moves Hilal's changes between this repository and the Firefox checkout.
+
+  hil setup      check out the Firefox commit pinned in upstream.lock in engine/,
+                 ready to build with mach
+  hil apply      reset engine/ to that commit and put changes/ on top
+  hil refresh    write the edits made in engine/ back to changes/
+
+A .patch file in changes/ edits files that Firefox already has. It can have any
+name, but each Firefox file belongs to one patch. Every other file in changes/
+is copied to the same path in engine/.
+"""
+
+import argparse
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CHANGES = ROOT / "changes"
+ENGINE = ROOT / "engine"
+UPSTREAM = "https://github.com/mozilla-firefox/firefox.git"
+
+# Tags in engine/: Firefox as Mozilla released it, and Firefox with changes/.
+BASE = "upstream-base"
+APPLIED = "hil-applied"
+
+# scripts/l10n.py adds the translations to Mozilla's own.
+TRANSLATIONS = re.compile(r"browser/locales/(?!en-US/)")
+
+
+def git(*args, cwd=ENGINE, check=True, stdin=b""):
+    result = subprocess.run(
+        ["git", *args], cwd=cwd, input=stdin, capture_output=True, check=False
+    )
+    if check and result.returncode:
+        sys.exit(f"hil: git {args[0]} failed\n{result.stderr.decode()}")
+    return result.stdout if check else result
+
+
+def lines(output):
+    return output.decode().splitlines()
+
+
+def pinned_commit():
+    lock = (ROOT / "upstream.lock").read_text(encoding="utf-8")
+    return re.search(r'^commit\s*=\s*"(\w+)"', lock, re.M).group(1)
+
+
+def changes():
+    """The files in changes/: patches, and copies by their path in engine/."""
+    listed = git("ls-files", "--cached", "--others", "--exclude-standard", cwd=CHANGES)
+    names = [name for name in sorted(set(lines(listed))) if (CHANGES / name).exists()]
+    patches = [name for name in names if name.endswith(".patch")]
+    copies = [n for n in names if n not in patches and not TRANSLATIONS.match(n)]
+    return patches, copies
+
+
+def sections(diff):
+    """The parts of a diff, by the file that each edits."""
+    parts = re.split(rb"^(?=diff --git a/(\S+) )", diff, flags=re.M)
+    return {name.decode(): part for name, part in zip(parts[1::2], parts[2::2])}
+
+
+def owners(patches):
+    """Maps each Firefox file that a patch edits to that patch."""
+    owner = {}
+    for patch in patches:
+        for name in sections((CHANGES / patch).read_bytes()):
+            if name in owner:
+                sys.exit(f"hil: {name} is edited by {owner[name]} and by {patch}")
+            owner[name] = patch
+    return owner
+
+
+def copy(name, source, target):
+    (target / name).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(source / name, target / name)
+
+
+def remove(name):
+    """Deletes a file from changes/ and the folders that are empty without it."""
+    path = CHANGES / name
+    path.unlink()
+    for folder in path.parents:
+        if any(folder.iterdir()):
+            break
+        folder.rmdir()
+    print(f"removed changes/{name}")
+
+
+def digest(content):
+    """A hash of a file, or of the part of a diff that edits one."""
+    if content.startswith(b"diff --git "):
+        # Git writes the ids of the two versions in different lengths.
+        content = re.sub(rb"^index .*\n", b"", content, flags=re.M)
+    return hashlib.sha1(content).hexdigest()
+
+
+def digests():
+    """What changes/ does to each file in engine/, as hashes."""
+    patches, copies = changes()
+    found = {name: digest((CHANGES / name).read_bytes()) for name in copies}
+    for patch in patches:
+        for name, section in sections((CHANGES / patch).read_bytes()).items():
+            found[name] = digest(section)
+    return found
+
+
+def edits():
+    """The files edited in engine/ since the last apply or refresh."""
+    return lines(git("diff", "--name-only", "--no-renames", APPLIED))
+
+
+def applied_digests():
+    """The file with the digests of the changes that are in engine/."""
+    return ENGINE / git("rev-parse", "--git-path", "hil-applied.json").decode().strip()
+
+
+def record(new_files):
+    """Commits engine/ as it is, so that git there shows only later edits."""
+    git("add", "--update")
+    git("add", "--force", "--pathspec-from-file=-", stdin="\n".join(new_files).encode())
+    git(
+        *("-c", "user.name=hil", "-c", "user.email=hil@localhost"),
+        *("commit", "--quiet", "--no-verify", "--no-gpg-sign", "--allow-empty"),
+        *("-m", "Hilal"),
+    )
+    git("tag", "--force", APPLIED)
+
+
+def setup(args):
+    commit = pinned_commit()
+    if not (ENGINE / ".git").exists():
+        ENGINE.mkdir(exist_ok=True)
+        git("init", "--quiet")
+        git("remote", "add", "origin", UPSTREAM)
+    elif edits() and not args.force:
+        sys.exit("hil: engine/ has edits; run 'hil refresh' to keep them, or add --force")
+    if git("cat-file", "-e", f"{commit}^{{commit}}", check=False).returncode:
+        print(f"Fetching Firefox at {commit}")
+        git("fetch", "--quiet", "--depth", "1", "origin", commit)
+    git("checkout", "--quiet", "--force", "-B", "hilal", commit)
+    git("tag", "--force", BASE)
+    git("tag", "--force", APPLIED)
+    applied_digests().unlink(missing_ok=True)
+    mozconfig = ENGINE / "mozconfig"
+    if not mozconfig.exists():
+        mozconfig.write_text(f'HILAL="{ROOT.as_posix()}"\n. "$HILAL/mozconfigs/local"\n')
+    print(f"engine/ is at {commit}")
+
+
+def require_setup():
+    base = git("rev-parse", "--verify", "--quiet", BASE, check=False).stdout.decode().strip()
+    if base != pinned_commit():
+        sys.exit("hil: engine/ is not at the commit in upstream.lock; run 'hil setup'")
+
+
+def apply(args):
+    require_setup()
+    patches, copies = changes()
+    owners(patches)
+    if args.force:
+        git("clean", "--quiet", "-d", "--force")
+    elif edits():
+        sys.exit("hil: engine/ has edits; run 'hil refresh' to keep them, or add --force")
+    git("reset", "--quiet", "--hard", BASE)
+    applied_digests().write_text(json.dumps(digests()))
+    for name in copies:
+        copy(name, CHANGES, ENGINE)
+    result = git(
+        *("apply", "--3way", "--allow-empty", "--whitespace=nowarn"),
+        *(str(CHANGES / patch) for patch in patches),
+        check=False,
+    )
+    if result.returncode:
+        print(result.stderr.decode(), file=sys.stderr)
+        sys.exit("hil: resolve these conflicts in engine/, then run 'hil refresh'")
+    record(copies)
+    print(f"Applied {len(patches)} patches and {len(copies)} files")
+
+
+def refresh(_args):
+    require_setup()
+    if not applied_digests().exists():
+        sys.exit("hil: changes/ is not in engine/ yet; run 'hil apply'")
+    unmerged = lines(git("diff", "--name-only", "--diff-filter=U"))
+    conflicts = [n for n in unmerged if b"<<<<<<< ours" in (ENGINE / n).read_bytes()]
+    if conflicts:
+        sys.exit("hil: these files still have conflicts\n" + "\n".join(conflicts))
+    patches, copies = changes()
+    owner = owners(patches)
+    applied, current = json.loads(applied_digests().read_text()), digests()
+    diffs = sections(
+        git(
+            *("diff", "--no-color", "--no-ext-diff", "--no-renames", "--abbrev=12"),
+            *("--src-prefix=a/", "--dst-prefix=b/", BASE),
+        )
+    )
+    # The same as in digests(), going by what is in engine/
+    in_engine = {name: digest(section) for name, section in diffs.items()}
+    for name in copies:
+        if (ENGINE / name).exists():
+            in_engine[name] = digest((ENGINE / name).read_bytes())
+
+    edited = set(edits())
+    in_changes = {n for n in applied.keys() | current.keys() if applied.get(n) != current.get(n)}
+    newer = in_changes - edited
+    both = {
+        name
+        for name in in_changes & edited & applied.keys()
+        if in_engine.get(name) != current.get(name)
+    }
+    if both:
+        sys.exit("hil: edited in changes/ and in engine/\n" + "\n".join(sorted(both)))
+
+    new_files = lines(git("diff", "--name-only", "--diff-filter=A", "--no-renames", BASE))
+    new_files += filter(
+        lambda name: not TRANSLATIONS.match(name),
+        lines(git("ls-files", "--others", "--exclude-standard")),
+    )
+    patched = lines(git("diff", "--name-only", "--diff-filter=a", "--no-renames", BASE))
+    unowned = edited.intersection(patched) - owner.keys() - newer - set(copies)
+    if unowned:
+        print("These Firefox files are edited, but no patch holds them yet:", file=sys.stderr)
+        print(*sorted(unowned), sep="\n", file=sys.stderr)
+        print("Add each to a new or an existing patch, then run 'hil refresh' again:", file=sys.stderr)
+        sys.exit("  git -C engine diff upstream-base -- <file> >> changes/<name>.patch")
+
+    for patch in patches:
+        old = (CHANGES / patch).read_bytes()
+        kept = sections(old)
+        body = b"".join(
+            kept[name] if name in newer else diffs.get(name, b"") for name in sorted(kept)
+        )
+        # A patch starts with the reason for it.
+        new = old[: old.index(b"diff --git ")] + body
+        if not body:
+            remove(patch)
+        elif new != old:
+            (CHANGES / patch).write_bytes(new)
+            print(f"wrote changes/{patch}")
+
+    for name in sorted(edited.union(new_files) - newer - owner.keys()):
+        if name not in {*new_files, *patched} or not (ENGINE / name).exists():
+            if name in copies:
+                remove(name)
+        elif name not in copies or (ENGINE / name).read_bytes() != (CHANGES / name).read_bytes():
+            copy(name, ENGINE, CHANGES)
+            print(f"wrote changes/{name}")
+
+    old = {name: applied[name] for name in newer if name in applied}
+    applied_digests().write_text(
+        json.dumps(old | {n: digest for n, digest in digests().items() if n not in newer})
+    )
+    record(new_files)
+    if newer:
+        print("Not in engine/ yet, run 'hil apply':", *sorted(newer), sep="\n")
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        prog="hil", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    commands = parser.add_subparsers(required=True, metavar="command")
+    for run in (setup, apply, refresh):
+        command = commands.add_parser(run.__name__)
+        command.set_defaults(run=run)
+        if run is not refresh:
+            command.add_argument("--force", action="store_true", help="discard edits in engine/")
+    args = parser.parse_args()
+    args.run(args)
+
+
+if __name__ == "__main__":
+    main()

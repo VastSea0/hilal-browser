@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LANGUAGES, useI18n, type Lang } from "../i18n";
 import { useAppearance } from "../lib/appearance";
-import { REPO_URL } from "../lib/releases";
+import { REPO_URL } from "../lib/links";
 import { Link, useRoute } from "../lib/router";
 import { CrescentMark, GithubMark, Icon } from "../ui/Icon";
 

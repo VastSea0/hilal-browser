@@ -1,0 +1,90 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+#hilal-media-card {
+  /* After the tabs: see workspaces.css. */
+  order: 1;
+  position: relative;
+  gap: 6px;
+  margin: 6px var(--hilal-gap);
+  padding: 8px;
+  border-radius: 18px;
+  background: var(--hilal-field);
+  box-shadow: var(--hilal-raised-shadow);
+  transition:
+    opacity 200ms,
+    translate 300ms var(--md-sys-motion-easing-emphasized),
+    display 200ms allow-discrete;
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 8px;
+  }
+
+  &[hidden] {
+    opacity: 0;
+    translate: 0 8px;
+  }
+
+  #sidebar-container:not([sidebar-launcher-expanded]) & {
+    display: none;
+  }
+
+  @media not -moz-pref("sidebar.verticalTabs") {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+#hilal-media-tab {
+  flex: 1;
+  min-width: 0;
+  justify-content: start;
+
+  > .toolbarbutton-text {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    padding-inline-start: 8px;
+    text-align: start;
+  }
+}
+
+#hilal-media-play {
+  margin-inline: 2px;
+  padding: 11px;
+  background-color: var(--hilal-tonal);
+  color: var(--hilal-on-tonal);
+}
+
+#hilal-media-dismiss {
+  list-style-image: url("chrome://global/skin/icons/close.svg");
+}
+
+#hilal-media-previous {
+  list-style-image: url("chrome://browser/content/hilal/icons/previous.svg");
+}
+
+#hilal-media-next {
+  list-style-image: url("chrome://browser/content/hilal/icons/next.svg");
+}
+
+#hilal-media-play {
+  list-style-image: url("chrome://browser/content/hilal/icons/play.svg");
+
+  #hilal-media-card[playing] & {
+    list-style-image: url("chrome://browser/content/hilal/icons/pause.svg");
+  }
+}
+
+#hilal-media-mute {
+  list-style-image: url("chrome://global/skin/media/audio.svg");
+
+  #hilal-media-card[muted] & {
+    list-style-image: url("chrome://global/skin/media/audio-muted.svg");
+  }
+}

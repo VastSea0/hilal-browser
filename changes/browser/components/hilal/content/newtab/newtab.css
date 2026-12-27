@@ -1,0 +1,747 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* The new tab page. The look of its fields is in window/forms.css. */
+
+:root {
+  /* The backgrounds to choose from */
+  --none: var(--surface);
+  --tint: light-dark(oklch(0.93 calc(0.05 * var(--hilal-tint)) var(--hilal-hue)), oklch(0.3 calc(0.06 * var(--hilal-tint)) var(--hilal-hue)));
+  --sage: light-dark(oklch(0.92 0.045 150), oklch(0.3 0.045 150));
+  --sky: light-dark(oklch(0.92 0.05 235), oklch(0.3 0.05 235));
+  --lavender: light-dark(oklch(0.92 0.05 300), oklch(0.3 0.05 300));
+  --rose: light-dark(oklch(0.92 0.05 12), oklch(0.3 0.05 12));
+  --sand: light-dark(oklch(0.92 0.045 80), oklch(0.3 0.045 80));
+  --slate: light-dark(oklch(0.92 0.018 255), oklch(0.3 0.018 255));
+
+  --page: var(--none);
+  /* What lies on it */
+  --raised: light-dark(var(--surface-container-high), rgb(255 255 255 / 0.08));
+
+  accent-color: var(--primary);
+  color: var(--on-surface);
+  font: 14px/1.4 system-ui;
+}
+
+@media -moz-pref("hilal.newtab.background", "tint") {
+  :root {
+    --page: var(--tint);
+  }
+}
+
+@media -moz-pref("hilal.newtab.background", "sage") {
+  :root {
+    --page: var(--sage);
+  }
+}
+
+@media -moz-pref("hilal.newtab.background", "sky") {
+  :root {
+    --page: var(--sky);
+  }
+}
+
+@media -moz-pref("hilal.newtab.background", "lavender") {
+  :root {
+    --page: var(--lavender);
+  }
+}
+
+@media -moz-pref("hilal.newtab.background", "rose") {
+  :root {
+    --page: var(--rose);
+  }
+}
+
+@media -moz-pref("hilal.newtab.background", "sand") {
+  :root {
+    --page: var(--sand);
+  }
+}
+
+@media -moz-pref("hilal.newtab.background", "slate") {
+  :root {
+    --page: var(--slate);
+  }
+}
+
+@media (not (-moz-pref("hilal.newtab.background", "none"))) or (not (-moz-pref("hilal.glass.mode", "off"))) {
+  :root {
+    --raised: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.08));
+  }
+}
+
+body {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  min-height: 100vh;
+  margin: 0;
+  padding: 32px 24px 64px;
+  background: var(--page);
+  transition:
+    background-color 300ms,
+    padding 450ms var(--md-sys-motion-easing-emphasized);
+
+  /* Room for the sheet */
+  @media (width >= 860px) {
+    &:has(> #sheet[open]) {
+      padding-inline-end: 396px;
+    }
+  }
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 720px);
+}
+
+button {
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  transition: border-radius 300ms var(--md-sys-motion-easing-spring);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Icons, in the color of the text */
+button::before {
+  -moz-context-properties: fill;
+  fill: currentColor;
+}
+
+/* Clock: the hours and the minutes sit on a shape that turns a little every
+   minute. */
+
+#clock {
+  --turns: 0;
+  display: flex;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1;
+  /* The colors of its shapes are the system's already. */
+  forced-color-adjust: none;
+  /* Hours come first in every language. */
+  direction: ltr;
+}
+
+#hour,
+#minute {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 148px;
+  height: 148px;
+  font-size: 72px;
+  letter-spacing: -2px;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--primary-container);
+    mask: url("chrome://browser/content/hilal/shapes/cookie9.svg") center / 100% 100%;
+    rotate: calc(40deg * var(--turns));
+    transition: rotate 1s var(--md-sys-motion-easing-spring);
+
+    @starting-style {
+      rotate: 0deg;
+    }
+  }
+}
+
+#hour {
+  color: var(--on-primary-container);
+}
+
+#minute {
+  color: var(--on-tertiary-container);
+
+  &::before {
+    background: var(--tertiary-container);
+    mask-image: url("chrome://browser/content/hilal/shapes/puffy.svg");
+    rotate: calc(-40deg * var(--turns));
+  }
+}
+
+/* AM or PM, under the minutes */
+#period {
+  align-self: end;
+  width: 148px;
+  margin: 0 0 18px -156px;
+  color: var(--on-tertiary-container);
+  font-size: 15px;
+  text-align: center;
+
+  &:empty {
+    display: none;
+  }
+}
+
+@media (height < 640px) {
+  #hour,
+  #minute {
+    width: 112px;
+    height: 112px;
+    font-size: 54px;
+  }
+
+  #period {
+    width: 112px;
+    margin: 0 0 10px -120px;
+    font-size: 12px;
+  }
+}
+
+@media not (-moz-pref("hilal.newtab.clock.shapes")) {
+  #clock {
+    gap: 0;
+    align-items: baseline;
+    padding: 4px 28px;
+    border-radius: 28px;
+    font-size: 112px;
+    font-weight: 500;
+    letter-spacing: -4px;
+  }
+
+  #hour,
+  #minute {
+    display: contents;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  #minute::before {
+    content: ":";
+    position: static;
+    padding-inline: 4px;
+    background: none;
+    mask: none;
+    rotate: none;
+    color: var(--primary);
+  }
+
+  #hour::before {
+    content: none;
+  }
+
+  #period {
+    width: auto;
+    margin: 0;
+    margin-inline-start: 10px;
+    color: var(--on-surface-variant);
+    font-size: 24px;
+    letter-spacing: normal;
+  }
+}
+
+#date {
+  margin: 16px 0 0;
+  padding: 6px 16px;
+  border-radius: 16px;
+  background: var(--raised);
+  color: var(--on-surface-variant);
+  font-weight: 500;
+
+  @media not (-moz-pref("hilal.newtab.date")) {
+    display: none;
+  }
+}
+
+#search {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 56px;
+  margin-top: 28px;
+  padding-inline: 20px 8px;
+  /* Forced colors make it visible. */
+  border: 1px solid transparent;
+  border-radius: 28px;
+  background: var(--raised);
+  transition: background-color 200ms;
+
+  &::before {
+    content: url("chrome://browser/content/hilal/icons/search.svg");
+    height: 20px;
+    color: var(--on-surface-variant);
+    -moz-context-properties: fill;
+    fill: currentColor;
+  }
+
+  &:has(> input:focus) {
+    background: var(--surface-container-highest);
+  }
+
+  > input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0 8px;
+    border: none;
+    outline: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 16px;
+
+    &:placeholder-shown ~ [type="reset"] {
+      display: none;
+    }
+  }
+
+  > button {
+    width: 40px;
+    height: 40px;
+    padding: 10px;
+    border-radius: 20px;
+
+    &:active {
+      border-radius: 12px;
+    }
+
+    &:hover {
+      background: color-mix(in srgb, currentColor 8%, transparent);
+    }
+
+    &::before {
+      content: url("chrome://browser/content/hilal/icons/close.svg");
+      display: block;
+      height: 20px;
+    }
+  }
+
+  > [type="submit"] {
+    background: var(--primary);
+    color: var(--on-primary);
+
+    &:hover {
+      background: color-mix(in srgb, var(--on-primary) 8%, var(--primary));
+    }
+
+    &::before {
+      content: url("chrome://browser/content/hilal/icons/go.svg");
+    }
+
+    &:dir(rtl)::before {
+      scale: -1 1;
+    }
+  }
+}
+
+#shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+
+  @media not (-moz-pref("hilal.newtab.shortcuts")) {
+    display: none;
+  }
+
+  > li {
+    position: relative;
+    width: 96px;
+
+    &[hidden] {
+      display: none;
+    }
+
+    /* The button for changing a shortcut */
+    > button:not(.tile) {
+      position: absolute;
+      inset-block-start: 2px;
+      inset-inline-end: 2px;
+      width: 28px;
+      height: 28px;
+      padding: 5px;
+      border-radius: 14px;
+      opacity: 0;
+
+      &::before {
+        content: "";
+        display: block;
+        height: 18px;
+        background: url("chrome://browser/content/hilal/icons/more.svg") center / contain;
+      }
+
+      &:hover {
+        background: color-mix(in srgb, currentColor 8%, transparent);
+      }
+    }
+
+    &:is(:hover, :focus-within) > button:not(.tile) {
+      opacity: 1;
+    }
+  }
+}
+
+.tile {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 4px 8px;
+  border-radius: 20px;
+  color: var(--on-surface-variant);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+
+  > .icon {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--raised);
+      mask: var(--shape, url("chrome://browser/content/hilal/shapes/circle.svg")) center / 100% 100%;
+      transition:
+        rotate 400ms var(--md-sys-motion-easing-spring),
+        scale 400ms var(--md-sys-motion-easing-spring),
+        background-color 200ms;
+    }
+
+    > img {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      object-fit: contain;
+    }
+
+    /* A site without an icon */
+    &:has(> img[hidden])::after {
+      content: attr(data-letter);
+      color: var(--on-surface);
+      font-size: 22px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+  }
+
+  > :last-child {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &:hover {
+    background: color-mix(in srgb, currentColor 8%, transparent);
+
+    > .icon::before {
+      rotate: 30deg;
+      scale: 1.06;
+      background: var(--secondary-container);
+    }
+  }
+
+  &:active > .icon::before {
+    rotate: 60deg;
+    scale: 0.94;
+  }
+}
+
+#add .icon::after {
+  content: url("chrome://browser/content/hilal/icons/add.svg");
+  height: 20px;
+  -moz-context-properties: fill;
+  fill: currentColor;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 24px;
+
+  @media not (-moz-pref("hilal.newtab.chips")) {
+    display: none;
+  }
+
+  > button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding-inline: 12px 16px;
+    border-radius: 18px;
+    background: var(--raised);
+    font-weight: 500;
+
+    &::before {
+      height: 20px;
+      color: var(--primary);
+    }
+
+    &:hover {
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+    }
+
+    &:active {
+      border-radius: 10px;
+    }
+  }
+}
+
+#bookmarks::before {
+  content: url("chrome://browser/content/hilal/icons/bookmarks.svg");
+}
+
+#history::before {
+  content: url("chrome://browser/content/hilal/icons/history.svg");
+}
+
+#downloads::before {
+  content: url("chrome://browser/content/hilal/icons/downloads.svg");
+}
+
+#settings::before {
+  content: url("chrome://browser/content/hilal/icons/settings.svg");
+}
+
+#customize {
+  position: fixed;
+  inset-block-end: 24px;
+  inset-inline-end: 24px;
+  width: 56px;
+  height: 56px;
+  padding: 18px;
+  border-radius: 28px;
+  background: var(--secondary-container);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+  color: var(--on-secondary-container);
+
+  &::before {
+    content: url("chrome://browser/content/hilal/icons/palette.svg");
+    display: block;
+    height: 20px;
+  }
+
+  &:hover {
+    border-radius: 18px;
+    background: color-mix(in srgb, currentColor 8%, var(--secondary-container));
+  }
+
+  &:active {
+    border-radius: 14px;
+  }
+}
+
+/* The sheet with the page's settings stands at the page's end. */
+
+#sheet {
+  --width: min(360px, 100vw - 24px);
+  /* A closing dialog leaves the top layer before it has moved out. */
+  position: fixed;
+  inset: 12px;
+  inset-inline-start: auto;
+  z-index: 1;
+  box-sizing: border-box;
+  width: var(--width);
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 28px;
+  background: var(--hilal-popup);
+  box-shadow: var(--hilal-popup-shadow);
+  color: var(--hilal-on-popup);
+  translate: calc(100% + 24px);
+  transition:
+    display 220ms allow-discrete,
+    translate 220ms var(--md-sys-motion-easing-emphasized);
+
+  &:dir(rtl) {
+    translate: calc(-100% - 24px);
+  }
+
+  &[open] {
+    translate: 0;
+    transition-duration: 0s, 450ms;
+
+    @starting-style {
+      translate: calc(100% + 24px);
+    }
+
+    &:dir(rtl) {
+      @starting-style {
+        translate: calc(-100% - 24px);
+      }
+    }
+  }
+
+  /* The page behind it shows each change. */
+  &::backdrop {
+    background: none;
+  }
+
+  > form {
+    box-sizing: border-box;
+    max-height: 100%;
+    overflow-y: auto;
+    padding: 0 12px 16px;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 0 12px 12px;
+
+    > button {
+      width: 40px;
+      height: 40px;
+      padding: 10px;
+      color: inherit;
+
+      &::before {
+        content: url("chrome://browser/content/hilal/icons/close.svg");
+        display: block;
+        height: 20px;
+      }
+    }
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 500;
+  }
+
+  moz-toggle {
+    grid-column: 1 / -1;
+  }
+
+  [hidden] {
+    display: none;
+  }
+}
+
+#choose-image {
+  padding: 6px 12px;
+}
+
+#defaults {
+  margin-top: 12px;
+  padding: 10px 16px;
+}
+
+#background input {
+  --hilal-swatch: var(--none);
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  background-origin: border-box;
+
+  &[value="tint"] {
+    --hilal-swatch: var(--tint);
+  }
+
+  &[value="sage"] {
+    --hilal-swatch: var(--sage);
+  }
+
+  &[value="sky"] {
+    --hilal-swatch: var(--sky);
+  }
+
+  &[value="lavender"] {
+    --hilal-swatch: var(--lavender);
+  }
+
+  &[value="rose"] {
+    --hilal-swatch: var(--rose);
+  }
+
+  &[value="sand"] {
+    --hilal-swatch: var(--sand);
+  }
+
+  &[value="slate"] {
+    --hilal-swatch: var(--slate);
+  }
+
+  &[value="image"] {
+    --hilal-swatch: var(--image) center / cover;
+  }
+}
+
+/* The window's glass shows through the page. */
+@media not (-moz-pref("hilal.glass.mode", "off")) {
+  body {
+    background: color-mix(in srgb, var(--page) 60%, transparent);
+  }
+
+  @media -moz-pref("hilal.newtab.background", "none") {
+    body {
+      background: none;
+    }
+  }
+}
+
+/* What has no surface of its own gets one on a picture. */
+@media -moz-pref("hilal.newtab.background", "image") {
+  body {
+    background: var(--image) center / cover fixed var(--page);
+  }
+
+  :root {
+    --raised: var(--surface-container-high);
+  }
+
+  #shortcuts {
+    padding: 8px;
+    border-radius: 28px;
+  }
+
+  #shortcuts,
+  #clock {
+    background: color-mix(in srgb, var(--surface-container-low) 78%, transparent);
+    backdrop-filter: blur(24px) saturate(1.3);
+  }
+
+  @media -moz-pref("hilal.newtab.clock.shapes") {
+    #clock {
+      background: none;
+      backdrop-filter: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before {
+    transition: none !important;
+  }
+}

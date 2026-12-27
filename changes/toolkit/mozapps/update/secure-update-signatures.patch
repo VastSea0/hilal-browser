@@ -1,8 +1,5 @@
-Hilal Browser: configure updater to compile release certificates for Hilal update channels
+Build the updater of every hilal-* channel with Hilal's update certificates.
 
-Configure the Firefox updater build system to compile release_primary.der
-and release_secondary.der into the updater binary when MOZ_UPDATE_CHANNEL
-starts with "hilal-".
 diff --git a/toolkit/mozapps/update/updater/moz.build b/toolkit/mozapps/update/updater/moz.build
 index 7e362df573ab..a9a9efbdf259 100644
 --- a/toolkit/mozapps/update/updater/moz.build

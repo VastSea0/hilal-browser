@@ -7,25 +7,17 @@ and clear bug reports go a long way.
 
 | Part | Directory | Docs |
 | --- | --- | --- |
-| Desktop browser (patches and overlays on Firefox ESR) | `changes/`, `manifest.toml` | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
+| Desktop browser (changes on top of Firefox ESR) | `changes/` | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
 | Android app (GeckoView, Jetpack Compose) | `android/` | [docs/MOBILE.md](docs/MOBILE.md) |
 | Website | `www/` | [www/README.md](www/README.md) |
 | Translations | `changes/browser/locales/`, `android/app/src/main/res/values-*`, `www/src/i18n/` | [docs/TRANSLATING.md](docs/TRANSLATING.md) |
 
 ## Desktop changes
 
-The desktop browser is not a fork. This repository holds patches and files that
-are applied on top of a pinned Firefox ESR checkout in the gitignored `engine/`
-directory.
-
-1. Build the `hil` tool and set up `engine/` as described in
-   [docs/WORKFLOW.md](docs/WORKFLOW.md).
-2. Edit files inside `engine/` and build there. For a quicker first build while
-   you are trying things out, use `HILAL_DEV_BUILD=1` (see
-   [docs/BUILD-MACOS.md](docs/BUILD-MACOS.md)).
-3. Run `./bin/hil refresh` to bring your edits back into `changes/`.
-4. Check `git diff` so that the patch only contains your change, then commit in
-   this repository, never in `engine/`.
+[docs/WORKFLOW.md](docs/WORKFLOW.md) explains how to build Hilal and how to
+change it: you edit and build in `engine/`, then `bin/hil refresh` writes your
+edits to `changes/`. Check `git diff` before you commit, so that the commit
+contains only your change.
 
 Keep as close to upstream Firefox as possible. Prefer a small patch over copying
 a whole upstream file, and do not add a feature that duplicates something
@@ -33,35 +25,14 @@ Firefox already does well.
 
 ## Android changes
 
-```bash
-cd android
-./gradlew assembleDebug
-```
-
-Pull requests that touch `android/` are built on CI, and the debug APK is
-attached to the workflow run.
+[docs/MOBILE.md](docs/MOBILE.md) says how to build the app and where its parts
+are. CI builds every pull request that touches `android/`, tries the app on an
+emulator and keeps the APK with the workflow run.
 
 ## Translations
 
-You do not need to clone or build Firefox to translate Hilal. Firefox's base
-strings come from Mozilla's official `firefox-l10n` repository; this repository
-only carries Hilal's custom strings for Desktop, Android, and the website.
-
-```bash
-# Scaffold a new language from English (for example, German)
-python3 scripts/init-locale.py de
-
-# Check coverage and placeholders
-python3 scripts/check-locales.py --android de
-
-# Update language counts and percentages in docs/TRANSLATING.md and README.md
-python3 scripts/l10n-stats.py --update-docs
-```
-
-See [docs/TRANSLATING.md](docs/TRANSLATING.md) for the full guide and current
-translation status, or open a
-[Translation issue](https://github.com/VastSea0/hilal-browser/issues/new?template=translation.yml)
-to coordinate a new language.
+You do not have to build anything to translate Hilal or to correct a translation.
+See [docs/TRANSLATING.md](docs/TRANSLATING.md).
 
 ## Pull requests
 
@@ -69,10 +40,10 @@ to coordinate a new language.
   that says what the change does.
 - Describe how you tested it. For UI changes, add a screenshot.
 - If a change affects what data leaves the user's device, update the privacy
-  policy (`www/public/privacy.html` and `www/src/components/PrivacyPage.tsx`)
-  in the same pull request.
+  policy (`www/src/privacy/`) in the same pull request.
 - Follow the upstream Mozilla style for the language you are working in. Run
-  `./mach format` inside `engine/` for desktop code.
+  `./mach format` and `./mach lint -l eslint browser/components/hilal` inside
+  `engine/` for desktop code.
 - No emoji in code, commit messages, or documentation.
 
 If you use AI tools, you are responsible for every line you submit: read it,

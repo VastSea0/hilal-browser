@@ -1,33 +1,22 @@
 name: Bug Reporter
 
 # Builds Hilal Bug Reporter (reporter/), the separate app people run to send a
-# bug report, on each OS's own free runner, checks the upload endpoint it
-# talks to, and publishes the app from main as the rolling "bug-reporter"
-# pre-release:
+# bug report, on each OS's own free runner, and publishes it from main as the
+# rolling "bug-reporter" pre-release:
 # https://github.com/VastSea0/hilal-browser/releases/tag/bug-reporter
 
 on:
   push:
     branches: ["**"]
-    paths:
+    paths: &paths
       - "reporter/**"
       - "changes/browser/branding/hilal/default256.png"
       - "changes/browser/branding/hilal/firefox.ico"
       - "changes/browser/branding/hilal/firefox.icns"
       - "scripts/ci/package-reporter.sh"
-      - "www/api/bug-report*.ts"
-      - "www/scripts/bug-reports.mjs"
       - ".github/workflows/bug-reporter.yml"
   pull_request:
-    paths:
-      - "reporter/**"
-      - "changes/browser/branding/hilal/default256.png"
-      - "changes/browser/branding/hilal/firefox.ico"
-      - "changes/browser/branding/hilal/firefox.icns"
-      - "scripts/ci/package-reporter.sh"
-      - "www/api/bug-report*.ts"
-      - "www/scripts/bug-reports.mjs"
-      - ".github/workflows/bug-reporter.yml"
+    paths: *paths
   workflow_dispatch:
 
 concurrency:
@@ -38,21 +27,6 @@ permissions:
   contents: read
 
 jobs:
-  endpoint:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: www
-    steps:
-      - uses: actions/checkout@v7
-      - name: Install
-        run: npm ci --no-audit --no-fund
-      - name: Upload endpoint tests
-        run: npm run test:bug-report
-      - name: Decrypt tool self-test
-        run: npm run bug-reports -- selftest
-
   build:
     strategy:
       fail-fast: false
@@ -131,7 +105,7 @@ jobs:
           retention-days: 14
 
   publish:
-    needs: [endpoint, build]
+    needs: build
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:

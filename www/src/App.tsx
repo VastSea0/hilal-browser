@@ -8,8 +8,8 @@ import { Footer } from "./shell/Footer";
 import { TopBar } from "./shell/TopBar";
 import { LoadingIndicator, ShapeClipDefs } from "./ui/Shape";
 
-// Pages other than home load on demand, so the commit history and the docs
-// are not part of the first download.
+// Pages other than home load on demand, so the commit history is not part of
+// the first download.
 const DownloadPage = lazy(() => import("./pages/DownloadPage"));
 const SwitchPage = lazy(() => import("./pages/SwitchPage"));
 const ChangelogPage = lazy(() => import("./pages/ChangelogPage"));
@@ -67,7 +67,7 @@ function Page({ route }: { route: Route }) {
     case "changelog":
       return <ChangelogPage />;
     case "docs":
-      return <DocsPage section={route.section} sub={route.sub} />;
+      return <DocsPage />;
     case "privacy":
       return <PrivacyPage />;
     case "report":
@@ -84,8 +84,6 @@ function Page({ route }: { route: Route }) {
 function Shell() {
   const route = useRoute();
   const { t } = useI18n();
-  // Docs keep one key across their sections, so moving between them does
-  // not count as a new page.
   const key = route.name === "boost" ? `boost/${route.id}` : route.name;
   const lastKey = useRef(key);
 

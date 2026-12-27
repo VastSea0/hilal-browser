@@ -2,11 +2,10 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-/* The About dialog as a Material 3 Expressive surface. Firefox's markup and
- * update logic stay; everything visual is set here. HilalShell.js copies the
- * browser window's accent tokens onto this document when it opens. */
-@import url("chrome://browser/skin/hilal-m3-tokens.css");
-@import url("chrome://browser/skin/hilal-m3-firefox.css");
+/* The look of the About dialog. HilalThemeChild gives it the accent color of
+ * the browser window. */
+@import url("chrome://browser/content/hilal/theme/tokens.css");
+@import url("chrome://browser/content/hilal/theme/firefox.css");
 
 :root {
   color-scheme: light dark;
@@ -15,7 +14,6 @@
 #aboutDialogContainer {
   background-color: var(--surface-container);
   color: var(--on-surface);
-  font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.45;
 }
@@ -72,6 +70,11 @@
   background-color: var(--surface-container-high);
 }
 
+/* Without an updater, there is nothing in it. */
+#updateBox:not(:has(*)) {
+  display: none;
+}
+
 #updateInfo {
   gap: 8px;
 }
@@ -94,7 +97,9 @@
   color: var(--on-primary);
   font: inherit;
   font-weight: 500;
-  transition: border-radius 300ms cubic-bezier(0.2, 0, 0, 1), background-color 150ms linear;
+  transition:
+    border-radius 300ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 150ms linear;
 }
 
 #updateBox button:hover {

@@ -1,0 +1,197 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* A hidden sidebar and hidden toolbars wait at the window's edge. They slide
+   over the page when the pointer reaches the edge or the keyboard focus goes
+   into them, and stay while a menu that belongs to them is open: HilalWindow
+   sets hilal-bar-popup for that. In full screen, toolbars also come with the
+   menu bar of macOS. */
+
+:root:not([customizing], [inDOMFullscreen], [chromehidden~="toolbar"], [taskbartab]) {
+  /* How much of them stays in the window, to feel the pointer */
+  --hilal-strip: 8px;
+  /* The side that the sidebar slides to: -1 is left, 1 is right. */
+  --hilal-away: -1;
+
+  &:has(#sidebar-container[sidebar-positionend]) {
+    --hilal-away: 1;
+  }
+
+  &:-moz-locale-dir(rtl) {
+    --hilal-away: 1;
+
+    &:has(#sidebar-container[sidebar-positionend]) {
+      --hilal-away: -1;
+    }
+  }
+
+  /* The sidebar's button hides it. In a kiosk there is no sidebar at all. */
+  @media -moz-pref("sidebar.verticalTabs") {
+    &:has(#sidebar-container[hidden] > sidebar-main:defined) {
+      --hilal-sidebar: hides;
+    }
+  }
+
+  @media -moz-pref("hilal.toolbar.autohide") {
+    @media (not -moz-pref("hilal.toolbar.inSidebar")) or (not -moz-pref("sidebar.verticalTabs")) {
+      --hilal-toolbox: hides;
+    }
+  }
+
+  /* Full screen shows the page alone. Firefox has its own way to hide the
+     toolbars there. */
+  @media -moz-pref("browser.fullscreen.autohide") {
+    &[inFullscreen] {
+      --hilal-strip: 2px;
+      --hilal-toolbox: shows;
+
+      @media -moz-pref("sidebar.verticalTabs") {
+        &:has(sidebar-main:defined) {
+          --hilal-sidebar: hides;
+        }
+      }
+
+      #tabbrowser-tabbox {
+        margin: 0 !important;
+        border-radius: 0;
+      }
+    }
+  }
+}
+
+/* The sidebar. In the layout with one column the toolbox moves with it. The
+   address bar is in the top layer, where the toolbox does not carry it along,
+   so it moves by the same distance. */
+
+@container style(--hilal-sidebar: hides) {
+  #sidebar-container {
+    --hilal-shift: calc(var(--hilal-away) * (100% - var(--hilal-strip)));
+
+    display: flex;
+    position: absolute;
+    inset-block: 0;
+    inset-inline: 0 auto;
+    z-index: var(--browser-area-z-index-sidebar-expand-on-hover);
+    background: var(--hilal-frame-bg);
+    box-shadow: var(--hilal-popup-shadow);
+    opacity: 0;
+    translate: var(--hilal-shift);
+    transition:
+      translate 250ms var(--md-sys-motion-easing-emphasized) 350ms,
+      opacity 100ms linear 500ms;
+
+    &[sidebar-positionend] {
+      inset-inline: auto 0;
+    }
+
+    :root[lwtheme] & {
+      background: image(var(--toolbox-background-color)) var(--lwt-accent-color);
+    }
+
+    &:is(:hover, :focus-within, :root[hilal-bar-popup] *) {
+      opacity: 1;
+      translate: 0;
+      transition-delay: 0s;
+    }
+  }
+
+  #sidebar-launcher-splitter {
+    display: none;
+  }
+
+  @media -moz-pref("hilal.toolbar.inSidebar") {
+    :root:has(#sidebar-container[sidebar-launcher-expanded]) {
+      #navigator-toolbox {
+        --hilal-shift: calc(var(--hilal-away) * (100% - var(--hilal-strip)));
+      }
+
+      .urlbar {
+        --hilal-shift: calc(var(--hilal-away) * (100% + 2 * var(--hilal-gap) - var(--hilal-strip)));
+      }
+
+      #navigator-toolbox,
+      .urlbar {
+        opacity: 0;
+        translate: var(--hilal-shift);
+        transition:
+          translate 250ms var(--md-sys-motion-easing-emphasized) 350ms,
+          opacity 100ms linear 500ms;
+      }
+
+      &:is([hilal-bar-popup], :has(:is(#navigator-toolbox, #sidebar-container):is(:hover, :focus-within, .fullscreen-floating-toolbox))):not(
+          :has([hilal-command-bar])
+        )
+        :is(#navigator-toolbox, #sidebar-container, .urlbar) {
+        opacity: 1;
+        translate: 0;
+        transition-delay: 0s;
+      }
+    }
+  }
+}
+
+/* The toolbars at the top */
+
+@container style(--hilal-toolbox: hides) {
+  #navigator-toolbox {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: var(--browser-area-z-index-sidebar-expand-on-hover);
+    background: var(--hilal-frame-bg);
+    box-shadow: var(--hilal-popup-shadow);
+    translate: 0 calc(var(--hilal-strip) - 100%);
+
+    /* On Windows, the upper 8 pixels are only for resizing the window. */
+    @media (-moz-platform: windows) {
+      :root[sizemode="normal"] & {
+        --hilal-strip: 14px;
+      }
+    }
+
+    :root[lwtheme] & {
+      background: image(var(--toolbox-background-color)) var(--lwt-accent-color);
+    }
+  }
+
+  #navigator-toolbox,
+  .urlbar {
+    opacity: 0;
+    transition:
+      translate 250ms var(--md-sys-motion-easing-emphasized) 350ms,
+      opacity 100ms linear 500ms;
+  }
+
+  /* It stays over the page, because the toolbox does not carry it along. */
+  .urlbar {
+    pointer-events: none;
+  }
+
+  :root:is([hilal-bar-popup], :has(#navigator-toolbox:is(:hover, :focus-within, .fullscreen-floating-toolbox))):not(:has([hilal-command-bar]))
+    :is(#navigator-toolbox, .urlbar) {
+    opacity: 1;
+    translate: 0;
+    transition-delay: 0s;
+    pointer-events: auto;
+  }
+
+  #browser {
+    padding-top: var(--hilal-gap);
+  }
+}
+
+/* In full screen, Firefox hides them with a margin of their height at that
+   moment. When the layout changes later, that would pull the page along. */
+:root[inFullscreen] #navigator-toolbox[style*="margin-top"] {
+  position: absolute;
+  inset: auto 0 100%;
+  margin: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #navigator-toolbox,
+  #sidebar-container,
+  .urlbar {
+    transition-duration: 0s !important;
+  }
+}

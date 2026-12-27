@@ -1,11 +1,7 @@
-Hilal Browser: draw sidebar vibrancy with macOS 26 Liquid Glass
-
-When NSGlassEffectView exists, sidebar vibrancy regions become real Liquid
-Glass. hilal.glass.mode picks the regular or clear style. The shell puts one
-such region behind the whole window when its glass mode is on.
+Put Liquid Glass (NSGlassEffectView) behind the window on macOS 26 and later.
 
 diff --git a/widget/cocoa/VibrancyManager.mm b/widget/cocoa/VibrancyManager.mm
-index 5df70a6..3f4cdc1 100644
+index 5df70a63afb2..3f4cdc18df44 100644
 --- a/widget/cocoa/VibrancyManager.mm
 +++ b/widget/cocoa/VibrancyManager.mm
 @@ -10,10 +10,84 @@
@@ -101,7 +97,7 @@ index 5df70a6..3f4cdc1 100644
  };
  
  VibrancyManager::VibrancyManager(const nsCocoaWindow& aCoordinateConverter,
-@@ -109,7 +184,8 @@ static void PrefChanged(const char* aPref, void* aClosure) {
+@@ -109,7 +184,8 @@ void VibrancyManager::PrefChanged() {
        continue;
      }
      for (NSView* view : region->Views()) {
@@ -111,7 +107,7 @@ index 5df70a6..3f4cdc1 100644
      }
    }
  }
-@@ -126,6 +202,10 @@ static void PrefChanged(const char* aPref, void* aClosure) {
+@@ -126,6 +202,10 @@ bool VibrancyManager::UpdateVibrantRegion(
      slot = MakeUnique<ViewRegion>();
    }
    return slot->UpdateRegion(aRegion, mCoordinateConverter, mContainerView, ^() {

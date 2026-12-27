@@ -22,3 +22,8 @@
 -brand-product-name = Hilal
 -vendor-short-name = Hilal
 trademarkInfo = { " " }
+
+# Pages of Firefox that have a name of their own. These win over the names in
+# toolkit/branding/brandings.ftl, because this file is loaded first.
+-firefox-home-brand-name = Hilal Home
+-firefoxview-brand-name = Hilal View

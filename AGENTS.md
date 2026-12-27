@@ -1,71 +1,73 @@
 # Hilal Browser — Agent Instructions
 
-This repository is a **patch and overlay layer** on top of upstream Firefox, not a fork. We stay as close to upstream as possible.
+Hilal is a set of changes on top of Firefox ESR, not a fork. Stay as close to
+upstream as possible.
 
 ## Project Structure
 
-There are two distinct trees:
+There are two trees:
 
-1. **`hilal-browser/`** (this repo) — the source of truth. Small, text-only, version-controlled. Holds the declarative configs, patches, scripts, and docs.
-2. **`hilal-browser/engine/`** — the full Firefox source checkout. **Gitignored** from this repo. It has its own git history pointing at `mozilla-firefox/firefox`.
+1. **This repository** is the source of truth. `changes/` holds everything that
+   makes Hilal different from Firefox.
+2. **`engine/`** is the full Firefox checkout with `changes/` applied. It is
+   gitignored here and has its own Git history.
 
 ```
 hilal-browser/
-├── changes/          # Unified patches (*.patch) and overlays mirroring the Firefox source layout
-├── manifest.toml     # Centralized, declarative build manifest mapping all patches and overlays
-├── upstream.lock     # Pinned upstream Firefox commit hash and metadata
-├── scripts/          # Workflow wrappers and platform build scripts
-├── bin/hil           # Compiled Rust patch manager utility
-└── engine/           # (gitignored) full Firefox checkout
+├── changes/       # .patch files edit Firefox files; every other file is copied
+│                  # to the same path in engine/. Hilal's own code is in
+│                  # browser/components/hilal/
+├── upstream.lock  # the Firefox ESR commit that changes/ belongs to
+├── bin/hil        # moves changes between changes/ and engine/
+├── mozconfigs/    # build options: local builds and one file per CI target
+├── scripts/       # localization, packaging, release and CI scripts
+├── android/       # the Android app
+├── reporter/      # the bug reporter app
+├── www/           # the website, update server and Boost sharing
+└── engine/        # (gitignored) Firefox
 ```
 
 ## Editing Source Code
 
-**Always edit inside `engine/`**, then bring changes back into this repo.
+**Always edit inside `engine/`**, then bring changes back into this repo:
 
 ```bash
-# 1. Edit files inside engine/ directly
-# 2. Build and test inside engine/
-# 3. When ready, regenerate patches:
-./bin/hil refresh
-# 4. Review and commit the resulting changes in changes/
+# 1. Edit files in engine/, then build and test there.
+# 2. Write the edits back and review them:
+bin/hil refresh
+git diff
 ```
-
-## The Core Operations
 
 | Goal | Command |
 |------|---------|
-| Setup workspace (clone/checkout) | `./bin/hil setup` |
-| Apply all patches + overlays | `./bin/hil apply` |
-| Reset & force-apply patches | `./bin/hil apply --force` |
-| Regenerate patches from edits | `./bin/hil refresh` |
-| Show current workspace status | `./bin/hil status` |
-| Verify upstream checksum | `./bin/hil verify` |
-| Build on macOS | `scripts/build-macos.sh` |
+| Check out the pinned Firefox | `bin/hil setup` |
+| Put `changes/` on top of it | `bin/hil apply` |
+| The same, discarding edits in `engine/` | `bin/hil apply --force` |
+| Write edits in `engine/` back to `changes/` | `bin/hil refresh` |
 
-## Patch Workflow
+- Prefer a new file over a patch, and a small patch over a copy of an upstream
+  file. A new file never conflicts when Firefox changes.
+- Each Firefox file belongs to exactly one patch. The text above the first
+  `diff` line of a patch says why it exists; `bin/hil refresh` keeps it.
+- Every English string needs a translation in the other folders of
+  `changes/browser/locales/`; `scripts/l10n.py check` finds missing ones.
 
-- Patches and overlays are declared in `manifest.toml` and applied in the exact sequence specified.
-- Patches are located under `changes/` relative to their target path (e.g. `changes/browser/base/workspaces.patch`).
-- Commit messages and headers at the top of patch files are automatically preserved when running `./bin/hil refresh`.
-
-## Branding & Prefs Workflow
-
-Branding and preferences are **overlays**, not patches:
-
-- Edit files in `changes/` directly, OR
-- Edit them inside `engine/` and run `./bin/hil refresh` to pull changes back.
-- `./bin/hil apply` syncs overlays into the `engine/` tree.
+[docs/WORKFLOW.md](docs/WORKFLOW.md) has the details, including how to resolve
+conflicts after moving to a new Firefox release.
 
 ## Build & Test
 
-- CI build of one target: `scripts/ci/build.sh linux|macos|windows`
-- Build: `scripts/build-macos.sh`
-- Front-end only (faster): `scripts/build-macos.sh faster`
-- C++/Rust only: `scripts/build-macos.sh binaries`
-- Run: `(cd engine && ./mach run)`
-- Tests: `(cd engine && ./mach test --auto)`
-- Format modified files: `(cd engine && ./mach format)`
+Run these in `engine/`:
+
+- Build: `./mach build`
+- Front-end only (faster): `./mach build faster`
+- C++/Rust only: `./mach build binaries`
+- Run: `./mach run`
+- Tests: `./mach test --auto`
+- Format modified files: `./mach format`
+- Check Hilal's code, as CI does: `./mach lint -l eslint browser/components/hilal`
+
+CI builds one target with `scripts/ci/build.sh linux|macos|windows`.
 
 ## Zero-Cost Rule
 
@@ -77,7 +79,7 @@ servers. Every proposal must keep it that way:
   macOS and Windows are cross-compiled on Linux, as Mozilla and Zen do.
 - Downloads are hosted on GitHub Releases; the update endpoint runs on the
   Vercel free tier (`www/api/update.ts`).
-- Updates are signed with self-made keys (`docs/UPDATES.md`).
+- Updates are signed with self-made keys (`docs/RELEASING.md`).
 - macOS builds are ad-hoc signed. Windows signing may only come from a free
   program such as SignPath Foundation.
 - Do not add a dependency on a paid service, a self-hosted server or a
@@ -90,11 +92,12 @@ but a change is only done when it works on all three.
 
 The maintainer cannot build or test on their own machines, so CI is the test
 lab. `.github/workflows/ci.yml` builds every push to main for all three
-platforms, launches each package on its own OS (Linux under X11 and Wayland)
-and checks the chrome with `scripts/ci/ui-smoke.py`, which also saves
-screenshots as artifacts. When you change browser chrome:
+platforms and tests each package on its own OS (Linux under X11 and Wayland).
+The tests are in `scripts/ci/smoke/`: they start the browser and use it with
+real clicks and keys. `scripts/ci/ui-smoke.py` runs them, here too if there is
+a built browser. When you change something users see:
 
-- Add or extend a check in `scripts/ci/ui-smoke.py` for what you changed.
+- Add or extend a test for what you changed.
 - Look at the screenshots of the CI run (`gh run download <id> -n ui-smoke-<os>`)
   before saying a change works on an OS.
 - To rerun only the tests against an earlier build, dispatch ci.yml with
@@ -107,7 +110,7 @@ screenshots as artifacts. When you change browser chrome:
 - **No emoji** in code, commits, or documentation.
 - Comment only non-obvious logic; do not narrate code.
 - Follow upstream Mozilla conventions for the language you're working in.
-- **Animation symmetry:** Any UI element given an enter/open animation (`@keyframes ...-in` / `...-open` / `...-enter`) must also implement a matching exit/close animation (e.g. `[closing]` via `closeWithAnimation`/`hideWithAnimation` or `.hilal-tab-leaving`), handle `event.target` on `animationend` with a fallback timer, and disable both enter and exit animations under `@media (prefers-reduced-motion: reduce)`.
+- **Animation symmetry:** Anything that opens with an animation must close with a matching one. Use a CSS transition with `@starting-style` and `allow-discrete` (see `content/window/forms.css`), so that no script has to wait. If one has to, wait for `getAnimations()` to finish (see `HilalPeek.sys.mjs`), never for an `animationend` that may not come. Turn both animations off under `@media (prefers-reduced-motion: reduce)`.
 
 ## Commit Rules
 
@@ -116,11 +119,6 @@ screenshots as artifacts. When you change browser chrome:
 - Never commit the `engine/` directory or build artifacts.
 - Review regenerated patches with `git diff` before committing.
 - Do **not** append "Generated with Devin" or automated "Co-Authored-By" trailers to commits.
-
-## If a Patch Fails to Apply
-
-1. Run `./bin/hil apply --force` to reset and retry.
-2. Or run `git apply --3way changes/<path>.patch` inside the `engine/` folder to resolve conflict markers, fix by hand, commit/amend the commit in `engine/`, and then run `./bin/hil refresh`.
 
 ## Searching the Firefox Tree
 

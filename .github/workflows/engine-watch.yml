@@ -1,0 +1,89 @@
+name: Engine watch
+
+# Mozilla closes security holes with new versions of its engine, so Hilal should
+# move to each one as soon as it is out. Once a day this looks for a newer
+# release of the pinned Firefox ESR and for a newer GeckoView. It pushes the move
+# to a branch, tests it there and opens an issue, which a maintainer closes by
+# merging the branch into main.
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+  issues: write
+
+concurrency:
+  group: engine-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - engine: Firefox ESR
+            script: scripts/ci/esr-bump.sh
+            branch: esr
+            tests: |
+              gh workflow run verify-patches.yml --ref "$BRANCH"
+              gh workflow run ci.yml --ref "$BRANCH" -f publish_nightly=false
+            help: If a patch no longer applies, resolve the conflict on that branch as docs/WORKFLOW.md describes.
+          - engine: GeckoView
+            script: scripts/ci/geckoview-bump.sh
+            branch: geckoview
+            tests: gh workflow run android-ci.yml --ref "$BRANCH"
+            help: If the app no longer builds, GeckoView's changelog says what has changed for apps.
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Look for a newer ${{ matrix.engine }}
+        id: bump
+        run: |
+          version="$(${{ matrix.script }})"
+          branch="${{ matrix.branch }}/$version"
+          if [ -z "$version" ]; then
+            echo "Hilal has the newest one."
+          elif git ls-remote --exit-code origin "refs/heads/$branch" > /dev/null; then
+            echo "$branch exists already."
+          else
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Push the move to a branch
+        if: steps.bump.outputs.version
+        env:
+          BRANCH: ${{ matrix.branch }}/${{ steps.bump.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git commit -am "Move to ${{ matrix.engine }} ${{ steps.bump.outputs.version }}"
+          git push origin "$BRANCH"
+
+      # Pushes of a workflow start no other workflows.
+      - name: Test it
+        if: steps.bump.outputs.version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ matrix.branch }}/${{ steps.bump.outputs.version }}
+        run: ${{ matrix.tests }}
+
+      - name: Open an issue
+        if: always() && steps.bump.outputs.version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ matrix.branch }}/${{ steps.bump.outputs.version }}
+          NAME: ${{ matrix.engine }} ${{ steps.bump.outputs.version }}
+          HELP: ${{ matrix.help }}
+        run: |
+          gh issue create --title "Move to $NAME" --body "Mozilla has released $NAME. The branch \`$BRANCH\` moves Hilal to it and is tested in [Actions]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions?query=branch%3A${BRANCH//\//%2F}).
+
+          - If the tests pass, merge it: \`git fetch origin && git merge origin/$BRANCH && git push\`. Then delete the branch.
+          - $HELP"

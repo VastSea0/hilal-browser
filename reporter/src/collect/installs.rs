@@ -55,10 +55,12 @@ fn inspect_dir(kind: &str, dir: &Path, resources: &Path) -> Value {
             .and_then(|l| l.split('"').nth(3));
         entry.insert("update_channel".into(), json!(channel));
     }
-    entry.insert(
-        "has_policies".into(),
-        json!(resources.join("distribution/policies.json").exists()),
-    );
+    // Package managers turn Hilal's own updates off here.
+    let policies: Vec<String> = read_text(&resources.join("distribution/policies.json"))
+        .and_then(|text| serde_json::from_str::<Value>(&text).ok())
+        .and_then(|json| Some(json.get("policies")?.as_object()?.keys().cloned().collect()))
+        .unwrap_or_default();
+    entry.insert("policies".into(), json!(policies));
     Value::Object(entry)
 }
 

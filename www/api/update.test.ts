@@ -1,103 +1,55 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  buildUpdateXml,
-  compareFirefoxVersions,
-  isFirefoxAppVersion,
-  isValidEntry,
-  shouldOfferUpdate,
-  type UpdateRequest,
-} from "./update.ts";
-import type { ReleaseSummary, UpdateManifestEntry } from "../server/github.ts";
+import { answerUpdateCheck, type UpdateManifest } from "./update.ts";
 
-const release: ReleaseSummary = {
-  id: 1,
-  tag_name: "v0.2.0-alpha.4",
-  name: "Hilal Browser 0.2.0-alpha.4",
-  published_at: "2026-05-26T00:00:00Z",
-  body: "",
-  html_url: "https://github.com/VastSea0/hilal-browser/releases/tag/v0.2.0-alpha.4",
-  draft: false,
-  prerelease: true,
-  assets: [],
-};
-
-const request: UpdateRequest = {
-  product: "Firefox",
-  version: "152.0a1",
-  buildID: "20260526014454",
-  buildTarget: "Darwin_aarch64-gcc3",
-  locale: "tr",
+const manifest: UpdateManifest = {
+  displayVersion: "0.5.1",
+  appVersion: "153.10.0",
+  buildID: "20261230120000",
   channel: "hilal-release",
+  detailsURL: "https://hilal-browser.vercel.app/#surumler",
+  updates: ["linux-x86_64", "macos-arm64", "windows-x86_64"].map(platform => ({
+    platform,
+    url: `https://example.com/${platform}.mar`,
+    hashFunction: "sha512",
+    hashValue: "ab12",
+    size: 88294856,
+  })),
 };
 
-const entry: UpdateManifestEntry = {
-  platform: "macos-arm64",
-  url: "https://example.com/hilal.complete.mar",
-  hashFunction: "sha512",
-  hashValue: "a".repeat(128),
-  size: 123,
-  type: "minor",
-  displayVersion: "0.2.0-alpha.4",
-  firefoxVersion: "152.0a1",
-  appVersion: "152.0a1",
-  platformVersion: "152.0a1",
-  buildID: "20260526014454",
-};
+function check(version: string, buildID: string, target = "Linux_x86_64-gcc3", channel = "hilal-release") {
+  return answerUpdateCheck(`6/Hilal/${version}/${buildID}/${target}/tr/${channel}/x/x/x/x/update.xml`, manifest);
+}
 
-test("Hilal display version difference does not create a self-update", () => {
-  assert.equal(shouldOfferUpdate(request, release, entry), false);
+test("an older build gets the update for its system", () => {
+  const answers = {
+    "Linux_x86_64-gcc3": "linux-x86_64",
+    "Darwin_aarch64-gcc3": "macos-arm64",
+    "WINNT_x86_64-msvc-x64": "windows-x86_64",
+  };
+  for (const [target, platform] of Object.entries(answers)) {
+    assert.match(check("153.9.0", "20261214163607", target), new RegExp(`URL="https://example.com/${platform}.mar"`));
+  }
 });
 
-test("newer Firefox app version creates an update", () => {
-  assert.equal(
-    shouldOfferUpdate(request, release, {
-      ...entry,
-      firefoxVersion: "153.0a1",
-      appVersion: "153.0a1",
-      platformVersion: "153.0a1",
-      buildID: "20260527000000",
-    }),
-    true
-  );
+test("the answer names both Hilal's version and Firefox's", () => {
+  const xml = check("153.9.0", "20261214163607");
+  assert.match(xml, /displayVersion="0\.5\.1" appVersion="153\.10\.0" platformVersion="153\.10\.0"/);
+  assert.match(xml, /hashFunction="sha512" hashValue="ab12" size="88294856"/);
 });
 
-test("older Firefox app version is never offered as an update", () => {
-  assert.equal(
-    shouldOfferUpdate(
-      { ...request, version: "153.0a1", buildID: "20260527000000" },
-      release,
-      entry
-    ),
-    false
-  );
+test("a new Hilal release on the same Firefox version is an update", () => {
+  assert.match(check("153.10.0", "20261229120000"), /<patch /);
 });
 
-test("Hilal release strings are rejected as Firefox app versions", () => {
-  assert.equal(isFirefoxAppVersion("0.2.0-alpha.4"), false);
-  assert.equal(isFirefoxAppVersion("153.0a1"), true);
-  assert.equal(isFirefoxAppVersion("140.0.1esr"), true);
+test("the same build and newer ones get nothing", () => {
+  assert.doesNotMatch(check("153.10.0", "20261230120000"), /<patch /);
+  assert.doesNotMatch(check("153.10.0", "20270101000000"), /<patch /);
+  assert.doesNotMatch(check("153.11.0", "20261214163607"), /<patch /);
 });
 
-test("update entries require complete safe metadata", () => {
-  assert.equal(isValidEntry(entry), true);
-  assert.equal(isValidEntry({ ...entry, buildID: "" }), false);
-  assert.equal(isValidEntry({ ...entry, platform: "" }), false);
-  assert.equal(isValidEntry({ ...entry, url: "http://example.com/hilal.mar" }), false);
-  assert.equal(isValidEntry({ ...entry, hashValue: "a".repeat(64) }), false);
-  assert.equal(isValidEntry({ ...entry, appVersion: "0.2.0-alpha.4" }), false);
-});
-
-test("update XML keeps displayVersion and appVersion separate", () => {
-  const xml = buildUpdateXml(release, entry);
-  assert.match(xml, /displayVersion="0\.2\.0-alpha\.4"/);
-  assert.match(xml, /appVersion="152\.0a1"/);
-  assert.match(xml, /platformVersion="152\.0a1"/);
-});
-
-test("Firefox version comparison handles nightly, beta, release, and esr forms", () => {
-  assert.equal(compareFirefoxVersions("153.0a1", "152.0a1"), 1);
-  assert.equal(compareFirefoxVersions("153.0b1", "153.0a1"), 1);
-  assert.equal(compareFirefoxVersions("153.0", "153.0b9"), 1);
-  assert.equal(compareFirefoxVersions("140.0.1esr", "140.0.1"), 0);
+test("other channels, systems and broken requests get nothing", () => {
+  assert.doesNotMatch(check("153.9.0", "20261214163607", "Linux_x86_64-gcc3", "nightly"), /<patch /);
+  assert.doesNotMatch(check("153.9.0", "20261214163607", "Darwin_x86_64-gcc3"), /<patch /);
+  assert.doesNotMatch(answerUpdateCheck("6/Hilal", manifest), /<patch /);
 });

@@ -1,0 +1,87 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* What Settings needs besides the look of all of Firefox's pages, which is in
+   theme/pages.css. */
+
+/* Firefox gives Settings and its dialogs grays of their own. */
+:root {
+  --background-color-canvas: var(--surface);
+}
+
+dialog,
+.dialogBox {
+  --background-color-canvas: var(--surface-container-high);
+}
+
+dialog {
+  background-color: var(--background-color-canvas);
+  color: var(--text-color);
+
+  /* The import dialog itself has the focus until its contents are there. */
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+/* The icon of a page's title sits on a shape, which turns as the page opens. */
+setting-pane:not([data-subpanel]) > section > moz-page-header {
+  --icon-size: 20px;
+  --space-small: 24px;
+  position: relative;
+  isolation: isolate;
+  padding: 6px 12px;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block: 0 auto;
+    inset-inline: 0 auto;
+    z-index: -1;
+    width: 44px;
+    height: 44px;
+    background-color: var(--hilal-tonal);
+    mask: url("chrome://browser/content/hilal/shapes/cookie9.svg") center / 100% 100% no-repeat;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: hilal-turn 600ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    @media (forced-colors) {
+      content: none;
+    }
+  }
+}
+
+@keyframes hilal-turn {
+  from {
+    rotate: -120deg;
+    scale: 0.6;
+  }
+}
+
+/* Three tiles wrap in a narrow window instead of breaking their words. */
+.setting-chooser-item {
+  min-width: 7em;
+}
+
+.hilal-swatch,
+.hilal-icon {
+  --visual-picker-item-border-color: transparent;
+}
+
+.hilal-swatch {
+  --visual-picker-item-border-radius: var(--border-radius-circle);
+  width: 36px;
+  height: 36px;
+  background: radial-gradient(closest-side, var(--hilal-swatch) 13px, transparent 14px);
+}
+
+.hilal-icon {
+  width: 60px;
+}
+
+.ai-controls-description {
+  --ai-controls-description-background-color: var(--surface-container-low);
+}

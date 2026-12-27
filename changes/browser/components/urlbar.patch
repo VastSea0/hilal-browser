@@ -1,0 +1,57 @@
+Send searches that start or end with a bang (!w, !yt) to that site, offer
+workspaces by name, and open what is chosen in the command bar in a new tab.
+
+diff --git a/browser/components/urlbar/UrlbarProviderBookmarkKeywords.sys.mjs b/browser/components/urlbar/UrlbarProviderBookmarkKeywords.sys.mjs
+index 6769788992e0..e7be9aaf0532 100644
+--- a/browser/components/urlbar/UrlbarProviderBookmarkKeywords.sys.mjs
++++ b/browser/components/urlbar/UrlbarProviderBookmarkKeywords.sys.mjs
+@@ -14,6 +14,7 @@ import {
+ const lazy = {};
+ 
+ ChromeUtils.defineESModuleGetters(lazy, {
++  HilalBangs: "moz-src:///browser/components/hilal/HilalBangs.sys.mjs",
+   KeywordUtils: "resource://gre/modules/KeywordUtils.sys.mjs",
+   UrlbarResult: "chrome://browser/content/urlbar/UrlbarResult.mjs",
+ });
+@@ -64,6 +65,9 @@ export class UrlbarProviderBookmarkKeywords extends UrlbarProvider {
+       searchString
+     );
+     if (!entry || !url) {
++      for (let result of await lazy.HilalBangs.getResults(queryContext)) {
++        addCallback(this, result);
++      }
+       return;
+     }
+ 
+diff --git a/browser/components/urlbar/UrlbarProviderGlobalActions.sys.mjs b/browser/components/urlbar/UrlbarProviderGlobalActions.sys.mjs
+index 1b0babccac44..5339aad1eb90 100644
+--- a/browser/components/urlbar/UrlbarProviderGlobalActions.sys.mjs
++++ b/browser/components/urlbar/UrlbarProviderGlobalActions.sys.mjs
+@@ -39,11 +39,13 @@ ChromeUtils.defineESModuleGetters(lazy, {
+ import { ActionsProviderQuickActions } from "moz-src:///browser/components/urlbar/ActionsProviderQuickActions.sys.mjs";
+ import { ActionsProviderContextualSearch } from "moz-src:///browser/components/urlbar/ActionsProviderContextualSearch.sys.mjs";
+ import { ActionsProviderTabGroups } from "moz-src:///browser/components/urlbar/ActionsProviderTabGroups.sys.mjs";
++import { HilalWorkspaceActions } from "moz-src:///browser/components/hilal/workspaces/HilalWorkspaceActions.sys.mjs";
+ 
+ let globalActionsProviders = [
+   ActionsProviderContextualSearch,
+   ActionsProviderQuickActions,
+   ActionsProviderTabGroups,
++  HilalWorkspaceActions,
+ ];
+ 
+ /**
+diff --git a/browser/components/urlbar/content/UrlbarInput.mjs b/browser/components/urlbar/content/UrlbarInput.mjs
+index 3320042a3caa..c9f04697826e 100644
+--- a/browser/components/urlbar/content/UrlbarInput.mjs
++++ b/browser/components/urlbar/content/UrlbarInput.mjs
+@@ -4442,7 +4442,8 @@ ${
+     let openInTabPref =
+       this.#sapName == "searchbar"
+         ? lazy.UrlbarPrefs.get("browser.search.openintab")
+-        : lazy.UrlbarPrefs.get("openintab");
++        : lazy.UrlbarPrefs.get("openintab") ||
++          this.hasAttribute("hilal-command-bar");
+     if (openInTabPref) {
+       if (where == "current") {
+         where = "tab";

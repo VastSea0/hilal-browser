@@ -1,0 +1,129 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* The dialog that makes and changes workspaces. It wears the color that is
+   chosen in it. */
+
+#hilal-workspace-dialog {
+  font: menu;
+}
+
+#hilal-workspace-preview {
+  font-size: 28px;
+
+  &::before {
+    background-color: var(--primary-container);
+  }
+}
+
+#hilal-workspace-dialog #hilal-workspace-any-emoji {
+  width: 160px;
+  height: 32px;
+  padding: 0 12px;
+}
+
+#hilal-workspace-dialog #hilal-workspace-draw {
+  height: 32px;
+  padding: 0 12px;
+}
+
+.hilal-workspace-choices {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 40px);
+  justify-content: space-between;
+  gap: 6px;
+  max-height: 108px;
+  overflow-y: auto;
+  /* Room for the rings around the chosen ones */
+  margin: -4px;
+  padding: 4px;
+
+  > label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 40px;
+    border-radius: 20px;
+    background: var(--hilal-popup);
+    font-size: 20px;
+    transition: border-radius 200ms;
+
+    &:hover {
+      background: var(--secondary-container);
+    }
+
+    &:has(:checked) {
+      border-radius: 12px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    &:has(:focus-visible) {
+      box-shadow:
+        0 0 0 2px var(--hilal-segment),
+        0 0 0 4px var(--primary);
+    }
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+  }
+
+  &[data-name="shape"] > label::before {
+    content: "";
+    width: 24px;
+    height: 24px;
+    background: currentColor;
+    mask: var(--hilal-workspace-shape) center / 100% 100% no-repeat;
+  }
+
+  @media (height < 600px) {
+    max-height: 62px;
+  }
+}
+
+#hilal-workspace-pad {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  &[hidden] {
+    display: none;
+  }
+
+  > svg {
+    flex: none;
+    width: 144px;
+    height: 144px;
+    border-radius: 20px;
+    background: var(--hilal-popup);
+    cursor: crosshair;
+    touch-action: none;
+
+    @media (forced-colors) {
+      border: 1px solid ButtonBorder;
+    }
+  }
+
+  path {
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &[drawn] path {
+    fill: var(--primary);
+  }
+
+  > span {
+    color: var(--hilal-on-popup-variant);
+  }
+}

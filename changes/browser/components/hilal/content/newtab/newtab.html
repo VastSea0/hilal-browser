@@ -1,0 +1,179 @@
+<!doctype html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src chrome:; img-src chrome: file: page-icon:; object-src 'none'"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <title data-l10n-id="hilal-newtab-title"></title>
+    <link rel="icon" href="chrome://branding/content/icon32.png" />
+    <link rel="localization" href="browser/hilal.ftl" />
+    <link rel="stylesheet" href="chrome://global/skin/design-system/tokens-brand.css" />
+    <link rel="stylesheet" href="chrome://browser/content/hilal/theme/tokens.css" />
+    <link rel="stylesheet" href="chrome://browser/content/hilal/theme/firefox.css" />
+    <link rel="stylesheet" href="chrome://browser/content/hilal/window/forms.css" />
+    <link rel="stylesheet" href="chrome://browser/content/hilal/newtab/newtab.css" />
+    <script type="module" src="chrome://browser/content/hilal/double-clicks.mjs"></script>
+    <script type="module" src="chrome://browser/content/hilal/newtab/newtab.mjs"></script>
+  </head>
+  <body>
+    <main>
+      <div id="clock" role="img">
+        <span id="hour"></span>
+        <span id="minute"></span>
+        <span id="period"></span>
+      </div>
+      <p id="date"></p>
+
+      <form id="search">
+        <input autocomplete="off" spellcheck="false" data-l10n-id="hilal-newtab-search-input" />
+        <button type="reset" data-l10n-id="hilal-newtab-search-clear"></button>
+        <button type="submit" data-l10n-id="hilal-newtab-search-submit"></button>
+      </form>
+
+      <ul id="shortcuts">
+        <li id="add">
+          <button type="button" class="tile">
+            <span class="icon"></span>
+            <span data-l10n-id="hilal-newtab-add-shortcut"></span>
+          </button>
+        </li>
+      </ul>
+
+      <nav>
+        <button id="bookmarks" data-l10n-id="hilal-newtab-bookmarks"></button>
+        <button id="history" data-l10n-id="hilal-newtab-history"></button>
+        <button id="downloads" data-l10n-id="hilal-newtab-downloads"></button>
+        <button id="settings" data-l10n-id="hilal-newtab-settings-chip"></button>
+      </nav>
+    </main>
+
+    <button
+      id="customize"
+      command="show-modal"
+      commandfor="sheet"
+      data-l10n-id="hilal-newtab-customize-button"
+    ></button>
+
+    <template id="shortcut">
+      <li>
+        <a class="tile">
+          <span class="icon"><img alt="" /></span>
+          <span></span>
+        </a>
+        <button data-l10n-id="hilal-newtab-edit-shortcut"></button>
+      </li>
+    </template>
+
+    <dialog id="editor" class="hilal-dialog" aria-labelledby="editor-title">
+      <form class="hilal-form" method="dialog">
+        <header>
+          <h1 id="editor-title"></h1>
+        </header>
+        <div>
+          <label for="name" data-l10n-id="hilal-newtab-field-name"></label>
+          <input id="name" required data-l10n-id="hilal-newtab-field-name-input" />
+          <label for="address" data-l10n-id="hilal-newtab-field-url"></label>
+          <input id="address" required pattern="\S+" data-l10n-id="hilal-newtab-field-url-input" />
+        </div>
+        <footer>
+          <button type="button" id="remove" class="delete" data-l10n-id="hilal-newtab-dialog-delete"></button>
+          <button
+            type="button"
+            command="close"
+            commandfor="editor"
+            data-l10n-id="hilal-newtab-dialog-cancel"
+          ></button>
+          <button type="submit" data-l10n-id="hilal-newtab-dialog-save"></button>
+        </footer>
+      </form>
+    </dialog>
+
+    <!-- Fields with the name of a pref change that pref. -->
+    <dialog id="sheet" closedby="any" aria-labelledby="sheet-title">
+      <form class="hilal-form">
+        <header>
+          <h1 id="sheet-title" data-l10n-id="hilal-newtab-sheet-title"></h1>
+          <button
+            type="button"
+            command="close"
+            commandfor="sheet"
+            data-l10n-id="hilal-newtab-sheet-close"
+          ></button>
+        </header>
+
+        <fieldset id="background">
+          <legend data-l10n-id="hilal-newtab-sheet-background"></legend>
+          <button type="button" id="choose-image" data-l10n-id="hilal-newtab-bg-choose-image"></button>
+          <input type="file" accept="image/avif,image/bmp,image/gif,image/jpeg,image/png,image/webp" hidden />
+          <div class="hilal-swatches">
+            <input type="radio" name="hilal.newtab.background" value="none" data-l10n-id="hilal-newtab-bg-none" />
+            <input type="radio" name="hilal.newtab.background" value="tint" data-l10n-id="hilal-newtab-bg-tint" />
+            <input type="radio" name="hilal.newtab.background" value="sage" data-l10n-id="hilal-newtab-bg-sage" />
+            <input type="radio" name="hilal.newtab.background" value="sky" data-l10n-id="hilal-newtab-bg-sky" />
+            <input type="radio" name="hilal.newtab.background" value="lavender" data-l10n-id="hilal-newtab-bg-lavender" />
+            <input type="radio" name="hilal.newtab.background" value="rose" data-l10n-id="hilal-newtab-bg-rose" />
+            <input type="radio" name="hilal.newtab.background" value="sand" data-l10n-id="hilal-newtab-bg-sand" />
+            <input type="radio" name="hilal.newtab.background" value="slate" data-l10n-id="hilal-newtab-bg-slate" />
+            <input type="radio" name="hilal.newtab.background" value="image" data-l10n-id="hilal-newtab-bg-image" />
+          </div>
+        </fieldset>
+        <fieldset id="image-colors">
+          <legend data-l10n-id="hilal-newtab-seeds-title"></legend>
+          <div class="hilal-swatches"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend data-l10n-id="hilal-newtab-sheet-clock"></legend>
+          <div class="hilal-segments">
+            <label>
+              <input type="radio" name="hilal.newtab.clock.format" value="auto" />
+              <span data-l10n-id="hilal-newtab-clock-auto"></span>
+            </label>
+            <label>
+              <input type="radio" name="hilal.newtab.clock.format" value="12" />
+              <span data-l10n-id="hilal-newtab-clock-12"></span>
+            </label>
+            <label>
+              <input type="radio" name="hilal.newtab.clock.format" value="24" />
+              <span data-l10n-id="hilal-newtab-clock-24"></span>
+            </label>
+          </div>
+          <moz-toggle
+            name="hilal.newtab.clock.shapes"
+            inputlayout="inline-end"
+            data-l10n-id="hilal-newtab-clock-shapes"
+            data-l10n-attrs="label"
+          ></moz-toggle>
+          <moz-toggle
+            name="hilal.newtab.date"
+            inputlayout="inline-end"
+            data-l10n-id="hilal-newtab-date"
+            data-l10n-attrs="label"
+          ></moz-toggle>
+        </fieldset>
+        <fieldset>
+          <moz-toggle
+            name="hilal.newtab.shortcuts"
+            inputlayout="inline-end"
+            data-l10n-id="hilal-newtab-shortcuts"
+            data-l10n-attrs="label"
+          ></moz-toggle>
+          <moz-toggle
+            name="hilal.newtab.chips"
+            inputlayout="inline-end"
+            data-l10n-id="hilal-newtab-chips"
+            data-l10n-attrs="label"
+          ></moz-toggle>
+        </fieldset>
+
+        <button type="button" id="defaults" data-l10n-id="hilal-newtab-sheet-reset"></button>
+      </form>
+    </dialog>
+  </body>
+</html>

@@ -273,17 +273,6 @@ impl Report {
         Ok(zip.finish().map_err(|e| err(&e))?.into_inner())
     }
 
-    /// Estimated bundle size before zipping, for the upload limit hint.
-    pub fn estimated_size(&self) -> usize {
-        let attachments: usize = self.attachments.iter().map(Attachment::size).sum();
-        let dump = self
-            .dump
-            .as_ref()
-            .and_then(|d| std::fs::metadata(d).ok())
-            .map_or(0, |m| m.len() as usize);
-        attachments + dump + 40 * 1024
-    }
-
     pub fn markdown(&self) -> String {
         let mut md = format!(
             "# {}\n\n{}\n\n- Category: {}\n- Frequency: {}\n- Contact: {}\n- Created: {}\n- Reporter: {}\n\n## What happened\n\n{}\n\n## Steps to reproduce\n\n{}\n",
@@ -374,14 +363,12 @@ fn scalar(v: &Value) -> String {
 }
 
 const README: &str =
-    "This is a Hilal bug report created by Hilal Bug Reporter. It contains report.md \
-(readable summary), report.json (the same data for tools), your attachments, and diagnostics \
-about your Hilal installation and system. It is a normal zip file: open it with any zip tool. \
-Send it to the Hilal team only if you are happy with what it contains.\n\n\
-Bu dosya, Hilal Hata Bildirici ile hazırlanmış bir Hilal hata raporudur. Okunabilir özet \
-(report.md), aynı verilerin araçlar için hali (report.json), eklediğin dosyalar ve Hilal \
-kurulumun ile sistemin hakkında tanılama bilgileri içindedir. Sıradan bir zip dosyasıdır, \
-herhangi bir zip aracıyla açabilirsin. İçeriğinden memnunsan Hilal ekibine gönder.\n";
+    "This is a bug report about the Hilal browser, made with Hilal Bug Reporter. report.md is \
+the report to read, report.json has the same for tools, and attachments/ holds the files that \
+you added. Look through it before you send it on.\n\n\
+Bu dosya, Hilal Hata Bildirici ile hazırlanmış bir Hilal hata raporudur. Okumak için report.md \
+dosyasını açın; report.json aynı bilgileri araçlar için içerir, attachments/ klasöründe \
+eklediğiniz dosyalar vardır. Göndermeden önce içine bakın.\n";
 
 #[cfg(test)]
 mod tests {

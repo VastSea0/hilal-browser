@@ -1,0 +1,28 @@
+Hilal is a free and open source browser with the engine of Firefox. It blocks ads with uBlock Origin, sorts your tabs into workspaces and lets you change how websites look.
+
+WORKSPACES
+Keep the tabs for work, for school and for yourself apart. Each workspace has its own color. It can also have its own logins, so you can use two accounts of the same site. Put tabs into folders, and pin the ones you always need.
+
+BOOSTS
+A Boost changes how one site looks. Give the site a color, turn it dark, choose another font or a larger text, or hide the parts you never want to see. You can share a Boost with a link.
+
+ADDRESS BAR
+- Swipe it sideways to change tabs, and towards the page to see all of them.
+- Bangs search a site directly: “!w moon” looks up the moon on Wikipedia.
+- It also finds your open tabs, your bookmarks and the pages you have visited.
+- It is at the bottom, close to your thumb. You can move it to the top.
+
+PRIVACY
+- uBlock Origin and the strict tracking protection of Firefox are on from the start.
+- There are three protection levels. The highest one even turns JavaScript off.
+- Private tabs can be locked with your fingerprint.
+- Hilal sends no statistics and no crash reports. Search suggestions are off until you turn them on.
+
+ALSO
+- Add-ons from addons.mozilla.org
+- Two pages next to each other
+- A sidebar or a strip with your tabs on tablets and foldables
+- A new tab page with your shortcuts and your own picture
+- English and Turkish
+
+Hilal has no ads. The source code is at github.com/VastSea0/hilal-browser

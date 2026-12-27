@@ -3,7 +3,7 @@
 #
 #   scripts/ci/build.sh linux|macos|windows
 #
-# Expects engine/ to be set up and patched (hil setup && hil apply --force).
+# Expects engine/ to be ready (bin/hil setup && bin/hil apply).
 # Linux builds natively. macOS and Windows are cross-compiled on Linux, the way
 # Mozilla and Zen build them; configure bootstraps the macOS SDK and the
 # Windows sysroot from Mozilla's public toolchain index.
@@ -21,21 +21,20 @@ case "$target" in
   *) echo "Unknown target: $target" >&2; exit 2 ;;
 esac
 
-cp "$repo/mozconfigs/ci-$target" "$engine/mozconfig"
+printf 'HILAL="%s"\n. "$HILAL/mozconfigs/ci-%s"\n' "$repo" "$target" > "$engine/mozconfig"
 echo "=== mozconfig ($target)"
-cat "$engine/mozconfig"
+cat "$repo/mozconfigs/ci-$target"
 
-# The About dialog reads these to tell nightly builds from releases.
-if [ -n "${HILAL_CHANNEL:-}" ]; then
+# The About dialog shows the commit of a nightly build.
+if [ "${HILAL_CHANNEL:-}" = nightly ]; then
   prefs="$engine/browser/branding/hilal/pref/firefox-branding.js"
-  sed -i.bak '/^pref("hilal\.build\./d' "$prefs" && rm -f "$prefs.bak"
-  {
-    echo "pref(\"hilal.build.channel\", \"$HILAL_CHANNEL\");"
-    echo "pref(\"hilal.build.commit\", \"$(git -C "$repo" rev-parse --short HEAD)\");"
-  } >> "$prefs"
-  echo "=== channel: $HILAL_CHANNEL"
-  tail -n 2 "$prefs"
+  sed -i.bak '/^pref("hilal\.build\.commit"/d' "$prefs" && rm -f "$prefs.bak"
+  echo "pref(\"hilal.build.commit\", \"$(git -C "$repo" rev-parse --short HEAD)\");" >> "$prefs"
 fi
+
+# Before the long build, because this download fails when a runner loses its
+# connection for a moment.
+"$repo/scripts/l10n.py" setup || "$repo/scripts/l10n.py" setup
 
 cd "$engine"
 export MOZBUILD_STATE_PATH="${MOZBUILD_STATE_PATH:-$HOME/.mozbuild}"
@@ -59,15 +58,8 @@ done
 
 # Translations are compiled into the app instead of shipped as langpack
 # add-ons: release builds require signed langpacks and ours cannot be signed.
-default_locales="$(python3 -c 'import json, sys
-try:
-    shipped = json.load(open(sys.argv[1])).get("shipped", [])
-    print(" ".join(shipped) if shipped else "tr")
-except Exception:
-    print("tr")' "$repo/changes/browser/locales/locales.json")"
-IFS=', ' read -r -a locales <<< "${HILAL_LOCALES:-$default_locales}"
-"$repo/scripts/setup-locales.sh" "${locales[@]}"
-./mach package-multi-locale --locales en-US "${locales[@]}"
+# shellcheck disable=SC2046
+./mach package-multi-locale --locales $(ls "$repo/changes/browser/locales")
 
 objdir="$(./mach environment --format json | python3 -c 'import json,sys; print(json.load(sys.stdin)["topobjdir"])')"
 mkdir -p "$repo/dist"
