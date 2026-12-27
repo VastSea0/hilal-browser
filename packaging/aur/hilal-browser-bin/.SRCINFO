@@ -1,6 +1,6 @@
 pkgbase = hilal-browser-bin
 	pkgdesc = Web browser you can make your own, built on Firefox
-	pkgver = 0.5.0
+	pkgver = 0.6.0
 	pkgrel = 1
 	url = https://hilal-browser.vercel.app
 	arch = x86_64
@@ -20,11 +20,11 @@ pkgbase = hilal-browser-bin
 	conflicts = hilal-browser
 	options = !strip
 	options = !debug
-	source = Hilal-0.5.0-linux-x86_64.tar.xz::https://github.com/VastSea0/hilal-browser/releases/download/v0.5.0/Hilal-0.5.0-linux-x86_64.tar.xz
-	source = io.github.VastSea0.hilal-browser.desktop::https://raw.githubusercontent.com/VastSea0/hilal-browser/v0.5.0/flatpak/io.github.VastSea0.hilal-browser.desktop
-	source = io.github.VastSea0.hilal-browser.metainfo.xml::https://raw.githubusercontent.com/VastSea0/hilal-browser/v0.5.0/flatpak/io.github.VastSea0.hilal-browser.metainfo.xml
-	sha256sums = 492457d1ee50ee5f7d72a0665db023a9d8b68cffd5bca01a8d3d3daa137d8745
-	sha256sums = e6d17765730b8627015081dac8d71a8f2cd61d758fbe17d43aa4b22e6d879ea6
-	sha256sums = d745728397fc97741ce25272236c01c6022d847aa915ae495bcb2bcfe1a6be76
+	source = Hilal-0.6.0-linux-x86_64.tar.xz::https://github.com/VastSea0/hilal-browser/releases/download/v0.6.0/Hilal-0.6.0-linux-x86_64.tar.xz
+	source = io.github.VastSea0.hilal-browser.desktop::https://raw.githubusercontent.com/VastSea0/hilal-browser/v0.6.0/flatpak/io.github.VastSea0.hilal-browser.desktop
+	source = io.github.VastSea0.hilal-browser.metainfo.xml::https://raw.githubusercontent.com/VastSea0/hilal-browser/v0.6.0/flatpak/io.github.VastSea0.hilal-browser.metainfo.xml
+	sha256sums = 4aa9533f9cc2a0fdeed62e711bce3bfbe7df69cd2a3bb928a4f72c6b04a1c676
+	sha256sums = c95005b2bbfd884a68869da67c1338d0000e161a1beca12bb948e17ac78f53fa
+	sha256sums = 64049c01ec30a3e119bd40a85e6fafc4246a72319519321698f73c2855592343
 
 pkgname = hilal-browser-bin
