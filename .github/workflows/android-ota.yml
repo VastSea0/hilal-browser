@@ -34,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: main
+          ref: ${{ github.event_name == 'pull_request' && github.ref || 'main' }}
 
       - name: Validate sources
         run: python3 scripts/android-ota/build.py > /dev/null
