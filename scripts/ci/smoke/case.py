@@ -35,16 +35,17 @@ for (const { userContextId, name } of ContextualIdentityService.getPublicIdentit
 }
 """
 
-# The errors of Hilal's code and of the window's scripts since the last call. On
-# macOS, Firefox's History menu throws one whenever a page changes its title
-# while the menu is closed, which does no harm.
+# The errors of Hilal's code and of the window's scripts since the last call. Two
+# of Firefox do no harm: on macOS, its History menu throws one whenever a page
+# changes its title while the menu is closed. And when a window closes while its
+# page still loads, extensions cannot number the tab of the last requests.
 ERRORS = """
 const errors = Services.console.getMessageArray().filter(
   message =>
     message instanceof Ci.nsIScriptError &&
     !(message.flags & (Ci.nsIScriptError.warningFlag | Ci.nsIScriptError.infoFlag)) &&
     /hilal|chrome:\\/\\/browser\\/content/i.test(`${message.sourceName} ${message.stack}`) &&
-    !message.errorMessage.includes("No DOM node set for aPlacesNode")
+    !/No DOM node set for aPlacesNode|Cannot attach ID to a tab in a closed window/.test(message.errorMessage)
 );
 Services.console.reset();
 return errors.map(({ errorMessage, sourceName, lineNumber }) => `${errorMessage} (${sourceName}:${lineNumber})`);
