@@ -1,0 +1,47 @@
+# Temporary: opens the live website after its first deployment from main. Removed again afterwards.
+name: lab
+on:
+  push:
+    paths: [.github/workflows/lab.yml]
+permissions: {}
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SITE: https://hilal-browser.vercel.app
+    steps:
+      - name: Answers
+        run: |
+          for path in / /download /switch /changelog /docs /boosts /privacy /privacy.html /report "/report?lang=tr" /robots.txt /sitemap.xml /og.jpg; do
+            curl -sS -o page -w "%{http_code} %{content_type} %{size_download} bytes $path " "$SITE$path"
+            grep -ao "<title>[^<]*" page | head -n1 || echo
+          done
+          echo "Privacy policy:"
+          curl -sS "$SITE/privacy.html" | grep -ao 'datetime="[^"]*"\|webcompat.com\|BeaconDB\|Safe Browsing\|Widevine' | sort | uniq -c
+          echo "Releases:"
+          curl -sS "$SITE/api/releases" | jq -r '.releases | "\(length) releases, the first: \(.[0:4] | map(.tag_name // .tag // .tagName) | join(", "))"'
+          echo "Android:"
+          curl -sSI "$SITE/android/latest.apk" | grep -i "^HTTP\|^location"
+          for system in Linux_x86_64-gcc3 WINNT_x86_64-msvc-x64 Darwin_aarch64-gcc3; do
+            for build in 20261101000000 20270101000000; do
+              echo "Update for $system from $build:"
+              curl -sS "$SITE/update/6/Hilal/153.7.0/$build/$system/en-US/hilal-release/x/x/x/x/update.xml" | head -c 700; echo
+            done
+          done
+      - name: Pages in a browser
+        run: |
+          shot() {
+            google-chrome --headless=new --no-sandbox --hide-scrollbars --window-size="$3" --virtual-time-budget=9000 --screenshot="$1.png" "$SITE$2" 2>/dev/null
+            google-chrome --headless=new --no-sandbox --virtual-time-budget=9000 --dump-dom "$SITE$2" 2>/dev/null > dom
+            echo "$1: $(grep -ao '<h1[^>]*>.*</h1>' dom | sed 's/<[^>]*>//g' | head -c 200)"
+            convert "$1.png" -quality 75 "$1.jpg"
+            base64 -w8000 "$1.jpg" | sed "s/^/LAB-IMAGE $1 /"
+          }
+          shot home / 1280,900
+          shot download /download 1280,900
+          shot changelog /changelog 1280,900
+          shot privacy /privacy 1280,900
+          shot report "/report?lang=tr" 1280,900
+          shot boosts /boosts 1280,900
+          shot switch /switch 1280,900
