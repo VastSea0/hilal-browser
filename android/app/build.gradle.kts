@@ -21,8 +21,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // CI passes these from the release tag; local builds use the defaults.
-        versionCode = providers.gradleProperty("hilal.versionCode").getOrElse("20301").toInt()
-        versionName = providers.gradleProperty("hilal.versionName").getOrElse("2.3.1")
+        versionCode = providers.gradleProperty("hilal.versionCode").getOrElse("20400").toInt()
+        versionName = providers.gradleProperty("hilal.versionName").getOrElse("2.4.0")
 
         ndk {
             abiFilters.add(abi)

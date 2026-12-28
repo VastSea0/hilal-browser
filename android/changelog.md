@@ -3,7 +3,7 @@
 Each version is one `android-v*` tag. The website shows this file, and the
 section of a version is the text of its GitHub release.
 
-## [Unreleased]
+## [2.4.0] - 2026-12-28
 
 ### Added
 
@@ -20,7 +20,7 @@ section of a version is the text of its GitHub release.
 - Hilal asks before a website opens another app.
 - Boosts recolor a site exactly as on the desktop, and their editor leaves the page in view.
 - A shared Boost is always a short link, and opening one takes you to its site.
-- Protection levels change at once, without a restart. Balanced also protects against fingerprinting, and Strict no longer breaks sign-ins that use another site.
+- Protection levels change at once, without a restart. Balanced also protects against fingerprinting, and Strict no longer breaks sign-ins that use another site. If you use Strict or Maximum, you have to sign in to websites once more after this update.
 - The welcome is one page instead of a tour, and the history is sorted by day.
 - On wide screens tabs are in a sidebar or in a strip along the top, no longer in both.
 - While live updates are off, nothing is downloaded and nothing of them is used.
@@ -28,6 +28,8 @@ section of a version is the text of its GitHub release.
 ### Fixed
 
 - Open tabs could get lost when the app was closed at the wrong moment.
+- Add-ons run in a process of their own. A busy one made the whole app stop or close.
+- uBlock Origin stopped blocking, and the app got slow or closed, because one of its lists had grown to 1.8 million addresses. The new uBlock Origin uses a shorter one.
 - The app could crash when you swiped back while a dialog or a menu was closing.
 - A page that crashed was loaded again and again. Now you decide when to try again.
 - Closing all tabs loaded each of them once more.

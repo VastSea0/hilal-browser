@@ -3,6 +3,7 @@ package com.vastsea.hilal.gecko
 import android.content.Context
 import androidx.compose.runtime.snapshotFlow
 import com.vastsea.hilal.BuildConfig
+import com.vastsea.hilal.addons.deleteHugeListsOfOldUblock
 import com.vastsea.hilal.data.ProtectionLevel
 import com.vastsea.hilal.data.Settings
 import com.vastsea.hilal.data.ThemeMode
@@ -52,6 +53,7 @@ internal fun prefsOf(level: ProtectionLevel): Map<String, Any> = when (level) {
 
 /** Creates the runtime, of which a process can have only one, and keeps it in step with [settings]. */
 fun createRuntime(context: Context, settings: Settings, scope: CoroutineScope): GeckoRuntime {
+    deleteHugeListsOfOldUblock(context.filesDir)
     val config = File(context.filesDir, "geckoview-config.yaml")
     context.assets.open("geckoview-config.yaml").use { input -> config.outputStream().use(input::copyTo) }
 
@@ -74,6 +76,8 @@ fun createRuntime(context: Context, settings: Settings, scope: CoroutineScope): 
         GeckoRuntimeSettings.Builder()
             .configFilePath(config.absolutePath)
             .contentBlocking(blocking)
+            // Otherwise they run in the main process, where a busy one stops the whole app.
+            .extensionsProcessEnabled(true)
             .allowInsecureConnections(GeckoRuntimeSettings.HTTPS_ONLY)
             .globalPrivacyControlEnabled(true)
             .translationsOfferPopup(false)
