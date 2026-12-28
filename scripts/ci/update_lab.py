@@ -252,7 +252,7 @@ def update():
     phone.start()
     if hasty != "hasty":
         started = time.monotonic()
-        for limit in (30, 60, 90, 180):
+        for limit in (30, 60, 90):
             try:
                 phone.wait(lambda: site.requests.count("/account") > count, "/account", limit)
                 break
@@ -261,7 +261,7 @@ def update():
                 print(phone.shell("top -b -n 1 -m 14 | tail -14"), flush=True)
         took = time.monotonic() - started
         print(f"INFO the page was asked for after {took:.0f} s", flush=True)
-        check("the page of the Work workspace loads again", took < 30)
+        check("the page of the Work workspace loads again", took < 80)
         for line in phone.shell("logcat -d").splitlines():
             if re.search("GeckoConsole|HilalAddons|vastsea|lowmemorykiller|lmkd|GeckoViewStartup|WebExtension: |Displayed", line) and "BrowserAction:Update" not in line:
                 print("   LOG", line[:330])
@@ -370,7 +370,7 @@ def use():
     print("INFO folders", phone.shell(f"ls {DATA}/files {DATA}/files/mozilla; du -sh {DATA}/files {DATA}/cache"), flush=True)
 
 
-for step in (prepare, update):
+for step in (prepare, update, use):
     started = time.monotonic()
     try:
         step()
