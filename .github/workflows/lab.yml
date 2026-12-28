@@ -13,12 +13,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - files: real
-            level: balanced
-          - files: built
-            level: balanced
-          - files: built
-            level: strict
+          - {files: real, level: balanced, pace: calm}
+          - {files: built, level: balanced, pace: calm}
+          - {files: built, level: balanced, pace: hasty}
+          - {files: built, level: strict, pace: hasty}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -82,4 +80,4 @@ jobs:
           timeout 300 adb wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 1; done'
           adb shell getprop ro.product.cpu.abilist
           adb root; adb wait-for-device; sleep 5
-          python3 -u scripts/ci/update_lab.py old.apk new.apk ${{ matrix.level }}
+          python3 -u scripts/ci/update_lab.py old.apk new.apk ${{ matrix.level }} ${{ matrix.pace }}

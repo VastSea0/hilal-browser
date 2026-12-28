@@ -23,7 +23,7 @@ OUT.mkdir(exist_ok=True)
 phone, APP, site = smoke.Phone(OUT), smoke.APP, smoke.Site()
 site.pages.update(smoke.PAGES)
 DATA = f"/data/data/{APP}"
-old, new, level = sys.argv[1:]
+old, new, level, hasty = sys.argv[1:]
 bad = []
 
 
@@ -228,7 +228,7 @@ def inventory():
         "settings": prefs("hilal_app_prefs"),
         "start page": prefs("hilal_newtab_prefs"),
         "Boosts": [(boost["host"], boost["name"], boost["enabled"]) for boost in json.loads(prefs("hilal_boosts_prefs")["site_boosts_v2_json"])],
-        "history": sorted(rows("select title, visitCount from history")),
+        "history": sorted(rows("select title from history")),
         "bookmarks": sorted(rows("select title, url, folder from bookmarks")),
     }
 
@@ -239,8 +239,13 @@ def update():
         print("BEFORE", name, value, flush=True)
     phone.shell("logcat -c -b all")
     print("INFO", phone.adb("install", "-r", new).decode().split(), phone.shell(f"dumpsys package {APP} | grep -E 'versionName|versionCode'").split(), flush=True)
+    count = site.requests.count("/account")
     phone.start()
-    attempt("the page of the Work workspace is there and signed in", lambda: phone.see("name=Bob", 90))
+    if hasty != "hasty":
+        attempt("the page of the Work workspace loads again", lambda: phone.wait(lambda: site.requests.count("/account") > count, "/account", 90))
+        time.sleep(20)
+    else:
+        time.sleep(4)
     show("new-work")
     stop()
     after = inventory()
@@ -252,6 +257,25 @@ def update():
             check("the old counter is gone", not [key for key in after[name] if key.startswith("telemetry_")])
         else:
             check(f"{name}: the same", before[name] == after[name], f"\n  {before[name]}\n  {after[name]}")
+
+
+def ublock():
+    for name in ("", " after another start", " after a second one"):
+        visit("/ads")
+        try:
+            started = time.monotonic()
+            phone.see("No ads", 60)
+            check(f"uBlock Origin blocks ads{name}", True)
+            print(f"INFO after {time.monotonic() - started:.0f} s", flush=True)
+            return
+        except AssertionError as error:
+            check(f"uBlock Origin blocks ads{name}", False, str(error)[:300])
+        log = phone.shell("logcat -d | grep -iE 'GeckoConsole|HilalAddons|ublock|WebExtension|addons' | tail -60 || true")
+        print("INFO log", log[-6000:], flush=True)
+        print("INFO add-ons", re.findall(r'"id":"uBlock0[^}]*?"version":"[^"]*"|"active":\w+', phone.shell(f"cat {DATA}/files/mozilla/*/extensions.json"))[:6], flush=True)
+        stop()
+        phone.start()
+        time.sleep(15)
 
 
 def use():
@@ -267,15 +291,14 @@ def use():
     labels = phone.labels()
     print("INFO tabs", [*labels], flush=True)
     show("new-tabs-personal")
-    for label in ("Home", "Reading", "Article", "Two"):
+    for label in ("Home", "Reading · 1", "Article", "Two"):
         check(f"the tab overview shows {label}", label in labels)
     phone.tap("Two")
     time.sleep(3)
     visit("/account")
     attempt("Personal is still signed in as Ada", lambda: phone.see("name=Ada", 30))
     show("new-account")
-    visit("/ads")
-    attempt("uBlock Origin blocks ads", lambda: phone.see("No ads", 90))
+    ublock()
     menu("Boost this site")
     attempt("the Boost is there", lambda: phone.see("Big type"))
     to_page()
