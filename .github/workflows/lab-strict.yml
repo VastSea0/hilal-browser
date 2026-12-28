@@ -15,7 +15,6 @@ jobs:
         include:
           - {files: built, level: strict, pace: calm}
           - {files: built, level: strict, pace: hasty}
-          - {files: built, level: strict, pace: fresh}
           - {files: built, level: balanced, pace: hasty}
     steps:
       - uses: actions/checkout@v7

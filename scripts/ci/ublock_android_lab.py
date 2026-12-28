@@ -116,7 +116,7 @@ grep -o 'extensions.webextensions.uuids.*' prefs.js | cut -c1-600
 grep -c . prefs.js
 ls storage/default | grep moz-ext
 ls -la extensions extensions/staged 2>&1 | tail -12
-ps -A -o PID,ETIME,NAME | grep hilal
+ps -A -o PID,ETIME,NAME | grep hilal || true
 """), flush=True)
     text = read("files/mozilla/*.default/extensions.json")
     for addon in json.loads(text or "{}").get("addons", []):
