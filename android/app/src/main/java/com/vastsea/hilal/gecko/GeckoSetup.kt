@@ -3,6 +3,7 @@ package com.vastsea.hilal.gecko
 import android.content.Context
 import androidx.compose.runtime.snapshotFlow
 import com.vastsea.hilal.BuildConfig
+import com.vastsea.hilal.addons.deleteListsOfOldUblock
 import com.vastsea.hilal.data.ProtectionLevel
 import com.vastsea.hilal.data.Settings
 import com.vastsea.hilal.data.ThemeMode
@@ -52,6 +53,7 @@ internal fun prefsOf(level: ProtectionLevel): Map<String, Any> = when (level) {
 
 /** Creates the runtime, of which a process can have only one, and keeps it in step with [settings]. */
 fun createRuntime(context: Context, settings: Settings, scope: CoroutineScope): GeckoRuntime {
+    deleteListsOfOldUblock(context.filesDir)
     val config = File(context.filesDir, "geckoview-config.yaml")
     context.assets.open("geckoview-config.yaml").use { input -> config.outputStream().use(input::copyTo) }
 
