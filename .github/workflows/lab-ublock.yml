@@ -1,0 +1,26 @@
+# Temporary: an update of uBlock Origin on the desktop.
+name: lab ublock
+on:
+  push:
+    paths: [.github/workflows/lab-ublock.yml, scripts/ci/ublock_lab.py]
+permissions:
+  contents: read
+jobs:
+  ublock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        stay: [5, 200]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-tags: true
+          fetch-depth: 0
+      - run: |
+          git show 'android-v2.3.1:android/app/src/main/assets/extensions/uBlock0@raymondhill.net.xpi' > old.xpi
+          curl -sSfL -o firefox.tar.xz 'https://download.mozilla.org/?product=firefox-esr-latest-ssl&os=linux64&lang=en-US'
+          tar xf firefox.tar.xz
+          sudo apt-get install -y -qq xvfb libgtk-3-0 libdbus-glib-1-2 > /dev/null 2>&1 || true
+          xvfb-run python3 -u scripts/ci/ublock_lab.py old.xpi "android/app/src/main/assets/extensions/uBlock0@raymondhill.net.xpi" firefox/firefox ${{ matrix.stay }}

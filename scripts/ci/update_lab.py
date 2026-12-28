@@ -266,23 +266,38 @@ def update():
 
 
 def ublock():
-    for name in ("", " after another start", " after a second one"):
-        visit("/ads")
-        try:
-            started = time.monotonic()
-            phone.see("No ads", 60)
-            check(f"uBlock Origin blocks ads{name}", True)
-            print("INFO log", phone.shell("logcat -d | grep 'terminated by' || true"), flush=True)
-            print(f"INFO after {time.monotonic() - started:.0f} s", flush=True)
-            return
-        except AssertionError as error:
-            check(f"uBlock Origin blocks ads{name}", False, str(error)[:300])
-        log = phone.shell("logcat -d | grep -iE 'GeckoConsole|HilalAddons|ublock|WebExtension|addons' | tail -60 || true")
-        print("INFO log", log[-6000:], flush=True)
-        print("INFO add-ons", re.findall(r'"id":"uBlock0[^}]*?"version":"[^"]*"|"active":\w+', phone.shell(f"cat {DATA}/files/mozilla/*/extensions.json"))[:6], flush=True)
-        stop()
-        phone.start()
-        time.sleep(15)
+    visit("/ads")
+    started = time.monotonic()
+    try:
+        phone.see("No ads", 60)
+        check("uBlock Origin blocks ads", True)
+        return
+    except AssertionError as error:
+        check("uBlock Origin blocks ads", False, str(error)[:200])
+    print("INFO top", phone.shell("top -b -n 1 -m 12 | tail -13"), flush=True)
+    try:
+        phone.see("No ads", 240)
+        print(f"INFO it blocks after {time.monotonic() - started:.0f} s", flush=True)
+    except AssertionError:
+        print("INFO it blocks nothing after 5 minutes", flush=True)
+    print("INFO top", phone.shell("top -b -n 1 -m 12 | tail -13"), flush=True)
+    stop()
+    profile = phone.shell(f"cat {DATA}/files/mozilla/*/prefs.js")
+    uuid = re.search(r'uBlock0@raymondhill.net[^:]*:[^0-9a-f]*([0-9a-f-]{36})', profile)[1]
+    state = json.loads(read("files/tabs.json"))
+    kept = json.dumps(state)
+    state["tabs"].append({"id": "u1", "url": f"moz-extension://{uuid}/support.html", "title": "", "workspace": "default", "lastAccessed": 1})
+    state.update(selected="u1", activeWorkspace="default")
+    write("files/tabs.json", json.dumps(state))
+    phone.start()
+    time.sleep(40)
+    print("INFO support", json.dumps([*phone.labels()])[:5000], flush=True)
+    show("support")
+    print("INFO sizes", phone.shell(f"cd {DATA}/files/mozilla/*/; du -a storage browser-extension-data 2>/dev/null | grep -i 'moz-ext\\|uBlock' | tail -40"), flush=True)
+    stop()
+    write("files/tabs.json", kept)
+    phone.start()
+    time.sleep(10)
 
 
 def use():

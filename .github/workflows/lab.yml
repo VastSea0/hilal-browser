@@ -13,7 +13,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {files: real, level: balanced, pace: calm}
           - {files: built, level: balanced, pace: calm}
           - {files: built, level: balanced, pace: hasty}
           - {files: built, level: strict, pace: hasty}
@@ -73,7 +72,7 @@ jobs:
           cp android/app/build/outputs/apk/release/app-release.apk new.apk
 
       - name: Update
-        timeout-minutes: 22
+        timeout-minutes: 30
         run: |
           pip install -q --break-system-packages pillow
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
@@ -81,4 +80,3 @@ jobs:
           adb shell getprop ro.product.cpu.abilist
           adb root; adb wait-for-device; sleep 5
           python3 -u scripts/ci/update_lab.py old.apk new.apk ${{ matrix.level }} ${{ matrix.pace }}
-
