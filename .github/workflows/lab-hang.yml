@@ -57,6 +57,8 @@ jobs:
       - name: Update
         timeout-minutes: 40
         run: |
+          sed -i 's/self.send_header("Content-Length"/self.send_header("Cache-Control", "no-store"); &/' scripts/ci/smoke/site.py
+          grep -c no-store scripts/ci/smoke/site.py
           pip install -q --break-system-packages pillow
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           timeout 300 adb wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 1; done'

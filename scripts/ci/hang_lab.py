@@ -165,7 +165,7 @@ return JSON.stringify({
     const bc = b?.browsingContext;
     const group = bc?.webProgress;
     const load = bc?.currentWindowGlobal?.domProcess?.pid;
-    return [b?.currentURI?.spec, bc?.originAttributes.geckoViewSessionContextId, "loading " + group?.isLoadingDocument, "remote " + b?.remoteType, "pid " + load, "active " + bc?.isActive, "docshell " + b?.docShellIsActive, "suspend " + group?.documentRequest?.name];
+    return [b?.currentURI?.spec, bc?.originAttributes.geckoViewSessionContextId, "loading " + group?.isLoadingDocument, "remote " + b?.remoteType, "pid " + load, "active " + bc?.isActive, "docshell " + b?.docShellIsActive, ];
   }),
 });
 """
@@ -234,6 +234,13 @@ for number in range(1):
             print(f"RESULT {path} asked for after {time.monotonic() - started:.0f} s", flush=True)
         except AssertionError:
             print(f"RESULT {path} HANGS", flush=True)
+    visit("/ads")
+    started = time.monotonic()
+    try:
+        phone.see("No ads", 60)
+        print(f"RESULT ads blocked in the same run after {time.monotonic() - started:.0f} s", flush=True)
+    except AssertionError:
+        print("RESULT ads NOT blocked in the same run", flush=True)
     try:
         print("INSIDE", js(PAGES), js(BACKGROUND), flush=True)
     except Exception:
