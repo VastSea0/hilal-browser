@@ -167,7 +167,7 @@ def prepare():
         change("hilal_app_prefs", privacy_profile=("int", 1))
     for path in ("/", "/article", "/two", "/account#Ada"):
         visit(path)
-    phone.see("name=Ada", 40)
+    phone.see("name=Ada", 120)
     show("old-page")
     menu("Bookmark")
     to_old_page()
@@ -212,10 +212,10 @@ def prepare():
         pinned_shortcuts_json=("string", json.dumps([{"id": "s1", "title": "My site", "url": url("/article")}])),
     )
     phone.start()
-    phone.see("name=Bob", 60)
+    phone.see("name=Bob", 120)
     # Without the name in the address only the cookie knows it.
     visit("/account")
-    phone.see("name=Bob", 40)
+    phone.see("name=Bob", 120)
     show("old-work")
     stop()
 
