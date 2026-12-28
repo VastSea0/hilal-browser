@@ -51,13 +51,14 @@ fun ListScreen(
     front: @Composable BoxScope.() -> Unit = {},
     content: LazyListScope.() -> Unit,
 ) {
+    val isGlass = LocalIsGlass.current
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val backdrop = rememberBackdrop()
     Box(Modifier.fillMaxSize()) {
         Scaffold(
             topBar = {
                 CompositionLocalProvider(LocalBackdrop provides backdrop) {
-                    if (LocalIsGlass.current) GlassTopBar(title, onBack, actions)
+                    if (isGlass) GlassTopBar(title, onBack, actions)
                     else MediumFlexibleTopAppBar(
                         title = { Text(title) },
                         navigationIcon = { BackButton(onBack) },
@@ -68,7 +69,8 @@ fun ListScreen(
                 }
             },
             contentWindowInsets = WindowInsets.safeDrawing,
-            modifier = Modifier.nestedScroll(scroll.nestedScrollConnection).semantics { paneTitle = title },
+            // Without its bar it would keep all scrolling from the list.
+            modifier = (if (isGlass) Modifier else Modifier.nestedScroll(scroll.nestedScrollConnection)).semantics { paneTitle = title },
         ) { padding ->
             LazyColumn(
                 contentPadding = padding + PaddingValues(start = 12.dp, top = 8.dp, end = 12.dp, bottom = 24.dp),

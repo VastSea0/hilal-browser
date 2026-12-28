@@ -401,6 +401,8 @@ class AppTest(unittest.TestCase):
         self.phone.screenshot("settings-dark")
         self.phone.scroll_to("Glass")
         self.phone.tap("Glass")
+        self.phone.scroll_to("Balanced")
+        self.phone.screenshot("glass-settings")
         self.phone.key("BACK")
         self.phone.see("Menu")
         self.phone.screenshot("glass")
