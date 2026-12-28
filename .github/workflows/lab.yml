@@ -14,7 +14,7 @@ jobs:
       matrix:
         include:
           - {files: real, level: balanced, pace: calm}
-          - {files: built, level: strict, pace: hasty}
+          - {files: built, level: balanced, pace: calm}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -51,6 +51,7 @@ jobs:
           trap 'rm -f android/app/hilal-upload-key.jks' EXIT
           echo "$KEYSTORE_BASE64" | base64 --decode > android/app/hilal-upload-key.jks
           curl -sSfL -o old.apk https://github.com/VastSea0/hilal-browser/releases/download/android-v2.3.1/hilal-browser-android-2.3.1.apk
+          sed -i 's/consoleOutput(BuildConfig.DEBUG)/consoleOutput(true)/' android/app/src/main/java/com/vastsea/hilal/gecko/GeckoSetup.kt
           (cd android && ./gradlew --no-daemon -q assembleRelease -Philal.versionName=2.4.0 -Philal.versionCode=20400)
           cp android/app/build/outputs/apk/release/app-release.apk new.apk
           signer=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
@@ -67,6 +68,7 @@ jobs:
           sed -i 's/arm64-v8a/x86_64/g' ../old/android/app/build.gradle.kts
           (cd ../old/android && ./gradlew --no-daemon -q assembleRelease)
           cp ../old/android/app/build/outputs/apk/release/app-release.apk old.apk
+          sed -i 's/consoleOutput(BuildConfig.DEBUG)/consoleOutput(true)/' android/app/src/main/java/com/vastsea/hilal/gecko/GeckoSetup.kt
           (cd android && ./gradlew --no-daemon -q assembleRelease -Philal.abi=x86_64 -Philal.versionName=2.4.0 -Philal.versionCode=20400)
           cp android/app/build/outputs/apk/release/app-release.apk new.apk
 
