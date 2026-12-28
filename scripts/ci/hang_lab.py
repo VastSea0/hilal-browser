@@ -205,7 +205,7 @@ stop()
 owner = phone.shell(f"stat -c %u:%g {DATA}/files").strip()
 phone.shell(f"cd {DATA} && tar cf /data/local/tmp/kept.tar files shared_prefs databases")
 phone.adb("install", "-r", new)
-for number in range(5):
+for number in range(1):
     print("ROUND", number, flush=True)
     if number:
         phone.shell(f"cd {DATA} && find files shared_prefs databases -delete; tar xf /data/local/tmp/kept.tar && restorecon -R {DATA} || true")
@@ -213,7 +213,7 @@ for number in range(5):
     phone.start()
     started = time.monotonic()
     try:
-        phone.wait(lambda: site.requests.count("/account") > count, "/account", 75)
+        phone.wait(lambda: site.requests.count("/account") > count, "/account", 45)
         print(f"RESULT round {number}: asked for after {time.monotonic() - started:.0f} s", flush=True)
     except AssertionError:
         print(f"RESULT round {number}: HANGS", flush=True)
@@ -225,5 +225,18 @@ for number in range(5):
     except Exception:
         traceback.print_exc()
     print("BIG after", big(), flush=True)
+    for path in ("/two", "/article"):
+        count = site.requests.count(path)
+        phone.start("-a", "android.intent.action.VIEW", "-d", url(path))
+        started = time.monotonic()
+        try:
+            phone.wait(lambda: site.requests.count(path) > count, path, 25)
+            print(f"RESULT {path} asked for after {time.monotonic() - started:.0f} s", flush=True)
+        except AssertionError:
+            print(f"RESULT {path} HANGS", flush=True)
+    try:
+        print("INSIDE", js(PAGES), js(BACKGROUND), flush=True)
+    except Exception:
+        traceback.print_exc()
     show(f"round-{number}")
     stop()

@@ -48,7 +48,7 @@ jobs:
           sed -i 's/arm64-v8a/x86_64/g' ../old/android/app/build.gradle.kts
           (cd ../old/android && ./gradlew --no-daemon -q assembleRelease)
           cp ../old/android/app/build/outputs/apk/release/app-release.apk old.apk
-          printf '\nargs:\n  - --marionette\n' >> android/app/src/main/assets/geckoview-config.yaml
+          printf '\nenv:\n  MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: "1"\nargs:\n  - --marionette\n  - --remote-allow-system-access\n' >> android/app/src/main/assets/geckoview-config.yaml
           sed -i 's/^prefs:$/prefs:\n  remote.prefs.recommended: false/' android/app/src/main/assets/geckoview-config.yaml
           sed -i 's/consoleOutput(BuildConfig.DEBUG)/consoleOutput(true)/' android/app/src/main/java/com/vastsea/hilal/gecko/GeckoSetup.kt
           (cd android && ./gradlew --no-daemon -q assembleRelease -Philal.abi=x86_64 -Philal.versionName=2.4.0 -Philal.versionCode=20400)
