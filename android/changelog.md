@@ -29,7 +29,7 @@ section of a version is the text of its GitHub release.
 
 - Open tabs could get lost when the app was closed at the wrong moment.
 - Add-ons run in a process of their own. A busy one made the whole app stop or close.
-- uBlock Origin often blocked nothing for minutes after a start, because a list that it had downloaded had grown to 1.8 million addresses. The new uBlock Origin uses a shorter one.
+- uBlock Origin stopped blocking, and the app got slow or closed, because one of its lists had grown to 1.8 million addresses. The new uBlock Origin uses a shorter one.
 - The app could crash when you swiped back while a dialog or a menu was closing.
 - A page that crashed was loaded again and again. Now you decide when to try again.
 - Closing all tabs loaded each of them once more.
