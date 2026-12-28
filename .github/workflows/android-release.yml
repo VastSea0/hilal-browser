@@ -134,7 +134,8 @@ jobs:
           name: Hilal Browser for Android ${{ steps.version.outputs.name }}
           body_path: release-notes.md
           prerelease: ${{ steps.version.outputs.prerelease }}
-          make_latest: ${{ steps.version.outputs.prerelease == 'false' }}
+          # GitHub's "Latest" is the desktop release, which the install guides link to.
+          make_latest: false
           files: |
             ${{ steps.files.outputs.apk }}
             ${{ steps.files.outputs.apk }}.sha256
