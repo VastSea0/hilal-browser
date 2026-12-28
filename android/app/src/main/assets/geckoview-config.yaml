@@ -36,7 +36,3 @@ prefs:
   security.csp.reporting.enabled: false
   security.ssl.treat_unsafe_negotiation_as_broken: true
   security.tls.enable_0rtt_data: false
-
-  # Seconds until a script is ended. With GeckoView's 20, uBlock Origin can fail
-  # to prepare its lists on a slow phone, and then blocks nothing.
-  dom.max_script_run_time: 60

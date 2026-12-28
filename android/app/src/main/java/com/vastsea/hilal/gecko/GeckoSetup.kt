@@ -74,6 +74,8 @@ fun createRuntime(context: Context, settings: Settings, scope: CoroutineScope): 
         GeckoRuntimeSettings.Builder()
             .configFilePath(config.absolutePath)
             .contentBlocking(blocking)
+            // Otherwise they run in the main process, where a busy one stops the whole app.
+            .extensionsProcessEnabled(true)
             .allowInsecureConnections(GeckoRuntimeSettings.HTTPS_ONLY)
             .globalPrivacyControlEnabled(true)
             .translationsOfferPopup(false)
