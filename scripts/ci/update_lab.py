@@ -217,6 +217,9 @@ def prepare():
     visit("/account")
     phone.see("name=Bob", 120)
     show("old-work")
+    # Long enough for uBlock Origin to download its lists
+    time.sleep(240)
+    print("INFO lists", phone.shell(f"du -a {DATA}/files/mozilla/*/storage/default | grep moz-ext | sort -n | tail -6"), flush=True)
     stop()
 
 
