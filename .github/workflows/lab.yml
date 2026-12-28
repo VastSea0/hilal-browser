@@ -81,3 +81,4 @@ jobs:
           adb shell getprop ro.product.cpu.abilist
           adb root; adb wait-for-device; sleep 5
           python3 -u scripts/ci/update_lab.py old.apk new.apk ${{ matrix.level }} ${{ matrix.pace }}
+
