@@ -72,13 +72,13 @@ def stop():
 
 
 def read(path):
-    return phone.shell(f"cat {DATA}/{path} 2>/dev/null")
+    return phone.shell(f"cat {DATA}/{path} 2>/dev/null || true")
 
 
 def write(path, text):
     (OUT / "file").write_text(text, encoding="utf-8")
     phone.adb("push", str(OUT / "file"), "/data/local/tmp/file")
-    phone.shell(f"cp /data/local/tmp/file {DATA}/{path}; chown $(stat -c %u:%g {DATA}/files) {DATA}/{path}; chmod 660 {DATA}/{path}; restorecon {DATA}/{path}")
+    phone.shell(f"cp /data/local/tmp/file {DATA}/{path}; chown $(stat -c %u:%g {DATA}/files) {DATA}/{path}; chmod 660 {DATA}/{path}; restorecon {DATA}/{path} || true")
 
 
 def prefs(name):
@@ -303,7 +303,7 @@ def use():
     phone.scroll_to("Balanced" if level == "balanced" else "Strict")
     show("new-settings-privacy")
     stop()
-    profile = phone.shell(f"cat {DATA}/files/mozilla/*/prefs.js")
+    profile = phone.shell(f"cat {DATA}/files/mozilla/*/prefs.js || true")
     for name in ("privacy.firstparty.isolate", "media.peerconnection.ice.no_host", "webgl.disabled", "allow_list"):
         print("INFO prefs", name, re.findall(rf".*{re.escape(name)}.*", profile), flush=True)
     print("INFO folders", phone.shell(f"ls {DATA}/files {DATA}/files/mozilla; du -sh {DATA}/files {DATA}/cache"), flush=True)
