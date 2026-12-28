@@ -30,6 +30,8 @@ import org.mozilla.geckoview.WebResponse
 /** An empty page under the app's own screen for [Tab.error]. */
 private const val ERROR_PAGE = "data:text/html;charset=utf-8,<!doctype html><title></title>"
 
+private const val EMPTY_PAGE = "about:blank"
+
 /** What Gecko opens itself. Everything else belongs to another app. */
 private val PAGE_SCHEMES = setOf(
     null, "http", "https", "about", "data", "blob", "file", "resource", "moz-extension", "view-source", "javascript",
@@ -61,11 +63,12 @@ internal class PageDelegate(
             uri.scheme?.lowercase() in PAGE_SCHEMES -> return GeckoResult.allow()
             else -> tabs.requests += PageRequest.OpenApp(tab, uri)
         }
+        stayEmpty()
         return GeckoResult.deny()
     }
 
     override fun onPageStart(session: GeckoSession, url: String) {
-        if (url == ERROR_PAGE) return
+        if (url == ERROR_PAGE || tab.isOpening && url == EMPTY_PAGE) return
         if (url != tab.url) tab.title = ""
         moveTo(url)
         tab.error = null
@@ -79,7 +82,16 @@ internal class PageDelegate(
         perms: MutableList<ContentPermission>,
         hasUserGesture: Boolean,
     ) {
-        if (url != null && url != ERROR_PAGE) moveTo(url)
+        if (url == null || url == ERROR_PAGE || tab.isOpening && url == EMPTY_PAGE) return
+        tab.isOpening = false
+        moveTo(url)
+    }
+
+    /** The address of a new tab turned out to be a download or something for another app. */
+    private fun stayEmpty() {
+        if (!tab.isOpening) return
+        tab.isOpening = false
+        moveTo(EMPTY_PAGE)
     }
 
     private fun moveTo(url: String) {
@@ -117,6 +129,7 @@ internal class PageDelegate(
 
     override fun onLoadError(session: GeckoSession, uri: String?, error: WebRequestError): GeckoResult<String>? {
         if (uri != null && uri != ERROR_PAGE) moveTo(uri)
+        tab.isOpening = false
         tab.isLoading = false
         tab.error = PageError.of(error)
         return GeckoResult.fromValue(ERROR_PAGE)
@@ -141,7 +154,7 @@ internal class PageDelegate(
     }
 
     override fun onTitleChange(session: GeckoSession, title: String?) {
-        if (tab.error != null) return
+        if (tab.error != null || tab.isOpening) return
         tab.title = title.orEmpty()
         if (keepsHistory && tab.title.isNotBlank()) scope.launch { history.updateTitle(tab.url, tab.title) }
     }
@@ -154,7 +167,10 @@ internal class PageDelegate(
         if (element.linkUri != null || element.type == ContentDelegate.ContextElement.TYPE_IMAGE) tabs.requests += PageRequest.Menu(tab, element)
     }
 
-    override fun onExternalResponse(session: GeckoSession, response: WebResponse) = tabs.save(response, tab.isPrivate)
+    override fun onExternalResponse(session: GeckoSession, response: WebResponse) {
+        stayEmpty()
+        tabs.save(response, tab.isPrivate)
+    }
 
     override fun onVisited(session: GeckoSession, url: String, lastVisitedURL: String?, flags: Int): GeckoResult<Boolean>? {
         val isPage = flags and HistoryDelegate.VISIT_TOP_LEVEL != 0 && flags and IGNORED_VISITS == 0

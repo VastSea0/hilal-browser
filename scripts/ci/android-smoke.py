@@ -9,6 +9,7 @@ Needs adb and an emulator. It deletes the data that the app has there.
 import argparse
 import re
 import shlex
+import socket
 import struct
 import subprocess
 import time
@@ -286,6 +287,19 @@ class AppTest(unittest.TestCase):
         self.phone.start()
         self.phone.see("Home")
         self.phone.see("Tabs: 2")
+
+    def test_restart_while_a_page_loads(self):
+        # The page of this server never comes.
+        with socket.create_server(("127.0.0.1", 0)) as server:
+            self.begin()
+            self.phone.start("-a", "android.intent.action.VIEW", "-d", f"http://{self.phone.computer}:{server.getsockname()[1]}")
+            self.phone.see(self.phone.computer)
+            self.phone.see_no("Search or type URL")
+            time.sleep(2)
+            self.phone.shell(f"am force-stop {APP}")
+            self.phone.start()
+            self.phone.see(self.phone.computer)
+            self.phone.see_no("Search or type URL")
 
     def test_ads(self):
         self.begin()

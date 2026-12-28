@@ -73,6 +73,9 @@ class Tab(
 
     var url by mutableStateOf("")
     var title by mutableStateOf("")
+
+    /** Whether the first page is on its way. Until then Gecko reports an empty one. */
+    var isOpening = false
     var isLoading by mutableStateOf(false)
     var progress by mutableIntStateOf(0)
     var canGoBack by mutableStateOf(false)

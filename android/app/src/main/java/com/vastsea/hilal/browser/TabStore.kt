@@ -451,7 +451,7 @@ class TabStore(
     }
 
     private fun reload(tab: Tab) {
-        if (tab.session.isOpen && !tab.isBlank) tab.session.reload(GeckoSession.LOAD_FLAGS_BYPASS_CACHE)
+        if (tab.session.isOpen && !tab.isBlank && !tab.isOpening) tab.session.reload(GeckoSession.LOAD_FLAGS_BYPASS_CACHE)
     }
 
     fun download(url: String, tab: Tab) {
@@ -534,6 +534,7 @@ class TabStore(
 
     private fun open(tab: Tab) {
         if (tab.session.isOpen) return
+        tab.isOpening = !tab.isBlank
         tab.session.open(runtime)
         val state = tab.pageState?.let(GeckoSession.SessionState::fromString)
         if (state != null) tab.session.restoreState(state) else if (!tab.isBlank) tab.session.loadUri(tab.url)
