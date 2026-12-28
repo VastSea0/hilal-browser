@@ -536,19 +536,8 @@ class TabStore(
         if (tab.session.isOpen) return
         tab.isOpening = !tab.isBlank
         tab.session.open(runtime)
-        load(tab)
-    }
-
-    private fun load(tab: Tab) {
         val state = tab.pageState?.let(GeckoSession.SessionState::fromString)
         if (state != null) tab.session.restoreState(state) else if (!tab.isBlank) tab.session.loadUri(tab.url)
-    }
-
-    /** For pages that waited for an add-on when it was replaced. The engine never goes on with them. */
-    fun loadUnfinishedAgain() {
-        for (tab in tabs.filter { it.session.isOpen }) {
-            if (tab.isOpening) load(tab) else if (tab.isLoading) tab.session.loadUri(tab.url)
-        }
     }
 
     /** Opens the pages on the screen and lets the others rest. */

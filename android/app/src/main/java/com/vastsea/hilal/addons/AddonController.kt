@@ -319,8 +319,7 @@ class AddonController(
         isInstallingBundled = true
         try {
             val extension = controller.install("file://$file").await()
-            if (isUpdate) tabs.loadUnfinishedAgain()
-            else if (extension != null) controller.setAllowedInPrivateBrowsing(extension, true).await()
+            if (extension != null && !isUpdate) controller.setAllowedInPrivateBrowsing(extension, true).await()
         } catch (e: InstallException) {
             Log.w(TAG, "Cannot install the uBlock Origin of the app", e)
         }
