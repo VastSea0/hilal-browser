@@ -20,7 +20,7 @@ section of a version is the text of its GitHub release.
 - Hilal asks before a website opens another app.
 - Boosts recolor a site exactly as on the desktop, and their editor leaves the page in view.
 - A shared Boost is always a short link, and opening one takes you to its site.
-- Protection levels change at once, without a restart. Balanced also protects against fingerprinting, and Strict no longer breaks sign-ins that use another site.
+- Protection levels change at once, without a restart. Balanced also protects against fingerprinting, and Strict no longer breaks sign-ins that use another site. If you use Strict or Maximum, you have to sign in to websites once more after this update.
 - The welcome is one page instead of a tour, and the history is sorted by day.
 - On wide screens tabs are in a sidebar or in a strip along the top, no longer in both.
 - While live updates are off, nothing is downloaded and nothing of them is used.
