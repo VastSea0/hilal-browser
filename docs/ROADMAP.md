@@ -13,7 +13,7 @@ What is already released is in the [changelog](../changelog.md).
 - [x] Rewrite the Android app and try it on an emulator in CI.
 - [x] Test with real clicks and keys on Linux, Windows and macOS.
 - [x] Release it for the desktop (0.6.0).
-- [ ] Release it for Android.
+- [x] Release it for Android (2.4.0).
 
 ## Stay secure
 
