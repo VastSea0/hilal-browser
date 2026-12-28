@@ -3,7 +3,7 @@
 Each version is one `android-v*` tag. The website shows this file, and the
 section of a version is the text of its GitHub release.
 
-## [Unreleased]
+## [2.4.0] - 2026-12-28
 
 ### Added
 
