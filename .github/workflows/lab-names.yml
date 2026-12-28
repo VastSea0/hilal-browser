@@ -1,0 +1,24 @@
+# Temporary: names the functions of a crash in the engine.
+name: lab names
+on:
+  push:
+    paths: [.github/workflows/lab-names.yml]
+permissions: {}
+jobs:
+  names:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          cat > ask.py <<'PY'
+          import json, urllib.request
+          offsets = "2cea322 2ce8ab8 2ce9d6a 49740e0 4973ecd 5473a7f 2cf36ab 2ce9da8 2cee548 32183a1 321788c".split()
+          body = {"jobs": [{"memoryMap": [["libxul.so", "D3BB3531308C2466FD3AF6011E61C6380"]], "stacks": [[[0, int(o, 16)] for o in offsets]]}]}
+          request = urllib.request.Request("https://symbolication.services.mozilla.com/symbolicate/v5", json.dumps(body).encode(), {"Content-Type": "application/json"})
+          result = json.load(urllib.request.urlopen(request, timeout=120))["results"][0]
+          print("RESULT", result["found_modules"])
+          for frame in result["stacks"][0]:
+              print("RESULT", frame.get("module_offset"), frame.get("function"), frame.get("file"), frame.get("line"))
+              for inline in frame.get("inlines", []):
+                  print("RESULT    in", inline.get("function"), inline.get("file"), inline.get("line"))
+          PY
+          python3 ask.py
