@@ -121,9 +121,15 @@ def tabs():
 
 
 def menu(item):
-    phone.tap("Menu")
-    time.sleep(1.2)
-    phone.scroll_to(item)
+    # On a busy emulator a swipe can turn into a tap.
+    for _ in range(4):
+        phone.tap("Menu")
+        time.sleep(1.5)
+        try:
+            phone.scroll_to(item)
+            break
+        except AssertionError:
+            to_page()
     time.sleep(0.6)
     phone.tap(item)
     time.sleep(2)
@@ -137,7 +143,7 @@ def tap_first(start):
 
 def to_page():
     for _ in range(6):
-        if any(label.startswith("Tabs: ") for label in phone.labels()):
+        if "Menu" in (labels := phone.labels()) and any(label.startswith("Tabs: ") for label in labels):
             return
         phone.key("BACK")
         time.sleep(1)
@@ -266,6 +272,7 @@ def ublock():
             started = time.monotonic()
             phone.see("No ads", 60)
             check(f"uBlock Origin blocks ads{name}", True)
+            print("INFO log", phone.shell("logcat -d | grep 'terminated by' || true"), flush=True)
             print(f"INFO after {time.monotonic() - started:.0f} s", flush=True)
             return
         except AssertionError as error:
@@ -345,6 +352,10 @@ for step in (prepare, update, use):
             print(phone.shell("logcat -d -t 400")[-9000:])
             break
 crashes = phone.shell("logcat -d -b crash")
-check("no crash", APP not in crashes, crashes[-5000:])
+frames = [line[line.find("DEBUG") :] if "DEBUG" in line else line for line in crashes.splitlines()]
+check("no crash", APP not in crashes, "\n".join(line[:260] for line in frames[:90]))
+for number, line in enumerate(frames):
+    if re.search("Abort message|signal [0-9]+ |Cmdline|FATAL", line):
+        print("INFO crash", line[:300], flush=True)
 print("RESULT", "FAILED: " + ", ".join(bad) if bad else "all is well")
 sys.exit(bool(bad))
