@@ -115,8 +115,9 @@ cd {DATA}/files/mozilla/*.default/
 grep -o 'extensions.webextensions.uuids.*' prefs.js | cut -c1-600
 grep -c . prefs.js
 ls storage/default | grep moz-ext
+find storage/default/moz-ext* -size +4000k -exec du -k {{}} + | sed 's/.*files.mozilla//' || true
 ls -la extensions extensions/staged 2>&1 | tail -12
-ps -A -o PID,ETIME,NAME | grep hilal || true
+ps -A -o PID,RSS,ETIME,NAME | grep hilal || true
 """), flush=True)
     text = read("files/mozilla/*.default/extensions.json")
     for addon in json.loads(text or "{}").get("addons", []):
@@ -165,7 +166,7 @@ if way != "fresh":
     phone.adb("install", old)
     welcome()
     ads("old, first")
-    time.sleep(60)
+    time.sleep(240)
     stop()
     state("before the update")
     phone.shell("logcat -c -b all")
