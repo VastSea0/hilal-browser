@@ -8,14 +8,23 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         include:
           - {files: real, level: balanced, pace: calm}
+          - {files: built, level: balanced, pace: calm}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-tags: true
+          fetch-depth: 0
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
       - name: Start an emulator
         env:
           ANDROID_AVD_HOME: ${{ runner.temp }}
@@ -31,6 +40,7 @@ jobs:
             -no-window -no-audio -no-boot-anim -no-snapshot > emulator.log 2>&1 &
 
       - name: The released app and the new one as people download them
+        if: matrix.files == 'real'
         run: |
           curl -sSfL -o old.apk https://github.com/VastSea0/hilal-browser/releases/download/android-v2.3.1/hilal-browser-android-2.3.1.apk
           curl -sSfL -w 'RESULT website gives %{url_effective}\n' -o new.apk https://hilal-browser.vercel.app/android/latest.apk | cut -c1-200
@@ -38,11 +48,28 @@ jobs:
           signer=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           for apk in old new; do "$signer" verify --print-certs $apk.apk | grep "certificate SHA-256" | sort -u | sed "s/^/RESULT $apk: /"; done
           curl -sS https://hilal-browser.vercel.app/api/releases | jq -c '[.. | objects | select(has("tag_name") or has("tag")) | (.tag_name // .tag)][:8]' | sed 's/^/RESULT site lists /' || true
+
+      - name: Both versions for the emulator
+        if: matrix.files == 'built'
+        run: |
+          mkdir -p ~/.config/.android
+          keytool -genkeypair -keystore ~/.config/.android/debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 100
+          git worktree add ../old android-v2.3.1
+          sed -i 's/arm64-v8a/x86_64/g' ../old/android/app/build.gradle.kts
+          (cd ../old/android && ./gradlew --no-daemon -q assembleRelease)
+          cp ../old/android/app/build/outputs/apk/release/app-release.apk old.apk
+          sed -i 's/consoleOutput(BuildConfig.DEBUG)/consoleOutput(true)/' android/app/src/main/java/com/vastsea/hilal/gecko/GeckoSetup.kt
+          (cd android && ./gradlew --no-daemon -q assembleRelease -Philal.abi=x86_64 -Philal.versionName=2.4.0 -Philal.versionCode=20400)
+          cp android/app/build/outputs/apk/release/app-release.apk new.apk
+
+      - name: Pages that are never cached
+        run: |
           sed -i 's/self.send_header("Content-Length"/self.send_header("Cache-Control", "no-store"); &/' scripts/ci/smoke/site.py
           grep -c no-store scripts/ci/smoke/site.py
 
       - name: Update
-        timeout-minutes: 40
+        timeout-minutes: 45
         run: |
           pip install -q --break-system-packages pillow
           export PATH="$ANDROID_HOME/platform-tools:$PATH"

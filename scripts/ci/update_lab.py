@@ -370,7 +370,39 @@ def use():
     print("INFO folders", phone.shell(f"ls {DATA}/files {DATA}/files/mozilla; du -sh {DATA}/files {DATA}/cache"), flush=True)
 
 
-for step in (prepare, update, use):
+def start_often(which):
+    for number in range(1, 7):
+        count = site.requests.count("/account")
+        phone.shell("logcat -c -b all")
+        started = time.monotonic()
+        phone.start()
+        times = []
+        for check_, what in ((lambda: site.requests.count("/account") > count, "asked"), (lambda: phone.find("name=Bob"), "seen")):
+            try:
+                phone.wait(check_, what, 100)
+                times.append(f"{what} after {time.monotonic() - started:.0f} s")
+            except AssertionError:
+                times.append(f"NOT {what} after {time.monotonic() - started:.0f} s")
+        print(f"RESULT {which} start {number}:", ", ".join(times), flush=True)
+        if "NOT" in str(times) or number == 1:
+            print(phone.shell("top -b -n 1 -m 10 | tail -11"), flush=True)
+            for line in phone.shell("logcat -d").splitlines():
+                if re.search("GeckoConsole|vastsea|lowmemorykiller|lmkd|WebExtension: |Displayed", line) and "BrowserAction:Update" not in line:
+                    print("   LOG", line[:260])
+            show(f"{which}-{number}")
+        time.sleep(20 if number % 2 else 60)
+        stop()
+
+
+def old_starts():
+    start_often("old")
+
+
+def new_starts():
+    start_often("new")
+
+
+for step in (prepare, old_starts, update, new_starts):
     started = time.monotonic()
     try:
         step()
