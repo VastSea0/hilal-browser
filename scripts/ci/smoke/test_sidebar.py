@@ -58,10 +58,10 @@ class SidebarTest(BrowserTest):
                 width = self.browser.js("return document.getElementById('sidebar-container').clientWidth")
                 icon = self.center(".tabbrowser-tab[selected] .tab-icon-image")
                 parts = ["#hilal-workspaces > .hilal-workspace-emoji", "moz-button"]
-                if prefs == COLUMN:
-                    parts.append("#back-button")
-                elif sys.platform != "darwin":
-                    parts.append("#sidebar-button > .toolbarbutton-badge-stack, #sidebar-button > .toolbarbutton-icon")
+                # The buttons of the window are on this side on macOS.
+                if sys.platform != "darwin":
+                    first = "#back-button" if prefs == COLUMN else "#sidebar-button"
+                    parts.append(f"{first} > .toolbarbutton-badge-stack, {first} > .toolbarbutton-icon")
                 for part in parts:
                     self.assertAlmostEqual(self.center(part), icon, delta=1, msg=part)
                 # The icon of a folder is a background, 18 pixels wide.
