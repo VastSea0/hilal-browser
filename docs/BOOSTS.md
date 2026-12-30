@@ -61,7 +61,7 @@ its maker what the user types or sees on the site.
 ## Sharing
 
 A shared Boost is stored by `www/api/boosts.ts`, which answers with a link to
-`https://hilal-browser.vercel.app/boost/<id>`. Hilal offers the Boost to whoever
+`https://www.hilalbrowser.com/boost/<id>`. Hilal offers the Boost to whoever
 opens the link; other browsers show `www/src/pages/BoostSharePage.tsx`. The pref
 `hilal.share.base-url` names another website for testing.
 

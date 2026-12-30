@@ -56,7 +56,7 @@ class PackageTest(BrowserTest):
         if self.package_manager:
             self.assertFalse(allowed)
         else:
-            self.assertRegex(address, "^https://hilal-browser.vercel.app/update/")
+            self.assertRegex(address, "^https://www.hilalbrowser.com/update/")
             self.assertTrue(allowed)
             self.assertFalse(managed, "An organization seems to manage this browser")
 

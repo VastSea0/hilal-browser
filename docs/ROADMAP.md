@@ -9,7 +9,7 @@ What is already released is in the [changelog](../changelog.md).
 - [x] Bring back Hilal's own way to customize the toolbar.
 - [x] Line up the sidebar in every layout and size, and move it softly.
 - [x] Give Settings an overview and one look on every page.
-- [ ] Move to hilalbrowser.com.
+- [x] Move to hilalbrowser.com.
 
 ## Released: a solid base
 

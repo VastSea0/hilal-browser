@@ -7,7 +7,7 @@ const manifest: UpdateManifest = {
   appVersion: "153.10.0",
   buildID: "20261230120000",
   channel: "hilal-release",
-  detailsURL: "https://hilal-browser.vercel.app/#surumler",
+  detailsURL: "https://www.hilalbrowser.com/#surumler",
   updates: ["linux-x86_64", "macos-arm64", "windows-x86_64"].map(platform => ({
     platform,
     url: `https://example.com/${platform}.mar`,

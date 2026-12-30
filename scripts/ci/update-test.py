@@ -132,7 +132,7 @@ def main():
         print("The next update comes from Hilal's server", flush=True)
         checker = "Cc['@mozilla.org/updates/update-checker;1'].getService(Ci.nsIUpdateChecker)"
         address = browser.js(f"return {checker}.getUpdateURL({checker}.FOREGROUND_CHECK)")
-        check(address.split("/update/")[0], "https://hilal-browser.vercel.app")
+        check(address.split("/update/")[0], "https://www.hilalbrowser.com")
         browser.quit()
     except BaseException:
         for log in (out / "browser.log", updater_log):

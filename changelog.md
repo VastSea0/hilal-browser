@@ -16,6 +16,7 @@ The Android app has its own file, `android/changelog.md`.
 
 ### Changed
 
+- Hilal's website is now hilalbrowser.com. Updates and shared Boosts come from there, and links to the old address still work.
 - The address bar is in the middle of the toolbar and no wider than an address needs. Customize Toolbar can make it fill the toolbar.
 - Settings have one look on every page: connected rows with the name on one side and a switch, a menu or a few choices on the other.
 - Workspaces, tabs, folders and buttons in the sidebar line up in every size. The dot of a tab with something new is in front of its icon.

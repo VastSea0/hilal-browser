@@ -1,6 +1,6 @@
 # Hilal Browser Website
 
-[hilal-browser.vercel.app](https://hilal-browser.vercel.app), made with Vite,
+[hilalbrowser.com](https://www.hilalbrowser.com), made with Vite,
 React and Tailwind, and the small functions in `api/` that the browser uses.
 Vercel publishes every push to `main`.
 

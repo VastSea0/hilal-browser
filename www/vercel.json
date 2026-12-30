@@ -1,5 +1,13 @@
 {
   "framework": "vite",
+  "redirects": [
+    {
+      "source": "/:path((?!api/|update/|android/|boost/).*)",
+      "has": [{ "type": "host", "value": "hilal-browser.vercel.app" }],
+      "destination": "https://www.hilalbrowser.com/:path",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     { "source": "/android/latest.apk", "destination": "/api/android-latest" },
     { "source": "/update/:path*", "destination": "/api/update?path=:path*" },

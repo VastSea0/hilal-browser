@@ -18,10 +18,10 @@ pref("app.update.interval", 86400);
 pref("app.update.promptWaitTime", 86400);
 pref("app.update.badgeWaitTime", 14400);
 pref("app.update.checkInstallTime.days", 7);
-pref("app.update.url.manual", "https://hilal-browser.vercel.app/download");
-pref("app.update.url.details", "https://hilal-browser.vercel.app/releases");
+pref("app.update.url.manual", "https://www.hilalbrowser.com/download");
+pref("app.update.url.details", "https://www.hilalbrowser.com/releases");
 pref("app.releaseNotesURL.aboutDialog", "https://github.com/VastSea0/hilal-browser/releases");
-pref("app.feedback.baseURL", "https://hilal-browser.vercel.app/report");
+pref("app.feedback.baseURL", "https://www.hilalbrowser.com/report");
 
 // Below five uses of the web console, Firefox warns about pasted code.
 pref("devtools.selfxss.count", 0);
@@ -194,7 +194,7 @@ pref("hilal.glass.gradient", "none"); // or "workspace", "aurora", "sunset", "oc
 
 pref("hilal.boosts.enabled", true);
 // Where links to Boosts lead, and the name that the user shares them with
-pref("hilal.share.base-url", "https://hilal-browser.vercel.app");
+pref("hilal.share.base-url", "https://www.hilalbrowser.com");
 pref("hilal.share.display-name", "");
 // Boosts for sites without one: "off", "all" or "compatible", which skips
 // pages with a dark style of their own.

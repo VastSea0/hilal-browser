@@ -1,5 +1,5 @@
 name: Boost for the gallery
-description: Ask for a Boost you shared to be listed on hilal-browser.vercel.app/boosts.
+description: Ask for a Boost you shared to be listed on hilalbrowser.com/boosts.
 title: "[Boost]: "
 body:
   - type: markdown
@@ -12,7 +12,7 @@ body:
     attributes:
       label: Boost link
       description: The link Hilal copied when you shared the Boost.
-      placeholder: https://hilal-browser.vercel.app/boost/XXXX-XXXX-XXXX-XXXX
+      placeholder: https://www.hilalbrowser.com/boost/XXXX-XXXX-XXXX-XXXX
     validations:
       required: true
 

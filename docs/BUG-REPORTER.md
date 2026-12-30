@@ -18,7 +18,7 @@ it takes only `hilal.*` and a short list of Firefox's. Where a value could be
 personal, such as a name, a path, an address or a long text, the report has only
 its length. A crash dump is included only if the user ticks it, because it can
 hold parts of open pages. The website explains all this at
-<https://hilal-browser.vercel.app/report>.
+<https://www.hilalbrowser.com/report>.
 
 ## Ways a report reaches the maintainer
 

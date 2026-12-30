@@ -7,6 +7,8 @@ import { HilalBoosts } from "moz-src:///browser/components/hilal/boosts/HilalBoo
 const SHARE_PATH = /^\/boost\/((?:[0-9A-Z]{4}-){3}[0-9A-Z]{4})\/?$/i;
 
 const website = () => Services.prefs.getStringPref("hilal.share.base-url");
+// Where Boosts were shared before
+const OLD_WEBSITE = "https://hilal-browser.vercel.app";
 
 async function request(path, options) {
   const response = await fetch(website() + path, {
@@ -46,7 +48,9 @@ const isPicture = url => /^data:image\/(jpeg|png|webp);base64,/.test(url);
 
 // The id of the Boost that a browser shows on the website
 function sharedIn({ currentURI: { prePath, filePath } }) {
-  return prePath == website() ? filePath.match(SHARE_PATH)?.[1] : null;
+  return [website(), OLD_WEBSITE].includes(prePath)
+    ? filePath.match(SHARE_PATH)?.[1]
+    : null;
 }
 
 // What pages have offered already. One page can show several Boosts.

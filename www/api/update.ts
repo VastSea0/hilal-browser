@@ -28,7 +28,7 @@ const NO_UPDATE = '<?xml version="1.0"?>\n<updates></updates>\n';
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   res.setHeader("Content-Type", "text/xml; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
-  const url = new URL(req.url ?? "", "https://hilal-browser.vercel.app");
+  const url = new URL(req.url ?? "", "https://www.hilalbrowser.com");
   try {
     const manifest = await fetchManifest();
     res.end(manifest ? answerUpdateCheck(url.searchParams.get("path") ?? "", manifest) : NO_UPDATE);
