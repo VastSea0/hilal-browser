@@ -98,7 +98,7 @@ class CommandBarTest(BrowserTest):
             """
         )
         self.assertTrue(self.browser.js(self.IS_OPEN))
-        self.assertEqual(self.browser.js("return getComputedStyle(gURLBar).opacity"), "1")
+        self.browser.wait("return getComputedStyle(gURLBar).opacity == '1'")
 
     def test_new_tab_page_opens_without_it(self):
         self.set_prefs({"hilal.newtab.mode": "page"})

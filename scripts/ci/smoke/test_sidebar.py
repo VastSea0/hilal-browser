@@ -28,10 +28,10 @@ class SidebarTest(BrowserTest):
         self.set_prefs(prefs)
         self.browser.wait(
             """
-              const { left, right } = document.getElementById("urlbar").getBoundingClientRect();
+              const { right } = document.getElementById("urlbar").getBoundingClientRect();
               const sidebar = document.getElementById("sidebar-container").getBoundingClientRect();
               const button = document.getElementById("sidebar-button").getBoundingClientRect();
-              return args[0] ? right < sidebar.right && button.bottom > innerHeight - 60 : left > sidebar.right && button.top < 60;
+              return args[0] ? right < sidebar.right && button.bottom > innerHeight - 60 : right > sidebar.right && button.top < 60;
             """,
             prefs == COLUMN,
         )
