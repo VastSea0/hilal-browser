@@ -84,8 +84,20 @@
     max-width: none;
   }
 
-  &:has(toolbarspring) :is(#urlbar-container, #wrapper-urlbar-container) {
-    max-width: 720px;
+  &:has(toolbarspring:not(#vertical-spacer)) {
+    :is(#urlbar-container, #wrapper-urlbar-container) {
+      max-width: 720px;
+    }
+
+    /* Firefox keeps this one free to drag the window with. */
+    :is(#vertical-spacer, #wrapper-vertical-spacer) {
+      display: none;
+    }
+  }
+
+  /* It cannot be moved, so the editor does not draw it. */
+  #vertical-spacer {
+    outline: none;
   }
 }
 

@@ -161,6 +161,12 @@ class ToolbarEditorTest(BrowserTest):
         self.browser.wait(f"return (() => {{ {height} }})() > args[0]", normal)
         self.browser.click("[name=hilal-editor-address][value=wide]")
         self.assertNotIn("spring", self.toolbar())
+        self.browser.wait(
+            """
+              const [bar, button] = ["urlbar", "hilal-colors-button"].map(id => document.getElementById(id).getBoundingClientRect());
+              return button.left - bar.right < 20;
+            """
+        )
         self.browser.flip('[name="hilal.addressbar.copyLink"]')
         self.browser.wait("return !Services.prefs.getBoolPref('hilal.addressbar.copyLink')")
         self.show("sidebar")
