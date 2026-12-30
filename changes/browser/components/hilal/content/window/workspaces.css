@@ -3,7 +3,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /* What Hilal adds to the sidebar: the row of workspaces, and the heading above
-   the tabs. */
+   the tabs. They are in line with the icons of the tabs, and on the other side
+   with their close buttons. */
 
 /* A workspace's emoji on its shape, in its color: see HilalShapes.draw. The
    shape is twice as large as the emoji. */
@@ -44,9 +45,8 @@
 
 #hilal-workspaces {
   flex-wrap: wrap;
-  justify-content: center;
   gap: 4px;
-  padding: 6px var(--hilal-gap);
+  padding: 6px calc(var(--hilal-edge) - 17px);
 
   @media not -moz-pref("hilal.workspaces.enabled") {
     display: none;
@@ -67,6 +67,7 @@
     flex-direction: column;
     flex-wrap: nowrap;
     align-items: center;
+    padding-inline: 0;
     max-height: 40%;
     overflow-y: auto;
     scrollbar-width: none;
@@ -132,7 +133,7 @@
 #hilal-tabs-heading {
   gap: 2px;
   min-height: 36px;
-  padding-inline: 20px var(--hilal-gap);
+  padding-inline: calc(var(--hilal-edge) - 8px) calc(var(--hilal-edge) - 14px);
 
   #sidebar-container:not([sidebar-launcher-expanded]) & {
     display: none;

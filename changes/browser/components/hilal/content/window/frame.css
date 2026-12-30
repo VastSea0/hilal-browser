@@ -112,6 +112,11 @@
 
 /* The sidebar */
 
+:root {
+  /* From its side to the middle of the icons */
+  --hilal-edge: 26px;
+}
+
 #sidebar-container[sidebar-launcher-expanded] {
   width: 268px;
 }

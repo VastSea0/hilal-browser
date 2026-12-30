@@ -17,8 +17,9 @@
     --hilal-row: 46px;
     --hilal-footer: 48px;
     /* The last row's buttons. The first three are the sidebar's own. */
-    --hilal-tool: 32px;
-    --hilal-tools-width: calc(3 * var(--hilal-tool) + 6px);
+    --hilal-tool: 30px;
+    --hilal-tools-margin: calc(var(--hilal-edge) - var(--hilal-tool) / 2);
+    --hilal-tools-width: calc(3 * var(--hilal-tool) + var(--hilal-tools-margin));
     /* Where the navigation buttons start in the first row, and the insets of
        the window buttons */
     --hilal-navigation-start: var(--hilal-gap);
@@ -44,7 +45,7 @@
 
     #sidebar-container {
       /* Room for eight buttons in the last row */
-      min-width: calc(var(--hilal-tools-width) + 5 * var(--hilal-tool) + 6px);
+      min-width: calc(var(--hilal-tools-width) + 5 * var(--hilal-tool) + var(--hilal-tools-margin));
       anchor-name: --hilal-column;
       padding-top: calc(2 * var(--hilal-row) - 4px + var(--hilal-menu-bar, 0px));
     }
@@ -91,7 +92,7 @@
       min-width: 0;
       height: var(--hilal-footer);
       margin-inline-start: var(--hilal-tools-width);
-      padding-inline-end: 6px;
+      padding-inline-end: var(--hilal-tools-margin);
       pointer-events: auto;
       --toolbar-padding-inline: 0px;
       --toolbarbutton-padding-inner: calc((var(--hilal-tool) - 16px) / 2);

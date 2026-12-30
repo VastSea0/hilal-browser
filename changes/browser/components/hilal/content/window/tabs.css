@@ -59,7 +59,8 @@
 }
 
 #tabbrowser-tabs[orient="vertical"][expanded] {
-  --hilal-group-indent: 27px;
+  /* The icons in a folder start where its name does. */
+  --hilal-group-indent: 24px;
 
   gap: 2px;
 
@@ -105,9 +106,9 @@
     align-self: stretch;
     height: var(--tab-min-height);
     margin: 0;
-    padding-inline: 38px 12px;
+    padding-inline: 34px 12px;
     border-radius: var(--tab-border-radius);
-    background: url("chrome://browser/content/hilal/icons/folder-open.svg") left 12px center / 18px no-repeat;
+    background: url("chrome://browser/content/hilal/icons/folder-open.svg") left 9px center / 18px no-repeat;
     -moz-context-properties: fill;
     fill: light-dark(var(--tab-group-color), var(--tab-group-color-invert));
     color: inherit;
@@ -120,7 +121,7 @@
     }
 
     &:-moz-locale-dir(rtl) {
-      background-position-x: right 12px;
+      background-position-x: right 9px;
     }
 
     &:hover {
@@ -130,6 +131,20 @@
     tab-group[collapsed] & {
       background-image: url("chrome://browser/content/hilal/icons/folder.svg");
     }
+  }
+
+  /* See HilalSidebarMotion.sys.mjs. */
+  tab-group[hilal-closes] > .tabbrowser-tab:not([hidden]) {
+    display: flex;
+  }
+
+  /* Below the middle of the folder */
+  .tab-group-line {
+    inset-inline-start: 1px;
+  }
+
+  .tab-close-button {
+    margin-inline-end: -5px;
   }
 
   tab-group > .tabbrowser-tab,
@@ -148,6 +163,15 @@
   }
 }
 
+/* The dot of a tab that has something new is in front of its icon. */
+#tabbrowser-tabs[orient="vertical"][expanded] #tabbrowser-arrowscrollbox .tab-content:is([attention], [titlechanged]):not([selected]) {
+  background-position: left 9px center !important;
+
+  &:-moz-locale-dir(rtl) {
+    background-position-x: right 9px !important;
+  }
+}
+
 #tabbrowser-tabs[tablist-has-focus] .tab-group-label.tablist-keyboard-focus {
   outline: var(--focus-outline) !important;
 }
@@ -161,4 +185,11 @@
 /* A group whose tabs are all in other workspaces */
 tab-group:not(:has(.tabbrowser-tab:not([hidden]))) {
   display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tab-background,
+  .tab-group-label {
+    transition: background-color 120ms;
+  }
 }

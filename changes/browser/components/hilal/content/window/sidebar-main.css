@@ -28,7 +28,7 @@
   .tools-and-extensions[orientation="horizontal"] {
     gap: 0;
     padding: 0;
-    padding-inline-start: 6px;
+    padding-inline-start: calc(var(--hilal-edge) - var(--hilal-tool, 36px) / 2);
   }
 }
 
