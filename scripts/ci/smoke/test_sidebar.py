@@ -76,6 +76,7 @@ class SidebarTest(BrowserTest):
         self.need_mouse()
         self.set_prefs({"ui.prefersReducedMotion": 0})
         self.set_layout(COLUMN)
+        self.addCleanup(self.browser.js, "SidebarController.handleToolbarButtonClick()")
         self.browser.point_with_mouse("#sidebar-button")
         self.browser.wait("return document.getElementById('navigator-toolbox').matches(':hover')")
         self.browser.mouse.press()
