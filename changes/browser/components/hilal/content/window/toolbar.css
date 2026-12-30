@@ -32,6 +32,18 @@
       --urlbarview-text-color-action: var(--primary);
       --urlbarview-separator-color: var(--hilal-popup-line);
     }
+
+    /* What a theme from addons.mozilla.org does not color */
+    &[lwtheme] {
+      --toolbar-field-border-color-focus: var(--primary);
+      --urlbarview-background-color-selected: var(--hilal-tonal);
+      --urlbarview-text-color-selected: var(--hilal-on-tonal);
+
+      /* The page must not shine through the results. */
+      .urlbar[breakout-extend] > .urlbar-background {
+        background: linear-gradient(var(--toolbar-field-background-color-focus) 0 0) light-dark(white, black);
+      }
+    }
   }
 
   &[uidensity="compact"] {

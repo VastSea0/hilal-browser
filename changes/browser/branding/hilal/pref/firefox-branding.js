@@ -183,6 +183,9 @@ pref("hilal.workspaces.active", "default");
 pref("hilal.workspaces.pinned.public", true); // Pinned tabs show everywhere.
 pref("hilal.workspaces.groups.public", false);
 
+// Pages are dark with a dark theme, and light with a light one.
+pref("browser.theme.unified-color-scheme", true);
+
 pref("hilal.theme.accentMode", "workspace"); // or "global"
 pref("hilal.theme.globalAccentColor", "#af51f5");
 pref("hilal.theme.followSite", false); // Take the accent from the page.

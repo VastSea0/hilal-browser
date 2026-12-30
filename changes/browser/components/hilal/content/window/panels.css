@@ -12,7 +12,7 @@
 
 @media not (forced-colors) {
   /* A theme with its own color for panels */
-  :root[lwt-popup] {
+  :root[lwt-popup] :is(panel, menupopup) {
     --hilal-segment: color-mix(in srgb, var(--panel-text-color) 7%, var(--panel-background-color));
   }
 }

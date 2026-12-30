@@ -23,6 +23,10 @@
     --tabstrip-inner-border: none;
   }
 
+  &[lwtheme] {
+    --tab-selected-outline-color: var(--lwt-tab-line-color, color-mix(in srgb, currentColor 30%, transparent));
+  }
+
   /* The sidebar has the color of the system's title bars then. */
   @media (forced-colors) {
     --tab-attention-dot-color: currentColor !important;

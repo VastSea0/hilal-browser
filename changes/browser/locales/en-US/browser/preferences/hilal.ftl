@@ -27,6 +27,10 @@ hilal-settings-overview-import =
 
 hilal-settings-theme-mode =
     .label = Theme
+# While a theme from addons.mozilla.org is on
+hilal-settings-theme-mode-installed =
+    .label = Theme
+    .description = Hilal wears a theme that you installed.
 hilal-settings-theme-mode-system =
     .label = { hilal-welcome-theme-system }
 hilal-settings-theme-mode-light =

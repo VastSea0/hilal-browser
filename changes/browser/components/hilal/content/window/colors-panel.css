@@ -18,6 +18,11 @@
     display: none;
   }
 
+  /* A theme from addons.mozilla.org colors the whole frame. */
+  :root[lwtheme] & fieldset:has(#hilal-colors-gradient) {
+    display: none;
+  }
+
   moz-toggle {
     grid-column: 1 / -1;
   }

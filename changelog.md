@@ -23,6 +23,7 @@ The Android app has its own file, `android/changelog.md`.
 - Downloads and site information look like the menu: rows with room around them. Menus on Linux are as roomy as on Windows.
 - The menu of a workspace says Move left and Move right, as the workspaces are next to each other.
 - Panels and menus have a thin edge, so that they stand out from dark pages.
+- Themes from addons.mozilla.org color Hilal's new tab page too, and a dark theme makes Settings and other pages of Hilal dark. The picture of a theme fades out in the sidebar. The glass window is not offered while such a theme is on, as it cannot be seen.
 
 ### Fixed
 
@@ -31,6 +32,7 @@ The Android app has its own file, `android/changelog.md`.
 - The accent color in Settings is that of your workspace, unless you chose one color for all. The page used to say nothing about it.
 - The menu of a page no longer has two lines next to each other, and the add-ons page no longer touches the edge of a narrow window.
 - The buttons at the bottom of a hidden sidebar no longer turn into a menu for a moment when it comes back.
+- With a theme that you installed, the page no longer shines through the results below the address bar, and the buttons and the name of the workspace can be read on Firefox's Alpenglow.
 
 ## [0.6.0] - 2026-12-27
 

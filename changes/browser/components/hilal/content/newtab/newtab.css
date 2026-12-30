@@ -24,6 +24,16 @@
   font: 14px/1.4 system-ui;
 }
 
+/* A theme with colors for this page */
+:root[lwt-newtab] {
+  --none: var(--newtab-background-color, var(--surface));
+  color-scheme: light;
+
+  &[lwt-newtab-brighttext] {
+    color-scheme: dark;
+  }
+}
+
 @media -moz-pref("hilal.newtab.background", "tint") {
   :root {
     --page: var(--tint);

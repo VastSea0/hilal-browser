@@ -1,4 +1,8 @@
-"""The colors button of the toolbar and its panel."""
+"""The colors of the window: the colors button of the toolbar, and themes."""
+
+import json
+import tempfile
+from pathlib import Path
 
 from .browser import wait_for
 from .case import BrowserTest
@@ -107,6 +111,88 @@ class ModeTest(BrowserTest):
         self.addCleanup(self.browser.js, SET_MODES, "system")
         self.browser.js(SET_MODES, "light", "dark", "light", "dark")
         self.assertTrue(self.browser.js("return matchMedia('(prefers-color-scheme: dark)').matches"))
+
+
+class InstalledThemeTest(BrowserTest):
+    """A theme from addons.mozilla.org replaces the colors of the frame."""
+
+    def install(self, **theme):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        (Path(folder.name) / "stars.svg").write_text(
+            """
+              <svg xmlns="http://www.w3.org/2000/svg" width="3000" height="200">
+                <rect width="3000" height="200" fill="#0000ff"/>
+              </svg>
+            """
+        )
+        manifest = {
+            "manifest_version": 2,
+            "name": "Test",
+            "version": "1",
+            "browser_specific_settings": {"gecko": {"id": "theme@hilal.test"}},
+            "theme": theme,
+        }
+        (Path(folder.name) / "manifest.json").write_text(json.dumps(manifest))
+        self.addCleanup(self.browser.js, SET_MODES, "system")
+        self.browser.js(
+            """
+              const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
+              const { FileUtils } = ChromeUtils.importESModule("resource://gre/modules/FileUtils.sys.mjs");
+              await AddonManager.installTemporaryAddon(new FileUtils.File(args[0]));
+            """,
+            folder.name,
+        )
+        self.browser.wait("return document.documentElement.hasAttribute('lwtheme')")
+
+    def wait_for_color(self, place, color):
+        wait_for(lambda: self.browser.color_at(*place)[:3] == color, lambda _: f"It is not {color}")
+
+    def test_dark_theme(self):
+        """The pages are dark too, and a picture does not end at a line in the sidebar."""
+        self.install(
+            images={"theme_frame": "stars.svg"},
+            colors={"frame": "#200000", "tab_background_text": "#ffffff", "ntp_background": "#002000", "ntp_text": "#ffffff"},
+        )
+        self.open_tab()
+        with self.browser.in_page():
+            self.assertTrue(self.browser.js("return matchMedia('(prefers-color-scheme: dark)').matches"))
+        self.browser.press("Accel+T")
+        page = self.browser.js(
+            """
+              const { left, top, width } = gBrowser.selectedBrowser.getBoundingClientRect();
+              return [left + width / 2, top + 40];
+            """
+        )
+        self.wait_for_color(page, [0, 32, 0])
+        red, _, blue, _ = zip(*(self.browser.color_at(3, y) for y in range(0, 240, 20)))
+        self.assertEqual([blue[0], red[-1], blue[-1]], [255, 32, 0])
+        self.assertLess(max(before - after for before, after in zip(blue, blue[1:])), 80)
+        self.browser.screenshot("installed-theme")
+
+    def test_pattern(self):
+        """It is made for the tabs along the top, and is too dark for the text in the sidebar."""
+        self.install(
+            images={"additional_backgrounds": ["stars.svg"]},
+            colors={"frame": "#ffffff", "toolbar": "rgba(255, 255, 255, 0.8)", "tab_background_text": "#111111"},
+        )
+        self.wait_for_color((3, 100), [204, 204, 255])
+
+    def test_what_a_theme_replaces_is_not_offered(self):
+        self.install(colors={"frame": "#ff7f50", "tab_background_text": "#111111"})
+        self.browser.click("#hilal-colors-button")
+        self.browser.wait("return document.querySelector('#customizationui-widget-panel')?.state == 'open'")
+        self.assertEqual(
+            self.browser.js(
+                """
+                  return ["accent", "hilal.glass.mode"].map(
+                    name => document.querySelector(`#PanelUI-hilal-colors [name="${name}"]`).checkVisibility()
+                  );
+                """
+            ),
+            [True, False],
+        )
+        self.browser.screenshot("installed-theme-colors-panel")
 
 
 class ContrastTest(BrowserTest):

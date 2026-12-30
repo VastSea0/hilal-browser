@@ -58,6 +58,36 @@
   }
 }
 
+/* A theme's picture is made for toolbars. Beside the tabs in the sidebar, it
+   fades into the color of the theme. */
+:root[lwtheme-image] {
+  --toolbox-background-image: var(--lwt-additional-images);
+  --toolbox-background-repeat: var(--lwt-background-tiling);
+  --toolbox-background-position: var(--lwt-background-alignment);
+  --toolbox-background-size: var(--lwt-background-size);
+
+  body::before {
+    content: var(--lwt-header-image);
+    display: flex;
+    position: absolute;
+    inset: 0 0 auto auto;
+    z-index: -1;
+    mask-image: linear-gradient(black 40%, transparent);
+  }
+}
+
+/* Alpenglow and others have a pattern for the row of tabs. Buttons and names
+   are hard to read on it without the color that such a theme gives toolbars. */
+@media -moz-pref("sidebar.verticalTabs") {
+  :root[style*="--lwt-additional-images"]:not([lwtheme-image]) body::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--toolbar-background-color);
+  }
+}
+
 .browser-titlebar:-moz-window-inactive {
   /* The frame does not fade in the background, so the toolbar should not. */
   opacity: 1 !important;

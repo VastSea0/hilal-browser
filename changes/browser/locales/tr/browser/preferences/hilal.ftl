@@ -27,6 +27,9 @@ hilal-settings-overview-import =
 
 hilal-settings-theme-mode =
     .label = Tema
+hilal-settings-theme-mode-installed =
+    .label = Tema
+    .description = Hilal, yüklediğiniz bir temayı kullanıyor.
 hilal-settings-theme-mode-system =
     .label = { hilal-welcome-theme-system }
 hilal-settings-theme-mode-light =

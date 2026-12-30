@@ -39,6 +39,12 @@ Preferences.addSetting({
   pref: "extensions.activeThemeID",
   get: () => HilalTheme.mode,
   set: mode => HilalTheme.setMode(mode),
+  getControlConfig: config => ({
+    ...config,
+    l10nId: HilalTheme.mode
+      ? "hilal-settings-theme-mode"
+      : "hilal-settings-theme-mode-installed",
+  }),
 });
 Preferences.addSetting({
   id: "hilalAccentMode",
@@ -71,7 +77,13 @@ Preferences.addSetting({
   id: "hilalFollowSite",
   pref: "hilal.theme.followSite",
 });
-Preferences.addSetting({ id: "hilalGlass", pref: "hilal.glass.mode" });
+Preferences.addSetting({
+  id: "hilalGlass",
+  pref: "hilal.glass.mode",
+  deps: ["hilalThemeMode"],
+  // An installed theme colors the whole frame.
+  visible: ({ hilalThemeMode }) => !!hilalThemeMode.value,
+});
 
 export const accentSwatches = {
   id: "hilalAccent",
