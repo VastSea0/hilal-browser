@@ -5,9 +5,13 @@
 /* Tabs are pills. In the sidebar, tab groups are folders and pinned tabs are
    tiles. */
 
+:root,
+:root[uidensity] {
+  --tab-min-height: max(var(--hilal-bar), calc(var(--tab-label-line-height) * 1em));
+}
+
 :root {
-  --tab-min-height: max(36px, calc(var(--tab-label-line-height) * 1em));
-  --tab-border-radius: 18px;
+  --tab-border-radius: calc(var(--hilal-bar) / 2);
   --tab-box-shadow: none;
 
   &:not([lwtheme]) {

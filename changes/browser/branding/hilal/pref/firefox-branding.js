@@ -174,6 +174,8 @@ pref("hilal.privacy.level", "standard"); // or "strict", "extreme"
 
 pref("hilal.toolbar.inSidebar", false); // Needs sidebar.verticalTabs.
 pref("hilal.toolbar.autohide", false); // For toolbars at the top.
+pref("hilal.addressbar.copyLink", true);
+pref("hilal.addressbar.boosts", true);
 
 pref("hilal.workspaces.enabled", true);
 pref("hilal.workspaces.data", "[]");

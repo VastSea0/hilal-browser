@@ -6,8 +6,10 @@
 
 :root {
   --toolbarbutton-border-radius: var(--hilal-pill);
-  --urlbar-min-height: 36px;
-  --urlbar-border-radius: 18px;
+  /* The height of the address bar and of a tab. Buttons have it too, less the
+     space between them. */
+  --hilal-bar: 36px;
+  --urlbar-border-radius: calc(var(--hilal-bar) / 2);
   --urlbarview-border-radius: 18px;
   --urlbar-inner-border-radius: 15px;
 
@@ -32,18 +34,45 @@
     }
   }
 
+  &[uidensity="compact"] {
+    --hilal-bar: 30px;
+  }
+
+  &[uidensity="touch"] {
+    --hilal-bar: 44px;
+  }
+
   /* Firefox puts the buttons closer together in narrow windows. */
   @media (width > 900px) {
     --toolbarbutton-padding-outer: 1px;
   }
 
   @media (width > 800px) {
-    --toolbarbutton-padding-inner: 9px;
+    --toolbarbutton-padding-inner: calc((var(--hilal-bar) - 18px) / 2);
   }
+}
+
+/* Firefox has other values for each density. */
+:root,
+:root[uidensity] {
+  --urlbar-min-height: var(--hilal-bar);
 }
 
 #nav-bar {
   border-top-style: none;
+}
+
+/* Between springs, the address bar is in the middle and no wider than an
+   address needs. */
+#nav-bar {
+  toolbarspring:not(#vertical-spacer),
+  [id^="wrapper-customizableui-special-spring"] {
+    max-width: none;
+  }
+
+  &:has(toolbarspring) :is(#urlbar-container, #wrapper-urlbar-container) {
+    max-width: 720px;
+  }
 }
 
 /* Its icon shows whether the sidebar is open. */
@@ -102,10 +131,18 @@
 
 #hilal-copy-link-button {
   list-style-image: url("chrome://global/skin/icons/link.svg");
+
+  @media not -moz-pref("hilal.addressbar.copyLink") {
+    display: none;
+  }
 }
 
 #hilal-boosts-button {
   list-style-image: url("chrome://browser/content/hilal/icons/boost.svg");
+
+  @media not -moz-pref("hilal.addressbar.boosts") {
+    display: none;
+  }
 
   /* A Boost is on. */
   &[active] {
