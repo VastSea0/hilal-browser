@@ -1,8 +1,12 @@
 """The sidebar: how things in it line up, and how they move."""
 
+import itertools
+
 from .case import BrowserTest
 
 COLUMN = {"hilal.toolbar.inSidebar": True}
+# Normal, compact and touch
+DENSITIES = (0, 1, 2)
 FRAMES = """
   const page = document.getElementById("tabbrowser-tabbox");
   const parts = args[0].map(id => document.getElementById(id));
@@ -44,19 +48,37 @@ class SidebarTest(BrowserTest):
         )
 
     def test_everything_is_in_line_with_the_icons_of_the_tabs(self):
-        for prefs in ({}, COLUMN):
-            with self.subTest(prefs):
+        self.browser.js("gBrowser.addTabGroup([gBrowser.addTrustedTab('about:blank')], { label: 'Folder' })")
+        self.open_tab()
+        for prefs, density in itertools.product(({}, COLUMN), DENSITIES):
+            with self.subTest(prefs, density=density):
+                self.set_prefs({"browser.uidensity": density})
                 self.set_layout(prefs)
-                self.open_tab()
                 width = self.browser.js("return document.getElementById('sidebar-container').clientWidth")
                 icon = self.center(".tabbrowser-tab[selected] .tab-icon-image")
                 for part in ("#hilal-workspaces > .hilal-workspace-emoji", "moz-button"):
                     self.assertAlmostEqual(self.center(part), icon, delta=1, msg=part)
+                # The icon of a folder is a background, 18 pixels wide.
+                folder = self.browser.js(
+                    """
+                      const label = document.querySelector("tab-group .tab-group-label");
+                      const { left } = document.getElementById("sidebar-container").getBoundingClientRect();
+                      return label.getBoundingClientRect().left - left + parseFloat(getComputedStyle(label).backgroundPositionX) + 9;
+                    """
+                )
+                self.assertAlmostEqual(folder, icon, delta=1)
                 end = self.center(".tabbrowser-tab[selected] .tab-close-button")
                 self.assertAlmostEqual(width - end, icon, delta=2)
                 parts = ["#hilal-new-tab-button"]
                 if prefs == COLUMN:
                     parts += ["#back-button", "#PanelUI-menu-button"]
+                    gap = self.browser.js(
+                        """
+                          const [bar, label] = ["urlbar", "hilal-tabs-label"].map(id => document.getElementById(id).getBoundingClientRect());
+                          return label.top - bar.bottom;
+                        """
+                    )
+                    self.assertGreater(gap, 8)
                 for part in parts:
                     self.assertAlmostEqual(self.center(part), icon if part == "#back-button" else end, delta=1, msg=part)
 

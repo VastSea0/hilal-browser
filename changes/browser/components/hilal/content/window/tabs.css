@@ -61,6 +61,8 @@
 #tabbrowser-tabs[orient="vertical"][expanded] {
   /* The icons in a folder start where its name does. */
   --hilal-group-indent: 24px;
+  /* To the middle of the icon, whatever the height of the tabs */
+  --tab-inline-padding: calc(var(--hilal-edge) - 8px);
 
   gap: 2px;
 

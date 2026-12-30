@@ -14,7 +14,7 @@
   :root:not([sidebar-expand-on-hover], [chromehidden~="toolbar"], [taskbartab]):has(
       #sidebar-container[sidebar-launcher-expanded] > sidebar-main:defined
     ) {
-    --hilal-row: 46px;
+    --hilal-row: calc(var(--hilal-bar) + 10px);
     --hilal-footer: 48px;
     /* The last row's buttons. The first three are the sidebar's own. */
     --hilal-tool: 30px;
