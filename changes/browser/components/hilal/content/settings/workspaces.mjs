@@ -2,6 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+import { getWindow } from "chrome://browser/content/hilal/settings/common.mjs";
 import { Preferences } from "chrome://global/content/preferences/Preferences.mjs";
 import { SettingGroupManager } from "chrome://browser/content/preferences/config/SettingGroupManager.mjs";
 import { SettingPaneManager } from "chrome://browser/content/preferences/config/SettingPaneManager.mjs";
@@ -9,12 +10,12 @@ import { SettingPaneManager } from "chrome://browser/content/preferences/config/
 const { HilalWorkspaceDialog } = ChromeUtils.importESModule(
   "moz-src:///browser/components/hilal/workspaces/HilalWorkspaceDialog.sys.mjs"
 );
+const { HilalShapes } = ChromeUtils.importESModule(
+  "moz-src:///browser/components/hilal/workspaces/HilalShapes.sys.mjs"
+);
 const { HilalWorkspaces } = ChromeUtils.importESModule(
   "moz-src:///browser/components/hilal/workspaces/HilalWorkspaces.sys.mjs"
 );
-
-/** @returns {Window} The browser window, which changes if the tab is dragged out. */
-const getWindow = () => window.browsingContext.topChromeWindow;
 
 Preferences.addAll([
   { id: "hilal.workspaces.enabled", type: "bool" },
@@ -55,15 +56,26 @@ Preferences.addSetting({
     options: HilalWorkspaces.list.map((workspace, _index, list) => ({
       key: workspace.id,
       control: "moz-box-item",
-      controlAttrs: { label: `${workspace.emoji} ${workspace.name}` },
-      options: ["edit", "delete"].map(action => ({
-        control: "moz-button",
-        iconSrc: `chrome://global/skin/icons/${action == "edit" ? "edit-outline" : action}.svg`,
-        l10nId: `hilal-settings-workspace-${action}`,
-        l10nArgs: { name: workspace.name },
-        disabled: action == "delete" && list.length == 1,
-        controlAttrs: { slot: "actions", action, value: workspace.id },
-      })),
+      controlAttrs: { label: workspace.name },
+      options: [
+        {
+          control: "span",
+          controlAttrs: {
+            class: "hilal-workspace-emoji",
+            slot: "actions-start",
+            style: HilalShapes.toStyle(workspace),
+            ".textContent": workspace.emoji,
+          },
+        },
+        ...["edit", "delete"].map(action => ({
+          control: "moz-button",
+          iconSrc: `chrome://global/skin/icons/${action == "edit" ? "edit-outline" : action}.svg`,
+          l10nId: `hilal-settings-workspace-${action}`,
+          l10nArgs: { name: workspace.name },
+          disabled: action == "delete" && list.length == 1,
+          controlAttrs: { slot: "actions", action, value: workspace.id },
+        })),
+      ],
     })),
   }),
   onUserClick({ target }) {

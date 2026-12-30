@@ -126,7 +126,7 @@ def assemble(tag):
         "appVersion": build["version"],
         "buildID": build["buildid"],
         "channel": "hilal-release",
-        "detailsURL": f"https://hilal-browser.vercel.app/changelog#{tag}",
+        "detailsURL": f"https://www.hilalbrowser.com/changelog#{tag}",
         "updates": updates,
     }
     (DIST / "hilal-update-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")

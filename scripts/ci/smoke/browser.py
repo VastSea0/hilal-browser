@@ -313,7 +313,7 @@ class Browser:
         self.point_with_mouse(source)
         self.mouse.press()
         self.point_with_mouse(target, x, y)
-        time.sleep(0.3)
+        self.mouse.linger()
         self.mouse.release()
         self.pause()
         self.point_with_mouse("#tabbrowser-tabbox")

@@ -8,18 +8,16 @@
    next to the sidebar's own.
 
    It needs the open sidebar with vertical tabs. When the sidebar is folded to
-   icons, and while toolbars are being customized, the toolbox is at the top as
-   in Firefox. */
+   icons, the toolbox is at the top as in Firefox. */
 
 @media -moz-pref("hilal.toolbar.inSidebar") and -moz-pref("sidebar.verticalTabs") {
-  :root:not([customizing], [sidebar-expand-on-hover], [chromehidden~="toolbar"], [taskbartab]):has(
-      #sidebar-container[sidebar-launcher-expanded] > sidebar-main:defined
-    ) {
-    --hilal-row: 46px;
+  :root:not([sidebar-expand-on-hover], [chromehidden~="toolbar"], [taskbartab]):has(#sidebar-container[sidebar-launcher-expanded] > sidebar-main:defined) {
+    --hilal-row: calc(var(--hilal-bar) + 10px);
     --hilal-footer: 48px;
     /* The last row's buttons. The first three are the sidebar's own. */
-    --hilal-tool: 32px;
-    --hilal-tools-width: calc(3 * var(--hilal-tool) + 6px);
+    --hilal-tool: 30px;
+    --hilal-tools-margin: calc(var(--hilal-edge) - var(--hilal-tool) / 2);
+    --hilal-tools-width: calc(3 * var(--hilal-tool) + var(--hilal-tools-margin));
     /* Where the navigation buttons start in the first row, and the insets of
        the window buttons */
     --hilal-navigation-start: var(--hilal-gap);
@@ -45,7 +43,7 @@
 
     #sidebar-container {
       /* Room for eight buttons in the last row */
-      min-width: calc(var(--hilal-tools-width) + 5 * var(--hilal-tool) + 6px);
+      min-width: calc(var(--hilal-tools-width) + 5 * var(--hilal-tool) + var(--hilal-tools-margin));
       anchor-name: --hilal-column;
       padding-top: calc(2 * var(--hilal-row) - 4px + var(--hilal-menu-bar, 0px));
     }
@@ -92,7 +90,7 @@
       min-width: 0;
       height: var(--hilal-footer);
       margin-inline-start: var(--hilal-tools-width);
-      padding-inline-end: 6px;
+      padding-inline-end: var(--hilal-tools-margin);
       pointer-events: auto;
       --toolbar-padding-inline: 0px;
       --toolbarbutton-padding-inner: calc((var(--hilal-tool) - 16px) / 2);
@@ -115,28 +113,29 @@
       }
     }
 
-    #back-button,
-    #forward-button,
-    #stop-reload-button {
+    /* While the toolbar is being customized, every button has a wrapper. */
+    :is(#back-button, #forward-button, #stop-reload-button):not(toolbarpaletteitem > *),
+    :is(#wrapper-back-button, #wrapper-forward-button, #wrapper-stop-reload-button) {
       position: absolute;
       inset-block-start: calc((var(--hilal-row) - 34px) / 2);
       padding-inline: 1px;
       --toolbarbutton-padding-inner: 9px;
     }
 
-    #back-button {
+    :is(#back-button, #wrapper-back-button) {
       inset-inline-start: var(--hilal-navigation-start);
     }
 
-    #forward-button {
+    :is(#forward-button, #wrapper-forward-button) {
       inset-inline-start: calc(var(--hilal-navigation-start) + 36px);
     }
 
-    #stop-reload-button {
+    :is(#stop-reload-button, #wrapper-stop-reload-button) {
       inset-inline-start: calc(var(--hilal-navigation-start) + 72px);
     }
 
-    #urlbar-container {
+    #urlbar-container:not(toolbarpaletteitem > *),
+    #wrapper-urlbar-container {
       position: absolute;
       inset-block-start: calc(var(--hilal-row) - 4px);
       inset-inline: var(--hilal-gap);
@@ -154,8 +153,45 @@
       width: max(var(--urlbar-width), min(560px, 90vw));
     }
 
-    #nav-bar toolbarspring {
+    #nav-bar :is(toolbarspring, [id^="wrapper-customizableui-special-spring"], #wrapper-vertical-spacer) {
       display: none;
+    }
+
+    /* While it is being customized, all buttons show on a card above the
+       sidebar's own ones, in as many rows as they need. */
+    #nav-bar[customizing] {
+      height: auto;
+      margin: 0 var(--hilal-gap) var(--hilal-footer);
+      padding: 6px;
+      border-radius: 16px;
+      background: var(--hilal-raised);
+      box-shadow: var(--hilal-raised-shadow);
+
+      > #nav-bar-customization-target {
+        flex-wrap: wrap;
+        justify-content: start;
+        overflow: visible;
+      }
+
+      #urlbar-container {
+        flex: 1;
+        margin: 0;
+      }
+
+      /* CustomizeMode gives it a border where a button will be dropped. */
+      toolbarpaletteitem[dragover] {
+        border-radius: 0;
+        border-inline-color: var(--primary);
+        transition: none;
+      }
+
+      toolbarpaletteitem[dragover="before"] {
+        margin-inline-start: -2px;
+      }
+
+      toolbarpaletteitem[dragover="after"] {
+        margin-inline-end: -2px;
+      }
     }
 
     #PersonalToolbar {

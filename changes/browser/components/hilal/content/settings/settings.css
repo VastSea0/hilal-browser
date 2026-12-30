@@ -5,9 +5,12 @@
 /* What Settings needs besides the look of all of Firefox's pages, which is in
    theme/pages.css. */
 
+@import url("chrome://browser/content/hilal/theme/workspace-emoji.css");
+
 /* Firefox gives Settings and its dialogs grays of their own. */
 :root {
   --background-color-canvas: var(--surface);
+  --hilal-row-inset: 20px;
 }
 
 dialog,
@@ -23,6 +26,20 @@ dialog {
   &:focus-visible {
     outline: none;
   }
+}
+
+/* It has the focus from the start, which needs no loud ring. */
+#searchInput {
+  --focus-outline: 1px solid var(--outline);
+}
+
+.main-content {
+  --search-container-padding: 20px;
+}
+
+/* Room for the ring around the back button. */
+setting-pane[data-subpanel] > section > moz-page-header {
+  --space-small: 12px;
 }
 
 /* The icon of a page's title sits on a shape, which turns as the page opens. */
@@ -61,9 +78,210 @@ setting-pane:not([data-subpanel]) > section > moz-page-header {
   }
 }
 
+/* A group is a title with a stack of rows. Firefox has a card around it. */
+setting-pane > section {
+  gap: 28px;
+}
+
+setting-group > moz-card {
+  --card-background-color: transparent;
+  --card-padding-block: 0;
+  --card-padding-inline: 0;
+}
+
+/* The title and the text under it start where the text in the rows does. */
+setting-group moz-fieldset {
+  padding-inline: var(--hilal-row-inset);
+
+  &::part(inputs) {
+    gap: 2px;
+    margin-inline: calc(-1 * var(--hilal-row-inset));
+  }
+
+  &[label]::part(inputs) {
+    margin-block-start: 12px;
+  }
+}
+
+setting-control {
+  --hilal-row-start: 6px;
+  --hilal-row-end: 6px;
+
+  &:nth-child(1 of :not([hidden])),
+  &:has(> :is(moz-button, moz-fieldset, moz-message-bar)) + & {
+    --hilal-row-start: 20px;
+  }
+
+  &:nth-last-child(1 of :not([hidden])),
+  &:has(+ & > :is(moz-button, moz-fieldset, moz-message-bar)) {
+    --hilal-row-end: 20px;
+  }
+
+  /* A group within the group */
+  &:has(> moz-fieldset):not(:nth-child(1 of :not([hidden]))) {
+    margin-block-start: 16px;
+  }
+
+  /* Firefox takes back the gap that it has between the rows. */
+  &[hidden]:has(> moz-message-bar):not([slot="nested"], :last-child) {
+    margin-block-start: -2px;
+  }
+}
+
+setting-group moz-fieldset > setting-control {
+  > :is(
+      moz-checkbox,
+      moz-input-color,
+      moz-input-folder,
+      moz-input-number,
+      moz-input-password,
+      moz-input-text,
+      moz-radio-group,
+      moz-select,
+      moz-toggle,
+      moz-visual-picker
+    ):not([hidden]) {
+    display: block;
+    box-sizing: border-box;
+    padding: 14px var(--hilal-row-inset);
+    border-radius: var(--hilal-row-start) var(--hilal-row-start) var(--hilal-row-end) var(--hilal-row-end);
+    background-color: var(--surface-container-low);
+  }
+
+  > :is(moz-radio-group, moz-visual-picker)::part(fieldset) {
+    --font-weight-semibold: normal;
+    --fieldset-description-font-size: var(--font-size-small);
+  }
+
+  > :is(moz-box-button, moz-box-item, moz-box-link) {
+    --box-border-radius-start: var(--hilal-row-start);
+    --box-border-radius-end: var(--hilal-row-end);
+  }
+
+  > moz-box-group {
+    border-radius: var(--hilal-row-start) var(--hilal-row-start) var(--hilal-row-end) var(--hilal-row-end);
+  }
+
+  > moz-button {
+    margin-block: 8px;
+  }
+}
+
+moz-box-group > setting-control:not([hidden]) {
+  display: block;
+}
+
+/* Firefox leaves room for a label that it does not have. */
+#defaultEngineNormal {
+  max-width: none;
+}
+
+/* They have a box inside. */
+update-information,
+update-state {
+  --box-border-block-start: none;
+  --box-border-block-end: none;
+  display: block;
+  padding-inline: 4px;
+  background-color: var(--surface-container-low);
+}
+
+/* It lies in the row that it belongs to. */
+setting-control[slot="nested"] > :is(moz-box-button, moz-box-link) {
+  --box-padding: 10px 0;
+}
+
+/* Its field is the row itself. */
+moz-input-color {
+  --input-color-background-color: transparent;
+  --input-color-border-color: transparent;
+  --input-color-space-padding-inline: 0;
+  --input-color-space-padding-block: 0;
+}
+
+moz-promo {
+  --promo-background-color: var(--surface-container-low);
+  --promo-border-radius: 20px;
+}
+
 /* Three tiles wrap in a narrow window instead of breaking their words. */
 .setting-chooser-item {
   min-width: 7em;
+}
+
+/* Choices next to each other, at the end of the row */
+.hilal-segments {
+  &::part(fieldset) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 20px;
+  }
+
+  &::part(inputs) {
+    grid-area: 1 / 2;
+    flex-wrap: nowrap;
+    gap: 2px;
+    margin: 0;
+  }
+
+  &[description]::part(inputs) {
+    grid-row-end: span 2;
+  }
+
+  moz-visual-picker-item {
+    --visual-picker-item-border-width: 0px;
+    --visual-picker-item-border-width-checked: 0px;
+    --visual-picker-item-border-radius: inherit;
+    border-radius: 6px;
+    background-color: var(--secondary-container);
+    color: var(--on-secondary-container);
+    transition: border-radius 200ms;
+
+    &:first-child {
+      border-start-start-radius: 18px;
+      border-end-start-radius: 18px;
+    }
+
+    &:last-child {
+      border-start-end-radius: 18px;
+      border-end-end-radius: 18px;
+    }
+
+    &:hover {
+      background-color: color-mix(in srgb, currentColor 8%, var(--secondary-container));
+    }
+
+    &[checked] {
+      border-radius: 18px;
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+  }
+
+  span {
+    display: grid;
+    align-items: center;
+    height: 36px;
+    padding-inline: 16px;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 760px) {
+    &::part(fieldset) {
+      display: block;
+    }
+
+    &::part(inputs) {
+      margin-block-start: 8px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    moz-visual-picker-item {
+      transition: none;
+    }
+  }
 }
 
 .hilal-swatch,
@@ -84,4 +302,8 @@ setting-pane:not([data-subpanel]) > section > moz-page-header {
 
 .ai-controls-description {
   --ai-controls-description-background-color: var(--surface-container-low);
+}
+
+moz-box-item > .hilal-workspace-emoji {
+  font-size: 18px;
 }

@@ -3,6 +3,11 @@ Vertical tabs start in an open sidebar that its button hides as a whole.
 Firefox would keep a column of icons, and would leave the sidebar folded when it
 comes back.
 
+The sidebar slides out of the window and back: see HilalSidebarMotion.sys.mjs.
+Its tools do not have to move into a menu then. Firefox means to watch whether
+their list has room for them, but it starts before there is a list, and then
+watches whether they are in the window.
+
 The picture of an empty list gets Hilal's colors; without them it is black.
 
 diff --git a/browser/components/sidebar/SidebarManager.sys.mjs b/browser/components/sidebar/SidebarManager.sys.mjs
@@ -32,10 +37,21 @@ index 15c466af31de..d8127f785c1a 100644
          this.launcherVisible = visible;
          break;
 diff --git a/browser/components/sidebar/browser-sidebar.js b/browser/components/sidebar/browser-sidebar.js
-index 947f026af920..90786f496575 100644
+index 947f026af920..fd860865b2ee 100644
 --- a/browser/components/sidebar/browser-sidebar.js
 +++ b/browser/components/sidebar/browser-sidebar.js
-@@ -2401,13 +2401,10 @@ var SidebarController = {
+@@ -1445,7 +1445,9 @@ var SidebarController = {
+       await this.toggleExpandOnHover(initialExpandedValue);
+     }
+ 
+-    if (this._animationEnabled && !window.gReduceMotion) {
++    if (!expandOnToggle) {
++      window.gHilalSidebarMotion?.slide();
++    } else if (this._animationEnabled && !window.gReduceMotion) {
+       this._animateSidebarContainer();
+     }
+ 
+@@ -2401,13 +2403,10 @@ var SidebarController = {
      // Re-render sidebar-main so that templating is updated
      // for proper keyboard navigation for Tools
      this.sidebarMain.requestUpdate();
@@ -53,6 +69,30 @@ index 947f026af920..90786f496575 100644
      }
    },
  
+diff --git a/browser/components/sidebar/sidebar-main.mjs b/browser/components/sidebar/sidebar-main.mjs
+index 46b602611d68..026c4014d672 100644
+--- a/browser/components/sidebar/sidebar-main.mjs
++++ b/browser/components/sidebar/sidebar-main.mjs
+@@ -210,7 +210,7 @@ export default class SidebarMain extends MozLitElement {
+         }
+       },
+       {
+-        root: this.buttonGroup,
++        root: this._sidebarContainer,
+         rootMargin: "0px",
+         threshold: 0.5,
+       }
+@@ -810,6 +810,10 @@ export default class SidebarMain extends MozLitElement {
+         rel="stylesheet"
+         href="chrome://browser/content/sidebar/sidebar-main.css"
+       />
++      <link
++        rel="stylesheet"
++        href="chrome://browser/content/hilal/window/sidebar-main.css"
++      />
+       <div class="wrapper">
+         <slot name="tabstrip"></slot>
+         ${when(
 diff --git a/browser/components/sidebar/sidebar.css b/browser/components/sidebar/sidebar.css
 index e1efc094ed85..53d4baba5cd0 100644
 --- a/browser/components/sidebar/sidebar.css

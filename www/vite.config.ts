@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { defineConfig, type Plugin } from "vite";
 
 // The functions in api/ only run on Vercel, so a local server asks the live site.
-const proxy = { "/api": { target: "https://hilal-browser.vercel.app", changeOrigin: true } };
+const proxy = { "/api": { target: "https://www.hilalbrowser.com", changeOrigin: true } };
 
 const privacyPolicy: Plugin = {
   name: "privacy-policy",

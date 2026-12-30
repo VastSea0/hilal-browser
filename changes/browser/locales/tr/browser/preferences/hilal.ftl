@@ -4,10 +4,32 @@
 
 ### Hilal's part of Settings
 
+## Overview
+
+hilal-settings-overview-title = Genel bakış
+    .title = { hilal-settings-overview-title }
+hilal-settings-overview =
+    .heading = { hilal-settings-overview-title }
+hilal-settings-overview-look =
+    .label = Görünüm
+hilal-settings-overview-privacy =
+    .label = Gizlilik
+hilal-settings-overview-level =
+    .label = { hilal-welcome-privacy-label }
+hilal-settings-overview-more =
+    .label = Diğer
+hilal-settings-overview-workspaces =
+    .label = { hilal-settings-workspaces-title }
+hilal-settings-overview-import =
+    .label = Başka bir tarayıcıdan aktar
+
 ## Appearance
 
 hilal-settings-theme-mode =
     .label = Tema
+hilal-settings-theme-mode-installed =
+    .label = Tema
+    .description = Hilal, yüklediğiniz bir temayı kullanıyor.
 hilal-settings-theme-mode-system =
     .label = { hilal-welcome-theme-system }
 hilal-settings-theme-mode-light =
@@ -16,12 +38,14 @@ hilal-settings-theme-mode-dark =
     .label = { hilal-welcome-theme-dark }
 hilal-settings-accent-mode =
     .label = Vurgu rengi
-hilal-settings-accent-mode-workspace =
-    .label = Her çalışma alanına ayrı renk
-hilal-settings-accent-mode-global =
-    .label = Her yerde tek renk
+hilal-settings-accent-mode-workspace = Alana göre
+hilal-settings-accent-mode-global = Tek renk
 hilal-settings-accent =
     .label = Renk
+# Variables:
+#   $name (String) - the name of the workspace
+hilal-settings-accent-of-workspace =
+    .label = “{ $name }” çalışma alanının rengi
 hilal-settings-accent-own =
     .label = Başka bir renk
 hilal-settings-glass =
@@ -32,12 +56,6 @@ hilal-settings-glass =
             [windows] Windows 11’de cam, masaüstünü kenar çubuğunun ve araç çubuğunun arkasında gösterir.
            *[other] Cam, kenar çubuğuna ve araç çubuğuna hafif bir parıltı verir.
         }
-hilal-settings-glass-off =
-    .label = { hilal-glass-panel-off }
-hilal-settings-glass-glass =
-    .label = { hilal-glass-panel-glass }
-hilal-settings-glass-clear =
-    .label = { hilal-glass-panel-clear }
 hilal-settings-automatic-boosts =
     .label = Otomatik Boost
     .description = Boost uygulamadığınız siteler tarayıcının rengini alır.
@@ -107,6 +125,10 @@ hilal-settings-layout-sidebar =
 hilal-settings-hide-toolbar =
     .label = Araç çubuğunu gizle
     .description = İmleç pencerenin üst kenarına gelince görünür.
+hilal-settings-density =
+    .label = Araç çubuğu ve sekmelerin boyutu
+hilal-settings-customize-toolbar =
+    .label = { hilal-editor-title }
 hilal-settings-links-from-apps =
     .label = Diğer uygulamalardan gelen bağlantılar
     .description = Küçük pencere yalnızca sayfayı ve onu bir sekmeye taşıyan düğmeyi gösterir.

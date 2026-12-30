@@ -1,0 +1,55 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* The inside of a checkbox at the end of its row, as Settings has them: it looks
+   like a switch. moz-checkbox.css imports this sheet. */
+
+@media not (forced-colors) {
+  :host([inputlayout="inline-end"]) input[type="checkbox"] {
+    box-sizing: border-box;
+    flex: none;
+    appearance: none;
+    width: 46px;
+    min-width: 46px;
+    height: 28px;
+    margin: 0;
+    border: 2px solid var(--outline);
+    border-radius: var(--border-radius-circle);
+    background: radial-gradient(closest-side, var(--outline) calc(100% - 1px), transparent) 5px center / 14px 14px no-repeat var(--surface-container-highest);
+
+    &:dir(rtl) {
+      background-position-x: calc(100% - 5px);
+    }
+
+    &:hover {
+      border-color: var(--on-surface-variant);
+    }
+
+    &:checked {
+      border-color: var(--primary);
+      background-color: var(--primary);
+      background-image: radial-gradient(closest-side, var(--on-primary) calc(100% - 1px), transparent);
+      background-position-x: calc(100% - 2px);
+      background-size: 20px 20px;
+
+      &:dir(rtl) {
+        background-position-x: 2px;
+      }
+    }
+
+    &:disabled {
+      opacity: 0.4;
+    }
+
+    &:focus-visible {
+      outline: var(--focus-outline);
+      outline-offset: var(--focus-outline-offset);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: 160ms cubic-bezier(0.2, 0, 0, 1);
+      transition-property: background-color, background-position, background-size, border-color;
+    }
+  }
+}

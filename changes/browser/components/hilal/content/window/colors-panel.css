@@ -18,6 +18,11 @@
     display: none;
   }
 
+  /* A theme from addons.mozilla.org colors the whole frame. */
+  :root[lwtheme] & fieldset:has(#hilal-colors-gradient) {
+    display: none;
+  }
+
   moz-toggle {
     grid-column: 1 / -1;
   }
@@ -30,6 +35,11 @@
 
   + .hilal-swatches > input {
     --hilal-swatch: linear-gradient(160deg, var(--hilal-gradient-top), var(--hilal-gradient-end));
+
+    @media (prefers-color-scheme: dark) {
+      /* They are dark enough to be a frame, too dark to tell them apart here. */
+      filter: brightness(2);
+    }
 
     &[value="workspace"] {
       --hilal-gradient-end: var(--hilal-gradient-far);

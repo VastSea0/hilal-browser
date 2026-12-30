@@ -13,7 +13,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
 const REPO = "VastSea0/hilal-browser";
-const HOMEPAGE = "https://hilal-browser.vercel.app";
+const HOMEPAGE = "https://www.hilalbrowser.com";
 const SOURCE = `https://github.com/${REPO}`;
 const DESCRIPTION = "Web browser you can make your own, built on Firefox";
 const WINGET_ID = "VastSea0.Hilal";

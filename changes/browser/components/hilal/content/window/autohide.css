@@ -89,7 +89,8 @@
       background: image(var(--toolbox-background-color)) var(--lwt-accent-color);
     }
 
-    &:is(:hover, :focus-within, :root[hilal-bar-popup] *) {
+    /* When its button or key hides it, it goes even from below the pointer. */
+    &:is(:hover, :focus-within, :root[hilal-bar-popup] *):not(:root[hilal-sidebar-slides] *) {
       opacity: 1;
       translate: 0;
       transition-delay: 0s;
@@ -120,7 +121,8 @@
       }
 
       &:is([hilal-bar-popup], :has(:is(#navigator-toolbox, #sidebar-container):is(:hover, :focus-within, .fullscreen-floating-toolbox))):not(
-          :has([hilal-command-bar])
+          :has([hilal-command-bar]),
+          [hilal-sidebar-slides]
         )
         :is(#navigator-toolbox, #sidebar-container, .urlbar) {
         opacity: 1;
@@ -129,6 +131,12 @@
       }
     }
   }
+}
+
+/* HilalSidebarMotion moves them. */
+:root[hilal-sidebar-slides] :is(#navigator-toolbox, #sidebar-container, .urlbar) {
+  transition: none !important;
+  pointer-events: none !important;
 }
 
 /* The toolbars at the top */

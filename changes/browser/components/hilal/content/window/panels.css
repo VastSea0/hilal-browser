@@ -12,7 +12,7 @@
 
 @media not (forced-colors) {
   /* A theme with its own color for panels */
-  :root[lwt-popup] {
+  :root[lwt-popup] :is(panel, menupopup) {
     --hilal-segment: color-mix(in srgb, var(--panel-text-color) 7%, var(--panel-background-color));
   }
 }
@@ -92,6 +92,89 @@ menupopup {
   width: 48px;
   height: 48px;
   background-image: var(--trustpanel-image-nova);
+}
+
+#trustpanel-header-section {
+  --panel-menuitem-border-radius: 4px;
+
+  > toolbarseparator {
+    display: none;
+  }
+
+  > #trustpanel-graphic-section {
+    margin: 8px;
+    border-radius: 18px;
+  }
+
+  > #trustpanel-toggle-section,
+  > .subviewbutton {
+    margin: 2px 8px 0;
+    padding: 12px;
+    background-color: var(--hilal-segment);
+  }
+
+  > .subviewbutton {
+    --button-background-color-ghost-hover: color-mix(in srgb, var(--panel-text-color) 6%, var(--hilal-segment));
+    --button-background-color-ghost-active: color-mix(in srgb, var(--panel-text-color) 10%, var(--hilal-segment));
+
+    &:hover {
+      background-color: var(--button-background-color-ghost-hover);
+    }
+
+    &:hover:active {
+      background-color: var(--button-background-color-ghost-active);
+    }
+  }
+
+  /* The arrow is at the end of the row, as in the menu. */
+  > #trustpanel-clear-cookies-button::after {
+    margin-inline-start: auto;
+  }
+
+  > #trustpanel-toggle-section {
+    margin-block-start: 0;
+    border-radius: 18px 18px 4px 4px;
+  }
+
+  > #trustpanel-privacy-link {
+    border-end-start-radius: 18px;
+    border-end-end-radius: 18px;
+  }
+}
+
+/* Downloads are rows of one group, and the way to all of them is another. */
+#downloadsListBox > richlistitem {
+  margin-block-end: 2px;
+  padding-inline: 8px 4px;
+  border-radius: 4px;
+  background-color: var(--hilal-segment);
+
+  &:first-child {
+    border-start-start-radius: 18px;
+    border-start-end-radius: 18px;
+  }
+
+  &:last-child {
+    border-end-start-radius: 18px;
+    border-end-end-radius: 18px;
+  }
+}
+
+#emptyDownloads {
+  padding: 18px 12px;
+}
+
+#downloadsFooterButtons {
+  > toolbarseparator {
+    display: none;
+  }
+
+  > #downloadsHistory {
+    margin: 6px 0 0;
+    padding: 10px 12px;
+    border-radius: 18px;
+    background-color: var(--hilal-segment);
+  }
 }
 
 /* The short messages next to buttons, such as "Link copied" */

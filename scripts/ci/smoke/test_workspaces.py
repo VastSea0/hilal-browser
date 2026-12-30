@@ -329,7 +329,7 @@ class WorkspacesTest(BrowserTest):
     def test_workspaces_change_places(self):
         self.create("Work")
         self.create("Play")
-        self.choose("Play", "move-up")
+        self.choose("Play", "move-left")
         self.browser.wait("return document.querySelector('#hilal-workspaces > :nth-child(2)').tooltipText == 'Play'")
         self.browser.drag(self.button("Work"), self.button("Default"))
         self.browser.wait("return document.querySelector('#hilal-workspaces > :nth-child(1)').tooltipText == 'Work'")

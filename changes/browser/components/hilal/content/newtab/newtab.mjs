@@ -250,7 +250,7 @@ window.addEventListener("unload", () =>
   prefs.removeObserver(PREF_BRANCH, update)
 );
 
-update();
-runClock();
 await icons.init();
+update();
 showShortcuts();
+runClock();

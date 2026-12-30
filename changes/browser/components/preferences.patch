@@ -1,8 +1,37 @@
-Load Hilal's options, strings and style sheet in Settings, and list its page for
-workspaces.
+Load Hilal's options, strings and style sheet in Settings, and list its pages:
+the overview, which Settings opens with, and the workspaces.
 
+diff --git a/browser/components/preferences/config/LegacyPaneMappings.mjs b/browser/components/preferences/config/LegacyPaneMappings.mjs
+index 689281d696a8..6d3a012db788 100644
+--- a/browser/components/preferences/config/LegacyPaneMappings.mjs
++++ b/browser/components/preferences/config/LegacyPaneMappings.mjs
+@@ -21,7 +21,7 @@ export const LEGACY_PANE_MAPPINGS = new Map([
+   ["privacy-doh", { category: "privacy", subcategory: "dnsOverHttps" }],
+   ["search-firefoxSuggest", { category: "search", subcategory: "locationBar" }],
+ 
+-  ["general", { category: "sync" }],
++  ["general", { category: "overview" }],
+   ["general-layout", { category: "appearance", subcategory: "layout" }],
+   [
+     "general-update-box-group",
+diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
+index c76a0647e14b..be00bfbbfa85 100644
+--- a/browser/components/preferences/preferences.js
++++ b/browser/components/preferences/preferences.js
+@@ -656,9 +656,9 @@ async function gotoPref(
+   let redesignEnabled = srdSectionPrefs.all;
+   let categories = document.getElementById("categories");
+   const kDefaultCategoryInternalName = redesignEnabled
+-    ? "paneSync"
++    ? "paneOverview"
+     : "paneGeneral";
+-  const kDefaultCategory = redesignEnabled ? "sync" : "general";
++  const kDefaultCategory = redesignEnabled ? "overview" : "general";
+   let hash = document.location.hash;
+   let category = aCategory || hash.substring(1) || kDefaultCategoryInternalName;
+ 
 diff --git a/browser/components/preferences/preferences.xhtml b/browser/components/preferences/preferences.xhtml
-index 1b8c38159314..32c66b5f1d8e 100644
+index 1b8c38159314..f07662a9702b 100644
 --- a/browser/components/preferences/preferences.xhtml
 +++ b/browser/components/preferences/preferences.xhtml
 @@ -38,11 +38,14 @@
@@ -28,7 +57,19 @@ index 1b8c38159314..32c66b5f1d8e 100644
  </head>
  
  <html:body xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
-@@ -159,6 +163,11 @@
+@@ -112,6 +116,11 @@
+   <hbox flex="1">
+ 
+     <html:moz-page-nav id="categories" data-l10n-id="category-nav-heading" allownoselection="true">
++      <html:moz-page-nav-button id="category-overview"
++        view="paneOverview"
++        iconsrc="chrome://browser/content/hilal/icons/settings.svg"
++        data-l10n-id="hilal-settings-overview-title">
++      </html:moz-page-nav-button>
+       <html:moz-page-nav-button id="category-general"
+         hidden="true"
+         view="paneGeneral"
+@@ -159,6 +168,11 @@
          iconsrc="chrome://global/skin/icons/cursor-arrow.svg"
          data-l10n-id="pane-tabs-browsing-title2">
        </html:moz-page-nav-button>

@@ -109,7 +109,7 @@ class WorkspaceBar {
     }
     this.#buttons.forEach((button, i) => {
       const { emoji, name } = list[i];
-      HilalShapes.draw(button, list[i]);
+      button.style.cssText = HilalShapes.toStyle(list[i]);
       button.setAttribute("label", emoji);
       button.setAttribute("tooltiptext", name);
       button.ariaLabel = name;
@@ -205,10 +205,10 @@ class WorkspaceBar {
           copy: id == "hilal-context-copy-tab",
         });
         break;
-      case "hilal-context-move-up":
+      case "hilal-context-move-left":
         HilalWorkspaces.move(workspace, index - 1);
         break;
-      case "hilal-context-move-down":
+      case "hilal-context-move-right":
         HilalWorkspaces.move(workspace, index + 1);
         break;
       case "hilal-context-edit":
@@ -246,8 +246,8 @@ class WorkspaceBar {
         .getElementById(`hilal-context-${item}`)
         .toggleAttribute("disabled", disabled);
     disable("move-tab", this.#workspaces.of(gBrowser.selectedTab).id == id);
-    disable("move-up", id == list[0].id);
-    disable("move-down", id == list.at(-1).id);
+    disable("move-left", id == list[0].id);
+    disable("move-right", id == list.at(-1).id);
     disable("delete", list.length == 1);
     this.#contextMenu.value = id;
     this.#contextMenu.openPopupAtScreen(
@@ -329,9 +329,8 @@ class WorkspaceBar {
     }
   }
 
-  // After a swipe, the trackpad goes on sending events for a while. They must
-  // not switch once more.
-  // Many wheel events make one swipe, and one swipe switches once.
+  // One swipe switches once, though the trackpad goes on sending events for a
+  // while after it.
   #swipeOver(event) {
     if (
       Math.abs(event.deltaX) <= Math.abs(event.deltaY) ||

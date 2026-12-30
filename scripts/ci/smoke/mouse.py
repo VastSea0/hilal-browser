@@ -21,6 +21,13 @@ class Mouse:
             self._jump(left + (x - left) * step / 20, top + (y - top) * step / 20)
             time.sleep(0.03)
 
+    def linger(self):
+        """Stays where it is but for a pixel. macOS and Windows report a drag all the time, Linux only when it moves."""
+        x, y = self._place
+        for step in range(10):
+            self._jump(x + step % 2, y)
+            time.sleep(0.03)
+
 
 class X11Mouse(Mouse):
     def _do(self, *command):

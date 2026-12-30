@@ -32,7 +32,7 @@ server skips those, which is how the nightly build stays out of updates.
 
 ## How a browser updates
 
-Firefox's updater asks `https://hilal-browser.vercel.app/update/...`, an address
+Firefox's updater asks `https://www.hilalbrowser.com/update/...`, an address
 that `browser/moz.configure` builds in. `www/api/update.ts` answers with
 the update for that system if the newest release is newer than the browser that
 asks. It finds the updates in `hilal-update-manifest.json`, which
@@ -43,7 +43,7 @@ build ID. Hilal's own version is only shown to people. To see what a browser
 would get:
 
 ```bash
-curl "https://hilal-browser.vercel.app/update/6/Hilal/153.7.0/20261129000000/Linux_x86_64-gcc3/tr/hilal-release/x/x/x/x/update.xml"
+curl "https://www.hilalbrowser.com/update/6/Hilal/153.7.0/20261129000000/Linux_x86_64-gcc3/tr/hilal-release/x/x/x/x/update.xml"
 ```
 
 CI updates the previous release to every new build on Linux, macOS and Windows
@@ -52,6 +52,10 @@ with a wrong signature.
 
 Flatpak, Scoop and the AUR bring their own updates, so their packages switch
 Firefox's updater off. Copies from Homebrew and winget update themselves.
+
+Hilal 0.6.0 and older ask `hilal-browser.vercel.app`, the address of the website
+until then. The website still answers there: `www/vercel.json` sends people on to
+hilalbrowser.com, but not updates, shared Boosts and the Android app.
 
 ## Signing
 

@@ -1,8 +1,11 @@
 A click on Undo or Restore Defaults while the one before is still at work locks
 the window in "Customize Toolbar" for good. Firefox has the same bug.
 
+Hilal's sidebar can hold the toolbar, and its buttons wrap there. A line marks
+where a button will be dropped, because Firefox's gap would move the others.
+
 diff --git a/browser/components/customizableui/CustomizeMode.sys.mjs b/browser/components/customizableui/CustomizeMode.sys.mjs
-index 25eb66b96a30..d2230604f421 100644
+index 25eb66b96a30..de37161763ae 100644
 --- a/browser/components/customizableui/CustomizeMode.sys.mjs
 +++ b/browser/components/customizableui/CustomizeMode.sys.mjs
 @@ -1691,6 +1691,9 @@ export class CustomizeMode {
@@ -35,3 +38,18 @@ index 25eb66b96a30..d2230604f421 100644
      })().catch(lazy.log.error);
    }
  
+@@ -3116,6 +3125,14 @@ export class CustomizeMode {
+         let borderWidth = this.#getDragItemSize(aDraggedOverItem, draggedItem)[
+           propertyToMeasure
+         ];
++        // Where the buttons wrap, a gap would move the others to the next row,
++        // away from the pointer. They get a line instead.
++        if (
++          window.getComputedStyle(aDraggedOverItem.parentNode).flexWrap ==
++          "wrap"
++        ) {
++          borderWidth = 2;
++        }
+         let layoutSide = aPlace == "toolbar" ? "Inline" : "Block";
+         let prop, otherProp;
+         if (aValue == "before") {

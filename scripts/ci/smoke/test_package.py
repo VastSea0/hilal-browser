@@ -56,7 +56,7 @@ class PackageTest(BrowserTest):
         if self.package_manager:
             self.assertFalse(allowed)
         else:
-            self.assertRegex(address, "^https://hilal-browser.vercel.app/update/")
+            self.assertRegex(address, "^https://www.hilalbrowser.com/update/")
             self.assertTrue(allowed)
             self.assertFalse(managed, "An organization seems to manage this browser")
 
@@ -250,7 +250,14 @@ class TurkishTest(NewProfileTest):
         self.browser.prefs["intl.locale.requested"] = "tr"
         self.browser.start()
         self.browser.js("gBrowser.selectedTab = gBrowser.addTrustedTab('about:newtab')")
-        self.browser.wait("return gBrowser.contentDocument?.querySelector('#search input')?.placeholder")
+        self.browser.wait(
+            """
+              const page = gBrowser.contentDocument;
+              return page?.querySelector("#search input")?.placeholder &&
+                page.querySelector("main").checkVisibility({ visibilityProperty: true });
+            """
+        )
+        self.assertTrue(self.browser.js("return gBrowser.contentDocument.querySelector('#shortcuts a')"))
         self.browser.screenshot("turkish")
         texts = self.browser.js(
             """

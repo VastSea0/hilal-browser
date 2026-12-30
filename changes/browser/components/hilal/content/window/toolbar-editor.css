@@ -1,0 +1,386 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* "Customize Toolbar": a card in the place of the page, while the toolbar and
+   the sidebar stay where they are. Firefox would hide everything below the
+   toolbars. */
+
+#browser[hidden] {
+  display: flex;
+
+  #tabbrowser-tabbox {
+    visibility: hidden;
+    box-shadow: none;
+  }
+}
+
+#tabbrowser-tabbox {
+  anchor-name: --hilal-page;
+}
+
+#customization-container {
+  position: absolute;
+  position-anchor: --hilal-page;
+  /* The page is there, but hidden. */
+  position-visibility: always;
+  inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+  z-index: 3;
+  background: var(--hilal-popup);
+  border-radius: var(--hilal-page-radius);
+  box-shadow: var(--hilal-page-shadow);
+  color: var(--hilal-on-popup);
+  color-scheme: inherit;
+  overflow: clip;
+  transition:
+    display 200ms allow-discrete,
+    opacity 200ms,
+    translate 300ms var(--md-sys-motion-easing-emphasized);
+
+  &[hidden] {
+    opacity: 0;
+    translate: 0 12px;
+  }
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 12px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+#customization-content-container {
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+
+  > header {
+    display: flex;
+    align-items: start;
+    gap: 8px;
+    padding: 24px 24px 16px;
+
+    > div {
+      flex: 1;
+    }
+
+    > button {
+      flex: none;
+      height: 40px;
+      padding: 0 20px;
+    }
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 500;
+  }
+
+  p {
+    margin: 4px 0 0;
+    max-width: 70ch;
+    color: var(--hilal-on-popup-variant);
+  }
+
+  /* One of them is shown: see below. */
+  > div:not(#hilal-editor-tabs) {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    padding: 0 24px 24px;
+    overflow-y: auto;
+  }
+
+  &:has([value="items"]:checked) > #hilal-editor-items {
+    display: flex;
+  }
+
+  &:has([value="layout"]:checked) > #hilal-editor-layout,
+  &:has([value="sidebar"][name="hilal-editor-tab"]:checked) > #hilal-editor-sidebar,
+  &:has([value="look"]:checked) > #hilal-editor-look {
+    display: block;
+  }
+}
+
+#hilal-editor-tabs {
+  flex: none;
+  width: min(560px, 100% - 48px);
+  margin: 0 24px 16px;
+}
+
+:is(#hilal-editor-layout, #hilal-editor-sidebar, #hilal-editor-look) > fieldset {
+  max-width: 640px;
+}
+
+#customization-content-container moz-toggle {
+  grid-column: 1 / -1;
+}
+
+/* The buttons that are not in use */
+
+#hilal-editor-items {
+  gap: 16px;
+
+  > div {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+}
+
+#hilal-editor-extensions {
+  border-radius: 20px;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+#customization-palette {
+  padding: 0;
+  transition: none;
+  opacity: 1;
+
+  &:not([hidden]) {
+    flex: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 4px;
+    margin: 0;
+    overflow: visible;
+  }
+
+  > toolbarpaletteitem {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-sizing: border-box;
+    width: auto;
+    max-width: none;
+    height: 88px;
+    margin: 0;
+    padding: 12px 6px 8px;
+    border-radius: 16px;
+    background: var(--hilal-segment);
+
+    &::after {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      min-height: 2.4em;
+      overflow: hidden;
+      font-size: 12px;
+      line-height: 1.2;
+    }
+
+    &:hover {
+      background: color-mix(in srgb, var(--hilal-on-popup) 6%, var(--hilal-segment));
+    }
+
+    &:active {
+      background: color-mix(in srgb, var(--hilal-on-popup) 10%, var(--hilal-segment));
+    }
+
+    > * {
+      flex: none;
+      height: 24px;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+    }
+
+    > toolbarspring {
+      width: 48px;
+      max-width: none;
+      margin-block: 6px;
+      height: 12px;
+    }
+  }
+
+  .toolbarbutton-1 {
+    padding: 0;
+  }
+
+  toolbarbutton[disabled] {
+    opacity: 1;
+  }
+
+  #search-container {
+    width: 72px;
+    min-width: 0;
+    max-height: none;
+  }
+}
+
+/* The menu for buttons that are not needed all the time */
+
+#customization-panelWrapper {
+  flex: none;
+  width: 260px;
+  min-height: 0;
+}
+
+#customization-panelHolder {
+  min-height: 280px;
+  padding: 16px 8px 8px;
+  border-radius: 20px;
+  background: var(--hilal-segment);
+
+  > h2 {
+    margin: 0 8px;
+    font-size: 14px;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  > p {
+    margin: 4px 8px 0;
+    font-size: 12px;
+  }
+
+  > #widget-overflow-fixed-list {
+    margin-top: 8px;
+    border: none;
+
+    &::before {
+      display: none;
+    }
+
+    &:empty {
+      margin: 12px 8px 8px;
+      border: 2px dashed var(--outline-variant);
+      border-radius: 14px;
+    }
+  }
+}
+
+/* The toolbars */
+
+toolbarspring {
+  toolbarpaletteitem > & {
+    outline: none;
+    border: 1px dashed currentColor;
+    border-radius: 8px;
+  }
+}
+
+/* It is there to drag the window with, and cannot be moved. */
+#wrapper-vertical-spacer {
+  visibility: hidden;
+}
+
+toolbarpaletteitem[place="toolbar"] {
+  border-radius: var(--hilal-pill);
+
+  &[removable="true"]:hover {
+    background: var(--hilal-frame-hover);
+  }
+}
+
+toolbarpaletteitem[place] {
+  -moz-user-focus: normal;
+}
+
+#nav-bar[customizing] > #nav-bar-overflow-button > .toolbarbutton-icon {
+  background: none;
+}
+
+/* Lies on the corner of the button under the pointer. */
+#hilal-editor-remove {
+  position: fixed;
+  position-anchor: --hilal-editor-hovered;
+  position-visibility: anchors-visible;
+  inset: calc(anchor(top) - 4px) auto auto calc(anchor(right) - 14px);
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--hilal-pill);
+  background: var(--primary) url("chrome://browser/content/hilal/icons/close.svg") center / 12px no-repeat;
+  color: var(--on-primary);
+  -moz-context-properties: fill;
+  fill: currentColor;
+}
+
+/* Cards to choose from, with a drawing each */
+
+.hilal-editor-cards {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+
+  > label {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 8px 10px;
+    border-radius: 14px;
+    background: var(--secondary-container);
+    color: var(--on-secondary-container);
+    text-align: center;
+    transition: border-radius 200ms;
+
+    &:hover {
+      background: color-mix(in srgb, currentColor 8%, var(--secondary-container));
+    }
+
+    &:has(:checked) {
+      border-radius: 20px;
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    &:has(:focus-visible) {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+  }
+
+  img {
+    border-radius: 8px;
+  }
+}
+
+.hilal-editor-sketch {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+
+  > .button {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  > .spring {
+    flex: 1;
+  }
+
+  > .address {
+    flex: 3;
+    height: 8px;
+    border-radius: 4px;
+    background: color-mix(in srgb, currentColor 50%, transparent);
+  }
+}

@@ -37,6 +37,23 @@ class PeekTest(BrowserTest):
         self.browser.js("const item = document.getElementById('context-hilal-peek'); item.parentNode.activateItem(item)")
         self.browser.wait("return gBrowser.selectedTab.label == 'Two' && !!gBrowser.selectedTab.splitview")
 
+    def test_the_menu_of_a_page_has_no_double_lines(self):
+        self.open_tab("/")
+        for target in ("#link", "body"):
+            with self.subTest(target):
+                with self.browser.in_page():
+                    self.browser.click(target, button=2)
+                self.browser.wait("return document.getElementById('contentAreaContextMenu').state == 'open'")
+                names = self.browser.js(
+                    """
+                      const menu = document.getElementById("contentAreaContextMenu");
+                      const names = [...menu.children].filter(item => item.checkVisibility()).map(item => item.localName);
+                      menu.hidePopup();
+                      return names;
+                    """
+                )
+                self.assertNotIn("menuseparator menuseparator", " ".join(names))
+
     def test_peek_closes_in_three_ways(self):
         for name, close in {
             "button": lambda: self.browser.click("#hilal-peek-close"),

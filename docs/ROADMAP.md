@@ -4,7 +4,14 @@ Hilal should be a stable, free browser that you can make your own. Trust comes
 before features, so the order is: stay secure, reach people, then stand out.
 What is already released is in the [changelog](../changelog.md).
 
-## Next release: a solid base
+## Next release: every detail in its place
+
+- [x] Bring back Hilal's own way to customize the toolbar.
+- [x] Line up the sidebar in every layout and size, and move it softly.
+- [x] Give Settings an overview and one look on every page.
+- [x] Move to hilalbrowser.com.
+
+## Released: a solid base
 
 - [x] Show Firefox's own window, tabs, toolbars and menus in Hilal's look,
       instead of drawing a copy over them.

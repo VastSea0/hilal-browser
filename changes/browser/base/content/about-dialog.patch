@@ -31,7 +31,7 @@ index f6e1391baf12..51b986302de4 100644
      ) {
        channelLabel.hidden = true;
 diff --git a/browser/base/content/aboutDialog.xhtml b/browser/base/content/aboutDialog.xhtml
-index 3ffd464b960a..2fb340c17d3d 100644
+index 3ffd464b960a..3600bb200a23 100644
 --- a/browser/base/content/aboutDialog.xhtml
 +++ b/browser/base/content/aboutDialog.xhtml
 @@ -35,6 +35,7 @@
@@ -69,7 +69,7 @@ index 3ffd464b960a..2fb340c17d3d 100644
 -        <label is="text-link" class="bottom-link" href="https://www.mozilla.org/about/legal/terms/firefox/" data-l10n-id="bottom-links-terms"/>
 -        <label is="text-link" class="bottom-link" href="https://www.mozilla.org/privacy/firefox/?utm_source=firefox-browser&#38;utm_medium=firefox-desktop&#38;utm_campaign=about-dialog" data-l10n-id="bottom-links-privacy"/>
 +        <label is="text-link" class="bottom-link" href="https://github.com/VastSea0/hilal-browser" data-l10n-id="hilal-about-source-link"/>
-+        <label is="text-link" class="bottom-link" href="https://hilal-browser.vercel.app/privacy.html" data-l10n-id="bottom-links-privacy"/>
++        <label is="text-link" class="bottom-link" href="https://www.hilalbrowser.com/privacy.html" data-l10n-id="bottom-links-privacy"/>
        </hbox>
        <description id="trademark" data-l10n-id="trademarkInfo"></description>
      </vbox>

@@ -13,7 +13,7 @@ index 6c27951bfaf5..f861aacae082 100755
 +MOZ_BRANDING_DIRECTORY=browser/branding/hilal
 +MOZ_OFFICIAL_BRANDING_DIRECTORY=browser/branding/hilal
 diff --git a/browser/moz.configure b/browser/moz.configure
-index 3ea3d88b9360..b1ac0d876cf0 100644
+index 3ea3d88b9360..bcca1baec1c0 100644
 --- a/browser/moz.configure
 +++ b/browser/moz.configure
 @@ -11,12 +11,19 @@ imply_option("MOZ_NORMANDY", True)
@@ -32,7 +32,7 @@ index 3ea3d88b9360..b1ac0d876cf0 100644
  imply_option("BROWSER_CHROME_URL", "chrome://browser/content/browser.xhtml")
  
 +# The server that the built-in updater asks, see build/application.ini.in
-+set_config("MOZ_APPUPDATE_HOST", "hilal-browser.vercel.app")
++set_config("MOZ_APPUPDATE_HOST", "www.hilalbrowser.com")
 +
  
  with only_when(target_has_linux_kernel & compile_environment):

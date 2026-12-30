@@ -3,7 +3,7 @@ button for the workspaces, and no buttons for Firefox View and the list of all
 tabs until the user adds them.
 
 diff --git a/browser/components/customizableui/CustomizableUI.sys.mjs b/browser/components/customizableui/CustomizableUI.sys.mjs
-index 5009406c82ed..aae16b13feb9 100644
+index 5009406c82ed..abc11f10238d 100644
 --- a/browser/components/customizableui/CustomizableUI.sys.mjs
 +++ b/browser/components/customizableui/CustomizableUI.sys.mjs
 @@ -362,8 +362,10 @@ var CustomizableUIInternal = {
@@ -43,6 +43,15 @@ index 5009406c82ed..aae16b13feb9 100644
          verticalTabsDefaultPlacements: [],
          defaultCollapsed: null,
        },
+@@ -430,7 +424,7 @@ var CustomizableUIInternal = {
+       {
+         type: CustomizableUI.TYPE_TOOLBAR,
+         defaultPlacements: ["personal-bookmarks"],
+-        defaultCollapsed: "newtab",
++        defaultCollapsed: "never",
+       },
+       true
+     );
 @@ -4462,10 +4456,10 @@ var CustomizableUIInternal = {
     */
    reset() {

@@ -55,10 +55,10 @@ hilal-ws-menu-move-tab =
     .label = Geçerli sekmeyi buraya taşı
 hilal-ws-menu-copy-tab =
     .label = Geçerli sekmeyi buraya kopyala
-hilal-ws-menu-up =
-    .label = Yukarı taşı
-hilal-ws-menu-down =
-    .label = Aşağı taşı
+hilal-ws-menu-left =
+    .label = Sola taşı
+hilal-ws-menu-right =
+    .label = Sağa taşı
 hilal-ws-menu-edit =
     .label = Düzenle…
 hilal-ws-menu-delete =
@@ -162,6 +162,76 @@ hilal-glass-gradient-sunset =
 hilal-glass-gradient-ocean =
     .title = Okyanus
     .aria-label = Okyanus
+
+## Araç Çubuğunu Özelleştir
+
+hilal-editor-title = Araç çubuğunu özelleştir
+hilal-editor-hint = Düğmeleri istediğiniz yere sürükleyin ya da eklemek için tıklayın. Klavyede Alt ve ok tuşları araç çubuğundaki düğmeyi taşır, Delete kaldırır.
+hilal-editor-undo = Geri al
+hilal-editor-reset = Varsayılanlara dön
+hilal-editor-cancel = Vazgeç
+hilal-editor-done = Bitti
+hilal-editor-remove =
+    .title = Kaldır
+    .aria-label = Kaldır
+hilal-editor-tabs =
+    .aria-label = Araç çubuğunu özelleştir
+hilal-editor-items = Düğmeler
+hilal-editor-layout = Düzen
+hilal-editor-sidebar = Kenar çubuğu
+hilal-editor-look = Görünüm
+
+# Said by screen readers. Variables:
+#   $item (String) - the name of the button
+hilal-editor-added = { $item } araç çubuğunda
+hilal-editor-removed = { $item } kaldırıldı
+hilal-editor-moved = { $item } taşındı
+
+hilal-editor-extensions = Araç çubuğundaki eklentiler
+hilal-editor-overflow-hint = Her zaman gerekmeyen düğmeler için.
+
+hilal-editor-window = Pencere
+hilal-editor-window-vertical = Sekmeler yanda
+hilal-editor-window-sidebar = Her şey yanda
+hilal-editor-window-horizontal = Sekmeler üstte
+hilal-editor-buttons = Araç çubuğu
+hilal-editor-preset-default = Varsayılan
+hilal-editor-preset-minimal = Sade
+hilal-editor-preset-classic = Klasik
+hilal-editor-preset-full = Her şey elinizin altında
+
+hilal-editor-sidebar-closed = Kapalıyken
+hilal-editor-sidebar-hidden = Gizli
+hilal-editor-sidebar-icons = Yalnız simgeler
+hilal-editor-sidebar-hover = Üzerine gelince açılır
+hilal-editor-sidebar-side = Taraf
+hilal-editor-sidebar-left = Sol
+hilal-editor-sidebar-right = Sağ
+hilal-editor-workspaces =
+    .label = Çalışma alanları
+hilal-editor-sidebar-buttons = Alttaki düğmeler
+
+hilal-editor-density = Boyut
+hilal-editor-density-compact = Sıkışık
+hilal-editor-density-normal = Normal
+hilal-editor-density-touch = Dokunmatik
+hilal-editor-address-bar = Adres çubuğu
+hilal-editor-address-centered = Ortalı
+hilal-editor-address-wide = Tam genişlik
+hilal-editor-copy-link =
+    .label = Bağlantıyı kopyalayan düğme
+hilal-editor-boosts =
+    .label = Boost düğmesi
+hilal-editor-bookmarks = Yer imleri araç çubuğu
+hilal-editor-bookmarks-always = Her zaman
+hilal-editor-bookmarks-newtab = Yeni sekmelerde
+hilal-editor-bookmarks-never = Hiçbir zaman
+hilal-editor-autohide =
+    .label = Araç çubuklarını otomatik gizle
+hilal-editor-menu-bar =
+    .label = Menü çubuğu
+hilal-editor-title-bar =
+    .label = Sistemin başlık çubuğu
 
 ## Peek
 

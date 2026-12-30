@@ -711,14 +711,14 @@ menuitem[id$="-copy-link"] {
   --menuitem-icon: url("chrome://browser/content/hilal/icons/menu/duplicate-tab.svg");
 }
 
-#hilal-context-move-up,
+#hilal-context-move-left,
 [command="Hilal:PreviousWorkspace"] {
-  --menuitem-icon: url("chrome://global/skin/icons/arrow-up.svg");
+  --menuitem-icon: url("chrome://global/skin/icons/arrow-left.svg");
 }
 
-#hilal-context-move-down,
+#hilal-context-move-right,
 [command="Hilal:NextWorkspace"] {
-  --menuitem-icon: url("chrome://global/skin/icons/arrow-down.svg");
+  --menuitem-icon: url("chrome://global/skin/icons/arrow-right.svg");
 }
 
 #hilal-context-edit,

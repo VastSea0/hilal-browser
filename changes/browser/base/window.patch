@@ -39,14 +39,15 @@ index 4a16fe93daee..6b47f3c1a90a 100644
      </html:sidebar-main>
    </box>
 diff --git a/browser/base/content/browser-context.inc.xhtml b/browser/base/content/browser-context.inc.xhtml
-index 621be24e4e0c..3f7bd714ec69 100644
+index 621be24e4e0c..389659c965c3 100644
 --- a/browser/base/content/browser-context.inc.xhtml
 +++ b/browser/base/content/browser-context.inc.xhtml
-@@ -77,6 +77,10 @@
+@@ -77,6 +77,11 @@
                  data-l10n-id="main-context-menu-open-link-in-container-tab"
                  data-l10n-args='{"containerName":""}'
                  />
 +      <menuitem id="context-hilal-peek"
++                hidden="true"
 +                class="context-menu-open-link"
 +                data-l10n-id="hilal-peek-context"
 +                />
@@ -89,7 +90,7 @@ index 7543a6726a54..7bd6f810aa33 100644
 +
 +#include ../../components/hilal/window/commands.inc.xhtml
 diff --git a/browser/base/content/browser.xhtml b/browser/base/content/browser.xhtml
-index 661a81551967..c839fa269a3c 100644
+index 661a81551967..38efcd8d85a6 100644
 --- a/browser/base/content/browser.xhtml
 +++ b/browser/base/content/browser.xhtml
 @@ -53,6 +53,7 @@
@@ -117,6 +118,15 @@ index 661a81551967..c839fa269a3c 100644
  
  #include appmenu-viewcache.inc.xhtml
  #include unified-extensions-viewcache.inc.xhtml
+@@ -140,7 +144,7 @@
+ 
+   <html:template id="customizationPanel">
+     <box id="customization-container" flex="1" hidden="true"><![CDATA[
+-#include ../../components/customizableui/content/customizeMode.inc.xhtml
++#include ../../components/hilal/window/toolbar-editor.inc.xhtml
+     ]]></box>
+   </html:template>
+ 
 diff --git a/browser/base/content/macWindow.inc.xhtml b/browser/base/content/macWindow.inc.xhtml
 index 3fd7860e210f..258d7aad14b1 100644
 --- a/browser/base/content/macWindow.inc.xhtml
@@ -235,18 +245,3 @@ index 7b2ac0dc179b..0229d8c6677b 100644
      <toolbarbutton id="import-button"
                     class="toolbarbutton-1 chromeclass-toolbar-additional"
                     data-l10n-id="browser-import-button2"/>
-diff --git a/browser/components/sidebar/sidebar-main.mjs b/browser/components/sidebar/sidebar-main.mjs
-index 46b602611d68..865af61fda4b 100644
---- a/browser/components/sidebar/sidebar-main.mjs
-+++ b/browser/components/sidebar/sidebar-main.mjs
-@@ -810,6 +810,10 @@ export default class SidebarMain extends MozLitElement {
-         rel="stylesheet"
-         href="chrome://browser/content/sidebar/sidebar-main.css"
-       />
-+      <link
-+        rel="stylesheet"
-+        href="chrome://browser/content/hilal/window/sidebar-main.css"
-+      />
-       <div class="wrapper">
-         <slot name="tabstrip"></slot>
-         ${when(

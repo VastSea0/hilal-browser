@@ -70,7 +70,7 @@ const JSWINDOWACTORS = {
 
   HilalWebsiteTheme: {
     ...THEME_ACTOR,
-    matches: ["https://hilal-browser.vercel.app/*"],
+    matches: ["https://www.hilalbrowser.com/*"],
   },
 };
 

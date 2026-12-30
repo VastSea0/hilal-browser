@@ -16,7 +16,7 @@ Firefox ESR. It adds workspaces, Boosts and a look in Material 3 Expressive to
 Firefox, and Firefox add-ons work in it. It is in alpha and was called Huma
 Browser before.
 
-[Download](https://hilal-browser.vercel.app/download) · [Switch from Arc, Zen or Helium](https://hilal-browser.vercel.app/switch) · [Changelog](changelog.md)
+[Download](https://www.hilalbrowser.com/download) · [Switch from Arc, Zen or Helium](https://www.hilalbrowser.com/switch) · [Changelog](changelog.md)
 
 <p align="center">
   <picture>
@@ -41,7 +41,7 @@ Browser before.
 - **Privacy.** uBlock Origin is included, there are three
   [levels of protection](docs/PRIVACY_LEVELS.md), and nothing about how you use
   Hilal is sent to us. Hilal does not hide your IP address. The
-  [privacy policy](https://hilal-browser.vercel.app/privacy.html) lists every
+  [privacy policy](https://www.hilalbrowser.com/privacy.html) lists every
   connection it makes.
 - **Moving in.** Hilal brings Spaces, pinned tabs and Favorites over from Arc,
   and bookmarks, history and passwords from the browsers that Firefox can
@@ -73,7 +73,7 @@ how to build it.
 
 ## Download
 
-Get Hilal from the [website](https://hilal-browser.vercel.app/download) or from
+Get Hilal from the [website](https://www.hilalbrowser.com/download) or from
 the [releases page](https://github.com/VastSea0/hilal-browser/releases).
 
 **macOS:** Hilal is not signed by Apple, so macOS may say the app is damaged.
@@ -129,7 +129,7 @@ Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), and
 report security issues as described in [SECURITY.md](SECURITY.md). Questions
 and discussion happen on [Discord](https://discord.gg/JZJ4tmPHFw).
 
-Found a bug? [Hilal Bug Reporter](https://hilal-browser.vercel.app/report) is a
+Found a bug? [Hilal Bug Reporter](https://www.hilalbrowser.com/report) is a
 small app that collects what we need to know about your Hilal and your system.
 You see all of it before it is sent. See
 [docs/BUG-REPORTER.md](docs/BUG-REPORTER.md).

@@ -6,6 +6,7 @@
 
 @import url("chrome://browser/content/hilal/theme/tokens.css");
 @import url("chrome://browser/content/hilal/theme/firefox.css");
+@import url("chrome://browser/content/hilal/theme/workspace-emoji.css");
 
 @import url("chrome://browser/content/hilal/window/icons.css");
 @import url("chrome://browser/content/hilal/window/forms.css");
@@ -20,6 +21,7 @@
 @import url("chrome://browser/content/hilal/window/boosts-panel.css");
 @import url("chrome://browser/content/hilal/window/boost-editor.css");
 @import url("chrome://browser/content/hilal/window/workspace-dialog.css");
+@import url("chrome://browser/content/hilal/window/toolbar-editor.css");
 @import url("chrome://browser/content/hilal/window/sidebar-toolbar.css");
 @import url("chrome://browser/content/hilal/window/autohide.css");
 @import url("chrome://browser/content/hilal/window/command-bar.css");
