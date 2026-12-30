@@ -36,6 +36,11 @@
   + .hilal-swatches > input {
     --hilal-swatch: linear-gradient(160deg, var(--hilal-gradient-top), var(--hilal-gradient-end));
 
+    @media (prefers-color-scheme: dark) {
+      /* They are dark enough to be a frame, too dark to tell them apart here. */
+      filter: brightness(2);
+    }
+
     &[value="workspace"] {
       --hilal-gradient-end: var(--hilal-gradient-far);
     }

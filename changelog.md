@@ -33,6 +33,7 @@ The Android app has its own file, `android/changelog.md`.
 - The menu of a page no longer has two lines next to each other, and the add-ons page no longer touches the edge of a narrow window.
 - The buttons at the bottom of a hidden sidebar no longer turn into a menu for a moment when it comes back.
 - With a theme that you installed, the page no longer shines through the results below the address bar, and the buttons and the name of the workspace can be read on Firefox's Alpenglow.
+- The gradients of the glass window can be told apart in dark mode.
 
 ## [0.6.0] - 2026-12-27
 
