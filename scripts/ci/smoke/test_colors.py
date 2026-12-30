@@ -178,6 +178,25 @@ class InstalledThemeTest(BrowserTest):
         )
         self.wait_for_color((3, 100), [204, 204, 255])
 
+    def test_accent(self):
+        """It is Hilal's, unless the theme has its own."""
+        colors = {"frame": "#ff7f50", "tab_background_text": "#111111"}
+        accents = """
+          const color = name => {
+            const span = document.createElement("span");
+            span.style.color = `var(${name})`;
+            document.body.append(span);
+            const { color } = getComputedStyle(span);
+            span.remove();
+            return color;
+          };
+          return ["--primary", "--toolbarbutton-icon-fill-attention", "--focus-outline-color", "--link-color"].map(color);
+        """
+        self.install(colors=colors)
+        self.assertEqual(len(set(self.browser.js(accents))), 1)
+        self.install(colors=colors | {"icons_attention": "#0000ff"})
+        self.browser.wait(f"return (() => {{ {accents} }})()[1] == 'rgb(0, 0, 255)'")
+
     def test_what_a_theme_replaces_is_not_offered(self):
         self.install(colors={"frame": "#ff7f50", "tab_background_text": "#111111"})
         self.browser.click("#hilal-colors-button")

@@ -35,6 +35,12 @@
 
     /* What a theme from addons.mozilla.org does not color */
     &[lwtheme] {
+      --focus-outline-color: var(--primary);
+      --link-color: var(--color-accent-primary);
+      --link-color-hover: var(--color-accent-primary-hover);
+      --link-color-active: var(--color-accent-primary-active);
+      --toolbarbutton-icon-fill-attention: var(--primary);
+      --toolbarbutton-icon-fill-attention-text: var(--on-primary);
       --toolbar-field-border-color-focus: var(--primary);
       --urlbarview-background-color-selected: var(--hilal-tonal);
       --urlbarview-text-color-selected: var(--hilal-on-tonal);
