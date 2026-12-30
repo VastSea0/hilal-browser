@@ -174,6 +174,12 @@ export const HilalPeek = {
           onTelLink;
       }
     });
+    // Firefox shows a line below the visible items, and is asked before this.
+    menu.addEventListener("popuphidden", ({ target }) => {
+      if (target == menu) {
+        item.hidden = true;
+      }
+    });
     item.addEventListener("command", () => {
       const { linkURL, principal, policyContainer } = win.gContextMenu;
       open(win, linkURL, { triggeringPrincipal: principal, policyContainer });

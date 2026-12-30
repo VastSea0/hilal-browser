@@ -63,6 +63,11 @@ moz-box-link {
   background-color: var(--surface-container-low);
 }
 
+/* The add-ons page, which Firefox lets touch the edge of a narrow window */
+#full > #content {
+  margin-inline-end: 28px;
+}
+
 /* Buttons are higher than the text. */
 moz-box-group:has([slot^="actions"]) moz-box-item,
 moz-box-item:has(> [slot^="actions"]) {

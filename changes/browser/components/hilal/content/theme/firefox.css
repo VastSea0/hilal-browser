@@ -95,6 +95,12 @@
     /* Windows 11 rounds the corners of its popups itself. */
     @media not (-moz-windows-mica-popups) {
       --panel-border-radius: 16px;
+      --menuitem-border-radius: 12px;
+    }
+
+    /* As high as on Windows */
+    @media (-moz-platform: linux) {
+      --menuitem-padding: 0.45em 0.8em;
     }
   }
 

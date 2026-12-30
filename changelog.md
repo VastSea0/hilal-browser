@@ -20,11 +20,14 @@ The Android app has its own file, `android/changelog.md`.
 - Settings have one look on every page: connected rows with the name on one side and a switch, a menu or a few choices on the other.
 - Workspaces, tabs, folders and buttons in the sidebar line up. The dot of a tab with something new is in front of its icon.
 
+- Downloads and site information look like the menu: rows with room around them. Menus on Linux are as roomy as on Windows.
+
 ### Fixed
 
 - Restore defaults in Customize Toolbar no longer shows the bookmarks toolbar.
 - The buttons in the sidebar no longer run away from the mouse when you drag one of them in Customize Toolbar.
 - The accent color in Settings is that of your workspace, unless you chose one color for all. The page used to say nothing about it.
+- The menu of a page no longer has two lines next to each other, and the add-ons page no longer touches the edge of a narrow window.
 - The buttons at the bottom of a hidden sidebar no longer turn into a menu for a moment when it comes back.
 
 ## [0.6.0] - 2026-12-27

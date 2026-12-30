@@ -39,14 +39,15 @@ index 4a16fe93daee..6b47f3c1a90a 100644
      </html:sidebar-main>
    </box>
 diff --git a/browser/base/content/browser-context.inc.xhtml b/browser/base/content/browser-context.inc.xhtml
-index 621be24e4e0c..3f7bd714ec69 100644
+index 621be24e4e0c..389659c965c3 100644
 --- a/browser/base/content/browser-context.inc.xhtml
 +++ b/browser/base/content/browser-context.inc.xhtml
-@@ -77,6 +77,10 @@
+@@ -77,6 +77,11 @@
                  data-l10n-id="main-context-menu-open-link-in-container-tab"
                  data-l10n-args='{"containerName":""}'
                  />
 +      <menuitem id="context-hilal-peek"
++                hidden="true"
 +                class="context-menu-open-link"
 +                data-l10n-id="hilal-peek-context"
 +                />
