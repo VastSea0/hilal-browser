@@ -10,14 +10,17 @@ The Android app has its own file, `android/changelog.md`.
 
 - Customize Toolbar is Hilal's own again. The toolbar and the sidebar stay in their places while you edit them. Drag buttons, click to add or remove them, or do it all with the keyboard. Choose a ready-made toolbar, one of the three layouts, what the sidebar shows and how big everything is. Cancel takes back all of it.
 - The size of buttons, tabs and the address bar: Compact, Normal or Touch.
+- The sidebar slides out of the window together with the page, folders open and close softly, and tabs make room for each other. All of it stands still if your system is set to reduce motion.
 
 ### Changed
 
 - The address bar is in the middle of the toolbar and no wider than an address needs. Customize Toolbar can make it fill the toolbar.
+- Workspaces, tabs, folders and buttons in the sidebar line up. The dot of a tab with something new is in front of its icon.
 
 ### Fixed
 
 - Restore defaults in Customize Toolbar no longer shows the bookmarks toolbar.
+- The buttons at the bottom of a hidden sidebar no longer turn into a menu for a moment when it comes back.
 
 ## [0.6.0] - 2026-12-27
 

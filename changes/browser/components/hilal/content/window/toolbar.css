@@ -124,6 +124,13 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .hilal-icon-button,
+  .toolbarbutton-1 > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack, .toolbarbutton-text) {
+    transition: background-color 120ms;
+  }
+}
+
 .urlbar-page-action.hilal-icon-button {
   -moz-user-focus: ignore;
   padding: 0;

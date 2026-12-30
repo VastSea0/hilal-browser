@@ -244,18 +244,3 @@ index 7b2ac0dc179b..0229d8c6677b 100644
      <toolbarbutton id="import-button"
                     class="toolbarbutton-1 chromeclass-toolbar-additional"
                     data-l10n-id="browser-import-button2"/>
-diff --git a/browser/components/sidebar/sidebar-main.mjs b/browser/components/sidebar/sidebar-main.mjs
-index 46b602611d68..865af61fda4b 100644
---- a/browser/components/sidebar/sidebar-main.mjs
-+++ b/browser/components/sidebar/sidebar-main.mjs
-@@ -810,6 +810,10 @@ export default class SidebarMain extends MozLitElement {
-         rel="stylesheet"
-         href="chrome://browser/content/sidebar/sidebar-main.css"
-       />
-+      <link
-+        rel="stylesheet"
-+        href="chrome://browser/content/hilal/window/sidebar-main.css"
-+      />
-       <div class="wrapper">
-         <slot name="tabstrip"></slot>
-         ${when(
