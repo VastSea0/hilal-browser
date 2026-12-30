@@ -62,6 +62,28 @@ class ToolbarEditorTest(BrowserTest):
                 self.is_not_in_toolbar("home-button")
                 self.close()
 
+    def test_buttons_in_the_column_do_not_run_away_from_the_mouse(self):
+        self.need_mouse()
+        self.set_prefs(COLUMN)
+        self.open()
+        places = """
+          return [...document.querySelectorAll("#nav-bar-customization-target > toolbarpaletteitem")]
+            .filter(item => item.checkVisibility())
+            .map(item => [item.id, item.firstElementChild.getBoundingClientRect().x, item.getBoundingClientRect().y]);
+        """
+        before = self.browser.js(places)
+        self.browser.point_with_mouse("#wrapper-home-button")
+        self.browser.mouse.press()
+        self.browser.point_with_mouse("#wrapper-downloads-button", x=-8)
+        self.browser.mouse.linger()
+        during = self.browser.js(places)
+        marked = self.browser.js("return document.querySelector('#nav-bar [dragover]')?.id")
+        self.browser.screenshot("toolbar-editor-drag")
+        self.browser.mouse.release()
+        self.assertEqual(marked, "wrapper-downloads-button")
+        self.assertEqual(during, before)
+        self.is_in_toolbar("home-button")
+
     def test_a_click_adds_and_removes_a_button(self):
         self.open()
         self.browser.click("#wrapper-home-button")
