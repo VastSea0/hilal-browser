@@ -180,8 +180,7 @@
         margin: 0;
       }
 
-      /* Firefox makes room where a button will be dropped, which would move
-         the others to the next row, away from the mouse. */
+      /* CustomizeMode gives it a border where a button will be dropped. */
       toolbarpaletteitem[dragover] {
         border-radius: 0;
         border-inline-color: var(--primary);
@@ -189,12 +188,10 @@
       }
 
       toolbarpaletteitem[dragover="before"] {
-        border-inline-start-width: 2px !important;
         margin-inline-start: -2px;
       }
 
       toolbarpaletteitem[dragover="after"] {
-        border-inline-end-width: 2px !important;
         margin-inline-end: -2px;
       }
     }

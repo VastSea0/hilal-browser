@@ -74,13 +74,15 @@ class ToolbarEditorTest(BrowserTest):
         before = self.browser.js(places)
         self.browser.point_with_mouse("#wrapper-home-button")
         self.browser.mouse.press()
-        self.browser.point_with_mouse("#wrapper-downloads-button", x=-8)
-        self.browser.mouse.linger()
+        marked = []
+        for x in (8, -8, 8, -8):
+            self.browser.point_with_mouse("#wrapper-downloads-button", x=x)
+            self.browser.mouse.linger()
+            marked.append(self.browser.js("return document.querySelector('#nav-bar [dragover]')?.getAttribute('dragover')"))
         during = self.browser.js(places)
-        marked = self.browser.js("return document.querySelector('#nav-bar [dragover]')?.id")
         self.browser.screenshot("toolbar-editor-drag")
         self.browser.mouse.release()
-        self.assertEqual(marked, "wrapper-downloads-button")
+        self.assertEqual(marked, ["after", "before", "after", "before"])
         self.assertEqual(during, before)
         self.is_in_toolbar("home-button")
 
