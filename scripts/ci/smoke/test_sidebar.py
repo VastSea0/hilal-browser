@@ -1,6 +1,7 @@
 """The sidebar: how things in it line up, and how they move."""
 
 import itertools
+import sys
 
 from .case import BrowserTest
 
@@ -56,7 +57,12 @@ class SidebarTest(BrowserTest):
                 self.set_layout(prefs)
                 width = self.browser.js("return document.getElementById('sidebar-container').clientWidth")
                 icon = self.center(".tabbrowser-tab[selected] .tab-icon-image")
-                for part in ("#hilal-workspaces > .hilal-workspace-emoji", "moz-button"):
+                parts = ["#hilal-workspaces > .hilal-workspace-emoji", "moz-button"]
+                if prefs == COLUMN:
+                    parts.append("#back-button")
+                elif sys.platform != "darwin":
+                    parts.append("#sidebar-button > .toolbarbutton-badge-stack, #sidebar-button > .toolbarbutton-icon")
+                for part in parts:
                     self.assertAlmostEqual(self.center(part), icon, delta=1, msg=part)
                 # The icon of a folder is a background, 18 pixels wide.
                 folder = self.browser.js(
@@ -71,7 +77,7 @@ class SidebarTest(BrowserTest):
                 self.assertAlmostEqual(width - end, icon, delta=2)
                 parts = ["#hilal-new-tab-button"]
                 if prefs == COLUMN:
-                    parts += ["#back-button", "#PanelUI-menu-button"]
+                    parts.append("#PanelUI-menu-button")
                     gap = self.browser.js(
                         """
                           const [bar, label] = ["urlbar", "hilal-tabs-label"].map(id => document.getElementById(id).getBoundingClientRect());
@@ -80,7 +86,7 @@ class SidebarTest(BrowserTest):
                     )
                     self.assertGreater(gap, 8)
                 for part in parts:
-                    self.assertAlmostEqual(self.center(part), icon if part == "#back-button" else end, delta=1, msg=part)
+                    self.assertAlmostEqual(self.center(part), end, delta=1, msg=part)
 
     def test_the_page_and_the_sidebar_slide_together(self):
         self.set_prefs({"ui.prefersReducedMotion": 0})

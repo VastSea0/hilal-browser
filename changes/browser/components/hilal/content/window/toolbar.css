@@ -60,6 +60,8 @@
 
 #nav-bar {
   border-top-style: none;
+  /* The first button is above the icons of the sidebar. */
+  --toolbar-padding-inline: calc(var(--hilal-edge) - var(--hilal-bar) / 2 + 1px);
 }
 
 /* Between springs, the address bar is in the middle and no wider than an
