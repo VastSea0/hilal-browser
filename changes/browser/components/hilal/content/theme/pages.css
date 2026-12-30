@@ -43,6 +43,39 @@ moz-promo {
   --promo-border-color: transparent;
 }
 
+/* A list of boxes is one group of rows, like in Hilal's menus. */
+moz-box-group {
+  --box-border-width: 0px;
+
+  > :not(:first-child) {
+    margin-block-start: 2px;
+  }
+}
+
+moz-box-button,
+moz-box-item,
+moz-box-link {
+  --box-border-width: 0px;
+  --box-padding: 18px 20px;
+  --box-button-text-color: var(--text-color);
+  --box-button-text-color-hover: var(--text-color);
+  --box-button-text-color-active: var(--text-color);
+  background-color: var(--surface-container-low);
+}
+
+/* Buttons are higher than the text. */
+moz-box-group:has([slot^="actions"]) moz-box-item,
+moz-box-item:has(> [slot^="actions"]) {
+  --box-padding: 8px 12px 8px 20px;
+}
+
+/* As large as the switches of theme/switch.css */
+moz-toggle {
+  --toggle-width: 46px;
+  --toggle-height: 28px;
+  --toggle-dot-margin: 3px;
+}
+
 /* The colors of content/illustration.svg. */
 img,
 moz-promo,

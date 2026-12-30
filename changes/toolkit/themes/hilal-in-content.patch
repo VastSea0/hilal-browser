@@ -1,6 +1,63 @@
 Give Firefox's own pages (Settings, Add-ons, Passwords, error pages, ...) the
-colors and shapes of Hilal's window. All of them load this sheet.
+colors and shapes of Hilal's window. All of them load common-shared.css.
 
+For the rows in Settings, a checkbox at the end of its row looks like a switch,
+the description of a fieldset can be as small as that of a checkbox, and the
+pictures of a visual picker are at the same height. A search field shows the
+focus like all others.
+
+diff --git a/toolkit/content/widgets/moz-checkbox/moz-checkbox.css b/toolkit/content/widgets/moz-checkbox/moz-checkbox.css
+index 81e7b4703a91..29034d2664eb 100644
+--- a/toolkit/content/widgets/moz-checkbox/moz-checkbox.css
++++ b/toolkit/content/widgets/moz-checkbox/moz-checkbox.css
+@@ -2,6 +2,8 @@
+  * License, v. 2.0. If a copy of the MPL was not distributed with this
+  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+ 
++@import url("chrome://browser/content/hilal/theme/switch.css");
++
+ /* Only Nova uses custom checkbox styles. Previously, accent-color was the only customization. */
+ @media -moz-pref("browser.nova.enabled") {
+   input[type="checkbox"] {
+diff --git a/toolkit/content/widgets/moz-fieldset/moz-fieldset.css b/toolkit/content/widgets/moz-fieldset/moz-fieldset.css
+index ec3a4a3586db..c7d1807c040b 100644
+--- a/toolkit/content/widgets/moz-fieldset/moz-fieldset.css
++++ b/toolkit/content/widgets/moz-fieldset/moz-fieldset.css
+@@ -50,6 +50,7 @@ h6 {
+ 
+ .description {
+   margin: 0;
++  font-size: var(--fieldset-description-font-size, inherit);
+   margin-block-start: var(--space-xsmall);
+   color: var(--text-color-deemphasized);
+ }
+diff --git a/toolkit/content/widgets/moz-input-text/moz-input-text.css b/toolkit/content/widgets/moz-input-text/moz-input-text.css
+index 97521fd648b8..5f8af4dd1389 100644
+--- a/toolkit/content/widgets/moz-input-text/moz-input-text.css
++++ b/toolkit/content/widgets/moz-input-text/moz-input-text.css
+@@ -46,6 +46,10 @@
+     padding-inline-end: var(--space-xxsmall);
+   }
+ 
++  &[type="search"]:focus-visible {
++    outline: var(--focus-outline);
++  }
++
+   &::placeholder {
+     text-overflow: ellipsis;
+   }
+diff --git a/toolkit/content/widgets/moz-visual-picker/moz-visual-picker-item.css b/toolkit/content/widgets/moz-visual-picker/moz-visual-picker-item.css
+index b98c8a5550d4..e747c78deca2 100644
+--- a/toolkit/content/widgets/moz-visual-picker/moz-visual-picker-item.css
++++ b/toolkit/content/widgets/moz-visual-picker/moz-visual-picker-item.css
+@@ -69,7 +69,6 @@
+   background-color: var(--background-color-box);
+   display: flex;
+   flex-direction: column;
+-  justify-content: center;
+   align-items: center;
+ 
+   &:hover {
 diff --git a/toolkit/themes/shared/in-content/common-shared.css b/toolkit/themes/shared/in-content/common-shared.css
 index 087d356b8088..1971d274fe1d 100644
 --- a/toolkit/themes/shared/in-content/common-shared.css
