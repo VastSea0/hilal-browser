@@ -183,6 +183,7 @@
       /* Firefox makes room where a button will be dropped, which would move
          the others to the next row, away from the mouse. */
       toolbarpaletteitem[dragover] {
+        border-radius: 0;
         border-inline-color: var(--primary);
         transition: none;
       }
