@@ -109,6 +109,11 @@ main {
   flex-direction: column;
   align-items: center;
   width: min(100%, 720px);
+
+  /* On a slow computer, the page is there before its script. */
+  &:has(> #date:empty) {
+    visibility: hidden;
+  }
 }
 
 button {
