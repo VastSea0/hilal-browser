@@ -54,7 +54,7 @@
 
     --panel-background-color: var(--hilal-popup);
     --panel-text-color: var(--hilal-on-popup);
-    --panel-border-color: transparent;
+    --panel-border-color: var(--hilal-popup-line);
     /* Firefox cuts off what does not fit into this margin. */
     --panel-box-shadow: var(--hilal-shadow-edge), 0 0 var(--panel-box-shadow-margin) rgb(0 0 0 / 0.2);
     --panel-separator-color: var(--hilal-popup-line);
@@ -90,10 +90,10 @@
   :is(menupopup, panel):where(:not([type="arrow"])) {
     --panel-background-color: inherit;
     --panel-text-color: inherit;
-    --panel-border-color: inherit;
 
-    /* Windows 11 rounds the corners of its popups itself. */
+    /* Windows 11 draws the edge of its popups itself. */
     @media not (-moz-windows-mica-popups) {
+      --panel-border-color: inherit;
       --panel-border-radius: 16px;
       --menuitem-border-radius: 12px;
     }

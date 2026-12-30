@@ -94,7 +94,9 @@ h1 + p {
   }
 
   > img {
-    width: 104px;
+    width: 120px;
+    -moz-context-properties: fill;
+    fill: var(--on-primary-container);
   }
 }
 

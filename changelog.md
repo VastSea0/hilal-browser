@@ -19,8 +19,8 @@ The Android app has its own file, `android/changelog.md`.
 - The address bar is in the middle of the toolbar and no wider than an address needs. Customize Toolbar can make it fill the toolbar.
 - Settings have one look on every page: connected rows with the name on one side and a switch, a menu or a few choices on the other.
 - Workspaces, tabs, folders and buttons in the sidebar line up. The dot of a tab with something new is in front of its icon.
-
 - Downloads and site information look like the menu: rows with room around them. Menus on Linux are as roomy as on Windows.
+- Panels and menus have a thin edge, so that they stand out from dark pages.
 
 ### Fixed
 
