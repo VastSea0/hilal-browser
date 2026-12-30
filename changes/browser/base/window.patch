@@ -89,7 +89,7 @@ index 7543a6726a54..7bd6f810aa33 100644
 +
 +#include ../../components/hilal/window/commands.inc.xhtml
 diff --git a/browser/base/content/browser.xhtml b/browser/base/content/browser.xhtml
-index 661a81551967..c839fa269a3c 100644
+index 661a81551967..38efcd8d85a6 100644
 --- a/browser/base/content/browser.xhtml
 +++ b/browser/base/content/browser.xhtml
 @@ -53,6 +53,7 @@
@@ -117,6 +117,15 @@ index 661a81551967..c839fa269a3c 100644
  
  #include appmenu-viewcache.inc.xhtml
  #include unified-extensions-viewcache.inc.xhtml
+@@ -140,7 +144,7 @@
+ 
+   <html:template id="customizationPanel">
+     <box id="customization-container" flex="1" hidden="true"><![CDATA[
+-#include ../../components/customizableui/content/customizeMode.inc.xhtml
++#include ../../components/hilal/window/toolbar-editor.inc.xhtml
+     ]]></box>
+   </html:template>
+ 
 diff --git a/browser/base/content/macWindow.inc.xhtml b/browser/base/content/macWindow.inc.xhtml
 index 3fd7860e210f..258d7aad14b1 100644
 --- a/browser/base/content/macWindow.inc.xhtml

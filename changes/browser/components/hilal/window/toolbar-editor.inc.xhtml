@@ -1,0 +1,133 @@
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+
+<!-- "Customize Toolbar" has this in place of customizeMode.inc.xhtml. Firefox
+     moves the buttons and needs the ids that do not start with "hilal-".
+     HilalToolbarEditor.sys.mjs does the rest. -->
+
+<html:div id="customization-content-container" class="hilal-form">
+  <html:header>
+    <html:div>
+      <html:h1 data-l10n-id="hilal-editor-title"/>
+      <html:p data-l10n-id="hilal-editor-hint"/>
+    </html:div>
+    <html:button id="hilal-editor-undo" type="button" hidden="" data-l10n-id="hilal-editor-undo"/>
+    <html:button id="hilal-editor-reset" type="button" data-l10n-id="hilal-editor-reset"/>
+    <html:button id="hilal-editor-cancel" type="button" class="tonal" data-l10n-id="hilal-editor-cancel"/>
+    <html:button id="hilal-editor-done" type="button" class="filled" data-l10n-id="hilal-editor-done"/>
+  </html:header>
+
+  <html:div id="hilal-editor-tabs" class="hilal-segments" role="radiogroup" data-l10n-id="hilal-editor-tabs">
+    <html:label><html:input type="radio" name="hilal-editor-tab" value="items" checked=""/><html:span data-l10n-id="hilal-editor-items"/></html:label>
+    <html:label><html:input type="radio" name="hilal-editor-tab" value="layout"/><html:span data-l10n-id="hilal-editor-layout"/></html:label>
+    <html:label><html:input type="radio" name="hilal-editor-tab" value="sidebar"/><html:span data-l10n-id="hilal-editor-sidebar"/></html:label>
+    <html:label><html:input type="radio" name="hilal-editor-tab" value="look"/><html:span data-l10n-id="hilal-editor-look"/></html:label>
+  </html:div>
+
+  <html:div id="hilal-editor-items">
+    <html:div>
+      <vbox id="customization-palette" hidden="true"/>
+      <html:fieldset id="hilal-editor-extensions">
+        <html:legend data-l10n-id="hilal-editor-extensions"/>
+      </html:fieldset>
+    </html:div>
+    <vbox id="customization-panelWrapper">
+      <vbox id="customization-panelHolder">
+        <html:h2 data-l10n-id="customize-mode-overflow-list-title"/>
+        <html:p data-l10n-id="hilal-editor-overflow-hint"/>
+      </vbox>
+    </vbox>
+  </html:div>
+
+  <html:div id="hilal-editor-layout">
+    <html:fieldset>
+      <html:legend data-l10n-id="hilal-editor-window"/>
+      <html:div class="hilal-editor-cards">
+        <html:label><html:input type="radio" name="hilal-editor-window" value="vertical"/><html:img src="chrome://browser/content/preferences/browser-layout-vertical.svg" alt=""/><html:span data-l10n-id="hilal-editor-window-vertical"/></html:label>
+        <html:label><html:input type="radio" name="hilal-editor-window" value="sidebar"/><html:img src="chrome://browser/content/hilal/settings/layout-sidebar.svg" alt=""/><html:span data-l10n-id="hilal-editor-window-sidebar"/></html:label>
+        <html:label><html:input type="radio" name="hilal-editor-window" value="horizontal"/><html:img src="chrome://browser/content/preferences/browser-layout-horizontal.svg" alt=""/><html:span data-l10n-id="hilal-editor-window-horizontal"/></html:label>
+      </html:div>
+    </html:fieldset>
+    <html:fieldset>
+      <html:legend data-l10n-id="hilal-editor-buttons"/>
+      <html:div id="hilal-editor-presets" class="hilal-editor-cards"/>
+    </html:fieldset>
+  </html:div>
+
+  <html:div id="hilal-editor-sidebar">
+    <html:fieldset>
+      <html:legend data-l10n-id="hilal-editor-sidebar-closed"/>
+      <html:div class="hilal-segments">
+        <html:label><html:input type="radio" name="sidebar.visibility" value="hide-sidebar"/><html:span data-l10n-id="hilal-editor-sidebar-hidden"/></html:label>
+        <html:label><html:input type="radio" name="sidebar.visibility" value="always-show"/><html:span data-l10n-id="hilal-editor-sidebar-icons"/></html:label>
+        <html:label><html:input type="radio" name="sidebar.visibility" value="expand-on-hover"/><html:span data-l10n-id="hilal-editor-sidebar-hover"/></html:label>
+      </html:div>
+    </html:fieldset>
+    <html:fieldset>
+      <html:legend data-l10n-id="hilal-editor-sidebar-side"/>
+      <html:div class="hilal-segments">
+        <html:label><html:input type="radio" name="hilal-editor-side" value="left"/><html:span data-l10n-id="hilal-editor-sidebar-left"/></html:label>
+        <html:label><html:input type="radio" name="hilal-editor-side" value="right"/><html:span data-l10n-id="hilal-editor-sidebar-right"/></html:label>
+      </html:div>
+    </html:fieldset>
+    <html:fieldset>
+      <html:moz-toggle name="hilal.workspaces.enabled" inputlayout="inline-end" data-l10n-attrs="label" data-l10n-id="hilal-editor-workspaces"/>
+    </html:fieldset>
+    <html:fieldset id="hilal-editor-tools">
+      <html:legend data-l10n-id="hilal-editor-sidebar-buttons"/>
+    </html:fieldset>
+  </html:div>
+
+  <html:div id="hilal-editor-look">
+    <html:fieldset>
+      <html:legend data-l10n-id="hilal-editor-density"/>
+      <html:div class="hilal-segments">
+        <html:label><html:input type="radio" name="browser.uidensity" value="1"/><html:span data-l10n-id="hilal-editor-density-compact"/></html:label>
+        <html:label><html:input type="radio" name="browser.uidensity" value="0"/><html:span data-l10n-id="hilal-editor-density-normal"/></html:label>
+        <html:label><html:input type="radio" name="browser.uidensity" value="2"/><html:span data-l10n-id="hilal-editor-density-touch"/></html:label>
+      </html:div>
+    </html:fieldset>
+    <html:fieldset>
+      <html:legend data-l10n-id="hilal-editor-address-bar"/>
+      <html:div class="hilal-segments">
+        <html:label><html:input type="radio" name="hilal-editor-address" value="centered"/><html:span data-l10n-id="hilal-editor-address-centered"/></html:label>
+        <html:label><html:input type="radio" name="hilal-editor-address" value="wide"/><html:span data-l10n-id="hilal-editor-address-wide"/></html:label>
+      </html:div>
+      <html:moz-toggle name="hilal.addressbar.copyLink" inputlayout="inline-end" data-l10n-attrs="label" data-l10n-id="hilal-editor-copy-link"/>
+      <html:moz-toggle name="hilal.addressbar.boosts" inputlayout="inline-end" data-l10n-attrs="label" data-l10n-id="hilal-editor-boosts"/>
+    </html:fieldset>
+    <html:fieldset>
+      <html:legend data-l10n-id="hilal-editor-bookmarks"/>
+      <html:div class="hilal-segments">
+        <html:label><html:input type="radio" name="browser.toolbars.bookmarks.visibility" value="always"/><html:span data-l10n-id="hilal-editor-bookmarks-always"/></html:label>
+        <html:label><html:input type="radio" name="browser.toolbars.bookmarks.visibility" value="newtab"/><html:span data-l10n-id="hilal-editor-bookmarks-newtab"/></html:label>
+        <html:label><html:input type="radio" name="browser.toolbars.bookmarks.visibility" value="never"/><html:span data-l10n-id="hilal-editor-bookmarks-never"/></html:label>
+      </html:div>
+    </html:fieldset>
+    <html:fieldset>
+      <html:moz-toggle name="hilal.toolbar.autohide" inputlayout="inline-end" data-l10n-attrs="label" data-l10n-id="hilal-editor-autohide"/>
+      <html:moz-toggle id="hilal-editor-menu-bar" inputlayout="inline-end" data-l10n-attrs="label" data-l10n-id="hilal-editor-menu-bar"/>
+      <html:moz-toggle id="hilal-editor-title-bar" inputlayout="inline-end" data-l10n-attrs="label" data-l10n-id="hilal-editor-title-bar"/>
+    </html:fieldset>
+  </html:div>
+</html:div>
+
+<html:button id="hilal-editor-remove" type="button" popover="manual" tabindex="-1" data-l10n-id="hilal-editor-remove"/>
+
+<!-- Firefox updates these, but the fields above have taken their place. -->
+<box hidden="true">
+  <checkbox id="customization-titlebar-visibility-checkbox"/>
+  <menupopup id="customization-toolbar-menu"/>
+  <button id="customization-uidensity-button">
+    <panel id="customization-uidensity-menu"/>
+  </button>
+  <label id="customization-lwtheme-link"/>
+  <button id="whimsy-button"/>
+  <html:div id="customization-pong-arena"/>
+  <button id="customization-touchbar-button"/>
+  <spacer id="customization-touchbar-spacer"/>
+  <button id="customization-undo-reset-button"/>
+  <button id="customization-reset-button"/>
+  <button id="customization-done-button"/>
+</box>

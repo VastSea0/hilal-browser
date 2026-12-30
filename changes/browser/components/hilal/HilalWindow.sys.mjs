@@ -12,6 +12,8 @@ const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
   BrowserUtils: "resource://gre/modules/BrowserUtils.sys.mjs",
+  HilalToolbarEditor:
+    "moz-src:///browser/components/hilal/HilalToolbarEditor.sys.mjs",
   RecentlyClosedTabsAndWindowsMenuUtils:
     "resource:///modules/sessionstore/RecentlyClosedTabsAndWindowsMenuUtils.sys.mjs",
 });
@@ -52,6 +54,11 @@ class BrowserWindow {
     for (const command of document.getElementById("hilalCommandSet").children) {
       command.toggleAttribute("disabled", !win.toolbar.visible);
     }
+    win.gNavToolbox.addEventListener(
+      "beforecustomization",
+      () => new lazy.HilalToolbarEditor(win),
+      { once: true }
+    );
     this.#watchToolbar();
   }
 

@@ -175,6 +175,76 @@ hilal-glass-gradient-ocean =
     .title = Ocean
     .aria-label = Ocean
 
+## Customize Toolbar
+
+hilal-editor-title = Customize toolbar
+hilal-editor-hint = Drag buttons where you want them, or click one to add it. With the keyboard, Alt and the arrow keys move a button in the toolbar and Delete removes it.
+hilal-editor-undo = Undo
+hilal-editor-reset = Restore defaults
+hilal-editor-cancel = Cancel
+hilal-editor-done = Done
+hilal-editor-remove =
+    .title = Remove
+    .aria-label = Remove
+hilal-editor-tabs =
+    .aria-label = Customize toolbar
+hilal-editor-items = Buttons
+hilal-editor-layout = Layout
+hilal-editor-sidebar = Sidebar
+hilal-editor-look = Appearance
+
+# Said by screen readers. Variables:
+#   $item (String) - the name of the button
+hilal-editor-added = { $item } is in the toolbar
+hilal-editor-removed = { $item } is removed
+hilal-editor-moved = { $item } moved
+
+hilal-editor-extensions = Extensions in the toolbar
+hilal-editor-overflow-hint = For buttons that you do not need all the time.
+
+hilal-editor-window = Window
+hilal-editor-window-vertical = Tabs on the side
+hilal-editor-window-sidebar = Everything on the side
+hilal-editor-window-horizontal = Tabs at the top
+hilal-editor-buttons = Toolbar
+hilal-editor-preset-default = Default
+hilal-editor-preset-minimal = Minimal
+hilal-editor-preset-classic = Classic
+hilal-editor-preset-full = Everything at hand
+
+hilal-editor-sidebar-closed = When it is closed
+hilal-editor-sidebar-hidden = Hidden
+hilal-editor-sidebar-icons = Icons only
+hilal-editor-sidebar-hover = Opens on hover
+hilal-editor-sidebar-side = Side
+hilal-editor-sidebar-left = Left
+hilal-editor-sidebar-right = Right
+hilal-editor-workspaces =
+    .label = Workspaces
+hilal-editor-sidebar-buttons = Buttons at the bottom
+
+hilal-editor-density = Size
+hilal-editor-density-compact = Compact
+hilal-editor-density-normal = Normal
+hilal-editor-density-touch = Touch
+hilal-editor-address-bar = Address bar
+hilal-editor-address-centered = Centered
+hilal-editor-address-wide = Full width
+hilal-editor-copy-link =
+    .label = Button that copies the link
+hilal-editor-boosts =
+    .label = Boosts button
+hilal-editor-bookmarks = Bookmarks toolbar
+hilal-editor-bookmarks-always = Always
+hilal-editor-bookmarks-newtab = On new tabs
+hilal-editor-bookmarks-never = Never
+hilal-editor-autohide =
+    .label = Hide toolbars automatically
+hilal-editor-menu-bar =
+    .label = Menu bar
+hilal-editor-title-bar =
+    .label = Title bar of the system
+
 ## Peek
 
 hilal-peek =

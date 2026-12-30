@@ -33,6 +33,7 @@ MOZ_SRC_FILES += [
     "HilalSwatches.sys.mjs",
     "HilalTabArchive.sys.mjs",
     "HilalTheme.sys.mjs",
+    "HilalToolbarEditor.sys.mjs",
     "HilalWindow.sys.mjs",
     "workspaces/HilalShapes.sys.mjs",
     "workspaces/HilalWorkspaceActions.sys.mjs",

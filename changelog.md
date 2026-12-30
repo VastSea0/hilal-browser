@@ -4,6 +4,21 @@ What changed for the people who use Hilal, one line for each change. The website
 shows this file, and the section of a version is the text of its GitHub release.
 The Android app has its own file, `android/changelog.md`.
 
+## [Unreleased]
+
+### Added
+
+- Customize Toolbar is Hilal's own again. The toolbar and the sidebar stay in their places while you edit them. Drag buttons, click to add or remove them, or do it all with the keyboard. Choose a ready-made toolbar, one of the three layouts, what the sidebar shows and how big everything is. Cancel takes back all of it.
+- The size of buttons, tabs and the address bar: Compact, Normal or Touch.
+
+### Changed
+
+- The address bar is in the middle of the toolbar and no wider than an address needs. Customize Toolbar can make it fill the toolbar.
+
+### Fixed
+
+- Restore defaults in Customize Toolbar no longer shows the bookmarks toolbar.
+
 ## [0.6.0] - 2026-12-27
 
 ### Added
