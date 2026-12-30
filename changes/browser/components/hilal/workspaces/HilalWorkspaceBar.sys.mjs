@@ -109,7 +109,7 @@ class WorkspaceBar {
     }
     this.#buttons.forEach((button, i) => {
       const { emoji, name } = list[i];
-      HilalShapes.draw(button, list[i]);
+      button.style.cssText = HilalShapes.toStyle(list[i]);
       button.setAttribute("label", emoji);
       button.setAttribute("tooltiptext", name);
       button.ariaLabel = name;

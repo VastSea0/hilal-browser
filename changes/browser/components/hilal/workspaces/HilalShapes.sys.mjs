@@ -73,22 +73,18 @@ export const HilalShapes = {
   ],
 
   /**
-   * Puts an emoji on its workspace's shape, in the workspace's color.
-   *
-   * @param {Element} element One with the class hilal-workspace-emoji.
    * @param {{color: string, shape: string}} workspace
+   * @returns {string} The style of an element with the class
+   *   hilal-workspace-emoji, which puts the workspace's emoji on its shape and
+   *   in its color.
    */
-  draw(element, { color, shape }) {
+  toStyle({ color, shape }) {
     const isUpright = UPRIGHT.has(shape) || shape.startsWith(DRAWN);
-    element.style.setProperty(
-      "--hilal-workspace-color",
-      HilalColors.toHex(color)
-    );
-    element.style.setProperty("--hilal-workspace-shape", this.toImage(shape));
-    element.style.setProperty(
-      "--hilal-workspace-tilt",
-      isUpright ? "0deg" : "20deg"
-    );
+    return [
+      `--hilal-workspace-color: ${HilalColors.toHex(color)}`,
+      `--hilal-workspace-shape: ${this.toImage(shape)}`,
+      `--hilal-workspace-tilt: ${isUpright ? "0deg" : "20deg"}`,
+    ].join("; ");
   },
 
   /**

@@ -202,7 +202,7 @@ class WorkspaceDialog {
   #preview() {
     const look = this.#look;
     this.#get("preview").textContent = look.emoji;
-    HilalShapes.draw(this.#get("preview"), look);
+    this.#get("preview").style.cssText = HilalShapes.toStyle(look);
     // The dialog wears the workspace's color.
     const { chroma, hue } = HilalColors.toOklch(HilalColors.toHex(look.color));
     this.#dialog.style.setProperty("--hilal-hue", hue);

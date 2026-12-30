@@ -1,0 +1,33 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* A workspace's emoji on its shape, in its color: see HilalShapes.toStyle. The
+   shape is twice as large as the emoji. */
+.hilal-workspace-emoji {
+  appearance: none;
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  width: 2em;
+  height: 2em;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--hilal-pill);
+  background: none;
+  line-height: 2em;
+  text-align: center;
+  /* Some of them are black on Windows else. */
+  font-variant-emoji: emoji;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: color-mix(in srgb, var(--hilal-workspace-color) 24%, transparent);
+    mask: var(--hilal-workspace-shape) center / 100% 100% no-repeat;
+    rotate: var(--hilal-workspace-tilt);
+  }
+}
