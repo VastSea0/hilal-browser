@@ -75,15 +75,27 @@ class CommandBar {
     }
   }
 
-  #close() {
+  async #close() {
     const { gBrowser, gURLBar } = this.#win;
     for (const type of CLOSING_EVENTS) {
       gURLBar.removeEventListener(type, this, true);
     }
-    gURLBar.removeAttribute(ATTRIBUTE);
-    gURLBar.handleRevert();
+    // What was typed fades out with the bar, but it is not for this tab.
+    const browser = gBrowser.selectedBrowser;
+    browser.userTypedValue = null;
+    gURLBar.setAttribute(ATTRIBUTE, "closing");
     if (gURLBar.focused) {
-      gBrowser.selectedBrowser.focus();
+      browser.focus();
+    }
+    await Promise.allSettled(
+      gURLBar.getAnimations().map(({ finished }) => finished)
+    );
+    // Unless it was opened again
+    if (gURLBar.getAttribute(ATTRIBUTE) == "closing") {
+      gURLBar.removeAttribute(ATTRIBUTE);
+      if (browser == gBrowser.selectedBrowser) {
+        gURLBar.handleRevert();
+      }
     }
   }
 }

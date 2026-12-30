@@ -54,8 +54,7 @@ class CommandBarTest(BrowserTest):
         self.browser.press("Enter")
         self.browser.wait("return gBrowser.selectedTab.label == 'Two'")
         self.assertEqual(self.tab_count(), self.count + 1)
-        self.assertFalse(self.browser.js("return gURLBar.hasAttribute('hilal-command-bar')"))
-        self.browser.wait("return gURLBar.value.endsWith('/two')")
+        self.browser.wait("return !gURLBar.hasAttribute('hilal-command-bar') && gURLBar.value.endsWith('/two')")
 
     def test_click_next_to_it_closes_it(self):
         self.open_bar()
@@ -72,6 +71,34 @@ class CommandBarTest(BrowserTest):
         self.browser.pause()
         self.browser.click(".urlbarView-row")
         self.browser.wait("return gBrowser.selectedTab.label == 'Two'")
+
+    def test_it_fades_in_and_out(self):
+        self.set_prefs({"ui.prefersReducedMotion": 0})
+        self.open_bar()
+        self.browser.type("something")
+        self.assertEqual(
+            self.browser.js(
+                """
+                  gURLBar.inputField.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+                  return [gURLBar.getAnimations()[0]?.animationName, gURLBar.focused, gURLBar.value];
+                """
+            ),
+            ["hilal-command-bar-close", False, "something"],
+        )
+        self.assert_closed_without_change()
+
+    def test_it_can_be_opened_again_while_it_closes(self):
+        self.set_prefs({"ui.prefersReducedMotion": 0})
+        self.open_bar()
+        self.browser.js(
+            """
+              gURLBar.inputField.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+              document.getElementById("cmd_newNavigatorTab").doCommand();
+              await new Promise(resolve => setTimeout(resolve, 400));
+            """
+        )
+        self.assertTrue(self.browser.js(self.IS_OPEN))
+        self.assertEqual(self.browser.js("return getComputedStyle(gURLBar).opacity"), "1")
 
     def test_new_tab_page_opens_without_it(self):
         self.set_prefs({"hilal.newtab.mode": "page"})
