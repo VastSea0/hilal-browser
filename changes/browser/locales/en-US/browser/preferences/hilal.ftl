@@ -4,6 +4,25 @@
 
 ### Hilal's part of Settings
 
+## Overview
+
+hilal-settings-overview-title = Overview
+    .title = { hilal-settings-overview-title }
+hilal-settings-overview =
+    .heading = { hilal-settings-overview-title }
+hilal-settings-overview-look =
+    .label = Look
+hilal-settings-overview-privacy =
+    .label = Privacy
+hilal-settings-overview-level =
+    .label = { hilal-welcome-privacy-label }
+hilal-settings-overview-more =
+    .label = More
+hilal-settings-overview-workspaces =
+    .label = { hilal-settings-workspaces-title }
+hilal-settings-overview-import =
+    .label = Import from another browser
+
 ## Appearance
 
 hilal-settings-theme-mode =
@@ -16,12 +35,14 @@ hilal-settings-theme-mode-dark =
     .label = { hilal-welcome-theme-dark }
 hilal-settings-accent-mode =
     .label = Accent color
-hilal-settings-accent-mode-workspace =
-    .label = A color for each workspace
-hilal-settings-accent-mode-global =
-    .label = One color everywhere
+hilal-settings-accent-mode-workspace = By workspace
+hilal-settings-accent-mode-global = One color
 hilal-settings-accent =
     .label = Color
+# Variables:
+#   $name (String) - the name of the workspace
+hilal-settings-accent-of-workspace =
+    .label = Color of the workspace “{ $name }”
 hilal-settings-accent-own =
     .label = Another color
 hilal-settings-glass =
@@ -32,12 +53,6 @@ hilal-settings-glass =
             [windows] On Windows 11, glass lets the desktop show through the sidebar and the toolbar.
            *[other] Glass gives the sidebar and the toolbar a soft shine.
         }
-hilal-settings-glass-off =
-    .label = { hilal-glass-panel-off }
-hilal-settings-glass-glass =
-    .label = { hilal-glass-panel-glass }
-hilal-settings-glass-clear =
-    .label = { hilal-glass-panel-clear }
 hilal-settings-automatic-boosts =
     .label = Automatic Boosts
     .description = Sites that you have not boosted take on the color of the browser.
@@ -107,6 +122,10 @@ hilal-settings-layout-sidebar =
 hilal-settings-hide-toolbar =
     .label = Hide the toolbar
     .description = It slides in when the pointer is at the top edge of the window.
+hilal-settings-density =
+    .label = Size of the toolbar and tabs
+hilal-settings-customize-toolbar =
+    .label = { hilal-editor-title }
 hilal-settings-links-from-apps =
     .label = Links from other apps
     .description = A small window shows just the page, with a button that moves it into a tab.

@@ -7,6 +7,10 @@
 // eslint-disable-next-line import/no-unassigned-import
 import "chrome://browser/content/preferences/config/appearance.mjs";
 import { Preferences } from "chrome://global/content/preferences/Preferences.mjs";
+import {
+  getWindow,
+  segments,
+} from "chrome://browser/content/hilal/settings/common.mjs";
 import { SettingGroupManager } from "chrome://browser/content/preferences/config/SettingGroupManager.mjs";
 
 const { HilalAppIcon } = ChromeUtils.importESModule(
@@ -28,7 +32,6 @@ Preferences.addAll([
   { id: "hilal.icon.mode", type: "string" },
   { id: "hilal.theme.accentMode", type: "string" },
   { id: "hilal.theme.followSite", type: "bool" },
-  { id: "hilal.theme.globalAccentColor", type: "string" },
 ]);
 
 Preferences.addSetting({
@@ -43,19 +46,47 @@ Preferences.addSetting({
   deps: ["hilalWorkspaces"],
   visible: ({ hilalWorkspaces }) => hilalWorkspaces.value,
 });
-for (const id of ["hilalAccent", "hilalOwnAccent"]) {
-  Preferences.addSetting({
-    id,
-    pref: "hilal.theme.globalAccentColor",
-    deps: ["hilalAccentMode"],
-    visible: () => !HilalTheme.usesWorkspaceColors,
-  });
-}
+// The color of the workspace that Settings is open in, or of the whole browser.
+const accent = {
+  setup(emitChange) {
+    Services.obs.addObserver(emitChange, "hilal-theme-changed");
+    return () => Services.obs.removeObserver(emitChange, "hilal-theme-changed");
+  },
+  get: () => HilalTheme.accentOf(getWindow()),
+  set: color => HilalTheme.setAccent(getWindow(), HilalColors.normalize(color)),
+};
+Preferences.addSetting({
+  id: "hilalAccent",
+  ...accent,
+  getControlConfig: config => ({
+    ...config,
+    l10nId: HilalTheme.usesWorkspaceColors
+      ? "hilal-settings-accent-of-workspace"
+      : "hilal-settings-accent",
+    l10nArgs: { name: getWindow().gHilalWorkspaces.active.name },
+  }),
+});
+Preferences.addSetting({ id: "hilalOwnAccent", ...accent });
 Preferences.addSetting({
   id: "hilalFollowSite",
   pref: "hilal.theme.followSite",
 });
 Preferences.addSetting({ id: "hilalGlass", pref: "hilal.glass.mode" });
+
+export const accentSwatches = {
+  id: "hilalAccent",
+  l10nId: "hilal-settings-accent",
+  control: "moz-visual-picker",
+  options: HilalColors.choices.map(color => ({
+    value: color.hex,
+    l10nId: "hilal-color-choice",
+    l10nArgs: { name: color.name },
+    controlAttrs: {
+      class: "hilal-swatch",
+      style: `--hilal-swatch: ${color.hex}`,
+    },
+  })),
+};
 
 SettingGroupManager.get("browserTheme").items.unshift(
   {
@@ -74,45 +105,22 @@ SettingGroupManager.get("browserTheme").items.unshift(
       },
     })),
   },
-  {
-    id: "hilalAccentMode",
-    l10nId: "hilal-settings-accent-mode",
-    control: "moz-radio-group",
-    options: [
-      { value: "workspace", l10nId: "hilal-settings-accent-mode-workspace" },
-      { value: "global", l10nId: "hilal-settings-accent-mode-global" },
-    ],
-  },
-  {
-    id: "hilalAccent",
-    l10nId: "hilal-settings-accent",
-    control: "moz-visual-picker",
-    options: HilalColors.choices.map(color => ({
-      value: color.hex,
-      l10nId: "hilal-color-choice",
-      l10nArgs: { name: color.name },
-      controlAttrs: {
-        class: "hilal-swatch",
-        style: `--hilal-swatch: ${color.hex}`,
-      },
-    })),
-  },
+  segments("hilalAccentMode", "hilal-settings-accent-mode", [
+    ["workspace", "hilal-settings-accent-mode-workspace"],
+    ["global", "hilal-settings-accent-mode-global"],
+  ]),
+  accentSwatches,
   {
     id: "hilalOwnAccent",
     l10nId: "hilal-settings-accent-own",
     control: "moz-input-color",
   },
   { id: "hilalFollowSite", l10nId: "hilal-colors-follow-site" },
-  {
-    id: "hilalGlass",
-    l10nId: "hilal-settings-glass",
-    control: "moz-radio-group",
-    options: [
-      { value: "off", l10nId: "hilal-settings-glass-off" },
-      { value: "glass", l10nId: "hilal-settings-glass-glass" },
-      { value: "clear", l10nId: "hilal-settings-glass-clear" },
-    ],
-  }
+  segments("hilalGlass", "hilal-settings-glass", [
+    ["off", "hilal-glass-panel-off"],
+    ["glass", "hilal-glass-panel-glass"],
+    ["clear", "hilal-glass-panel-clear"],
+  ])
 );
 
 Preferences.addSetting({

@@ -6,6 +6,10 @@
 
 // eslint-disable-next-line import/no-unassigned-import
 import "chrome://browser/content/preferences/config/tabs-browsing.mjs";
+import {
+  getWindow,
+  segments,
+} from "chrome://browser/content/hilal/settings/common.mjs";
 import { Preferences } from "chrome://global/content/preferences/Preferences.mjs";
 import { SettingGroupManager } from "chrome://browser/content/preferences/config/SettingGroupManager.mjs";
 
@@ -13,6 +17,7 @@ const { OPEN_NEWWINDOW, OPEN_NEWTAB, OPEN_NEWTAB_AFTER_CURRENT } =
   Ci.nsIBrowserDOMWindow;
 
 Preferences.addAll([
+  { id: "browser.uidensity", type: "int" },
   { id: "hilal.peek.enabled", type: "bool" },
   { id: "hilal.tabs.archiveAfter", type: "string" },
   { id: "hilal.toolbar.autohide", type: "bool" },
@@ -40,6 +45,16 @@ Preferences.addSetting({
   },
 });
 Preferences.addSetting({
+  id: "hilalDensity",
+  pref: "browser.uidensity",
+  get: String,
+  set: Number,
+});
+Preferences.addSetting({
+  id: "hilalCustomizeToolbar",
+  onUserClick: () => getWindow().gCustomizeMode.enter(),
+});
+Preferences.addSetting({
   id: "hilalHideToolbar",
   pref: "hilal.toolbar.autohide",
   deps: ["hilalLayout"],
@@ -56,25 +71,35 @@ Preferences.addSetting({ id: "hilalArchive", pref: "hilal.tabs.archiveAfter" });
 
 const layout = SettingGroupManager.get("browserLayout");
 const [horizontal, vertical] = layout.items[0].options;
-layout.items = [
-  {
-    id: "hilalLayout",
-    control: "moz-visual-picker",
-    options: [
-      { ...vertical, value: "vertical" },
-      {
-        value: "sidebar",
-        l10nId: "hilal-settings-layout-sidebar",
-        controlAttrs: {
-          class: "setting-chooser-item",
-          imagesrc:
-            "chrome://browser/content/hilal/settings/layout-sidebar.svg",
-        },
+export const layoutPicker = {
+  id: "hilalLayout",
+  control: "moz-visual-picker",
+  options: [
+    { ...vertical, value: "vertical" },
+    {
+      value: "sidebar",
+      l10nId: "hilal-settings-layout-sidebar",
+      controlAttrs: {
+        class: "setting-chooser-item",
+        imagesrc: "chrome://browser/content/hilal/settings/layout-sidebar.svg",
       },
-      { ...horizontal, value: "horizontal" },
-    ],
-  },
+    },
+    { ...horizontal, value: "horizontal" },
+  ],
+};
+layout.items = [
+  layoutPicker,
   { id: "hilalHideToolbar", l10nId: "hilal-settings-hide-toolbar" },
+  segments("hilalDensity", "hilal-settings-density", [
+    ["1", "hilal-editor-density-compact"],
+    ["0", "hilal-editor-density-normal"],
+    ["2", "hilal-editor-density-touch"],
+  ]),
+  {
+    id: "hilalCustomizeToolbar",
+    l10nId: "hilal-settings-customize-toolbar",
+    control: "moz-box-button",
+  },
 ];
 
 const [opening, interaction, , closing] = SettingGroupManager.get("tabs").items;

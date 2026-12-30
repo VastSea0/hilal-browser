@@ -1,5 +1,6 @@
 """Hilal's options in Settings."""
 
+import itertools
 import json
 
 from .case import BrowserTest
@@ -117,6 +118,8 @@ class SettingsTest(BrowserTest):
 
     def test_options(self):
         for name, setting, choice, pref, value in [
+            ("paneOverview", "hilalLayoutOverview", "sidebar", "hilal.toolbar.inSidebar", True),
+            ("paneOverview", "hilalLevelOverview", "strict", "hilal.privacy.level", "strict"),
             ("paneAppearance", "hilalFollowSite", None, "hilal.theme.followSite", True),
             ("paneAppearance", "hilalGlass", "clear", "hilal.glass.mode", "clear"),
             ("paneAppearance", "hilalAutomaticBoosts", "all", "hilal.boosts.auto.mode", "all"),
@@ -128,6 +131,7 @@ class SettingsTest(BrowserTest):
             ("paneTabsBrowsing", "hilalLayout", "sidebar", "hilal.toolbar.inSidebar", True),
             ("paneTabsBrowsing", "hilalLayout", "horizontal", "sidebar.verticalTabs", False),
             ("paneTabsBrowsing", "hilalHideToolbar", None, "hilal.toolbar.autohide", True),
+            ("paneTabsBrowsing", "hilalDensity", "1", "browser.uidensity", 1),
             ("paneTabsBrowsing", "hilalPeek", None, "hilal.peek.enabled", False),
             ("paneWorkspaces", "hilalSharePinnedTabs", None, "hilal.workspaces.pinned.public", False),
             ("paneWorkspaces", "hilalShareTabGroups", None, "hilal.workspaces.groups.public", True),
@@ -144,6 +148,43 @@ class SettingsTest(BrowserTest):
                 self.open("paneTabsBrowsing")
                 self.choose(setting, choice)
                 self.wait_for_pref(pref, value)
+
+    def test_settings_open_with_the_overview(self):
+        self.browser.js("openPreferences()")
+        self.wait_for_page("paneOverview")
+        self.click("hilalOverviewWorkspaces")
+        self.wait_for_page("paneWorkspaces")
+        self.open("paneOverview")
+        self.click("hilalOverviewImport")
+        self.wait("return page.getElementById('migrationWizardDialog')?.open")
+
+    def test_the_toolbar_editor_opens_from_settings(self):
+        self.open("paneOverview")
+        self.click("hilalOverviewToolbar")
+        self.browser.wait("return document.documentElement.hasAttribute('customizing')")
+        self.browser.js("gCustomizeMode.exit()")
+        self.browser.wait("return !document.documentElement.hasAttribute('customizing')")
+
+    def test_rows_are_connected(self):
+        """The rows of a group are as wide as each other and 2 px apart; the first and the last one are rounder."""
+        self.open("paneTabsBrowsing")
+        rows = self.page(
+            """
+              const group = page.querySelector("setting-group[groupid=browserLayout]");
+              const rows = [...group.querySelectorAll("setting-control")].filter(row => row.checkVisibility());
+              return rows.map(row => {
+                const { left, right, top, bottom } = row.firstElementChild.getBoundingClientRect();
+                const { borderTopLeftRadius, borderBottomLeftRadius } = page.defaultView.getComputedStyle(row.firstElementChild);
+                return { left, right, top, bottom, start: borderTopLeftRadius, end: borderBottomLeftRadius };
+              });
+            """
+        )
+        self.assertGreater(len(rows), 2)
+        self.assertEqual(len({(row["left"], row["right"]) for row in rows}), 1, rows)
+        for row, following in itertools.pairwise(rows):
+            self.assertAlmostEqual(following["top"] - row["bottom"], 2, delta=0.5)
+            self.assertEqual((row["end"], following["start"]), ("6px", "6px"))
+        self.assertEqual((rows[0]["start"], rows[-1]["end"]), ("20px", "20px"))
 
     def test_the_link_to_the_keyboard_shortcuts(self):
         self.open("paneAccessibility")
@@ -185,24 +226,26 @@ class SettingsTest(BrowserTest):
         self.click("hilalThemeMode", "dark")
         self.browser.wait("return matchMedia('(prefers-color-scheme: dark)').matches")
 
-        self.wait_for_setting("hilalAccent", visible=False)
+        color = "return getComputedStyle(document.documentElement).getPropertyValue('--primary')"
+        blue, green = self.page("return [1, 3].map(index => page.querySelectorAll('#hilalAccent > *')[index].value)")
+        before = self.browser.js(color)
+        self.click("hilalAccent", blue)
+        self.browser.wait(f"{color} != args[0]", before)
+        self.assertEqual(self.browser.js("return gHilalWorkspaces.active.color"), "blue")
+
         self.click("hilalAccentMode", "global")
         self.wait_for_pref("hilal.theme.accentMode", "global")
-        self.wait_for_setting("hilalAccent")
-        color = "return getComputedStyle(document.documentElement).getPropertyValue('--primary')"
-        before = self.browser.js(color)
-        green = self.page("return page.querySelectorAll('#hilalAccent > *')[3].value")
         self.click("hilalAccent", green)
-        self.browser.wait(f"{color} != args[0]", before)
+        self.wait_for_pref("hilal.theme.globalAccentColor", green)
+        self.assertEqual(self.browser.js("return gHilalWorkspaces.active.color"), "blue")
         self.choose("hilalOwnAccent", "#336699")
         self.wait_for_pref("hilal.theme.globalAccentColor", "#336699")
 
     def wait_for_workspaces(self, *names):
-        """The names in the list of workspaces, which stand behind their emoji."""
         self.wait(
             """
               const items = [...page.querySelectorAll("#hilalWorkspaceList > moz-box-item")];
-              return items.map(item => item.label.split(" ").at(-1)).join() == args.join();
+              return items.map(item => item.label).join() == args.join();
             """,
             *names,
         )
