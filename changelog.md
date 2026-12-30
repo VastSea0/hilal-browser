@@ -34,6 +34,8 @@ The Android app has its own file, `android/changelog.md`.
 - The buttons at the bottom of a hidden sidebar no longer turn into a menu for a moment when it comes back.
 - With a theme that you installed, the page no longer shines through the results below the address bar, and the buttons and the name of the workspace can be read on Firefox's Alpenglow.
 - The gradients of the glass window can be told apart in dark mode.
+- With a theme that you installed, links, the star of a bookmark and the frame of the active page in a split view have the accent color instead of Firefox's blue.
+- The new tab page no longer shows an empty clock for a moment on a slow computer.
 
 ## [0.6.0] - 2026-12-27
 
