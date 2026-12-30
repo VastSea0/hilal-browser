@@ -165,7 +165,8 @@ class InstalledThemeTest(BrowserTest):
             """
         )
         self.wait_for_color(page, [0, 32, 0])
-        red, _, blue, _ = zip(*(self.browser.color_at(3, y) for y in range(0, 240, 20)))
+        # In Wayland, the window has round corners of its own.
+        red, _, blue, _ = zip(*(self.browser.color_at(3, y) for y in range(20, 260, 20)))
         self.assertEqual([blue[0], red[-1], blue[-1]], [255, 32, 0])
         self.assertLess(max(before - after for before, after in zip(blue, blue[1:])), 80)
         self.browser.screenshot("installed-theme")
