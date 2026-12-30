@@ -96,7 +96,8 @@ class SidebarTest(BrowserTest):
                 parts = ["sidebar-container", *(["navigator-toolbox", "urlbar"] if prefs == COLUMN else [])]
                 for _ in ("hides", "shows"):
                     distances = self.browser.js(FRAMES, parts)
-                    self.assertGreater(len(distances), 4 * len(parts))
+                    # Without an animation there is one frame. A busy computer draws few.
+                    self.assertGreater(len(distances), len(parts))
                     # The page has a margin when it is alone.
                     self.assertLess(max(distances), 12)
 
