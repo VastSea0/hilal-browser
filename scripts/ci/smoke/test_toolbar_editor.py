@@ -167,6 +167,15 @@ class ToolbarEditorTest(BrowserTest):
               return button.left - bar.right < 20;
             """
         )
+        # On Windows and macOS, one is left to drag the window with.
+        self.assertFalse(
+            self.browser.js(
+                """
+                  return [...document.querySelectorAll("#nav-bar toolbarspring")]
+                    .some(spring => spring.checkVisibility({ visibilityProperty: true }));
+                """
+            )
+        )
         self.browser.flip('[name="hilal.addressbar.copyLink"]')
         self.browser.wait("return !Services.prefs.getBoolPref('hilal.addressbar.copyLink')")
         self.show("sidebar")

@@ -100,11 +100,6 @@
       display: none;
     }
   }
-
-  /* It cannot be moved, so the editor does not draw it. */
-  #vertical-spacer {
-    outline: none;
-  }
 }
 
 /* Its icon shows whether the sidebar is open. */

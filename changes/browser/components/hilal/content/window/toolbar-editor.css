@@ -270,6 +270,11 @@ toolbarspring {
   }
 }
 
+/* It is there to drag the window with, and cannot be moved. */
+#wrapper-vertical-spacer {
+  visibility: hidden;
+}
+
 toolbarpaletteitem[place="toolbar"] {
   border-radius: var(--hilal-pill);
 
