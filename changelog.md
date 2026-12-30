@@ -20,6 +20,7 @@ The Android app has its own file, `android/changelog.md`.
 - Settings have one look on every page: connected rows with the name on one side and a switch, a menu or a few choices on the other.
 - Workspaces, tabs, folders and buttons in the sidebar line up. The dot of a tab with something new is in front of its icon.
 - Downloads and site information look like the menu: rows with room around them. Menus on Linux are as roomy as on Windows.
+- The menu of a workspace says Move left and Move right, as the workspaces are next to each other.
 - Panels and menus have a thin edge, so that they stand out from dark pages.
 
 ### Fixed
