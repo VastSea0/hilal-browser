@@ -27,6 +27,12 @@
   </description>
 
   <releases>
+    <release version="0.7.0" date="2026-12-31">
+      <url type="details">https://github.com/VastSea0/hilal-browser/releases/tag/v0.7.0</url>
+      <description>
+        <p>Customize Toolbar is Hilal's own again and arranges the whole toolbar and sidebar. Settings open with an overview and have one look on every page, the sidebar moves softly, and themes that you install color all of Hilal. Updates now come from hilalbrowser.com. Based on Firefox ESR 153.9.0.</p>
+      </description>
+    </release>
     <release version="0.6.0" date="2026-12-27">
       <url type="details">https://github.com/VastSea0/hilal-browser/releases/tag/v0.6.0</url>
       <description>
