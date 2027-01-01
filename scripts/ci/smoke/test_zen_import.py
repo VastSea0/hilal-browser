@@ -56,6 +56,8 @@ class ZenImportTest(NewProfileTest):
         super().setUp()
         if sys.platform != "linux":
             self.skipTest("Only Linux takes the folder of the user from the environment")
+        if self.package_manager:
+            self.skipTest("Flatpak finds neither Hilal in another home folder nor Zen from its sandbox")
         # Never the profiles of whoever runs the test.
         self.home = Path(self.browser.folder.name) / "home"
         self.home.mkdir()
