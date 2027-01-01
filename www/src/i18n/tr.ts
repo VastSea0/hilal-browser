@@ -141,7 +141,7 @@ export const tr: Messages = {
   },
 
   film: {
-    title: "Hilal'i 45 saniyede tanıyın.",
+    title: "Hilal ile tanışın.",
     body: "Tanıtım filmi: arayüz, çalışma alanları ve renkleri, Boosts, üç sekme düzeni, gizlilik seviyeleri ve Android.",
     play: "Tanıtım filmini oynat",
   },
