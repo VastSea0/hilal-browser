@@ -1,12 +1,12 @@
 {
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Web browser you can make your own, built on Firefox",
-  "homepage": "https://hilal-browser.vercel.app",
+  "homepage": "https://www.hilalbrowser.com",
   "license": "MPL-2.0",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/VastSea0/hilal-browser/releases/download/v0.6.0/Hilal-0.6.0-win64.zip",
-      "hash": "adcff0208c07b50119ac70ac9806a624a928215dda12b5d65e9bdb526197a1b5",
+      "url": "https://github.com/VastSea0/hilal-browser/releases/download/v0.7.0/Hilal-0.7.0-win64.zip",
+      "hash": "bbdfb36a3daec3af9b5f9c3f4a016990fb6145c88a84f76a7992c46a6705a2e5",
       "extract_dir": "firefox"
     }
   },
