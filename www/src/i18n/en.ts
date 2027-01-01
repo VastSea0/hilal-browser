@@ -140,7 +140,7 @@ export const en = {
   },
 
   film: {
-    title: "Meet Hilal in 45 seconds.",
+    title: "Meet Hilal.",
     body: "The launch film: the shell, workspaces and their colors, Boosts, the three tab layouts, privacy levels and Android.",
     play: "Play the launch film",
   },

@@ -3,7 +3,7 @@ import { useI18n } from "../i18n";
 import { Icon } from "../ui/Icon";
 import { Shape } from "../ui/Shape";
 
-// The 45 second launch film (public/media). Nothing is downloaded until the
+// The launch film, "Meet Hilal" (public/media). Nothing is downloaded until the
 // visitor presses play.
 export function Film() {
   const { t } = useI18n();
