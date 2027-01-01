@@ -219,3 +219,5 @@ pref("hilal.newtab.date", true);
 pref("hilal.newtab.shortcuts", true);
 pref("hilal.newtab.sites", '[{"title":"Wikipedia","url":"https://www.wikipedia.org/"},{"title":"YouTube","url":"https://www.youtube.com/"},{"title":"Reddit","url":"https://www.reddit.com/"},{"title":"GitHub","url":"https://github.com/"},{"title":"Add-ons","url":"https://addons.mozilla.org/"}]');
 pref("hilal.newtab.chips", true);
+
+pref("browser.migrate.zen.enabled", true);

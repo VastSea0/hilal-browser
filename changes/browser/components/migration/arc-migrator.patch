@@ -1,4 +1,4 @@
-Import bookmarks, history and spaces from Arc.
+Import bookmarks, history and spaces from Arc, and bookmarks, history and passwords from Zen.
 
 diff --git a/browser/components/migration/ChromeMigrationUtils.sys.mjs b/browser/components/migration/ChromeMigrationUtils.sys.mjs
 index 8815f8324648..8e2a9bd68c7b 100644
@@ -99,7 +99,7 @@ index 69b6a9056637..e73e91cb96e8 100644
   * Edge (Chromium-based) migrator
   */
 diff --git a/browser/components/migration/MigrationUtils.sys.mjs b/browser/components/migration/MigrationUtils.sys.mjs
-index bbc1a1ebcf5c..9ba33b96e6ca 100644
+index bbc1a1ebcf5c..88f3bb5f00fb 100644
 --- a/browser/components/migration/MigrationUtils.sys.mjs
 +++ b/browser/components/migration/MigrationUtils.sys.mjs
 @@ -68,6 +68,10 @@ const MIGRATOR_MODULES = Object.freeze({
@@ -113,7 +113,19 @@ index bbc1a1ebcf5c..9ba33b96e6ca 100644
    BraveProfileMigrator: {
      moduleURI: "resource:///modules/ChromeProfileMigrator.sys.mjs",
      platforms: ["linux", "macosx", "win"],
-@@ -506,6 +510,7 @@ class MigrationUtils {
+@@ -117,6 +121,11 @@ const MIGRATOR_MODULES = Object.freeze({
+     platforms: ["macosx", "win"],
+   },
+ 
++  ZenProfileMigrator: {
++    moduleURI: "moz-src:///browser/components/hilal/ZenProfileMigrator.sys.mjs",
++    platforms: ["linux", "macosx", "win"],
++  },
++
+   InternalTestingProfileMigrator: {
+     moduleURI: "resource:///modules/InternalTestingProfileMigrator.sys.mjs",
+     platforms: ["linux", "macosx", "win"],
+@@ -506,6 +515,7 @@ class MigrationUtils {
      // Canary uses the same description as Chrome so we can't distinguish them.
      // Edge Beta on macOS uses "Microsoft Edge" with no "beta" indication.
      const APP_DESC_TO_KEY = {
@@ -121,8 +133,16 @@ index bbc1a1ebcf5c..9ba33b96e6ca 100644
        "Internet Explorer": "ie",
        "Microsoft Edge": "edge",
        Safari: "safari",
+@@ -521,6 +531,7 @@ class MigrationUtils {
+       Chromium: "chromium", // Windows, OS X
+       "Chromium Web Browser": "chromium", // Linux
+       "360\u5b89\u5168\u6d4f\u89c8\u5668": "chromium-360se",
++      "Zen Browser": "zen", // Linux
+     };
+ 
+     let key = "";
 diff --git a/browser/locales/en-US/browser/migrationWizard.ftl b/browser/locales/en-US/browser/migrationWizard.ftl
-index 8341f95a6fe4..0c04b8a37836 100644
+index 8341f95a6fe4..47e8dcc38a2c 100644
 --- a/browser/locales/en-US/browser/migrationWizard.ftl
 +++ b/browser/locales/en-US/browser/migrationWizard.ftl
 @@ -26,6 +26,7 @@ migration-wizard-selection-option-with-profile = { $sourceBrowser } — { $profi
@@ -133,3 +153,11 @@ index 8341f95a6fe4..0c04b8a37836 100644
  migration-wizard-migrator-display-name-brave = Brave
  migration-wizard-migrator-display-name-canary = Chrome Canary
  migration-wizard-migrator-display-name-chrome = Chrome
+@@ -44,6 +45,7 @@ migration-wizard-migrator-display-name-opera = Opera
+ migration-wizard-migrator-display-name-opera-gx = Opera GX
+ migration-wizard-migrator-display-name-safari = Safari
+ migration-wizard-migrator-display-name-vivaldi = Vivaldi
++migration-wizard-migrator-display-name-zen = Zen Browser
+ 
+ migration-source-name-ie = Internet Explorer
+ migration-source-name-edge = Microsoft Edge
