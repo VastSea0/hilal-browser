@@ -1,0 +1,25 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+#include "nsISupports.idl"
+
+/**
+ * Decrypts the logins of another browser that is based on Firefox.
+ * nsISecretDecoderRing only knows the key of Hilal's own profile.
+ */
+[scriptable, builtinclass, uuid(cb78a1e4-95f8-4ef5-8a29-4cf6e7c9b2ac)]
+interface nsIHilalLoginDecryptor : nsISupports
+{
+  /**
+   * @param folder Has the key4.db of the browser, which is only read.
+   * @param password The primary password of the browser, or an empty string.
+   * @param encrypted Strings from its logins.json.
+   * @returns The strings in the same order, and null for each that could not
+   *          be decrypted.
+   * @throws NS_ERROR_NOT_AVAILABLE if that is not the primary password.
+   */
+  Array<AString> decrypt(in AUTF8String folder,
+                         in AUTF8String password,
+                         in Array<ACString> encrypted);
+};

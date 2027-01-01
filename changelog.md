@@ -4,6 +4,12 @@ What changed for the people who use Hilal, one line for each change. The website
 shows this file, and the section of a version is the text of its GitHub release.
 The Android app has its own file, `android/changelog.md`.
 
+## [Unreleased]
+
+### Added
+
+- Import from Zen Browser: bookmarks, history and passwords.
+
 ## [0.7.0] - 2026-12-31
 
 ### Added

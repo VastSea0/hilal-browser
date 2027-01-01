@@ -92,6 +92,9 @@ hilal-ws-delete-message = “{ $name }” çalışma alanı, çerezleri ve site 
 hilal-arc-space = Alan { $number }
 hilal-arc-favorites = Favoriler
 hilal-arc-folder = Klasör
+hilal-zen-password-title = Zen Browser’dan parolaları içe aktar
+hilal-zen-password-message = Zen Browser’ın ana parolasını girin.
+hilal-zen-password-wrong = Zen Browser’ın ana parolası bu değil. Yeniden deneyin.
 
 ## Colors, glass and automatic Boosts
 

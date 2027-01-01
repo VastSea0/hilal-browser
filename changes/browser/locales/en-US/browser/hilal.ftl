@@ -102,6 +102,10 @@ hilal-arc-space = Space { $number }
 # Names of bookmark folders
 hilal-arc-favorites = Favorites
 hilal-arc-folder = Folder
+# Asked while passwords are imported from Zen Browser
+hilal-zen-password-title = Import passwords from Zen Browser
+hilal-zen-password-message = Enter the primary password of Zen Browser.
+hilal-zen-password-wrong = That is not the primary password of Zen Browser. Try again.
 
 ## Colors, glass and automatic Boosts
 

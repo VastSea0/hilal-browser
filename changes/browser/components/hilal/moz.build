@@ -42,4 +42,17 @@ MOZ_SRC_FILES += [
     "workspaces/HilalWorkspaceDialog.sys.mjs",
     "workspaces/HilalWorkspaces.sys.mjs",
     "workspaces/HilalWorkspaceTabs.sys.mjs",
+    "ZenProfileMigrator.sys.mjs",
 ]
+
+XPCOM_MANIFESTS += ["components.conf"]
+
+XPIDL_MODULE = "hilal"
+
+XPIDL_SOURCES += ["nsIHilalLoginDecryptor.idl"]
+
+SOURCES += ["LoginDecryptor.cpp"]
+
+FINAL_LIBRARY = "xul"
+
+XPCSHELL_TESTS_MANIFESTS += ["tests/unit/xpcshell.toml"]
